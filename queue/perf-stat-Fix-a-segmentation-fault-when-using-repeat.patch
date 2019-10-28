@@ -1,4 +1,4 @@
-From 443f2d5ba13d65ccfd879460f77941875159d154 Mon Sep 17 00:00:00 2001
+From 0a20990433222d3de82455c6fac65a01a35246b3 Mon Sep 17 00:00:00 2001
 From: Srikar Dronamraju <srikar@linux.vnet.ibm.com>
 Date: Wed, 4 Sep 2019 15:17:38 +0530
 Subject: [PATCH] perf stat: Fix a segmentation fault when using repeat forever
@@ -85,11 +85,11 @@ Link: http://lore.kernel.org/lkml/20190904094738.9558-3-srikar@linux.vnet.ibm.co
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/builtin-stat.c b/tools/perf/builtin-stat.c
-index fa4b148ecfca..60cdd383af81 100644
+index c6c550dbb947..15bbcd54b657 100644
 --- a/tools/perf/builtin-stat.c
 +++ b/tools/perf/builtin-stat.c
-@@ -1956,7 +1956,7 @@ int cmd_stat(int argc, const char **argv)
- 			perf_evlist__reset_prev_raw_counts(evsel_list);
+@@ -1887,7 +1887,7 @@ int cmd_stat(int argc, const char **argv)
+ 				run_idx + 1);
  
  		status = run_perf_stat(argc, argv, run_idx);
 -		if (forever && status != -1) {
@@ -98,5 +98,5 @@ index fa4b148ecfca..60cdd383af81 100644
  			perf_stat__reset_stats();
  		}
 -- 
-2.23.0
+2.7.4
 
