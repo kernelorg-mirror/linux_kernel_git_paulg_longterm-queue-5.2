@@ -1,4 +1,4 @@
-From cf387d9644d8c78721cf9b77af9f67bb5b04da16 Mon Sep 17 00:00:00 2001
+From 85fce4ac21c31b4a4673aa30c53384d42bc05b30 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Tue, 10 Sep 2019 11:58:25 +0530
 Subject: [PATCH] libnvdimm/altmap: Track namespace boundaries in altmap
@@ -58,7 +58,7 @@ Link: https://lore.kernel.org/r/20190910062826.10041-1-aneesh.kumar@linux.ibm.co
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
 
 diff --git a/arch/powerpc/mm/init_64.c b/arch/powerpc/mm/init_64.c
-index a44f6281ca3a..4e08246acd79 100644
+index a4e17a979e45..73bc6556a895 100644
 --- a/arch/powerpc/mm/init_64.c
 +++ b/arch/powerpc/mm/init_64.c
 @@ -172,6 +172,21 @@ static __meminit void vmemmap_list_populate(unsigned long phys,
@@ -87,16 +87,16 @@ index a44f6281ca3a..4e08246acd79 100644
  		 * fail due to alignment issues when using 16MB hugepages, so
  		 * fall back to system memory if the altmap allocation fail.
  		 */
--		if (altmap) {
-+		if (altmap && !altmap_cross_boundary(altmap, start, page_size)) {
+-		if (altmap)
++		if (altmap && !altmap_cross_boundary(altmap, start, page_size))
  			p = altmap_alloc_block_buf(page_size, altmap);
- 			if (!p)
- 				pr_debug("altmap block allocation failed, falling back to system memory");
+ 		if (!p)
+ 			p = vmemmap_alloc_block_buf(page_size, node);
 diff --git a/drivers/nvdimm/pfn_devs.c b/drivers/nvdimm/pfn_devs.c
-index 934cdcaaae97..80c7992bc538 100644
+index 4977424693b0..8762ec764857 100644
 --- a/drivers/nvdimm/pfn_devs.c
 +++ b/drivers/nvdimm/pfn_devs.c
-@@ -672,9 +672,11 @@ static int __nvdimm_setup_pfn(struct nd_pfn *nd_pfn, struct dev_pagemap *pgmap)
+@@ -618,9 +618,11 @@ static int __nvdimm_setup_pfn(struct nd_pfn *nd_pfn, struct dev_pagemap *pgmap)
  	struct nd_namespace_common *ndns = nd_pfn->ndns;
  	struct nd_namespace_io *nsio = to_nd_namespace_io(&ndns->dev);
  	resource_size_t base = nsio->res.start + start_pad;
@@ -109,7 +109,7 @@ index 934cdcaaae97..80c7992bc538 100644
  
  	memcpy(res, &nsio->res, sizeof(*res));
 diff --git a/include/linux/memremap.h b/include/linux/memremap.h
-index f8a5b2a19945..c70996fe48c8 100644
+index 1732dea030b2..a67ce3404197 100644
 --- a/include/linux/memremap.h
 +++ b/include/linux/memremap.h
 @@ -17,6 +17,7 @@ struct device;
@@ -121,5 +121,5 @@ index f8a5b2a19945..c70996fe48c8 100644
  	unsigned long free;
  	unsigned long align;
 -- 
-2.23.0
+2.7.4
 
