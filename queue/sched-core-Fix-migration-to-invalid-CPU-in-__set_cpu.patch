@@ -1,4 +1,4 @@
-From 714e501e16cd473538b609b3e351b2cc9f7f09ed Mon Sep 17 00:00:00 2001
+From b2cf30f2a5d25bae0cc60428cf1b972413077867 Mon Sep 17 00:00:00 2001
 From: KeMeng Shi <shikemeng@huawei.com>
 Date: Mon, 16 Sep 2019 06:53:28 +0000
 Subject: [PATCH] sched/core: Fix migration to invalid CPU in
@@ -54,11 +54,11 @@ Link: https://lkml.kernel.org/r/1568616808-16808-1-git-send-email-shikemeng@huaw
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 2d9a3947bef4..83ea23e9e91f 100644
+index b78986ce1f6b..be7c380c07e6 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -1656,7 +1656,8 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
- 	if (cpumask_equal(p->cpus_ptr, new_mask))
+@@ -1129,7 +1129,8 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
+ 	if (cpumask_equal(&p->cpus_allowed, new_mask))
  		goto out;
  
 -	if (!cpumask_intersects(new_mask, cpu_valid_mask)) {
@@ -67,7 +67,7 @@ index 2d9a3947bef4..83ea23e9e91f 100644
  		ret = -EINVAL;
  		goto out;
  	}
-@@ -1677,7 +1678,6 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
+@@ -1150,7 +1151,6 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
  	if (cpumask_test_cpu(task_cpu(p), new_mask))
  		goto out;
  
@@ -76,5 +76,5 @@ index 2d9a3947bef4..83ea23e9e91f 100644
  		struct migration_arg arg = { p, dest_cpu };
  		/* Need help from migration thread: drop lock and wait. */
 -- 
-2.23.0
+2.7.4
 
