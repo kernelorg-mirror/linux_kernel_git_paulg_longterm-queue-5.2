@@ -1,4 +1,4 @@
-From 395790566eec37706dedeb94779045adc3a7581e Mon Sep 17 00:00:00 2001
+From 8902975ffa771fbfe352f96f5ac3259b17d689d1 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Mon, 19 Aug 2019 18:43:17 -0400
 Subject: [PATCH] xprtrdma: Toggle XPRT_CONGESTED in xprtrdma's slot methods
@@ -18,10 +18,10 @@ Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/net/sunrpc/xprtrdma/transport.c b/net/sunrpc/xprtrdma/transport.c
-index 2ec349ed4770..f4763e8a6761 100644
+index 1f73a6a7e43c..9abc4de76719 100644
 --- a/net/sunrpc/xprtrdma/transport.c
 +++ b/net/sunrpc/xprtrdma/transport.c
-@@ -571,6 +571,7 @@ xprt_rdma_alloc_slot(struct rpc_xprt *xprt, struct rpc_task *task)
+@@ -537,6 +537,7 @@ xprt_rdma_alloc_slot(struct rpc_xprt *xprt, struct rpc_task *task)
  	return;
  
  out_sleep:
@@ -29,10 +29,10 @@ index 2ec349ed4770..f4763e8a6761 100644
  	rpc_sleep_on(&xprt->backlog, task, NULL);
  	task->tk_status = -EAGAIN;
  }
-@@ -589,7 +590,8 @@ xprt_rdma_free_slot(struct rpc_xprt *xprt, struct rpc_rqst *rqst)
- 
+@@ -552,7 +553,8 @@ xprt_rdma_free_slot(struct rpc_xprt *xprt, struct rpc_rqst *rqst)
+ {
  	memset(rqst, 0, sizeof(*rqst));
- 	rpcrdma_buffer_put(&r_xprt->rx_buf, rpcr_to_rdmar(rqst));
+ 	rpcrdma_buffer_put(rpcr_to_rdmar(rqst));
 -	rpc_wake_up_next(&xprt->backlog);
 +	if (unlikely(!rpc_wake_up_next(&xprt->backlog)))
 +		clear_bit(XPRT_CONGESTED, &xprt->state);
@@ -40,5 +40,5 @@ index 2ec349ed4770..f4763e8a6761 100644
  
  static bool rpcrdma_check_regbuf(struct rpcrdma_xprt *r_xprt,
 -- 
-2.23.0
+2.7.4
 
