@@ -1,4 +1,4 @@
-From 567926cca99ba1750be8aae9c4178796bf9bb90b Mon Sep 17 00:00:00 2001
+From 090e2f687bea821887a77281966e5f7175a97003 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 1 Oct 2019 09:21:23 -0700
 Subject: [PATCH] KVM: nVMX: Fix consistency check on injected exception error
@@ -26,18 +26,18 @@ Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index 41abc62c9a8a..e76eb4f07f6c 100644
+index 74ac35bbf1ef..22437ad335b0 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -2610,7 +2610,7 @@ static int nested_check_vm_entry_controls(struct kvm_vcpu *vcpu,
+@@ -2567,7 +2567,7 @@ static int nested_check_vm_entry_controls(struct kvm_vcpu *vcpu,
  
  		/* VM-entry exception error code */
- 		if (CC(has_error_code &&
--		       vmcs12->vm_entry_exception_error_code & GENMASK(31, 15)))
-+		       vmcs12->vm_entry_exception_error_code & GENMASK(31, 16)))
+ 		if (has_error_code &&
+-		    vmcs12->vm_entry_exception_error_code & GENMASK(31, 15))
++		    vmcs12->vm_entry_exception_error_code & GENMASK(31, 16))
  			return -EINVAL;
  
  		/* VM-entry interruption-info field: reserved bits */
 -- 
-2.23.0
+2.7.4
 
