@@ -1,4 +1,4 @@
-From 674f31a352da5e9f621f757b9a89262f486533a0 Mon Sep 17 00:00:00 2001
+From 12caf1a6f710a090fafb2063dbd26988d1beb86c Mon Sep 17 00:00:00 2001
 From: Dave Jiang <dave.jiang@intel.com>
 Date: Tue, 24 Sep 2019 10:34:49 -0700
 Subject: [PATCH] libnvdimm: prevent nvdimm from requesting key when security
@@ -22,11 +22,11 @@ Link: https://lore.kernel.org/r/156934642272.30222.5230162488753445916.stgit@dji
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
 
 diff --git a/drivers/nvdimm/security.c b/drivers/nvdimm/security.c
-index 9e45b207ff01..89b85970912d 100644
+index a570f2263a42..191c4182f101 100644
 --- a/drivers/nvdimm/security.c
 +++ b/drivers/nvdimm/security.c
 @@ -177,6 +177,10 @@ static int __nvdimm_security_unlock(struct nvdimm *nvdimm)
- 			|| !nvdimm->sec.flags)
+ 			|| nvdimm->sec.state < 0)
  		return -EIO;
  
 +	/* No need to go further if security is disabled */
@@ -37,5 +37,5 @@ index 9e45b207ff01..89b85970912d 100644
  		dev_dbg(dev, "Security operation in progress.\n");
  		return -EBUSY;
 -- 
-2.23.0
+2.7.4
 
