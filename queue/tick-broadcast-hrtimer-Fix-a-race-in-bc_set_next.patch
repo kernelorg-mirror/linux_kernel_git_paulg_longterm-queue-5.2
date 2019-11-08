@@ -1,4 +1,4 @@
-From b9023b91dd020ad7e093baa5122b6968c48cc9e0 Mon Sep 17 00:00:00 2001
+From f0f7e32ce9eeb53d5eae4f8353789c61898b8d36 Mon Sep 17 00:00:00 2001
 From: Balasubramani Vivekanandan <balasubramani_vivekanandan@mentor.com>
 Date: Thu, 26 Sep 2019 15:51:01 +0200
 Subject: [PATCH] tick: broadcast-hrtimer: Fix a race in bc_set_next
@@ -82,12 +82,15 @@ Signed-off-by: Balasubramani Vivekanandan <balasubramani_vivekanandan@mentor.com
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20190926135101.12102-2-balasubramani_vivekanandan@mentor.com
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[PG: use 5.3.x stable version here on 5.2.x]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/tick-broadcast-hrtimer.c b/kernel/time/tick-broadcast-hrtimer.c
-index c1f5bb590b5e..b5a65e212df2 100644
+index 5be6154e2fd2..99fbfb8d9117 100644
 --- a/kernel/time/tick-broadcast-hrtimer.c
 +++ b/kernel/time/tick-broadcast-hrtimer.c
-@@ -42,39 +42,39 @@ static int bc_shutdown(struct clock_event_device *evt)
+@@ -42,34 +42,39 @@ static int bc_shutdown(struct clock_event_device *evt)
   */
  static int bc_set_next(ktime_t expires, struct clock_event_device *bc)
  {
@@ -123,16 +126,11 @@ index c1f5bb590b5e..b5a65e212df2 100644
 +	 * invocation has to be wrapped with RCU_NONIDLE() as
 +	 * hrtimer_start() can call into tracing.
  	 */
--	RCU_NONIDLE(
--		{
+-	RCU_NONIDLE({
 -			bc_moved = hrtimer_try_to_cancel(&bctimer) >= 0;
--			if (bc_moved) {
+-			if (bc_moved)
 -				hrtimer_start(&bctimer, expires,
--					      HRTIMER_MODE_ABS_PINNED_HARD);
--			}
--		}
--	);
--
+-					      HRTIMER_MODE_ABS_PINNED);});
 -	if (bc_moved) {
 -		/* Bind the "device" to the cpu */
 -		bc->bound_on = smp_processor_id();
@@ -140,7 +138,7 @@ index c1f5bb590b5e..b5a65e212df2 100644
 -		hrtimer_set_expires(&bctimer, expires);
 -	}
 +	RCU_NONIDLE( {
-+		hrtimer_start(&bctimer, expires, HRTIMER_MODE_ABS_PINNED_HARD);
++		hrtimer_start(&bctimer, expires, HRTIMER_MODE_ABS_PINNED);
 +		/*
 +		 * The core tick broadcast mode expects bc->bound_on to be set
 +		 * correctly to prevent a CPU which has the broadcast hrtimer
@@ -156,7 +154,7 @@ index c1f5bb590b5e..b5a65e212df2 100644
  	return 0;
  }
  
-@@ -100,10 +100,6 @@ static enum hrtimer_restart bc_handler(struct hrtimer *t)
+@@ -95,10 +100,6 @@ static enum hrtimer_restart bc_handler(struct hrtimer *t)
  {
  	ce_broadcast_hrtimer.event_handler(&ce_broadcast_hrtimer);
  
@@ -168,5 +166,5 @@ index c1f5bb590b5e..b5a65e212df2 100644
  }
  
 -- 
-2.23.0
+2.7.4
 
