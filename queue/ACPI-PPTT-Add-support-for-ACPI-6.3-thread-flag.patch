@@ -1,4 +1,4 @@
-From bbd1b70639f785a970d998f35155c713f975e3ac Mon Sep 17 00:00:00 2001
+From 0c1b7ceda81f44a6a135e9fcf838fa56835b861e Mon Sep 17 00:00:00 2001
 From: Jeremy Linton <jeremy.linton@arm.com>
 Date: Thu, 8 Aug 2019 15:40:06 -0500
 Subject: [PATCH] ACPI/PPTT: Add support for ACPI 6.3 thread flag
@@ -16,14 +16,13 @@ Acked-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Signed-off-by: Will Deacon <will@kernel.org>
 
 diff --git a/drivers/acpi/pptt.c b/drivers/acpi/pptt.c
-index 1e7ac0bd0d3a..f31544d3656e 100644
+index b72e6afaa8fb..12c8ea831924 100644
 --- a/drivers/acpi/pptt.c
 +++ b/drivers/acpi/pptt.c
-@@ -540,6 +540,44 @@ static int find_acpi_cpu_topology_tag(unsigned int cpu, int level, int flag)
- 	return retval;
+@@ -518,6 +518,44 @@ static int find_acpi_cpu_topology_tag(unsigned int cpu, int level, int flag)
  }
  
-+/**
+ /**
 + * check_acpi_cpu_flag() - Determine if CPU node has a flag set
 + * @cpu: Kernel logical CPU number
 + * @rev: The minimum PPTT revision defining the flag
@@ -61,14 +60,14 @@ index 1e7ac0bd0d3a..f31544d3656e 100644
 +	return ret;
 +}
 +
- /**
++/**
   * acpi_find_last_cache_level() - Determines the number of cache levels for a PE
   * @cpu: Kernel logical CPU number
-@@ -604,6 +642,20 @@ int cache_setup_acpi(unsigned int cpu)
- 	return status;
+  *
+@@ -582,6 +620,20 @@ int cache_setup_acpi(unsigned int cpu)
  }
  
-+/**
+ /**
 + * acpi_pptt_cpu_is_thread() - Determine if CPU is a thread
 + * @cpu: Kernel logical CPU number
 + *
@@ -82,10 +81,11 @@ index 1e7ac0bd0d3a..f31544d3656e 100644
 +	return check_acpi_cpu_flag(cpu, 2, ACPI_PPTT_ACPI_PROCESSOR_IS_THREAD);
 +}
 +
- /**
++/**
   * find_acpi_cpu_topology() - Determine a unique topology value for a given CPU
   * @cpu: Kernel logical CPU number
-@@ -664,7 +716,6 @@ int find_acpi_cpu_cache_topology(unsigned int cpu, int level)
+  * @level: The topological level for which we would like a unique ID
+@@ -641,7 +693,6 @@ int find_acpi_cpu_cache_topology(unsigned int cpu, int level)
  	return ret;
  }
  
@@ -94,17 +94,16 @@ index 1e7ac0bd0d3a..f31544d3656e 100644
   * find_acpi_cpu_topology_package() - Determine a unique CPU package value
   * @cpu: Kernel logical CPU number
 diff --git a/include/linux/acpi.h b/include/linux/acpi.h
-index 9426b9aaed86..9d0e20a2ac83 100644
+index 872ab208c8ad..7a2c6d9e5f9c 100644
 --- a/include/linux/acpi.h
 +++ b/include/linux/acpi.h
-@@ -1302,11 +1302,16 @@ static inline int lpit_read_residency_count_address(u64 *address)
+@@ -1304,10 +1304,15 @@ static inline int lpit_read_residency_count_address(u64 *address)
  #endif
  
  #ifdef CONFIG_ACPI_PPTT
 +int acpi_pptt_cpu_is_thread(unsigned int cpu);
  int find_acpi_cpu_topology(unsigned int cpu, int level);
  int find_acpi_cpu_topology_package(unsigned int cpu);
- int find_acpi_cpu_topology_hetero_id(unsigned int cpu);
  int find_acpi_cpu_cache_topology(unsigned int cpu, int level);
  #else
 +static inline int acpi_pptt_cpu_is_thread(unsigned int cpu)
@@ -115,5 +114,5 @@ index 9426b9aaed86..9d0e20a2ac83 100644
  {
  	return -EINVAL;
 -- 
-2.23.0
+2.7.4
 
