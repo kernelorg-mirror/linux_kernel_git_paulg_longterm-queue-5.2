@@ -1,4 +1,4 @@
-From c82dd6d078a2bb29d41eda032bb96d05699a524d Mon Sep 17 00:00:00 2001
+From b771720c3b0b7d0764d8f5f9db9d74968765a1bb Mon Sep 17 00:00:00 2001
 From: Vincent Chen <vincent.chen@sifive.com>
 Date: Mon, 16 Sep 2019 16:47:41 +0800
 Subject: [PATCH] riscv: Avoid interrupts being erroneously enabled in
@@ -33,7 +33,7 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
 
 diff --git a/arch/riscv/kernel/entry.S b/arch/riscv/kernel/entry.S
-index 74ccfd464071..da7aa88113c2 100644
+index bc7a56e1ca6f..9b60878a4469 100644
 --- a/arch/riscv/kernel/entry.S
 +++ b/arch/riscv/kernel/entry.S
 @@ -166,9 +166,13 @@ ENTRY(handle_exception)
@@ -45,12 +45,12 @@ index 74ccfd464071..da7aa88113c2 100644
 +	   depending on the state of sstatus.SR_SPIE */
 +	andi t0, s1, SR_SPIE
 +	beqz t0, 1f
- 	csrs CSR_SSTATUS, SR_SIE
+ 	csrs sstatus, SR_SIE
  
 +1:
  	/* Handle syscalls */
  	li t0, EXC_SYSCALL
  	beq s4, t0, handle_syscall
 -- 
-2.23.0
+2.7.4
 
