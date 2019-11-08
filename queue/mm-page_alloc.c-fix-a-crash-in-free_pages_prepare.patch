@@ -1,4 +1,4 @@
-From 234fdce892f905cbc2674349a9eb4873e288e5b3 Mon Sep 17 00:00:00 2001
+From 96ffebaf8e6782df4993117f57a649a13d4e0d7b Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Sun, 6 Oct 2019 17:58:25 -0700
 Subject: [PATCH] mm/page_alloc.c: fix a crash in free_pages_prepare()
@@ -58,17 +58,14 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index 15c2050c629b..c0b2e0306720 100644
+index 81177ed87a38..8b6a295fdb02 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -1175,11 +1175,17 @@ static __always_inline bool free_pages_prepare(struct page *page,
+@@ -1140,8 +1140,14 @@ static __always_inline bool free_pages_prepare(struct page *page,
  		debug_check_no_obj_freed(page_address(page),
  					   PAGE_SIZE << order);
  	}
 -	arch_free_page(page, order);
- 	if (want_init_on_free())
- 		kernel_init_free_pages(page, 1 << order);
- 
  	kernel_poison_pages(page, 1 << order, 0);
 +	/*
 +	 * arch_free_page() can make the page's contents inaccessible.  s390
@@ -81,5 +78,5 @@ index 15c2050c629b..c0b2e0306720 100644
  		kernel_map_pages(page, 1 << order, 0);
  
 -- 
-2.23.0
+2.7.4
 
