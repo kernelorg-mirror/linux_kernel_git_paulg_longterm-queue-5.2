@@ -1,4 +1,4 @@
-From 7a759197974894213621aa65f0571b51904733d6 Mon Sep 17 00:00:00 2001
+From 33dc29e1e6bc2d9eab5c99eb8598fe7b6bb855ec Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 15 Oct 2019 19:55:22 +0200
 Subject: [PATCH] USB: usblp: fix use-after-free on disconnect
@@ -15,9 +15,10 @@ Reported-by: syzbot+cd24df4d075c319ebfc5@syzkaller.appspotmail.com
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191015175522.18490-1-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/class/usblp.c b/drivers/usb/class/usblp.c
-index fb8bd60c83f4..0d8e3f3804a3 100644
+index 502e9bf1746f..4a80103675d5 100644
 --- a/drivers/usb/class/usblp.c
 +++ b/drivers/usb/class/usblp.c
 @@ -445,6 +445,7 @@ static void usblp_cleanup(struct usblp *usblp)
@@ -28,7 +29,7 @@ index fb8bd60c83f4..0d8e3f3804a3 100644
  	kfree(usblp);
  }
  
-@@ -1113,7 +1114,7 @@ static int usblp_probe(struct usb_interface *intf,
+@@ -1107,7 +1108,7 @@ static int usblp_probe(struct usb_interface *intf,
  	init_waitqueue_head(&usblp->wwait);
  	init_usb_anchor(&usblp->urbs);
  	usblp->ifnum = intf->cur_altsetting->desc.bInterfaceNumber;
@@ -37,7 +38,7 @@ index fb8bd60c83f4..0d8e3f3804a3 100644
  
  	/* Malloc device ID string buffer to the largest expected length,
  	 * since we can re-query it on an ioctl and a dynamic string
-@@ -1198,6 +1199,7 @@ static int usblp_probe(struct usb_interface *intf,
+@@ -1196,6 +1197,7 @@ static int usblp_probe(struct usb_interface *intf,
  	kfree(usblp->readbuf);
  	kfree(usblp->statusbuf);
  	kfree(usblp->device_id_string);

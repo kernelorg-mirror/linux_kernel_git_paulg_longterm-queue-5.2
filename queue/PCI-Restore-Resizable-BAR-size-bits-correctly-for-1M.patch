@@ -1,4 +1,4 @@
-From d2182b2d4b71ff0549a07f414d921525fade707b Mon Sep 17 00:00:00 2001
+From b5539f7a9360b93c4e510760ffe3d7c9bc7a6a22 Mon Sep 17 00:00:00 2001
 From: Sumit Saxena <sumit.saxena@broadcom.com>
 Date: Fri, 26 Jul 2019 00:55:52 +0530
 Subject: [PATCH] PCI: Restore Resizable BAR size bits correctly for 1MB BARs
@@ -32,12 +32,13 @@ Signed-off-by: Sumit Saxena <sumit.saxena@broadcom.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Cc: stable@vger.kernel.org	# v4.19+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index da3241bb4479..5836eb576d96 100644
+index f2ab112c0a71..76996323b14e 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -1438,7 +1438,7 @@ static void pci_restore_rebar_state(struct pci_dev *pdev)
+@@ -1422,7 +1422,7 @@ static void pci_restore_rebar_state(struct pci_dev *pdev)
  		pci_read_config_dword(pdev, pos + PCI_REBAR_CTRL, &ctrl);
  		bar_idx = ctrl & PCI_REBAR_CTRL_BAR_IDX;
  		res = pdev->resource + bar_idx;
@@ -47,5 +48,5 @@ index da3241bb4479..5836eb576d96 100644
  		ctrl |= size << PCI_REBAR_CTRL_BAR_SHIFT;
  		pci_write_config_dword(pdev, pos + PCI_REBAR_CTRL, ctrl);
 -- 
-2.23.0
+2.7.4
 

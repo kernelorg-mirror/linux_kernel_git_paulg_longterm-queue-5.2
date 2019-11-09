@@ -1,4 +1,4 @@
-From 0ba3c026e685573bd3534c17e27da7c505ac99c4 Mon Sep 17 00:00:00 2001
+From 9928d16bce860a3469e74221b65c1e397acc0785 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Fri, 6 Sep 2019 13:13:06 +1000
 Subject: [PATCH] crypto: skcipher - Unmap pages after an external error
@@ -22,9 +22,10 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 Tested-by: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/skcipher.c b/crypto/skcipher.c
-index 5d836fc3df3e..22753c1c7202 100644
+index df735148000f..333df4824753 100644
 --- a/crypto/skcipher.c
 +++ b/crypto/skcipher.c
 @@ -90,7 +90,7 @@ static inline u8 *skcipher_get_spot(u8 *start, unsigned int len)
@@ -64,7 +65,7 @@ index 5d836fc3df3e..22753c1c7202 100644
  
  	if (likely(!(walk->flags & (SKCIPHER_WALK_PHYS |
  				    SKCIPHER_WALK_SLOW |
-@@ -126,7 +128,7 @@ unmap_src:
+@@ -126,7 +128,7 @@ int skcipher_walk_done(struct skcipher_walk *walk, int err)
  		memcpy(walk->dst.virt.addr, walk->page, n);
  		skcipher_unmap_dst(walk);
  	} else if (unlikely(walk->flags & SKCIPHER_WALK_SLOW)) {
@@ -73,7 +74,7 @@ index 5d836fc3df3e..22753c1c7202 100644
  			/*
  			 * Didn't process all bytes.  Either the algorithm is
  			 * broken, or this was the last step and it turned out
-@@ -134,27 +136,29 @@ unmap_src:
+@@ -134,27 +136,29 @@ int skcipher_walk_done(struct skcipher_walk *walk, int err)
  			 * the algorithm requires it.
  			 */
  			err = -EINVAL;
@@ -115,5 +116,5 @@ index 5d836fc3df3e..22753c1c7202 100644
  	if (!((unsigned long)walk->buffer | (unsigned long)walk->page))
  		goto out;
 -- 
-2.23.0
+2.7.4
 

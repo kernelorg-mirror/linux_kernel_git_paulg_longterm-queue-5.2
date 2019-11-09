@@ -1,4 +1,4 @@
-From 815c1560bf8fd522b8d93a1d727868b910c1cc24 Mon Sep 17 00:00:00 2001
+From 258b8ae82b8812743fef0ca168c89a00a5f5f2bd Mon Sep 17 00:00:00 2001
 From: Thomas Richter <tmricht@linux.ibm.com>
 Date: Mon, 9 Sep 2019 13:41:16 +0200
 Subject: [PATCH] perf build: Add detection of java-11-openjdk-devel package
@@ -37,12 +37,13 @@ Cc: Hendrik Brueckner <brueckner@linux.ibm.com>
 Cc: Vasily Gorbik <gor@linux.ibm.com>
 Link: http://lore.kernel.org/lkml/20190909114116.50469-4-tmricht@linux.ibm.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/Makefile.config b/tools/perf/Makefile.config
-index a269d78456b6..46f7fba2306c 100644
+index 17b81bc403e4..f7115501435f 100644
 --- a/tools/perf/Makefile.config
 +++ b/tools/perf/Makefile.config
-@@ -924,7 +924,7 @@ ifndef NO_JVMTI
+@@ -902,7 +902,7 @@ ifndef NO_JVMTI
      JDIR=$(shell /usr/sbin/update-java-alternatives -l | head -1 | awk '{print $$3}')
    else
      ifneq (,$(wildcard /usr/sbin/alternatives))
@@ -52,5 +53,5 @@ index a269d78456b6..46f7fba2306c 100644
    endif
    ifndef JDIR
 -- 
-2.23.0
+2.7.4
 

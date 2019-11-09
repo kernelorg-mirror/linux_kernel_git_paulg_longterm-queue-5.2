@@ -1,4 +1,4 @@
-From c42adf87e4e7ed77f6ffe288dc90f980d07d68df Mon Sep 17 00:00:00 2001
+From ed9f1001f9097071df40703d48b4fb131ae02590 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Thu, 19 Sep 2019 14:03:55 +0530
 Subject: [PATCH] libnvdimm/region: Initialize bad block for volatile
@@ -44,12 +44,13 @@ since we skip bad block init for volatile regions.
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Link: https://lore.kernel.org/r/20190919083355.26340-1-aneesh.kumar@linux.ibm.com
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvdimm/bus.c b/drivers/nvdimm/bus.c
-index 75a58a6e9615..d47412dcdf38 100644
+index df41f3571dc9..0d97158e7ac3 100644
 --- a/drivers/nvdimm/bus.c
 +++ b/drivers/nvdimm/bus.c
-@@ -180,7 +180,7 @@ static int nvdimm_clear_badblocks_region(struct device *dev, void *data)
+@@ -176,7 +176,7 @@ static int nvdimm_clear_badblocks_region(struct device *dev, void *data)
  	sector_t sector;
  
  	/* make sure device is a region */
@@ -59,7 +60,7 @@ index 75a58a6e9615..d47412dcdf38 100644
  
  	nd_region = to_nd_region(dev);
 diff --git a/drivers/nvdimm/region.c b/drivers/nvdimm/region.c
-index 37bf8719a2a4..0f6978e72e7c 100644
+index 488c47ac4c4a..0c618e478e65 100644
 --- a/drivers/nvdimm/region.c
 +++ b/drivers/nvdimm/region.c
 @@ -34,7 +34,7 @@ static int nd_region_probe(struct device *dev)
@@ -81,10 +82,10 @@ index 37bf8719a2a4..0f6978e72e7c 100644
  			res.end = nd_region->ndr_start +
  				nd_region->ndr_size - 1;
 diff --git a/drivers/nvdimm/region_devs.c b/drivers/nvdimm/region_devs.c
-index 3fd6b59abd33..ab91890f2486 100644
+index a15276cdec7d..0a02b2b308f6 100644
 --- a/drivers/nvdimm/region_devs.c
 +++ b/drivers/nvdimm/region_devs.c
-@@ -632,11 +632,11 @@ static umode_t region_visible(struct kobject *kobj, struct attribute *a, int n)
+@@ -630,11 +630,11 @@ static umode_t region_visible(struct kobject *kobj, struct attribute *a, int n)
  	if (!is_memory(dev) && a == &dev_attr_dax_seed.attr)
  		return 0;
  
@@ -99,5 +100,5 @@ index 3fd6b59abd33..ab91890f2486 100644
  		else
  			return 0;
 -- 
-2.23.0
+2.7.4
 

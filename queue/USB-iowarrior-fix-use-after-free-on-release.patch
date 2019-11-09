@@ -1,4 +1,4 @@
-From 80cd5479b525093a56ef768553045741af61b250 Mon Sep 17 00:00:00 2001
+From f49dc2842ff69a1d047b0c013d4b2cf996843ee2 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 9 Oct 2019 12:48:42 +0200
 Subject: [PATCH] USB: iowarrior: fix use-after-free on release
@@ -15,6 +15,7 @@ Cc: stable <stable@vger.kernel.org>     # 3.16
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191009104846.5925-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/iowarrior.c b/drivers/usb/misc/iowarrior.c
 index 4fe1d3267b3c..6841267820c6 100644
@@ -38,5 +39,5 @@ index 4fe1d3267b3c..6841267820c6 100644
  	iface_desc = interface->cur_altsetting;
  	dev->product_id = le16_to_cpu(udev->descriptor.idProduct);
 -- 
-2.23.0
+2.7.4
 

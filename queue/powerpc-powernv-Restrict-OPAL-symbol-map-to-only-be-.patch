@@ -1,4 +1,4 @@
-From e7de4f7b64c23e503a8c42af98d56f2a7462bd6d Mon Sep 17 00:00:00 2001
+From 4cb8c9522603afbfd189c2d6e1649b9432987a1a Mon Sep 17 00:00:00 2001
 From: Andrew Donnellan <ajd@linux.ibm.com>
 Date: Fri, 3 May 2019 17:52:53 +1000
 Subject: [PATCH] powerpc/powernv: Restrict OPAL symbol map to only be readable
@@ -17,12 +17,13 @@ Suggested-by: Michael Ellerman <mpe@ellerman.id.au>
 Signed-off-by: Andrew Donnellan <ajd@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190503075253.22798-1-ajd@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/powernv/opal.c b/arch/powerpc/platforms/powernv/opal.c
-index aba443be7daa..d271accf224b 100644
+index 98c5d94b17fb..d2411cbd452c 100644
 --- a/arch/powerpc/platforms/powernv/opal.c
 +++ b/arch/powerpc/platforms/powernv/opal.c
-@@ -705,7 +705,10 @@ static ssize_t symbol_map_read(struct file *fp, struct kobject *kobj,
+@@ -698,7 +698,10 @@ static ssize_t symbol_map_read(struct file *fp, struct kobject *kobj,
  				       bin_attr->size);
  }
  
@@ -34,7 +35,7 @@ index aba443be7daa..d271accf224b 100644
  
  static void opal_export_symmap(void)
  {
-@@ -722,10 +725,10 @@ static void opal_export_symmap(void)
+@@ -715,10 +718,10 @@ static void opal_export_symmap(void)
  		return;
  
  	/* Setup attributes */
@@ -49,5 +50,5 @@ index aba443be7daa..d271accf224b 100644
  		pr_warn("Error %d creating OPAL symbols file\n", rc);
  }
 -- 
-2.23.0
+2.7.4
 

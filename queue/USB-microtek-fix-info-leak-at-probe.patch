@@ -1,4 +1,4 @@
-From 177238c3d47d54b2ed8f0da7a4290db492f4a057 Mon Sep 17 00:00:00 2001
+From 707389870a93b6b4110d2c3a45d243b3f29662cf Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 3 Oct 2019 09:09:31 +0200
 Subject: [PATCH] USB: microtek: fix info-leak at probe
@@ -16,12 +16,13 @@ Signed-off-by: Johan Hovold <johan@kernel.org>
 Acked-by: Oliver Neukum <oneukum@suse.com>
 Link: https://lore.kernel.org/r/20191003070931.17009-1-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/image/microtek.c b/drivers/usb/image/microtek.c
-index 0a57c2cc8e5a..7a6b122c833f 100644
+index 607be1f4fe27..b0a21a04829b 100644
 --- a/drivers/usb/image/microtek.c
 +++ b/drivers/usb/image/microtek.c
-@@ -716,6 +716,10 @@ static int mts_usb_probe(struct usb_interface *intf,
+@@ -720,6 +720,10 @@ static int mts_usb_probe(struct usb_interface *intf,
  
  	}
  
@@ -33,5 +34,5 @@ index 0a57c2cc8e5a..7a6b122c833f 100644
  	if ( ep_out == -1 ) {
  		MTS_WARNING( "couldn't find an output bulk endpoint. Bailing out.\n" );
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From c5ad81eb029570c5ca5859539b0679f07a776d25 Mon Sep 17 00:00:00 2001
+From ef494cd3fab4bfef3e717bc19c1394d4cca1f29a Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 27 Sep 2019 17:46:28 +0200
 Subject: [PATCH] xen/balloon: Set pages PageOffline() in balloon_add_region()
@@ -31,12 +31,13 @@ Cc: Stefano Stabellini <sstabellini@kernel.org>
 Signed-off-by: David Hildenbrand <david@redhat.com>
 Reviewed-by: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Signed-off-by: Boris Ostrovsky <boris.ostrovsky@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 4e11de6cde81..91cba70b69df 100644
+index 559768dc2567..8300982b1da1 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -688,6 +688,7 @@ static void __init balloon_add_region(unsigned long start_pfn,
+@@ -691,6 +691,7 @@ static void __init balloon_add_region(unsigned long start_pfn,
  		/* totalram_pages and totalhigh_pages do not
  		   include the boot-time balloon extension, so
  		   don't subtract from it. */
@@ -45,5 +46,5 @@ index 4e11de6cde81..91cba70b69df 100644
  	}
  
 -- 
-2.23.0
+2.7.4
 

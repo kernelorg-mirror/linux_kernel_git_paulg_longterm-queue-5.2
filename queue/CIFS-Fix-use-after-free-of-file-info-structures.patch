@@ -1,4 +1,4 @@
-From 1a67c415965752879e2e9fad407bc44fc7f25f23 Mon Sep 17 00:00:00 2001
+From d6b94584b9a7f11c5e9ea09520741baa8a1ff732 Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Wed, 23 Oct 2019 15:37:19 -0700
 Subject: [PATCH] CIFS: Fix use after free of file info structures
@@ -22,9 +22,10 @@ Cc: Stable <stable@vger.kernel.org>
 Reviewed-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/file.c b/fs/cifs/file.c
-index 5ad15de2bb4f..64827938ecf7 100644
+index 4c1aeb2cf7f5..53dbb6e0d390 100644
 --- a/fs/cifs/file.c
 +++ b/fs/cifs/file.c
 @@ -405,10 +405,11 @@ void _cifsFileInfo_put(struct cifsFileInfo *cifs_file, bool wait_oplock_handler)

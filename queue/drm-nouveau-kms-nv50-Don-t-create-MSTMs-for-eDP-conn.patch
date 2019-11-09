@@ -1,4 +1,4 @@
-From 698c1aa9f83b618de79e9e5e19a58f70a4a6ae0f Mon Sep 17 00:00:00 2001
+From 6dcc5a09f09ab807a779f543e312be0d62e1d394 Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Fri, 13 Sep 2019 18:03:50 -0400
 Subject: [PATCH] drm/nouveau/kms/nv50-: Don't create MSTMs for eDP connectors
@@ -27,12 +27,13 @@ This fixes driver probing for nouveau on the ThinkPad P71.
 Signed-off-by: Lyude Paul <lyude@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/dispnv50/disp.c b/drivers/gpu/drm/nouveau/dispnv50/disp.c
-index f1dbc7852414..064a69d161e3 100644
+index bdaf5ffd2504..92bd89697d18 100644
 --- a/drivers/gpu/drm/nouveau/dispnv50/disp.c
 +++ b/drivers/gpu/drm/nouveau/dispnv50/disp.c
-@@ -1599,7 +1599,8 @@ nv50_sor_create(struct drm_connector *connector, struct dcb_output *dcbe)
+@@ -1597,7 +1597,8 @@ nv50_sor_create(struct drm_connector *connector, struct dcb_output *dcbe)
  			nv_encoder->aux = aux;
  		}
  
@@ -43,5 +44,5 @@ index f1dbc7852414..064a69d161e3 100644
  			ret = nv50_mstm_new(nv_encoder, &nv_connector->aux, 16,
  					    nv_connector->base.base.id,
 -- 
-2.23.0
+2.7.4
 

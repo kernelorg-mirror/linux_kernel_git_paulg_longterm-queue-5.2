@@ -1,4 +1,4 @@
-From 768fb61fcc13b2acaca758275d54c09a65e2968b Mon Sep 17 00:00:00 2001
+From 70a637487a8cae7bd9ba357c975f493e3e703c26 Mon Sep 17 00:00:00 2001
 From: Allan Zhang <allanzhang@google.com>
 Date: Wed, 25 Sep 2019 16:43:12 -0700
 Subject: [PATCH] bpf: Fix bpf_event_output re-entry issue
@@ -90,12 +90,13 @@ Reviewed-by: Stanislav Fomichev <sdf@google.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20190925234312.94063-2-allanzhang@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/bpf_trace.c b/kernel/trace/bpf_trace.c
-index ca1255d14576..3e38a010003c 100644
+index 1c9a4745e596..aaf66cd9daa6 100644
 --- a/kernel/trace/bpf_trace.c
 +++ b/kernel/trace/bpf_trace.c
-@@ -500,14 +500,17 @@ static const struct bpf_func_proto bpf_perf_event_output_proto = {
+@@ -497,14 +497,17 @@ static const struct bpf_func_proto bpf_perf_event_output_proto = {
  	.arg5_type	= ARG_CONST_SIZE_OR_ZERO,
  };
  
@@ -117,7 +118,7 @@ index ca1255d14576..3e38a010003c 100644
  	struct perf_raw_frag frag = {
  		.copy		= ctx_copy,
  		.size		= ctx_size,
-@@ -522,12 +525,25 @@ u64 bpf_event_output(struct bpf_map *map, u64 flags, void *meta, u64 meta_size,
+@@ -519,12 +522,25 @@ u64 bpf_event_output(struct bpf_map *map, u64 flags, void *meta, u64 meta_size,
  			.data	= meta,
  		},
  	};
@@ -145,5 +146,5 @@ index ca1255d14576..3e38a010003c 100644
  
  BPF_CALL_0(bpf_get_current_task)
 -- 
-2.23.0
+2.7.4
 

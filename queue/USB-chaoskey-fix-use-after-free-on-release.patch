@@ -1,4 +1,4 @@
-From 93ddb1f56ae102f14f9e46a9a9c8017faa970003 Mon Sep 17 00:00:00 2001
+From 32bec5d39098c67acb4e23cb89f2d46dd84597fe Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 9 Oct 2019 17:38:45 +0200
 Subject: [PATCH] USB: chaoskey: fix use-after-free on release
@@ -15,6 +15,7 @@ Cc: stable <stable@vger.kernel.org>     # 4.1
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191009153848.8664-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/chaoskey.c b/drivers/usb/misc/chaoskey.c
 index cf5828ce927a..34e6cd6f40d3 100644
@@ -47,5 +48,5 @@ index cf5828ce927a..34e6cd6f40d3 100644
  
  	if (le16_to_cpu(udev->descriptor.idVendor) != ALEA_VENDOR_ID)
 -- 
-2.23.0
+2.7.4
 

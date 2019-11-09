@@ -1,4 +1,4 @@
-From 71a228bc8d65900179e37ac309e678f8c523f133 Mon Sep 17 00:00:00 2001
+From 5ecb6aa7c2b1841d3f6898420df3c9e04df4aaf1 Mon Sep 17 00:00:00 2001
 From: Erqi Chen <chenerqi@gmail.com>
 Date: Wed, 28 Aug 2019 21:22:45 +0800
 Subject: [PATCH] ceph: reconnect connection if session hang in opening state
@@ -19,12 +19,13 @@ Signed-off-by: Erqi Chen chenerqi@gmail.com
 Reviewed-by: "Yan, Zheng" <zyan@redhat.com>
 Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/mds_client.c b/fs/ceph/mds_client.c
-index 959dcf2ab0b8..a8a8f84f3bbf 100644
+index c8a9b89b922d..b8e268e6add2 100644
 --- a/fs/ceph/mds_client.c
 +++ b/fs/ceph/mds_client.c
-@@ -4088,7 +4088,9 @@ static void delayed_work(struct work_struct *work)
+@@ -4033,7 +4033,9 @@ static void delayed_work(struct work_struct *work)
  				pr_info("mds%d hung\n", s->s_mds);
  			}
  		}
@@ -36,5 +37,5 @@ index 959dcf2ab0b8..a8a8f84f3bbf 100644
  			ceph_put_mds_session(s);
  			continue;
 -- 
-2.23.0
+2.7.4
 

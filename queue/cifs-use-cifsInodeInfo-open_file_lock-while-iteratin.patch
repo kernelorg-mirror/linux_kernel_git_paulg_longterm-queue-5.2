@@ -1,4 +1,4 @@
-From cb248819d209d113e45fed459773991518e8e80b Mon Sep 17 00:00:00 2001
+From 60104ece02ab9d497bbdcc7c845d19508cc029ca Mon Sep 17 00:00:00 2001
 From: Dave Wysochanski <dwysocha@redhat.com>
 Date: Thu, 3 Oct 2019 15:16:27 +1000
 Subject: [PATCH] cifs: use cifsInodeInfo->open_file_lock while iterating to
@@ -48,12 +48,13 @@ CC: Stable <stable@vger.kernel.org>
 Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Reviewed-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/file.c b/fs/cifs/file.c
-index 4b95700c507c..3758237bf951 100644
+index 168b76de193a..4c1aeb2cf7f5 100644
 --- a/fs/cifs/file.c
 +++ b/fs/cifs/file.c
-@@ -1840,13 +1840,12 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
+@@ -1853,13 +1853,12 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
  {
  	struct cifsFileInfo *open_file = NULL;
  	struct cifs_sb_info *cifs_sb = CIFS_SB(cifs_inode->vfs_inode.i_sb);
@@ -68,7 +69,7 @@ index 4b95700c507c..3758237bf951 100644
  	/* we could simply get the first_list_entry since write-only entries
  	   are always at the end of the list but since the first entry might
  	   have a close pending, we go through the whole list */
-@@ -1858,7 +1857,7 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
+@@ -1871,7 +1870,7 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
  				/* found a good file */
  				/* lock it so it will not be closed on us */
  				cifsFileInfo_get(open_file);
@@ -77,7 +78,7 @@ index 4b95700c507c..3758237bf951 100644
  				return open_file;
  			} /* else might as well continue, and look for
  			     another, or simply have the caller reopen it
-@@ -1866,7 +1865,7 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
+@@ -1879,7 +1878,7 @@ struct cifsFileInfo *find_readable_file(struct cifsInodeInfo *cifs_inode,
  		} else /* write only file */
  			break; /* write only files are last so must be done */
  	}
@@ -86,7 +87,7 @@ index 4b95700c507c..3758237bf951 100644
  	return NULL;
  }
  
-@@ -1877,7 +1876,6 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
+@@ -1890,7 +1889,6 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
  {
  	struct cifsFileInfo *open_file, *inv_file = NULL;
  	struct cifs_sb_info *cifs_sb;
@@ -94,7 +95,7 @@ index 4b95700c507c..3758237bf951 100644
  	bool any_available = false;
  	int rc = -EBADF;
  	unsigned int refind = 0;
-@@ -1897,16 +1895,15 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
+@@ -1910,16 +1908,15 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
  	}
  
  	cifs_sb = CIFS_SB(cifs_inode->vfs_inode.i_sb);
@@ -113,7 +114,7 @@ index 4b95700c507c..3758237bf951 100644
  		return rc;
  	}
  	list_for_each_entry(open_file, &cifs_inode->openFileList, flist) {
-@@ -1918,7 +1915,7 @@ refind_writable:
+@@ -1931,7 +1928,7 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
  			if (!open_file->invalidHandle) {
  				/* found a good writable file */
  				cifsFileInfo_get(open_file);
@@ -122,7 +123,7 @@ index 4b95700c507c..3758237bf951 100644
  				*ret_file = open_file;
  				return 0;
  			} else {
-@@ -1938,7 +1935,7 @@ refind_writable:
+@@ -1951,7 +1948,7 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
  		cifsFileInfo_get(inv_file);
  	}
  
@@ -131,7 +132,7 @@ index 4b95700c507c..3758237bf951 100644
  
  	if (inv_file) {
  		rc = cifs_reopen_file(inv_file, false);
-@@ -1953,7 +1950,7 @@ refind_writable:
+@@ -1966,7 +1963,7 @@ cifs_get_writable_file(struct cifsInodeInfo *cifs_inode, bool fsuid_only,
  		cifsFileInfo_put(inv_file);
  		++refind;
  		inv_file = NULL;
@@ -140,7 +141,7 @@ index 4b95700c507c..3758237bf951 100644
  		goto refind_writable;
  	}
  
-@@ -4461,17 +4458,15 @@ static int cifs_readpage(struct file *file, struct page *page)
+@@ -4405,17 +4402,15 @@ static int cifs_readpage(struct file *file, struct page *page)
  static int is_inode_writable(struct cifsInodeInfo *cifs_inode)
  {
  	struct cifsFileInfo *open_file;
@@ -162,5 +163,5 @@ index 4b95700c507c..3758237bf951 100644
  }
  
 -- 
-2.23.0
+2.7.4
 

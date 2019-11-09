@@ -1,4 +1,4 @@
-From ac343366846a445bb81f0a0e8f16abb8bd5d5d88 Mon Sep 17 00:00:00 2001
+From 66ec8d07b926476833e5f3916b0adff8d43e5208 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Fri, 4 Oct 2019 14:59:32 +0300
 Subject: [PATCH] xhci: Increase STS_SAVE timeout in xhci_suspend()
@@ -21,9 +21,10 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-8-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index 8c068d0cc7c1..00f3804f7aa7 100644
+index c35688bb1b9c..74d56b6776e5 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
 @@ -1032,7 +1032,7 @@ int xhci_suspend(struct xhci_hcd *xhci, bool do_wakeup)
@@ -36,5 +37,5 @@ index 8c068d0cc7c1..00f3804f7aa7 100644
  	 * AMD SNPS xHC 3.0 occasionally does not clear the
  	 * SSS bit of USBSTS and when driver tries to poll
 -- 
-2.23.0
+2.7.4
 

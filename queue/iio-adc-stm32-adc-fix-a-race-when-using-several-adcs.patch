@@ -1,4 +1,4 @@
-From dcb10920179ab74caf88a6f2afadecfc2743b910 Mon Sep 17 00:00:00 2001
+From 6aa8a70ce771e37202cd24726fd93e2f553a5b79 Mon Sep 17 00:00:00 2001
 From: Fabrice Gasnier <fabrice.gasnier@st.com>
 Date: Tue, 17 Sep 2019 14:38:16 +0200
 Subject: [PATCH] iio: adc: stm32-adc: fix a race when using several adcs with
@@ -24,12 +24,13 @@ Fixes: 2763ea0585c9 ("iio: adc: stm32: add optional dma support")
 Signed-off-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/stm32-adc-core.c b/drivers/iio/adc/stm32-adc-core.c
-index 84ac326bb714..93a096a91f8c 100644
+index 8da517553356..6016a864d6d6 100644
 --- a/drivers/iio/adc/stm32-adc-core.c
 +++ b/drivers/iio/adc/stm32-adc-core.c
-@@ -44,6 +44,8 @@
+@@ -31,6 +31,8 @@
   * @eoc1:	adc1 end of conversion flag in @csr
   * @eoc2:	adc2 end of conversion flag in @csr
   * @eoc3:	adc3 end of conversion flag in @csr
@@ -38,7 +39,7 @@ index 84ac326bb714..93a096a91f8c 100644
   */
  struct stm32_adc_common_regs {
  	u32 csr;
-@@ -51,6 +53,8 @@ struct stm32_adc_common_regs {
+@@ -38,6 +40,8 @@ struct stm32_adc_common_regs {
  	u32 eoc1_msk;
  	u32 eoc2_msk;
  	u32 eoc3_msk;
@@ -47,7 +48,7 @@ index 84ac326bb714..93a096a91f8c 100644
  };
  
  struct stm32_adc_priv;
-@@ -276,6 +280,8 @@ static const struct stm32_adc_common_regs stm32f4_adc_common_regs = {
+@@ -251,6 +255,8 @@ static const struct stm32_adc_common_regs stm32f4_adc_common_regs = {
  	.eoc1_msk = STM32F4_EOC1,
  	.eoc2_msk = STM32F4_EOC2,
  	.eoc3_msk = STM32F4_EOC3,
@@ -56,7 +57,7 @@ index 84ac326bb714..93a096a91f8c 100644
  };
  
  /* STM32H7 common registers definitions */
-@@ -284,8 +290,24 @@ static const struct stm32_adc_common_regs stm32h7_adc_common_regs = {
+@@ -259,8 +265,24 @@ static const struct stm32_adc_common_regs stm32h7_adc_common_regs = {
  	.ccr = STM32H7_ADC_CCR,
  	.eoc1_msk = STM32H7_EOC_MST,
  	.eoc2_msk = STM32H7_EOC_SLV,
@@ -81,7 +82,7 @@ index 84ac326bb714..93a096a91f8c 100644
  /* ADC common interrupt for all instances */
  static void stm32_adc_irq_handler(struct irq_desc *desc)
  {
-@@ -296,13 +318,28 @@ static void stm32_adc_irq_handler(struct irq_desc *desc)
+@@ -271,13 +293,28 @@ static void stm32_adc_irq_handler(struct irq_desc *desc)
  	chained_irq_enter(chip, desc);
  	status = readl_relaxed(priv->common.base + priv->cfg->regs->csr);
  
@@ -126,5 +127,5 @@ index 94aa2d2577dc..2579d514c2a3 100644
  
  /* STM32F4 - Registers for each ADC instance */
 -- 
-2.23.0
+2.7.4
 

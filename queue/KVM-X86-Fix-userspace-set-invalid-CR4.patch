@@ -1,4 +1,4 @@
-From 3ca94192278ca8de169d78c085396c424be123b3 Mon Sep 17 00:00:00 2001
+From 35b36871c0edb922981c217e2cb1f7529bc2c478 Mon Sep 17 00:00:00 2001
 From: Wanpeng Li <wanpengli@tencent.com>
 Date: Wed, 18 Sep 2019 17:50:10 +0800
 Subject: [PATCH] KVM: X86: Fix userspace set invalid CR4
@@ -36,12 +36,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Wanpeng Li <wanpengli@tencent.com>
 Reviewed-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 0ed07d8d2caa..180c7e88577a 100644
+index 2c118c9da16c..5c6f2580e85e 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -885,34 +885,42 @@ int kvm_set_xcr(struct kvm_vcpu *vcpu, u32 index, u64 xcr)
+@@ -879,34 +879,42 @@ int kvm_set_xcr(struct kvm_vcpu *vcpu, u32 index, u64 xcr)
  }
  EXPORT_SYMBOL_GPL(kvm_set_xcr);
  
@@ -96,7 +97,7 @@ index 0ed07d8d2caa..180c7e88577a 100644
  		return 1;
  
  	if (is_long_mode(vcpu)) {
-@@ -8714,10 +8722,6 @@ EXPORT_SYMBOL_GPL(kvm_task_switch);
+@@ -8546,10 +8554,6 @@ EXPORT_SYMBOL_GPL(kvm_task_switch);
  
  static int kvm_valid_sregs(struct kvm_vcpu *vcpu, struct kvm_sregs *sregs)
  {
@@ -107,7 +108,7 @@ index 0ed07d8d2caa..180c7e88577a 100644
  	if ((sregs->efer & EFER_LME) && (sregs->cr0 & X86_CR0_PG)) {
  		/*
  		 * When EFER.LME and CR0.PG are set, the processor is in
-@@ -8736,7 +8740,7 @@ static int kvm_valid_sregs(struct kvm_vcpu *vcpu, struct kvm_sregs *sregs)
+@@ -8568,7 +8572,7 @@ static int kvm_valid_sregs(struct kvm_vcpu *vcpu, struct kvm_sregs *sregs)
  			return -EINVAL;
  	}
  
@@ -117,5 +118,5 @@ index 0ed07d8d2caa..180c7e88577a 100644
  
  static int __set_sregs(struct kvm_vcpu *vcpu, struct kvm_sregs *sregs)
 -- 
-2.23.0
+2.7.4
 

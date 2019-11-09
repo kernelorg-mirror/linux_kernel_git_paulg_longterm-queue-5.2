@@ -1,4 +1,4 @@
-From e430d802d6a3aaf61bd3ed03d9404888a29b9bf9 Mon Sep 17 00:00:00 2001
+From 11aa25d058b13acd04b59064ac0b29e9242dd0a9 Mon Sep 17 00:00:00 2001
 From: Li RongQing <lirongqing@baidu.com>
 Date: Thu, 19 Sep 2019 20:04:47 +0800
 Subject: [PATCH] timer: Read jiffies once when forwarding base clk
@@ -36,12 +36,13 @@ Signed-off-by: Liang ZhiCheng <liangzhicheng@baidu.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/1568894687-14499-1-git-send-email-lirongqing@baidu.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/timer.c b/kernel/time/timer.c
-index 0e315a2e77ae..4820823515e9 100644
+index 343c7ba33b1c..7d63b7347066 100644
 --- a/kernel/time/timer.c
 +++ b/kernel/time/timer.c
-@@ -1678,24 +1678,26 @@ void timer_clear_idle(void)
+@@ -1593,24 +1593,26 @@ void timer_clear_idle(void)
  static int collect_expired_timers(struct timer_base *base,
  				  struct hlist_head *heads)
  {
@@ -72,5 +73,5 @@ index 0e315a2e77ae..4820823515e9 100644
  		}
  		base->clk = next;
 -- 
-2.23.0
+2.7.4
 

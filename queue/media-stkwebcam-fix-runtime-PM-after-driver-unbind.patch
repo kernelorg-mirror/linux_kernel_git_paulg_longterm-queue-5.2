@@ -1,4 +1,4 @@
-From 30045f2174aab7fb4db7a9cf902d0aa6c75856a7 Mon Sep 17 00:00:00 2001
+From a8454f6bd30abbc8b4de7c399d51f318860a8d93 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 1 Oct 2019 10:49:08 +0200
 Subject: [PATCH] media: stkwebcam: fix runtime PM after driver unbind
@@ -22,9 +22,10 @@ Acked-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191001084908.2003-5-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/usb/stkwebcam/stk-webcam.c b/drivers/media/usb/stkwebcam/stk-webcam.c
-index cfca3c70599b..21f90a887485 100644
+index cb7d6454bbe1..92135eed4b22 100644
 --- a/drivers/media/usb/stkwebcam/stk-webcam.c
 +++ b/drivers/media/usb/stkwebcam/stk-webcam.c
 @@ -643,8 +643,7 @@ static int v4l_stk_release(struct file *fp)
@@ -38,5 +39,5 @@ index cfca3c70599b..21f90a887485 100644
  	return v4l2_fh_release(fp);
  }
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From 58ecf131e74620305175a7aa103f81350bb37570 Mon Sep 17 00:00:00 2001
+From 6f28b4041054790c24c68a6014f4d869619f6deb Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 9 Oct 2019 17:38:46 +0200
 Subject: [PATCH] USB: ldusb: fix NULL-derefs on driver unbind
@@ -23,6 +23,7 @@ Cc: stable <stable@vger.kernel.org>     # 2.6.13
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191009153848.8664-4-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/ldusb.c b/drivers/usb/misc/ldusb.c
 index 6581774bdfa4..f3108d85e768 100644
@@ -125,5 +126,5 @@ index 6581774bdfa4..f3108d85e768 100644
  		wake_up_interruptible_all(&dev->read_wait);
  		wake_up_interruptible_all(&dev->write_wait);
 -- 
-2.23.0
+2.7.4
 

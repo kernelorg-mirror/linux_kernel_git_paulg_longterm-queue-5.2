@@ -1,4 +1,4 @@
-From d4f4de5e5ef8efde85febb6876cd3c8ab1631999 Mon Sep 17 00:00:00 2001
+From 3fd48301a72715489115dfbfdf219c7f4eef5b0f Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sun, 15 Sep 2019 12:12:39 -0400
 Subject: [PATCH] Fix the locking in dcache_readdir() and friends
@@ -38,12 +38,13 @@ anymore.
 Cc: stable@vger.kernel.org
 Reported-by: "zhengbin (A)" <zhengbin13@huawei.com>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/libfs.c b/fs/libfs.c
-index c9b2850c0f7c..8e023b08a240 100644
+index 7e52e77692ec..7ac2d4bb4735 100644
 --- a/fs/libfs.c
 +++ b/fs/libfs.c
-@@ -89,58 +89,47 @@ int dcache_dir_close(struct inode *inode, struct file *file)
+@@ -87,58 +87,47 @@ int dcache_dir_close(struct inode *inode, struct file *file)
  EXPORT_SYMBOL(dcache_dir_close);
  
  /* parent is locked at least shared */
@@ -138,7 +139,7 @@ index c9b2850c0f7c..8e023b08a240 100644
  }
  
  loff_t dcache_dir_lseek(struct file *file, loff_t offset, int whence)
-@@ -158,17 +147,28 @@ loff_t dcache_dir_lseek(struct file *file, loff_t offset, int whence)
+@@ -156,17 +145,28 @@ loff_t dcache_dir_lseek(struct file *file, loff_t offset, int whence)
  			return -EINVAL;
  	}
  	if (offset != file->f_pos) {
@@ -176,7 +177,7 @@ index c9b2850c0f7c..8e023b08a240 100644
  	}
  	return offset;
  }
-@@ -190,25 +190,29 @@ int dcache_readdir(struct file *file, struct dir_context *ctx)
+@@ -188,25 +188,29 @@ int dcache_readdir(struct file *file, struct dir_context *ctx)
  {
  	struct dentry *dentry = file->f_path.dentry;
  	struct dentry *cursor = file->private_data;
@@ -216,5 +217,5 @@ index c9b2850c0f7c..8e023b08a240 100644
  }
  EXPORT_SYMBOL(dcache_readdir);
 -- 
-2.23.0
+2.7.4
 

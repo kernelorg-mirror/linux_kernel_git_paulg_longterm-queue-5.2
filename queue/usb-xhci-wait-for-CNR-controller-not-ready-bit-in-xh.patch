@@ -1,4 +1,4 @@
-From a70bcbc322837eda1ab5994d12db941dc9733a7d Mon Sep 17 00:00:00 2001
+From 8a78d35a906b75858a0bd9fd6a582af574e485de Mon Sep 17 00:00:00 2001
 From: Rick Tseng <rtseng@nvidia.com>
 Date: Fri, 4 Oct 2019 14:59:30 +0300
 Subject: [PATCH] usb: xhci: wait for CNR controller not ready bit in xhci
@@ -16,9 +16,10 @@ Signed-off-by: Rick Tseng <rtseng@nvidia.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-6-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index aec69d294973..fe8f9ff58015 100644
+index 5ec5b27ee8a5..bd4ff775a7e7 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
 @@ -1108,6 +1108,18 @@ int xhci_resume(struct xhci_hcd *xhci, bool hibernated)
@@ -41,5 +42,5 @@ index aec69d294973..fe8f9ff58015 100644
  		xhci_restore_registers(xhci);
  		/* step 2: initialize command ring buffer */
 -- 
-2.23.0
+2.7.4
 

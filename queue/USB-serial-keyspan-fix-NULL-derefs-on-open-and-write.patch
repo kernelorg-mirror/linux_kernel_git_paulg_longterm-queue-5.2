@@ -1,4 +1,4 @@
-From 7d7e21fafdbc7fcf0854b877bd0975b487ed2717 Mon Sep 17 00:00:00 2001
+From 02259c824db47d4ea96b80f628695442ec45e71b Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 3 Oct 2019 15:49:58 +0200
 Subject: [PATCH] USB: serial: keyspan: fix NULL-derefs on open() and write()
@@ -51,6 +51,7 @@ Fixes: fdcba53e2d58 ("fix for bugzilla #7544 (keyspan USB-to-serial converter)")
 Cc: stable <stable@vger.kernel.org>	# 2.6.21
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/keyspan.c b/drivers/usb/serial/keyspan.c
 index d34779fe4a8d..e66a59ef43a1 100644
@@ -68,5 +69,5 @@ index d34779fe4a8d..e66a59ef43a1 100644
  	if (usb_endpoint_xfer_int(ep_desc)) {
  		ep_type_name = "INT";
 -- 
-2.23.0
+2.7.4
 

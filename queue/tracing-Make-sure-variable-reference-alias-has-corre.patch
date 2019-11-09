@@ -1,4 +1,4 @@
-From 17f8607a1658a8e70415eef67909f990d13017b5 Mon Sep 17 00:00:00 2001
+From 4cab0d85471f6c509a94c89f023cad86826ee567 Mon Sep 17 00:00:00 2001
 From: Tom Zanussi <zanussi@kernel.org>
 Date: Sun, 1 Sep 2019 17:02:01 -0500
 Subject: [PATCH] tracing: Make sure variable reference alias has correct
@@ -77,12 +77,13 @@ Fixes: 7e8b88a30b085 ("tracing: Add hist trigger support for variable reference 
 Reported-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Signed-off-by: Tom Zanussi <zanussi@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index 3a6e42aa08e6..9468bd8d44a2 100644
+index ca6b0dff60c5..dd310d3b5843 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -2804,6 +2804,8 @@ static struct hist_field *create_alias(struct hist_trigger_data *hist_data,
+@@ -2785,6 +2785,8 @@ static struct hist_field *create_alias(struct hist_trigger_data *hist_data,
  		return NULL;
  	}
  
@@ -92,5 +93,5 @@ index 3a6e42aa08e6..9468bd8d44a2 100644
  }
  
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From d51bdb93ca7e71d7fb30a572c7b47ed0194bf3fe Mon Sep 17 00:00:00 2001
+From d777e504da4f6aae7fd1d2e77165517046aea2ae Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 1 Oct 2019 10:49:07 +0200
 Subject: [PATCH] USB: serial: fix runtime PM after driver unbind
@@ -18,9 +18,10 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191001084908.2003-4-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/usb-serial.c b/drivers/usb/serial/usb-serial.c
-index a3179fea38c8..8f066bb55d7d 100644
+index 676c296103a2..270fb4e2ca1c 100644
 --- a/drivers/usb/serial/usb-serial.c
 +++ b/drivers/usb/serial/usb-serial.c
 @@ -314,10 +314,7 @@ static void serial_cleanup(struct tty_struct *tty)
@@ -36,5 +37,5 @@ index a3179fea38c8..8f066bb55d7d 100644
  	usb_serial_put(serial);
  	module_put(owner);
 -- 
-2.23.0
+2.7.4
 

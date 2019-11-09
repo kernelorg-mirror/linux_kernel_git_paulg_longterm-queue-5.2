@@ -1,4 +1,4 @@
-From 8de66b0e6a56ff10dd00d2b0f2ae52e300178587 Mon Sep 17 00:00:00 2001
+From a9e0202ef7ae0d795b4f1eef048844441b48e788 Mon Sep 17 00:00:00 2001
 From: Bill Kuzeja <William.Kuzeja@stratus.com>
 Date: Fri, 4 Oct 2019 14:59:31 +0300
 Subject: [PATCH] xhci: Prevent deadlock when xhci adapter breaks during init
@@ -36,9 +36,10 @@ Signed-off-by: Torez Smith <torez@redhat.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-7-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index fe8f9ff58015..8c068d0cc7c1 100644
+index bd4ff775a7e7..c35688bb1b9c 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
 @@ -3095,6 +3095,7 @@ static void xhci_endpoint_reset(struct usb_hcd *hcd,
@@ -49,7 +50,7 @@ index fe8f9ff58015..8c068d0cc7c1 100644
  
  	xhci = hcd_to_xhci(hcd);
  	if (!host_ep->hcpriv)
-@@ -3154,7 +3155,17 @@ static void xhci_endpoint_reset(struct usb_hcd *hcd,
+@@ -3144,7 +3145,17 @@ static void xhci_endpoint_reset(struct usb_hcd *hcd,
  		xhci_free_command(xhci, cfg_cmd);
  		goto cleanup;
  	}
@@ -68,7 +69,7 @@ index fe8f9ff58015..8c068d0cc7c1 100644
  	xhci_ring_cmd_db(xhci);
  	spin_unlock_irqrestore(&xhci->lock, flags);
  
-@@ -3168,8 +3179,16 @@ static void xhci_endpoint_reset(struct usb_hcd *hcd,
+@@ -3158,8 +3169,16 @@ static void xhci_endpoint_reset(struct usb_hcd *hcd,
  					   ctrl_ctx, ep_flag, ep_flag);
  	xhci_endpoint_copy(xhci, cfg_cmd->in_ctx, vdev->out_ctx, ep_index);
  
@@ -87,5 +88,5 @@ index fe8f9ff58015..8c068d0cc7c1 100644
  	spin_unlock_irqrestore(&xhci->lock, flags);
  
 -- 
-2.23.0
+2.7.4
 

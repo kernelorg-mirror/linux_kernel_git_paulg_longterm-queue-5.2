@@ -1,4 +1,4 @@
-From 5bdea6060618cfcf1459dca137e89aee038ac8b9 Mon Sep 17 00:00:00 2001
+From 724ab19d810f541179e318dd0bc1a3d1484cc8f4 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Sun, 29 Sep 2019 22:09:45 -0500
 Subject: [PATCH] Staging: fbtft: fix memory leak in fbtft_framebuffer_alloc
@@ -16,9 +16,10 @@ Reviewed-by: Dan Carpenter <dan.carpenter@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20190930030949.28615-1-navid.emamdoost@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/fbtft/fbtft-core.c b/drivers/staging/fbtft/fbtft-core.c
-index cf5700a2ea66..a0a67aa517f0 100644
+index 5127de922f6a..b7b10fa442ff 100644
 --- a/drivers/staging/fbtft/fbtft-core.c
 +++ b/drivers/staging/fbtft/fbtft-core.c
 @@ -714,7 +714,7 @@ struct fb_info *fbtft_framebuffer_alloc(struct fbtft_display *display,
@@ -50,5 +51,5 @@ index cf5700a2ea66..a0a67aa517f0 100644
  	vfree(vmem);
  
 -- 
-2.23.0
+2.7.4
 

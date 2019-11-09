@@ -1,4 +1,4 @@
-From 9ef16693aff8137faa21d16ffe65bb9832d24d71 Mon Sep 17 00:00:00 2001
+From c31669e3589d73574477a855f7be2101dbbb9185 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Fri, 11 Oct 2019 17:56:57 -0400
 Subject: [PATCH] ftrace: Get a reference counter for the trace_array on filter
@@ -16,9 +16,10 @@ referencing the trace_array directly.
 Cc: stable@vger.kernel.org
 Fixes: 673feb9d76ab3 ("ftrace: Add :mod: caching infrastructure to trace_array")
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/ftrace.c b/kernel/trace/ftrace.c
-index 62a50bf399d6..32c2eb167de0 100644
+index 2373311b4a43..baa54a76c6aa 100644
 --- a/kernel/trace/ftrace.c
 +++ b/kernel/trace/ftrace.c
 @@ -3540,21 +3540,22 @@ ftrace_regex_open(struct ftrace_ops *ops, int flag,
@@ -98,5 +99,5 @@ index 62a50bf399d6..32c2eb167de0 100644
  
  	return 0;
 -- 
-2.23.0
+2.7.4
 

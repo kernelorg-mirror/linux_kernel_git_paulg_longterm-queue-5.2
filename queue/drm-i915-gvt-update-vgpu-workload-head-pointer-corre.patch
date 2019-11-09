@@ -1,4 +1,4 @@
-From 0a3242bdb47713e09cb004a0ba4947d3edf82d8a Mon Sep 17 00:00:00 2001
+From ab4062bff4c65d86d1e1ee66480a41170f17277f Mon Sep 17 00:00:00 2001
 From: Xiaolin Zhang <xiaolin.zhang@intel.com>
 Date: Tue, 27 Aug 2019 16:39:23 +0800
 Subject: [PATCH] drm/i915/gvt: update vgpu workload head pointer correctly
@@ -19,12 +19,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Xiaolin Zhang <xiaolin.zhang@intel.com>
 Reviewed-by: Zhenyu Wang <zhenyuw@linux.intel.com>
 Signed-off-by: Zhenyu Wang <zhenyuw@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/gvt/scheduler.c b/drivers/gpu/drm/i915/gvt/scheduler.c
-index 7c99bbc3e2b8..affd38238725 100644
+index 0f919f0a43d4..754c1debd7b0 100644
 --- a/drivers/gpu/drm/i915/gvt/scheduler.c
 +++ b/drivers/gpu/drm/i915/gvt/scheduler.c
-@@ -1371,9 +1371,6 @@ static int prepare_mm(struct intel_vgpu_workload *workload)
+@@ -1409,9 +1409,6 @@ static int prepare_mm(struct intel_vgpu_workload *workload)
  #define same_context(a, b) (((a)->context_id == (b)->context_id) && \
  		((a)->lrca == (b)->lrca))
  
@@ -34,7 +35,7 @@ index 7c99bbc3e2b8..affd38238725 100644
  /**
   * intel_vgpu_create_workload - create a vGPU workload
   * @vgpu: a vGPU
-@@ -1393,7 +1390,7 @@ intel_vgpu_create_workload(struct intel_vgpu *vgpu, int ring_id,
+@@ -1431,7 +1428,7 @@ intel_vgpu_create_workload(struct intel_vgpu *vgpu, int ring_id,
  {
  	struct intel_vgpu_submission *s = &vgpu->submission;
  	struct list_head *q = workload_q_head(vgpu, ring_id);
@@ -43,7 +44,7 @@ index 7c99bbc3e2b8..affd38238725 100644
  	struct intel_vgpu_workload *workload = NULL;
  	struct drm_i915_private *dev_priv = vgpu->gvt->dev_priv;
  	u64 ring_context_gpa;
-@@ -1416,15 +1413,20 @@ intel_vgpu_create_workload(struct intel_vgpu *vgpu, int ring_id,
+@@ -1457,15 +1454,20 @@ intel_vgpu_create_workload(struct intel_vgpu *vgpu, int ring_id,
  	head &= RB_HEAD_OFF_MASK;
  	tail &= RB_TAIL_OFF_MASK;
  
@@ -74,5 +75,5 @@ index 7c99bbc3e2b8..affd38238725 100644
  
  	gvt_dbg_el("ring id %d begin a new workload\n", ring_id);
 -- 
-2.23.0
+2.7.4
 

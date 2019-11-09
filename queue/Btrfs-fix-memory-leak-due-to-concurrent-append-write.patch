@@ -1,4 +1,4 @@
-From c67d970f0ea8dcc423e112137d34334fa0abb8ec Mon Sep 17 00:00:00 2001
+From 579bc79437a84849323d1c8858e28af368466423 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 30 Sep 2019 10:20:25 +0100
 Subject: [PATCH] Btrfs: fix memory leak due to concurrent append writes with
@@ -102,12 +102,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index 8fe4eb7e5045..27e5b269e729 100644
+index 1c7533db16b0..c5301ca9c63e 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -1591,7 +1591,6 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
+@@ -1600,7 +1600,6 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  	struct btrfs_fs_info *fs_info = btrfs_sb(inode->i_sb);
  	struct btrfs_root *root = BTRFS_I(inode)->root;
  	struct page **pages = NULL;
@@ -115,7 +116,7 @@ index 8fe4eb7e5045..27e5b269e729 100644
  	struct extent_changeset *data_reserved = NULL;
  	u64 release_bytes = 0;
  	u64 lockstart;
-@@ -1611,6 +1610,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
+@@ -1620,6 +1619,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  		return -ENOMEM;
  
  	while (iov_iter_count(i) > 0) {
@@ -123,7 +124,7 @@ index 8fe4eb7e5045..27e5b269e729 100644
  		size_t offset = offset_in_page(pos);
  		size_t sector_offset;
  		size_t write_bytes = min(iov_iter_count(i),
-@@ -1758,9 +1758,20 @@ again:
+@@ -1767,9 +1767,20 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  		if (copied > 0)
  			ret = btrfs_dirty_pages(inode, pages, dirty_pages,
  						pos, copied, &cached_state);
@@ -145,5 +146,5 @@ index 8fe4eb7e5045..27e5b269e729 100644
  					       true);
  		if (ret) {
 -- 
-2.23.0
+2.7.4
 

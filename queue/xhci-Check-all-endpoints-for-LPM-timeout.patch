@@ -1,4 +1,4 @@
-From d500c63f80f2ea08ee300e57da5f2af1c13875f5 Mon Sep 17 00:00:00 2001
+From 76798d7579e2ad8fb8f045c325354a7ee591aac8 Mon Sep 17 00:00:00 2001
 From: Jan Schmidt <jan@centricular.com>
 Date: Fri, 4 Oct 2019 14:59:28 +0300
 Subject: [PATCH] xhci: Check all endpoints for LPM timeout
@@ -18,12 +18,13 @@ Tested-by: Philipp Zabel <p.zabel@pengutronix.de>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-4-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index aed5a65f25bd..a5ba5ace3d00 100644
+index 33ed1ebf5d87..402c103c9396 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
-@@ -4674,12 +4674,12 @@ static int xhci_update_timeout_for_endpoint(struct xhci_hcd *xhci,
+@@ -4661,12 +4661,12 @@ static int xhci_update_timeout_for_endpoint(struct xhci_hcd *xhci,
  	alt_timeout = xhci_call_host_update_timeout_for_endpoint(xhci, udev,
  		desc, state, timeout);
  
@@ -41,5 +42,5 @@ index aed5a65f25bd..a5ba5ace3d00 100644
  		return -E2BIG;
  	}
 -- 
-2.23.0
+2.7.4
 

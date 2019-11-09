@@ -1,4 +1,4 @@
-From 415480dce2ef03bb8335deebd2f402f475443ce0 Mon Sep 17 00:00:00 2001
+From 1900b7c08a5b74ec12729efacff06a1480943ebd Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Mon, 19 Aug 2019 06:40:25 +0000
 Subject: [PATCH] powerpc/603: Fix handling of the DIRTY flag
@@ -26,9 +26,10 @@ Reported-by: Doug Crawford <doug.crawford@intelight-its.com>
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/80432f71194d7ee75b2f5043ecf1501cf1cca1f3.1566196646.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/head_32.S b/arch/powerpc/kernel/head_32.S
-index c8b4f7ed318c..9e6f01abb31e 100644
+index f255e22184b4..534dd2718795 100644
 --- a/arch/powerpc/kernel/head_32.S
 +++ b/arch/powerpc/kernel/head_32.S
 @@ -557,9 +557,9 @@ DataStoreTLBMiss:
@@ -44,5 +45,5 @@ index c8b4f7ed318c..9e6f01abb31e 100644
  	bge-	112f
  	lis	r2, (swapper_pg_dir - PAGE_OFFSET)@ha	/* if kernel address, use */
 -- 
-2.23.0
+2.7.4
 

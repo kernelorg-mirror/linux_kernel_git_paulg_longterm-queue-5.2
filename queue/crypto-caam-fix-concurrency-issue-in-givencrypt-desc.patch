@@ -1,4 +1,4 @@
-From 48f89d2a2920166c35b1c0b69917dbb0390ebec7 Mon Sep 17 00:00:00 2001
+From e8962b5bf9a55d64d150d09a99d5da30bbf13e31 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Horia=20Geant=C4=83?= <horia.geanta@nxp.com>
 Date: Tue, 30 Jul 2019 08:48:33 +0300
 Subject: [PATCH] crypto: caam - fix concurrency issue in givencrypt descriptor
@@ -48,12 +48,13 @@ Cc: <stable@vger.kernel.org> # v4.19+
 Fixes: 1acebad3d8db8 ("crypto: caam - faster aead implementation")
 Signed-off-by: Horia Geantă <horia.geanta@nxp.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/caam/caamalg_desc.c b/drivers/crypto/caam/caamalg_desc.c
-index 72531837571e..28ecef7a481c 100644
+index 1e1a376edc2f..bb47ae5dca38 100644
 --- a/drivers/crypto/caam/caamalg_desc.c
 +++ b/drivers/crypto/caam/caamalg_desc.c
-@@ -503,6 +503,7 @@ void cnstr_shdsc_aead_givencap(u32 * const desc, struct alginfo *cdata,
+@@ -510,6 +510,7 @@ void cnstr_shdsc_aead_givencap(u32 * const desc, struct alginfo *cdata,
  			       const bool is_qi, int era)
  {
  	u32 geniv, moveiv;
@@ -61,7 +62,7 @@ index 72531837571e..28ecef7a481c 100644
  
  	/* Note: Context registers are saved. */
  	init_sh_desc_key_aead(desc, cdata, adata, is_rfc3686, nonce, era);
-@@ -598,6 +599,14 @@ copy_iv:
+@@ -605,6 +606,14 @@ void cnstr_shdsc_aead_givencap(u32 * const desc, struct alginfo *cdata,
  
  	/* Will read cryptlen */
  	append_math_add(desc, VARSEQINLEN, SEQINLEN, REG0, CAAM_CMD_SZ);
@@ -77,7 +78,7 @@ index 72531837571e..28ecef7a481c 100644
  			     FIFOLD_TYPE_MSG1OUT2 | FIFOLD_TYPE_LASTBOTH);
  	append_seq_fifo_store(desc, 0, FIFOST_TYPE_MESSAGE_DATA | KEY_VLF);
 diff --git a/drivers/crypto/caam/caamalg_desc.h b/drivers/crypto/caam/caamalg_desc.h
-index da4a4ee60c80..706007624d82 100644
+index d5ca42ff961a..2af96128ffd5 100644
 --- a/drivers/crypto/caam/caamalg_desc.h
 +++ b/drivers/crypto/caam/caamalg_desc.h
 @@ -12,7 +12,7 @@
@@ -90,5 +91,5 @@ index da4a4ee60c80..706007624d82 100644
  #define DESC_QI_AEAD_DEC_LEN		(DESC_AEAD_DEC_LEN + 3 * CAAM_CMD_SZ)
  #define DESC_QI_AEAD_GIVENC_LEN		(DESC_AEAD_GIVENC_LEN + 3 * CAAM_CMD_SZ)
 -- 
-2.23.0
+2.7.4
 

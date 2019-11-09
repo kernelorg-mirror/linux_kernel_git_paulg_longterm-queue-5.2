@@ -1,4 +1,4 @@
-From d84ea2123f8d27144e3f4d58cd88c9c6ddc799de Mon Sep 17 00:00:00 2001
+From a2513071913326cdf2076d59ead71e40b5a620a7 Mon Sep 17 00:00:00 2001
 From: Marc Kleine-Budde <mkl@pengutronix.de>
 Date: Tue, 13 Aug 2019 16:01:02 +0200
 Subject: [PATCH] can: mcp251x: mcp251x_hw_reset(): allow more time after a
@@ -13,12 +13,13 @@ Fixes: ff06d611a31c ("can: mcp251x: Improve mcp251x_hw_reset()")
 Cc: linux-stable <stable@vger.kernel.org>
 Tested-by: Sean Nyekjaer <sean@geanix.com>
 Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/spi/mcp251x.c b/drivers/net/can/spi/mcp251x.c
-index 1b3ac5f03f5b..74cb19a2bd08 100644
+index 2aec934fab0c..fc29252500c6 100644
 --- a/drivers/net/can/spi/mcp251x.c
 +++ b/drivers/net/can/spi/mcp251x.c
-@@ -606,7 +606,7 @@ static int mcp251x_setup(struct net_device *net, struct spi_device *spi)
+@@ -612,7 +612,7 @@ static int mcp251x_setup(struct net_device *net, struct spi_device *spi)
  static int mcp251x_hw_reset(struct spi_device *spi)
  {
  	struct mcp251x_priv *priv = spi_get_drvdata(spi);
@@ -27,7 +28,7 @@ index 1b3ac5f03f5b..74cb19a2bd08 100644
  	int ret;
  
  	/* Wait for oscillator startup timer after power up */
-@@ -620,10 +620,19 @@ static int mcp251x_hw_reset(struct spi_device *spi)
+@@ -626,10 +626,19 @@ static int mcp251x_hw_reset(struct spi_device *spi)
  	/* Wait for oscillator startup timer after reset */
  	mdelay(MCP251X_OST_DELAY_MS);
  
@@ -52,5 +53,5 @@ index 1b3ac5f03f5b..74cb19a2bd08 100644
  }
  
 -- 
-2.23.0
+2.7.4
 

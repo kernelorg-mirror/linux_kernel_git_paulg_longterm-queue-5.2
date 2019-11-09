@@ -1,4 +1,4 @@
-From f88eb7c0d002a67ef31aeb7850b42ff69abc46dc Mon Sep 17 00:00:00 2001
+From 71a265419348c2ba9a8b7b24e16aded3dd4fd954 Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Fri, 20 Sep 2019 21:54:17 +0200
 Subject: [PATCH] nl80211: validate beacon head
@@ -18,9 +18,10 @@ Cc: stable@vger.kernel.org
 Fixes: ed1b6cc7f80f ("cfg80211/nl80211: add beacon settings")
 Link: https://lore.kernel.org/r/1569009255-I7ac7fbe9436e9d8733439eab8acbbd35e55c74ef@changeid
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/nl80211.c b/net/wireless/nl80211.c
-index d21b1581a665..7386421e2ad3 100644
+index b28aaddbe08e..73891b7c2f8b 100644
 --- a/net/wireless/nl80211.c
 +++ b/net/wireless/nl80211.c
 @@ -201,6 +201,38 @@ cfg80211_get_dev_from_info(struct net *netns, struct genl_info *info)
@@ -62,7 +63,7 @@ index d21b1581a665..7386421e2ad3 100644
  static int validate_ie_attr(const struct nlattr *attr,
  			    struct netlink_ext_ack *extack)
  {
-@@ -338,8 +370,9 @@ const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
+@@ -322,8 +354,9 @@ const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
  
  	[NL80211_ATTR_BEACON_INTERVAL] = { .type = NLA_U32 },
  	[NL80211_ATTR_DTIM_PERIOD] = { .type = NLA_U32 },
@@ -75,5 +76,5 @@ index d21b1581a665..7386421e2ad3 100644
  		NLA_POLICY_VALIDATE_FN(NLA_BINARY, validate_ie_attr,
  				       IEEE80211_MAX_DATA_LEN),
 -- 
-2.23.0
+2.7.4
 

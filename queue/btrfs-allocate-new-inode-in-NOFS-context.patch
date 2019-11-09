@@ -1,4 +1,4 @@
-From 11a19a90870ea5496a8ded69b86f5b476b6d3355 Mon Sep 17 00:00:00 2001
+From 140250b24c254918a7b4cfa97f93a1459ae58587 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Mon, 9 Sep 2019 10:12:04 -0400
 Subject: [PATCH] btrfs: allocate new inode in NOFS context
@@ -112,12 +112,13 @@ Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index a0546401bc0a..0f2754eaa05b 100644
+index 4bdc43e1e53c..40ac00730695 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -6305,13 +6305,16 @@ static struct inode *btrfs_new_inode(struct btrfs_trans_handle *trans,
+@@ -6255,13 +6255,16 @@ static struct inode *btrfs_new_inode(struct btrfs_trans_handle *trans,
  	u32 sizes[2];
  	int nitems = name ? 2 : 1;
  	unsigned long ptr;
@@ -135,5 +136,5 @@ index a0546401bc0a..0f2754eaa05b 100644
  		btrfs_free_path(path);
  		return ERR_PTR(-ENOMEM);
 -- 
-2.23.0
+2.7.4
 

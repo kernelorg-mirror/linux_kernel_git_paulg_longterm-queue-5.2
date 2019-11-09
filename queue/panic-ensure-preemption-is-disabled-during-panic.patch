@@ -1,4 +1,4 @@
-From 20bb759a66be52cf4a9ddd17fddaf509e11490cd Mon Sep 17 00:00:00 2001
+From 4f1192bd1f50f3c5d4ce4c46c5a9d0930516f8a0 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Sun, 6 Oct 2019 17:58:00 -0700
 Subject: [PATCH] panic: ensure preemption is disabled during panic()
@@ -62,12 +62,13 @@ Cc: Feng Tang <feng.tang@intel.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/panic.c b/kernel/panic.c
-index 47e8ebccc22b..f470a038b05b 100644
+index 4d9f55bf7d38..3406a7a31449 100644
 --- a/kernel/panic.c
 +++ b/kernel/panic.c
-@@ -180,6 +180,7 @@ void panic(const char *fmt, ...)
+@@ -179,6 +179,7 @@ void panic(const char *fmt, ...)
  	 * after setting panic_cpu) from invoking panic() again.
  	 */
  	local_irq_disable();
@@ -76,5 +77,5 @@ index 47e8ebccc22b..f470a038b05b 100644
  	/*
  	 * It's possible to come here directly from a panic-assertion and
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From 8a99734081775c012a4a6c442fdef0379fe52bdf Mon Sep 17 00:00:00 2001
+From ab8d16a16a2048134ef4672c1aef740929fe5d28 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Wed, 9 Oct 2019 14:40:13 -0600
 Subject: [PATCH] io_uring: only flush workqueues on fileset removal
@@ -12,12 +12,13 @@ Cc: stable@vger.kernel.org
 Fixes: 6b06314c47e1 ("io_uring: add file set registration")
 Reported-by: Stefan Hajnoczi <stefanha@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index ceb3497bdd2a..2c44648217bd 100644
+index 701936f2bde3..ae250a12e10a 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -2866,8 +2866,12 @@ static void io_finish_async(struct io_ring_ctx *ctx)
+@@ -2353,8 +2353,12 @@ static void io_finish_async(struct io_ring_ctx *ctx)
  static void io_destruct_skb(struct sk_buff *skb)
  {
  	struct io_ring_ctx *ctx = skb->sk->sk_user_data;
@@ -32,5 +33,5 @@ index ceb3497bdd2a..2c44648217bd 100644
  }
  
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From 44efc269db7929f6275a1fa927ef082e533ecde0 Mon Sep 17 00:00:00 2001
+From 7eea4e1d36a9ce57523e245862acbaebaf73ab6d Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 25 Sep 2019 11:29:12 +0200
 Subject: [PATCH] USB: adutux: fix use-after-free on disconnect
@@ -22,12 +22,13 @@ Tested-by: syzbot+0243cb250a51eeefb8cc@syzkaller.appspotmail.com
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20190925092913.8608-1-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/adutux.c b/drivers/usb/misc/adutux.c
-index 344d523b0502..bcc138990e2f 100644
+index 9465fb95d70a..fef855354ee4 100644
 --- a/drivers/usb/misc/adutux.c
 +++ b/drivers/usb/misc/adutux.c
-@@ -762,14 +762,15 @@ static void adu_disconnect(struct usb_interface *interface)
+@@ -764,14 +764,15 @@ static void adu_disconnect(struct usb_interface *interface)
  
  	dev = usb_get_intfdata(interface);
  
@@ -47,5 +48,5 @@ index 344d523b0502..bcc138990e2f 100644
  	if (!dev->open_count)
  		adu_delete(dev);
 -- 
-2.23.0
+2.7.4
 

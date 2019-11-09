@@ -1,4 +1,4 @@
-From bed5ef230943863b9abf5eae226a20fad9a8ff71 Mon Sep 17 00:00:00 2001
+From 88b3aee9a061d19ae9a3f5f3b27d0bc0437857be Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 9 Oct 2019 19:09:42 +0200
 Subject: [PATCH] USB: usb-skeleton: fix NULL-deref on disconnect
@@ -24,12 +24,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191009170944.30057-2-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/usb-skeleton.c b/drivers/usb/usb-skeleton.c
-index 8001d6384c73..c2843fcfa52d 100644
+index 85b01f1fcd80..e0cf11f798c5 100644
 --- a/drivers/usb/usb-skeleton.c
 +++ b/drivers/usb/usb-skeleton.c
-@@ -61,6 +61,7 @@ struct usb_skel {
+@@ -59,6 +59,7 @@ struct usb_skel {
  	spinlock_t		err_lock;		/* lock for errors */
  	struct kref		kref;
  	struct mutex		io_mutex;		/* synchronize I/O with disconnect */
@@ -37,7 +38,7 @@ index 8001d6384c73..c2843fcfa52d 100644
  	wait_queue_head_t	bulk_in_wait;		/* to wait for an ongoing read */
  };
  #define to_skel_dev(d) container_of(d, struct usb_skel, kref)
-@@ -238,7 +239,7 @@ static ssize_t skel_read(struct file *file, char *buffer, size_t count,
+@@ -236,7 +237,7 @@ static ssize_t skel_read(struct file *file, char *buffer, size_t count,
  	if (rv < 0)
  		return rv;
  
@@ -46,7 +47,7 @@ index 8001d6384c73..c2843fcfa52d 100644
  		rv = -ENODEV;
  		goto exit;
  	}
-@@ -420,7 +421,7 @@ static ssize_t skel_write(struct file *file, const char *user_buffer,
+@@ -418,7 +419,7 @@ static ssize_t skel_write(struct file *file, const char *user_buffer,
  
  	/* this lock makes sure we don't submit URBs to gone devices */
  	mutex_lock(&dev->io_mutex);
@@ -55,7 +56,7 @@ index 8001d6384c73..c2843fcfa52d 100644
  		mutex_unlock(&dev->io_mutex);
  		retval = -ENODEV;
  		goto error;
-@@ -571,7 +572,7 @@ static void skel_disconnect(struct usb_interface *interface)
+@@ -569,7 +570,7 @@ static void skel_disconnect(struct usb_interface *interface)
  
  	/* prevent more I/O from starting */
  	mutex_lock(&dev->io_mutex);
@@ -65,5 +66,5 @@ index 8001d6384c73..c2843fcfa52d 100644
  
  	usb_kill_anchored_urbs(&dev->submitted);
 -- 
-2.23.0
+2.7.4
 

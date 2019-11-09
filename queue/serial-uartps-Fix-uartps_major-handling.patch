@@ -1,4 +1,4 @@
-From 5e9bd2d70ae7c00a95a22994abf1eef728649e64 Mon Sep 17 00:00:00 2001
+From 40d71aef75ebc8708fde96c873feb5a9aaf53227 Mon Sep 17 00:00:00 2001
 From: Michal Simek <michal.simek@xilinx.com>
 Date: Fri, 4 Oct 2019 15:04:11 +0200
 Subject: [PATCH] serial: uartps: Fix uartps_major handling
@@ -18,12 +18,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Michal Simek <michal.simek@xilinx.com>
 Link: https://lore.kernel.org/r/d2652cda992833315c4f96f06953eb547f928918.1570194248.git.michal.simek@xilinx.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index da4563aaaf5c..4e55bc327a54 100644
+index 9dcc4d855ddd..efd54a010243 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -1550,7 +1550,6 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1546,7 +1546,6 @@ static int cdns_uart_probe(struct platform_device *pdev)
  		goto err_out_id;
  	}
  
@@ -31,7 +32,7 @@ index da4563aaaf5c..4e55bc327a54 100644
  	cdns_uart_data->cdns_uart_driver = cdns_uart_uart_driver;
  
  	/*
-@@ -1680,6 +1679,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1676,6 +1675,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  		console_port = NULL;
  #endif
  
@@ -39,7 +40,7 @@ index da4563aaaf5c..4e55bc327a54 100644
  	cdns_uart_data->cts_override = of_property_read_bool(pdev->dev.of_node,
  							     "cts-override");
  	return 0;
-@@ -1741,6 +1741,12 @@ static int cdns_uart_remove(struct platform_device *pdev)
+@@ -1737,6 +1737,12 @@ static int cdns_uart_remove(struct platform_device *pdev)
  		console_port = NULL;
  #endif
  
@@ -53,5 +54,5 @@ index da4563aaaf5c..4e55bc327a54 100644
  	return rc;
  }
 -- 
-2.23.0
+2.7.4
 

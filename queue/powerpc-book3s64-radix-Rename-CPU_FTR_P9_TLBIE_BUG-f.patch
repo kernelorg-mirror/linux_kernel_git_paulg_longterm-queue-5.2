@@ -1,4 +1,4 @@
-From 09ce98cacd51fcd0fa0af2f79d1e1d3192f4cbb0 Mon Sep 17 00:00:00 2001
+From 5d01867748083932387147598d04c20189472b26 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Tue, 24 Sep 2019 09:22:52 +0530
 Subject: [PATCH] powerpc/book3s64/radix: Rename CPU_FTR_P9_TLBIE_BUG feature
@@ -15,12 +15,13 @@ Cc: stable@vger.kernel.org # v4.16+
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190924035254.24612-2-aneesh.kumar@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/cputable.h b/arch/powerpc/include/asm/cputable.h
-index a1ebcbc3931f..f080fba48619 100644
+index d05f0c28e515..5885094a043f 100644
 --- a/arch/powerpc/include/asm/cputable.h
 +++ b/arch/powerpc/include/asm/cputable.h
-@@ -209,7 +209,7 @@ static inline void cpu_feature_keys_init(void) { }
+@@ -213,7 +213,7 @@ static inline void cpu_feature_keys_init(void) { }
  #define CPU_FTR_POWER9_DD2_1		LONG_ASM_CONST(0x0000080000000000)
  #define CPU_FTR_P9_TM_HV_ASSIST		LONG_ASM_CONST(0x0000100000000000)
  #define CPU_FTR_P9_TM_XER_SO_BUG	LONG_ASM_CONST(0x0000200000000000)
@@ -29,7 +30,7 @@ index a1ebcbc3931f..f080fba48619 100644
  #define CPU_FTR_P9_TIDR			LONG_ASM_CONST(0x0000800000000000)
  
  #ifndef __ASSEMBLY__
-@@ -457,7 +457,7 @@ static inline void cpu_feature_keys_init(void) { }
+@@ -461,7 +461,7 @@ static inline void cpu_feature_keys_init(void) { }
  	    CPU_FTR_CFAR | CPU_FTR_HVMODE | CPU_FTR_VMX_COPY | \
  	    CPU_FTR_DBELL | CPU_FTR_HAS_PPR | CPU_FTR_ARCH_207S | \
  	    CPU_FTR_TM_COMP | CPU_FTR_ARCH_300 | CPU_FTR_PKEY | \
@@ -39,10 +40,10 @@ index a1ebcbc3931f..f080fba48619 100644
  #define CPU_FTRS_POWER9_DD2_1 (CPU_FTRS_POWER9 | CPU_FTR_POWER9_DD2_1)
  #define CPU_FTRS_POWER9_DD2_2 (CPU_FTRS_POWER9 | CPU_FTR_POWER9_DD2_1 | \
 diff --git a/arch/powerpc/kernel/dt_cpu_ftrs.c b/arch/powerpc/kernel/dt_cpu_ftrs.c
-index 5fc1b527de46..a86486390c70 100644
+index eeaff2085120..4ddf2c7a7fb7 100644
 --- a/arch/powerpc/kernel/dt_cpu_ftrs.c
 +++ b/arch/powerpc/kernel/dt_cpu_ftrs.c
-@@ -706,14 +706,14 @@ static __init void update_tlbie_feature_flag(unsigned long pvr)
+@@ -705,14 +705,14 @@ static __init void update_tlbie_feature_flag(unsigned long pvr)
  		if ((pvr & 0xe000) == 0) {
  			/* Nimbus */
  			if ((pvr & 0xfff) < 0x203)
@@ -61,7 +62,7 @@ index 5fc1b527de46..a86486390c70 100644
  	}
  }
 diff --git a/arch/powerpc/kvm/book3s_hv_rm_mmu.c b/arch/powerpc/kvm/book3s_hv_rm_mmu.c
-index 7186c65c61c9..cfdf232aac34 100644
+index 63e0ce91e29d..7d89b1b10ea5 100644
 --- a/arch/powerpc/kvm/book3s_hv_rm_mmu.c
 +++ b/arch/powerpc/kvm/book3s_hv_rm_mmu.c
 @@ -451,7 +451,7 @@ static void do_tlbies(struct kvm *kvm, unsigned long *rbvalues,
@@ -74,7 +75,7 @@ index 7186c65c61c9..cfdf232aac34 100644
  			 * Need the extra ptesync to make sure we don't
  			 * re-order the tlbie
 diff --git a/arch/powerpc/mm/book3s64/hash_native.c b/arch/powerpc/mm/book3s64/hash_native.c
-index 90ab4f31e2b3..02568dae4695 100644
+index 1322c59cb5dd..9a9ea227e7fa 100644
 --- a/arch/powerpc/mm/book3s64/hash_native.c
 +++ b/arch/powerpc/mm/book3s64/hash_native.c
 @@ -199,7 +199,7 @@ static inline unsigned long  ___tlbie(unsigned long vpn, int psize,
@@ -87,10 +88,10 @@ index 90ab4f31e2b3..02568dae4695 100644
  		asm volatile("ptesync": : :"memory");
  		___tlbie(vpn, psize, apsize, ssize);
 diff --git a/arch/powerpc/mm/book3s64/radix_tlb.c b/arch/powerpc/mm/book3s64/radix_tlb.c
-index 631be42abd33..69fdc004d83f 100644
+index d0cd5271a57c..781924e13ba5 100644
 --- a/arch/powerpc/mm/book3s64/radix_tlb.c
 +++ b/arch/powerpc/mm/book3s64/radix_tlb.c
-@@ -201,7 +201,7 @@ static inline void fixup_tlbie(void)
+@@ -216,7 +216,7 @@ static inline void fixup_tlbie(void)
  	unsigned long pid = 0;
  	unsigned long va = ((1UL << 52) - 1);
  
@@ -99,7 +100,7 @@ index 631be42abd33..69fdc004d83f 100644
  		asm volatile("ptesync": : :"memory");
  		__tlbie_va(va, pid, mmu_get_ap(MMU_PAGE_64K), RIC_FLUSH_TLB);
  	}
-@@ -211,7 +211,7 @@ static inline void fixup_tlbie_lpid(unsigned long lpid)
+@@ -226,7 +226,7 @@ static inline void fixup_tlbie_lpid(unsigned long lpid)
  {
  	unsigned long va = ((1UL << 52) - 1);
  
@@ -109,5 +110,5 @@ index 631be42abd33..69fdc004d83f 100644
  		__tlbie_lpid_va(va, lpid, mmu_get_ap(MMU_PAGE_64K), RIC_FLUSH_TLB);
  	}
 -- 
-2.23.0
+2.7.4
 

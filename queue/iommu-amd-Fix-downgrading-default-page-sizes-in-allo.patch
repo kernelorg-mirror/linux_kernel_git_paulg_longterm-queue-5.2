@@ -1,4 +1,4 @@
-From 6ccb72f8374e17d60b58a7bfd5570496332c54e2 Mon Sep 17 00:00:00 2001
+From 89dd2e1e7d9988be2793b491259faed2b5892237 Mon Sep 17 00:00:00 2001
 From: Andrei Dulea <adulea@amazon.de>
 Date: Fri, 13 Sep 2019 16:42:29 +0200
 Subject: [PATCH] iommu/amd: Fix downgrading default page-sizes in alloc_pte()
@@ -17,12 +17,13 @@ existing mapping, otherwise we might end up acting on garbage PTEs.
 
 Fixes: 6d568ef9a622 ("iommu/amd: Allow downgrading page-sizes in alloc_pte()")
 Signed-off-by: Andrei Dulea <adulea@amazon.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/amd_iommu.c b/drivers/iommu/amd_iommu.c
-index 138547446345..c7e28a8d25d1 100644
+index a0b64c43257a..909a97da6595 100644
 --- a/drivers/iommu/amd_iommu.c
 +++ b/drivers/iommu/amd_iommu.c
-@@ -1490,6 +1490,7 @@ static u64 *alloc_pte(struct protection_domain *domain,
+@@ -1480,6 +1480,7 @@ static u64 *alloc_pte(struct protection_domain *domain,
  		pte_level = PM_PTE_LEVEL(__pte);
  
  		if (!IOMMU_PTE_PRESENT(__pte) ||
@@ -30,7 +31,7 @@ index 138547446345..c7e28a8d25d1 100644
  		    pte_level == PAGE_MODE_7_LEVEL) {
  			page = (u64 *)get_zeroed_page(gfp);
  			if (!page)
-@@ -1500,7 +1501,7 @@ static u64 *alloc_pte(struct protection_domain *domain,
+@@ -1490,7 +1491,7 @@ static u64 *alloc_pte(struct protection_domain *domain,
  			/* pte could have been changed somewhere. */
  			if (cmpxchg64(pte, __pte, __npte) != __pte)
  				free_page((unsigned long)page);
@@ -40,5 +41,5 @@ index 138547446345..c7e28a8d25d1 100644
  
  			continue;
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From cf1b2326b734896734c6e167e41766f9cee7686a Mon Sep 17 00:00:00 2001
+From e9a172c4c1cde8c1a92bea4d4e256028c155e62c Mon Sep 17 00:00:00 2001
 From: Mike Christie <mchristi@redhat.com>
 Date: Thu, 17 Oct 2019 16:27:34 -0500
 Subject: [PATCH] nbd: verify socket is supported during setup
@@ -18,12 +18,13 @@ Fixes: e9e006f5fcf2 ("nbd: fix max number of supported devs")
 Tested-by: Richard W.M. Jones <rjones@redhat.com>
 Signed-off-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index e200c7c9ddc4..a94ee45440b3 100644
+index fcd853d3e940..a49ecfaec571 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -980,6 +980,25 @@ static blk_status_t nbd_queue_rq(struct blk_mq_hw_ctx *hctx,
+@@ -933,6 +933,25 @@ static blk_status_t nbd_queue_rq(struct blk_mq_hw_ctx *hctx,
  	return ret;
  }
  
@@ -49,7 +50,7 @@ index e200c7c9ddc4..a94ee45440b3 100644
  static int nbd_add_socket(struct nbd_device *nbd, unsigned long arg,
  			  bool netlink)
  {
-@@ -989,7 +1008,7 @@ static int nbd_add_socket(struct nbd_device *nbd, unsigned long arg,
+@@ -942,7 +961,7 @@ static int nbd_add_socket(struct nbd_device *nbd, unsigned long arg,
  	struct nbd_sock *nsock;
  	int err;
  
@@ -58,7 +59,7 @@ index e200c7c9ddc4..a94ee45440b3 100644
  	if (!sock)
  		return err;
  
-@@ -1041,7 +1060,7 @@ static int nbd_reconnect_socket(struct nbd_device *nbd, unsigned long arg)
+@@ -994,7 +1013,7 @@ static int nbd_reconnect_socket(struct nbd_device *nbd, unsigned long arg)
  	int i;
  	int err;
  

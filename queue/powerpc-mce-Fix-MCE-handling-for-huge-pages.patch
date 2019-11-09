@@ -1,4 +1,4 @@
-From 99ead78afd1128bfcebe7f88f3b102fb2da09aee Mon Sep 17 00:00:00 2001
+From 40f760b382b2eabea385881df704cf12ec584668 Mon Sep 17 00:00:00 2001
 From: Balbir Singh <bsingharora@gmail.com>
 Date: Tue, 20 Aug 2019 13:43:47 +0530
 Subject: [PATCH] powerpc/mce: Fix MCE handling for huge pages
@@ -19,9 +19,10 @@ Signed-off-by: Santosh Sivaraj <santosh@fossix.org>
 Cc: stable@vger.kernel.org # v4.15+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190820081352.8641-3-santosh@fossix.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/mce_power.c b/arch/powerpc/kernel/mce_power.c
-index a814d2dfb5b0..714a98e0927f 100644
+index e39536aad30d..2177492dd2f6 100644
 --- a/arch/powerpc/kernel/mce_power.c
 +++ b/arch/powerpc/kernel/mce_power.c
 @@ -26,6 +26,7 @@
@@ -55,7 +56,7 @@ index a814d2dfb5b0..714a98e0927f 100644
  	return pte_pfn(*ptep);
  }
  
-@@ -344,7 +350,7 @@ static const struct mce_derror_table mce_p9_derror_table[] = {
+@@ -345,7 +351,7 @@ static const struct mce_derror_table mce_p9_derror_table[] = {
    MCE_INITIATOR_CPU,   MCE_SEV_SEVERE, true },
  { 0, false, 0, 0, 0, 0, 0 } };
  
@@ -64,7 +65,7 @@ index a814d2dfb5b0..714a98e0927f 100644
  					uint64_t *phys_addr)
  {
  	/*
-@@ -541,7 +547,8 @@ static int mce_handle_derror(struct pt_regs *regs,
+@@ -542,7 +548,8 @@ static int mce_handle_derror(struct pt_regs *regs,
  			 * kernel/exception-64s.h
  			 */
  			if (get_paca()->in_mce < MAX_MCE_DEPTH)
@@ -75,5 +76,5 @@ index a814d2dfb5b0..714a98e0927f 100644
  		found = 1;
  	}
 -- 
-2.23.0
+2.7.4
 

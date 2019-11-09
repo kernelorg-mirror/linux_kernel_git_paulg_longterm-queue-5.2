@@ -1,4 +1,4 @@
-From 4d599cd3a097a85a5c68a2c82b9a48cddf9953ec Mon Sep 17 00:00:00 2001
+From 6eee4a6249c5554b9fd4d83f9e53ca3f7ef040ee Mon Sep 17 00:00:00 2001
 From: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Date: Tue, 1 Oct 2019 19:10:33 +0900
 Subject: [PATCH] usb: renesas_usbhs: gadget: Fix usb_ep_set_{halt,wedge}()
@@ -18,12 +18,13 @@ Cc: <stable@vger.kernel.org> # v3.0+
 Signed-off-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Link: https://lore.kernel.org/r/1569924633-322-3-git-send-email-yoshihiro.shimoda.uh@renesas.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/renesas_usbhs/common.h b/drivers/usb/renesas_usbhs/common.h
-index d1a0a35ecfff..0824099b905e 100644
+index 3777af848a35..f62bcfdf05c4 100644
 --- a/drivers/usb/renesas_usbhs/common.h
 +++ b/drivers/usb/renesas_usbhs/common.h
-@@ -211,6 +211,7 @@ struct usbhs_priv;
+@@ -209,6 +209,7 @@ struct usbhs_priv;
  /* DCPCTR */
  #define BSTS		(1 << 15)	/* Buffer Status */
  #define SUREQ		(1 << 14)	/* Sending SETUP Token */
@@ -32,7 +33,7 @@ index d1a0a35ecfff..0824099b905e 100644
  #define	ACLRM		(1 << 9)	/* Buffer Auto-Clear Mode */
  #define SQCLR		(1 << 8)	/* Toggle Bit Clear */
 diff --git a/drivers/usb/renesas_usbhs/fifo.c b/drivers/usb/renesas_usbhs/fifo.c
-index 2a01ceb71641..86637cd066cf 100644
+index 6036cbae8c78..aeb53ec5cc6a 100644
 --- a/drivers/usb/renesas_usbhs/fifo.c
 +++ b/drivers/usb/renesas_usbhs/fifo.c
 @@ -89,7 +89,7 @@ static void __usbhsf_pkt_del(struct usbhs_pkt *pkt)
@@ -56,10 +57,10 @@ index 88d1816bcda2..c3d3cc35cee0 100644
  
  #endif /* RENESAS_USB_FIFO_H */
 diff --git a/drivers/usb/renesas_usbhs/mod_gadget.c b/drivers/usb/renesas_usbhs/mod_gadget.c
-index 2c7523a211c0..e5ef56991dba 100644
+index 821de98e6441..7feac4128a2d 100644
 --- a/drivers/usb/renesas_usbhs/mod_gadget.c
 +++ b/drivers/usb/renesas_usbhs/mod_gadget.c
-@@ -722,6 +722,7 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
+@@ -721,6 +721,7 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
  	struct usbhs_priv *priv = usbhsg_gpriv_to_priv(gpriv);
  	struct device *dev = usbhsg_gpriv_to_dev(gpriv);
  	unsigned long flags;
@@ -67,7 +68,7 @@ index 2c7523a211c0..e5ef56991dba 100644
  
  	dev_dbg(dev, "set halt %d (pipe %d)\n",
  		halt, usbhs_pipe_number(pipe));
-@@ -729,6 +730,18 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
+@@ -728,6 +729,18 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
  	/********************  spin lock ********************/
  	usbhs_lock(priv, flags);
  
@@ -86,7 +87,7 @@ index 2c7523a211c0..e5ef56991dba 100644
  	if (halt)
  		usbhs_pipe_stall(pipe);
  	else
-@@ -739,10 +752,11 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
+@@ -738,10 +751,11 @@ static int __usbhsg_ep_set_halt_wedge(struct usb_ep *ep, int halt, int wedge)
  	else
  		usbhsg_status_clr(gpriv, USBHSG_STATUS_WEDGE);
  
@@ -138,5 +139,5 @@ index 3080423e600c..3b130529408b 100644
  void usbhs_pipe_disable(struct usbhs_pipe *pipe);
  void usbhs_pipe_stall(struct usbhs_pipe *pipe);
 -- 
-2.23.0
+2.7.4
 

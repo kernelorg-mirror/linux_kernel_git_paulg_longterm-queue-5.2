@@ -1,4 +1,4 @@
-From 194c2c74f5532e62c218adeb8e2b683119503907 Mon Sep 17 00:00:00 2001
+From 6ffd304344f8c1b320021b637cc0d8d05e606286 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Fri, 11 Oct 2019 18:19:17 -0400
 Subject: [PATCH] tracing: Get trace_array reference for available_tracers
@@ -15,12 +15,13 @@ accessing the trace_array.
 Cc: stable@vger.kernel.org
 Fixes: 607e2ea167e56 ("tracing: Set up infrastructure to allow tracers for instances")
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 252f79c435f8..fa7d813b04c6 100644
+index c3aabb576fe5..1a65ca0a91f6 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -4355,9 +4355,14 @@ static int show_traces_open(struct inode *inode, struct file *file)
+@@ -4353,9 +4353,14 @@ static int show_traces_open(struct inode *inode, struct file *file)
  	if (tracing_disabled)
  		return -ENODEV;
  
@@ -36,7 +37,7 @@ index 252f79c435f8..fa7d813b04c6 100644
  
  	m = file->private_data;
  	m->private = tr;
-@@ -4365,6 +4370,14 @@ static int show_traces_open(struct inode *inode, struct file *file)
+@@ -4363,6 +4368,14 @@ static int show_traces_open(struct inode *inode, struct file *file)
  	return 0;
  }
  
@@ -51,7 +52,7 @@ index 252f79c435f8..fa7d813b04c6 100644
  static ssize_t
  tracing_write_stub(struct file *filp, const char __user *ubuf,
  		   size_t count, loff_t *ppos)
-@@ -4395,8 +4408,8 @@ static const struct file_operations tracing_fops = {
+@@ -4393,8 +4406,8 @@ static const struct file_operations tracing_fops = {
  static const struct file_operations show_traces_fops = {
  	.open		= show_traces_open,
  	.read		= seq_read,
@@ -62,5 +63,5 @@ index 252f79c435f8..fa7d813b04c6 100644
  
  static ssize_t
 -- 
-2.23.0
+2.7.4
 

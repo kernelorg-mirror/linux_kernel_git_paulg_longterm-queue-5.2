@@ -1,4 +1,4 @@
-From 9c47b18cf722184f32148784189fca945a7d0561 Mon Sep 17 00:00:00 2001
+From aa63fc081f710392ddc5b78147ec5f3909f8063e Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Fri, 20 Sep 2019 07:23:40 -0400
 Subject: [PATCH] pNFS: Ensure we do clear the return-on-close layout stateid
@@ -14,9 +14,10 @@ as invalid.
 Fixes: 1c5bd76d17cca ("pNFS: Enable layoutreturn operation for...")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pnfs.c b/fs/nfs/pnfs.c
-index 4525d5acae38..0418b198edd3 100644
+index bfe1f4625f60..33c2ef416564 100644
 --- a/fs/nfs/pnfs.c
 +++ b/fs/nfs/pnfs.c
 @@ -1449,10 +1449,15 @@ void pnfs_roc_release(struct nfs4_layoutreturn_args *args,
@@ -38,5 +39,5 @@ index 4525d5acae38..0418b198edd3 100644
  	pnfs_layoutreturn_free_lsegs(lo, arg_stateid, &args->range,
  			res_stateid);
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From 5b6807de11445c05b537df8324f5d7ab1c2782f9 Mon Sep 17 00:00:00 2001
+From ffc8ec344f9c4d032ebb118c252ab3f628cf2b13 Mon Sep 17 00:00:00 2001
 From: Vitaly Wool <vitalywool@gmail.com>
 Date: Sun, 6 Oct 2019 17:58:22 -0700
 Subject: [PATCH] mm/z3fold.c: claim page in the beginning of free
@@ -28,12 +28,13 @@ Cc: Markus Linnala <markus.linnala@gmail.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/z3fold.c b/mm/z3fold.c
-index 05bdf90646e7..6d3d3f698ebb 100644
+index 8f87c05a27e1..c5f9f9328af8 100644
 --- a/mm/z3fold.c
 +++ b/mm/z3fold.c
-@@ -998,9 +998,11 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
+@@ -1000,9 +1000,11 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
  	struct z3fold_header *zhdr;
  	struct page *page;
  	enum buddy bud;
@@ -45,7 +46,7 @@ index 05bdf90646e7..6d3d3f698ebb 100644
  
  	if (test_bit(PAGE_HEADLESS, &page->private)) {
  		/* if a headless page is under reclaim, just leave.
-@@ -1008,7 +1010,7 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
+@@ -1010,7 +1012,7 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
  		 * has not been set before, we release this page
  		 * immediately so we don't care about its value any more.
  		 */
@@ -54,7 +55,7 @@ index 05bdf90646e7..6d3d3f698ebb 100644
  			spin_lock(&pool->lock);
  			list_del(&page->lru);
  			spin_unlock(&pool->lock);
-@@ -1044,13 +1046,15 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
+@@ -1046,13 +1048,15 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
  		atomic64_dec(&pool->pages_nr);
  		return;
  	}
@@ -71,7 +72,7 @@ index 05bdf90646e7..6d3d3f698ebb 100644
  		return;
  	}
  	if (zhdr->cpu < 0 || !cpu_online(zhdr->cpu)) {
-@@ -1060,10 +1064,12 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
+@@ -1062,10 +1066,12 @@ static void z3fold_free(struct z3fold_pool *pool, unsigned long handle)
  		zhdr->cpu = -1;
  		kref_get(&zhdr->refcount);
  		do_compact_page(zhdr, true);
@@ -85,5 +86,5 @@ index 05bdf90646e7..6d3d3f698ebb 100644
  }
  
 -- 
-2.23.0
+2.7.4
 

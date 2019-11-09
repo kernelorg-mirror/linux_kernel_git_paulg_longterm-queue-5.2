@@ -1,4 +1,4 @@
-From 677733e296b5c7a37c47da391fc70a43dc40bd67 Mon Sep 17 00:00:00 2001
+From 618d7c58521a3f7a80beb4f76830ecaaa661fd1c Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Tue, 24 Sep 2019 09:22:51 +0530
 Subject: [PATCH] powerpc/book3s64/mm: Don't do tlbie fixup for some hardware
@@ -21,12 +21,13 @@ Cc: stable@vger.kernel.org # v4.16+
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190924035254.24612-1-aneesh.kumar@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/dt_cpu_ftrs.c b/arch/powerpc/kernel/dt_cpu_ftrs.c
-index bceee2fde885..5fc1b527de46 100644
+index bd95318d2202..eeaff2085120 100644
 --- a/arch/powerpc/kernel/dt_cpu_ftrs.c
 +++ b/arch/powerpc/kernel/dt_cpu_ftrs.c
-@@ -692,9 +692,35 @@ static bool __init cpufeatures_process_feature(struct dt_cpu_feature *f)
+@@ -691,9 +691,35 @@ static bool __init cpufeatures_process_feature(struct dt_cpu_feature *f)
  	return true;
  }
  
@@ -63,7 +64,7 @@ index bceee2fde885..5fc1b527de46 100644
  
  	/*
  	 * Not all quirks can be derived from the cpufeatures device tree.
-@@ -713,10 +739,10 @@ static __init void cpufeatures_cpu_quirks(void)
+@@ -712,10 +738,10 @@ static __init void cpufeatures_cpu_quirks(void)
  
  	if ((version & 0xffff0000) == 0x004e0000) {
  		cur_cpu_spec->cpu_features &= ~(CPU_FTR_DAWR);
@@ -76,5 +77,5 @@ index bceee2fde885..5fc1b527de46 100644
  	 * PKEY was not in the initial base or feature node
  	 * specification, but it should become optional in the next
 -- 
-2.23.0
+2.7.4
 

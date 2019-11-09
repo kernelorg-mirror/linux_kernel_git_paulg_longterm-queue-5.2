@@ -1,4 +1,4 @@
-From acab713177377d9e0889c46bac7ff0cfb9a90c4d Mon Sep 17 00:00:00 2001
+From 687fa64cea6afbbe5856f08ddcc7242be2262d1f Mon Sep 17 00:00:00 2001
 From: Florian Westphal <fw@strlen.de>
 Date: Thu, 19 Sep 2019 16:56:44 +0200
 Subject: [PATCH] netfilter: nf_tables: allow lookups in dynamic sets
@@ -62,12 +62,13 @@ allow supported combinations only.
 Fixes: 8aeff920dcc9b3f ("netfilter: nf_tables: add stateful object reference to set elements")
 Signed-off-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index 4a5d6ef2b706..6dc46f9b5f7b 100644
+index 8e4cdae2c4f1..4d8714d78192 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -3562,8 +3562,11 @@ static int nf_tables_newset(struct net *net, struct sock *nlsk,
+@@ -3521,8 +3521,11 @@ static int nf_tables_newset(struct net *net, struct sock *nlsk,
  			      NFT_SET_OBJECT))
  			return -EINVAL;
  		/* Only one of these operations is supported */
@@ -96,5 +97,5 @@ index c0560bf3c31b..660bad688e2b 100644
  	err = nft_validate_register_load(priv->sreg, set->klen);
  	if (err < 0)
 -- 
-2.23.0
+2.7.4
 

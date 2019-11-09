@@ -1,4 +1,4 @@
-From ea298e6ee8b34b3ed4366be7eb799d0650ebe555 Mon Sep 17 00:00:00 2001
+From 6caeec759425c4cd53a9d54a55face09036bce16 Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Tue, 17 Sep 2019 20:04:04 +0200
 Subject: [PATCH] s390/cio: avoid calling strlen on null pointer
@@ -34,9 +34,10 @@ buffer pointer to NULL and explicit check for that is required.
 Cc: stable@vger.kernel.org
 Reviewed-by: Sebastian Ott <sebott@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/cio/ccwgroup.c b/drivers/s390/cio/ccwgroup.c
-index c522e9313c50..ae66875a934d 100644
+index 4ebf6d4fc66c..c2e04d7e05eb 100644
 --- a/drivers/s390/cio/ccwgroup.c
 +++ b/drivers/s390/cio/ccwgroup.c
 @@ -372,7 +372,7 @@ int ccwgroup_create_dev(struct device *parent, struct ccwgroup_driver *gdrv,
@@ -49,5 +50,5 @@ index c522e9313c50..ae66875a934d 100644
  		goto error;
  	}
 -- 
-2.23.0
+2.7.4
 

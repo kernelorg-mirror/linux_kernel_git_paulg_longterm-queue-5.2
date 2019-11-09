@@ -1,4 +1,4 @@
-From 4203e968947071586a98b5314fd7ffdea3b4f971 Mon Sep 17 00:00:00 2001
+From 673ec59397b7d2d157ce0532873c9776607577b9 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Mon, 30 Sep 2019 16:27:25 -0400
 Subject: [PATCH] btrfs: fix incorrect updating of log root tree
@@ -41,12 +41,13 @@ Reviewed-by: Chris Mason <clm@fb.com>
 Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index 77b6797fcac3..2488eb4b70fc 100644
+index 1bfd7e34f31e..c6bafb8b5f42 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -2932,7 +2932,8 @@ out:
+@@ -2932,7 +2932,8 @@ static int walk_log_tree(struct btrfs_trans_handle *trans,
   * in the tree of log roots
   */
  static int update_log_root(struct btrfs_trans_handle *trans,
@@ -77,7 +78,7 @@ index 77b6797fcac3..2488eb4b70fc 100644
  	int log_transid = 0;
  	struct btrfs_log_ctx root_log_ctx;
  	struct blk_plug plug;
-@@ -3104,17 +3106,25 @@ int btrfs_sync_log(struct btrfs_trans_handle *trans,
+@@ -3104,18 +3106,26 @@ int btrfs_sync_log(struct btrfs_trans_handle *trans,
  		goto out;
  	}
  
@@ -100,15 +101,16 @@ index 77b6797fcac3..2488eb4b70fc 100644
  	root->log_transid++;
  	log->log_transid = root->log_transid;
  	root->log_start_pid = 0;
--	/*
+ 	/*
 -	 * Update or create log root item under the root's log_mutex to prevent
 -	 * races with concurrent log syncs that can lead to failure to update
 -	 * log root item because it was not created yet.
 -	 */
 -	ret = update_log_root(trans, log);
- 	/*
+-	/*
  	 * IO has been started, blocks of the log tree have WRITTEN flag set
  	 * in their headers. new modifications of the log will be written to
+ 	 * new positions. so it's safe to allow log writers to go in.
 @@ -3135,6 +3145,14 @@ int btrfs_sync_log(struct btrfs_trans_handle *trans,
  	mutex_unlock(&log_root_tree->log_mutex);
  
@@ -125,5 +127,5 @@ index 77b6797fcac3..2488eb4b70fc 100644
  		/* atomic_dec_and_test implies a barrier */
  		cond_wake_up_nomb(&log_root_tree->log_writer_wait);
 -- 
-2.23.0
+2.7.4
 

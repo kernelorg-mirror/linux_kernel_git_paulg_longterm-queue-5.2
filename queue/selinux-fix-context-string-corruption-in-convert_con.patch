@@ -1,4 +1,4 @@
-From 2a5243937c700ffe6a28e6557a4562a9ab0a17a4 Mon Sep 17 00:00:00 2001
+From bc0dc0d86f86265db7b07f1b4f3a8766efec454d Mon Sep 17 00:00:00 2001
 From: Ondrej Mosnacek <omosnace@redhat.com>
 Date: Thu, 3 Oct 2019 15:59:22 +0200
 Subject: [PATCH] selinux: fix context string corruption in convert_context()
@@ -31,12 +31,13 @@ Fixes: ee1a84fdfeed ("selinux: overhaul sidtab to fix bug and improve performanc
 Signed-off-by: Ondrej Mosnacek <omosnace@redhat.com>
 Acked-by: Stephen Smalley <sds@tycho.nsa.gov>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
-index ca56cd045bf9..39c317099d8d 100644
+index d3f5568c1f60..3585ef8c4836 100644
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
-@@ -1948,7 +1948,14 @@ static int convert_context(struct context *oldc, struct context *newc, void *p)
+@@ -1947,7 +1947,14 @@ static int convert_context(struct context *oldc, struct context *newc, void *p)
  		rc = string_to_context_struct(args->newp, NULL, s,
  					      newc, SECSID_NULL);
  		if (rc == -EINVAL) {
@@ -53,5 +54,5 @@ index ca56cd045bf9..39c317099d8d 100644
  			newc->str = s;
  			newc->len = oldc->len;
 -- 
-2.23.0
+2.7.4
 

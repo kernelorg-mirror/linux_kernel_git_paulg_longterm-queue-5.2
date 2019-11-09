@@ -1,4 +1,4 @@
-From 86aa66687442ef45909ff9814b82b4d2bb892294 Mon Sep 17 00:00:00 2001
+From 0429b61574d21052f98ee11b2b5bbaeb1290ce10 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Fri, 9 Aug 2019 13:17:26 +0530
 Subject: [PATCH] =?UTF-8?q?libnvdimm:=20Fix=20endian=20conversion=20issues?=
@@ -19,6 +19,7 @@ Reviewed-by: Vishal Verma <vishal.l.verma@intel.com>
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Link: https://lore.kernel.org/r/20190809074726.27815-1-aneesh.kumar@linux.ibm.com
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvdimm/btt.c b/drivers/nvdimm/btt.c
 index a8d56887ec88..3e9f45aec8d1 100644
@@ -48,7 +49,7 @@ index a8d56887ec88..3e9f45aec8d1 100644
  			ret = arena_clear_freelist_error(arena, i);
  			if (ret)
 diff --git a/drivers/nvdimm/namespace_devs.c b/drivers/nvdimm/namespace_devs.c
-index 43401325c874..cca0a3ba1d2c 100644
+index a434a5964cb9..d1a062d6ff70 100644
 --- a/drivers/nvdimm/namespace_devs.c
 +++ b/drivers/nvdimm/namespace_devs.c
 @@ -1987,7 +1987,7 @@ static struct device *create_namespace_pmem(struct nd_region *nd_region,
@@ -73,5 +74,5 @@ index 43401325c874..cca0a3ba1d2c 100644
  		i = add_namespace_resource(nd_region, nd_label, devs, count);
  		if (i < 0)
 -- 
-2.23.0
+2.7.4
 

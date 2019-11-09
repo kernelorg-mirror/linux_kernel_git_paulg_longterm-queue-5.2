@@ -1,4 +1,4 @@
-From c03101ff4f74bb30679c1a03d551ecbef1024bf6 Mon Sep 17 00:00:00 2001
+From 5723fbf3c2032c4c22827ca52a649e23fb3a80df Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Fri, 4 Oct 2019 14:59:26 +0300
 Subject: [PATCH] xhci: Fix false warning message about wrong bounce buffer
@@ -21,12 +21,13 @@ Fixes: 597c56e372da ("xhci: update bounce buffer with correct sg num")
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-2-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-ring.c b/drivers/usb/host/xhci-ring.c
-index 9741cdeea9d7..85ceb43e3405 100644
+index 121782e22c01..aa7231f518f6 100644
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
-@@ -3202,10 +3202,10 @@ static int xhci_align_td(struct xhci_hcd *xhci, struct urb *urb, u32 enqd_len,
+@@ -3177,10 +3177,10 @@ static int xhci_align_td(struct xhci_hcd *xhci, struct urb *urb, u32 enqd_len,
  	if (usb_urb_dir_out(urb)) {
  		len = sg_pcopy_to_buffer(urb->sg, urb->num_sgs,
  				   seg->bounce_buf, new_buff_len, enqd_len);
@@ -40,5 +41,5 @@ index 9741cdeea9d7..85ceb43e3405 100644
  						 max_pkt, DMA_TO_DEVICE);
  	} else {
 -- 
-2.23.0
+2.7.4
 

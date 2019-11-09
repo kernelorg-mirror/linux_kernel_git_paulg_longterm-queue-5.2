@@ -1,4 +1,4 @@
-From 56090a3902c80c296e822d11acdb6a101b322c52 Mon Sep 17 00:00:00 2001
+From c0c3818ebf87e115fab1d3c32d56ecd1068e8c8b Mon Sep 17 00:00:00 2001
 From: Alexey Kardashevskiy <aik@ozlabs.ru>
 Date: Thu, 18 Jul 2019 15:11:36 +1000
 Subject: [PATCH] powerpc/powernv/ioda: Fix race in TCE level allocation
@@ -19,12 +19,13 @@ CC: stable@vger.kernel.org # v4.19+
 Signed-off-by: Alexey Kardashevskiy <aik@ozlabs.ru>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190718051139.74787-2-aik@ozlabs.ru
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/powernv/pci-ioda-tce.c b/arch/powerpc/platforms/powernv/pci-ioda-tce.c
-index e28f03e1eb5e..8d6569590161 100644
+index c75ec37bf0cd..a0b9c0c23ed2 100644
 --- a/arch/powerpc/platforms/powernv/pci-ioda-tce.c
 +++ b/arch/powerpc/platforms/powernv/pci-ioda-tce.c
-@@ -48,6 +48,9 @@ static __be64 *pnv_alloc_tce_level(int nid, unsigned int shift)
+@@ -49,6 +49,9 @@ static __be64 *pnv_alloc_tce_level(int nid, unsigned int shift)
  	return addr;
  }
  
@@ -34,7 +35,7 @@ index e28f03e1eb5e..8d6569590161 100644
  static __be64 *pnv_tce(struct iommu_table *tbl, bool user, long idx, bool alloc)
  {
  	__be64 *tmp = user ? tbl->it_userspace : (__be64 *) tbl->it_base;
-@@ -57,9 +60,9 @@ static __be64 *pnv_tce(struct iommu_table *tbl, bool user, long idx, bool alloc)
+@@ -58,9 +61,9 @@ static __be64 *pnv_tce(struct iommu_table *tbl, bool user, long idx, bool alloc)
  
  	while (level) {
  		int n = (idx & mask) >> (level * shift);
@@ -46,7 +47,7 @@ index e28f03e1eb5e..8d6569590161 100644
  			__be64 *tmp2;
  
  			if (!alloc)
-@@ -70,10 +73,15 @@ static __be64 *pnv_tce(struct iommu_table *tbl, bool user, long idx, bool alloc)
+@@ -71,10 +74,15 @@ static __be64 *pnv_tce(struct iommu_table *tbl, bool user, long idx, bool alloc)
  			if (!tmp2)
  				return NULL;
  
@@ -66,5 +67,5 @@ index e28f03e1eb5e..8d6569590161 100644
  		tmp = __va(tce & ~(TCE_PCI_READ | TCE_PCI_WRITE));
  		idx &= ~mask;
 -- 
-2.23.0
+2.7.4
 

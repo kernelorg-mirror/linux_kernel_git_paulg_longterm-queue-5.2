@@ -1,4 +1,4 @@
-From 9a31535859bfd8d1c3ed391f5e9247cd87bb7909 Mon Sep 17 00:00:00 2001
+From 4e6a2cc12d82afbf2a38fca59b8a9c6cea173720 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 1 Oct 2019 10:49:06 +0200
 Subject: [PATCH] USB: usblp: fix runtime PM after driver unbind
@@ -18,9 +18,10 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191001084908.2003-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/class/usblp.c b/drivers/usb/class/usblp.c
-index 7fea4999d352..fb8bd60c83f4 100644
+index 407a7a6198a2..502e9bf1746f 100644
 --- a/drivers/usb/class/usblp.c
 +++ b/drivers/usb/class/usblp.c
 @@ -461,10 +461,12 @@ static int usblp_release(struct inode *inode, struct file *file)
@@ -40,5 +41,5 @@ index 7fea4999d352..fb8bd60c83f4 100644
  	mutex_unlock(&usblp_mutex);
  	return 0;
 -- 
-2.23.0
+2.7.4
 

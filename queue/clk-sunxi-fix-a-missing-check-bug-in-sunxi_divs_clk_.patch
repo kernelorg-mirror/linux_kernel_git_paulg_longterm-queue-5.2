@@ -1,4 +1,4 @@
-From fcdf445ff42f036d22178b49cf64e92d527c1330 Mon Sep 17 00:00:00 2001
+From f0d033d59d6b9967a923119c882132e114f4e625 Mon Sep 17 00:00:00 2001
 From: Gen Zhang <blackgod016574@gmail.com>
 Date: Tue, 28 May 2019 10:18:51 +0800
 Subject: [PATCH] clk-sunxi: fix a missing-check bug in sunxi_divs_clk_setup()
@@ -10,12 +10,13 @@ It returns NULL when fails. 'derived_name' should be checked.
 
 Signed-off-by: Gen Zhang <blackgod016574@gmail.com>
 Signed-off-by: Maxime Ripard <maxime.ripard@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/sunxi/clk-sunxi.c b/drivers/clk/sunxi/clk-sunxi.c
-index f5b1c0067365..830bfb7f5e6b 100644
+index 623fda5e911f..d3a43381a792 100644
 --- a/drivers/clk/sunxi/clk-sunxi.c
 +++ b/drivers/clk/sunxi/clk-sunxi.c
-@@ -989,6 +989,8 @@ static struct clk ** __init sunxi_divs_clk_setup(struct device_node *node,
+@@ -980,6 +980,8 @@ static struct clk ** __init sunxi_divs_clk_setup(struct device_node *node,
  		if (endp) {
  			derived_name = kstrndup(clk_name, endp - clk_name,
  						GFP_KERNEL);

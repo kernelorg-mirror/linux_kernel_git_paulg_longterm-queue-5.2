@@ -1,4 +1,4 @@
-From c82e5ac7fe3570a269c0929bf7899f62048e7dbc Mon Sep 17 00:00:00 2001
+From cacd95314513ce08c6805a9f76149d92151d6243 Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <piastryyy@gmail.com>
 Date: Mon, 30 Sep 2019 10:06:19 -0700
 Subject: [PATCH] CIFS: Force revalidate inode when dentry is stale
@@ -17,9 +17,10 @@ to be returned to the user space when openning a file.
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index 3bae2e53f0b8..5dcc95b38310 100644
+index efaf7a3631ba..86a63600837e 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
 @@ -414,6 +414,7 @@ int cifs_get_inode_info_unix(struct inode **pinode,
@@ -38,7 +39,7 @@ index 3bae2e53f0b8..5dcc95b38310 100644
  			rc = -ESTALE;
  			goto cgiiu_exit;
  		}
-@@ -933,6 +935,7 @@ cifs_get_inode_info(struct inode **inode, const char *full_path,
+@@ -926,6 +928,7 @@ cifs_get_inode_info(struct inode **inode, const char *full_path,
  		/* if uniqueid is different, return error */
  		if (unlikely(cifs_sb->mnt_cifs_flags & CIFS_MOUNT_SERVER_INUM &&
  		    CIFS_I(*inode)->uniqueid != fattr.cf_uniqueid)) {
@@ -46,7 +47,7 @@ index 3bae2e53f0b8..5dcc95b38310 100644
  			rc = -ESTALE;
  			goto cgii_exit;
  		}
-@@ -940,6 +943,7 @@ cifs_get_inode_info(struct inode **inode, const char *full_path,
+@@ -933,6 +936,7 @@ cifs_get_inode_info(struct inode **inode, const char *full_path,
  		/* if filetype is different, return error */
  		if (unlikely(((*inode)->i_mode & S_IFMT) !=
  		    (fattr.cf_mode & S_IFMT))) {
@@ -55,5 +56,5 @@ index 3bae2e53f0b8..5dcc95b38310 100644
  			goto cgii_exit;
  		}
 -- 
-2.23.0
+2.7.4
 

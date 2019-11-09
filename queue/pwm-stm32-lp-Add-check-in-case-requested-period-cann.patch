@@ -1,4 +1,4 @@
-From c91e3234c6035baf5a79763cb4fcd5d23ce75c2b Mon Sep 17 00:00:00 2001
+From 6e9d3924d4dd83254426f8ae6d978a395985be76 Mon Sep 17 00:00:00 2001
 From: Fabrice Gasnier <fabrice.gasnier@st.com>
 Date: Wed, 18 Sep 2019 16:54:21 +0200
 Subject: [PATCH] pwm: stm32-lp: Add check in case requested period cannot be
@@ -21,12 +21,13 @@ Add a check to report an error is such a case.
 Signed-off-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Reviewed-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Signed-off-by: Thierry Reding <thierry.reding@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pwm/pwm-stm32-lp.c b/drivers/pwm/pwm-stm32-lp.c
-index 21cb260dc2c0..67fca62524dc 100644
+index 0059b24cfdc3..28e1f6413476 100644
 --- a/drivers/pwm/pwm-stm32-lp.c
 +++ b/drivers/pwm/pwm-stm32-lp.c
-@@ -59,6 +59,12 @@ static int stm32_pwm_lp_apply(struct pwm_chip *chip, struct pwm_device *pwm,
+@@ -58,6 +58,12 @@ static int stm32_pwm_lp_apply(struct pwm_chip *chip, struct pwm_device *pwm,
  	/* Calculate the period and prescaler value */
  	div = (unsigned long long)clk_get_rate(priv->clk) * state->period;
  	do_div(div, NSEC_PER_SEC);
@@ -40,5 +41,5 @@ index 21cb260dc2c0..67fca62524dc 100644
  	while (div > STM32_LPTIM_MAX_ARR) {
  		presc++;
 -- 
-2.23.0
+2.7.4
 

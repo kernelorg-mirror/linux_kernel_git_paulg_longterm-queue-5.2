@@ -1,4 +1,4 @@
-From 8d4ba9c931bc384bcc6889a43915aaaf19d3e499 Mon Sep 17 00:00:00 2001
+From f80ea4281342a64d36806360928d8f5e7d388d60 Mon Sep 17 00:00:00 2001
 From: Paul Mackerras <paulus@ozlabs.org>
 Date: Tue, 13 Aug 2019 20:01:00 +1000
 Subject: [PATCH] KVM: PPC: Book3S HV: Don't push XIVE context when not using
@@ -27,9 +27,10 @@ Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
 Reviewed-by: Cédric Le Goater <clg@kaod.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190813100100.GC9567@blackberry
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_hv_rmhandlers.S b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
-index 2e7e788eb0cf..07181d0dfcb7 100644
+index 337e64468d78..44e226dcae89 100644
 --- a/arch/powerpc/kvm/book3s_hv_rmhandlers.S
 +++ b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
 @@ -942,6 +942,8 @@ ALT_FTR_SECTION_END_IFCLR(CPU_FTR_ARCH_300)
@@ -72,7 +73,7 @@ index 09f838aa3138..586867e46e51 100644
  	for (i = 0; i < KVMPPC_XIVE_Q_COUNT; i++) {
  		struct xive_q *q = &xc->queues[i];
 diff --git a/arch/powerpc/kvm/book3s_xive_native.c b/arch/powerpc/kvm/book3s_xive_native.c
-index 368427fcad20..11b91b46fc39 100644
+index 1f34ec8f82d1..5d7523292ddd 100644
 --- a/arch/powerpc/kvm/book3s_xive_native.c
 +++ b/arch/powerpc/kvm/book3s_xive_native.c
 @@ -81,6 +81,9 @@ void kvmppc_xive_native_cleanup_vcpu(struct kvm_vcpu *vcpu)
@@ -86,5 +87,5 @@ index 368427fcad20..11b91b46fc39 100644
  	for (i = 0; i < KVMPPC_XIVE_Q_COUNT; i++) {
  		kvmppc_xive_native_cleanup_queue(vcpu, i);
 -- 
-2.23.0
+2.7.4
 

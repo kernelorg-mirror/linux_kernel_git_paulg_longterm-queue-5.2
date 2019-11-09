@@ -1,4 +1,4 @@
-From 442f1e746e8187b9deb1590176f6b0ff19686b11 Mon Sep 17 00:00:00 2001
+From c7a22994c061b7bbb3174af659a874a8b4b93ddb Mon Sep 17 00:00:00 2001
 From: Brian Norris <briannorris@chromium.org>
 Date: Mon, 30 Sep 2019 14:45:22 -0700
 Subject: [PATCH] firmware: google: increment VPD key_len properly
@@ -23,12 +23,13 @@ Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Reviewed-by: Guenter Roeck <groeck@chromium.org>
 Link: https://lore.kernel.org/r/20190930214522.240680-1-briannorris@chromium.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/google/vpd_decode.c b/drivers/firmware/google/vpd_decode.c
-index dda525c0f968..5c6f2a74f104 100644
+index 584d0d56491f..e55d44c737cf 100644
 --- a/drivers/firmware/google/vpd_decode.c
 +++ b/drivers/firmware/google/vpd_decode.c
-@@ -52,7 +52,7 @@ static int vpd_decode_entry(const u32 max_len, const u8 *input_buf,
+@@ -54,7 +54,7 @@ static int vpd_decode_entry(const u32 max_len, const u8 *input_buf,
  	if (max_len - consumed < *entry_len)
  		return VPD_FAIL;
  
@@ -38,5 +39,5 @@ index dda525c0f968..5c6f2a74f104 100644
  	return VPD_OK;
  }
 -- 
-2.23.0
+2.7.4
 

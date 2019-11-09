@@ -1,4 +1,4 @@
-From 47f50d61076523e1a0d5a070062c2311320eeca8 Mon Sep 17 00:00:00 2001
+From 4d53c469cb044f05f9a798a2a5b150854f48dee5 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Fri, 4 Oct 2019 14:59:29 +0300
 Subject: [PATCH] xhci: Fix USB 3.1 capability detection on early xHCI 1.1 spec
@@ -25,12 +25,13 @@ Cc: Loïc Yhuel <loic.yhuel@gmail.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/1570190373-30684-5-git-send-email-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index a5ba5ace3d00..aec69d294973 100644
+index 402c103c9396..5ec5b27ee8a5 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
-@@ -5079,11 +5079,18 @@ int xhci_gen_setup(struct usb_hcd *hcd, xhci_get_quirks_t get_quirks)
+@@ -5066,11 +5066,18 @@ int xhci_gen_setup(struct usb_hcd *hcd, xhci_get_quirks_t get_quirks)
  		hcd->has_tt = 1;
  	} else {
  		/*
@@ -54,5 +55,5 @@ index a5ba5ace3d00..aec69d294973 100644
  		switch (minor_rev) {
  		case 2:
 -- 
-2.23.0
+2.7.4
 

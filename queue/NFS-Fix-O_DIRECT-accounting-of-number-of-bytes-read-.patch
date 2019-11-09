@@ -1,4 +1,4 @@
-From 031d73ed768a40684f3ca21992265ffdb6a270bf Mon Sep 17 00:00:00 2001
+From 373cf87f49e864c86e7276b71ef72a7d9420826e Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Mon, 30 Sep 2019 14:02:56 -0400
 Subject: [PATCH] NFS: Fix O_DIRECT accounting of number of bytes read/written
@@ -21,6 +21,7 @@ Fixes: 1ccbad9f9f9bd ("nfs: fix DIO good bytes calculation")
 Cc: stable@vger.kernel.org # 4.1+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/direct.c b/fs/nfs/direct.c
 index 222d7115db71..98a9a0bcdf38 100644
@@ -149,5 +150,5 @@ index 222d7115db71..98a9a0bcdf38 100644
  			if (dreq->flags == NFS_ODIRECT_RESCHED_WRITES)
  				request_commit = true;
 -- 
-2.23.0
+2.7.4
 

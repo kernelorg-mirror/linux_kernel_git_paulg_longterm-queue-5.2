@@ -1,4 +1,4 @@
-From 959c5d5134786b4988b6fdd08e444aa67d1667ed Mon Sep 17 00:00:00 2001
+From 855a664d8c47fb89031be7a597857451614db567 Mon Sep 17 00:00:00 2001
 From: Paul Mackerras <paulus@ozlabs.org>
 Date: Tue, 13 Aug 2019 20:03:49 +1000
 Subject: [PATCH] KVM: PPC: Book3S HV: Fix race in re-enabling XIVE escalation
@@ -47,12 +47,13 @@ Cc: stable@vger.kernel.org # v4.16+
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190813100349.GD9567@blackberry
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_hv_rmhandlers.S b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
-index 337e64468d78..2e7e788eb0cf 100644
+index 44e226dcae89..07181d0dfcb7 100644
 --- a/arch/powerpc/kvm/book3s_hv_rmhandlers.S
 +++ b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
-@@ -2831,29 +2831,39 @@ kvm_cede_prodded:
+@@ -2833,29 +2833,39 @@ kvm_cede_prodded:
  kvm_cede_exit:
  	ld	r9, HSTATE_KVM_VCPU(r13)
  #ifdef CONFIG_KVM_XICS
@@ -106,5 +107,5 @@ index 337e64468d78..2e7e788eb0cf 100644
  3:	b	guest_exit_cont
  
 -- 
-2.23.0
+2.7.4
 

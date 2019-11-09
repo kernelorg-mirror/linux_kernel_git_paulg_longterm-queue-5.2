@@ -1,4 +1,4 @@
-From b0f53dbc4bc4c371f38b14c391095a3bb8a0bb40 Mon Sep 17 00:00:00 2001
+From 2339130550f06c7e443c40a68af16ea16a8143aa Mon Sep 17 00:00:00 2001
 From: Michal Hocko <mhocko@suse.com>
 Date: Sun, 6 Oct 2019 17:58:19 -0700
 Subject: [PATCH] kernel/sysctl.c: do not override max_threads provided by
@@ -54,12 +54,13 @@ Cc: Heinrich Schuchardt <xypron.glpk@gmx.de>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/fork.c b/kernel/fork.c
-index 1f6c45f6a734..bcdf53125210 100644
+index d3f006ed2f9d..d4c26c3052f3 100644
 --- a/kernel/fork.c
 +++ b/kernel/fork.c
-@@ -2925,7 +2925,7 @@ int sysctl_max_threads(struct ctl_table *table, int write,
+@@ -2773,7 +2773,7 @@ int sysctl_max_threads(struct ctl_table *table, int write,
  	struct ctl_table t;
  	int ret;
  	int threads = max_threads;
@@ -68,7 +69,7 @@ index 1f6c45f6a734..bcdf53125210 100644
  	int max = MAX_THREADS;
  
  	t = *table;
-@@ -2937,7 +2937,7 @@ int sysctl_max_threads(struct ctl_table *table, int write,
+@@ -2785,7 +2785,7 @@ int sysctl_max_threads(struct ctl_table *table, int write,
  	if (ret || !write)
  		return ret;
  
@@ -78,5 +79,5 @@ index 1f6c45f6a734..bcdf53125210 100644
  	return 0;
  }
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From c784be435d5dae28d3b03db31753dd7a18733f0c Mon Sep 17 00:00:00 2001
+From ac6d2e2020ac6a9eea9e23942f65f96e6a239d63 Mon Sep 17 00:00:00 2001
 From: "Gautham R. Shenoy" <ego@linux.vnet.ibm.com>
 Date: Wed, 15 May 2019 13:15:52 +0530
 Subject: [PATCH] powerpc/pseries: Fix cpu_hotplug_lock acquisition in
@@ -108,9 +108,10 @@ Reported-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Gautham R. Shenoy <ego@linux.vnet.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/1557906352-29048-1-git-send-email-ego@linux.vnet.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/book3s64/hash_utils.c b/arch/powerpc/mm/book3s64/hash_utils.c
-index e6d471058597..c363e850550e 100644
+index ab659044c7f6..64340fc677bb 100644
 --- a/arch/powerpc/mm/book3s64/hash_utils.c
 +++ b/arch/powerpc/mm/book3s64/hash_utils.c
 @@ -34,6 +34,7 @@
@@ -121,7 +122,7 @@ index e6d471058597..c363e850550e 100644
  
  #include <asm/debugfs.h>
  #include <asm/processor.h>
-@@ -1931,10 +1932,16 @@ static int hpt_order_get(void *data, u64 *val)
+@@ -1933,10 +1934,16 @@ static int hpt_order_get(void *data, u64 *val)
  
  static int hpt_order_set(void *data, u64 val)
  {
@@ -140,10 +141,10 @@ index e6d471058597..c363e850550e 100644
  
  DEFINE_DEBUGFS_ATTRIBUTE(fops_hpt_order, hpt_order_get, hpt_order_set, "%llu\n");
 diff --git a/arch/powerpc/platforms/pseries/lpar.c b/arch/powerpc/platforms/pseries/lpar.c
-index 09bb878c21e0..4f76e5f30c97 100644
+index 73620dfb63a1..15fe7213aa6b 100644
 --- a/arch/powerpc/platforms/pseries/lpar.c
 +++ b/arch/powerpc/platforms/pseries/lpar.c
-@@ -1413,7 +1413,10 @@ static int pseries_lpar_resize_hpt_commit(void *data)
+@@ -846,7 +846,10 @@ static int pseries_lpar_resize_hpt_commit(void *data)
  	return 0;
  }
  
@@ -155,7 +156,7 @@ index 09bb878c21e0..4f76e5f30c97 100644
  static int pseries_lpar_resize_hpt(unsigned long shift)
  {
  	struct hpt_resize_state state = {
-@@ -1467,7 +1470,8 @@ static int pseries_lpar_resize_hpt(unsigned long shift)
+@@ -900,7 +903,8 @@ static int pseries_lpar_resize_hpt(unsigned long shift)
  
  	t1 = ktime_get();
  
@@ -166,5 +167,5 @@ index 09bb878c21e0..4f76e5f30c97 100644
  	t2 = ktime_get();
  
 -- 
-2.23.0
+2.7.4
 

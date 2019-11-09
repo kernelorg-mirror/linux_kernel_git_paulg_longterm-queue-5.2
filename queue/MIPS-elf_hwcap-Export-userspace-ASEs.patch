@@ -1,4 +1,4 @@
-From 38dffe1e4dde1d3174fdce09d67370412843ebb5 Mon Sep 17 00:00:00 2001
+From c0ee26682894a0496cbad880769e5953a3026a87 Mon Sep 17 00:00:00 2001
 From: Jiaxun Yang <jiaxun.yang@flygoat.com>
 Date: Thu, 10 Oct 2019 23:01:57 +0800
 Subject: [PATCH] MIPS: elf_hwcap: Export userspace ASEs
@@ -17,6 +17,7 @@ Cc: linux-mips@vger.kernel.org
 Cc: Paul Burton <paul.burton@mips.com>
 Cc: <stable@vger.kernel.org> # 4.14+
 Signed-off-by: Paul Burton <paul.burton@mips.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/mips/include/uapi/asm/hwcap.h b/arch/mips/include/uapi/asm/hwcap.h
 index a2aba4b059e6..1ade1daa4921 100644
@@ -40,10 +41,10 @@ index a2aba4b059e6..1ade1daa4921 100644
  
  #endif /* _UAPI_ASM_HWCAP_H */
 diff --git a/arch/mips/kernel/cpu-probe.c b/arch/mips/kernel/cpu-probe.c
-index c2eb392597bf..f521cbf934e7 100644
+index e698a20017c1..147dafa4bfc3 100644
 --- a/arch/mips/kernel/cpu-probe.c
 +++ b/arch/mips/kernel/cpu-probe.c
-@@ -2180,6 +2180,39 @@ void cpu_probe(void)
+@@ -2198,6 +2198,39 @@ void cpu_probe(void)
  		elf_hwcap |= HWCAP_MIPS_MSA;
  	}
  
@@ -84,5 +85,5 @@ index c2eb392597bf..f521cbf934e7 100644
  		cpu_probe_vz(c);
  
 -- 
-2.23.0
+2.7.4
 

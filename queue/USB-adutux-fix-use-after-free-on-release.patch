@@ -1,4 +1,4 @@
-From 123a0f125fa3d2104043697baa62899d9e549272 Mon Sep 17 00:00:00 2001
+From 6594570c80a0e04f39e54d77363020e1475e1941 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 9 Oct 2019 17:38:44 +0200
 Subject: [PATCH] USB: adutux: fix use-after-free on release
@@ -15,9 +15,10 @@ Cc: stable <stable@vger.kernel.org>     # 3.12
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191009153848.8664-2-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/adutux.c b/drivers/usb/misc/adutux.c
-index f9efec719359..6f5edb9fc61e 100644
+index aee542270e8b..9a51760df026 100644
 --- a/drivers/usb/misc/adutux.c
 +++ b/drivers/usb/misc/adutux.c
 @@ -149,6 +149,7 @@ static void adu_delete(struct adu_device *dev)
@@ -28,7 +29,7 @@ index f9efec719359..6f5edb9fc61e 100644
  	kfree(dev);
  }
  
-@@ -664,7 +665,7 @@ static int adu_probe(struct usb_interface *interface,
+@@ -666,7 +667,7 @@ static int adu_probe(struct usb_interface *interface,
  
  	mutex_init(&dev->mtx);
  	spin_lock_init(&dev->buflock);
@@ -38,5 +39,5 @@ index f9efec719359..6f5edb9fc61e 100644
  	init_waitqueue_head(&dev->write_wait);
  
 -- 
-2.23.0
+2.7.4
 

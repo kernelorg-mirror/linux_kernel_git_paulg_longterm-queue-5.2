@@ -1,4 +1,4 @@
-From 7a54789074a54f64addf5b49bf1994f478337a83 Mon Sep 17 00:00:00 2001
+From 5c358beda21878632188810166bc552f0716d0ad Mon Sep 17 00:00:00 2001
 From: Zygo Blaxell <ce3g8jdj@umail.furryterror.org>
 Date: Thu, 12 Sep 2019 19:55:01 -0400
 Subject: [PATCH] btrfs: fix balance convert to single on 32-bit host CPUs
@@ -27,12 +27,13 @@ CC: stable@vger.kernel.org # 4.20+
 Signed-off-by: Zygo Blaxell <ce3g8jdj@umail.furryterror.org>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index cdd7af424033..bdfe4493e43a 100644
+index 8508f6028c8d..4075b1b95105 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -3845,7 +3845,11 @@ static int alloc_profile_is_valid(u64 flags, int extended)
+@@ -3857,7 +3857,11 @@ static int alloc_profile_is_valid(u64 flags, int extended)
  		return !extended; /* "0" is valid for usual profiles */
  
  	/* true if exactly one bit set */
@@ -46,5 +47,5 @@ index cdd7af424033..bdfe4493e43a 100644
  
  static inline int balance_need_close(struct btrfs_fs_info *fs_info)
 -- 
-2.23.0
+2.7.4
 

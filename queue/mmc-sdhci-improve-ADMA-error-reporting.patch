@@ -1,4 +1,4 @@
-From d1c536e3177390da43d99f20143b810c35433d1f Mon Sep 17 00:00:00 2001
+From 6dfc920b0a9d2bca6513a50dbce394ef09af459a Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Sun, 22 Sep 2019 11:26:53 +0100
 Subject: [PATCH] mmc: sdhci: improve ADMA error reporting
@@ -24,12 +24,13 @@ Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Acked-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci.c b/drivers/mmc/host/sdhci.c
-index 4b297f397326..922a5b594c5e 100644
+index c66e66fbaeb4..7f1e990e35f2 100644
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
-@@ -2874,6 +2874,7 @@ static void sdhci_cmd_irq(struct sdhci_host *host, u32 intmask, u32 *intmask_p)
+@@ -2857,6 +2857,7 @@ static void sdhci_cmd_irq(struct sdhci_host *host, u32 intmask, u32 *intmask_p)
  static void sdhci_adma_show_error(struct sdhci_host *host)
  {
  	void *desc = host->adma_table;
@@ -37,7 +38,7 @@ index 4b297f397326..922a5b594c5e 100644
  
  	sdhci_dumpregs(host);
  
-@@ -2881,18 +2882,21 @@ static void sdhci_adma_show_error(struct sdhci_host *host)
+@@ -2864,18 +2865,21 @@ static void sdhci_adma_show_error(struct sdhci_host *host)
  		struct sdhci_adma2_64_desc *dma_desc = desc;
  
  		if (host->flags & SDHCI_USE_64_BIT_DMA)
@@ -63,7 +64,7 @@ index 4b297f397326..922a5b594c5e 100644
  
  		if (dma_desc->cmd & cpu_to_le16(ADMA2_END))
  			break;
-@@ -2968,7 +2972,8 @@ static void sdhci_data_irq(struct sdhci_host *host, u32 intmask)
+@@ -2951,7 +2955,8 @@ static void sdhci_data_irq(struct sdhci_host *host, u32 intmask)
  			!= MMC_BUS_TEST_R)
  		host->data->error = -EILSEQ;
  	else if (intmask & SDHCI_INT_ADMA_ERROR) {
@@ -74,5 +75,5 @@ index 4b297f397326..922a5b594c5e 100644
  		host->data->error = -EIO;
  		if (host->ops->adma_workaround)
 -- 
-2.23.0
+2.7.4
 

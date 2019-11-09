@@ -1,4 +1,4 @@
-From 78beef629fd95be4ed853b2d37b832f766bd96ca Mon Sep 17 00:00:00 2001
+From dd88c52785c6c1a57d4c8011ef6f51cd0e3efa30 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Thu, 26 Sep 2019 20:51:46 -0500
 Subject: [PATCH] nfp: abm: fix memory leak in nfp_abm_u32_knode_replace
@@ -11,9 +11,10 @@ have correct errno returned, too.
 
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/netronome/nfp/abm/cls.c b/drivers/net/ethernet/netronome/nfp/abm/cls.c
-index 23ebddfb9532..9f8a1f69c0c4 100644
+index ff3913085665..39be107fbccc 100644
 --- a/drivers/net/ethernet/netronome/nfp/abm/cls.c
 +++ b/drivers/net/ethernet/netronome/nfp/abm/cls.c
 @@ -176,8 +176,10 @@ nfp_abm_u32_knode_replace(struct nfp_abm_link *alink,
@@ -59,5 +60,5 @@ index 23ebddfb9532..9f8a1f69c0c4 100644
  
  static int nfp_abm_setup_tc_block_cb(enum tc_setup_type type,
 -- 
-2.23.0
+2.7.4
 

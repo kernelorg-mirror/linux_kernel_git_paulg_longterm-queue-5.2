@@ -1,4 +1,4 @@
-From eb7f5a490c5edfe8126f64bc58b9ba2edef0a425 Mon Sep 17 00:00:00 2001
+From eac7d7fbfa465491bcb4e60a39d08cc62260bcf0 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 26 Sep 2019 11:12:25 +0200
 Subject: [PATCH] USB: usblcd: fix I/O after disconnect
@@ -17,6 +17,7 @@ Cc: stable <stable@vger.kernel.org>	# 7bbe990c989e
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20190926091228.24634-7-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/usblcd.c b/drivers/usb/misc/usblcd.c
 index 9ba4a4e68d91..aa982d3ca36b 100644
@@ -91,7 +92,7 @@ index 9ba4a4e68d91..aa982d3ca36b 100644
  exit:
  	return count;
  error_unanchor:
-@@ -285,7 +306,8 @@ error_unanchor:
+@@ -285,7 +306,8 @@ static ssize_t lcd_write(struct file *file, const char __user * user_buffer,
  error:
  	usb_free_coherent(dev->udev, count, buf, urb->transfer_dma);
  	usb_free_urb(urb);
@@ -123,5 +124,5 @@ index 9ba4a4e68d91..aa982d3ca36b 100644
  	kref_put(&dev->kref, lcd_delete);
  
 -- 
-2.23.0
+2.7.4
 

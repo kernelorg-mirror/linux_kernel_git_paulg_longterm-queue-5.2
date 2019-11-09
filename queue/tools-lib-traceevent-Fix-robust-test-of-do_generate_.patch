@@ -1,4 +1,4 @@
-From 82a2f88458d70704be843961e10b5cef9a6e95d3 Mon Sep 17 00:00:00 2001
+From c3d0832d10e385de07185a397ac174a230c7a382 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Mon, 5 Aug 2019 13:01:50 -0400
 Subject: [PATCH] tools lib traceevent: Fix "robust" test of
@@ -33,9 +33,10 @@ Cc: stable@vger.kernel.org
 Fixes: 6467753d61399 ("tools lib traceevent: Robustify do_generate_dynamic_list_file")
 Link: http://lkml.kernel.org/r/20190805130150.25acfeb1@gandalf.local.home
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/traceevent/Makefile b/tools/lib/traceevent/Makefile
-index 3292c290654f..8352d53dcb5a 100644
+index 86ce17a1f7fb..a39cdd0d890d 100644
 --- a/tools/lib/traceevent/Makefile
 +++ b/tools/lib/traceevent/Makefile
 @@ -266,8 +266,8 @@ endef
@@ -50,5 +51,5 @@ index 3292c290654f..8352d53dcb5a 100644
  		$(NM) -u -D $1 | awk 'NF>1 {print "\t"$$2";"}' | sort -u;\
  		echo '};';						\
 -- 
-2.23.0
+2.7.4
 

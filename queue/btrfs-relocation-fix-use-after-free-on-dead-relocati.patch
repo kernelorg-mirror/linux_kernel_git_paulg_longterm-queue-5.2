@@ -1,4 +1,4 @@
-From 1fac4a54374f7ef385938f3c6cf7649c0fe4f6cd Mon Sep 17 00:00:00 2001
+From 5b5972d50e7533dc0812f5938fbdcc8aa02683a7 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Mon, 23 Sep 2019 14:56:14 +0800
 Subject: [PATCH] btrfs: relocation: fix use-after-free on dead relocation
@@ -168,12 +168,13 @@ Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 2f0e25afa486..00504657b602 100644
+index 22a3c69864fa..87e69df1bc8a 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -1435,6 +1435,13 @@ int btrfs_init_reloc_root(struct btrfs_trans_handle *trans,
+@@ -1433,6 +1433,13 @@ int btrfs_init_reloc_root(struct btrfs_trans_handle *trans,
  	int clear_rsv = 0;
  	int ret;
  
@@ -187,7 +188,7 @@ index 2f0e25afa486..00504657b602 100644
  	if (root->reloc_root) {
  		reloc_root = root->reloc_root;
  		reloc_root->last_trans = trans->transid;
-@@ -2187,7 +2194,6 @@ static int clean_dirty_subvols(struct reloc_control *rc)
+@@ -2185,7 +2192,6 @@ static int clean_dirty_subvols(struct reloc_control *rc)
  			/* Merged subvolume, cleanup its reloc root */
  			struct btrfs_root *reloc_root = root->reloc_root;
  
@@ -195,7 +196,7 @@ index 2f0e25afa486..00504657b602 100644
  			list_del_init(&root->reloc_dirty_list);
  			root->reloc_root = NULL;
  			if (reloc_root) {
-@@ -2196,6 +2202,7 @@ static int clean_dirty_subvols(struct reloc_control *rc)
+@@ -2194,6 +2200,7 @@ static int clean_dirty_subvols(struct reloc_control *rc)
  				if (ret2 < 0 && !ret)
  					ret = ret2;
  			}
@@ -204,5 +205,5 @@ index 2f0e25afa486..00504657b602 100644
  		} else {
  			/* Orphan reloc tree, just clean it up */
 -- 
-2.23.0
+2.7.4
 

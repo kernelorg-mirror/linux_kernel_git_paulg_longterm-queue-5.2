@@ -1,4 +1,4 @@
-From d8dec42b5c2d2b273bc30b0e073cfbe832d69902 Mon Sep 17 00:00:00 2001
+From 5b7bb0069626aa4ee05ef470d8dc46b1f882f463 Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Tue, 1 Oct 2019 13:19:23 +0200
 Subject: [PATCH] mac80211: keep BHs disabled while calling drv_tx_wake_queue()
@@ -27,9 +27,10 @@ Fixes: 21a5d4c3a45c ("mac80211: add stop/start logic for software TXQs")
 Link: https://lore.kernel.org/r/1569928763-I3e8838c5ecad878e59d4a94eb069a90f6641461a@changeid
 Reviewed-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/util.c b/net/mac80211/util.c
-index 051a02ddcb85..32a7a53833c0 100644
+index ad1e58184c4e..21212faec6d0 100644
 --- a/net/mac80211/util.c
 +++ b/net/mac80211/util.c
 @@ -247,7 +247,8 @@ static void __ieee80211_wake_txqs(struct ieee80211_sub_if_data *sdata, int ac)
@@ -72,5 +73,5 @@ index 051a02ddcb85..32a7a53833c0 100644
  
  static void
 -- 
-2.23.0
+2.7.4
 

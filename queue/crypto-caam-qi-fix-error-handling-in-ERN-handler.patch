@@ -1,4 +1,4 @@
-From 51fab3d73054ca5b06b26e20edac0486b052c6f4 Mon Sep 17 00:00:00 2001
+From d9f0657f15f61b9ca1f788fe29a80ee11e32b482 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Horia=20Geant=C4=83?= <horia.geanta@nxp.com>
 Date: Wed, 31 Jul 2019 16:08:02 +0300
 Subject: [PATCH] crypto: caam/qi - fix error handling in ERN handler
@@ -27,9 +27,10 @@ Fixes: 67c2315def06 ("crypto: caam - add Queue Interface (QI) backend support")
 Signed-off-by: Horia Geantă <horia.geanta@nxp.com>
 Reviewed-by: Iuliana Prodan <iuliana.prodan@nxp.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/caam/error.c b/drivers/crypto/caam/error.c
-index 4f0d45865aa2..95da6ae43482 100644
+index 4da844e4b61d..14457894a44e 100644
 --- a/drivers/crypto/caam/error.c
 +++ b/drivers/crypto/caam/error.c
 @@ -118,6 +118,7 @@ static const struct {
@@ -41,10 +42,10 @@ index 4f0d45865aa2..95da6ae43482 100644
  	{ 0x20, "FD format error"},
  	{ 0x21, "FD command format error"},
 diff --git a/drivers/crypto/caam/qi.c b/drivers/crypto/caam/qi.c
-index 0fe618e3804a..19a378bdf331 100644
+index 2d9b0485141f..068d2105dc66 100644
 --- a/drivers/crypto/caam/qi.c
 +++ b/drivers/crypto/caam/qi.c
-@@ -163,7 +163,10 @@ static void caam_fq_ern_cb(struct qman_portal *qm, struct qman_fq *fq,
+@@ -154,7 +154,10 @@ static void caam_fq_ern_cb(struct qman_portal *qm, struct qman_fq *fq,
  	dma_unmap_single(drv_req->drv_ctx->qidev, qm_fd_addr(fd),
  			 sizeof(drv_req->fd_sgt), DMA_BIDIRECTIONAL);
  
@@ -69,5 +70,5 @@ index 8591914d5c51..7c7ea8af6a48 100644
  #define JRSTA_SSRC_JUMP_HALT_CC     0x70000000
  
 -- 
-2.23.0
+2.7.4
 

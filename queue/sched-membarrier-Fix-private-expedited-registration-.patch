@@ -1,4 +1,4 @@
-From fc0d77387cb5ae883fd774fc559e056a8dde024c Mon Sep 17 00:00:00 2001
+From fd9e9b722ea56986be2ae31051a2cd5ea2222581 Mon Sep 17 00:00:00 2001
 From: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Date: Thu, 19 Sep 2019 13:36:59 -0400
 Subject: [PATCH] sched/membarrier: Fix private expedited registration check
@@ -28,9 +28,10 @@ Cc: Russell King - ARM Linux admin <linux@armlinux.org.uk>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20190919173705.2181-2-mathieu.desnoyers@efficios.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/membarrier.c b/kernel/sched/membarrier.c
-index b14250a11608..d48b95fc4026 100644
+index aa8d75804108..5110d91b1b0e 100644
 --- a/kernel/sched/membarrier.c
 +++ b/kernel/sched/membarrier.c
 @@ -226,7 +226,7 @@ static int membarrier_register_private_expedited(int flags)
@@ -43,5 +44,5 @@ index b14250a11608..d48b95fc4026 100644
  	atomic_or(MEMBARRIER_STATE_PRIVATE_EXPEDITED, &mm->membarrier_state);
  	if (flags & MEMBARRIER_FLAG_SYNC_CORE)
 -- 
-2.23.0
+2.7.4
 

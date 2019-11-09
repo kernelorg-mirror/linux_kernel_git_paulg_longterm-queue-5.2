@@ -1,4 +1,4 @@
-From c05f8f92b701576b615f30aac31fabdc0648649b Mon Sep 17 00:00:00 2001
+From 48cf128e7b03658b3841e837d413e83e07f0b6e0 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Date: Wed, 2 Oct 2019 18:58:59 +0200
 Subject: [PATCH] efivar/ssdt: Don't iterate over EFI vars if no SSDT override
@@ -38,12 +38,13 @@ Cc: linux-integrity@vger.kernel.org
 Fixes: 475fb4e8b2f4 ("efi / ACPI: load SSTDs from EFI variables")
 Link: https://lkml.kernel.org/r/20191002165904.8819-3-ard.biesheuvel@linaro.org
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/efi.c b/drivers/firmware/efi/efi.c
-index 8d3e778e988b..69f00f7453a3 100644
+index 4b7cf7bc0ded..b338e799e00d 100644
 --- a/drivers/firmware/efi/efi.c
 +++ b/drivers/firmware/efi/efi.c
-@@ -267,6 +267,9 @@ static __init int efivar_ssdt_load(void)
+@@ -281,6 +281,9 @@ static __init int efivar_ssdt_load(void)
  	void *data;
  	int ret;
  
@@ -54,5 +55,5 @@ index 8d3e778e988b..69f00f7453a3 100644
  
  	list_for_each_entry_safe(entry, aux, &entries, list) {
 -- 
-2.23.0
+2.7.4
 

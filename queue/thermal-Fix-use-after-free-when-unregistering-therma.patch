@@ -1,4 +1,4 @@
-From 1851799e1d2978f68eea5d9dff322e121dcf59c1 Mon Sep 17 00:00:00 2001
+From 4745aca5f8d1539eb319fc4575dd6aa3aad32c6a Mon Sep 17 00:00:00 2001
 From: Ido Schimmel <idosch@mellanox.com>
 Date: Wed, 10 Jul 2019 13:14:52 +0300
 Subject: [PATCH] thermal: Fix use-after-free when unregistering thermal zone
@@ -110,12 +110,13 @@ Reported-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: Zhang Rui <rui.zhang@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thermal/thermal_core.c b/drivers/thermal/thermal_core.c
-index bae1e412f57e..892f3548ad6d 100644
+index 46cfb7de4eb2..f87f462c60c1 100644
 --- a/drivers/thermal/thermal_core.c
 +++ b/drivers/thermal/thermal_core.c
-@@ -304,7 +304,7 @@ static void thermal_zone_device_set_polling(struct thermal_zone_device *tz,
+@@ -298,7 +298,7 @@ static void thermal_zone_device_set_polling(struct thermal_zone_device *tz,
  				 &tz->poll_queue,
  				 msecs_to_jiffies(delay));
  	else
@@ -125,5 +126,5 @@ index bae1e412f57e..892f3548ad6d 100644
  
  static void monitor_thermal_zone(struct thermal_zone_device *tz)
 -- 
-2.23.0
+2.7.4
 

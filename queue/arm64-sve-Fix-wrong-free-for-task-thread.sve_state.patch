@@ -1,4 +1,4 @@
-From 4585fc59c0e813188d6a4c5de1f6976fce461fc2 Mon Sep 17 00:00:00 2001
+From 1c3bbb30784d735d62c13f407834c5b49a036637 Mon Sep 17 00:00:00 2001
 From: Masayoshi Mizuma <m.mizuma@jp.fujitsu.com>
 Date: Mon, 30 Sep 2019 16:56:00 -0400
 Subject: [PATCH] arm64/sve: Fix wrong free for task->thread.sve_state
@@ -59,12 +59,13 @@ Suggested-by: Dave Martin <Dave.Martin@arm.com>
 Reviewed-by: Dave Martin <Dave.Martin@arm.com>
 Tested-by: Julien Grall <julien.grall@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/process.c b/arch/arm64/kernel/process.c
-index a47462def04b..1fb2819fc048 100644
+index b0c859ca6320..398601b29627 100644
 --- a/arch/arm64/kernel/process.c
 +++ b/arch/arm64/kernel/process.c
-@@ -332,22 +332,27 @@ void arch_release_task_struct(struct task_struct *tsk)
+@@ -323,22 +323,27 @@ void arch_release_task_struct(struct task_struct *tsk)
  	fpsimd_release_task(tsk);
  }
  
@@ -102,20 +103,20 @@ index a47462def04b..1fb2819fc048 100644
  	return 0;
  }
  
-@@ -360,13 +365,6 @@ int copy_thread(unsigned long clone_flags, unsigned long stack_start,
- 
+@@ -352,13 +357,6 @@ int copy_thread(unsigned long clone_flags, unsigned long stack_start,
  	memset(&p->thread.cpu_context, 0, sizeof(struct cpu_context));
  
--	/*
+ 	/*
 -	 * Unalias p->thread.sve_state (if any) from the parent task
 -	 * and disable discard SVE state for p:
 -	 */
 -	clear_tsk_thread_flag(p, TIF_SVE);
 -	p->thread.sve_state = NULL;
 -
- 	/*
+-	/*
  	 * In case p was allocated the same task_struct pointer as some
  	 * other recently-exited task, make sure p is disassociated from
+ 	 * any cpu that may have run that now-exited task recently.
 -- 
-2.23.0
+2.7.4
 

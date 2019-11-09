@@ -1,4 +1,4 @@
-From 9dbc88d013b79c62bd845cb9e7c0256e660967c5 Mon Sep 17 00:00:00 2001
+From 96f84932781aef1fc29e16651d96cdb3c9a8d965 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 7 Sep 2019 22:32:38 +0200
 Subject: [PATCH] drm/radeon: Bail earlier when radeon.cik_/si_support=0 is
@@ -27,12 +27,13 @@ BugLink: https://bugzilla.redhat.com/show_bug.cgi?id=1490490
 Reviewed-by: Michel Dänzer <mdaenzer@redhat.com>
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/radeon/radeon_drv.c b/drivers/gpu/drm/radeon/radeon_drv.c
-index 5838162f687f..4267cb55bc33 100644
+index 60ee51edd782..92d02ce14d5b 100644
 --- a/drivers/gpu/drm/radeon/radeon_drv.c
 +++ b/drivers/gpu/drm/radeon/radeon_drv.c
-@@ -323,8 +323,39 @@ bool radeon_device_is_virtual(void);
+@@ -320,8 +320,39 @@ bool radeon_device_is_virtual(void);
  static int radeon_pci_probe(struct pci_dev *pdev,
  			    const struct pci_device_id *ent)
  {
@@ -73,10 +74,10 @@ index 5838162f687f..4267cb55bc33 100644
  		return -EPROBE_DEFER;
  
 diff --git a/drivers/gpu/drm/radeon/radeon_kms.c b/drivers/gpu/drm/radeon/radeon_kms.c
-index 07f7ace42c4b..e85c554eeaa9 100644
+index 6a8fb6fd183c..3ff835767ac5 100644
 --- a/drivers/gpu/drm/radeon/radeon_kms.c
 +++ b/drivers/gpu/drm/radeon/radeon_kms.c
-@@ -100,31 +100,6 @@ int radeon_driver_load_kms(struct drm_device *dev, unsigned long flags)
+@@ -95,31 +95,6 @@ int radeon_driver_load_kms(struct drm_device *dev, unsigned long flags)
  	struct radeon_device *rdev;
  	int r, acpi_status;
  
@@ -109,5 +110,5 @@ index 07f7ace42c4b..e85c554eeaa9 100644
  	if (rdev == NULL) {
  		return -ENOMEM;
 -- 
-2.23.0
+2.7.4
 

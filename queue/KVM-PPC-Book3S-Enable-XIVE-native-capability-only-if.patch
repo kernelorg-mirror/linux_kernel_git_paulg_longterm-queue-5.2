@@ -1,4 +1,4 @@
-From 2ad7a27deaf6d78545d97ab80874584f6990360e Mon Sep 17 00:00:00 2001
+From 1a8c0482bf07557b5b5b51802e835d6ecd657764 Mon Sep 17 00:00:00 2001
 From: Paul Mackerras <paulus@ozlabs.org>
 Date: Mon, 26 Aug 2019 16:21:21 +1000
 Subject: [PATCH] KVM: PPC: Book3S: Enable XIVE native capability only if OPAL
@@ -29,6 +29,7 @@ Fixes: 3fab2d10588e ("KVM: PPC: Book3S HV: XIVE: Activate XIVE exploitation mode
 Reviewed-by: David Gibson <david@gibson.dropbear.id.au>
 Reviewed-by: Cédric Le Goater <clg@kaod.org>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/kvm_ppc.h b/arch/powerpc/include/asm/kvm_ppc.h
 index 2484e6a8f5ca..8e8514efb124 100644
@@ -43,10 +44,10 @@ index 2484e6a8f5ca..8e8514efb124 100644
  #else
  static inline int kvmppc_xive_set_xive(struct kvm *kvm, u32 irq, u32 server,
 diff --git a/arch/powerpc/include/asm/xive.h b/arch/powerpc/include/asm/xive.h
-index efb0e597b272..818989e11678 100644
+index e4016985764e..3b48820fd5dd 100644
 --- a/arch/powerpc/include/asm/xive.h
 +++ b/arch/powerpc/include/asm/xive.h
-@@ -135,6 +135,7 @@ extern int xive_native_get_queue_state(u32 vp_id, uint32_t prio, u32 *qtoggle,
+@@ -127,6 +127,7 @@ extern int xive_native_get_queue_state(u32 vp_id, uint32_t prio, u32 *qtoggle,
  extern int xive_native_set_queue_state(u32 vp_id, uint32_t prio, u32 qtoggle,
  				       u32 qindex);
  extern int xive_native_get_vp_state(u32 vp_id, u64 *out_state);
@@ -74,10 +75,10 @@ index 9524d92bc45d..d7fcdfa7fee4 100644
  #endif
  		kvm_register_device_ops(&kvm_xics_ops, KVM_DEV_TYPE_XICS);
 diff --git a/arch/powerpc/kvm/book3s_xive_native.c b/arch/powerpc/kvm/book3s_xive_native.c
-index f0cab43e6f4b..248c1ea9e788 100644
+index a998823f68a3..9d613d4ae2ab 100644
 --- a/arch/powerpc/kvm/book3s_xive_native.c
 +++ b/arch/powerpc/kvm/book3s_xive_native.c
-@@ -1179,6 +1179,11 @@ int kvmppc_xive_native_set_vp(struct kvm_vcpu *vcpu, union kvmppc_one_reg *val)
+@@ -1171,6 +1171,11 @@ int kvmppc_xive_native_set_vp(struct kvm_vcpu *vcpu, union kvmppc_one_reg *val)
  	return 0;
  }
  
@@ -90,10 +91,10 @@ index f0cab43e6f4b..248c1ea9e788 100644
  {
  	struct kvmppc_xive *xive = m->private;
 diff --git a/arch/powerpc/kvm/powerpc.c b/arch/powerpc/kvm/powerpc.c
-index 0dba7eb24f92..7012dd709787 100644
+index 993017dd83ca..81f9dc08b674 100644
 --- a/arch/powerpc/kvm/powerpc.c
 +++ b/arch/powerpc/kvm/powerpc.c
-@@ -566,7 +566,8 @@ int kvm_vm_ioctl_check_extension(struct kvm *kvm, long ext)
+@@ -571,7 +571,8 @@ int kvm_vm_ioctl_check_extension(struct kvm *kvm, long ext)
  		 * a POWER9 processor) and the PowerNV platform, as
  		 * nested is not yet supported.
  		 */
@@ -104,10 +105,10 @@ index 0dba7eb24f92..7012dd709787 100644
  #endif
  
 diff --git a/arch/powerpc/sysdev/xive/native.c b/arch/powerpc/sysdev/xive/native.c
-index 2f26b74f6cfa..37987c815913 100644
+index cf156aadefe9..ad8ee7dd7f57 100644
 --- a/arch/powerpc/sysdev/xive/native.c
 +++ b/arch/powerpc/sysdev/xive/native.c
-@@ -800,6 +800,13 @@ int xive_native_set_queue_state(u32 vp_id, u32 prio, u32 qtoggle, u32 qindex)
+@@ -811,6 +811,13 @@ int xive_native_set_queue_state(u32 vp_id, u32 prio, u32 qtoggle, u32 qindex)
  }
  EXPORT_SYMBOL_GPL(xive_native_set_queue_state);
  
@@ -122,5 +123,5 @@ index 2f26b74f6cfa..37987c815913 100644
  {
  	__be64 state;
 -- 
-2.23.0
+2.7.4
 

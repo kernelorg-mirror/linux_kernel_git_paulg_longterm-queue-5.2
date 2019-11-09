@@ -1,4 +1,4 @@
-From b84477d3ebb96294f87dc3161e53fa8fe22d9bfd Mon Sep 17 00:00:00 2001
+From b900dd76a84af6fafc58f0f4e51ff493262d9061 Mon Sep 17 00:00:00 2001
 From: Harshad Shirwadkar <harshadshirwadkar@gmail.com>
 Date: Sat, 5 Oct 2019 11:59:27 -0700
 Subject: [PATCH] blk-wbt: fix performance regression in wbt
@@ -20,12 +20,13 @@ Cc: stable@vger.kernel.org
 Cc: Josef Bacik <jbacik@fb.com>
 Signed-off-by: Harshad Shirwadkar <harshadshirwadkar@gmail.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-rq-qos.c b/block/blk-rq-qos.c
-index 61b635bc2a31..656460636ad3 100644
+index 06d024204f50..e2d2b4e51791 100644
 --- a/block/blk-rq-qos.c
 +++ b/block/blk-rq-qos.c
-@@ -160,24 +160,27 @@ bool rq_depth_calc_max_depth(struct rq_depth *rqd)
+@@ -142,24 +142,27 @@ bool rq_depth_calc_max_depth(struct rq_depth *rqd)
  	return ret;
  }
  
@@ -57,7 +58,7 @@ index 61b635bc2a31..656460636ad3 100644
  {
  	/*
  	 * Stop scaling down when we've hit the limit. This also prevents
-@@ -185,7 +188,7 @@ void rq_depth_scale_down(struct rq_depth *rqd, bool hard_throttle)
+@@ -167,7 +170,7 @@ void rq_depth_scale_down(struct rq_depth *rqd, bool hard_throttle)
  	 * keep up.
  	 */
  	if (rqd->max_depth == 1)
@@ -66,7 +67,7 @@ index 61b635bc2a31..656460636ad3 100644
  
  	if (rqd->scale_step < 0 && hard_throttle)
  		rqd->scale_step = 0;
-@@ -194,6 +197,7 @@ void rq_depth_scale_down(struct rq_depth *rqd, bool hard_throttle)
+@@ -176,6 +179,7 @@ void rq_depth_scale_down(struct rq_depth *rqd, bool hard_throttle)
  
  	rqd->scaled_max = false;
  	rq_depth_calc_max_depth(rqd);
@@ -75,10 +76,10 @@ index 61b635bc2a31..656460636ad3 100644
  
  struct rq_qos_wait_data {
 diff --git a/block/blk-rq-qos.h b/block/blk-rq-qos.h
-index 08a09dbe0f4b..e8cb68f6958a 100644
+index 2300e038b9fa..c0f0778d5396 100644
 --- a/block/blk-rq-qos.h
 +++ b/block/blk-rq-qos.h
-@@ -130,8 +130,8 @@ void rq_qos_wait(struct rq_wait *rqw, void *private_data,
+@@ -125,8 +125,8 @@ void rq_qos_wait(struct rq_wait *rqw, void *private_data,
  		 acquire_inflight_cb_t *acquire_inflight_cb,
  		 cleanup_cb_t *cleanup_cb);
  bool rq_wait_inc_below(struct rq_wait *rq_wait, unsigned int limit);
@@ -90,7 +91,7 @@ index 08a09dbe0f4b..e8cb68f6958a 100644
  
  void __rq_qos_cleanup(struct rq_qos *rqos, struct bio *bio);
 diff --git a/block/blk-wbt.c b/block/blk-wbt.c
-index 8af553a0ba00..8641ba9793c5 100644
+index 313f45a37e9d..5a96881e7a52 100644
 --- a/block/blk-wbt.c
 +++ b/block/blk-wbt.c
 @@ -308,7 +308,8 @@ static void calc_wb_limits(struct rq_wb *rwb)
@@ -114,5 +115,5 @@ index 8af553a0ba00..8641ba9793c5 100644
  	rwb->unknown_cnt = 0;
  	rwb_trace_step(rwb, "scale down");
 -- 
-2.23.0
+2.7.4
 

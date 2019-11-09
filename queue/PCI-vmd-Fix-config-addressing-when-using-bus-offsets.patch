@@ -1,4 +1,4 @@
-From e3dffa4f6c3612dea337c9c59191bd418afc941b Mon Sep 17 00:00:00 2001
+From 3090953a5d12df5b0792d5ab69714c78ea7ba9f9 Mon Sep 17 00:00:00 2001
 From: Jon Derrick <jonathan.derrick@intel.com>
 Date: Mon, 16 Sep 2019 07:54:34 -0600
 Subject: [PATCH] PCI: vmd: Fix config addressing when using bus offsets
@@ -14,9 +14,10 @@ Fixes: 2a5a9c9a20f9 ("PCI: vmd: Add offset to bus numbers if necessary")
 Signed-off-by: Jon Derrick <jonathan.derrick@intel.com>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Cc: stable@vger.kernel.org # v5.2+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/vmd.c b/drivers/pci/controller/vmd.c
-index 4575e0c6dc4b..2e4da3f51d6b 100644
+index 999a5509e57e..6c80b9098dd0 100644
 --- a/drivers/pci/controller/vmd.c
 +++ b/drivers/pci/controller/vmd.c
 @@ -94,6 +94,7 @@ struct vmd_dev {
@@ -76,5 +77,5 @@ index 4575e0c6dc4b..2e4da3f51d6b 100644
  		pci_free_resource_list(&resources);
  		irq_domain_remove(vmd->irq_domain);
 -- 
-2.23.0
+2.7.4
 

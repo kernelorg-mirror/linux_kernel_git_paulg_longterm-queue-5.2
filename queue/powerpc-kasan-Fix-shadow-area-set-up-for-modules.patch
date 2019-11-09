@@ -1,4 +1,4 @@
-From 663c0c9496a69f80011205ba3194049bcafd681d Mon Sep 17 00:00:00 2001
+From 32bd95d30c6d2b90804c9961cc6e5a4cc1464eff Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 9 Aug 2019 14:58:10 +0000
 Subject: [PATCH] powerpc/kasan: Fix shadow area set up for modules.
@@ -19,6 +19,7 @@ Reported-by: Erhard F. <erhard_f@mailbox.org>
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/4f887e9b77d0d725cbb52035c7ece485c1c5fc14.1565361881.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/kasan/kasan_init_32.c b/arch/powerpc/mm/kasan/kasan_init_32.c
 index 3282f8a2aecc..802387b231ad 100644
@@ -34,5 +35,5 @@ index 3282f8a2aecc..802387b231ad 100644
  		void *va = block ? block + k_cur - k_start : kasan_get_one_page();
  		pte_t pte = pfn_pte(PHYS_PFN(__pa(va)), PAGE_KERNEL);
 -- 
-2.23.0
+2.7.4
 

@@ -1,4 +1,4 @@
-From 750670341a24cb714e624e0fd7da30900ad93752 Mon Sep 17 00:00:00 2001
+From bfef83df25f9f3d9f5b161692411f988e0692150 Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Tue, 23 Jul 2019 16:50:20 +0100
 Subject: [PATCH] ceph: fix directories inode i_blkbits initialization
@@ -20,12 +20,13 @@ is zero.
 Signed-off-by: Luis Henriques <lhenriques@suse.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/inode.c b/fs/ceph/inode.c
-index 18500edefc56..3b537e7038c7 100644
+index ca3821b0309f..b1e49fcf7754 100644
 --- a/fs/ceph/inode.c
 +++ b/fs/ceph/inode.c
-@@ -801,7 +801,12 @@ static int fill_inode(struct inode *inode, struct page *locked_page,
+@@ -805,7 +805,12 @@ static int fill_inode(struct inode *inode, struct page *locked_page,
  
  	/* update inode */
  	inode->i_rdev = le32_to_cpu(info->rdev);
@@ -40,5 +41,5 @@ index 18500edefc56..3b537e7038c7 100644
  	__ceph_update_quota(ci, iinfo->max_bytes, iinfo->max_files);
  
 -- 
-2.23.0
+2.7.4
 

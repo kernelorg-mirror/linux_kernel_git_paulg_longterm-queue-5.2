@@ -1,4 +1,4 @@
-From 26b1d3b527e7bf3e24b814d617866ac5199ce68d Mon Sep 17 00:00:00 2001
+From cd449f79d9e8a2b681ea6505fbddafc6bfc9f37c Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Thu, 5 Sep 2019 20:53:18 +0200
 Subject: [PATCH] drm/atomic: Take the atomic toys away from X
@@ -53,12 +53,13 @@ Acked-by: Rob Clark <robdclark@gmail.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190905185318.31363-1-daniel.vetter@ffwll.ch
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_ioctl.c b/drivers/gpu/drm/drm_ioctl.c
-index f675a3bb2c88..fcd728d7cf72 100644
+index 2263e3ddd822..f55acd56078e 100644
 --- a/drivers/gpu/drm/drm_ioctl.c
 +++ b/drivers/gpu/drm/drm_ioctl.c
-@@ -336,7 +336,12 @@ drm_setclientcap(struct drm_device *dev, void *data, struct drm_file *file_priv)
+@@ -330,7 +330,12 @@ drm_setclientcap(struct drm_device *dev, void *data, struct drm_file *file_priv)
  	case DRM_CLIENT_CAP_ATOMIC:
  		if (!drm_core_check_feature(dev, DRIVER_ATOMIC))
  			return -EOPNOTSUPP;
@@ -73,5 +74,5 @@ index f675a3bb2c88..fcd728d7cf72 100644
  		file_priv->atomic = req->value;
  		file_priv->universal_planes = req->value;
 -- 
-2.23.0
+2.7.4
 
