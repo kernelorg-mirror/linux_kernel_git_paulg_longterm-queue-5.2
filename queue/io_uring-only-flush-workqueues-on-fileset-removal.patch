@@ -1,4 +1,4 @@
-From ab8d16a16a2048134ef4672c1aef740929fe5d28 Mon Sep 17 00:00:00 2001
+From 1b9de08db8ec2701733d1519930b7fa8bac724fb Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Wed, 9 Oct 2019 14:40:13 -0600
 Subject: [PATCH] io_uring: only flush workqueues on fileset removal
@@ -12,23 +12,21 @@ Cc: stable@vger.kernel.org
 Fixes: 6b06314c47e1 ("io_uring: add file set registration")
 Reported-by: Stefan Hajnoczi <stefanha@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use 5.3.x-stable version for this v5.2.x codebase.]
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index 701936f2bde3..ae250a12e10a 100644
+index 701936f2bde3..1885ac649654 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -2353,8 +2353,12 @@ static void io_finish_async(struct io_ring_ctx *ctx)
- static void io_destruct_skb(struct sk_buff *skb)
+@@ -2354,7 +2354,8 @@ static void io_destruct_skb(struct sk_buff *skb)
  {
  	struct io_ring_ctx *ctx = skb->sk->sk_user_data;
-+	int i;
-+
-+	for (i = 0; i < ARRAY_SIZE(ctx->sqo_wq); i++)
-+		if (ctx->sqo_wq[i])
-+			flush_workqueue(ctx->sqo_wq[i]);
  
 -	io_finish_async(ctx);
++	if (ctx->sqo_wq)
++		flush_workqueue(ctx->sqo_wq);
  	unix_destruct_scm(skb);
  }
  
