@@ -1,4 +1,4 @@
-From e1d38b63acd843cfdd4222bf19a26700fd5c699e Mon Sep 17 00:00:00 2001
+From 32a934db91cf51596ff4a44d55f3454e2773ebb6 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 12:23:33 +0200
 Subject: [PATCH] kvm/x86: Export MDS_NO=0 to guests when TSX is enabled
@@ -29,12 +29,12 @@ Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index ff395f812719..32d70ca2a7fd 100644
+index 5c6f2580e85e..c12021938db5 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -1298,6 +1298,25 @@ static u64 kvm_get_arch_capabilities(void)
- 	if (!boot_cpu_has_bug(X86_BUG_MDS))
- 		data |= ARCH_CAP_MDS_NO;
+@@ -1240,6 +1240,25 @@ u64 kvm_get_arch_capabilities(void)
+ 	if (l1tf_vmx_mitigation != VMENTER_L1D_FLUSH_NEVER)
+ 		data |= ARCH_CAP_SKIP_VMENTRY_L1DFLUSH;
  
 +	/*
 +	 * On TAA affected systems, export MDS_NO=0 when:
@@ -57,7 +57,7 @@ index ff395f812719..32d70ca2a7fd 100644
 +
  	return data;
  }
- 
+ EXPORT_SYMBOL_GPL(kvm_get_arch_capabilities);
 -- 
 2.7.4
 
