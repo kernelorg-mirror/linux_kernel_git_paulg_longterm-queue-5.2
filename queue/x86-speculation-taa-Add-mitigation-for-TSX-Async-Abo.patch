@@ -1,4 +1,4 @@
-From fbbfcd29ebae54b030b784984c6981e4689f64a0 Mon Sep 17 00:00:00 2001
+From 3973cdeea2c76b199256e0b55ba3970e809aa304 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 11:30:45 +0200
 Subject: [PATCH] x86/speculation/taa: Add mitigation for TSX Async Abort
@@ -123,7 +123,7 @@ index c34a35c78618..7781114574f0 100644
 +
  #endif /* _ASM_X86_PROCESSOR_H */
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index c6fa3ef10b4e..bf9532a7cc2e 100644
+index 79d9d6da5d62..bfadb5985635 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
 @@ -39,6 +39,7 @@ static void __init spectre_v2_select_mitigation(void);
@@ -249,9 +249,9 @@ index c6fa3ef10b4e..bf9532a7cc2e 100644
  #define MDS_MSG_SMT "MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.\n"
 +#define TAA_MSG_SMT "TAA CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/tsx_async_abort.html for more details.\n"
  
- void arch_smt_update(void)
+ void cpu_bugs_smt_update(void)
  {
-@@ -819,6 +916,17 @@ void arch_smt_update(void)
+@@ -819,6 +916,17 @@ void cpu_bugs_smt_update(void)
  		break;
  	}
  
@@ -270,7 +270,7 @@ index c6fa3ef10b4e..bf9532a7cc2e 100644
  }
  
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index cf0b81df5d8f..28d6c3316784 100644
+index 5ffb07c88caf..d7913d3ec968 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
 @@ -1050,6 +1050,21 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
