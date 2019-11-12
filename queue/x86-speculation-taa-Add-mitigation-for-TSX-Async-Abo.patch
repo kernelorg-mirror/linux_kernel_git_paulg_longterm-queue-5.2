@@ -1,4 +1,4 @@
-From 1b42f017415b46c317e71d41c34ec088417a1883 Mon Sep 17 00:00:00 2001
+From fbbfcd29ebae54b030b784984c6981e4689f64a0 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 11:30:45 +0200
 Subject: [PATCH] x86/speculation/taa: Add mitigation for TSX Async Abort
@@ -59,10 +59,10 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 
 diff --git a/arch/x86/include/asm/cpufeatures.h b/arch/x86/include/asm/cpufeatures.h
-index 0652d3eed9bd..989e03544f18 100644
+index 49a8c25eada4..07fdf9c084d3 100644
 --- a/arch/x86/include/asm/cpufeatures.h
 +++ b/arch/x86/include/asm/cpufeatures.h
-@@ -399,5 +399,6 @@
+@@ -393,5 +393,6 @@
  #define X86_BUG_MDS			X86_BUG(19) /* CPU is affected by Microarchitectural data sampling */
  #define X86_BUG_MSBDS_ONLY		X86_BUG(20) /* CPU is only affected by the  MSDBS variant of BUG_MDS */
  #define X86_BUG_SWAPGS			X86_BUG(21) /* CPU is affected by speculation through SWAPGS */
@@ -70,10 +70,10 @@ index 0652d3eed9bd..989e03544f18 100644
  
  #endif /* _ASM_X86_CPUFEATURES_H */
 diff --git a/arch/x86/include/asm/msr-index.h b/arch/x86/include/asm/msr-index.h
-index da4caf6da739..b3a8bb2af0b6 100644
+index 40c7bd28b5ad..9a5df9053480 100644
 --- a/arch/x86/include/asm/msr-index.h
 +++ b/arch/x86/include/asm/msr-index.h
-@@ -94,6 +94,10 @@
+@@ -85,6 +85,10 @@
  						  * Sampling (MDS) vulnerabilities.
  						  */
  #define ARCH_CAP_TSX_CTRL_MSR		BIT(7)	/* MSR for TSX control is available. */
@@ -107,10 +107,10 @@ index 80bc209c0708..5c24a7b35166 100644
   * Clear CPU buffers if the corresponding static key is enabled
   */
 diff --git a/arch/x86/include/asm/processor.h b/arch/x86/include/asm/processor.h
-index 6e0a3b43d027..54f5d54280f6 100644
+index c34a35c78618..7781114574f0 100644
 --- a/arch/x86/include/asm/processor.h
 +++ b/arch/x86/include/asm/processor.h
-@@ -988,4 +988,11 @@ enum mds_mitigations {
+@@ -984,4 +984,11 @@ enum mds_mitigations {
  	MDS_MITIGATION_VMWERV,
  };
  
@@ -123,7 +123,7 @@ index 6e0a3b43d027..54f5d54280f6 100644
 +
  #endif /* _ASM_X86_PROCESSOR_H */
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index 91c2561b905f..58fe3746e333 100644
+index c6fa3ef10b4e..bf9532a7cc2e 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
 @@ -39,6 +39,7 @@ static void __init spectre_v2_select_mitigation(void);
@@ -249,9 +249,9 @@ index 91c2561b905f..58fe3746e333 100644
  #define MDS_MSG_SMT "MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.\n"
 +#define TAA_MSG_SMT "TAA CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/tsx_async_abort.html for more details.\n"
  
- void cpu_bugs_smt_update(void)
+ void arch_smt_update(void)
  {
-@@ -819,6 +916,17 @@ void cpu_bugs_smt_update(void)
+@@ -819,6 +916,17 @@ void arch_smt_update(void)
  		break;
  	}
  
@@ -270,10 +270,10 @@ index 91c2561b905f..58fe3746e333 100644
  }
  
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 885d4ac2111a..f8b8afc8f5b5 100644
+index cf0b81df5d8f..28d6c3316784 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1128,6 +1128,21 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1050,6 +1050,21 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  	if (!cpu_matches(NO_SWAPGS))
  		setup_force_cpu_bug(X86_BUG_SWAPGS);
  
