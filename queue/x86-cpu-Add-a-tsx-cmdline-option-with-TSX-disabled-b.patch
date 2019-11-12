@@ -1,4 +1,4 @@
-From 95c5824f75f3ba4c9e8e5a4b1a623c95390ac266 Mon Sep 17 00:00:00 2001
+From 61d38fe1aad702b7d870a49ecd8fc777e9d12f84 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 11:01:53 +0200
 Subject: [PATCH] x86/cpu: Add a "tsx=" cmdline option with TSX disabled by
@@ -26,10 +26,10 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index a84a83f8881e..af4b1d95b08f 100644
+index cb17fde4164f..4d062288b26a 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -4848,6 +4848,32 @@
+@@ -4799,6 +4799,32 @@
  			interruptions from clocksource watchdog are not
  			acceptable).
  
@@ -63,10 +63,10 @@ index a84a83f8881e..af4b1d95b08f 100644
  			TurboGraFX parallel port interface
  			Format:
 diff --git a/arch/x86/kernel/cpu/Makefile b/arch/x86/kernel/cpu/Makefile
-index d7a1e5a9331c..890f60083eca 100644
+index 5102bf7c8192..f31d4ca71fdc 100644
 --- a/arch/x86/kernel/cpu/Makefile
 +++ b/arch/x86/kernel/cpu/Makefile
-@@ -30,7 +30,7 @@ obj-$(CONFIG_PROC_FS)	+= proc.o
+@@ -29,7 +29,7 @@ obj-$(CONFIG_PROC_FS)	+= proc.o
  obj-$(CONFIG_X86_FEATURE_NAMES) += capflags.o powerflags.o
  
  ifdef CONFIG_CPU_SUP_INTEL
@@ -76,13 +76,13 @@ index d7a1e5a9331c..890f60083eca 100644
  endif
  obj-$(CONFIG_CPU_SUP_AMD)		+= amd.o
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 897c8302d982..885d4ac2111a 100644
+index 5eb155a84117..cf0b81df5d8f 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1561,6 +1561,8 @@ void __init identify_boot_cpu(void)
+@@ -1481,6 +1481,8 @@ void __init identify_boot_cpu(void)
+ 	enable_sep_cpu();
  #endif
  	cpu_detect_tlb(&boot_cpu_data);
- 	setup_cr_pinning();
 +
 +	tsx_init();
  }
@@ -116,10 +116,10 @@ index a5cd0eba2746..38ab6e115eac 100644
  extern void get_cpu_address_sizes(struct cpuinfo_x86 *c);
  extern void cpu_detect_cache_sizes(struct cpuinfo_x86 *c);
 diff --git a/arch/x86/kernel/cpu/intel.c b/arch/x86/kernel/cpu/intel.c
-index c2fdc00df163..11d5c5950e2d 100644
+index f17c1a714779..92b107ab283f 100644
 --- a/arch/x86/kernel/cpu/intel.c
 +++ b/arch/x86/kernel/cpu/intel.c
-@@ -762,6 +762,11 @@ static void init_intel(struct cpuinfo_x86 *c)
+@@ -734,6 +734,11 @@ static void init_intel(struct cpuinfo_x86 *c)
  		detect_tme(c);
  
  	init_intel_misc_features(c);
