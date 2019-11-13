@@ -1,4 +1,4 @@
-From db4d30fbb71b47e4ecb11c4efa5d8aad4b03dfae Mon Sep 17 00:00:00 2001
+From a15c093c7051ac9e3740944b40ca967bd317ef59 Mon Sep 17 00:00:00 2001
 From: Vineela Tummalapalli <vineela.tummalapalli@intel.com>
 Date: Mon, 4 Nov 2019 12:22:01 +0100
 Subject: [PATCH] x86/bugs: Add ITLB_MULTIHIT bug infrastructure
@@ -31,12 +31,14 @@ Co-developed-by: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Signed-off-by: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+[PG: drop AIRMONT_NP - not present in v5.2.x codebase.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/ABI/testing/sysfs-devices-system-cpu b/Documentation/ABI/testing/sysfs-devices-system-cpu
-index 0e77569bd5e0..fc20cde63d1e 100644
+index 140f719d119a..21d30cc37019 100644
 --- a/Documentation/ABI/testing/sysfs-devices-system-cpu
 +++ b/Documentation/ABI/testing/sysfs-devices-system-cpu
-@@ -487,6 +487,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
+@@ -486,6 +486,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
  		/sys/devices/system/cpu/vulnerabilities/l1tf
  		/sys/devices/system/cpu/vulnerabilities/mds
  		/sys/devices/system/cpu/vulnerabilities/tsx_async_abort
@@ -45,10 +47,10 @@ index 0e77569bd5e0..fc20cde63d1e 100644
  Contact:	Linux kernel mailing list <linux-kernel@vger.kernel.org>
  Description:	Information about CPU vulnerabilities
 diff --git a/arch/x86/include/asm/cpufeatures.h b/arch/x86/include/asm/cpufeatures.h
-index 989e03544f18..c4fbe379cc0b 100644
+index 07fdf9c084d3..6086e00f4b97 100644
 --- a/arch/x86/include/asm/cpufeatures.h
 +++ b/arch/x86/include/asm/cpufeatures.h
-@@ -400,5 +400,6 @@
+@@ -394,5 +394,6 @@
  #define X86_BUG_MSBDS_ONLY		X86_BUG(20) /* CPU is only affected by the  MSDBS variant of BUG_MDS */
  #define X86_BUG_SWAPGS			X86_BUG(21) /* CPU is affected by speculation through SWAPGS */
  #define X86_BUG_TAA			X86_BUG(22) /* CPU is affected by TSX Async Abort(TAA) */
@@ -56,10 +58,10 @@ index 989e03544f18..c4fbe379cc0b 100644
  
  #endif /* _ASM_X86_CPUFEATURES_H */
 diff --git a/arch/x86/include/asm/msr-index.h b/arch/x86/include/asm/msr-index.h
-index b3a8bb2af0b6..6a3124664289 100644
+index 9a5df9053480..bae74871c017 100644
 --- a/arch/x86/include/asm/msr-index.h
 +++ b/arch/x86/include/asm/msr-index.h
-@@ -93,6 +93,13 @@
+@@ -84,6 +84,13 @@
  						  * Microarchitectural Data
  						  * Sampling (MDS) vulnerabilities.
  						  */
@@ -74,10 +76,10 @@ index b3a8bb2af0b6..6a3124664289 100644
  #define ARCH_CAP_TAA_NO			BIT(8)	/*
  						 * Not susceptible to
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index 43c647e19439..5364beda8c61 100644
+index 95347f5bc867..944ac6f9e462 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
-@@ -1419,6 +1419,11 @@ static ssize_t l1tf_show_state(char *buf)
+@@ -1415,6 +1415,11 @@ static ssize_t l1tf_show_state(char *buf)
  }
  #endif
  
@@ -89,7 +91,7 @@ index 43c647e19439..5364beda8c61 100644
  static ssize_t mds_show_state(char *buf)
  {
  	if (boot_cpu_has(X86_FEATURE_HYPERVISOR)) {
-@@ -1524,6 +1529,9 @@ static ssize_t cpu_show_common(struct device *dev, struct device_attribute *attr
+@@ -1520,6 +1525,9 @@ static ssize_t cpu_show_common(struct device *dev, struct device_attribute *attr
  	case X86_BUG_TAA:
  		return tsx_async_abort_show_state(buf);
  
@@ -99,7 +101,7 @@ index 43c647e19439..5364beda8c61 100644
  	default:
  		break;
  	}
-@@ -1565,4 +1573,9 @@ ssize_t cpu_show_tsx_async_abort(struct device *dev, struct device_attribute *at
+@@ -1561,4 +1569,9 @@ ssize_t cpu_show_tsx_async_abort(struct device *dev, struct device_attribute *at
  {
  	return cpu_show_common(dev, attr, buf, X86_BUG_TAA);
  }
@@ -110,10 +112,10 @@ index 43c647e19439..5364beda8c61 100644
 +}
  #endif
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index f8b8afc8f5b5..d29b71ca3ca7 100644
+index d7913d3ec968..34f7321f1b9d 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1016,13 +1016,14 @@ static void identify_cpu_without_cpuid(struct cpuinfo_x86 *c)
+@@ -939,13 +939,14 @@ static void identify_cpu_without_cpuid(struct cpuinfo_x86 *c)
  #endif
  }
  
@@ -135,7 +137,7 @@ index f8b8afc8f5b5..d29b71ca3ca7 100644
  
  #define VULNWL(_vendor, _family, _model, _whitelist)	\
  	{ X86_VENDOR_##_vendor, _family, _model, X86_FEATURE_ANY, _whitelist }
-@@ -1043,27 +1044,27 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
+@@ -966,26 +967,26 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
  	VULNWL(NSC,	5, X86_MODEL_ANY,	NO_SPECULATION),
  
  	/* Intel Family 6 */
@@ -146,7 +148,7 @@ index f8b8afc8f5b5..d29b71ca3ca7 100644
 -	VULNWL_INTEL(ATOM_BONNELL_MID,		NO_SPECULATION),
 -
 -	VULNWL_INTEL(ATOM_SILVERMONT,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
--	VULNWL_INTEL(ATOM_SILVERMONT_D,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
+-	VULNWL_INTEL(ATOM_SILVERMONT_X,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
 -	VULNWL_INTEL(ATOM_SILVERMONT_MID,	NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
 -	VULNWL_INTEL(ATOM_AIRMONT,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
 -	VULNWL_INTEL(XEON_PHI_KNL,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
@@ -158,7 +160,7 @@ index f8b8afc8f5b5..d29b71ca3ca7 100644
 +	VULNWL_INTEL(ATOM_BONNELL_MID,		NO_SPECULATION | NO_ITLB_MULTIHIT),
 +
 +	VULNWL_INTEL(ATOM_SILVERMONT,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
-+	VULNWL_INTEL(ATOM_SILVERMONT_D,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
++	VULNWL_INTEL(ATOM_SILVERMONT_X,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
 +	VULNWL_INTEL(ATOM_SILVERMONT_MID,	NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
 +	VULNWL_INTEL(ATOM_AIRMONT,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
 +	VULNWL_INTEL(XEON_PHI_KNL,		NO_SSB | NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
@@ -167,20 +169,18 @@ index f8b8afc8f5b5..d29b71ca3ca7 100644
  	VULNWL_INTEL(CORE_YONAH,		NO_SSB),
  
 -	VULNWL_INTEL(ATOM_AIRMONT_MID,		NO_L1TF | MSBDS_ONLY | NO_SWAPGS),
--	VULNWL_INTEL(ATOM_AIRMONT_NP,		NO_L1TF | NO_SWAPGS),
 +	VULNWL_INTEL(ATOM_AIRMONT_MID,		NO_L1TF | MSBDS_ONLY | NO_SWAPGS | NO_ITLB_MULTIHIT),
-+	VULNWL_INTEL(ATOM_AIRMONT_NP,		NO_L1TF | NO_SWAPGS | NO_ITLB_MULTIHIT),
  
 -	VULNWL_INTEL(ATOM_GOLDMONT,		NO_MDS | NO_L1TF | NO_SWAPGS),
--	VULNWL_INTEL(ATOM_GOLDMONT_D,		NO_MDS | NO_L1TF | NO_SWAPGS),
+-	VULNWL_INTEL(ATOM_GOLDMONT_X,		NO_MDS | NO_L1TF | NO_SWAPGS),
 -	VULNWL_INTEL(ATOM_GOLDMONT_PLUS,	NO_MDS | NO_L1TF | NO_SWAPGS),
 +	VULNWL_INTEL(ATOM_GOLDMONT,		NO_MDS | NO_L1TF | NO_SWAPGS | NO_ITLB_MULTIHIT),
-+	VULNWL_INTEL(ATOM_GOLDMONT_D,		NO_MDS | NO_L1TF | NO_SWAPGS | NO_ITLB_MULTIHIT),
++	VULNWL_INTEL(ATOM_GOLDMONT_X,		NO_MDS | NO_L1TF | NO_SWAPGS | NO_ITLB_MULTIHIT),
 +	VULNWL_INTEL(ATOM_GOLDMONT_PLUS,	NO_MDS | NO_L1TF | NO_SWAPGS | NO_ITLB_MULTIHIT),
  
  	/*
  	 * Technically, swapgs isn't serializing on AMD (despite it previously
-@@ -1074,14 +1075,14 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
+@@ -996,14 +997,14 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
  	 */
  
  	/* AMD Family 0xf - 0x12 */
@@ -201,7 +201,7 @@ index f8b8afc8f5b5..d29b71ca3ca7 100644
  	{}
  };
  
-@@ -1106,6 +1107,10 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1028,6 +1029,10 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  {
  	u64 ia32_cap = x86_read_arch_cap_msr();
  
@@ -246,7 +246,7 @@ index 0fccd8c0312e..6265871a4af2 100644
  };
  
 diff --git a/include/linux/cpu.h b/include/linux/cpu.h
-index f35369f79771..2a093434e975 100644
+index 1872b15bda75..3ba20e94e51a 100644
 --- a/include/linux/cpu.h
 +++ b/include/linux/cpu.h
 @@ -62,6 +62,8 @@ extern ssize_t cpu_show_mds(struct device *dev,
