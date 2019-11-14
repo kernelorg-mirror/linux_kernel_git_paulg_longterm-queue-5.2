@@ -1,4 +1,4 @@
-From 9c92374b631d233abf5bd355cb4253d3d83d5578 Mon Sep 17 00:00:00 2001
+From b2da52ab812f0de5c2625c06b6e8973543a5a2cb Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Mon, 22 Jul 2019 20:47:17 +0200
 Subject: [PATCH] x86/cpu: Move arch_smt_update() to a neutral place
@@ -16,6 +16,7 @@ No functional change.
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Acked-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20190722105219.910317273@linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/bugs.h b/arch/x86/include/asm/bugs.h
 index 542509b53e0f..794eb2129bc6 100644
@@ -29,10 +30,10 @@ index 542509b53e0f..794eb2129bc6 100644
 +
  #endif /* _ASM_X86_BUGS_H */
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index 66ca906aa790..6d9636c2ca51 100644
+index c6fa3ef10b4e..79d9d6da5d62 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
-@@ -700,7 +700,7 @@ static void update_mds_branch_idle(void)
+@@ -787,7 +787,7 @@ static void update_mds_branch_idle(void)
  
  #define MDS_MSG_SMT "MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.\n"
  
@@ -42,10 +43,10 @@ index 66ca906aa790..6d9636c2ca51 100644
  	/* Enhanced IBRS implies STIBP. No update required. */
  	if (spectre_v2_enabled == SPECTRE_V2_IBRS_ENHANCED)
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 11472178e17f..1ee6598c5d83 100644
+index 3ae218b51eed..2bc0329125b4 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1945,3 +1945,12 @@ void microcode_check(void)
+@@ -1890,3 +1890,12 @@ void microcode_check(void)
  	pr_warn("x86/CPU: CPU features have changed after loading microcode, but might not take effect.\n");
  	pr_warn("x86/CPU: Please consider either early loading through initrd/built-in or a potential BIOS update.\n");
  }

@@ -1,4 +1,4 @@
-From 286836a70433fb64131d2590f4bf512097c255e1 Mon Sep 17 00:00:00 2001
+From b00376a916ccd766fcdfd66a68c65a7dafa1b2b5 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 10:52:35 +0200
 Subject: [PATCH] x86/cpu: Add a helper function x86_read_arch_cap_msr()
@@ -14,12 +14,13 @@ Tested-by: Neelima Krishnan <neelima.krishnan@intel.com>
 Reviewed-by: Mark Gross <mgross@linux.intel.com>
 Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 9ae7d1bcd4f4..897c8302d982 100644
+index 2bc0329125b4..9b9f30a09df2 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1092,19 +1092,26 @@ static bool __init cpu_matches(unsigned long which)
+@@ -1014,19 +1014,26 @@ static bool __init cpu_matches(unsigned long which)
  	return m && !!(m->driver_data & which);
  }
  

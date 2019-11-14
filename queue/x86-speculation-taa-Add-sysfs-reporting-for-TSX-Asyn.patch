@@ -1,4 +1,4 @@
-From 6608b45ac5ecb56f9e171252229c39580cc85f0f Mon Sep 17 00:00:00 2001
+From 57f7f58e7de8b7d206208e2e60b5f03ee22c124b Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 12:19:51 +0200
 Subject: [PATCH] x86/speculation/taa: Add sysfs reporting for TSX Async Abort
@@ -20,9 +20,10 @@ Reviewed-by: Mark Gross <mgross@linux.intel.com>
 Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index 58fe3746e333..43c647e19439 100644
+index bfadb5985635..1050c20d0b78 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
 @@ -1436,6 +1436,21 @@ static ssize_t mds_show_state(char *buf)
@@ -101,7 +102,7 @@ index cc37511de866..0fccd8c0312e 100644
  };
  
 diff --git a/include/linux/cpu.h b/include/linux/cpu.h
-index d0633ebdaa9c..f35369f79771 100644
+index fcb1386bb0d4..1872b15bda75 100644
 --- a/include/linux/cpu.h
 +++ b/include/linux/cpu.h
 @@ -59,6 +59,9 @@ extern ssize_t cpu_show_l1tf(struct device *dev,

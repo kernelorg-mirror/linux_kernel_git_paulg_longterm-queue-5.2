@@ -1,4 +1,4 @@
-From 0458143beadc36f88acd9a331b5c9b409326528e Mon Sep 17 00:00:00 2001
+From aca2a1eb317d7f138445a85fa1d69ec0fd1aa10f Mon Sep 17 00:00:00 2001
 From: Junaid Shahid <junaids@google.com>
 Date: Mon, 4 Nov 2019 20:26:00 +0100
 Subject: [PATCH] kvm: x86: mmu: Recovery of shattered NX large pages
@@ -16,6 +16,7 @@ reaches a steady state.
 Signed-off-by: Junaid Shahid <junaids@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
 index 353729b5c897..9b8fe2788037 100644
@@ -64,7 +65,7 @@ index c50c96bcfa08..4512200c33d2 100644
  
  struct kvm_vm_stat {
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 09e0abb00d58..6656fcf31581 100644
+index 51065c99c150..d21517f49ba1 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
 @@ -37,6 +37,7 @@

@@ -1,4 +1,4 @@
-From 61d38fe1aad702b7d870a49ecd8fc777e9d12f84 Mon Sep 17 00:00:00 2001
+From f602cf756652f69a40a828ec7385622d381069f5 Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 11:01:53 +0200
 Subject: [PATCH] x86/cpu: Add a "tsx=" cmdline option with TSX disabled by
@@ -24,6 +24,7 @@ Signed-off-by: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
 index cb17fde4164f..4d062288b26a 100644
@@ -76,7 +77,7 @@ index 5102bf7c8192..f31d4ca71fdc 100644
  endif
  obj-$(CONFIG_CPU_SUP_AMD)		+= amd.o
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 5eb155a84117..cf0b81df5d8f 100644
+index 9b9f30a09df2..5ffb07c88caf 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
 @@ -1481,6 +1481,8 @@ void __init identify_boot_cpu(void)

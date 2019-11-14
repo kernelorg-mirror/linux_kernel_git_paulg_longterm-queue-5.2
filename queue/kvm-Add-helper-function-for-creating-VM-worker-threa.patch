@@ -1,4 +1,4 @@
-From c57c80467f90e5504c8df9ad3555d2c78800bf94 Mon Sep 17 00:00:00 2001
+From b62c3081aeb94c9264405a51df86c24583454490 Mon Sep 17 00:00:00 2001
 From: Junaid Shahid <junaids@google.com>
 Date: Mon, 4 Nov 2019 12:22:02 +0100
 Subject: [PATCH] kvm: Add helper function for creating VM worker threads
@@ -12,12 +12,13 @@ cgroups of the calling thread.
 Signed-off-by: Junaid Shahid <junaids@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/kvm_host.h b/include/linux/kvm_host.h
-index 719fc3e15ea4..52ed5f66e8f9 100644
+index 09c27a7a7762..5fe864abf541 100644
 --- a/include/linux/kvm_host.h
 +++ b/include/linux/kvm_host.h
-@@ -1382,4 +1382,10 @@ static inline int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu)
+@@ -1379,4 +1379,10 @@ static inline int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu)
  }
  #endif /* CONFIG_HAVE_KVM_VCPU_RUN_PID_CHANGE */
  
@@ -29,7 +30,7 @@ index 719fc3e15ea4..52ed5f66e8f9 100644
 +
  #endif
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index d6f0696d98ef..8aed32b604d9 100644
+index 598083ca5009..e9c1aa052bf5 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
 @@ -50,6 +50,7 @@
@@ -40,7 +41,7 @@ index d6f0696d98ef..8aed32b604d9 100644
  
  #include <asm/processor.h>
  #include <asm/ioctl.h>
-@@ -4371,3 +4372,86 @@ void kvm_exit(void)
+@@ -4370,3 +4371,86 @@ void kvm_exit(void)
  	kvm_vfio_ops_exit();
  }
  EXPORT_SYMBOL_GPL(kvm_exit);

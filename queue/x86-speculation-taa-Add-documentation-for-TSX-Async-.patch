@@ -1,4 +1,4 @@
-From a7a248c593e4fd7a67c50b5f5318fe42a0db335e Mon Sep 17 00:00:00 2001
+From d5e4385ce80c0002933937b4b6fc4eed4980e40c Mon Sep 17 00:00:00 2001
 From: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Date: Wed, 23 Oct 2019 12:32:55 +0200
 Subject: [PATCH] x86/speculation/taa: Add documentation for TSX Async Abort
@@ -20,12 +20,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Mark Gross <mgross@linux.intel.com>
 Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/ABI/testing/sysfs-devices-system-cpu b/Documentation/ABI/testing/sysfs-devices-system-cpu
-index 06d0931119cc..0e77569bd5e0 100644
+index 1528239f69b2..140f719d119a 100644
 --- a/Documentation/ABI/testing/sysfs-devices-system-cpu
 +++ b/Documentation/ABI/testing/sysfs-devices-system-cpu
-@@ -486,6 +486,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
+@@ -485,6 +485,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
  		/sys/devices/system/cpu/vulnerabilities/spec_store_bypass
  		/sys/devices/system/cpu/vulnerabilities/l1tf
  		/sys/devices/system/cpu/vulnerabilities/mds
@@ -325,10 +326,10 @@ index 000000000000..fddbd7579c53
 +
 +  - Deploy TSX disable mitigation (tsx_async_abort=full tsx=off).
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index 6e548cddb6c3..fa8f03ddff24 100644
+index 621ea6e909a6..8520547dff70 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -2636,6 +2636,7 @@
+@@ -2595,6 +2595,7 @@
  					       ssbd=force-off [ARM64]
  					       l1tf=off [X86]
  					       mds=off [X86]
@@ -336,7 +337,7 @@ index 6e548cddb6c3..fa8f03ddff24 100644
  
  			auto (default)
  				Mitigate all CPU vulnerabilities, but leave SMT
-@@ -2651,6 +2652,7 @@
+@@ -2610,6 +2611,7 @@
  				be fully mitigated, even if it means losing SMT.
  				Equivalent to: l1tf=flush,nosmt [X86]
  					       mds=full,nosmt [X86]
@@ -344,7 +345,7 @@ index 6e548cddb6c3..fa8f03ddff24 100644
  
  	mminit_loglevel=
  			[KNL] When CONFIG_DEBUG_MEMORY_INIT is set, this
-@@ -4877,6 +4879,42 @@
+@@ -4828,6 +4830,42 @@
  			See Documentation/admin-guide/hw-vuln/tsx_async_abort.rst
  			for more details.
  
@@ -388,10 +389,10 @@ index 6e548cddb6c3..fa8f03ddff24 100644
  			TurboGraFX parallel port interface
  			Format:
 diff --git a/Documentation/x86/index.rst b/Documentation/x86/index.rst
-index af64c4bb4447..a8de2fbc1caa 100644
+index ae36fc5fc649..bb1e963a30ac 100644
 --- a/Documentation/x86/index.rst
 +++ b/Documentation/x86/index.rst
-@@ -27,6 +27,7 @@ x86-specific Documentation
+@@ -26,6 +26,7 @@ x86-specific Documentation
     mds
     microcode
     resctrl_ui
