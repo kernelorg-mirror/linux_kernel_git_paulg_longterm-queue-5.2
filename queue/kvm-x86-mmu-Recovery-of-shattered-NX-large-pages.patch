@@ -1,4 +1,4 @@
-From 1aa9b9572b10529c2e64e2b8f44025d86e124308 Mon Sep 17 00:00:00 2001
+From 0458143beadc36f88acd9a331b5c9b409326528e Mon Sep 17 00:00:00 2001
 From: Junaid Shahid <junaids@google.com>
 Date: Mon, 4 Nov 2019 20:26:00 +0100
 Subject: [PATCH] kvm: x86: mmu: Recovery of shattered NX large pages
@@ -18,10 +18,10 @@ Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index 9d5f123cc218..8dee8f68fe15 100644
+index 353729b5c897..9b8fe2788037 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -2068,6 +2068,12 @@
+@@ -2036,6 +2036,12 @@
  			If the software workaround is enabled for the host,
  			guests do need not to enable it for nested guests.
  
@@ -35,36 +35,36 @@ index 9d5f123cc218..8dee8f68fe15 100644
  			Default is 1 (enabled)
  
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index a37b03483b66..4fc61483919a 100644
+index c50c96bcfa08..4512200c33d2 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -312,6 +312,8 @@ struct kvm_rmap_head {
+@@ -317,6 +317,8 @@ struct kvm_rmap_head {
  struct kvm_mmu_page {
  	struct list_head link;
  	struct hlist_node hash_link;
 +	struct list_head lpage_disallowed_link;
 +
  	bool unsync;
- 	u8 mmu_valid_gen;
  	bool mmio_cached;
-@@ -860,6 +862,7 @@ struct kvm_arch {
+ 	bool lpage_disallowed; /* Can't be replaced by an equiv large page */
+@@ -859,6 +861,7 @@ struct kvm_arch {
+ 	 * Hash table of struct kvm_mmu_page.
  	 */
  	struct list_head active_mmu_pages;
- 	struct list_head zapped_obsolete_pages;
 +	struct list_head lpage_disallowed_mmu_pages;
  	struct kvm_page_track_notifier_node mmu_sp_tracker;
  	struct kvm_page_track_notifier_head track_notifier_head;
  
-@@ -934,6 +937,7 @@ struct kvm_arch {
- 	bool exception_payload_enabled;
+@@ -930,6 +933,7 @@ struct kvm_arch {
  
- 	struct kvm_pmu_event_filter *pmu_event_filter;
+ 	bool guest_can_read_msr_platform_info;
+ 	bool exception_payload_enabled;
 +	struct task_struct *nx_lpage_recovery_thread;
  };
  
  struct kvm_vm_stat {
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index bedf6864b092..529589a42afb 100644
+index 09e0abb00d58..6656fcf31581 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
 @@ -37,6 +37,7 @@
@@ -102,7 +102,7 @@ index bedf6864b092..529589a42afb 100644
  
  /*
   * When setting this variable to true it enables Two-Dimensional-Paging
-@@ -1215,6 +1226,8 @@ static void account_huge_nx_page(struct kvm *kvm, struct kvm_mmu_page *sp)
+@@ -1158,6 +1169,8 @@ static void account_huge_nx_page(struct kvm *kvm, struct kvm_mmu_page *sp)
  		return;
  
  	++kvm->stat.nx_lpage_splits;
@@ -111,7 +111,7 @@ index bedf6864b092..529589a42afb 100644
  	sp->lpage_disallowed = true;
  }
  
-@@ -1239,6 +1252,7 @@ static void unaccount_huge_nx_page(struct kvm *kvm, struct kvm_mmu_page *sp)
+@@ -1182,6 +1195,7 @@ static void unaccount_huge_nx_page(struct kvm *kvm, struct kvm_mmu_page *sp)
  {
  	--kvm->stat.nx_lpage_splits;
  	sp->lpage_disallowed = false;
@@ -119,7 +119,7 @@ index bedf6864b092..529589a42afb 100644
  }
  
  static bool __mmu_gfn_lpage_is_disallowed(gfn_t gfn, int level,
-@@ -6274,6 +6288,8 @@ static int set_nx_huge_pages(const char *val, const struct kernel_param *kp)
+@@ -6183,6 +6197,8 @@ static int set_nx_huge_pages(const char *val, const struct kernel_param *kp)
  			idx = srcu_read_lock(&kvm->srcu);
  			kvm_mmu_zap_all_fast(kvm);
  			srcu_read_unlock(&kvm->srcu, idx);
@@ -128,7 +128,7 @@ index bedf6864b092..529589a42afb 100644
  		}
  		mutex_unlock(&kvm_lock);
  	}
-@@ -6367,3 +6383,116 @@ void kvm_mmu_module_exit(void)
+@@ -6274,3 +6290,116 @@ void kvm_mmu_module_exit(void)
  	unregister_shrinker(&mmu_shrinker);
  	mmu_audit_disable();
  }
@@ -246,7 +246,7 @@ index bedf6864b092..529589a42afb 100644
 +		kthread_stop(kvm->arch.nx_lpage_recovery_thread);
 +}
 diff --git a/arch/x86/kvm/mmu.h b/arch/x86/kvm/mmu.h
-index 11f8ec89433b..d55674f44a18 100644
+index 54c2a377795b..4610230ddaea 100644
 --- a/arch/x86/kvm/mmu.h
 +++ b/arch/x86/kvm/mmu.h
 @@ -210,4 +210,8 @@ void kvm_mmu_gfn_allow_lpage(struct kvm_memory_slot *slot, gfn_t gfn);
@@ -259,19 +259,19 @@ index 11f8ec89433b..d55674f44a18 100644
 +
  #endif
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index b087d178a774..a30e9962a6ef 100644
+index 26b57be5cd23..cfd880ab841d 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -9456,6 +9456,7 @@ int kvm_arch_init_vm(struct kvm *kvm, unsigned long type)
+@@ -9286,6 +9286,7 @@ int kvm_arch_init_vm(struct kvm *kvm, unsigned long type)
+ 
  	INIT_HLIST_HEAD(&kvm->arch.mask_notifier_list);
  	INIT_LIST_HEAD(&kvm->arch.active_mmu_pages);
- 	INIT_LIST_HEAD(&kvm->arch.zapped_obsolete_pages);
 +	INIT_LIST_HEAD(&kvm->arch.lpage_disallowed_mmu_pages);
  	INIT_LIST_HEAD(&kvm->arch.assigned_dev_head);
  	atomic_set(&kvm->arch.noncoherent_dma_count, 0);
  
-@@ -9484,6 +9485,11 @@ int kvm_arch_init_vm(struct kvm *kvm, unsigned long type)
- 	return kvm_x86_ops->vm_init(kvm);
+@@ -9317,6 +9318,11 @@ int kvm_arch_init_vm(struct kvm *kvm, unsigned long type)
+ 	return 0;
  }
  
 +int kvm_arch_post_init_vm(struct kvm *kvm)
@@ -282,7 +282,7 @@ index b087d178a774..a30e9962a6ef 100644
  static void kvm_unload_vcpu_mmu(struct kvm_vcpu *vcpu)
  {
  	vcpu_load(vcpu);
-@@ -9585,6 +9591,11 @@ int x86_set_memory_region(struct kvm *kvm, int id, gpa_t gpa, u32 size)
+@@ -9418,6 +9424,11 @@ int x86_set_memory_region(struct kvm *kvm, int id, gpa_t gpa, u32 size)
  }
  EXPORT_SYMBOL_GPL(x86_set_memory_region);
  
@@ -295,10 +295,10 @@ index b087d178a774..a30e9962a6ef 100644
  {
  	if (current->mm == kvm->mm) {
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index 8aed32b604d9..4aab3547a165 100644
+index e9c1aa052bf5..a8b3332218fe 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
-@@ -626,6 +626,23 @@ static int kvm_create_vm_debugfs(struct kvm *kvm, int fd)
+@@ -625,6 +625,23 @@ static int kvm_create_vm_debugfs(struct kvm *kvm, int fd)
  	return 0;
  }
  
@@ -321,8 +321,8 @@ index 8aed32b604d9..4aab3547a165 100644
 +
  static struct kvm *kvm_create_vm(unsigned long type)
  {
- 	struct kvm *kvm = kvm_arch_alloc_vm();
-@@ -683,6 +700,10 @@ static struct kvm *kvm_create_vm(unsigned long type)
+ 	int r, i;
+@@ -680,6 +697,10 @@ static struct kvm *kvm_create_vm(unsigned long type)
  
  	r = kvm_init_mmu_notifier(kvm);
  	if (r)
@@ -332,8 +332,8 @@ index 8aed32b604d9..4aab3547a165 100644
 +	if (r)
  		goto out_err;
  
- 	mutex_lock(&kvm_lock);
-@@ -694,6 +715,11 @@ static struct kvm *kvm_create_vm(unsigned long type)
+ 	spin_lock(&kvm_lock);
+@@ -691,6 +712,11 @@ static struct kvm *kvm_create_vm(unsigned long type)
  	return kvm;
  
  out_err:
@@ -345,10 +345,10 @@ index 8aed32b604d9..4aab3547a165 100644
  	cleanup_srcu_struct(&kvm->irq_srcu);
  out_err_no_irq_srcu:
  	cleanup_srcu_struct(&kvm->srcu);
-@@ -738,6 +764,8 @@ static void kvm_destroy_vm(struct kvm *kvm)
- 	mutex_lock(&kvm_lock);
+@@ -733,6 +759,8 @@ static void kvm_destroy_vm(struct kvm *kvm)
+ 	spin_lock(&kvm_lock);
  	list_del(&kvm->vm_list);
- 	mutex_unlock(&kvm_lock);
+ 	spin_unlock(&kvm_lock);
 +	kvm_arch_pre_destroy_vm(kvm);
 +
  	kvm_free_irq_routing(kvm);
