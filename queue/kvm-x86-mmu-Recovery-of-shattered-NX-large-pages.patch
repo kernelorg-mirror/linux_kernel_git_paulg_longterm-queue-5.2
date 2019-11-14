@@ -126,7 +126,7 @@ index 09e0abb00d58..6656fcf31581 100644
 +
 +			wake_up_process(kvm->arch.nx_lpage_recovery_thread);
  		}
- 		mutex_unlock(&kvm_lock);
+ 		spin_unlock(&kvm_lock);
  	}
 @@ -6274,3 +6290,116 @@ void kvm_mmu_module_exit(void)
  	unregister_shrinker(&mmu_shrinker);
@@ -147,12 +147,12 @@ index 09e0abb00d58..6656fcf31581 100644
 +	    !old_val && nx_huge_pages_recovery_ratio) {
 +		struct kvm *kvm;
 +
-+		mutex_lock(&kvm_lock);
++		spin_lock(&kvm_lock);
 +
 +		list_for_each_entry(kvm, &vm_list, vm_list)
 +			wake_up_process(kvm->arch.nx_lpage_recovery_thread);
 +
-+		mutex_unlock(&kvm_lock);
++		spin_unlock(&kvm_lock);
 +	}
 +
 +	return err;
