@@ -1,4 +1,4 @@
-From 68501df92d116b760777a2cfda314789f926476f Mon Sep 17 00:00:00 2001
+From 988729537a7d4cf33e87e6164847bdbd1200e41d Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Sun, 29 Sep 2019 01:43:39 +0300
 Subject: [PATCH] net: dsa: sja1105: Prevent leaking memory
@@ -16,10 +16,10 @@ Signed-off-by: Vladimir Oltean <olteanv@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/dsa/sja1105/sja1105_spi.c b/drivers/net/dsa/sja1105/sja1105_spi.c
-index 84dc603138cf..58dd37ecde17 100644
+index 2eb70b8acfc3..8efb817f4a26 100644
 --- a/drivers/net/dsa/sja1105/sja1105_spi.c
 +++ b/drivers/net/dsa/sja1105/sja1105_spi.c
-@@ -409,7 +409,8 @@ int sja1105_static_config_upload(struct sja1105_private *priv)
+@@ -407,7 +407,8 @@ int sja1105_static_config_upload(struct sja1105_private *priv)
  	rc = static_config_buf_prepare_for_upload(priv, config_buf, buf_len);
  	if (rc < 0) {
  		dev_err(dev, "Invalid config, cannot upload\n");
@@ -29,8 +29,8 @@ index 84dc603138cf..58dd37ecde17 100644
  	}
  	/* Prevent PHY jabbering during switch reset by inhibiting
  	 * Tx on all ports and waiting for current packet to drain.
-@@ -418,7 +419,8 @@ int sja1105_static_config_upload(struct sja1105_private *priv)
- 	rc = sja1105_inhibit_tx(priv, port_bitmap, true);
+@@ -416,7 +417,8 @@ int sja1105_static_config_upload(struct sja1105_private *priv)
+ 	rc = sja1105_inhibit_tx(priv, &port_bitmap);
  	if (rc < 0) {
  		dev_err(dev, "Failed to inhibit Tx on ports\n");
 -		return -ENXIO;
