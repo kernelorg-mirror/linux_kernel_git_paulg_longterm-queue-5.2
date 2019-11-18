@@ -1,4 +1,4 @@
-From 6e06983dde969c15eb4fdab77f0eda8b18ea28e6 Mon Sep 17 00:00:00 2001
+From 1a60887126da6abc82295569513a28abb81d0634 Mon Sep 17 00:00:00 2001
 From: Shuah Khan <skhan@linuxfoundation.org>
 Date: Wed, 2 Oct 2019 17:14:30 -0600
 Subject: [PATCH] selftests: kvm: Fix libkvm build error
@@ -32,18 +32,18 @@ Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/tools/testing/selftests/kvm/Makefile b/tools/testing/selftests/kvm/Makefile
-index fd84b7a78dcf..c5ec868fa1e5 100644
+index 62afd0b43074..242ca2cf30c7 100644
 --- a/tools/testing/selftests/kvm/Makefile
 +++ b/tools/testing/selftests/kvm/Makefile
-@@ -49,7 +49,7 @@ CFLAGS += -Wall -Wstrict-prototypes -Wuninitialized -O2 -g -std=gnu99 \
+@@ -41,7 +41,7 @@ CFLAGS += -Wall -Wstrict-prototypes -Wuninitialized -O2 -g -std=gnu99 \
  	-I$(LINUX_HDR_PATH) -Iinclude -I$(<D) -Iinclude/$(UNAME_M) -I..
  
  no-pie-option := $(call try-run, echo 'int main() { return 0; }' | \
 -        $(CC) -Werror $(KBUILD_CPPFLAGS) $(CC_OPTION_CFLAGS) -no-pie -x c - -o "$$TMP", -no-pie)
 +        $(CC) -Werror -no-pie -x c - -o "$$TMP", -no-pie)
  
- # On s390, build the testcases KVM-enabled
- pgste-option = $(call try-run, echo 'int main() { return 0; }' | \
+ LDFLAGS += -pthread $(no-pie-option)
+ 
 -- 
 2.7.4
 
