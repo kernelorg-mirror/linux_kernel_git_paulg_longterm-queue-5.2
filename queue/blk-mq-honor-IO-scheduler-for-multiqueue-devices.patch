@@ -1,4 +1,4 @@
-From a12de1d42d74ef3c80e9fb9a2da94daaef747869 Mon Sep 17 00:00:00 2001
+From a118d2226c6c0be4fb4ae011199e4fb7dc3e4dfd Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Fri, 27 Sep 2019 15:24:30 +0800
 Subject: [PATCH] blk-mq: honor IO scheduler for multiqueue devices
@@ -27,19 +27,19 @@ Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index 6e3b15f70cd7..5d4bef3c378d 100644
+index 4af0941fbb67..84b52e3859cb 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -2012,6 +2012,8 @@ static blk_qc_t blk_mq_make_request(struct request_queue *q, struct bio *bio)
+@@ -2002,6 +2002,8 @@ static blk_qc_t blk_mq_make_request(struct request_queue *q, struct bio *bio)
  		}
  
  		blk_add_rq_to_plug(plug, rq);
 +	} else if (q->elevator) {
 +		blk_mq_sched_insert_request(rq, false, true, true);
  	} else if (plug && !blk_queue_nomerges(q)) {
- 		/*
- 		 * We do limited plugging. If the bio can be merged, do that.
-@@ -2035,8 +2037,8 @@ static blk_qc_t blk_mq_make_request(struct request_queue *q, struct bio *bio)
+ 		blk_mq_bio_to_request(rq, bio);
+ 
+@@ -2029,8 +2031,8 @@ static blk_qc_t blk_mq_make_request(struct request_queue *q, struct bio *bio)
  			blk_mq_try_issue_directly(data.hctx, same_queue_rq,
  					&cookie);
  		}
@@ -47,9 +47,9 @@ index 6e3b15f70cd7..5d4bef3c378d 100644
 -			!data.hctx->dispatch_busy)) {
 +	} else if ((q->nr_hw_queues > 1 && is_sync) ||
 +			!data.hctx->dispatch_busy) {
+ 		blk_mq_put_ctx(data.ctx);
+ 		blk_mq_bio_to_request(rq, bio);
  		blk_mq_try_issue_directly(data.hctx, rq, &cookie);
- 	} else {
- 		blk_mq_sched_insert_request(rq, false, true, true);
 -- 
 2.7.4
 
