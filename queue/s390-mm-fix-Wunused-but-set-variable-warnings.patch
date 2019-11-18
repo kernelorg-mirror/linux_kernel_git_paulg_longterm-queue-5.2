@@ -1,4 +1,4 @@
-From 51ce02216d4ad4e8f6a58de81d6e803cf04c418e Mon Sep 17 00:00:00 2001
+From 267415f3f67186403cdaf2e3a2e3d92cb2fc4d7f Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Thu, 3 Oct 2019 17:36:36 -0400
 Subject: [PATCH] s390/mm: fix -Wunused-but-set-variable warnings
@@ -53,10 +53,10 @@ index bb59dd964590..de8f0bf5f238 100644
   * If the arch doesn't supply something else, assume that hugepage
   * size aligned regions are ok without further preparation.
 diff --git a/arch/s390/include/asm/pgtable.h b/arch/s390/include/asm/pgtable.h
-index 36c578c0ff96..19c2cf001df3 100644
+index 9f0195d5fa16..3c17771fe43e 100644
 --- a/arch/s390/include/asm/pgtable.h
 +++ b/arch/s390/include/asm/pgtable.h
-@@ -1269,7 +1269,8 @@ static inline pte_t *pte_offset(pmd_t *pmd, unsigned long address)
+@@ -1268,7 +1268,8 @@ static inline pte_t *pte_offset(pmd_t *pmd, unsigned long address)
  
  #define pte_offset_kernel(pmd, address) pte_offset(pmd, address)
  #define pte_offset_map(pmd, address) pte_offset_kernel(pmd, address)
@@ -64,7 +64,7 @@ index 36c578c0ff96..19c2cf001df3 100644
 +
 +static inline void pte_unmap(pte_t *pte) { }
  
- static inline bool gup_fast_permitted(unsigned long start, unsigned long end)
+ static inline bool gup_fast_permitted(unsigned long start, int nr_pages)
  {
 -- 
 2.7.4
