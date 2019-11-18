@@ -1,4 +1,4 @@
-From 11d49ce9f7946dfed4dcf5dbde865c78058b50ab Mon Sep 17 00:00:00 2001
+From 5ed653322fe7603d28a8ed20a4479cda6fc4819a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=A9dric=20Le=20Goater?= <clg@kaod.org>
 Date: Fri, 11 Oct 2019 07:52:54 +0200
 Subject: [PATCH] net/ibmvnic: Fix EOI when running in XIVE mode.
@@ -22,12 +22,12 @@ Signed-off-by: Cédric Le Goater <clg@kaod.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 2b073a3c0b84..f59d9a8e35e2 100644
+index 5cb55ea671e3..964e7d62f4b1 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
-@@ -2878,12 +2878,10 @@ static int enable_scrq_irq(struct ibmvnic_adapter *adapter,
+@@ -2772,12 +2772,10 @@ static int enable_scrq_irq(struct ibmvnic_adapter *adapter,
  
- 	if (test_bit(0, &adapter->resetting) &&
+ 	if (adapter->resetting &&
  	    adapter->reset_reason == VNIC_RESET_MOBILITY) {
 -		u64 val = (0xff000000) | scrq->hw_irq;
 +		struct irq_desc *desc = irq_to_desc(scrq->irq);
