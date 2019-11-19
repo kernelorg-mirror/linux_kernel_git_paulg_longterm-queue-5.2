@@ -1,4 +1,4 @@
-From 9405447ef79bc93101373e130f72e9e6cbf17dbb Mon Sep 17 00:00:00 2001
+From 62b3c40c04b8914c7da2dbe82adb935b3e5fcd73 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <marc.zyngier@arm.com>
 Date: Tue, 9 Apr 2019 16:22:24 +0100
 Subject: [PATCH] arm64: Avoid Cavium TX2 erratum 219 when switching TTBR
@@ -28,12 +28,12 @@ index e81e0cbd728f..ac1dbca3d0cd 100644
  
  #endif /* __ASM_CPUCAPS_H */
 diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
-index d999ca2dd760..a19bb3e4bcfb 100644
+index ca11ff7bf55e..206c7212e2b4 100644
 --- a/arch/arm64/kernel/cpu_errata.c
 +++ b/arch/arm64/kernel/cpu_errata.c
-@@ -884,6 +884,11 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
- 		ERRATA_MIDR_RANGE_LIST(tx2_family_cpus),
- 		.matches = needs_tx2_tvm_workaround,
+@@ -840,6 +840,11 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
+ 		.type = ARM64_CPUCAP_LOCAL_CPU_ERRATUM,
+ 		.matches = has_cortex_a76_erratum_1463225,
  	},
 +	{
 +		.desc = "Cavium ThunderX2 erratum 219 (PRFM removal)",
@@ -58,5 +58,5 @@ index 84a822748c84..109894bd3194 100644
  	add	x30, x30, #(1b - tramp_vectors)
  	isb
 -- 
-2.7.4
+2.17.1
 
