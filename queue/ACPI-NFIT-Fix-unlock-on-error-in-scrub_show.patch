@@ -1,4 +1,4 @@
-From edffc70f505abdab885f4b4212438b4298dec78f Mon Sep 17 00:00:00 2001
+From 2091c5e3ecdf943f98133d3aafbc13cba4a22753 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Fri, 18 Oct 2019 15:35:34 +0300
 Subject: [PATCH] ACPI: NFIT: Fix unlock on error in scrub_show()
@@ -16,11 +16,11 @@ Cc: 5.3+ <stable@vger.kernel.org> # 5.3+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 
 diff --git a/drivers/acpi/nfit/core.c b/drivers/acpi/nfit/core.c
-index 1413324982f0..14e68f202f81 100644
+index 23022cf20d26..75e5c015c9e5 100644
 --- a/drivers/acpi/nfit/core.c
 +++ b/drivers/acpi/nfit/core.c
 @@ -1322,7 +1322,7 @@ static ssize_t scrub_show(struct device *dev,
- 	nfit_device_lock(dev);
+ 	device_lock(dev);
  	nd_desc = dev_get_drvdata(dev);
  	if (!nd_desc) {
 -		device_unlock(dev);
@@ -29,5 +29,5 @@ index 1413324982f0..14e68f202f81 100644
  	}
  	acpi_desc = to_acpi_desc(nd_desc);
 -- 
-2.7.4
+2.17.1
 
