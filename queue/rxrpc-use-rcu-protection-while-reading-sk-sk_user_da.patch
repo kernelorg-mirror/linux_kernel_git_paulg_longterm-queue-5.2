@@ -1,4 +1,4 @@
-From 2ca4f6ca4562594ef161e4140c2a5e0e5282967b Mon Sep 17 00:00:00 2001
+From 852aa810670a2d4ebd0a3c0bcdbc151c28a0ed4d Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 14 Oct 2019 06:04:38 -0700
 Subject: [PATCH] rxrpc: use rcu protection while reading sk->sk_user_data
@@ -19,7 +19,7 @@ Cc: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/rxrpc/peer_event.c b/net/rxrpc/peer_event.c
-index 61451281d74a..48f67a9b1037 100644
+index 740b5d64e4dd..e92e0526e0dc 100644
 --- a/net/rxrpc/peer_event.c
 +++ b/net/rxrpc/peer_event.c
 @@ -147,13 +147,16 @@ void rxrpc_error_report(struct sock *sk)
@@ -55,7 +55,7 @@ index 61451281d74a..48f67a9b1037 100644
  	if (!skb->len && serr->ee.ee_origin == SO_EE_ORIGIN_TIMESTAMPING) {
  		_leave("UDP empty message");
 +		rcu_read_unlock();
- 		rxrpc_free_skb(skb, rxrpc_skb_freed);
+ 		rxrpc_free_skb(skb, rxrpc_skb_rx_freed);
  		return;
  	}
  
@@ -64,5 +64,5 @@ index 61451281d74a..48f67a9b1037 100644
  	if (peer && !rxrpc_get_peer_maybe(peer))
  		peer = NULL;
 -- 
-2.7.4
+2.17.1
 
