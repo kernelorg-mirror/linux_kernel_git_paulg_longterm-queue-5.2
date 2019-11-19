@@ -1,4 +1,4 @@
-From 209620b422945ee03cebb03f726e706d537b692d Mon Sep 17 00:00:00 2001
+From 2dda3180859d1d772571c2f9e8cda412d90e32e1 Mon Sep 17 00:00:00 2001
 From: Philip Yang <Philip.Yang@amd.com>
 Date: Thu, 3 Oct 2019 14:18:25 -0400
 Subject: [PATCH] drm/amdgpu: user pages array memory leak fix
@@ -27,10 +27,10 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org # 5.3
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c
-index 2e53feed40e2..82823d9a8ba8 100644
+index bc40d6eabce7..5d01db60bafe 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c
-@@ -536,7 +536,6 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
+@@ -535,7 +535,6 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
  
  	list_for_each_entry(lobj, validated, tv.head) {
  		struct amdgpu_bo *bo = ttm_to_amdgpu_bo(lobj->tv.bo);
@@ -38,15 +38,15 @@ index 2e53feed40e2..82823d9a8ba8 100644
  		struct mm_struct *usermm;
  
  		usermm = amdgpu_ttm_tt_get_usermm(bo->tbo.ttm);
-@@ -553,7 +552,6 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
- 
+@@ -552,7 +551,6 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
+ 				return r;
  			amdgpu_ttm_tt_set_user_pages(bo->tbo.ttm,
  						     lobj->user_pages);
 -			binding_userptr = true;
  		}
  
  		if (p->evictable == lobj)
-@@ -563,10 +561,8 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
+@@ -562,10 +560,8 @@ static int amdgpu_cs_list_validate(struct amdgpu_cs_parser *p,
  		if (r)
  			return r;
  
@@ -60,5 +60,5 @@ index 2e53feed40e2..82823d9a8ba8 100644
  	return 0;
  }
 -- 
-2.7.4
+2.17.1
 
