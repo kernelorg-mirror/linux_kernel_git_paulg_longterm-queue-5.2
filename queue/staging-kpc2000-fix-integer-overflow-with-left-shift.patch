@@ -38,10 +38,10 @@ index d6b57f550876..115e498531ef 100644
 -        return IRQ_HANDLED;
 +
 +    if (kp2000_check_uio_irq(kudev->pcard, kudev->cte.irq_base_num)) {
-+    	/* Clear the active flag */
-+    	writeq(BIT_ULL(kudev->cte.irq_base_num),
-+    	       kudev->pcard->sysinfo_regs_base + REG_INTERRUPT_ACTIVE);
-+    	return IRQ_HANDLED;
++        /* Clear the active flag */
++        writeq(BIT_ULL(kudev->cte.irq_base_num),
++               kudev->pcard->sysinfo_regs_base + REG_INTERRUPT_ACTIVE);
++        return IRQ_HANDLED;
      }
      return IRQ_NONE;
  }
