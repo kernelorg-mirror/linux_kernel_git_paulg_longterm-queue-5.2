@@ -1,4 +1,4 @@
-From c7967fc1499beb9b70bb9d33525fb0b384af8883 Mon Sep 17 00:00:00 2001
+From 1c2ec8ad9d8fb63665afefdc79081b2754ae3cce Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Tue, 15 Oct 2019 10:54:39 +0100
 Subject: [PATCH] Btrfs: fix qgroup double free after failure to reserve
@@ -28,12 +28,14 @@ CC: stable@vger.kernel.org # 5.2+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+[PG: adapt for different file name in older code base.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
-diff --git a/fs/btrfs/delalloc-space.c b/fs/btrfs/delalloc-space.c
-index 571e7b31ea2f..db9f2c58eb4a 100644
---- a/fs/btrfs/delalloc-space.c
-+++ b/fs/btrfs/delalloc-space.c
-@@ -381,7 +381,6 @@ int btrfs_delalloc_reserve_metadata(struct btrfs_inode *inode, u64 num_bytes)
+diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
+index 6c1b7ec3b9ff..75e2f5d1e31d 100644
+--- a/fs/btrfs/extent-tree.c
++++ b/fs/btrfs/extent-tree.c
+@@ -6111,7 +6111,6 @@ int btrfs_delalloc_reserve_metadata(struct btrfs_inode *inode, u64 num_bytes)
  out_qgroup:
  	btrfs_qgroup_free_meta_prealloc(root, qgroup_reserve);
  out_fail:
