@@ -1,4 +1,4 @@
-From 4b654acdae850f48b8250b9a578a4eaa518c7a6f Mon Sep 17 00:00:00 2001
+From 7256f79bfadaa89c96d915532e7d7229dcb11496 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Thu, 10 Oct 2019 10:39:26 +0800
 Subject: [PATCH] btrfs: block-group: Fix a memory leak due to missing
@@ -23,12 +23,14 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+[PG: adapt for different file name in older code base.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
-diff --git a/fs/btrfs/block-group.c b/fs/btrfs/block-group.c
-index bf7e3f23bba7..670700cb1110 100644
---- a/fs/btrfs/block-group.c
-+++ b/fs/btrfs/block-group.c
-@@ -1761,6 +1761,7 @@ int btrfs_read_block_groups(struct btrfs_fs_info *info)
+diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
+index 37865929fdc2..6c1b7ec3b9ff 100644
+--- a/fs/btrfs/extent-tree.c
++++ b/fs/btrfs/extent-tree.c
+@@ -10374,6 +10374,7 @@ int btrfs_read_block_groups(struct btrfs_fs_info *info)
  			btrfs_err(info,
  "bg %llu is a mixed block group but filesystem hasn't enabled mixed block groups",
  				  cache->key.objectid);
