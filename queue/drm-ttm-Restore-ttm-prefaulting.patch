@@ -1,4 +1,4 @@
-From 941f2f72dbbe0cf8c2d6e0b180a8021a0ec477fa Mon Sep 17 00:00:00 2001
+From 2c1e6555b069ccb2e1891b2307dc90139fbda22e Mon Sep 17 00:00:00 2001
 From: Thomas Hellstrom <thellstrom@vmware.com>
 Date: Thu, 12 Sep 2019 20:38:54 +0200
 Subject: [PATCH] drm/ttm: Restore ttm prefaulting
@@ -25,9 +25,10 @@ Reviewed-by: Christian König <christian.koenig@amd.com>
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Christian König <christian.koenig@amd.com>
 Link: https://patchwork.freedesktop.org/patch/330387/
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/ttm/ttm_bo_vm.c b/drivers/gpu/drm/ttm/ttm_bo_vm.c
-index 76eedb963693..46dc3de7e81b 100644
+index 6dacff49c1cc..a77cd0344d22 100644
 --- a/drivers/gpu/drm/ttm/ttm_bo_vm.c
 +++ b/drivers/gpu/drm/ttm/ttm_bo_vm.c
 @@ -278,15 +278,13 @@ static vm_fault_t ttm_bo_vm_fault(struct vm_fault *vmf)

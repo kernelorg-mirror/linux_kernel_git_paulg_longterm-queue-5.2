@@ -1,4 +1,4 @@
-From 0f4f199443faca715523b0659aa536251d8b978f Mon Sep 17 00:00:00 2001
+From 89c1ad555536bda642a9ddd9020d109188bdc26c Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Fri, 27 Sep 2019 15:56:04 -0500
 Subject: [PATCH] iwlwifi: pcie: fix memory leaks in
@@ -25,9 +25,10 @@ allocation for ctxt_info_gen3 fails.
 Fixes: 2ee824026288 ("iwlwifi: pcie: support context information for 22560 devices")
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/pcie/ctxt-info-gen3.c b/drivers/net/wireless/intel/iwlwifi/pcie/ctxt-info-gen3.c
-index 75fa8a6aafee..74980382e64c 100644
+index 1719a5ff77a9..8c181022599f 100644
 --- a/drivers/net/wireless/intel/iwlwifi/pcie/ctxt-info-gen3.c
 +++ b/drivers/net/wireless/intel/iwlwifi/pcie/ctxt-info-gen3.c
 @@ -107,13 +107,9 @@ int iwl_pcie_ctxt_info_gen3_init(struct iwl_trans *trans,

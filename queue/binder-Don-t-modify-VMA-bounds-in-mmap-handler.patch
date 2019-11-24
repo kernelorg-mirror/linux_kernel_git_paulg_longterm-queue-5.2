@@ -1,4 +1,4 @@
-From 45d02f79b539073b76077836871de6b674e36eb4 Mon Sep 17 00:00:00 2001
+From ec62b63f5302042ae2ec56226252e62c47724ac8 Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Wed, 16 Oct 2019 17:01:18 +0200
 Subject: [PATCH] binder: Don't modify VMA bounds in ->mmap handler
@@ -34,12 +34,13 @@ Acked-by: Todd Kjos <tkjos@google.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Link: https://lore.kernel.org/r/20191016150119.154756-1-jannh@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index 5b9ac2122e89..265d9dd46a5e 100644
+index dc1c83eafc22..1c5278207153 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -97,10 +97,6 @@ DEFINE_SHOW_ATTRIBUTE(proc);
+@@ -95,10 +95,6 @@ DEFINE_SHOW_ATTRIBUTE(proc);
  #define SZ_1K                               0x400
  #endif
  
@@ -50,7 +51,7 @@ index 5b9ac2122e89..265d9dd46a5e 100644
  #define FORBIDDEN_MMAP_FLAGS                (VM_WRITE)
  
  enum {
-@@ -5177,9 +5173,6 @@ static int binder_mmap(struct file *filp, struct vm_area_struct *vma)
+@@ -5195,9 +5191,6 @@ static int binder_mmap(struct file *filp, struct vm_area_struct *vma)
  	if (proc->tsk != current->group_leader)
  		return -EINVAL;
  
@@ -61,7 +62,7 @@ index 5b9ac2122e89..265d9dd46a5e 100644
  		     "%s: %d %lx-%lx (%ld K) vma %lx pagep %lx\n",
  		     __func__, proc->pid, vma->vm_start, vma->vm_end,
 diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
-index d42a8b2f636a..eb76a823fbb2 100644
+index 6d79a1b0d446..8fe99b20ca02 100644
 --- a/drivers/android/binder_alloc.c
 +++ b/drivers/android/binder_alloc.c
 @@ -22,6 +22,7 @@

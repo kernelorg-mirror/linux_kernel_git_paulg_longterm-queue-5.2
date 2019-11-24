@@ -1,4 +1,4 @@
-From ed4d81c4b3f28ccf624f11fd66f67aec5b58859c Mon Sep 17 00:00:00 2001
+From 46a15c7cc0095ee249d9e3ea30590721826168e3 Mon Sep 17 00:00:00 2001
 From: Igor Russkikh <Igor.Russkikh@aquantia.com>
 Date: Fri, 11 Oct 2019 13:45:20 +0000
 Subject: [PATCH] net: aquantia: when cleaning hw cache it should be toggled
@@ -15,12 +15,13 @@ never actually caused any issues, but it still may, so cleaning this up.
 Fixes: 7a1bb49461b1 ("net: aquantia: fix potential IOMMU fault after driver unbind")
 Signed-off-by: Igor Russkikh <igor.russkikh@aquantia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-index 30f7fc4c97ff..3459fadb7ddd 100644
+index 13ac2661a473..23e113fa2986 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-@@ -968,14 +968,26 @@ static int hw_atl_b0_hw_interrupt_moderation_set(struct aq_hw_s *self)
+@@ -938,14 +938,26 @@ static int hw_atl_b0_hw_interrupt_moderation_set(struct aq_hw_s *self)
  
  static int hw_atl_b0_hw_stop(struct aq_hw_s *self)
  {
@@ -50,7 +51,7 @@ index 30f7fc4c97ff..3459fadb7ddd 100644
  
  static int hw_atl_b0_hw_ring_tx_stop(struct aq_hw_s *self,
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.c b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.c
-index 1149812ae463..6f340695e6bd 100644
+index 451529069f28..bf6673aab7a4 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.c
 @@ -606,12 +606,25 @@ void hw_atl_rpb_rx_flow_ctl_mode_set(struct aq_hw_s *aq_hw, u32 rx_flow_ctl_mode
@@ -82,7 +83,7 @@ index 1149812ae463..6f340695e6bd 100644
  
  void hw_atl_rpb_rx_pkt_buff_size_per_tc_set(struct aq_hw_s *aq_hw,
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.h b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.h
-index 0c37abbabca5..c3ee278c3747 100644
+index 34b42ce43512..91cbe32ec28d 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.h
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh.h
 @@ -313,8 +313,11 @@ void hw_atl_rpb_rx_pkt_buff_size_per_tc_set(struct aq_hw_s *aq_hw,
@@ -100,7 +101,7 @@ index 0c37abbabca5..c3ee278c3747 100644
  /* set rx xoff enable (per tc) */
  void hw_atl_rpb_rx_xoff_en_per_tc_set(struct aq_hw_s *aq_hw, u32 rx_xoff_en_per_tc,
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh_internal.h b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh_internal.h
-index c3febcdfa92e..35887ad89025 100644
+index fc1446f737bb..436e98980012 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh_internal.h
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_llh_internal.h
 @@ -318,6 +318,25 @@

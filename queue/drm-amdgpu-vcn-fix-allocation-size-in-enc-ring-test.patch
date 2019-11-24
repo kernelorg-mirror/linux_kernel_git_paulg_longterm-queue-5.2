@@ -1,4 +1,4 @@
-From c81fffc2c9450750dd7a54a36a788a860ab0425d Mon Sep 17 00:00:00 2001
+From e05320f01f45c010e8b9c4af8b70723d735695b9 Mon Sep 17 00:00:00 2001
 From: Alex Deucher <alexander.deucher@amd.com>
 Date: Tue, 15 Oct 2019 18:09:41 -0400
 Subject: [PATCH] drm/amdgpu/vcn: fix allocation size in enc ring test
@@ -21,12 +21,13 @@ Reviewed-by: James Zhu <James.Zhu@amd.com>
 Tested-by: James Zhu <James.Zhu@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_vcn.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_vcn.c
-index 7a6beb2e7c4e..3199e4a5ff12 100644
+index e6b07ece3910..436b5a927095 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_vcn.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_vcn.c
-@@ -569,13 +569,14 @@ int amdgpu_vcn_enc_ring_test_ring(struct amdgpu_ring *ring)
+@@ -620,13 +620,14 @@ int amdgpu_vcn_enc_ring_test_ring(struct amdgpu_ring *ring)
  }
  
  static int amdgpu_vcn_enc_get_create_msg(struct amdgpu_ring *ring, uint32_t handle,
@@ -43,7 +44,7 @@ index 7a6beb2e7c4e..3199e4a5ff12 100644
  	int i, r;
  
  	r = amdgpu_job_alloc_with_ib(ring->adev, ib_size_dw * 4, &job);
-@@ -583,14 +584,14 @@ static int amdgpu_vcn_enc_get_create_msg(struct amdgpu_ring *ring, uint32_t hand
+@@ -634,14 +635,14 @@ static int amdgpu_vcn_enc_get_create_msg(struct amdgpu_ring *ring, uint32_t hand
  		return r;
  
  	ib = &job->ibs[0];
@@ -61,7 +62,7 @@ index 7a6beb2e7c4e..3199e4a5ff12 100644
  	ib->ptr[ib->length_dw++] = 0x0000000b;
  
  	ib->ptr[ib->length_dw++] = 0x00000014;
-@@ -621,13 +622,14 @@ err:
+@@ -672,13 +673,14 @@ static int amdgpu_vcn_enc_get_create_msg(struct amdgpu_ring *ring, uint32_t hand
  }
  
  static int amdgpu_vcn_enc_get_destroy_msg(struct amdgpu_ring *ring, uint32_t handle,
@@ -78,7 +79,7 @@ index 7a6beb2e7c4e..3199e4a5ff12 100644
  	int i, r;
  
  	r = amdgpu_job_alloc_with_ib(ring->adev, ib_size_dw * 4, &job);
-@@ -635,14 +637,14 @@ static int amdgpu_vcn_enc_get_destroy_msg(struct amdgpu_ring *ring, uint32_t han
+@@ -686,14 +688,14 @@ static int amdgpu_vcn_enc_get_destroy_msg(struct amdgpu_ring *ring, uint32_t han
  		return r;
  
  	ib = &job->ibs[0];
@@ -96,7 +97,7 @@ index 7a6beb2e7c4e..3199e4a5ff12 100644
  	ib->ptr[ib->length_dw++] = 0x0000000b;
  
  	ib->ptr[ib->length_dw++] = 0x00000014;
-@@ -675,13 +677,20 @@ err:
+@@ -726,13 +728,20 @@ static int amdgpu_vcn_enc_get_destroy_msg(struct amdgpu_ring *ring, uint32_t han
  int amdgpu_vcn_enc_ring_test_ib(struct amdgpu_ring *ring, long timeout)
  {
  	struct dma_fence *fence = NULL;
@@ -119,7 +120,7 @@ index 7a6beb2e7c4e..3199e4a5ff12 100644
  	if (r)
  		goto error;
  
-@@ -693,6 +702,8 @@ int amdgpu_vcn_enc_ring_test_ib(struct amdgpu_ring *ring, long timeout)
+@@ -744,6 +753,8 @@ int amdgpu_vcn_enc_ring_test_ib(struct amdgpu_ring *ring, long timeout)
  
  error:
  	dma_fence_put(fence);

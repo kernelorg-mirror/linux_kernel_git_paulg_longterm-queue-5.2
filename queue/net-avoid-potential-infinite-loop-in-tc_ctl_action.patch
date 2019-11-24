@@ -1,4 +1,4 @@
-From 39f13ea2f61b439ebe0060393e9c39925c9ee28c Mon Sep 17 00:00:00 2001
+From f47839763e7ec6f06f493c14abd2d8d60024e3d9 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 14 Oct 2019 11:22:30 -0700
 Subject: [PATCH] net: avoid potential infinite loop in tc_ctl_action()
@@ -92,12 +92,13 @@ Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot+cf0adbb9c28c8866c788@syzkaller.appspotmail.com
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/act_api.c b/net/sched/act_api.c
-index 4e7429c6f864..69d4676a402f 100644
+index 29ef4912058a..acf5b69542ee 100644
 --- a/net/sched/act_api.c
 +++ b/net/sched/act_api.c
-@@ -1353,11 +1353,16 @@ static int tcf_action_add(struct net *net, struct nlattr *nla,
+@@ -1350,11 +1350,16 @@ static int tcf_action_add(struct net *net, struct nlattr *nla,
  			  struct netlink_ext_ack *extack)
  {
  	size_t attr_size = 0;
@@ -117,7 +118,7 @@ index 4e7429c6f864..69d4676a402f 100644
  	if (ret < 0)
  		return ret;
  	ret = tcf_add_notify(net, n, actions, portid, attr_size, extack);
-@@ -1407,11 +1412,8 @@ static int tc_ctl_action(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -1404,11 +1409,8 @@ static int tc_ctl_action(struct sk_buff *skb, struct nlmsghdr *n,
  		 */
  		if (n->nlmsg_flags & NLM_F_REPLACE)
  			ovr = 1;

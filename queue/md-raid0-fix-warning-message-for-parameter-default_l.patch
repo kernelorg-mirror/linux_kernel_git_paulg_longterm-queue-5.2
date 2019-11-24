@@ -1,4 +1,4 @@
-From 3874d73e06c9b9dc15de0b7382fc223986d75571 Mon Sep 17 00:00:00 2001
+From 8e5c84fa78657c6be29fb22dd23da3e2363b23ee Mon Sep 17 00:00:00 2001
 From: Song Liu <songliubraving@fb.com>
 Date: Mon, 14 Oct 2019 16:58:35 -0700
 Subject: [PATCH] md/raid0: fix warning message for parameter default_layout
@@ -11,12 +11,13 @@ Fixes: c84a1372df92 ("md/raid0: avoid RAID0 data corruption due to layout confus
 Cc: NeilBrown <neilb@suse.de>
 Reported-by: Ivan Topolsky <doktor.yak@gmail.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/raid0.c b/drivers/md/raid0.c
-index f61693e59684..1e772287b1c8 100644
+index 297bbc0f41f0..c3445d2cedb9 100644
 --- a/drivers/md/raid0.c
 +++ b/drivers/md/raid0.c
-@@ -154,7 +154,7 @@ static int create_strip_zones(struct mddev *mddev, struct r0conf **private_conf)
+@@ -151,7 +151,7 @@ static int create_strip_zones(struct mddev *mddev, struct r0conf **private_conf)
  	} else {
  		pr_err("md/raid0:%s: cannot assemble multi-zone RAID0 with default_layout setting\n",
  		       mdname(mddev));

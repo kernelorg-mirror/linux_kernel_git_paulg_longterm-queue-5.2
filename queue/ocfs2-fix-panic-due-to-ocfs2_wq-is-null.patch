@@ -1,4 +1,4 @@
-From b918c43021baaa3648de09e19a4a3dd555a45f40 Mon Sep 17 00:00:00 2001
+From 7df2ec7fb035521cbca8392d8f6911f85674c756 Mon Sep 17 00:00:00 2001
 From: Yi Li <yilikernel@gmail.com>
 Date: Fri, 18 Oct 2019 20:20:08 -0700
 Subject: [PATCH] ocfs2: fix panic due to ocfs2_wq is null
@@ -43,6 +43,7 @@ Cc: Jun Piao <piaojun@huawei.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/journal.c b/fs/ocfs2/journal.c
 index 930e3d388579..699a560efbb0 100644
@@ -59,7 +60,7 @@ index 930e3d388579..699a560efbb0 100644
  	/*
  	 * Now that recovery is shut down, and the osb is about to be
 diff --git a/fs/ocfs2/localalloc.c b/fs/ocfs2/localalloc.c
-index 158e5af767fd..720e9f94957e 100644
+index f03674afbd30..17f99547fd9f 100644
 --- a/fs/ocfs2/localalloc.c
 +++ b/fs/ocfs2/localalloc.c
 @@ -377,7 +377,8 @@ void ocfs2_shutdown_local_alloc(struct ocfs2_super *osb)

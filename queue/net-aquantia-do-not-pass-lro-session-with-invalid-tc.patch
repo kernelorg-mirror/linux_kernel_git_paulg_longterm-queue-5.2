@@ -1,4 +1,4 @@
-From d08b9a0a3ebdf71b0aabe576c7dd48e57e80e0f0 Mon Sep 17 00:00:00 2001
+From b8ea77f627890b40fb37cdb31d190b06ff889868 Mon Sep 17 00:00:00 2001
 From: Dmitry Bogdanov <dmitry.bogdanov@aquantia.com>
 Date: Fri, 11 Oct 2019 13:45:22 +0000
 Subject: [PATCH] net: aquantia: do not pass lro session with invalid tcp
@@ -19,9 +19,10 @@ Fixes: f38f1ee8aeb2 ("net: aquantia: check rx csum for all packets in LRO sessio
 Signed-off-by: Dmitry Bogdanov <dmitry.bogdanov@aquantia.com>
 Signed-off-by: Igor Russkikh <igor.russkikh@aquantia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
-index 3901d7994ca1..76bdbe1596d6 100644
+index 2a7b91ed17c5..5d650c58e6c5 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
 @@ -313,6 +313,7 @@ int aq_ring_rx_clean(struct aq_ring_s *self,

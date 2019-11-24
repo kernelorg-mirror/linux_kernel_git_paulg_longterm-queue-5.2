@@ -1,4 +1,4 @@
-From 44db1216efe37bf670f8d1019cdc41658d84baf5 Mon Sep 17 00:00:00 2001
+From 95b1249d2901e4343e23db86a038d1d2d9e79fa5 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 9 Oct 2019 17:43:45 +0100
 Subject: [PATCH] Btrfs: add missing extents release on file extent cluster
@@ -18,12 +18,13 @@ CC: stable@vger.kernel.org # 4.19+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 00504657b602..7b883239fa7e 100644
+index 87e69df1bc8a..4ac240c18cbd 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -3277,6 +3277,8 @@ static int relocate_file_extent_cluster(struct inode *inode,
+@@ -3275,6 +3275,8 @@ static int relocate_file_extent_cluster(struct inode *inode,
  			if (!page) {
  				btrfs_delalloc_release_metadata(BTRFS_I(inode),
  							PAGE_SIZE, true);

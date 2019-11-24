@@ -1,4 +1,4 @@
-From e4f8e513c3d353c134ad4eef9fd0bba12406c7c8 Mon Sep 17 00:00:00 2001
+From 8c95b0a3e3a8ee819523e6cac62bbb02cb64dbba Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Mon, 14 Oct 2019 14:11:51 -0700
 Subject: [PATCH] mm/slub: fix a deadlock in show_slab_objects()
@@ -147,12 +147,13 @@ Cc: Roman Gushchin <guro@fb.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index 3d63ae320d31..442f111d1e98 100644
+index cd04dbd2b5d0..5308227e65db 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -4846,7 +4846,17 @@ static ssize_t show_slab_objects(struct kmem_cache *s,
+@@ -4834,7 +4834,17 @@ static ssize_t show_slab_objects(struct kmem_cache *s,
  		}
  	}
  
@@ -171,7 +172,7 @@ index 3d63ae320d31..442f111d1e98 100644
  #ifdef CONFIG_SLUB_DEBUG
  	if (flags & SO_ALL) {
  		struct kmem_cache_node *n;
-@@ -4887,7 +4897,6 @@ static ssize_t show_slab_objects(struct kmem_cache *s,
+@@ -4875,7 +4885,6 @@ static ssize_t show_slab_objects(struct kmem_cache *s,
  			x += sprintf(buf + x, " N%d=%lu",
  					node, nodes[node]);
  #endif

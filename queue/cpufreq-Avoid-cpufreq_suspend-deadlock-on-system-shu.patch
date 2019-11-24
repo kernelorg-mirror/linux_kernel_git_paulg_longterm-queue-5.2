@@ -1,4 +1,4 @@
-From 65650b35133ff20f0c9ef0abd5c3c66dbce3ae57 Mon Sep 17 00:00:00 2001
+From 439c3f10f31567aff16fafc298c536451b2bb77a Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Wed, 9 Oct 2019 01:29:10 +0200
 Subject: [PATCH] cpufreq: Avoid cpufreq_suspend() deadlock on system shutdown
@@ -32,9 +32,10 @@ Tested-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Acked-by: Viresh Kumar <viresh.kumar@linaro.org>
 Cc: 4.0+ <stable@vger.kernel.org> # 4.0+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/core.c b/drivers/base/core.c
-index 2db62d98e395..7bd9cd366d41 100644
+index 2dc0123cbba1..1a4f4f00a96e 100644
 --- a/drivers/base/core.c
 +++ b/drivers/base/core.c
 @@ -9,6 +9,7 @@
@@ -45,7 +46,7 @@ index 2db62d98e395..7bd9cd366d41 100644
  #include <linux/device.h>
  #include <linux/err.h>
  #include <linux/fwnode.h>
-@@ -3179,6 +3180,8 @@ void device_shutdown(void)
+@@ -3119,6 +3120,8 @@ void device_shutdown(void)
  	wait_for_device_probe();
  	device_block_probing();
  
@@ -55,10 +56,10 @@ index 2db62d98e395..7bd9cd366d41 100644
  	/*
  	 * Walk the devices list backward, shutting down each in turn.
 diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
-index c52d6fa32aac..bffc11b87247 100644
+index e84bf0eb7239..f702de720d91 100644
 --- a/drivers/cpufreq/cpufreq.c
 +++ b/drivers/cpufreq/cpufreq.c
-@@ -2737,14 +2737,6 @@ int cpufreq_unregister_driver(struct cpufreq_driver *driver)
+@@ -2673,14 +2673,6 @@ int cpufreq_unregister_driver(struct cpufreq_driver *driver)
  }
  EXPORT_SYMBOL_GPL(cpufreq_unregister_driver);
  
@@ -73,7 +74,7 @@ index c52d6fa32aac..bffc11b87247 100644
  struct kobject *cpufreq_global_kobject;
  EXPORT_SYMBOL(cpufreq_global_kobject);
  
-@@ -2756,8 +2748,6 @@ static int __init cpufreq_core_init(void)
+@@ -2692,8 +2684,6 @@ static int __init cpufreq_core_init(void)
  	cpufreq_global_kobject = kobject_create_and_add("cpufreq", &cpu_subsys.dev_root->kobj);
  	BUG_ON(!cpufreq_global_kobject);
  

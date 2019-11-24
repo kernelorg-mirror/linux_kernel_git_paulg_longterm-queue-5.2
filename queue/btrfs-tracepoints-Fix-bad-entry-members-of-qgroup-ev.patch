@@ -1,4 +1,4 @@
-From 1b2442b4ae0f234daeadd90e153b466332c466d8 Mon Sep 17 00:00:00 2001
+From 26c5322723e36ad83ba4bfb5a83709a53c7aa416 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Thu, 17 Oct 2019 10:38:37 +0800
 Subject: [PATCH] btrfs: tracepoints: Fix bad entry members of qgroup events
@@ -30,12 +30,13 @@ Reviewed-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/trace/events/btrfs.h b/include/trace/events/btrfs.h
-index 5df604de4f11..75ae1899452b 100644
+index f9eff010fc7e..2746a21d0c31 100644
 --- a/include/trace/events/btrfs.h
 +++ b/include/trace/events/btrfs.h
-@@ -1688,6 +1688,7 @@ TRACE_EVENT(qgroup_update_reserve,
+@@ -1686,6 +1686,7 @@ TRACE_EVENT(qgroup_update_reserve,
  		__entry->qgid		= qgroup->qgroupid;
  		__entry->cur_reserved	= qgroup->rsv.values[type];
  		__entry->diff		= diff;
@@ -43,7 +44,7 @@ index 5df604de4f11..75ae1899452b 100644
  	),
  
  	TP_printk_btrfs("qgid=%llu type=%s cur_reserved=%llu diff=%lld",
-@@ -1710,6 +1711,7 @@ TRACE_EVENT(qgroup_meta_reserve,
+@@ -1708,6 +1709,7 @@ TRACE_EVENT(qgroup_meta_reserve,
  	TP_fast_assign_btrfs(root->fs_info,
  		__entry->refroot	= root->root_key.objectid;
  		__entry->diff		= diff;
@@ -51,7 +52,7 @@ index 5df604de4f11..75ae1899452b 100644
  	),
  
  	TP_printk_btrfs("refroot=%llu(%s) type=%s diff=%lld",
-@@ -1726,7 +1728,6 @@ TRACE_EVENT(qgroup_meta_convert,
+@@ -1724,7 +1726,6 @@ TRACE_EVENT(qgroup_meta_convert,
  	TP_STRUCT__entry_btrfs(
  		__field(	u64,	refroot			)
  		__field(	s64,	diff			)

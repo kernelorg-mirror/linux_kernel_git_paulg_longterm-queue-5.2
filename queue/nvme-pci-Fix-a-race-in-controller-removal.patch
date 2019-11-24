@@ -1,4 +1,4 @@
-From b224726de5e496dbf78147a66755c3d81e28bdd2 Mon Sep 17 00:00:00 2001
+From bbd940b05d7be43a63aca9896b5014c4341b4ba8 Mon Sep 17 00:00:00 2001
 From: Balbir Singh <sblbir@amzn.com>
 Date: Wed, 18 Sep 2019 00:27:20 +0000
 Subject: [PATCH] nvme-pci: Fix a race in controller removal
@@ -15,12 +15,13 @@ changelog Suggested-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Balbir Singh <sblbir@amzn.com>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 108f60b46804..0c385b1994fe 100644
+index 963b4c6309b9..b174949d1fd2 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -102,10 +102,13 @@ static void nvme_set_queue_dying(struct nvme_ns *ns)
+@@ -103,10 +103,13 @@ static void nvme_set_queue_dying(struct nvme_ns *ns)
  	 */
  	if (!ns->disk || test_and_set_bit(NVME_NS_DEAD, &ns->flags))
  		return;

@@ -1,4 +1,4 @@
-From 307f4065b9d7c1e887e8bdfb2487e4638559fea1 Mon Sep 17 00:00:00 2001
+From f56fd4ce5cbda5f8698fcd8878b41e46f3271263 Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Tue, 15 Oct 2019 08:49:27 -0700
 Subject: [PATCH] blk-rq-qos: fix first node deletion of rq_qos_del()
@@ -14,12 +14,13 @@ Cc: Josef Bacik <josef@toxicpanda.com>
 Fixes: a79050434b45 ("blk-rq-qos: refactor out common elements of blk-wbt")
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-rq-qos.h b/block/blk-rq-qos.h
-index e8cb68f6958a..2bc43e94f4c4 100644
+index c0f0778d5396..8378f68a21ac 100644
 --- a/block/blk-rq-qos.h
 +++ b/block/blk-rq-qos.h
-@@ -108,16 +108,13 @@ static inline void rq_qos_add(struct request_queue *q, struct rq_qos *rqos)
+@@ -103,16 +103,13 @@ static inline void rq_qos_add(struct request_queue *q, struct rq_qos *rqos)
  
  static inline void rq_qos_del(struct request_queue *q, struct rq_qos *rqos)
  {

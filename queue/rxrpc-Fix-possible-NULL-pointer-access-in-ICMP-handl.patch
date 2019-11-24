@@ -1,4 +1,4 @@
-From f0308fb0708078d6c1d8a4d533941a7a191af634 Mon Sep 17 00:00:00 2001
+From cc138614fc3687fa1375e93c1c9e3ee5052fa4f6 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 10 Oct 2019 15:52:34 +0100
 Subject: [PATCH] rxrpc: Fix possible NULL pointer access in ICMP handling
@@ -42,9 +42,10 @@ Fixes: 17926a79320a ("[AF_RXRPC]: Provide secure RxRPC sockets for use by usersp
 Reported-by: syzbot+611164843bd48cc2190c@syzkaller.appspotmail.com
 Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/peer_event.c b/net/rxrpc/peer_event.c
-index c97ebdc043e4..61451281d74a 100644
+index 7666ec72d37e..740b5d64e4dd 100644
 --- a/net/rxrpc/peer_event.c
 +++ b/net/rxrpc/peer_event.c
 @@ -151,6 +151,9 @@ void rxrpc_error_report(struct sock *sk)

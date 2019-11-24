@@ -1,4 +1,4 @@
-From 3840c5b78803b2b6cc1ff820100a74a092c40cbb Mon Sep 17 00:00:00 2001
+From e5897c30127a20ed8c10c57c19e5d4d445b6f0b8 Mon Sep 17 00:00:00 2001
 From: Greg KH <gregkh@linuxfoundation.org>
 Date: Tue, 1 Oct 2019 18:56:11 +0200
 Subject: [PATCH] RDMA/cxgb4: Do not dma memory off of the stack
@@ -19,12 +19,13 @@ Reported-by: Nicolas Waisman <nico@semmle.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Tested-by: Potnuri Bharat Teja <bharat@chelsio.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/cxgb4/mem.c b/drivers/infiniband/hw/cxgb4/mem.c
-index aa772ee0706f..35c284af574d 100644
+index 811c0c8c5b16..69b287d025f7 100644
 --- a/drivers/infiniband/hw/cxgb4/mem.c
 +++ b/drivers/infiniband/hw/cxgb4/mem.c
-@@ -275,13 +275,17 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
+@@ -274,13 +274,17 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
  			   struct sk_buff *skb, struct c4iw_wr_wait *wr_waitp)
  {
  	int err;
@@ -43,7 +44,7 @@ index aa772ee0706f..35c284af574d 100644
  	stag_state = stag_state > 0;
  	stag_idx = (*stag) >> 8;
  
-@@ -291,6 +295,7 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
+@@ -290,6 +294,7 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
  			mutex_lock(&rdev->stats.lock);
  			rdev->stats.stag.fail++;
  			mutex_unlock(&rdev->stats.lock);
@@ -51,7 +52,7 @@ index aa772ee0706f..35c284af574d 100644
  			return -ENOMEM;
  		}
  		mutex_lock(&rdev->stats.lock);
-@@ -305,28 +310,28 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
+@@ -304,28 +309,28 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
  
  	/* write TPT entry */
  	if (reset_tpt_entry)
@@ -90,7 +91,7 @@ index aa772ee0706f..35c284af574d 100644
  
  	if (reset_tpt_entry) {
  		c4iw_put_resource(&rdev->resource.tpt_table, stag_idx);
-@@ -334,6 +339,7 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
+@@ -333,6 +338,7 @@ static int write_tpt_entry(struct c4iw_rdev *rdev, u32 reset_tpt_entry,
  		rdev->stats.stag.cur -= 32;
  		mutex_unlock(&rdev->stats.lock);
  	}

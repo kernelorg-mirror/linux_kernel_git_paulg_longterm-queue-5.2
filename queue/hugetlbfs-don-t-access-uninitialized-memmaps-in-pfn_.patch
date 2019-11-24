@@ -1,4 +1,4 @@
-From f231fe4235e22e18d847e05cbe705deaca56580a Mon Sep 17 00:00:00 2001
+From 52bb606039471608d802756fd2c84cf9569526e1 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 18 Oct 2019 20:20:05 -0700
 Subject: [PATCH] hugetlbfs: don't access uninitialized memmaps in
@@ -34,9 +34,10 @@ Cc: Anshuman Khandual <anshuman.khandual@arm.com>
 Cc: <stable@vger.kernel.org>	[4.13+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/hugetlb.c b/mm/hugetlb.c
-index ef37c85423a5..b45a95363a84 100644
+index ede7e7f5d1ab..4c842adf14e0 100644
 --- a/mm/hugetlb.c
 +++ b/mm/hugetlb.c
 @@ -1084,11 +1084,10 @@ static bool pfn_range_valid_gigantic(struct zone *z,

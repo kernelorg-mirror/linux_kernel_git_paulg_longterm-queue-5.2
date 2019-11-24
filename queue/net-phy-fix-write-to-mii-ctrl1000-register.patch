@@ -1,4 +1,4 @@
-From 4cf6c57e61fee954f7b7685de31b80ec26843d27 Mon Sep 17 00:00:00 2001
+From 6516c594f351d36004a0c670bbb7bc936850516e Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Fri, 4 Oct 2019 17:05:58 +0100
 Subject: [PATCH] net: phy: fix write to mii-ctrl1000 register
@@ -16,12 +16,13 @@ Fixes: 5502b218e001 ("net: phy: use phy_resolve_aneg_linkmode in genphy_read_sta
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy.c b/drivers/net/phy/phy.c
-index 7c92afd36bbe..119e6f466056 100644
+index 57b337687782..27ae10e317c2 100644
 --- a/drivers/net/phy/phy.c
 +++ b/drivers/net/phy/phy.c
-@@ -457,6 +457,11 @@ int phy_mii_ioctl(struct phy_device *phydev, struct ifreq *ifr, int cmd)
+@@ -448,6 +448,11 @@ int phy_mii_ioctl(struct phy_device *phydev, struct ifreq *ifr, int cmd)
  							   val);
  				change_autoneg = true;
  				break;

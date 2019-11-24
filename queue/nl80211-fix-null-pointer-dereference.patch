@@ -1,4 +1,4 @@
-From b501426cf86e70649c983c52f4c823b3c40d72a3 Mon Sep 17 00:00:00 2001
+From 831ef5b67820ba45e2e0dc5f412dc368722850f6 Mon Sep 17 00:00:00 2001
 From: Miaoqing Pan <miaoqing@codeaurora.org>
 Date: Thu, 26 Sep 2019 16:16:50 +0800
 Subject: [PATCH] nl80211: fix null pointer dereference
@@ -36,12 +36,13 @@ Signed-off-by: Miaoqing Pan <miaoqing@codeaurora.org>
 Link: https://lore.kernel.org/r/1569485810-761-1-git-send-email-miaoqing@codeaurora.org
 [trim useless data from commit message]
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/nl80211.c b/net/wireless/nl80211.c
-index 10617566a117..141cdb171665 100644
+index 77d3141c8ed8..bc305873db90 100644
 --- a/net/wireless/nl80211.c
 +++ b/net/wireless/nl80211.c
-@@ -6305,6 +6305,9 @@ static int nl80211_del_mpath(struct sk_buff *skb, struct genl_info *info)
+@@ -6176,6 +6176,9 @@ static int nl80211_del_mpath(struct sk_buff *skb, struct genl_info *info)
  	if (!rdev->ops->del_mpath)
  		return -EOPNOTSUPP;
  

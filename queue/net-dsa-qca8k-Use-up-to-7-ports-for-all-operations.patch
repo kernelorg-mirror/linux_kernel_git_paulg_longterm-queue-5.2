@@ -1,4 +1,4 @@
-From 7ae6d93c8f052b7a77ba56ed0f654e22a2876739 Mon Sep 17 00:00:00 2001
+From 088aab9478116f19e05ea44676e2340f9e67bd5a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Michal=20Vok=C3=A1=C4=8D?= <michal.vokac@ysoft.com>
 Date: Thu, 26 Sep 2019 10:59:17 +0200
 Subject: [PATCH] net: dsa: qca8k: Use up to 7 ports for all operations
@@ -23,12 +23,13 @@ Fixes: 0394a63acfe2 ("net: dsa: enable and disable all ports")
 Signed-off-by: Michal Vokáč <michal.vokac@ysoft.com>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/qca8k.c b/drivers/net/dsa/qca8k.c
-index 684aa51684db..b00274caae4f 100644
+index c4fa400efdcc..da9c806d781c 100644
 --- a/drivers/net/dsa/qca8k.c
 +++ b/drivers/net/dsa/qca8k.c
-@@ -705,7 +705,7 @@ qca8k_setup(struct dsa_switch *ds)
+@@ -700,7 +700,7 @@ qca8k_setup(struct dsa_switch *ds)
  		    BIT(0) << QCA8K_GLOBAL_FW_CTRL1_UC_DP_S);
  
  	/* Setup connection between CPU port & user ports */
@@ -37,7 +38,7 @@ index 684aa51684db..b00274caae4f 100644
  		/* CPU port gets connected to all user ports of the switch */
  		if (dsa_is_cpu_port(ds, i)) {
  			qca8k_rmw(priv, QCA8K_PORT_LOOKUP_CTRL(QCA8K_CPU_PORT),
-@@ -1077,7 +1077,7 @@ qca8k_sw_probe(struct mdio_device *mdiodev)
+@@ -1053,7 +1053,7 @@ qca8k_sw_probe(struct mdio_device *mdiodev)
  	if (id != QCA8K_ID_QCA8337)
  		return -ENODEV;
  

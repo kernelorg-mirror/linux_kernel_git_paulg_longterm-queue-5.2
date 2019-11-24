@@ -1,4 +1,4 @@
-From d3ec3a08fa700c8b46abb137dce4e2514a6f9668 Mon Sep 17 00:00:00 2001
+From 29f3ef0163b97d1563c121a0e98bb46c83aacf31 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <marc.zyngier@arm.com>
 Date: Thu, 7 Feb 2019 16:01:21 +0000
 Subject: [PATCH] arm64: KVM: Trap VM ops when
@@ -18,6 +18,7 @@ unless the rest of the hypervisor expects to see these accesses.
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Marc Zyngier <marc.zyngier@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/cpucaps.h b/arch/arm64/include/asm/cpucaps.h
 index f19fe4b9acc4..e81e0cbd728f 100644
@@ -34,7 +35,7 @@ index f19fe4b9acc4..e81e0cbd728f 100644
  
  #endif /* __ASM_CPUCAPS_H */
 diff --git a/arch/arm64/kvm/hyp/switch.c b/arch/arm64/kvm/hyp/switch.c
-index 3d3815020e36..799e84a40335 100644
+index 58f281b6ca4a..3ef93410961f 100644
 --- a/arch/arm64/kvm/hyp/switch.c
 +++ b/arch/arm64/kvm/hyp/switch.c
 @@ -124,6 +124,9 @@ static void __hyp_text __activate_traps(struct kvm_vcpu *vcpu)
@@ -60,7 +61,7 @@ index 3d3815020e36..799e84a40335 100644
  
  	if (has_vhe())
  		deactivate_traps_vhe();
-@@ -380,6 +385,61 @@ static bool __hyp_text __hyp_handle_fpsimd(struct kvm_vcpu *vcpu)
+@@ -393,6 +398,61 @@ static bool __hyp_text __hyp_handle_fpsimd(struct kvm_vcpu *vcpu)
  	return true;
  }
  
@@ -122,7 +123,7 @@ index 3d3815020e36..799e84a40335 100644
  /*
   * Return true when we were able to fixup the guest exit and should return to
   * the guest, false when we should restore the host state and return to the
-@@ -399,6 +459,11 @@ static bool __hyp_text fixup_guest_exit(struct kvm_vcpu *vcpu, u64 *exit_code)
+@@ -412,6 +472,11 @@ static bool __hyp_text fixup_guest_exit(struct kvm_vcpu *vcpu, u64 *exit_code)
  	if (*exit_code != ARM_EXCEPTION_TRAP)
  		goto exit;
  

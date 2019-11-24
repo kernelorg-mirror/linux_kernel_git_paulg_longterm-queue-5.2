@@ -1,4 +1,4 @@
-From a2e9a5afce080226edbf1882d63d99bf32070e9e Mon Sep 17 00:00:00 2001
+From c5be15a91e45718279dcd87639da59227c10745b Mon Sep 17 00:00:00 2001
 From: Vlastimil Babka <vbabka@suse.cz>
 Date: Mon, 14 Oct 2019 14:12:07 -0700
 Subject: [PATCH] mm, compaction: fix wrong pfn handling in
@@ -32,9 +32,10 @@ Acked-by: Mel Gorman <mgorman@techsingularity.net>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/compaction.c b/mm/compaction.c
-index ce08b39d85d4..672d3c78c6ab 100644
+index 1e994920e6ff..5ab9c2b22693 100644
 --- a/mm/compaction.c
 +++ b/mm/compaction.c
 @@ -270,14 +270,15 @@ __reset_isolation_pfn(struct zone *zone, unsigned long pfn, bool check_source,

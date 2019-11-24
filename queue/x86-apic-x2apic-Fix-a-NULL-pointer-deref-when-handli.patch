@@ -1,4 +1,4 @@
-From 7a22e03b0c02988e91003c505b34d752a51de344 Mon Sep 17 00:00:00 2001
+From 3618c4f5a42be2253499eeb6478796fb9e17e647 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 1 Oct 2019 13:50:19 -0700
 Subject: [PATCH] x86/apic/x2apic: Fix a NULL pointer deref when handling a
@@ -32,12 +32,13 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20191001205019.5789-1-sean.j.christopherson@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/apic/x2apic_cluster.c b/arch/x86/kernel/apic/x2apic_cluster.c
-index 45e92cba92f5..b0889c48a2ac 100644
+index 7685444a106b..145517934171 100644
 --- a/arch/x86/kernel/apic/x2apic_cluster.c
 +++ b/arch/x86/kernel/apic/x2apic_cluster.c
-@@ -156,7 +156,8 @@ static int x2apic_dead_cpu(unsigned int dead_cpu)
+@@ -158,7 +158,8 @@ static int x2apic_dead_cpu(unsigned int dead_cpu)
  {
  	struct cluster_mask *cmsk = per_cpu(cluster_masks, dead_cpu);
  

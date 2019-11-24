@@ -1,4 +1,4 @@
-From b11edebbc967ebf5c55b8f9e1d5bb6d68ec3a7fd Mon Sep 17 00:00:00 2001
+From cf3a8629e8baa38aa1d860405b06b35042cff51f Mon Sep 17 00:00:00 2001
 From: Honglei Wang <honglei.wang@oracle.com>
 Date: Fri, 18 Oct 2019 20:19:58 -0700
 Subject: [PATCH] mm: memcg: get number of pages on the LRU list in memcgroup
@@ -122,12 +122,13 @@ Cc: Dave Hansen <dave.hansen@intel.com>
 Cc: <stable@vger.kernel.org>	[5.2+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/vmscan.c b/mm/vmscan.c
-index c6659bb758a4..024b7e929752 100644
+index c8f58f5695a9..1b1b42de1ee8 100644
 --- a/mm/vmscan.c
 +++ b/mm/vmscan.c
-@@ -351,12 +351,13 @@ unsigned long zone_reclaimable_pages(struct zone *zone)
+@@ -339,12 +339,13 @@ unsigned long zone_reclaimable_pages(struct zone *zone)
   */
  unsigned long lruvec_lru_size(struct lruvec *lruvec, enum lru_list lru, int zone_idx)
  {

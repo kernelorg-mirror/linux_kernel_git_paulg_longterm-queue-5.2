@@ -1,4 +1,4 @@
-From a54cdeeb04fc719e4c7f19d6e28dba7ea86cee5b Mon Sep 17 00:00:00 2001
+From 7eb466e7996b2123e82e3c035eb0ea2d19af381e Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Fri, 4 Oct 2019 20:51:04 +0800
 Subject: [PATCH] r8152: Set macpassthru in reset_resume callback
@@ -18,12 +18,13 @@ reset_resume.
 
 Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/r8152.c b/drivers/net/usb/r8152.c
-index 08726090570e..cee9fef925cd 100644
+index f2553dff5b17..d4e63425d0fc 100644
 --- a/drivers/net/usb/r8152.c
 +++ b/drivers/net/usb/r8152.c
-@@ -4799,10 +4799,9 @@ static int rtl8152_reset_resume(struct usb_interface *intf)
+@@ -4502,10 +4502,9 @@ static int rtl8152_reset_resume(struct usb_interface *intf)
  	struct r8152 *tp = usb_get_intfdata(intf);
  
  	clear_bit(SELECTIVE_SUSPEND, &tp->flags);

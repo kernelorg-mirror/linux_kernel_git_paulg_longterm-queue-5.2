@@ -1,4 +1,4 @@
-From 1d3f87233e26362fc3d4e59f0f31a71b570f90b9 Mon Sep 17 00:00:00 2001
+From 0a62aadb80e071f9c5891c4c42cb2beb0139a31a Mon Sep 17 00:00:00 2001
 From: Jeff Layton <jlayton@kernel.org>
 Date: Thu, 26 Sep 2019 16:05:11 -0400
 Subject: [PATCH] ceph: just skip unrecognized info in ceph_reply_info_extra
@@ -15,12 +15,13 @@ extra blob, rather than returning -EIO.
 Cc: stable@vger.kernel.org
 Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/mds_client.c b/fs/ceph/mds_client.c
-index a8a8f84f3bbf..a5163296d9d9 100644
+index b8e268e6add2..ef58306df674 100644
 --- a/fs/ceph/mds_client.c
 +++ b/fs/ceph/mds_client.c
-@@ -384,8 +384,8 @@ static int parse_reply_info_readdir(void **p, void *end,
+@@ -369,8 +369,8 @@ static int parse_reply_info_readdir(void **p, void *end,
  	}
  
  done:
@@ -31,7 +32,7 @@ index a8a8f84f3bbf..a5163296d9d9 100644
  	return 0;
  
  bad:
-@@ -406,12 +406,10 @@ static int parse_reply_info_filelock(void **p, void *end,
+@@ -391,12 +391,10 @@ static int parse_reply_info_filelock(void **p, void *end,
  		goto bad;
  
  	info->filelock_reply = *p;
@@ -46,7 +47,7 @@ index a8a8f84f3bbf..a5163296d9d9 100644
  bad:
  	return -EIO;
  }
-@@ -425,18 +423,21 @@ static int parse_reply_info_create(void **p, void *end,
+@@ -410,18 +408,21 @@ static int parse_reply_info_create(void **p, void *end,
  {
  	if (features == (u64)-1 ||
  	    (features & CEPH_FEATURE_REPLY_CREATE_INODE)) {

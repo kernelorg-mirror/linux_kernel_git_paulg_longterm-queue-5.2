@@ -1,4 +1,4 @@
-From c3b6a1d397420a0fdd97af2f06abfb78adc370df Mon Sep 17 00:00:00 2001
+From e5f74d1a689a01d66d8e7e914af5a90a1cc6b864 Mon Sep 17 00:00:00 2001
 From: Quinn Tran <qutran@marvell.com>
 Date: Thu, 12 Sep 2019 11:09:06 -0700
 Subject: [PATCH] scsi: qla2xxx: Fix unbound sleep in fcport delete path.
@@ -13,12 +13,13 @@ Link: https://lore.kernel.org/r/20190912180918.6436-3-hmadhani@marvell.com
 Signed-off-by: Quinn Tran <qutran@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_target.c b/drivers/scsi/qla2xxx/qla_target.c
-index 0ffda6171614..b58ecd2d7fb6 100644
+index e614415e0d72..b511af33832c 100644
 --- a/drivers/scsi/qla2xxx/qla_target.c
 +++ b/drivers/scsi/qla2xxx/qla_target.c
-@@ -1020,6 +1020,7 @@ void qlt_free_session_done(struct work_struct *work)
+@@ -1015,6 +1015,7 @@ void qlt_free_session_done(struct work_struct *work)
  
  	if (logout_started) {
  		bool traced = false;
@@ -26,7 +27,7 @@ index 0ffda6171614..b58ecd2d7fb6 100644
  
  		while (!READ_ONCE(sess->logout_completed)) {
  			if (!traced) {
-@@ -1029,6 +1030,9 @@ void qlt_free_session_done(struct work_struct *work)
+@@ -1024,6 +1025,9 @@ void qlt_free_session_done(struct work_struct *work)
  				traced = true;
  			}
  			msleep(100);

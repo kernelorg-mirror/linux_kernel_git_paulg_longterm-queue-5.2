@@ -1,4 +1,4 @@
-From 45144d42f299455911cc29366656c7324a3a7c97 Mon Sep 17 00:00:00 2001
+From ca511bfe4788f4c21182141591889c757f1c106f Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Mon, 14 Oct 2019 13:25:00 +0200
 Subject: [PATCH] PCI: PM: Fix pci_power_up()
@@ -31,12 +31,13 @@ Link: https://lore.kernel.org/linux-pm/CAD8Lp44TYxrMgPLkHCqF9hv6smEurMXvmmvmtyFh
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Acked-by: Bjorn Helgaas <bhelgaas@google.com>
 Cc: 3.10+ <stable@vger.kernel.org> # 3.10+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index e7982af9a5d8..a97e2571a527 100644
+index 76996323b14e..42922dae29be 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -959,19 +959,6 @@ void pci_refresh_power_state(struct pci_dev *dev)
+@@ -938,19 +938,6 @@ void pci_update_current_state(struct pci_dev *dev, pci_power_t state)
  }
  
  /**
@@ -56,7 +57,7 @@ index e7982af9a5d8..a97e2571a527 100644
   * pci_platform_power_transition - Use platform to change device power state
   * @dev: PCI device to handle.
   * @state: State to put the device into.
-@@ -1154,6 +1141,17 @@ int pci_set_power_state(struct pci_dev *dev, pci_power_t state)
+@@ -1133,6 +1120,17 @@ int pci_set_power_state(struct pci_dev *dev, pci_power_t state)
  EXPORT_SYMBOL(pci_set_power_state);
  
  /**

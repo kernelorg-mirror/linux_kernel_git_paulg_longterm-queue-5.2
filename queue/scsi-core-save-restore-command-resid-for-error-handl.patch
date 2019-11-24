@@ -1,4 +1,4 @@
-From 8f8fed0cdbbd6cdbf28d9ebe662f45765d2f7d39 Mon Sep 17 00:00:00 2001
+From 32f0d4debc451acd9e9acc6fb16578a96f865286 Mon Sep 17 00:00:00 2001
 From: Damien Le Moal <damien.lemoal@wdc.com>
 Date: Tue, 1 Oct 2019 16:48:39 +0900
 Subject: [PATCH] scsi: core: save/restore command resid for error handling
@@ -26,9 +26,10 @@ Link: https://lore.kernel.org/r/20191001074839.1994-1-damien.lemoal@wdc.com
 Signed-off-by: Damien Le Moal <damien.lemoal@wdc.com>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/scsi_error.c b/drivers/scsi/scsi_error.c
-index 1c470e31ae81..ae2fa170f6ad 100644
+index bfa569facd5b..ecfc528d54cd 100644
 --- a/drivers/scsi/scsi_error.c
 +++ b/drivers/scsi/scsi_error.c
 @@ -967,6 +967,7 @@ void scsi_eh_prep_cmnd(struct scsi_cmnd *scmd, struct scsi_eh_save *ses,

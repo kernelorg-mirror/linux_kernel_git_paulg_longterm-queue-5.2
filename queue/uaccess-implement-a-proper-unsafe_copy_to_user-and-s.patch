@@ -1,4 +1,4 @@
-From c512c69187197fe08026cb5bbe7b9709f4f89b73 Mon Sep 17 00:00:00 2001
+From 018b91f7968a6cf429fc1e88b4510dcd9cd71b9b Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Mon, 7 Oct 2019 12:56:48 -0700
 Subject: [PATCH] uaccess: implement a proper unsafe_copy_to_user() and switch
@@ -51,12 +51,13 @@ Reported-and-tested-by: Tony Luck <tony.luck@intel.com>
 Cc: Al Viro <viro@zeniv.linux.org.uk>
 Cc: Max Filippov <jcmvbkbc@gmail.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/uaccess.h b/arch/x86/include/asm/uaccess.h
-index 35c225ede0e4..61d93f062a36 100644
+index 869794bd0fd9..a8f205ac19c9 100644
 --- a/arch/x86/include/asm/uaccess.h
 +++ b/arch/x86/include/asm/uaccess.h
-@@ -734,5 +734,28 @@ do {										\
+@@ -732,5 +732,28 @@ do {										\
  	if (unlikely(__gu_err)) goto err_label;					\
  } while (0)
  
@@ -146,10 +147,10 @@ index 19bea591c3f1..6e2623e57b2e 100644
  
  
 diff --git a/include/linux/uaccess.h b/include/linux/uaccess.h
-index e47d0522a1f4..d4ee6e942562 100644
+index 2b70130af585..dac56e323671 100644
 --- a/include/linux/uaccess.h
 +++ b/include/linux/uaccess.h
-@@ -355,8 +355,10 @@ extern long strnlen_unsafe_user(const void __user *unsafe_addr, long count);
+@@ -266,8 +266,10 @@ extern long strncpy_from_unsafe(char *dst, const void *unsafe_addr, long count);
  #ifndef user_access_begin
  #define user_access_begin(ptr,len) access_ok(ptr, len)
  #define user_access_end() do { } while (0)

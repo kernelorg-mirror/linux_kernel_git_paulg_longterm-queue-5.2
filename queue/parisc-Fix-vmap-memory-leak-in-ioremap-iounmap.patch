@@ -1,4 +1,4 @@
-From 513f7f747e1cba81f28a436911fba0b485878ebd Mon Sep 17 00:00:00 2001
+From ab509890105e1b9c2e2e4d93b15614dbbbd5bcef Mon Sep 17 00:00:00 2001
 From: Helge Deller <deller@gmx.de>
 Date: Fri, 4 Oct 2019 19:23:37 +0200
 Subject: [PATCH] parisc: Fix vmap memory leak in ioremap()/iounmap()
@@ -15,6 +15,7 @@ It seems we missed calling vunmap() in iounmap().
 Signed-off-by: Helge Deller <deller@gmx.de>
 Noticed-by: Sven Schnelle <svens@stackframe.org>
 Cc: <stable@vger.kernel.org> # v3.16+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/mm/ioremap.c b/arch/parisc/mm/ioremap.c
 index 92a9b5f12f98..f29f682352f0 100644

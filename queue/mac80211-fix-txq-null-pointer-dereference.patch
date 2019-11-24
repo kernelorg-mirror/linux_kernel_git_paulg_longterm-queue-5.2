@@ -1,4 +1,4 @@
-From 8ed31a264065ae92058ce54aa3cc8da8d81dc6d7 Mon Sep 17 00:00:00 2001
+From 394aac1fb21fd3025d91f53c26b24c38f5e19f46 Mon Sep 17 00:00:00 2001
 From: Miaoqing Pan <miaoqing@codeaurora.org>
 Date: Fri, 27 Sep 2019 10:03:16 +0800
 Subject: [PATCH] mac80211: fix txq null pointer dereference
@@ -34,9 +34,10 @@ Acked-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Link: https://lore.kernel.org/r/1569549796-8223-1-git-send-email-miaoqing@codeaurora.org
 [trim useless data from commit message]
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/debugfs_netdev.c b/net/mac80211/debugfs_netdev.c
-index b1438fd4d876..64b544ae9966 100644
+index f1f2e1c7ac0c..df8046ed4cb6 100644
 --- a/net/mac80211/debugfs_netdev.c
 +++ b/net/mac80211/debugfs_netdev.c
 @@ -487,9 +487,14 @@ static ssize_t ieee80211_if_fmt_aqm(

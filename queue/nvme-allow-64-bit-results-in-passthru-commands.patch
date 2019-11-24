@@ -1,4 +1,4 @@
-From 65e68edce0db433aa0c2b26d7dc14fbbbeb89fbb Mon Sep 17 00:00:00 2001
+From 3c36b931bc4f475d65c6a5481dbc33152ee477a9 Mon Sep 17 00:00:00 2001
 From: Marta Rybczynska <mrybczyn@kalray.eu>
 Date: Tue, 24 Sep 2019 15:14:52 +0200
 Subject: [PATCH] nvme: allow 64-bit results in passthru commands
@@ -24,12 +24,13 @@ Signed-off-by: Marta Rybczynska <marta.rybczynska@kalray.eu>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index adff57ea149e..87ed437a46b8 100644
+index fe12a2aad232..2bdac578ee51 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -850,7 +850,7 @@ out:
+@@ -852,7 +852,7 @@ static void *nvme_add_user_metadata(struct bio *bio, void __user *ubuf,
  static int nvme_submit_user_cmd(struct request_queue *q,
  		struct nvme_command *cmd, void __user *ubuffer,
  		unsigned bufflen, void __user *meta_buffer, unsigned meta_len,
@@ -38,7 +39,7 @@ index adff57ea149e..87ed437a46b8 100644
  {
  	bool write = nvme_is_write(cmd);
  	struct nvme_ns *ns = q->queuedata;
-@@ -891,7 +891,7 @@ static int nvme_submit_user_cmd(struct request_queue *q,
+@@ -893,7 +893,7 @@ static int nvme_submit_user_cmd(struct request_queue *q,
  	else
  		ret = nvme_req(req)->status;
  	if (result)
@@ -47,7 +48,7 @@ index adff57ea149e..87ed437a46b8 100644
  	if (meta && !ret && !write) {
  		if (copy_to_user(meta_buffer, meta, meta_len))
  			ret = -EFAULT;
-@@ -1338,6 +1338,54 @@ static int nvme_user_cmd(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
+@@ -1321,6 +1321,54 @@ static int nvme_user_cmd(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
  	struct nvme_command c;
  	unsigned timeout = 0;
  	u32 effects;
@@ -102,7 +103,7 @@ index adff57ea149e..87ed437a46b8 100644
  	int status;
  
  	if (!capable(CAP_SYS_ADMIN))
-@@ -1408,6 +1456,41 @@ static void nvme_put_ns_from_disk(struct nvme_ns_head *head, int idx)
+@@ -1391,6 +1439,41 @@ static void nvme_put_ns_from_disk(struct nvme_ns_head *head, int idx)
  		srcu_read_unlock(&head->srcu, idx);
  }
  
@@ -144,7 +145,7 @@ index adff57ea149e..87ed437a46b8 100644
  static int nvme_ioctl(struct block_device *bdev, fmode_t mode,
  		unsigned int cmd, unsigned long arg)
  {
-@@ -1425,20 +1508,8 @@ static int nvme_ioctl(struct block_device *bdev, fmode_t mode,
+@@ -1408,20 +1491,8 @@ static int nvme_ioctl(struct block_device *bdev, fmode_t mode,
  	 * seperately and drop the ns SRCU reference early.  This avoids a
  	 * deadlock when deleting namespaces using the passthrough interface.
  	 */
@@ -167,7 +168,7 @@ index adff57ea149e..87ed437a46b8 100644
  
  	switch (cmd) {
  	case NVME_IOCTL_ID:
-@@ -1451,6 +1522,9 @@ static int nvme_ioctl(struct block_device *bdev, fmode_t mode,
+@@ -1434,6 +1505,9 @@ static int nvme_ioctl(struct block_device *bdev, fmode_t mode,
  	case NVME_IOCTL_SUBMIT_IO:
  		ret = nvme_submit_io(ns, argp);
  		break;
@@ -177,7 +178,7 @@ index adff57ea149e..87ed437a46b8 100644
  	default:
  		if (ns->ndev)
  			ret = nvme_nvm_ioctl(ns, cmd, arg);
-@@ -2852,6 +2926,8 @@ static long nvme_dev_ioctl(struct file *file, unsigned int cmd,
+@@ -2758,6 +2832,8 @@ static long nvme_dev_ioctl(struct file *file, unsigned int cmd,
  	switch (cmd) {
  	case NVME_IOCTL_ADMIN_CMD:
  		return nvme_user_cmd(ctrl, NULL, argp);

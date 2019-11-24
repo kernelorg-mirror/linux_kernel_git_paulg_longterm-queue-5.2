@@ -1,4 +1,4 @@
-From 2b2ed9750fc9d040b9f6d076afcef6f00b6f1f7c Mon Sep 17 00:00:00 2001
+From f2ee736b2bc31f2527c3f398d26ec0cf748b9270 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Fri, 25 Oct 2019 10:06:15 -0600
 Subject: [PATCH] io_uring: fix bad inflight accounting for
@@ -20,12 +20,13 @@ the inflight count to zero.
 Reported-by: Pavel Begunkov <asml.silence@gmail.com>
 Reviewed-by: Pavel Begunkov <asml.silence@gmail.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index 292c4c733cbe..a30c4f622cb3 100644
+index 1885ac649654..5f5d809d529a 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -874,19 +874,11 @@ static void io_iopoll_reap_events(struct io_ring_ctx *ctx)
+@@ -754,19 +754,11 @@ static void io_iopoll_reap_events(struct io_ring_ctx *ctx)
  	mutex_unlock(&ctx->uring_lock);
  }
  
@@ -48,7 +49,7 @@ index 292c4c733cbe..a30c4f622cb3 100644
  	do {
  		int tmin = 0;
  
-@@ -922,6 +914,21 @@ static int io_iopoll_check(struct io_ring_ctx *ctx, unsigned *nr_events,
+@@ -802,6 +794,21 @@ static int io_iopoll_check(struct io_ring_ctx *ctx, unsigned *nr_events,
  		ret = 0;
  	} while (min && !*nr_events && !need_resched());
  
@@ -70,7 +71,7 @@ index 292c4c733cbe..a30c4f622cb3 100644
  	mutex_unlock(&ctx->uring_lock);
  	return ret;
  }
-@@ -2657,7 +2664,20 @@ static int io_sq_thread(void *data)
+@@ -2120,7 +2127,20 @@ static int io_sq_thread(void *data)
  			unsigned nr_events = 0;
  
  			if (ctx->flags & IORING_SETUP_IOPOLL) {

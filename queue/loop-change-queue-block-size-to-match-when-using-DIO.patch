@@ -1,4 +1,4 @@
-From 85560117d00f5d528e928918b8f61cadcefff98b Mon Sep 17 00:00:00 2001
+From 262bb64d60b9e8d1b1a30cfff61eb4ebe1d65f4f Mon Sep 17 00:00:00 2001
 From: Martijn Coenen <maco@android.com>
 Date: Wed, 4 Sep 2019 21:49:01 +0200
 Subject: [PATCH] loop: change queue block size to match when using DIO
@@ -15,12 +15,13 @@ just change the queue block sizes to match, as well as the io_min size.
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Martijn Coenen <maco@android.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/loop.c b/drivers/block/loop.c
-index 1410fa893653..f6f77eaa7217 100644
+index 8e32930f65a1..2f191194d719 100644
 --- a/drivers/block/loop.c
 +++ b/drivers/block/loop.c
-@@ -994,6 +994,16 @@ static int loop_set_fd(struct loop_device *lo, fmode_t mode,
+@@ -1002,6 +1002,16 @@ static int loop_set_fd(struct loop_device *lo, fmode_t mode,
  	if (!(lo_flags & LO_FLAGS_READ_ONLY) && file->f_op->fsync)
  		blk_queue_write_cache(lo->lo_queue, true, false);
  

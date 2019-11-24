@@ -1,4 +1,4 @@
-From 1e72e673b9d102ff2e8333e74b3308d012ddf75b Mon Sep 17 00:00:00 2001
+From eec24848fca678e4f359e39207fe827b96e2778e Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Mon, 14 Oct 2019 18:19:18 +0100
 Subject: [PATCH] EDAC/ghes: Fix Use after free in ghes_edac remove path
@@ -52,9 +52,10 @@ Cc: Tony Luck <tony.luck@intel.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20191014171919.85044-2-james.morse@arm.com
 Link: https://lkml.kernel.org/r/304df85b-8b56-b77e-1a11-aa23769f2e7c@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/edac/ghes_edac.c b/drivers/edac/ghes_edac.c
-index d413a0bdc9ad..0bb62857ffb2 100644
+index 7f19f1c672c3..2059e43ccc01 100644
 --- a/drivers/edac/ghes_edac.c
 +++ b/drivers/edac/ghes_edac.c
 @@ -553,7 +553,11 @@ void ghes_edac_unregister(struct ghes *ghes)

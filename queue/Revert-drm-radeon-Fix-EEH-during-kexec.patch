@@ -1,4 +1,4 @@
-From 8d13c187c42e110625d60094668a8f778c092879 Mon Sep 17 00:00:00 2001
+From 0e6bf562e67bf8785a2d051323759b68d36f8a9d Mon Sep 17 00:00:00 2001
 From: Alex Deucher <alexander.deucher@amd.com>
 Date: Wed, 9 Oct 2019 13:12:37 -0500
 Subject: [PATCH] Revert "drm/radeon: Fix EEH during kexec"
@@ -13,12 +13,13 @@ now?
 Bug: https://bugzilla.kernel.org/show_bug.cgi?id=205147
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/radeon/radeon_drv.c b/drivers/gpu/drm/radeon/radeon_drv.c
-index d0bc91ed7c90..9e55076578c6 100644
+index 92d02ce14d5b..5502e3428868 100644
 --- a/drivers/gpu/drm/radeon/radeon_drv.c
 +++ b/drivers/gpu/drm/radeon/radeon_drv.c
-@@ -379,19 +379,11 @@ radeon_pci_remove(struct pci_dev *pdev)
+@@ -375,19 +375,11 @@ radeon_pci_remove(struct pci_dev *pdev)
  static void
  radeon_pci_shutdown(struct pci_dev *pdev)
  {

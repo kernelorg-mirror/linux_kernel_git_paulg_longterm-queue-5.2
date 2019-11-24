@@ -1,4 +1,4 @@
-From f51913eef23f74c3bd07899dc7f1ed6df9e521d8 Mon Sep 17 00:00:00 2001
+From a2640cc3abee147f9adeb6ca4431c4fd4c5dbf7b Mon Sep 17 00:00:00 2001
 From: Stanley Chu <stanley.chu@mediatek.com>
 Date: Wed, 18 Sep 2019 12:20:38 +0800
 Subject: [PATCH] scsi: ufs: skip shutdown if hba is not powered
@@ -20,12 +20,13 @@ Link: https://lore.kernel.org/r/1568780438-28753-1-git-send-email-stanley.chu@me
 Signed-off-by: Stanley Chu <stanley.chu@mediatek.com>
 Acked-by: Bean Huo <beanhuo@micron.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index c4a015e42045..57b2c3a8def3 100644
+index aa3bfc20b737..d485eaa90731 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -8140,6 +8140,9 @@ int ufshcd_shutdown(struct ufs_hba *hba)
+@@ -8065,6 +8065,9 @@ int ufshcd_shutdown(struct ufs_hba *hba)
  {
  	int ret = 0;
  

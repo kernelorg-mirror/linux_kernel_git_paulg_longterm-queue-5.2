@@ -1,4 +1,4 @@
-From a4f40484e7f1dff56bb9f286cc59ffa36e0259eb Mon Sep 17 00:00:00 2001
+From cedefa5208be706ff64d572dfecbbb917a5fe2d8 Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Fri, 18 Oct 2019 10:53:14 +0800
 Subject: [PATCH] nvme-pci: Set the prp2 correctly when using more than 4k page
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Kevin Hao <haokexin@gmail.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/pci.c b/drivers/nvme/host/pci.c
-index 4b181969c432..869f462e6b6e 100644
+index 13ab059dc110..c9f5983a9f82 100644
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -773,7 +773,8 @@ static blk_status_t nvme_setup_prp_simple(struct nvme_dev *dev,
+@@ -786,7 +786,8 @@ static blk_status_t nvme_setup_prp_simple(struct nvme_dev *dev,
  		struct bio_vec *bv)
  {
  	struct nvme_iod *iod = blk_mq_rq_to_pdu(req);

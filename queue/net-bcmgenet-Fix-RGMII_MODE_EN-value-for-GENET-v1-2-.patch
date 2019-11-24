@@ -1,4 +1,4 @@
-From efb86fede98cdc70b674692ff617b1162f642c49 Mon Sep 17 00:00:00 2001
+From 7313b600467e54f4ea80dd78e9df1d629cf23c6f Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Tue, 15 Oct 2019 10:45:47 -0700
 Subject: [PATCH] net: bcmgenet: Fix RGMII_MODE_EN value for GENET v1/2/3
@@ -12,9 +12,10 @@ Fixes: aa09677cba42 ("net: bcmgenet: add MDIO routines")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Acked-by: Doug Berger <opendmb@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.h b/drivers/net/ethernet/broadcom/genet/bcmgenet.h
-index 4a8fc03d82fd..dbc69d8fa05f 100644
+index 9ad835aee1bc..51fc419f7410 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.h
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.h
 @@ -366,6 +366,7 @@ struct bcmgenet_mib_counters {
@@ -26,7 +27,7 @@ index 4a8fc03d82fd..dbc69d8fa05f 100644
  #define  OOB_DISABLE			(1 << 5)
  #define  RGMII_MODE_EN			(1 << 6)
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmmii.c b/drivers/net/ethernet/broadcom/genet/bcmmii.c
-index 94d1dd5d56bf..e7c291bf4ed1 100644
+index 970e478a9017..37b586b86334 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmmii.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmmii.c
 @@ -258,7 +258,11 @@ int bcmgenet_mii_config(struct net_device *dev, bool init)

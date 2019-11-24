@@ -1,4 +1,4 @@
-From ac49303d9ef0ad98b79867a380ef23480e48870b Mon Sep 17 00:00:00 2001
+From f20692ec0cf00969a792bbc969e7ede057605e9b Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Mon, 21 Oct 2019 19:56:00 +0200
 Subject: [PATCH] s390/kaslr: add support for R_390_GLOB_DAT relocation type
@@ -18,9 +18,10 @@ Cc: <stable@vger.kernel.org> # v5.2+
 Acked-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/boot/startup.c b/arch/s390/boot/startup.c
-index 596ca7cc4d7b..5367950510f6 100644
+index 7b0d05414618..ceeacbeff600 100644
 --- a/arch/s390/boot/startup.c
 +++ b/arch/s390/boot/startup.c
 @@ -101,10 +101,18 @@ static void handle_relocs(unsigned long offset)
@@ -46,10 +47,10 @@ index 596ca7cc4d7b..5367950510f6 100644
  		rc = arch_kexec_do_relocs(r_type, (void *) loc, val, 0);
  		if (rc)
 diff --git a/arch/s390/kernel/machine_kexec_reloc.c b/arch/s390/kernel/machine_kexec_reloc.c
-index 3b664cb3ec4d..d5035de9020e 100644
+index 1dded39239f8..99e7951c199c 100644
 --- a/arch/s390/kernel/machine_kexec_reloc.c
 +++ b/arch/s390/kernel/machine_kexec_reloc.c
-@@ -27,6 +27,7 @@ int arch_kexec_do_relocs(int r_type, void *loc, unsigned long val,
+@@ -26,6 +26,7 @@ int arch_kexec_do_relocs(int r_type, void *loc, unsigned long val,
  		*(u32 *)loc = val;
  		break;
  	case R_390_64:		/* Direct 64 bit.  */

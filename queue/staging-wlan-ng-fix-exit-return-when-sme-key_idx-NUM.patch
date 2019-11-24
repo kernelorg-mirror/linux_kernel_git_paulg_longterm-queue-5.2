@@ -1,4 +1,4 @@
-From 153c5d8191c26165dbbd2646448ca7207f7796d0 Mon Sep 17 00:00:00 2001
+From 5529b5b010d89dccfee71e8f85d9703bf50b9d3c Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Mon, 14 Oct 2019 12:02:01 +0100
 Subject: [PATCH] staging: wlan-ng: fix exit return when sme->key_idx >=
@@ -17,12 +17,13 @@ Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191014110201.9874-1-colin.king@canonical.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/wlan-ng/cfg80211.c b/drivers/staging/wlan-ng/cfg80211.c
-index eee1998c4b18..fac38c842ac5 100644
+index 8a862f718d5c..3c651102900d 100644
 --- a/drivers/staging/wlan-ng/cfg80211.c
 +++ b/drivers/staging/wlan-ng/cfg80211.c
-@@ -469,10 +469,8 @@ static int prism2_connect(struct wiphy *wiphy, struct net_device *dev,
+@@ -477,10 +477,8 @@ static int prism2_connect(struct wiphy *wiphy, struct net_device *dev,
  	/* Set the encryption - we only support wep */
  	if (is_wep) {
  		if (sme->key) {

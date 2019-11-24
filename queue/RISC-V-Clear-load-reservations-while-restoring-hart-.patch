@@ -1,4 +1,4 @@
-From 18856604b3e7090ce42d533995173ee70c24b1c9 Mon Sep 17 00:00:00 2001
+From 593d5f1839199cfa514dd4089a6425b7ba06ee3e Mon Sep 17 00:00:00 2001
 From: Palmer Dabbelt <palmer@sifive.com>
 Date: Tue, 24 Sep 2019 17:15:56 -0700
 Subject: [PATCH] RISC-V: Clear load reservations while restoring hart contexts
@@ -12,6 +12,7 @@ manifests on QEMU because there is no timeout.
 Signed-off-by: Palmer Dabbelt <palmer@sifive.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/riscv/include/asm/asm.h b/arch/riscv/include/asm/asm.h
 index 5a02b7d50940..9c992a88d858 100644
@@ -26,7 +27,7 @@ index 5a02b7d50940..9c992a88d858 100644
  #define LGREG		__REG_SEL(3, 2)
  
 diff --git a/arch/riscv/kernel/entry.S b/arch/riscv/kernel/entry.S
-index da7aa88113c2..2d592da1e776 100644
+index 9b60878a4469..2a82e0a5af46 100644
 --- a/arch/riscv/kernel/entry.S
 +++ b/arch/riscv/kernel/entry.S
 @@ -98,7 +98,26 @@ _save_context:

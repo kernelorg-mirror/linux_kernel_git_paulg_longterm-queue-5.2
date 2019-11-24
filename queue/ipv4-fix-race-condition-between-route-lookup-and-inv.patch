@@ -1,4 +1,4 @@
-From 5018c59607a511cdee743b629c76206d9c9e6d7b Mon Sep 17 00:00:00 2001
+From 588874263db176aaa129fbfa259a3380d0f8e654 Mon Sep 17 00:00:00 2001
 From: Wei Wang <weiwan@google.com>
 Date: Wed, 16 Oct 2019 12:03:15 -0700
 Subject: [PATCH] ipv4: fix race condition between route lookup and
@@ -48,12 +48,13 @@ Acked-by: Martin KaFai Lau <kafai@fb.com>
 Cc: David Ahern <dsahern@gmail.com>
 Reviewed-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/route.c b/net/ipv4/route.c
-index 5bc172abd143..621f83434b24 100644
+index 148dfcb5cbd9..100326012bd1 100644
 --- a/net/ipv4/route.c
 +++ b/net/ipv4/route.c
-@@ -1482,7 +1482,7 @@ static bool rt_cache_route(struct fib_nh_common *nhc, struct rtable *rt)
+@@ -1481,7 +1481,7 @@ static bool rt_cache_route(struct fib_nh_common *nhc, struct rtable *rt)
  	prev = cmpxchg(p, orig, rt);
  	if (prev == orig) {
  		if (orig) {

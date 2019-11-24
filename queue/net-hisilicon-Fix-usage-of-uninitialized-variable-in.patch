@@ -1,4 +1,4 @@
-From 53de429f4e88f538f7a8ec2b18be8c0cd9b2c8e1 Mon Sep 17 00:00:00 2001
+From 483aa309d88613d1c8e0f9e6c3e545666947efcd Mon Sep 17 00:00:00 2001
 From: Yizhuo <yzhai003@ucr.edu>
 Date: Tue, 1 Oct 2019 13:24:39 -0700
 Subject: [PATCH] net: hisilicon: Fix usage of uninitialized variable in
@@ -13,9 +13,10 @@ potentially unsafe.
 
 Signed-off-by: Yizhuo <yzhai003@ucr.edu>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns_mdio.c b/drivers/net/ethernet/hisilicon/hns_mdio.c
-index 3e863a71c513..7df5d7d211d4 100644
+index 918cab1c61cd..151d0ef1b6de 100644
 --- a/drivers/net/ethernet/hisilicon/hns_mdio.c
 +++ b/drivers/net/ethernet/hisilicon/hns_mdio.c
 @@ -148,11 +148,15 @@ static int mdio_sc_cfg_reg_write(struct hns_mdio_device *mdio_dev,

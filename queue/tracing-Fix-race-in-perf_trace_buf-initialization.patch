@@ -1,4 +1,4 @@
-From 6b1340cc00edeadd52ebd8a45171f38c8de2a387 Mon Sep 17 00:00:00 2001
+From b97886950b2d236e9b7ded7a8f15ff8a4fa3a5c7 Mon Sep 17 00:00:00 2001
 From: Prateek Sood <prsood@codeaurora.org>
 Date: Tue, 15 Oct 2019 11:47:25 +0530
 Subject: [PATCH] tracing: Fix race in perf_trace_buf initialization
@@ -80,9 +80,10 @@ Fixes: e12f03d7031a9 ("perf/core: Implement the 'perf_kprobe' PMU")
 Acked-by: Song Liu <songliubraving@fb.com>
 Signed-off-by: Prateek Sood <prsood@codeaurora.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_event_perf.c b/kernel/trace/trace_event_perf.c
-index 0892e38ed6fb..a9dfa04ffa44 100644
+index 4629a6104474..48ee92cb4907 100644
 --- a/kernel/trace/trace_event_perf.c
 +++ b/kernel/trace/trace_event_perf.c
 @@ -272,9 +272,11 @@ int perf_kprobe_init(struct perf_event *p_event, bool is_retprobe)
@@ -97,7 +98,7 @@ index 0892e38ed6fb..a9dfa04ffa44 100644
  out:
  	kfree(func);
  	return ret;
-@@ -282,8 +284,10 @@ out:
+@@ -282,8 +284,10 @@ int perf_kprobe_init(struct perf_event *p_event, bool is_retprobe)
  
  void perf_kprobe_destroy(struct perf_event *p_event)
  {

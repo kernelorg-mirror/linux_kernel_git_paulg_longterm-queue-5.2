@@ -1,4 +1,4 @@
-From 63dfb7938b13fa2c2fbcb45f34d065769eb09414 Mon Sep 17 00:00:00 2001
+From 4a2480d9d33d930d5fb118853c992b414dac181b Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Tue, 15 Oct 2019 15:24:38 +0800
 Subject: [PATCH] sctp: change sctp_prot .no_autobind with true
@@ -42,12 +42,13 @@ Reported-by: syzbot+d44f7bbebdea49dbc84a@syzkaller.appspotmail.com
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Acked-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/socket.c b/net/sctp/socket.c
-index 939b8d2595bc..5ca0ec0e823c 100644
+index d0324796f0b3..34ad7445db13 100644
 --- a/net/sctp/socket.c
 +++ b/net/sctp/socket.c
-@@ -9500,7 +9500,7 @@ struct proto sctp_prot = {
+@@ -9355,7 +9355,7 @@ struct proto sctp_prot = {
  	.backlog_rcv =	sctp_backlog_rcv,
  	.hash        =	sctp_hash,
  	.unhash      =	sctp_unhash,
@@ -56,7 +57,7 @@ index 939b8d2595bc..5ca0ec0e823c 100644
  	.obj_size    =  sizeof(struct sctp_sock),
  	.useroffset  =  offsetof(struct sctp_sock, subscribe),
  	.usersize    =  offsetof(struct sctp_sock, initmsg) -
-@@ -9542,7 +9542,7 @@ struct proto sctpv6_prot = {
+@@ -9397,7 +9397,7 @@ struct proto sctpv6_prot = {
  	.backlog_rcv	= sctp_backlog_rcv,
  	.hash		= sctp_hash,
  	.unhash		= sctp_unhash,

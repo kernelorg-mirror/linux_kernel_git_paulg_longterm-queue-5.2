@@ -1,4 +1,4 @@
-From 6f96c3c6904c26cea9ca2726d5d8a9b0b8205b3c Mon Sep 17 00:00:00 2001
+From 7a40f8484760769443bffc985539f4d41fedda45 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Mon, 7 Oct 2019 13:26:28 -0700
 Subject: [PATCH] net_sched: fix backward compatibility for TCA_KIND
@@ -19,12 +19,13 @@ Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Reviewed-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/cls_api.c b/net/sched/cls_api.c
-index 64584a1df425..8717c0b26c90 100644
+index 526cb48e7b8a..ffc6aa6d0f64 100644
 --- a/net/sched/cls_api.c
 +++ b/net/sched/cls_api.c
-@@ -162,11 +162,22 @@ static inline u32 tcf_auto_prio(struct tcf_proto *tp)
+@@ -159,11 +159,22 @@ static inline u32 tcf_auto_prio(struct tcf_proto *tp)
  	return TC_H_MAJ(first);
  }
  
@@ -47,7 +48,7 @@ index 64584a1df425..8717c0b26c90 100644
  	ops = tcf_proto_lookup_ops(kind, false, NULL);
  	/* On error return false to take rtnl lock. Proto lookup/create
  	 * functions will perform lookup again and properly handle errors.
-@@ -1843,6 +1854,7 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -1980,6 +1991,7 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  {
  	struct net *net = sock_net(skb->sk);
  	struct nlattr *tca[TCA_MAX + 1];
@@ -55,7 +56,7 @@ index 64584a1df425..8717c0b26c90 100644
  	struct tcmsg *t;
  	u32 protocol;
  	u32 prio;
-@@ -1899,13 +1911,19 @@ replay:
+@@ -2036,13 +2048,19 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  	if (err)
  		return err;
  
@@ -76,7 +77,7 @@ index 64584a1df425..8717c0b26c90 100644
  		rtnl_held = true;
  		rtnl_lock();
  	}
-@@ -2063,6 +2081,7 @@ static int tc_del_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2200,6 +2218,7 @@ static int tc_del_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  {
  	struct net *net = sock_net(skb->sk);
  	struct nlattr *tca[TCA_MAX + 1];
@@ -84,7 +85,7 @@ index 64584a1df425..8717c0b26c90 100644
  	struct tcmsg *t;
  	u32 protocol;
  	u32 prio;
-@@ -2102,13 +2121,18 @@ static int tc_del_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2239,13 +2258,18 @@ static int tc_del_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  	if (err)
  		return err;
  
@@ -104,7 +105,7 @@ index 64584a1df425..8717c0b26c90 100644
  		rtnl_held = true;
  		rtnl_lock();
  	}
-@@ -2216,6 +2240,7 @@ static int tc_get_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2353,6 +2377,7 @@ static int tc_get_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  {
  	struct net *net = sock_net(skb->sk);
  	struct nlattr *tca[TCA_MAX + 1];
@@ -112,7 +113,7 @@ index 64584a1df425..8717c0b26c90 100644
  	struct tcmsg *t;
  	u32 protocol;
  	u32 prio;
-@@ -2252,12 +2277,17 @@ static int tc_get_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2389,12 +2414,17 @@ static int tc_get_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  	if (err)
  		return err;
  

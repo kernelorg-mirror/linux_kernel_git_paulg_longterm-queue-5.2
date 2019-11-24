@@ -1,4 +1,4 @@
-From e497c20e203680aba9ccf7bb475959595908ca7e Mon Sep 17 00:00:00 2001
+From e938479352fb2b8b40f9dc427778b981706c0528 Mon Sep 17 00:00:00 2001
 From: Biao Huang <biao.huang@mediatek.com>
 Date: Tue, 15 Oct 2019 11:24:44 +0800
 Subject: [PATCH] net: stmmac: disable/enable ptp_ref_clk in suspend/resume
@@ -11,12 +11,13 @@ disable ptp_ref_clk in suspend flow, and enable it in resume flow.
 Fixes: f573c0b9c4e0 ("stmmac: move stmmac_clk, pclk, clk_ptp_ref and stmmac_rst to platform structure")
 Signed-off-by: Biao Huang <biao.huang@mediatek.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index c76a1336a451..8fa13d43b5bc 100644
+index 4052d9f0f12a..6223de409be4 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -4742,8 +4742,10 @@ int stmmac_suspend(struct device *dev)
+@@ -4521,8 +4521,10 @@ int stmmac_suspend(struct device *dev)
  		stmmac_mac_set(priv, priv->ioaddr, false);
  		pinctrl_pm_select_sleep_state(priv->device);
  		/* Disable clock in case of PWM is off */
@@ -29,7 +30,7 @@ index c76a1336a451..8fa13d43b5bc 100644
  	}
  	mutex_unlock(&priv->lock);
  
-@@ -4806,8 +4808,10 @@ int stmmac_resume(struct device *dev)
+@@ -4587,8 +4589,10 @@ int stmmac_resume(struct device *dev)
  	} else {
  		pinctrl_pm_select_default_state(priv->device);
  		/* enable the clk previously disabled */

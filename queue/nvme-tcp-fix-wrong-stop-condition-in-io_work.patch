@@ -1,4 +1,4 @@
-From ddef29578a81a1d4d8f2b26a7adbfe21407ee3ea Mon Sep 17 00:00:00 2001
+From a28262aea838045313f2c8d1c11abb90f1efba4a Mon Sep 17 00:00:00 2001
 From: "Wunderlich, Mark" <mark.wunderlich@intel.com>
 Date: Wed, 18 Sep 2019 23:36:37 +0000
 Subject: [PATCH] nvme-tcp: fix wrong stop condition in io_work
@@ -13,12 +13,13 @@ the loop, as coded, will exit after first pass.
 Signed-off-by: Mark Wunderlich <mark.wunderlich@intel.com>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index 4ffd5957637a..385a5212c10f 100644
+index 606b13d35d16..bdadb27b28bb 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -1042,7 +1042,7 @@ static void nvme_tcp_io_work(struct work_struct *w)
+@@ -1039,7 +1039,7 @@ static void nvme_tcp_io_work(struct work_struct *w)
  {
  	struct nvme_tcp_queue *queue =
  		container_of(w, struct nvme_tcp_queue, io_work);
@@ -27,7 +28,7 @@ index 4ffd5957637a..385a5212c10f 100644
  
  	do {
  		bool pending = false;
-@@ -1067,7 +1067,7 @@ static void nvme_tcp_io_work(struct work_struct *w)
+@@ -1064,7 +1064,7 @@ static void nvme_tcp_io_work(struct work_struct *w)
  		if (!pending)
  			return;
  

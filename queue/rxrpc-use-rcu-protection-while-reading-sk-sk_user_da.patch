@@ -1,4 +1,4 @@
-From 852aa810670a2d4ebd0a3c0bcdbc151c28a0ed4d Mon Sep 17 00:00:00 2001
+From 744841f0c36de60a08b50081b0ead00e115cf447 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 14 Oct 2019 06:04:38 -0700
 Subject: [PATCH] rxrpc: use rcu protection while reading sk->sk_user_data
@@ -17,6 +17,7 @@ Fixes: 17926a79320a ("[AF_RXRPC]: Provide secure RxRPC sockets for use by usersp
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/peer_event.c b/net/rxrpc/peer_event.c
 index 740b5d64e4dd..e92e0526e0dc 100644
@@ -64,5 +65,5 @@ index 740b5d64e4dd..e92e0526e0dc 100644
  	if (peer && !rxrpc_get_peer_maybe(peer))
  		peer = NULL;
 -- 
-2.17.1
+2.7.4
 

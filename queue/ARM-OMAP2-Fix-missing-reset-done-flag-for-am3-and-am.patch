@@ -1,4 +1,4 @@
-From 8ad8041b98c665b6147e607b749586d6e20ba73a Mon Sep 17 00:00:00 2001
+From e2b5280b49dbb01e6dcd2537c66eca688c956450 Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Tue, 24 Sep 2019 09:25:52 -0700
 Subject: [PATCH] ARM: OMAP2+: Fix missing reset done flag for am3 and am43
@@ -27,9 +27,10 @@ If it turns out we do have ti,sysc-omap4 compatible devices without a
 working SOFTRESET bit we can set up additional quirk handling for it.
 
 Signed-off-by: Tony Lindgren <tony@atomide.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mach-omap2/omap_hwmod_33xx_43xx_ipblock_data.c b/arch/arm/mach-omap2/omap_hwmod_33xx_43xx_ipblock_data.c
-index adb6271f819b..7773876d165f 100644
+index 4c3543bae562..8a2c3e513660 100644
 --- a/arch/arm/mach-omap2/omap_hwmod_33xx_43xx_ipblock_data.c
 +++ b/arch/arm/mach-omap2/omap_hwmod_33xx_43xx_ipblock_data.c
 @@ -811,7 +811,8 @@ static struct omap_hwmod_class_sysconfig am33xx_timer_sysc = {

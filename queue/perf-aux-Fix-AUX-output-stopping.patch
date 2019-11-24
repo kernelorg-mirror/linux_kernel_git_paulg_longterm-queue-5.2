@@ -1,4 +1,4 @@
-From f3a519e4add93b7b31a6616f0b09635ff2e6a159 Mon Sep 17 00:00:00 2001
+From d9f91eee7d30d247251ef07f647007778bd202d0 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Tue, 22 Oct 2019 10:39:40 +0300
 Subject: [PATCH] perf/aux: Fix AUX output stopping
@@ -34,12 +34,13 @@ Cc: Vince Weaver <vincent.weaver@maine.edu>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20191022073940.61814-1-alexander.shishkin@linux.intel.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index f5d7950d1931..bb3748d29b04 100644
+index 4bc15cff1026..a690905247fe 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -6949,7 +6949,7 @@ static void __perf_event_output_stop(struct perf_event *event, void *data)
+@@ -6837,7 +6837,7 @@ static void __perf_event_output_stop(struct perf_event *event, void *data)
  static int __perf_pmu_output_stop(void *info)
  {
  	struct perf_event *event = info;

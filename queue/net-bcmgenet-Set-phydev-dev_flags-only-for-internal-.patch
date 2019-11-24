@@ -1,4 +1,4 @@
-From 92696286f3bb37ba50e4bd8d1beb24afb759a799 Mon Sep 17 00:00:00 2001
+From cc30abee461a81b6d8e7f8943ba3f09b0c4308d3 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Fri, 11 Oct 2019 12:53:49 -0700
 Subject: [PATCH] net: bcmgenet: Set phydev->dev_flags only for internal PHYs
@@ -14,12 +14,13 @@ Fixes: 487320c54143 ("net: bcmgenet: communicate integrated PHY revision to PHY 
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Acked-by: Doug Berger <opendmb@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmmii.c b/drivers/net/ethernet/broadcom/genet/bcmmii.c
-index 970e478a9017..94d1dd5d56bf 100644
+index 37b586b86334..e7c291bf4ed1 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmmii.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmmii.c
-@@ -273,11 +273,12 @@ int bcmgenet_mii_probe(struct net_device *dev)
+@@ -277,11 +277,12 @@ int bcmgenet_mii_probe(struct net_device *dev)
  	struct bcmgenet_priv *priv = netdev_priv(dev);
  	struct device_node *dn = priv->pdev->dev.of_node;
  	struct phy_device *phydev;

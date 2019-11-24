@@ -1,4 +1,4 @@
-From ba0b084ac309283db6e329785c1dc4f45fdbd379 Mon Sep 17 00:00:00 2001
+From 1ffdc73bfd5c661c5333d909768c77a056facfa0 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 16 Oct 2019 16:28:52 +0100
 Subject: [PATCH] Btrfs: check for the full sync flag while holding the inode
@@ -27,12 +27,13 @@ Fixes: 0c713cbab620 ("Btrfs: fix race between ranged fsync and writeback of adja
 CC: stable@vger.kernel.org # 5.2+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index e955e7fa9201..435a502a3226 100644
+index c5301ca9c63e..3868eb6a17f3 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -2067,25 +2067,7 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
+@@ -2076,25 +2076,7 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
  	struct btrfs_trans_handle *trans;
  	struct btrfs_log_ctx ctx;
  	int ret = 0, err;
@@ -58,7 +59,7 @@ index e955e7fa9201..435a502a3226 100644
  	trace_btrfs_sync_file(file, datasync);
  
  	btrfs_init_log_ctx(&ctx, inode);
-@@ -2112,6 +2094,19 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
+@@ -2121,6 +2103,19 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
  	atomic_inc(&root->log_batch);
  
  	/*
@@ -78,7 +79,7 @@ index e955e7fa9201..435a502a3226 100644
  	 * Before we acquired the inode's lock, someone may have dirtied more
  	 * pages in the target range. We need to make sure that writeback for
  	 * any such pages does not start while we are logging the inode, because
-@@ -2138,8 +2133,11 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
+@@ -2147,8 +2142,11 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
  	/*
  	 * We have to do this here to avoid the priority inversion of waiting on
  	 * IO of a lower priority task while holding a transaction open.

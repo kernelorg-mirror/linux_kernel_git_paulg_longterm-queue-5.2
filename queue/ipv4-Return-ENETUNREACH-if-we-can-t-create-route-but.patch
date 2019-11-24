@@ -1,4 +1,4 @@
-From 595e0651d0296bad2491a4a29a7a43eae6328b02 Mon Sep 17 00:00:00 2001
+From 74c67d205aac222960ab2390e490bc227ede042c Mon Sep 17 00:00:00 2001
 From: Stefano Brivio <sbrivio@redhat.com>
 Date: Wed, 16 Oct 2019 20:52:09 +0200
 Subject: [PATCH] ipv4: Return -ENETUNREACH if we can't create route but saddr
@@ -58,12 +58,13 @@ Analysed-by: Benjamin Coddington <bcodding@redhat.com>
 Analysed-by: Gonzalo Siero <gsierohu@redhat.com>
 Signed-off-by: Stefano Brivio <sbrivio@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/route.c b/net/ipv4/route.c
-index 14654876127e..5bc172abd143 100644
+index 100326012bd1..697744127a66 100644
 --- a/net/ipv4/route.c
 +++ b/net/ipv4/route.c
-@@ -2470,14 +2470,17 @@ struct rtable *ip_route_output_key_hash_rcu(struct net *net, struct flowi4 *fl4,
+@@ -2440,14 +2440,17 @@ struct rtable *ip_route_output_key_hash_rcu(struct net *net, struct flowi4 *fl4,
  	int orig_oif = fl4->flowi4_oif;
  	unsigned int flags = 0;
  	struct rtable *rth;

@@ -1,4 +1,4 @@
-From 9f051db566da1e8110659ab4ab188af1c2510bb4 Mon Sep 17 00:00:00 2001
+From 832bd25ff3c0f57da42f5683ba2f8d5ac2457895 Mon Sep 17 00:00:00 2001
 From: Dmitry Bogdanov <dmitry.bogdanov@aquantia.com>
 Date: Fri, 11 Oct 2019 13:45:23 +0000
 Subject: [PATCH] net: aquantia: correctly handle macvlan and multicast
@@ -17,12 +17,13 @@ Fixes: 11ba961c9161 ("net: aquantia: Fix IFF_ALLMULTI flag functionality")
 Signed-off-by: Dmitry Bogdanov <dmitry.bogdanov@aquantia.com>
 Signed-off-by: Igor Russkikh <igor.russkikh@aquantia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_main.c b/drivers/net/ethernet/aquantia/atlantic/aq_main.c
-index b4a0fb281e69..bb65dd39f847 100644
+index 4ebf083c51c5..f7fa281a46ca 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_main.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_main.c
-@@ -194,9 +194,7 @@ static void aq_ndev_set_multicast_settings(struct net_device *ndev)
+@@ -174,9 +174,7 @@ static void aq_ndev_set_multicast_settings(struct net_device *ndev)
  {
  	struct aq_nic_s *aq_nic = netdev_priv(ndev);
  
@@ -34,10 +35,10 @@ index b4a0fb281e69..bb65dd39f847 100644
  
  static int aq_ndo_vlan_rx_add_vid(struct net_device *ndev, __be16 proto,
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-index 8f66e7817811..2a18439b36fb 100644
+index 1a2b09065293..557e9a7bfd28 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-@@ -631,9 +631,12 @@ err_exit:
+@@ -617,9 +617,12 @@ int aq_nic_set_packet_filter(struct aq_nic_s *self, unsigned int flags)
  
  int aq_nic_set_multicast_list(struct aq_nic_s *self, struct net_device *ndev)
  {
@@ -51,7 +52,7 @@ index 8f66e7817811..2a18439b36fb 100644
  
  	self->mc_list.count = 0;
  	if (netdev_uc_count(ndev) > AQ_HW_MULTICAST_ADDRESS_MAX) {
-@@ -641,29 +644,26 @@ int aq_nic_set_multicast_list(struct aq_nic_s *self, struct net_device *ndev)
+@@ -627,29 +630,26 @@ int aq_nic_set_multicast_list(struct aq_nic_s *self, struct net_device *ndev)
  	} else {
  		netdev_for_each_uc_addr(ha, ndev) {
  			ether_addr_copy(self->mc_list.ar[i++], ha->addr);
@@ -94,10 +95,10 @@ index 8f66e7817811..2a18439b36fb 100644
  	return aq_nic_set_packet_filter(self, packet_filter);
  }
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-index 3459fadb7ddd..2ad3fa6316ce 100644
+index 23e113fa2986..84914297e326 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-@@ -818,14 +818,15 @@ static int hw_atl_b0_hw_packet_filter_set(struct aq_hw_s *self,
+@@ -788,14 +788,15 @@ static int hw_atl_b0_hw_packet_filter_set(struct aq_hw_s *self,
  				     cfg->is_vlan_force_promisc);
  
  	hw_atl_rpfl2multicast_flr_en_set(self,

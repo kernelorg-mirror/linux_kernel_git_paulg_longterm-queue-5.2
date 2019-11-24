@@ -1,4 +1,4 @@
-From 96c804a6ae8c59a9092b3d5dd581198472063184 Mon Sep 17 00:00:00 2001
+From abfd35dd361788b4d44b9b7a54ea78dbe98b68c8 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 18 Oct 2019 20:19:23 -0700
 Subject: [PATCH] mm/memory-failure.c: don't access uninitialized memmaps in
@@ -18,9 +18,10 @@ Cc: Michal Hocko <mhocko@kernel.org>
 Cc: <stable@vger.kernel.org>	[4.13+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memory-failure.c b/mm/memory-failure.c
-index 0ae72b6acee7..3151c87dff73 100644
+index d9cc6606f409..e4cdaaf3deae 100644
 --- a/mm/memory-failure.c
 +++ b/mm/memory-failure.c
 @@ -1257,17 +1257,19 @@ int memory_failure(unsigned long pfn, int flags)

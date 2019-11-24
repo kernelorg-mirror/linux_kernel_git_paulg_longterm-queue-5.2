@@ -1,4 +1,4 @@
-From 984d7a929ad68b7be9990fc9c5cfa5d5c9fc7942 Mon Sep 17 00:00:00 2001
+From b31616c6ea26282686888b15a17edbcfb7856118 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Thu, 10 Oct 2019 18:28:17 +0200
 Subject: [PATCH] drm/amdgpu: Bail earlier when amdgpu.cik_/si_support is not
@@ -25,12 +25,13 @@ Reviewed-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
-index 6f8aaf655a9f..2a00a36106b2 100644
+index 1e2cc9d68a05..89fdb217c66f 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c
-@@ -1048,6 +1048,41 @@ static int amdgpu_pci_probe(struct pci_dev *pdev,
+@@ -947,6 +947,41 @@ static int amdgpu_pci_probe(struct pci_dev *pdev,
  		return -ENODEV;
  	}
  
@@ -73,10 +74,10 @@ index 6f8aaf655a9f..2a00a36106b2 100644
  	ret = drm_fb_helper_remove_conflicting_pci_framebuffers(pdev, 0, "amdgpudrmfb");
  	if (ret)
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
-index f2c097983f48..d55f5baa83d3 100644
+index a103998f7212..8709ed53987b 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
-@@ -144,41 +144,6 @@ int amdgpu_driver_load_kms(struct drm_device *dev, unsigned long flags)
+@@ -141,41 +141,6 @@ int amdgpu_driver_load_kms(struct drm_device *dev, unsigned long flags)
  	struct amdgpu_device *adev;
  	int r, acpi_status;
  

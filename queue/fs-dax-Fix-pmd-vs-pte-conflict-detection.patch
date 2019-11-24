@@ -1,4 +1,4 @@
-From 6370740e5f8ef12de7f9a9bf48a0393d202cd827 Mon Sep 17 00:00:00 2001
+From ed130be225046b3c469744265f8c3526deebbafd Mon Sep 17 00:00:00 2001
 From: Dan Williams <dan.j.williams@intel.com>
 Date: Mon, 21 Oct 2019 09:29:20 -0700
 Subject: [PATCH] fs/dax: Fix pmd vs pte conflict detection
@@ -26,12 +26,13 @@ Cc: Matthew Wilcox (Oracle) <willy@infradead.org>
 Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Link: https://lore.kernel.org/r/157167532455.3945484.11971474077040503994.stgit@dwillia2-desk3.amr.corp.intel.com
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/dax.c b/fs/dax.c
-index 6bf81f931de3..2cc43cd914eb 100644
+index 4f42b852375b..36538f5ecc31 100644
 --- a/fs/dax.c
 +++ b/fs/dax.c
-@@ -220,10 +220,11 @@ static void *get_unlocked_entry(struct xa_state *xas, unsigned int order)
+@@ -221,10 +221,11 @@ static void *get_unlocked_entry(struct xa_state *xas, unsigned int order)
  
  	for (;;) {
  		entry = xas_find_conflict(xas);

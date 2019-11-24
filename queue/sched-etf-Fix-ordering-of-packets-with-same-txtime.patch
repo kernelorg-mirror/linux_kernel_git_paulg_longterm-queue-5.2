@@ -1,4 +1,4 @@
-From 28aa7c86c2b49f659c8460a89e53b506c45979bb Mon Sep 17 00:00:00 2001
+From ea1f7f45630c2bbe53cd65583524d954eeb5d91f Mon Sep 17 00:00:00 2001
 From: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Date: Mon, 14 Oct 2019 13:38:22 -0700
 Subject: [PATCH] sched: etf: Fix ordering of packets with same txtime
@@ -27,12 +27,13 @@ Fixes: 25db26a91364 ("net/sched: Introduce the ETF Qdisc")
 Reported-by: Ederson de Souza <ederson.desouza@intel.com>
 Signed-off-by: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_etf.c b/net/sched/sch_etf.c
-index cebfb65d8556..b1da5589a0c6 100644
+index db0c2ba1d156..b244881d2b9a 100644
 --- a/net/sched/sch_etf.c
 +++ b/net/sched/sch_etf.c
-@@ -177,7 +177,7 @@ static int etf_enqueue_timesortedlist(struct sk_buff *nskb, struct Qdisc *sch,
+@@ -171,7 +171,7 @@ static int etf_enqueue_timesortedlist(struct sk_buff *nskb, struct Qdisc *sch,
  
  		parent = *p;
  		skb = rb_to_skb(parent);

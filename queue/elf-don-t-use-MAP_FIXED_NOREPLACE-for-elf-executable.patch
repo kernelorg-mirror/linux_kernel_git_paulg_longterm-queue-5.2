@@ -1,4 +1,4 @@
-From b212921b13bda088a004328457c5c21458262fe2 Mon Sep 17 00:00:00 2001
+From 6590725e6fa0eb04edb12c44b6328fe5801ad302 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sun, 6 Oct 2019 13:53:27 -0700
 Subject: [PATCH] elf: don't use MAP_FIXED_NOREPLACE for elf executable
@@ -50,12 +50,13 @@ Fixes: ad55eac74f20 ("elf: enforce  MAP_FIXED on overlaying elf segments")
 Cc: Michal Hocko <mhocko@suse.com>
 Cc: Kees Cook <keescook@chromium.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/binfmt_elf.c b/fs/binfmt_elf.c
-index ad4c6b1d5074..c5642bcb6b46 100644
+index 36d172ccb085..1f95ed1ad2ee 100644
 --- a/fs/binfmt_elf.c
 +++ b/fs/binfmt_elf.c
-@@ -879,7 +879,7 @@ out_free_interp:
+@@ -899,7 +899,7 @@ static int load_elf_binary(struct linux_binprm *bprm)
  	   the correct location in memory. */
  	for(i = 0, elf_ppnt = elf_phdata;
  	    i < loc->elf_ex.e_phnum; i++, elf_ppnt++) {
@@ -64,7 +65,7 @@ index ad4c6b1d5074..c5642bcb6b46 100644
  		unsigned long k, vaddr;
  		unsigned long total_size = 0;
  
-@@ -911,13 +911,6 @@ out_free_interp:
+@@ -931,13 +931,6 @@ static int load_elf_binary(struct linux_binprm *bprm)
  					 */
  				}
  			}
@@ -78,7 +79,7 @@ index ad4c6b1d5074..c5642bcb6b46 100644
  		}
  
  		elf_prot = make_prot(elf_ppnt->p_flags);
-@@ -930,7 +923,7 @@ out_free_interp:
+@@ -950,7 +943,7 @@ static int load_elf_binary(struct linux_binprm *bprm)
  		 * the ET_DYN load_addr calculations, proceed normally.
  		 */
  		if (loc->elf_ex.e_type == ET_EXEC || load_addr_set) {
@@ -87,7 +88,7 @@ index ad4c6b1d5074..c5642bcb6b46 100644
  		} else if (loc->elf_ex.e_type == ET_DYN) {
  			/*
  			 * This logic is run once for the first LOAD Program
-@@ -966,7 +959,7 @@ out_free_interp:
+@@ -986,7 +979,7 @@ static int load_elf_binary(struct linux_binprm *bprm)
  				load_bias = ELF_ET_DYN_BASE;
  				if (current->flags & PF_RANDOMIZE)
  					load_bias += arch_mmap_rnd();
