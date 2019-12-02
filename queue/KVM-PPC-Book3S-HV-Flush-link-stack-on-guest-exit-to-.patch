@@ -1,4 +1,4 @@
-From af2e8c68b9c5403f77096969c516f742f5bb29e0 Mon Sep 17 00:00:00 2001
+From 96f4eb9dc3b75b73753e66d697b4639e4ff58132 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Wed, 13 Nov 2019 21:05:44 +1100
 Subject: [PATCH] KVM: PPC: Book3S HV: Flush link stack on guest exit to host
@@ -20,12 +20,13 @@ to a gadget of some sort.
 To prevent this we add a flush of the link stack on exit from a guest.
 
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/asm-prototypes.h b/arch/powerpc/include/asm/asm-prototypes.h
-index 3ee92f692e64..d84d1417ddb6 100644
+index aa58a7eb7eb2..baaafc9b9d88 100644
 --- a/arch/powerpc/include/asm/asm-prototypes.h
 +++ b/arch/powerpc/include/asm/asm-prototypes.h
-@@ -153,9 +153,11 @@ void _kvmppc_save_tm_pr(struct kvm_vcpu *vcpu, u64 guest_msr);
+@@ -141,9 +141,11 @@ void _kvmppc_save_tm_pr(struct kvm_vcpu *vcpu, u64 guest_msr);
  extern s32 patch__call_flush_count_cache;
  extern s32 patch__flush_count_cache_return;
  extern s32 patch__flush_link_stack_return;
@@ -65,7 +66,7 @@ index a3138e7d71bb..bd91dceb7010 100644
  	link_stack_flush_enabled = true;
  
 diff --git a/arch/powerpc/kvm/book3s_hv_rmhandlers.S b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
-index faebcbb8c4db..0496e66aaa56 100644
+index 07181d0dfcb7..0ba1d7abb798 100644
 --- a/arch/powerpc/kvm/book3s_hv_rmhandlers.S
 +++ b/arch/powerpc/kvm/book3s_hv_rmhandlers.S
 @@ -11,6 +11,7 @@
@@ -76,7 +77,7 @@ index faebcbb8c4db..0496e66aaa56 100644
  #include <asm/kvm_asm.h>
  #include <asm/reg.h>
  #include <asm/mmu.h>
-@@ -1487,6 +1488,13 @@ guest_exit_cont:		/* r9 = vcpu, r12 = trap, r13 = paca */
+@@ -1458,6 +1459,13 @@ guest_exit_cont:		/* r9 = vcpu, r12 = trap, r13 = paca */
  1:
  #endif /* CONFIG_KVM_XICS */
  
@@ -90,7 +91,7 @@ index faebcbb8c4db..0496e66aaa56 100644
  	/* If we came in through the P9 short path, go back out to C now */
  	lwz	r0, STACK_SLOT_SHORT_PATH(r1)
  	cmpwi	r0, 0
-@@ -1963,6 +1971,28 @@ END_FTR_SECTION_IFSET(CPU_FTR_ARCH_300)
+@@ -1933,6 +1941,28 @@ END_FTR_SECTION_IFSET(CPU_FTR_ARCH_300)
  	mtlr	r0
  	blr
  

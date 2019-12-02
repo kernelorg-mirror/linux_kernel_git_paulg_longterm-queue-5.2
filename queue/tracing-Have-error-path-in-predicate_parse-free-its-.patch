@@ -1,4 +1,4 @@
-From 96c5c6e6a5b6db592acae039fed54b5c8844cd35 Mon Sep 17 00:00:00 2001
+From f34a1eae03b887b7053b53ed0f862223c734b74d Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Fri, 20 Sep 2019 17:57:59 -0500
 Subject: [PATCH] tracing: Have error path in predicate_parse() free its
@@ -13,9 +13,10 @@ Link: http://lkml.kernel.org/r/20190920225800.3870-1-navid.emamdoost@gmail.com
 
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_filter.c b/kernel/trace/trace_events_filter.c
-index c773b8fb270c..c9a74f82b14a 100644
+index 5079d1db3754..d5a4bda9ce7b 100644
 --- a/kernel/trace/trace_events_filter.c
 +++ b/kernel/trace/trace_events_filter.c
 @@ -452,8 +452,10 @@ predicate_parse(const char *str, int nr_parens, int nr_preds,

@@ -1,4 +1,4 @@
-From 39e72bf96f5847ba87cc5bd7a3ce0fed813dc9ad Mon Sep 17 00:00:00 2001
+From 6ad7da3d75620f049ddea240cead38b02e8c0950 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Wed, 13 Nov 2019 21:05:41 +1100
 Subject: [PATCH] powerpc/book3s64: Fix link stack flush on context switch
@@ -44,12 +44,13 @@ Reported-by: Anthony Steinhauser <asteinhauser@google.com>
 Fixes: ee13cb249fab ("powerpc/64s: Add support for software count cache flush")
 Cc: stable@vger.kernel.org # v4.4+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/asm-prototypes.h b/arch/powerpc/include/asm/asm-prototypes.h
-index 8561498e653c..3ee92f692e64 100644
+index ec1c97a8e8cb..aa58a7eb7eb2 100644
 --- a/arch/powerpc/include/asm/asm-prototypes.h
 +++ b/arch/powerpc/include/asm/asm-prototypes.h
-@@ -152,6 +152,7 @@ void _kvmppc_save_tm_pr(struct kvm_vcpu *vcpu, u64 guest_msr);
+@@ -140,6 +140,7 @@ void _kvmppc_save_tm_pr(struct kvm_vcpu *vcpu, u64 guest_msr);
  /* Patch sites */
  extern s32 patch__call_flush_count_cache;
  extern s32 patch__flush_count_cache_return;
@@ -72,10 +73,10 @@ index 759597bf0fd8..ccf44c135389 100644
  // Features enabled by default
  #define SEC_FTR_DEFAULT \
 diff --git a/arch/powerpc/kernel/entry_64.S b/arch/powerpc/kernel/entry_64.S
-index 6467bdab8d40..3fd3ef352e3f 100644
+index d9105fcf4021..4795958efb54 100644
 --- a/arch/powerpc/kernel/entry_64.S
 +++ b/arch/powerpc/kernel/entry_64.S
-@@ -537,6 +537,7 @@ flush_count_cache:
+@@ -541,6 +541,7 @@ flush_count_cache:
  	/* Save LR into r9 */
  	mflr	r9
  
@@ -83,7 +84,7 @@ index 6467bdab8d40..3fd3ef352e3f 100644
  	.rept 64
  	bl	.+4
  	.endr
-@@ -546,6 +547,11 @@ flush_count_cache:
+@@ -550,6 +551,11 @@ flush_count_cache:
  	.balign 32
  	/* Restore LR */
  1:	mtlr	r9

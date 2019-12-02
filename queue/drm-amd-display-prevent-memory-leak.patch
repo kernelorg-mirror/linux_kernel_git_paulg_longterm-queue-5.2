@@ -1,4 +1,4 @@
-From 104c307147ad379617472dd91a5bcb368d72bd6d Mon Sep 17 00:00:00 2001
+From 2e5f50144b3e4d25d42bbfe30658e3c457fd02e5 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Tue, 24 Sep 2019 23:23:56 -0500
 Subject: [PATCH] drm/amd/display: prevent memory leak
@@ -11,12 +11,13 @@ construct pool fails.
 Reviewed-by: Harry Wentland <harry.wentland@amd.com>
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/dce100/dce100_resource.c b/drivers/gpu/drm/amd/display/dc/dce100/dce100_resource.c
-index afc61055eca1..1787b9bf800a 100644
+index b3d80cb5c774..c17aa0c274c2 100644
 --- a/drivers/gpu/drm/amd/display/dc/dce100/dce100_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/dce100/dce100_resource.c
-@@ -1091,6 +1091,7 @@ struct resource_pool *dce100_create_resource_pool(
+@@ -1077,6 +1077,7 @@ struct resource_pool *dce100_create_resource_pool(
  	if (construct(num_virtual_links, dc, pool))
  		return &pool->base;
  
@@ -25,10 +26,10 @@ index afc61055eca1..1787b9bf800a 100644
  	return NULL;
  }
 diff --git a/drivers/gpu/drm/amd/display/dc/dce110/dce110_resource.c b/drivers/gpu/drm/amd/display/dc/dce110/dce110_resource.c
-index c66fe170e1e8..318e9c2e2ca8 100644
+index 7b83aaad3211..726d6bce6f70 100644
 --- a/drivers/gpu/drm/amd/display/dc/dce110/dce110_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/dce110/dce110_resource.c
-@@ -1462,6 +1462,7 @@ struct resource_pool *dce110_create_resource_pool(
+@@ -1452,6 +1452,7 @@ struct resource_pool *dce110_create_resource_pool(
  	if (construct(num_virtual_links, dc, pool, asic_id))
  		return &pool->base;
  
@@ -37,10 +38,10 @@ index c66fe170e1e8..318e9c2e2ca8 100644
  	return NULL;
  }
 diff --git a/drivers/gpu/drm/amd/display/dc/dce112/dce112_resource.c b/drivers/gpu/drm/amd/display/dc/dce112/dce112_resource.c
-index 2b3a2917c168..83e1878161c9 100644
+index d683dab00cd7..b0df5acb716e 100644
 --- a/drivers/gpu/drm/amd/display/dc/dce112/dce112_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/dce112/dce112_resource.c
-@@ -1342,6 +1342,7 @@ struct resource_pool *dce112_create_resource_pool(
+@@ -1364,6 +1364,7 @@ struct resource_pool *dce112_create_resource_pool(
  	if (construct(num_virtual_links, dc, pool))
  		return &pool->base;
  
@@ -49,10 +50,10 @@ index 2b3a2917c168..83e1878161c9 100644
  	return NULL;
  }
 diff --git a/drivers/gpu/drm/amd/display/dc/dce120/dce120_resource.c b/drivers/gpu/drm/amd/display/dc/dce120/dce120_resource.c
-index 236c4c0324b1..8b85e5274bba 100644
+index ed2535a72da1..7557dd7ce4df 100644
 --- a/drivers/gpu/drm/amd/display/dc/dce120/dce120_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/dce120/dce120_resource.c
-@@ -1208,6 +1208,7 @@ struct resource_pool *dce120_create_resource_pool(
+@@ -1227,6 +1227,7 @@ struct resource_pool *dce120_create_resource_pool(
  	if (construct(num_virtual_links, dc, pool))
  		return &pool->base;
  
@@ -61,10 +62,10 @@ index 236c4c0324b1..8b85e5274bba 100644
  	return NULL;
  }
 diff --git a/drivers/gpu/drm/amd/display/dc/dcn10/dcn10_resource.c b/drivers/gpu/drm/amd/display/dc/dcn10/dcn10_resource.c
-index 5a89e462e7cc..59305e411a66 100644
+index e333005a3788..17a119d43671 100644
 --- a/drivers/gpu/drm/amd/display/dc/dcn10/dcn10_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/dcn10/dcn10_resource.c
-@@ -1570,6 +1570,7 @@ struct resource_pool *dcn10_create_resource_pool(
+@@ -1557,6 +1557,7 @@ struct resource_pool *dcn10_create_resource_pool(
  	if (construct(init_data->num_virtual_links, dc, pool))
  		return &pool->base;
  

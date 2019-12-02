@@ -1,4 +1,4 @@
-From 6dcd5d7a7a29c1e4b8016a06aed78cd650cd8c27 Mon Sep 17 00:00:00 2001
+From d887d3cfa04aa50e06caa666bf21ffe559b2080f Mon Sep 17 00:00:00 2001
 From: Alexander Popov <alex.popov@linux.com>
 Date: Sun, 3 Nov 2019 23:17:19 +0100
 Subject: [PATCH] media: vivid: Fix wrong locking that causes race conditions
@@ -37,12 +37,13 @@ Tested-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Cc: <stable@vger.kernel.org>      # for v3.18 and up
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/vivid/vivid-kthread-cap.c b/drivers/media/platform/vivid/vivid-kthread-cap.c
-index 9f981e8bae6e..01a9d671b947 100644
+index 96d85cd8839f..eee85535be33 100644
 --- a/drivers/media/platform/vivid/vivid-kthread-cap.c
 +++ b/drivers/media/platform/vivid/vivid-kthread-cap.c
-@@ -818,7 +818,11 @@ static int vivid_thread_vid_cap(void *data)
+@@ -796,7 +796,11 @@ static int vivid_thread_vid_cap(void *data)
  		if (kthread_should_stop())
  			break;
  
@@ -55,7 +56,7 @@ index 9f981e8bae6e..01a9d671b947 100644
  		cur_jiffies = jiffies;
  		if (dev->cap_seq_resync) {
  			dev->jiffies_vid_cap = cur_jiffies;
-@@ -998,8 +1002,6 @@ void vivid_stop_generating_vid_cap(struct vivid_dev *dev, bool *pstreaming)
+@@ -956,8 +960,6 @@ void vivid_stop_generating_vid_cap(struct vivid_dev *dev, bool *pstreaming)
  
  	/* shutdown control thread */
  	vivid_grab_controls(dev, false);
@@ -65,10 +66,10 @@ index 9f981e8bae6e..01a9d671b947 100644
 -	mutex_lock(&dev->mutex);
  }
 diff --git a/drivers/media/platform/vivid/vivid-kthread-out.c b/drivers/media/platform/vivid/vivid-kthread-out.c
-index c974235d7de3..6780687978f9 100644
+index ce5bcda2348c..1e165a6a2207 100644
 --- a/drivers/media/platform/vivid/vivid-kthread-out.c
 +++ b/drivers/media/platform/vivid/vivid-kthread-out.c
-@@ -166,7 +166,11 @@ static int vivid_thread_vid_out(void *data)
+@@ -143,7 +143,11 @@ static int vivid_thread_vid_out(void *data)
  		if (kthread_should_stop())
  			break;
  
@@ -81,7 +82,7 @@ index c974235d7de3..6780687978f9 100644
  		cur_jiffies = jiffies;
  		if (dev->out_seq_resync) {
  			dev->jiffies_vid_out = cur_jiffies;
-@@ -344,8 +348,6 @@ void vivid_stop_generating_vid_out(struct vivid_dev *dev, bool *pstreaming)
+@@ -301,8 +305,6 @@ void vivid_stop_generating_vid_out(struct vivid_dev *dev, bool *pstreaming)
  
  	/* shutdown control thread */
  	vivid_grab_controls(dev, false);
