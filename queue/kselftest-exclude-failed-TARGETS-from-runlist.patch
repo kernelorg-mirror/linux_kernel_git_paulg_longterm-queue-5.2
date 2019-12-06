@@ -1,0 +1,33 @@
+From 131b30c94fbc0adb15f911609884dd39dada8f00 Mon Sep 17 00:00:00 2001
+From: Cristian Marussi <cristian.marussi@arm.com>
+Date: Thu, 26 Sep 2019 18:52:19 +0100
+Subject: [PATCH] kselftest: exclude failed TARGETS from runlist
+
+commit 131b30c94fbc0adb15f911609884dd39dada8f00 upstream.
+
+A TARGET which failed to be built/installed should not be included in the
+runlist generated inside the run_kselftest.sh script.
+
+Signed-off-by: Cristian Marussi <cristian.marussi@arm.com>
+Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
+
+diff --git a/tools/testing/selftests/Makefile b/tools/testing/selftests/Makefile
+index e08f26ca4071..4cdbae6f4e61 100644
+--- a/tools/testing/selftests/Makefile
++++ b/tools/testing/selftests/Makefile
+@@ -208,8 +208,12 @@ ifdef INSTALL_PATH
+ 	echo "  cat /dev/null > \$$logfile" >> $(ALL_SCRIPT)
+ 	echo "fi" >> $(ALL_SCRIPT)
+ 
++	@# While building run_kselftest.sh skip also non-existent TARGET dirs:
++	@# they could be the result of a build failure and should NOT be
++	@# included in the generated runlist.
+ 	for TARGET in $(TARGETS); do \
+ 		BUILD_TARGET=$$BUILD/$$TARGET;	\
++		[ ! -d $$INSTALL_PATH/$$TARGET ] && echo "Skipping non-existent dir: $$TARGET" && continue; \
+ 		echo "[ -w /dev/kmsg ] && echo \"kselftest: Running tests in $$TARGET\" >> /dev/kmsg" >> $(ALL_SCRIPT); \
+ 		echo "cd $$TARGET" >> $(ALL_SCRIPT); \
+ 		echo -n "run_many" >> $(ALL_SCRIPT); \
+-- 
+2.7.4
+
