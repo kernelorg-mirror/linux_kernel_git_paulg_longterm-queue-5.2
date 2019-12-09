@@ -1,4 +1,4 @@
-From 16ed3c1e91159e28b02f11f71ff4ce4cbc6f99e4 Mon Sep 17 00:00:00 2001
+From ff856ae16d5531cba68a1693583910f064860d81 Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 30 Sep 2019 15:53:33 -0300
 Subject: [PATCH] perf annotate: Return appropriate error code for allocation
@@ -21,10 +21,10 @@ Link: https://lkml.kernel.org/n/tip-8of1cmj3rz0mppfcshc9bbqq@git.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/util/annotate.c b/tools/perf/util/annotate.c
-index dc15352924f9..b49ecdd51188 100644
+index 83c2e34968ab..b11d443976b3 100644
 --- a/tools/perf/util/annotate.c
 +++ b/tools/perf/util/annotate.c
-@@ -1668,7 +1668,7 @@ static int dso__disassemble_filename(struct dso *dso, char *filename, size_t fil
+@@ -1657,7 +1657,7 @@ static int dso__disassemble_filename(struct dso *dso, char *filename, size_t fil
  
  	build_id_path = strdup(filename);
  	if (!build_id_path)
@@ -33,7 +33,7 @@ index dc15352924f9..b49ecdd51188 100644
  
  	/*
  	 * old style build-id cache has name of XX/XXXXXXX.. while
-@@ -2977,7 +2977,7 @@ int symbol__annotate2(struct symbol *sym, struct map *map, struct evsel *evsel,
+@@ -2966,7 +2966,7 @@ int symbol__annotate2(struct symbol *sym, struct map *map, struct perf_evsel *ev
  
  	notes->offsets = zalloc(size * sizeof(struct annotation_line *));
  	if (notes->offsets == NULL)
@@ -41,7 +41,7 @@ index dc15352924f9..b49ecdd51188 100644
 +		return ENOMEM;
  
  	if (perf_evsel__is_group_event(evsel))
- 		nr_pcnt = evsel->core.nr_members;
+ 		nr_pcnt = evsel->nr_members;
 -- 
 2.7.4
 
