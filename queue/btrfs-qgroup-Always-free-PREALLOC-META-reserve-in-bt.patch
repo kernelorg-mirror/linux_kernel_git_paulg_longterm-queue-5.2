@@ -1,4 +1,4 @@
-From 8702ba9396bf7bbae2ab93c94acd4bd37cfa4f09 Mon Sep 17 00:00:00 2001
+From 64b98f50e6db068016977c0c8c9a6f5b96fb5b33 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Mon, 14 Oct 2019 14:34:51 +0800
 Subject: [PATCH] btrfs: qgroup: Always free PREALLOC META reserve in
@@ -96,10 +96,10 @@ Signed-off-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/ctree.h b/fs/btrfs/ctree.h
-index c1489c229694..fe2b8765d9e6 100644
+index b8e9938f7cd7..c340f904bfa3 100644
 --- a/fs/btrfs/ctree.h
 +++ b/fs/btrfs/ctree.h
-@@ -2487,8 +2487,7 @@ int btrfs_subvolume_reserve_metadata(struct btrfs_root *root,
+@@ -2829,8 +2829,7 @@ int btrfs_subvolume_reserve_metadata(struct btrfs_root *root,
  				     int nitems, bool use_global_rsv);
  void btrfs_subvolume_release_metadata(struct btrfs_fs_info *fs_info,
  				      struct btrfs_block_rsv *rsv);
@@ -108,12 +108,12 @@ index c1489c229694..fe2b8765d9e6 100644
 +void btrfs_delalloc_release_extents(struct btrfs_inode *inode, u64 num_bytes);
  
  int btrfs_delalloc_reserve_metadata(struct btrfs_inode *inode, u64 num_bytes);
- u64 btrfs_account_ro_block_groups_free_space(struct btrfs_space_info *sinfo);
-diff --git a/fs/btrfs/delalloc-space.c b/fs/btrfs/delalloc-space.c
-index d949d7d2abed..571e7b31ea2f 100644
---- a/fs/btrfs/delalloc-space.c
-+++ b/fs/btrfs/delalloc-space.c
-@@ -418,7 +418,6 @@ void btrfs_delalloc_release_metadata(struct btrfs_inode *inode, u64 num_bytes,
+ void btrfs_delalloc_release_metadata(struct btrfs_inode *inode, u64 num_bytes,
+diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
+index 75e2f5d1e31d..747861b7029d 100644
+--- a/fs/btrfs/extent-tree.c
++++ b/fs/btrfs/extent-tree.c
+@@ -6147,7 +6147,6 @@ void btrfs_delalloc_release_metadata(struct btrfs_inode *inode, u64 num_bytes,
   * btrfs_delalloc_release_extents - release our outstanding_extents
   * @inode: the inode to balance the reservation for.
   * @num_bytes: the number of bytes we originally reserved with
@@ -121,7 +121,7 @@ index d949d7d2abed..571e7b31ea2f 100644
   *
   * When we reserve space we increase outstanding_extents for the extents we may
   * add.  Once we've set the range as delalloc or created our ordered extents we
-@@ -426,8 +425,7 @@ void btrfs_delalloc_release_metadata(struct btrfs_inode *inode, u64 num_bytes,
+@@ -6155,8 +6154,7 @@ void btrfs_delalloc_release_metadata(struct btrfs_inode *inode, u64 num_bytes,
   * temporarily tracked outstanding_extents.  This _must_ be used in conjunction
   * with btrfs_delalloc_reserve_metadata.
   */
@@ -131,7 +131,7 @@ index d949d7d2abed..571e7b31ea2f 100644
  {
  	struct btrfs_fs_info *fs_info = inode->root->fs_info;
  	unsigned num_extents;
-@@ -441,7 +439,7 @@ void btrfs_delalloc_release_extents(struct btrfs_inode *inode, u64 num_bytes,
+@@ -6170,7 +6168,7 @@ void btrfs_delalloc_release_extents(struct btrfs_inode *inode, u64 num_bytes,
  	if (btrfs_is_testing(fs_info))
  		return;
  
@@ -141,10 +141,10 @@ index d949d7d2abed..571e7b31ea2f 100644
  
  /**
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index 27e5b269e729..e955e7fa9201 100644
+index 3868eb6a17f3..16e5f83307e9 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -1692,7 +1692,7 @@ again:
+@@ -1701,7 +1701,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  				    force_page_uptodate);
  		if (ret) {
  			btrfs_delalloc_release_extents(BTRFS_I(inode),
@@ -153,7 +153,7 @@ index 27e5b269e729..e955e7fa9201 100644
  			break;
  		}
  
-@@ -1704,7 +1704,7 @@ again:
+@@ -1713,7 +1713,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  			if (extents_locked == -EAGAIN)
  				goto again;
  			btrfs_delalloc_release_extents(BTRFS_I(inode),
@@ -162,7 +162,7 @@ index 27e5b269e729..e955e7fa9201 100644
  			ret = extents_locked;
  			break;
  		}
-@@ -1772,8 +1772,7 @@ again:
+@@ -1781,8 +1781,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  		else
  			free_extent_state(cached_state);
  
@@ -173,10 +173,10 @@ index 27e5b269e729..e955e7fa9201 100644
  			btrfs_drop_pages(pages, num_pages);
  			break;
 diff --git a/fs/btrfs/inode-map.c b/fs/btrfs/inode-map.c
-index 63cad7865d75..37345fb6191d 100644
+index 0141fc08d317..e1b50c62ba65 100644
 --- a/fs/btrfs/inode-map.c
 +++ b/fs/btrfs/inode-map.c
-@@ -501,13 +501,13 @@ again:
+@@ -483,13 +483,13 @@ int btrfs_save_ino_cache(struct btrfs_root *root,
  	ret = btrfs_prealloc_file_range_trans(inode, trans, 0, 0, prealloc,
  					      prealloc, prealloc, &alloc_hint);
  	if (ret) {
@@ -193,10 +193,10 @@ index 63cad7865d75..37345fb6191d 100644
  	iput(inode);
  out_release:
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 0f2754eaa05b..c3f386b7cc0b 100644
+index 40ac00730695..2b393f387fac 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -2206,7 +2206,7 @@ again:
+@@ -2164,7 +2164,7 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  
  	ClearPageChecked(page);
  	set_page_dirty(page);
@@ -205,7 +205,7 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  out:
  	unlock_extent_cached(&BTRFS_I(inode)->io_tree, page_start, page_end,
  			     &cached_state);
-@@ -4951,7 +4951,7 @@ again:
+@@ -4878,7 +4878,7 @@ int btrfs_truncate_block(struct inode *inode, loff_t from, loff_t len,
  	if (!page) {
  		btrfs_delalloc_release_space(inode, data_reserved,
  					     block_start, blocksize, true);
@@ -214,7 +214,7 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  		ret = -ENOMEM;
  		goto out;
  	}
-@@ -5018,7 +5018,7 @@ out_unlock:
+@@ -4946,7 +4946,7 @@ int btrfs_truncate_block(struct inode *inode, loff_t from, loff_t len,
  	if (ret)
  		btrfs_delalloc_release_space(inode, data_reserved, block_start,
  					     blocksize, true);
@@ -223,7 +223,7 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  	unlock_page(page);
  	put_page(page);
  out:
-@@ -8709,7 +8709,7 @@ static ssize_t btrfs_direct_IO(struct kiocb *iocb, struct iov_iter *iter)
+@@ -8666,7 +8666,7 @@ static ssize_t btrfs_direct_IO(struct kiocb *iocb, struct iov_iter *iter)
  		} else if (ret >= 0 && (size_t)ret < count)
  			btrfs_delalloc_release_space(inode, data_reserved,
  					offset, count - (size_t)ret, true);
@@ -232,7 +232,7 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  	}
  out:
  	if (wakeup)
-@@ -9059,7 +9059,7 @@ again:
+@@ -9019,7 +9019,7 @@ vm_fault_t btrfs_page_mkwrite(struct vm_fault *vmf)
  	unlock_extent_cached(io_tree, page_start, page_end, &cached_state);
  
  	if (!ret2) {
@@ -241,7 +241,7 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  		sb_end_pagefault(inode->i_sb);
  		extent_changeset_free(data_reserved);
  		return VM_FAULT_LOCKED;
-@@ -9068,7 +9068,7 @@ again:
+@@ -9028,7 +9028,7 @@ vm_fault_t btrfs_page_mkwrite(struct vm_fault *vmf)
  out_unlock:
  	unlock_page(page);
  out:
@@ -251,10 +251,10 @@ index 0f2754eaa05b..c3f386b7cc0b 100644
  				     reserved_space, (ret != 0));
  out_noreserve:
 diff --git a/fs/btrfs/ioctl.c b/fs/btrfs/ioctl.c
-index de730e56d3f5..7c145a41decd 100644
+index 5b4beebf138c..df4e9477c7b0 100644
 --- a/fs/btrfs/ioctl.c
 +++ b/fs/btrfs/ioctl.c
-@@ -1360,8 +1360,7 @@ again:
+@@ -1366,8 +1366,7 @@ static int cluster_pages_for_defrag(struct inode *inode,
  		unlock_page(pages[i]);
  		put_page(pages[i]);
  	}
@@ -264,7 +264,7 @@ index de730e56d3f5..7c145a41decd 100644
  	extent_changeset_free(data_reserved);
  	return i_done;
  out:
-@@ -1372,8 +1371,7 @@ out:
+@@ -1378,8 +1377,7 @@ static int cluster_pages_for_defrag(struct inode *inode,
  	btrfs_delalloc_release_space(inode, data_reserved,
  			start_index << PAGE_SHIFT,
  			page_cnt << PAGE_SHIFT, true);
@@ -275,10 +275,10 @@ index de730e56d3f5..7c145a41decd 100644
  	return ret;
  
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 7b883239fa7e..5cd42b66818c 100644
+index 4ac240c18cbd..eee169bf828d 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -3278,7 +3278,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
+@@ -3276,7 +3276,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
  				btrfs_delalloc_release_metadata(BTRFS_I(inode),
  							PAGE_SIZE, true);
  				btrfs_delalloc_release_extents(BTRFS_I(inode),
@@ -287,7 +287,7 @@ index 7b883239fa7e..5cd42b66818c 100644
  				ret = -ENOMEM;
  				goto out;
  			}
-@@ -3299,7 +3299,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
+@@ -3297,7 +3297,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
  				btrfs_delalloc_release_metadata(BTRFS_I(inode),
  							PAGE_SIZE, true);
  				btrfs_delalloc_release_extents(BTRFS_I(inode),
@@ -296,7 +296,7 @@ index 7b883239fa7e..5cd42b66818c 100644
  				ret = -EIO;
  				goto out;
  			}
-@@ -3328,7 +3328,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
+@@ -3326,7 +3326,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
  			btrfs_delalloc_release_metadata(BTRFS_I(inode),
  							 PAGE_SIZE, true);
  			btrfs_delalloc_release_extents(BTRFS_I(inode),
@@ -305,7 +305,7 @@ index 7b883239fa7e..5cd42b66818c 100644
  
  			clear_extent_bits(&BTRFS_I(inode)->io_tree,
  					  page_start, page_end,
-@@ -3344,8 +3344,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
+@@ -3342,8 +3342,7 @@ static int relocate_file_extent_cluster(struct inode *inode,
  		put_page(page);
  
  		index++;
