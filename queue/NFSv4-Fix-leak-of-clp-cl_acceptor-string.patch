@@ -1,4 +1,4 @@
-From 1047ec868332034d1fbcb2fae19fe6d4cb869ff2 Mon Sep 17 00:00:00 2001
+From b6472a06bb94fb038d488f60fa6111e2a8146e89 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Fri, 4 Oct 2019 09:58:54 -0400
 Subject: [PATCH] NFSv4: Fix leak of clp->cl_acceptor string
@@ -38,12 +38,12 @@ Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/fs/nfs/nfs4proc.c b/fs/nfs/nfs4proc.c
-index 11eafcfc490b..ab8ca20fd579 100644
+index 2023011c7a8f..fc4d2ead1f28 100644
 --- a/fs/nfs/nfs4proc.c
 +++ b/fs/nfs/nfs4proc.c
-@@ -6106,6 +6106,7 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
- 
- 	status = nfs4_call_sync_custom(&task_setup_data);
+@@ -6029,6 +6029,7 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
+ 	}
+ 	status = task->tk_status;
  	if (setclientid.sc_cred) {
 +		kfree(clp->cl_acceptor);
  		clp->cl_acceptor = rpcauth_stringify_acceptor(setclientid.sc_cred);
