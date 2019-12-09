@@ -1,4 +1,4 @@
-From 9ec691f48b5ef741a48af8932ccaec859c67e8f1 Mon Sep 17 00:00:00 2001
+From ef02eb61be26147acaa654d7475d66eee0f27612 Mon Sep 17 00:00:00 2001
 From: Sameer Pujar <spujar@nvidia.com>
 Date: Mon, 16 Sep 2019 15:05:13 +0530
 Subject: [PATCH] dmaengine: tegra210-adma: fix transfer failure
@@ -24,7 +24,7 @@ Link: https://lore.kernel.org/r/1568626513-16541-1-git-send-email-spujar@nvidia.
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
 
 diff --git a/drivers/dma/tegra210-adma.c b/drivers/dma/tegra210-adma.c
-index 5f8adf5c1f20..6e1268552f74 100644
+index 2805853e963f..0b9c96f7cdc9 100644
 --- a/drivers/dma/tegra210-adma.c
 +++ b/drivers/dma/tegra210-adma.c
 @@ -40,6 +40,7 @@
@@ -34,8 +34,8 @@ index 5f8adf5c1f20..6e1268552f74 100644
 +#define TEGRA186_ADMA_CH_CONFIG_OUTSTANDING_REQS(reqs)	(reqs << 4)
  
  #define ADMA_CH_FIFO_CTRL				0x2c
- #define TEGRA210_ADMA_CH_FIFO_CTRL_TXSIZE(val)		(((val) & 0xf) << 8)
-@@ -77,6 +78,7 @@ struct tegra_adma;
+ #define TEGRA210_ADMA_CH_FIFO_CTRL_OFLWTHRES(val)	(((val) & 0xf) << 24)
+@@ -85,6 +86,7 @@ struct tegra_adma;
   * @ch_req_tx_shift: Register offset for AHUB transmit channel select.
   * @ch_req_rx_shift: Register offset for AHUB receive channel select.
   * @ch_base_offset: Register offset of DMA channel registers.
@@ -43,7 +43,7 @@ index 5f8adf5c1f20..6e1268552f74 100644
   * @ch_fifo_ctrl: Default value for channel FIFO CTRL register.
   * @ch_req_mask: Mask for Tx or Rx channel select.
   * @ch_req_max: Maximum number of Tx or Rx channels available.
-@@ -95,6 +97,7 @@ struct tegra_adma_chip_data {
+@@ -103,6 +105,7 @@ struct tegra_adma_chip_data {
  	unsigned int ch_req_max;
  	unsigned int ch_reg_size;
  	unsigned int nr_channels;
@@ -51,7 +51,7 @@ index 5f8adf5c1f20..6e1268552f74 100644
  };
  
  /*
-@@ -594,6 +597,8 @@ static int tegra_adma_set_xfer_params(struct tegra_adma_chan *tdc,
+@@ -602,6 +605,8 @@ static int tegra_adma_set_xfer_params(struct tegra_adma_chan *tdc,
  			 ADMA_CH_CTRL_FLOWCTRL_EN;
  	ch_regs->config |= cdata->adma_get_burst_config(burst_size);
  	ch_regs->config |= ADMA_CH_CONFIG_WEIGHT_FOR_WRR(1);
@@ -60,7 +60,7 @@ index 5f8adf5c1f20..6e1268552f74 100644
  	ch_regs->fifo_ctrl = cdata->ch_fifo_ctrl;
  	ch_regs->tc = desc->period_len & ADMA_CH_TC_COUNT_MASK;
  
-@@ -778,6 +783,7 @@ static const struct tegra_adma_chip_data tegra210_chip_data = {
+@@ -786,6 +791,7 @@ static const struct tegra_adma_chip_data tegra210_chip_data = {
  	.ch_req_tx_shift	= 28,
  	.ch_req_rx_shift	= 24,
  	.ch_base_offset		= 0,
@@ -68,7 +68,7 @@ index 5f8adf5c1f20..6e1268552f74 100644
  	.ch_fifo_ctrl		= TEGRA210_FIFO_CTRL_DEFAULT,
  	.ch_req_mask		= 0xf,
  	.ch_req_max		= 10,
-@@ -792,6 +798,7 @@ static const struct tegra_adma_chip_data tegra186_chip_data = {
+@@ -800,6 +806,7 @@ static const struct tegra_adma_chip_data tegra186_chip_data = {
  	.ch_req_tx_shift	= 27,
  	.ch_req_rx_shift	= 22,
  	.ch_base_offset		= 0x10000,
