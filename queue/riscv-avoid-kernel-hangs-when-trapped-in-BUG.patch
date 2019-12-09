@@ -1,4 +1,4 @@
-From 8b04825ed205da38754f86f4c07ea8600d8c2a65 Mon Sep 17 00:00:00 2001
+From f2a7b396785eb7e2a5a7c930f3ba65c0d5f8ef45 Mon Sep 17 00:00:00 2001
 From: Vincent Chen <vincent.chen@sifive.com>
 Date: Mon, 23 Sep 2019 08:45:14 +0800
 Subject: [PATCH] riscv: avoid kernel hangs when trapped in BUG()
@@ -17,10 +17,10 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
 
 diff --git a/arch/riscv/kernel/traps.c b/arch/riscv/kernel/traps.c
-index 424eb72d56b1..055a937aca70 100644
+index 6b32190ba73c..2001dda6c27a 100644
 --- a/arch/riscv/kernel/traps.c
 +++ b/arch/riscv/kernel/traps.c
-@@ -124,23 +124,23 @@ static inline unsigned long get_break_insn_length(unsigned long pc)
+@@ -123,23 +123,23 @@ static inline unsigned long get_break_insn_length(unsigned long pc)
  
  asmlinkage void do_trap_break(struct pt_regs *regs)
  {
@@ -44,7 +44,7 @@ index 424eb72d56b1..055a937aca70 100644
  	}
 -#endif /* CONFIG_GENERIC_BUG */
 -
- 	force_sig_fault(SIGTRAP, TRAP_BRKPT, (void __user *)(regs->sepc));
+ 	force_sig_fault(SIGTRAP, TRAP_BRKPT, (void __user *)(regs->sepc), current);
  }
  
 -- 
