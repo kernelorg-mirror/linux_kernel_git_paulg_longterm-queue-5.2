@@ -1,4 +1,4 @@
-From 8bb0daef64e5a92db63ad1d3bbf9e280a7b3612a Mon Sep 17 00:00:00 2001
+From dc64e2a76099ff6740356d691d28073dfa38cec7 Mon Sep 17 00:00:00 2001
 From: Vincent Chen <vincent.chen@sifive.com>
 Date: Mon, 23 Sep 2019 08:45:16 +0800
 Subject: [PATCH] riscv: Correct the handling of unexpected ebreak in
@@ -23,10 +23,10 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
 
 diff --git a/arch/riscv/kernel/traps.c b/arch/riscv/kernel/traps.c
-index 82f42a55451e..93742df9067f 100644
+index 1972edb13e40..6dc20fa5f46b 100644
 --- a/arch/riscv/kernel/traps.c
 +++ b/arch/riscv/kernel/traps.c
-@@ -130,8 +130,6 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
+@@ -129,8 +129,6 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
  		type = report_bug(regs->sepc, regs);
  		switch (type) {
  #ifdef CONFIG_GENERIC_BUG
@@ -35,15 +35,15 @@ index 82f42a55451e..93742df9067f 100644
  		case BUG_TRAP_TYPE_WARN:
  			regs->sepc += get_break_insn_length(regs->sepc);
  			return;
-@@ -140,8 +138,10 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
+@@ -139,8 +137,10 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
  		default:
  			die(regs, "Kernel BUG");
  		}
 +	} else {
 +		force_sig_fault(SIGTRAP, TRAP_BRKPT,
-+				(void __user *)(regs->sepc));
++				(void __user *)(regs->sepc), current);
  	}
--	force_sig_fault(SIGTRAP, TRAP_BRKPT, (void __user *)(regs->sepc));
+-	force_sig_fault(SIGTRAP, TRAP_BRKPT, (void __user *)(regs->sepc), current);
  }
  
  #ifdef CONFIG_GENERIC_BUG
