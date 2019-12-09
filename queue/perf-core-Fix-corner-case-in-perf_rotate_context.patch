@@ -1,4 +1,4 @@
-From 7fa343b7fdc4f351de4e3f28d5c285937dd1f42f Mon Sep 17 00:00:00 2001
+From ce606d507d8f54637b7bf8c031dc2c68f15537f4 Mon Sep 17 00:00:00 2001
 From: Song Liu <songliubraving@fb.com>
 Date: Tue, 8 Oct 2019 09:59:49 -0700
 Subject: [PATCH] perf/core: Fix corner case in perf_rotate_context()
@@ -50,10 +50,10 @@ Link: https://lkml.kernel.org/r/20191008165949.920548-1-songliubraving@fb.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 2b8265ad7bf5..9ec0b0bfddbd 100644
+index 836dbbb8bfed..f8c223c70c32 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -3779,11 +3779,23 @@ static void rotate_ctx(struct perf_event_context *ctx, struct perf_event *event)
+@@ -3685,11 +3685,23 @@ static void rotate_ctx(struct perf_event_context *ctx, struct perf_event *event)
  	perf_event_groups_insert(&ctx->flexible_groups, event);
  }
  
@@ -80,12 +80,12 @@ index 2b8265ad7bf5..9ec0b0bfddbd 100644
  }
  
  static bool perf_rotate_context(struct perf_cpu_context *cpuctx)
-@@ -3808,9 +3820,9 @@ static bool perf_rotate_context(struct perf_cpu_context *cpuctx)
+@@ -3721,9 +3733,9 @@ static bool perf_rotate_context(struct perf_cpu_context *cpuctx)
  	perf_pmu_disable(cpuctx->ctx.pmu);
  
  	if (task_rotate)
--		task_event = ctx_first_active(task_ctx);
-+		task_event = ctx_event_to_rotate(task_ctx);
+-		task_event = ctx_first_active(ctx);
++		task_event = ctx_event_to_rotate(ctx);
  	if (cpu_rotate)
 -		cpu_event = ctx_first_active(&cpuctx->ctx);
 +		cpu_event = ctx_event_to_rotate(&cpuctx->ctx);
