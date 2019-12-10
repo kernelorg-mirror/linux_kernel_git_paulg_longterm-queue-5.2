@@ -1,4 +1,4 @@
-From de53fd7aedb100f03e5d2231cfce0e4993282425 Mon Sep 17 00:00:00 2001
+From a9d81d9bccb653f6b1c238f7a7c4984f8eb6df91 Mon Sep 17 00:00:00 2001
 From: Dave Chiluk <chiluk+linux@indeed.com>
 Date: Tue, 23 Jul 2019 11:44:26 -0500
 Subject: [PATCH] sched/fair: Fix low cpu usage with high throttling by
@@ -78,11 +78,11 @@ Cc: Cong Wang <xiyou.wangcong@gmail.com>
 Cc: Brendan Gregg <bgregg@netflix.com>
 Link: https://lkml.kernel.org/r/1563900266-19734-2-git-send-email-chiluk+linux@indeed.com
 
-diff --git a/Documentation/scheduler/sched-bwc.rst b/Documentation/scheduler/sched-bwc.rst
-index 3a9064219656..9801d6b284b1 100644
---- a/Documentation/scheduler/sched-bwc.rst
-+++ b/Documentation/scheduler/sched-bwc.rst
-@@ -9,15 +9,16 @@ CFS bandwidth control is a CONFIG_FAIR_GROUP_SCHED extension which allows the
+diff --git a/Documentation/scheduler/sched-bwc.txt b/Documentation/scheduler/sched-bwc.txt
+index f6b1873f68ab..3397995168bb 100644
+--- a/Documentation/scheduler/sched-bwc.txt
++++ b/Documentation/scheduler/sched-bwc.txt
+@@ -8,15 +8,16 @@ CFS bandwidth control is a CONFIG_FAIR_GROUP_SCHED extension which allows the
  specification of the maximum CPU bandwidth available to a group or hierarchy.
  
  The bandwidth allowed for a group is specified using a quota and period. Within
@@ -108,7 +108,7 @@ index 3a9064219656..9801d6b284b1 100644
  within each of these updates is tunable and described as the "slice".
  
  Management
-@@ -35,12 +36,12 @@ The default values are::
+@@ -33,12 +34,12 @@ The default values are:
  
  A value of -1 for cpu.cfs_quota_us indicates that the group does not have any
  bandwidth restriction in place, such a group is described as an unconstrained
@@ -124,7 +124,7 @@ index 3a9064219656..9801d6b284b1 100644
  bandwidth limits are used in a hierarchical fashion, these are explained in
  more detail below.
  
-@@ -53,8 +54,8 @@ unthrottled if it is in a constrained state.
+@@ -51,8 +52,8 @@ unthrottled if it is in a constrained state.
  System wide settings
  --------------------
  For efficiency run-time is transferred between the global pool and CPU local
@@ -134,8 +134,8 @@ index 3a9064219656..9801d6b284b1 100644
 +on large systems. The amount transferred each time such an update is required
  is described as the "slice".
  
- This is tunable via procfs::
-@@ -97,6 +98,51 @@ There are two ways in which a group may become throttled:
+ This is tunable via procfs:
+@@ -90,6 +91,51 @@ There are two ways in which a group may become throttled:
  In case b) above, even though the child may have runtime remaining it will not
  be allowed to until the parent's runtime is refreshed.
  
@@ -186,12 +186,12 @@ index 3a9064219656..9801d6b284b1 100644
 +
  Examples
  --------
- 1. Limit a group to 1 CPU worth of runtime::
+ 1. Limit a group to 1 CPU worth of runtime.
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index fb75c0bea80f..7d8043fc8317 100644
+index 764d4f59246f..86f41e42c996 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4371,8 +4371,6 @@ void __refill_cfs_bandwidth_runtime(struct cfs_bandwidth *cfs_b)
+@@ -4349,8 +4349,6 @@ void __refill_cfs_bandwidth_runtime(struct cfs_bandwidth *cfs_b)
  
  	now = sched_clock_cpu(smp_processor_id());
  	cfs_b->runtime = cfs_b->quota;
@@ -200,7 +200,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  }
  
  static inline struct cfs_bandwidth *tg_cfs_bandwidth(struct task_group *tg)
-@@ -4394,8 +4392,7 @@ static int assign_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+@@ -4372,8 +4370,7 @@ static int assign_cfs_rq_runtime(struct cfs_rq *cfs_rq)
  {
  	struct task_group *tg = cfs_rq->tg;
  	struct cfs_bandwidth *cfs_b = tg_cfs_bandwidth(tg);
@@ -210,7 +210,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  
  	/* note: this is a positive sum as runtime_remaining <= 0 */
  	min_amount = sched_cfs_bandwidth_slice() - cfs_rq->runtime_remaining;
-@@ -4412,61 +4409,17 @@ static int assign_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+@@ -4390,61 +4387,17 @@ static int assign_cfs_rq_runtime(struct cfs_rq *cfs_rq)
  			cfs_b->idle = 0;
  		}
  	}
@@ -272,7 +272,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  
  	if (likely(cfs_rq->runtime_remaining > 0))
  		return;
-@@ -4661,8 +4614,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4637,8 +4590,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  		resched_curr(rq);
  }
  
@@ -282,7 +282,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  {
  	struct cfs_rq *cfs_rq;
  	u64 runtime;
-@@ -4684,7 +4636,6 @@ static u64 distribute_cfs_runtime(struct cfs_bandwidth *cfs_b,
+@@ -4663,7 +4615,6 @@ static u64 distribute_cfs_runtime(struct cfs_bandwidth *cfs_b,
  		remaining -= runtime;
  
  		cfs_rq->runtime_remaining += runtime;
@@ -290,7 +290,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  
  		/* we check whether we're throttled above */
  		if (cfs_rq->runtime_remaining > 0)
-@@ -4709,7 +4660,7 @@ next:
+@@ -4688,7 +4639,7 @@ static u64 distribute_cfs_runtime(struct cfs_bandwidth *cfs_b,
   */
  static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, unsigned long flags)
  {
@@ -299,7 +299,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  	int throttled;
  
  	/* no need to continue the timer with no bandwidth constraint */
-@@ -4737,8 +4688,6 @@ static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, u
+@@ -4716,8 +4667,6 @@ static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, u
  	/* account preceding periods in which throttling occurred */
  	cfs_b->nr_throttled += overrun;
  
@@ -308,7 +308,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  	/*
  	 * This check is repeated as we are holding onto the new bandwidth while
  	 * we unthrottle. This can potentially race with an unthrottled group
-@@ -4751,8 +4700,7 @@ static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, u
+@@ -4730,8 +4679,7 @@ static int do_sched_cfs_period_timer(struct cfs_bandwidth *cfs_b, int overrun, u
  		cfs_b->distribute_running = 1;
  		raw_spin_unlock_irqrestore(&cfs_b->lock, flags);
  		/* we can't nest cfs_b->lock while distributing bandwidth */
@@ -318,7 +318,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  		raw_spin_lock_irqsave(&cfs_b->lock, flags);
  
  		cfs_b->distribute_running = 0;
-@@ -4834,8 +4782,7 @@ static void __return_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+@@ -4808,8 +4756,7 @@ static void __return_cfs_rq_runtime(struct cfs_rq *cfs_rq)
  		return;
  
  	raw_spin_lock(&cfs_b->lock);
@@ -328,7 +328,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  		cfs_b->runtime += slack_runtime;
  
  		/* we are under rq->lock, defer unthrottling using a timer */
-@@ -4868,7 +4815,6 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
+@@ -4842,7 +4789,6 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
  {
  	u64 runtime = 0, slice = sched_cfs_bandwidth_slice();
  	unsigned long flags;
@@ -336,7 +336,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  
  	/* confirm we're still not at a refresh boundary */
  	raw_spin_lock_irqsave(&cfs_b->lock, flags);
-@@ -4886,7 +4832,6 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
+@@ -4859,7 +4805,6 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
  	if (cfs_b->quota != RUNTIME_INF && cfs_b->runtime > slice)
  		runtime = cfs_b->runtime;
  
@@ -344,7 +344,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  	if (runtime)
  		cfs_b->distribute_running = 1;
  
-@@ -4895,11 +4840,10 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
+@@ -4868,11 +4813,10 @@ static void do_sched_cfs_slack_timer(struct cfs_bandwidth *cfs_b)
  	if (!runtime)
  		return;
  
@@ -358,7 +358,7 @@ index fb75c0bea80f..7d8043fc8317 100644
  	cfs_b->distribute_running = 0;
  	raw_spin_unlock_irqrestore(&cfs_b->lock, flags);
  }
-@@ -5056,8 +5000,6 @@ void start_cfs_bandwidth(struct cfs_bandwidth *cfs_b)
+@@ -5036,8 +4980,6 @@ void start_cfs_bandwidth(struct cfs_bandwidth *cfs_b)
  
  	cfs_b->period_active = 1;
  	overrun = hrtimer_forward_now(&cfs_b->period_timer, cfs_b->period);
@@ -368,19 +368,19 @@ index fb75c0bea80f..7d8043fc8317 100644
  }
  
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
-index 7583faddba33..ea48aa5daeee 100644
+index b52ed1ada0be..0c0ed23f315a 100644
 --- a/kernel/sched/sched.h
 +++ b/kernel/sched/sched.h
-@@ -335,8 +335,6 @@ struct cfs_bandwidth {
+@@ -341,8 +341,6 @@ struct cfs_bandwidth {
  	u64			quota;
  	u64			runtime;
  	s64			hierarchical_quota;
 -	u64			runtime_expires;
 -	int			expires_seq;
  
- 	u8			idle;
- 	u8			period_active;
-@@ -557,8 +555,6 @@ struct cfs_rq {
+ 	short			idle;
+ 	short			period_active;
+@@ -562,8 +560,6 @@ struct cfs_rq {
  
  #ifdef CONFIG_CFS_BANDWIDTH
  	int			runtime_enabled;
