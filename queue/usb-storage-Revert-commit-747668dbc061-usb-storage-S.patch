@@ -1,4 +1,4 @@
-From 9a976949613132977098fc49510b46fa8678d864 Mon Sep 17 00:00:00 2001
+From dcb672608d061831c5be32f2bf6e919545d0c173 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Mon, 21 Oct 2019 11:48:06 -0400
 Subject: [PATCH] usb-storage: Revert commit 747668dbc061 ("usb-storage: Set
@@ -50,12 +50,13 @@ Fixes: 747668dbc061 ("usb-storage: Set virt_boundary_mask to avoid SG overflows"
 Acked-by: Christoph Hellwig <hch@lst.de>
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.1910211145520.1673-100000@iolanthe.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/storage/scsiglue.c b/drivers/usb/storage/scsiglue.c
-index 6737fab94959..54a3c8195c96 100644
+index 556bb4fa0bee..dd16e96d4eec 100644
 --- a/drivers/usb/storage/scsiglue.c
 +++ b/drivers/usb/storage/scsiglue.c
-@@ -68,7 +68,6 @@ static const char* host_info(struct Scsi_Host *host)
+@@ -67,7 +67,6 @@ static const char* host_info(struct Scsi_Host *host)
  static int slave_alloc (struct scsi_device *sdev)
  {
  	struct us_data *us = host_to_us(sdev->host);
@@ -63,7 +64,7 @@ index 6737fab94959..54a3c8195c96 100644
  
  	/*
  	 * Set the INQUIRY transfer length to 36.  We don't use any of
-@@ -78,15 +77,6 @@ static int slave_alloc (struct scsi_device *sdev)
+@@ -77,15 +76,6 @@ static int slave_alloc (struct scsi_device *sdev)
  	sdev->inquiry_len = 36;
  
  	/*

@@ -1,4 +1,4 @@
-From 29d47d00e0ae61668ee0c5d90bef2893c8abbafa Mon Sep 17 00:00:00 2001
+From cd5b8e1cb09c7e287494111095d17f20dc8d4fa8 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Thu, 4 Jul 2019 16:24:19 +0100
 Subject: [PATCH] Btrfs: fix inode cache block reserve leak on failure to
@@ -213,12 +213,13 @@ extent(s) for the inode cache.
 Fixes: 69fe2d75dd91d0 ("btrfs: make the delalloc block rsv per inode")
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode-map.c b/fs/btrfs/inode-map.c
-index 84b2c9ee52a7..45db4fb4b959 100644
+index ffca2abf13d0..0141fc08d317 100644
 --- a/fs/btrfs/inode-map.c
 +++ b/fs/btrfs/inode-map.c
-@@ -486,6 +486,7 @@ again:
+@@ -484,6 +484,7 @@ int btrfs_save_ino_cache(struct btrfs_root *root,
  					      prealloc, prealloc, &alloc_hint);
  	if (ret) {
  		btrfs_delalloc_release_extents(BTRFS_I(inode), prealloc, true);

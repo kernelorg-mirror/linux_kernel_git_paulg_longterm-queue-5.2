@@ -1,4 +1,4 @@
-From e98df280bc2a499fd41d7f9e2d6733884de69902 Mon Sep 17 00:00:00 2001
+From bd8ea0d5110cc361808556d5a80fdead2d395445 Mon Sep 17 00:00:00 2001
 From: Andi Kleen <ak@linux.intel.com>
 Date: Fri, 27 Sep 2019 16:35:44 -0700
 Subject: [PATCH] perf script brstackinsn: Fix recovery from LBR/binary
@@ -28,12 +28,13 @@ Signed-off-by: Andi Kleen <ak@linux.intel.com>
 Cc: Jiri Olsa <jolsa@kernel.org>
 Link: http://lore.kernel.org/lkml/20190927233546.11533-1-andi@firstfloor.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-script.c b/tools/perf/builtin-script.c
-index 286fc70d7402..67be8d31afab 100644
+index 4380474c8c35..19a91c6a5f58 100644
 --- a/tools/perf/builtin-script.c
 +++ b/tools/perf/builtin-script.c
-@@ -1063,7 +1063,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
+@@ -1052,7 +1052,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
  			continue;
  
  		insn = 0;
@@ -42,7 +43,7 @@ index 286fc70d7402..67be8d31afab 100644
  			uint64_t ip = start + off;
  
  			printed += ip__fprintf_sym(ip, thread, x.cpumode, x.cpu, &lastsym, attr, fp);
-@@ -1074,6 +1074,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
+@@ -1063,6 +1063,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
  					printed += print_srccode(thread, x.cpumode, ip);
  				break;
  			} else {
@@ -50,7 +51,7 @@ index 286fc70d7402..67be8d31afab 100644
  				printed += fprintf(fp, "\t%016" PRIx64 "\t%s\n", ip,
  						   dump_insn(&x, ip, buffer + off, len - off, &ilen));
  				if (ilen == 0)
-@@ -1083,6 +1084,8 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
+@@ -1072,6 +1073,8 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
  				insn++;
  			}
  		}
@@ -59,7 +60,7 @@ index 286fc70d7402..67be8d31afab 100644
  	}
  
  	/*
-@@ -1123,6 +1126,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
+@@ -1112,6 +1115,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
  		goto out;
  	}
  	for (off = 0; off <= end - start; off += ilen) {

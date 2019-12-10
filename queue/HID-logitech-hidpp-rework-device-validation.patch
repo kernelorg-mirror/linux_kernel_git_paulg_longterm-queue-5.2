@@ -1,4 +1,4 @@
-From 905d754c53a522aacf806ea1d3e7c929148c1910 Mon Sep 17 00:00:00 2001
+From 40583fdf01682ba82d712476f43469d6ce52bcf2 Mon Sep 17 00:00:00 2001
 From: Andrey Smirnov <andrew.smirnov@gmail.com>
 Date: Thu, 17 Oct 2019 21:45:16 -0700
 Subject: [PATCH] HID: logitech-hidpp: rework device validation
@@ -45,9 +45,10 @@ Cc: linux-input@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
 Cc: stable@vger.kernel.org # 5.2+
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-logitech-hidpp.c b/drivers/hid/hid-logitech-hidpp.c
-index 85911586b3b6..6e669eb7dc69 100644
+index bc5ef54d7c3f..579f655966ee 100644
 --- a/drivers/hid/hid-logitech-hidpp.c
 +++ b/drivers/hid/hid-logitech-hidpp.c
 @@ -3498,34 +3498,45 @@ static int hidpp_get_report_length(struct hid_device *hdev, int id)

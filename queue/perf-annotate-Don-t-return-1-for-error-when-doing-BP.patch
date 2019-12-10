@@ -1,4 +1,4 @@
-From 11aad897f6d1a28eae3b7e5b293647c522d65819 Mon Sep 17 00:00:00 2001
+From 75dece27309fe9a84c348089bf06ff8e0fcd860d Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 30 Sep 2019 16:04:21 -0300
 Subject: [PATCH] perf annotate: Don't return -1 for error when doing BPF
@@ -24,12 +24,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>,
 Cc: Will Deacon <will@kernel.org>
 Link: https://lkml.kernel.org/n/tip-usevw9r2gcipfcrbpaueurw0@git.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/annotate.c b/tools/perf/util/annotate.c
-index b49ecdd51188..4036c7f7b0fb 100644
+index b11d443976b3..a6fc815fef8b 100644
 --- a/tools/perf/util/annotate.c
 +++ b/tools/perf/util/annotate.c
-@@ -1637,6 +1637,13 @@ int symbol__strerror_disassemble(struct symbol *sym __maybe_unused, struct map *
+@@ -1626,6 +1626,13 @@ int symbol__strerror_disassemble(struct symbol *sym __maybe_unused, struct map *
  	case SYMBOL_ANNOTATE_ERRNO__ARCH_INIT_CPUID_PARSING:
  		scnprintf(buf, buflen, "Problems while parsing the CPUID in the arch specific initialization.");
  		break;
@@ -43,7 +44,7 @@ index b49ecdd51188..4036c7f7b0fb 100644
  	default:
  		scnprintf(buf, buflen, "Internal error: Invalid %d error code\n", errnum);
  		break;
-@@ -1719,13 +1726,13 @@ static int symbol__disassemble_bpf(struct symbol *sym,
+@@ -1708,13 +1715,13 @@ static int symbol__disassemble_bpf(struct symbol *sym,
  	char tpath[PATH_MAX];
  	size_t buf_size;
  	int nr_skip = 0;
@@ -59,7 +60,7 @@ index b49ecdd51188..4036c7f7b0fb 100644
  
  	pr_debug("%s: handling sym %s addr %" PRIx64 " len %" PRIx64 "\n", __func__,
  		  sym->name, sym->start, sym->end - sym->start);
-@@ -1738,8 +1745,10 @@ static int symbol__disassemble_bpf(struct symbol *sym,
+@@ -1727,8 +1734,10 @@ static int symbol__disassemble_bpf(struct symbol *sym,
  	assert(bfd_check_format(bfdf, bfd_object));
  
  	s = open_memstream(&buf, &buf_size);
@@ -71,7 +72,7 @@ index b49ecdd51188..4036c7f7b0fb 100644
  	init_disassemble_info(&info, s,
  			      (fprintf_ftype) fprintf);
  
-@@ -1748,8 +1757,10 @@ static int symbol__disassemble_bpf(struct symbol *sym,
+@@ -1737,8 +1746,10 @@ static int symbol__disassemble_bpf(struct symbol *sym,
  
  	info_node = perf_env__find_bpf_prog_info(dso->bpf_prog.env,
  						 dso->bpf_prog.id);
@@ -84,7 +85,7 @@ index b49ecdd51188..4036c7f7b0fb 100644
  	sub_id = dso->bpf_prog.sub_id;
  
 diff --git a/tools/perf/util/annotate.h b/tools/perf/util/annotate.h
-index 116e21f49da6..d76fd0e81f46 100644
+index a1191995fe77..2004e2cf0211 100644
 --- a/tools/perf/util/annotate.h
 +++ b/tools/perf/util/annotate.h
 @@ -372,6 +372,8 @@ enum symbol_disassemble_errno {

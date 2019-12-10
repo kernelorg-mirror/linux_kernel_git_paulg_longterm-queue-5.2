@@ -1,4 +1,4 @@
-From d44248a41337731a111374822d7d4451b64e73e4 Mon Sep 17 00:00:00 2001
+From 6d39c30c2f679f5bf6d5711f51355ca54cdd96b0 Mon Sep 17 00:00:00 2001
 From: Song Liu <songliubraving@fb.com>
 Date: Wed, 4 Sep 2019 14:46:18 -0700
 Subject: [PATCH] perf/core: Rework memory accounting in perf_mmap()
@@ -31,12 +31,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20190904214618.3795672-1-songliubraving@fb.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index f953dd16a5e2..2b8265ad7bf5 100644
+index a690905247fe..836dbbb8bfed 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -5668,7 +5668,8 @@ again:
+@@ -5583,7 +5583,8 @@ static void perf_mmap_close(struct vm_area_struct *vma)
  	 * undo the VM accounting.
  	 */
  
@@ -46,7 +47,7 @@ index f953dd16a5e2..2b8265ad7bf5 100644
  	atomic64_sub(mmap_locked, &vma->vm_mm->pinned_vm);
  	free_uid(mmap_user);
  
-@@ -5812,8 +5813,20 @@ accounting:
+@@ -5727,8 +5728,20 @@ static int perf_mmap(struct file *file, struct vm_area_struct *vma)
  
  	user_locked = atomic_long_read(&user->locked_vm) + user_extra;
  

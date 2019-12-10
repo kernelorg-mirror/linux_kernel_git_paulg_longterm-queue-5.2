@@ -1,4 +1,4 @@
-From 84968291d7924261c6a0624b9a72f952398e258b Mon Sep 17 00:00:00 2001
+From 644d019230ba1513bcf80c08594b65385ba9fbdb Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 29 Oct 2019 11:23:54 +0100
 Subject: [PATCH] USB: serial: whiteheat: fix line-speed endianness
@@ -15,9 +15,10 @@ Signed-off-by: Johan Hovold <johan@kernel.org>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191029102354.2733-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/whiteheat.c b/drivers/usb/serial/whiteheat.c
-index 76cabcb30d21..ca3bd58f2025 100644
+index e908c3540688..52e4e72491ee 100644
 --- a/drivers/usb/serial/whiteheat.c
 +++ b/drivers/usb/serial/whiteheat.c
 @@ -636,6 +636,7 @@ static void firm_setup_port(struct tty_struct *tty)
@@ -46,7 +47,7 @@ index 76cabcb30d21..ca3bd58f2025 100644
  	port_settings.lloop = 0;
  
 diff --git a/drivers/usb/serial/whiteheat.h b/drivers/usb/serial/whiteheat.h
-index 00398149cd8d..269e727a92f9 100644
+index 72c1b0cf4063..56a3e8323f33 100644
 --- a/drivers/usb/serial/whiteheat.h
 +++ b/drivers/usb/serial/whiteheat.h
 @@ -87,7 +87,7 @@ struct whiteheat_simple {

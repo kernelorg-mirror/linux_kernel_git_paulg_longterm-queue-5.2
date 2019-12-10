@@ -1,4 +1,4 @@
-From 159d2c7d8106177bd9a986fd005a311fe0d11285 Mon Sep 17 00:00:00 2001
+From c55f20474b9a61ff846bda3fa08829f33410fbde Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 24 Sep 2019 13:11:26 -0700
 Subject: [PATCH] sch_netem: fix rcu splat in netem_enqueue()
@@ -66,12 +66,13 @@ Call Trace:
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sch_generic.h b/include/net/sch_generic.h
-index 43f5b7ed02bd..637548d54b3e 100644
+index 21f434f3ac9e..0c34674df68a 100644
 --- a/include/net/sch_generic.h
 +++ b/include/net/sch_generic.h
-@@ -494,6 +494,11 @@ static inline struct Qdisc *qdisc_root(const struct Qdisc *qdisc)
+@@ -522,6 +522,11 @@ static inline struct Qdisc *qdisc_root(const struct Qdisc *qdisc)
  	return q;
  }
  

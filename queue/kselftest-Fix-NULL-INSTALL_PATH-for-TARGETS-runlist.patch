@@ -1,4 +1,4 @@
-From 02bf1f8b3c43eec5053c35c14fb9f138186b4123 Mon Sep 17 00:00:00 2001
+From 459d44c1522cb6650b8ab85a543ecca1a9c78d1f Mon Sep 17 00:00:00 2001
 From: Prabhakar Kushwaha <pkushwaha@marvell.com>
 Date: Tue, 22 Oct 2019 13:27:17 +0000
 Subject: [PATCH] kselftest: Fix NULL INSTALL_PATH for TARGETS runlist
@@ -16,12 +16,13 @@ Fixes: 131b30c94fbc ("kselftest: exclude failed TARGETS from runlist")
 Signed-off-by: Prabhakar Kushwaha <pkushwaha@marvell.com>
 Reviewed-by: Cristian Marussi <cristian.marussi@arm.com>
 Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/Makefile b/tools/testing/selftests/Makefile
-index 68abfed9bc8b..6e762c42d758 100644
+index 903b7c8cee9d..7bff4bf82e98 100644
 --- a/tools/testing/selftests/Makefile
 +++ b/tools/testing/selftests/Makefile
-@@ -215,7 +215,7 @@ ifdef INSTALL_PATH
+@@ -203,7 +203,7 @@ ifdef INSTALL_PATH
  	@# included in the generated runlist.
  	for TARGET in $(TARGETS); do \
  		BUILD_TARGET=$$BUILD/$$TARGET;	\

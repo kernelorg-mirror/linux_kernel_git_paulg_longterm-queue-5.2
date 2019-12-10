@@ -1,4 +1,4 @@
-From 5e6c3c7b1ec217c1c4c95d9148182302b9969b97 Mon Sep 17 00:00:00 2001
+From 96628bd31e5bacf4fd6f015341a1e66e368e1f7c Mon Sep 17 00:00:00 2001
 From: Thomas Richter <tmricht@linux.ibm.com>
 Date: Mon, 21 Oct 2019 10:33:54 +0200
 Subject: [PATCH] perf/aux: Fix tracking of auxiliary trace buffer allocation
@@ -100,12 +100,13 @@ Fixes: d44248a41337 ("perf/core: Rework memory accounting in perf_mmap()")
 Link: https://lkml.kernel.org/r/20191021083354.67868-1-tmricht@linux.ibm.com
 [ Minor readability edits. ]
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 9ec0b0bfddbd..f5d7950d1931 100644
+index f8c223c70c32..1624c5a926ab 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -5607,8 +5607,10 @@ static void perf_mmap_close(struct vm_area_struct *vma)
+@@ -5522,8 +5522,10 @@ static void perf_mmap_close(struct vm_area_struct *vma)
  		perf_pmu_output_stop(event);
  
  		/* now it's safe to free the pages */

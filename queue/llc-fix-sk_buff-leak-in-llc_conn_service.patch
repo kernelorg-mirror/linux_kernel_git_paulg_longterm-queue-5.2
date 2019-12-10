@@ -1,4 +1,4 @@
-From b74555de21acd791f12c4a1aeaf653dd7ac21133 Mon Sep 17 00:00:00 2001
+From c931cefd6e2a7380a92a8b8b63bba3d0291e90ff Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Sun, 6 Oct 2019 14:24:25 -0700
 Subject: [PATCH] llc: fix sk_buff leak in llc_conn_service()
@@ -41,6 +41,7 @@ Fixes: b85ab56c3f81 ("llc: properly handle dev_queue_xmit() return value")
 Reported-by: syzbot+6b825a6494a04cc0e3f7@syzkaller.appspotmail.com
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/llc_conn.h b/include/net/llc_conn.h
 index df528a623548..ea985aa7a6c5 100644
@@ -108,7 +109,7 @@ index 4ff89cb7c86f..ed2aca12460c 100644
  static int llc_conn_service(struct sock *sk, struct sk_buff *skb);
  static int llc_exec_conn_trans_actions(struct sock *sk,
  				       struct llc_conn_state_trans *trans,
-@@ -193,11 +193,11 @@ out_skb_put:
+@@ -193,11 +193,11 @@ int llc_conn_state_process(struct sock *sk, struct sk_buff *skb)
  	return rc;
  }
  
@@ -140,7 +141,7 @@ index 4ff89cb7c86f..ed2aca12460c 100644
  out:;
  }
  
-@@ -340,16 +340,12 @@ out:
+@@ -340,16 +340,12 @@ int llc_conn_remove_acked_pdus(struct sock *sk, u8 nr, u16 *how_many_unacked)
  /**
   *	llc_conn_send_pdus - Sends queued PDUs
   *	@sk: active connection

@@ -1,4 +1,4 @@
-From 4929a4e6faa0f13289a67cae98139e727f0d4a97 Mon Sep 17 00:00:00 2001
+From ff9770c2f03fbc55e59ebd3b3d069a0f00bb1ecd Mon Sep 17 00:00:00 2001
 From: Xuewei Zhang <xueweiz@google.com>
 Date: Thu, 3 Oct 2019 17:12:43 -0700
 Subject: [PATCH] sched/fair: Scale bandwidth quota and period without losing
@@ -53,12 +53,13 @@ Cc: Vincent Guittot <vincent.guittot@linaro.org>
 Fixes: 2e8e19226398 ("sched/fair: Limit sched_cfs_period_timer() loop to avoid hard lockup")
 Link: https://lkml.kernel.org/r/20191004001243.140897-1-xueweiz@google.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 83ab35e2374f..682a754ea3e1 100644
+index 5a312c030b8d..764d4f59246f 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4926,20 +4926,28 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
+@@ -4968,20 +4968,28 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
  		if (++count > 3) {
  			u64 new, old = ktime_to_ns(cfs_b->period);
  

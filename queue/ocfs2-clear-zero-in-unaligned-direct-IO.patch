@@ -1,4 +1,4 @@
-From 7a243c82ea527cd1da47381ad9cd646844f3b693 Mon Sep 17 00:00:00 2001
+From 9111753ac30765a988104dbc3058c417fca29961 Mon Sep 17 00:00:00 2001
 From: Jia Guo <guojia12@huawei.com>
 Date: Sun, 6 Oct 2019 17:57:47 -0700
 Subject: [PATCH] ocfs2: clear zero in unaligned direct IO
@@ -35,12 +35,13 @@ Cc: Junxiao Bi <junxiao.bi@oracle.com>
 Cc: Joseph Qi <joseph.qi@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/aops.c b/fs/ocfs2/aops.c
-index 8de1c9d644f6..50d56d9a0475 100644
+index a4c905d6b575..3e0a93e799ea 100644
 --- a/fs/ocfs2/aops.c
 +++ b/fs/ocfs2/aops.c
-@@ -2146,13 +2146,30 @@ static int ocfs2_dio_wr_get_block(struct inode *inode, sector_t iblock,
+@@ -2139,13 +2139,30 @@ static int ocfs2_dio_wr_get_block(struct inode *inode, sector_t iblock,
  	struct ocfs2_dio_write_ctxt *dwc = NULL;
  	struct buffer_head *di_bh = NULL;
  	u64 p_blkno;
@@ -72,7 +73,7 @@ index 8de1c9d644f6..50d56d9a0475 100644
  	mlog(0, "get block of %lu at %llu:%u req %u\n",
  			inode->i_ino, pos, len, total_len);
  
-@@ -2236,6 +2253,9 @@ static int ocfs2_dio_wr_get_block(struct inode *inode, sector_t iblock,
+@@ -2229,6 +2246,9 @@ static int ocfs2_dio_wr_get_block(struct inode *inode, sector_t iblock,
  	if (desc->c_needs_zero)
  		set_buffer_new(bh_result);
  

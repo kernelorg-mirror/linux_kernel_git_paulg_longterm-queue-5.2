@@ -1,4 +1,4 @@
-From b43f4a169f220e459edf3ea8f8cd3ec4ae7fa82d Mon Sep 17 00:00:00 2001
+From 15cc9ea6d957dbbe75312ba3a6899bdab2373a9a Mon Sep 17 00:00:00 2001
 From: Larry Finger <Larry.Finger@lwfinger.net>
 Date: Sun, 20 Oct 2019 19:56:58 -0500
 Subject: [PATCH] rtlwifi: rtl_pci: Fix problem of too small skb->len
@@ -14,9 +14,10 @@ and dropping them. The test is now annotated as likely.
 Cc: Stable <stable@vger.kernel.org> # v5.0+
 Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtlwifi/pci.c b/drivers/net/wireless/realtek/rtlwifi/pci.c
-index 6087ec7a90a6..f88d26535978 100644
+index 4055e0ab75ba..05050f6c36db 100644
 --- a/drivers/net/wireless/realtek/rtlwifi/pci.c
 +++ b/drivers/net/wireless/realtek/rtlwifi/pci.c
 @@ -822,7 +822,7 @@ static void _rtl_pci_rx_interrupt(struct ieee80211_hw *hw)

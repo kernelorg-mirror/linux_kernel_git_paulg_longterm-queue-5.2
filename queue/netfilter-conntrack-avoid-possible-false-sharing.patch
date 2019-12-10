@@ -1,4 +1,4 @@
-From e37542ba111f3974dc622ae0a21c1787318de500 Mon Sep 17 00:00:00 2001
+From 4e34009caa83194a4aa163e6e249ef5c98cf7060 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 9 Oct 2019 09:19:13 -0700
 Subject: [PATCH] netfilter: conntrack: avoid possible false sharing
@@ -68,9 +68,10 @@ Cc: Jozsef Kadlecsik <kadlec@netfilter.org>
 Cc: Florian Westphal <fw@strlen.de>
 Acked-by: Pablo Neira Ayuso <pablo@netfilter.org>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index 0c63120b2db2..5cd610b547e0 100644
+index e343a030ec26..f05d0a0f3068 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
 @@ -1792,8 +1792,8 @@ void __nf_ct_refresh_acct(struct nf_conn *ct,

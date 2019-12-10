@@ -1,4 +1,4 @@
-From 583fee3e12df0e6f1f66f063b989d8e7fed0e65a Mon Sep 17 00:00:00 2001
+From b877715f6349b2c35188c697a50813e5ef30442e Mon Sep 17 00:00:00 2001
 From: Jia-Ju Bai <baijiaju1990@gmail.com>
 Date: Sun, 6 Oct 2019 17:57:54 -0700
 Subject: [PATCH] fs: ocfs2: fix a possible null-pointer dereference in
@@ -34,12 +34,13 @@ Cc: Gang He <ghe@suse.com>
 Cc: Jun Piao <piaojun@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/aops.c b/fs/ocfs2/aops.c
-index 50d56d9a0475..9cd0a6815933 100644
+index 3e0a93e799ea..9b827143a350 100644
 --- a/fs/ocfs2/aops.c
 +++ b/fs/ocfs2/aops.c
-@@ -2049,7 +2049,8 @@ int ocfs2_write_end_nolock(struct address_space *mapping,
+@@ -2042,7 +2042,8 @@ int ocfs2_write_end_nolock(struct address_space *mapping,
  		inode->i_mtime = inode->i_ctime = current_time(inode);
  		di->i_mtime = di->i_ctime = cpu_to_le64(inode->i_mtime.tv_sec);
  		di->i_mtime_nsec = di->i_ctime_nsec = cpu_to_le32(inode->i_mtime.tv_nsec);

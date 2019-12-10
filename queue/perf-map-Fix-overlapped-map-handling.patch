@@ -1,4 +1,4 @@
-From ee212d6ea20887c0ef352be8563ca13dbf965906 Mon Sep 17 00:00:00 2001
+From 926d1896618b30b80eb0fcba00f5f3d29cb271fe Mon Sep 17 00:00:00 2001
 From: Steve MacLean <Steve.MacLean@microsoft.com>
 Date: Sat, 28 Sep 2019 01:39:00 +0000
 Subject: [PATCH] perf map: Fix overlapped map handling
@@ -88,9 +88,10 @@ Cc: Stephane Eranian <eranian@google.com>
 Cc: Tom McDonald <thomas.mcdonald@microsoft.com>
 Link: http://lore.kernel.org/lkml/BN8PR21MB136270949F22A6A02335C238F7800@BN8PR21MB1362.namprd21.prod.outlook.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/map.c b/tools/perf/util/map.c
-index 5b83ed1ebbd6..eec9b282c047 100644
+index 3fc32c7075d1..a9a4fffed67c 100644
 --- a/tools/perf/util/map.c
 +++ b/tools/perf/util/map.c
 @@ -1,5 +1,6 @@
@@ -100,7 +101,7 @@ index 5b83ed1ebbd6..eec9b282c047 100644
  #include <errno.h>
  #include <inttypes.h>
  #include <limits.h>
-@@ -850,6 +851,8 @@ static int maps__fixup_overlappings(struct maps *maps, struct map *map, FILE *fp
+@@ -841,6 +842,8 @@ static int maps__fixup_overlappings(struct maps *maps, struct map *map, FILE *fp
  			}
  
  			after->start = map->end;

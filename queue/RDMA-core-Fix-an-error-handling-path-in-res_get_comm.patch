@@ -1,4 +1,4 @@
-From ab59ca3eb4e7059727df85eee68bda169d26c8f8 Mon Sep 17 00:00:00 2001
+From d20b10ea13ff34ae9022eccfc4a7e4bc5202bcf5 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 18 Aug 2019 11:10:44 +0200
 Subject: [PATCH] RDMA/core: Fix an error handling path in
@@ -15,12 +15,13 @@ Link: https://lore.kernel.org/r/20190818091044.8845-1-christophe.jaillet@wanadoo
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/nldev.c b/drivers/infiniband/core/nldev.c
-index 7a7474000100..3e84981e5e57 100644
+index 69188cbbd99b..5e53f5ef6a74 100644
 --- a/drivers/infiniband/core/nldev.c
 +++ b/drivers/infiniband/core/nldev.c
-@@ -1230,7 +1230,7 @@ static int res_get_common_doit(struct sk_buff *skb, struct nlmsghdr *nlh,
+@@ -1055,7 +1055,7 @@ static int res_get_common_doit(struct sk_buff *skb, struct nlmsghdr *nlh,
  	msg = nlmsg_new(NLMSG_DEFAULT_SIZE, GFP_KERNEL);
  	if (!msg) {
  		ret = -ENOMEM;

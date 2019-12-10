@@ -1,4 +1,4 @@
-From 862488105b84ca744b3d8ff131e0fcfe10644be1 Mon Sep 17 00:00:00 2001
+From 6f5afcb43e367f03d61f713b1e18742e1a9c4f30 Mon Sep 17 00:00:00 2001
 From: Xiubo Li <xiubli@redhat.com>
 Date: Thu, 19 Sep 2019 11:44:27 +0530
 Subject: [PATCH] nbd: fix possible sysfs duplicate warning
@@ -23,12 +23,13 @@ Reported-by: Mike Christie <mchristi@redhat.com>
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Xiubo Li <xiubli@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index ac07e8c94c79..478aa86fc1f2 100644
+index a49ecfaec571..6b91b1b95ef0 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -248,8 +248,8 @@ static void nbd_put(struct nbd_device *nbd)
+@@ -228,8 +228,8 @@ static void nbd_put(struct nbd_device *nbd)
  	if (refcount_dec_and_mutex_lock(&nbd->refs,
  					&nbd_index_mutex)) {
  		idr_remove(&nbd_index_idr, nbd->index);

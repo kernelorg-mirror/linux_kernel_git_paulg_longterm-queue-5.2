@@ -1,4 +1,4 @@
-From 9ed5bd7d22241ad232fd3a5be404e83eb6cadc04 Mon Sep 17 00:00:00 2001
+From 0dc4aaa90384c7f875bec34b9cba4cbc342227e4 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Fri, 4 Oct 2019 16:40:35 -0400
 Subject: [PATCH] IB/hfi1: Avoid excessive retry for TID RDMA READ request
@@ -37,12 +37,13 @@ Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Link: https://lore.kernel.org/r/20191004204035.26542.41684.stgit@awfm-01.aw.intel.com
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/tid_rdma.c b/drivers/infiniband/hw/hfi1/tid_rdma.c
-index b4dcc4d29f84..f21fca3617d5 100644
+index 7e9527ab6d64..5b7905ce688f 100644
 --- a/drivers/infiniband/hw/hfi1/tid_rdma.c
 +++ b/drivers/infiniband/hw/hfi1/tid_rdma.c
-@@ -2736,11 +2736,6 @@ static bool handle_read_kdeth_eflags(struct hfi1_ctxtdata *rcd,
+@@ -2730,11 +2730,6 @@ static bool handle_read_kdeth_eflags(struct hfi1_ctxtdata *rcd,
  				diff = cmp_psn(psn,
  					       flow->flow_state.r_next_psn);
  				if (diff > 0) {

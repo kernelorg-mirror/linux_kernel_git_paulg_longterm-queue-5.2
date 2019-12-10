@@ -1,4 +1,4 @@
-From 5172672da02e483d9b3c4d814c3482d0c8ffb1a6 Mon Sep 17 00:00:00 2001
+From 82b00b1a428199001ee0c0a5b69a25efa40b6459 Mon Sep 17 00:00:00 2001
 From: Adrian Hunter <adrian.hunter@intel.com>
 Date: Wed, 27 Nov 2019 11:56:31 +0200
 Subject: [PATCH] perf script: Fix invalid LBR/binary mismatch error
@@ -46,12 +46,13 @@ Signed-off-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: Jiri Olsa <jolsa@redhat.com>
 Link: http://lore.kernel.org/lkml/20191127095631.15663-1-adrian.hunter@intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-script.c b/tools/perf/builtin-script.c
-index e8db26b9b29e..e2406b291c1c 100644
+index 19a91c6a5f58..d6e9cca2d784 100644
 --- a/tools/perf/builtin-script.c
 +++ b/tools/perf/builtin-script.c
-@@ -1126,7 +1126,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
+@@ -1073,7 +1073,7 @@ static int perf_sample__fprintf_brstackinsn(struct perf_sample *sample,
  				insn++;
  			}
  		}

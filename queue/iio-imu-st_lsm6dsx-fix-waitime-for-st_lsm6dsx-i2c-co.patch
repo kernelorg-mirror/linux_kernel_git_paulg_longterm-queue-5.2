@@ -1,4 +1,4 @@
-From fdb828e2c71a09bb9e865f41b015597c5f671705 Mon Sep 17 00:00:00 2001
+From a829cba55226c32fa0fac44ed412a9b39b00df89 Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Tue, 17 Sep 2019 00:01:29 +0200
 Subject: [PATCH] iio: imu: st_lsm6dsx: fix waitime for st_lsm6dsx i2c
@@ -15,12 +15,13 @@ enabled we should not use its configured odr to estimate a proper timeout
 Fixes: c91c1c844ebd ("iio: imu: st_lsm6dsx: add i2c embedded controller support")
 Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_shub.c b/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_shub.c
-index f5fca2171954..ea472cf6db7b 100644
+index 66fbcd94642d..4c754a02717b 100644
 --- a/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_shub.c
 +++ b/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_shub.c
-@@ -93,9 +93,11 @@ static const struct st_lsm6dsx_ext_dev_settings st_lsm6dsx_ext_dev_table[] = {
+@@ -92,9 +92,11 @@ static const struct st_lsm6dsx_ext_dev_settings st_lsm6dsx_ext_dev_table[] = {
  static void st_lsm6dsx_shub_wait_complete(struct st_lsm6dsx_hw *hw)
  {
  	struct st_lsm6dsx_sensor *sensor;

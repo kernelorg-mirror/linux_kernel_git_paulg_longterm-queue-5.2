@@ -1,4 +1,4 @@
-From c48fc11b69e95007109206311b0187a3090591f3 Mon Sep 17 00:00:00 2001
+From 213596d9ca16cbce669f5401294c349bdf64c389 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 7 Oct 2019 10:58:28 +0100
 Subject: [PATCH] rxrpc: Fix call ref leak
@@ -27,12 +27,13 @@ Fix this by releasing the call in the error path.
 Fixes: 37411cad633f ("rxrpc: Fix potential NULL-pointer exception")
 Reported-by: syzbot+d850c266e3df14da1d31@syzkaller.appspotmail.com
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index 6a1547b270fe..22f51a7e356e 100644
+index bae14438f869..f0bdac412a36 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
-@@ -661,6 +661,7 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
+@@ -660,6 +660,7 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
  		case RXRPC_CALL_SERVER_PREALLOC:
  		case RXRPC_CALL_SERVER_SECURING:
  		case RXRPC_CALL_SERVER_ACCEPTING:

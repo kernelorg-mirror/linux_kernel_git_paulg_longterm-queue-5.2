@@ -1,4 +1,4 @@
-From a39331867335d4a94b6165e306265c9e24aca073 Mon Sep 17 00:00:00 2001
+From 7e6d75c1c26f75899a67a5263dec14c5baf2ffc6 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 30 Oct 2019 22:42:57 +0100
 Subject: [PATCH] ALSA: timer: Fix mutex deadlock at releasing card
@@ -25,6 +25,7 @@ invokes put_device() with the returned object after the mutex unlock.
 Reported-and-tested-by: Kirill A. Shutemov <kirill.shutemov@linux.intel.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/timer.c b/sound/core/timer.c
 index 5c9fbf3f4340..6b724d2ee2de 100644

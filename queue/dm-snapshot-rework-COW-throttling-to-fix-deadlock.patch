@@ -1,4 +1,4 @@
-From b21555786f18cd77f2311ad89074533109ae3ffa Mon Sep 17 00:00:00 2001
+From 057963191c89b4f5cd688d389e967325c3974103 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 2 Oct 2019 06:15:53 -0400
 Subject: [PATCH] dm snapshot: rework COW throttling to fix deadlock
@@ -57,6 +57,7 @@ Cc: stable@vger.kernel.org # v5.0+
 Depends-on: 4a3f111a73a8c ("dm snapshot: introduce account_start_copy() and account_end_copy()")
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-snap.c b/drivers/md/dm-snap.c
 index da3bd1794ee0..4fb1a40e68a0 100644
@@ -188,7 +189,7 @@ index da3bd1794ee0..4fb1a40e68a0 100644
  	down_read(&s->lock);
  	dm_exception_table_lock(&lock);
  
-@@ -2122,7 +2163,7 @@ redirect_to_origin:
+@@ -2122,7 +2163,7 @@ static int snapshot_merge_map(struct dm_target *ti, struct bio *bio)
  
  	if (bio_data_dir(bio) == WRITE) {
  		up_write(&s->lock);
@@ -197,7 +198,7 @@ index da3bd1794ee0..4fb1a40e68a0 100644
  	}
  
  out_unlock:
-@@ -2497,15 +2538,24 @@ next_snapshot:
+@@ -2497,15 +2538,24 @@ static int __origin_write(struct list_head *snapshots, sector_t sector,
  /*
   * Called on a write from the origin driver.
   */

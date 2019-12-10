@@ -1,4 +1,4 @@
-From f67001a4a08eb124197ed4376941e1da9cf94b42 Mon Sep 17 00:00:00 2001
+From 4e131f66c439ee6618ac0a97fa348fa588aadb4d Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 30 Sep 2019 10:55:34 -0300
 Subject: [PATCH] perf tools: Propagate get_cpuid() error
@@ -13,9 +13,10 @@ Cc: Jiri Olsa <jolsa@kernel.org>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: https://lkml.kernel.org/n/tip-9ig269f7ktnhh99g4l15vpu2@git.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/arch/powerpc/util/header.c b/tools/perf/arch/powerpc/util/header.c
-index b6b7bc7e31a1..3b4cdfc5efd6 100644
+index 0b242664f5ea..e46be9ef5a68 100644
 --- a/tools/perf/arch/powerpc/util/header.c
 +++ b/tools/perf/arch/powerpc/util/header.c
 @@ -1,5 +1,6 @@
@@ -25,7 +26,7 @@ index b6b7bc7e31a1..3b4cdfc5efd6 100644
  #include <unistd.h>
  #include <stdio.h>
  #include <stdlib.h>
-@@ -30,7 +31,7 @@ get_cpuid(char *buffer, size_t sz)
+@@ -31,7 +32,7 @@ get_cpuid(char *buffer, size_t sz)
  		buffer[nb-1] = '\0';
  		return 0;
  	}
@@ -35,7 +36,7 @@ index b6b7bc7e31a1..3b4cdfc5efd6 100644
  
  char *
 diff --git a/tools/perf/arch/s390/util/header.c b/tools/perf/arch/s390/util/header.c
-index 8b0b018d896a..7933f6871c81 100644
+index 3db85cd2069e..0a155af3224d 100644
 --- a/tools/perf/arch/s390/util/header.c
 +++ b/tools/perf/arch/s390/util/header.c
 @@ -8,6 +8,7 @@
@@ -46,7 +47,7 @@ index 8b0b018d896a..7933f6871c81 100644
  #include <unistd.h>
  #include <stdio.h>
  #include <string.h>
-@@ -54,7 +55,7 @@ int get_cpuid(char *buffer, size_t sz)
+@@ -53,7 +54,7 @@ int get_cpuid(char *buffer, size_t sz)
  
  	sysinfo = fopen(SYSINFO, "r");
  	if (sysinfo == NULL)
@@ -55,7 +56,7 @@ index 8b0b018d896a..7933f6871c81 100644
  
  	while ((read = getline(&line, &line_sz, sysinfo)) != -1) {
  		if (!strncmp(line, SYSINFO_MANU, strlen(SYSINFO_MANU))) {
-@@ -89,7 +90,7 @@ int get_cpuid(char *buffer, size_t sz)
+@@ -88,7 +89,7 @@ int get_cpuid(char *buffer, size_t sz)
  
  	/* Missing manufacturer, type or model information should not happen */
  	if (!manufacturer[0] || !type[0] || !model[0])
@@ -64,7 +65,7 @@ index 8b0b018d896a..7933f6871c81 100644
  
  	/*
  	 * Scan /proc/service_levels and return the CPU-MF counter facility
-@@ -133,14 +134,14 @@ skip_sysinfo:
+@@ -132,14 +133,14 @@ int get_cpuid(char *buffer, size_t sz)
  	else
  		nbytes = snprintf(buffer, sz, "%s,%s,%s", manufacturer, type,
  				  model);
@@ -82,7 +83,7 @@ index 8b0b018d896a..7933f6871c81 100644
  	return buf;
  }
 diff --git a/tools/perf/arch/x86/util/header.c b/tools/perf/arch/x86/util/header.c
-index 662ecf84a421..aa6deb463bf3 100644
+index af9a9f2600be..a089af60906a 100644
 --- a/tools/perf/arch/x86/util/header.c
 +++ b/tools/perf/arch/x86/util/header.c
 @@ -1,5 +1,6 @@
@@ -92,7 +93,7 @@ index 662ecf84a421..aa6deb463bf3 100644
  #include <unistd.h>
  #include <stdio.h>
  #include <stdlib.h>
-@@ -58,7 +59,7 @@ __get_cpuid(char *buffer, size_t sz, const char *fmt)
+@@ -57,7 +58,7 @@ __get_cpuid(char *buffer, size_t sz, const char *fmt)
  		buffer[nb-1] = '\0';
  		return 0;
  	}
@@ -102,10 +103,10 @@ index 662ecf84a421..aa6deb463bf3 100644
  
  int
 diff --git a/tools/perf/builtin-kvm.c b/tools/perf/builtin-kvm.c
-index 2227e2f42c09..58a9e0989491 100644
+index dbb6f737a3e2..32cea4ca69c2 100644
 --- a/tools/perf/builtin-kvm.c
 +++ b/tools/perf/builtin-kvm.c
-@@ -705,14 +705,15 @@ static int process_sample_event(struct perf_tool *tool,
+@@ -699,14 +699,15 @@ static int process_sample_event(struct perf_tool *tool,
  
  static int cpu_isa_config(struct perf_kvm_stat *kvm)
  {

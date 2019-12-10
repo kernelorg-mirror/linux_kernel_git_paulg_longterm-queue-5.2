@@ -1,4 +1,4 @@
-From 083164dbdb17c5ea4ad92c1782b59c9d75567790 Mon Sep 17 00:00:00 2001
+From 7565c884d5efec86a2b61e1be531652e49fab7f9 Mon Sep 17 00:00:00 2001
 From: Nirmoy Das <nirmoy.das@amd.com>
 Date: Fri, 4 Oct 2019 11:53:37 +0200
 Subject: [PATCH] drm/amdgpu: fix memory leak
@@ -15,12 +15,13 @@ idr_replace()'s failure.
 Signed-off-by: Nirmoy Das <nirmoy.das@amd.com>
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_bo_list.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_bo_list.c
-index 7bcf86c61999..61e38e43ad1d 100644
+index 5c79da8e1150..9c6cb573c414 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_bo_list.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_bo_list.c
-@@ -270,7 +270,7 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
+@@ -269,7 +269,7 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
  
  	r = amdgpu_bo_create_list_entry_array(&args->in, &info);
  	if (r)
@@ -29,7 +30,7 @@ index 7bcf86c61999..61e38e43ad1d 100644
  
  	switch (args->in.operation) {
  	case AMDGPU_BO_LIST_OP_CREATE:
-@@ -283,8 +283,7 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
+@@ -282,8 +282,7 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
  		r = idr_alloc(&fpriv->bo_list_handles, list, 1, 0, GFP_KERNEL);
  		mutex_unlock(&fpriv->bo_list_lock);
  		if (r < 0) {
@@ -39,7 +40,7 @@ index 7bcf86c61999..61e38e43ad1d 100644
  		}
  
  		handle = r;
-@@ -306,9 +305,8 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
+@@ -305,9 +304,8 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
  		mutex_unlock(&fpriv->bo_list_lock);
  
  		if (IS_ERR(old)) {
@@ -50,7 +51,7 @@ index 7bcf86c61999..61e38e43ad1d 100644
  		}
  
  		amdgpu_bo_list_put(old);
-@@ -325,8 +323,10 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
+@@ -324,8 +322,10 @@ int amdgpu_bo_list_ioctl(struct drm_device *dev, void *data,
  
  	return 0;
  

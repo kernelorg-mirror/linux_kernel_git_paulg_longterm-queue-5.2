@@ -1,4 +1,4 @@
-From de10ac47597e7a3596b27631d0d5ce5f48d2c099 Mon Sep 17 00:00:00 2001
+From c7698b767fe50a54bc8d6c06b4368b5669cab36c Mon Sep 17 00:00:00 2001
 From: Remi Pommarel <repk@triplefau.lt>
 Date: Sun, 1 Sep 2019 12:54:10 +0200
 Subject: [PATCH] iio: adc: meson_saradc: Fix memory allocation order
@@ -20,9 +20,10 @@ Reviewed-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Tested-by: Elie ROUDNINSKI <xademax@gmail.com>
 Reviewed-by: Kevin Hilman <khilman@baylibre.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/meson_saradc.c b/drivers/iio/adc/meson_saradc.c
-index 7b28d045d271..7b27306330a3 100644
+index 70bbcf253cb6..8add8cf218cf 100644
 --- a/drivers/iio/adc/meson_saradc.c
 +++ b/drivers/iio/adc/meson_saradc.c
 @@ -1219,6 +1219,11 @@ static int meson_sar_adc_probe(struct platform_device *pdev)

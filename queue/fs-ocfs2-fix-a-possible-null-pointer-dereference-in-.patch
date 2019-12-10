@@ -1,4 +1,4 @@
-From 2abb7d3b12d007c30193f48bebed781009bebdd2 Mon Sep 17 00:00:00 2001
+From ed7afdd68e35e585963f4d5bbdfe136b86419760 Mon Sep 17 00:00:00 2001
 From: Jia-Ju Bai <baijiaju1990@gmail.com>
 Date: Sun, 6 Oct 2019 17:57:57 -0700
 Subject: [PATCH] fs: ocfs2: fix a possible null-pointer dereference in
@@ -34,12 +34,13 @@ Cc: Gang He <ghe@suse.com>
 Cc: Jun Piao <piaojun@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/ioctl.c b/fs/ocfs2/ioctl.c
-index d6f7b299eb23..efeea208fdeb 100644
+index 994726ada857..a6c328211dcc 100644
 --- a/fs/ocfs2/ioctl.c
 +++ b/fs/ocfs2/ioctl.c
-@@ -283,7 +283,7 @@ static int ocfs2_info_scan_inode_alloc(struct ocfs2_super *osb,
+@@ -290,7 +290,7 @@ static int ocfs2_info_scan_inode_alloc(struct ocfs2_super *osb,
  	if (inode_alloc)
  		inode_lock(inode_alloc);
  

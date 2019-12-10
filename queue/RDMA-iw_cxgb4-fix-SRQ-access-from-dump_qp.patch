@@ -1,4 +1,4 @@
-From 91724c1e5afe45b64970036170659726e7dc5cff Mon Sep 17 00:00:00 2001
+From 4b3bb292f4c04f2910e5690d0828c736be26bc30 Mon Sep 17 00:00:00 2001
 From: Potnuri Bharat Teja <bharat@chelsio.com>
 Date: Mon, 30 Sep 2019 13:11:19 +0530
 Subject: [PATCH] RDMA/iw_cxgb4: fix SRQ access from dump_qp()
@@ -14,9 +14,10 @@ Link: https://lore.kernel.org/r/20190930074119.20046-1-bharat@chelsio.com
 Signed-off-by: Rahul Kundu <rahul.kundu@chelsio.com>
 Signed-off-by: Potnuri Bharat Teja <bharat@chelsio.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/cxgb4/device.c b/drivers/infiniband/hw/cxgb4/device.c
-index a8b9548bd1a2..599340c1f0b8 100644
+index 4c0d925c5ff5..570aa1ff49b3 100644
 --- a/drivers/infiniband/hw/cxgb4/device.c
 +++ b/drivers/infiniband/hw/cxgb4/device.c
 @@ -242,10 +242,13 @@ static void set_ep_sin6_addrs(struct c4iw_ep *ep,
@@ -44,10 +45,10 @@ index a8b9548bd1a2..599340c1f0b8 100644
  
  	qpd->buf[qpd->pos++] = 0;
 diff --git a/drivers/infiniband/hw/cxgb4/qp.c b/drivers/infiniband/hw/cxgb4/qp.c
-index eb9368be28c1..bbcac539777a 100644
+index e92b9544357a..752c65268b0e 100644
 --- a/drivers/infiniband/hw/cxgb4/qp.c
 +++ b/drivers/infiniband/hw/cxgb4/qp.c
-@@ -2737,15 +2737,11 @@ int c4iw_create_srq(struct ib_srq *ib_srq, struct ib_srq_init_attr *attrs,
+@@ -2754,15 +2754,11 @@ int c4iw_create_srq(struct ib_srq *ib_srq, struct ib_srq_init_attr *attrs,
  	if (CHELSIO_CHIP_VERSION(rhp->rdev.lldi.adapter_type) > CHELSIO_T6)
  		srq->flags = T4_SRQ_LIMIT_SUPPORT;
  
@@ -64,7 +65,7 @@ index eb9368be28c1..bbcac539777a 100644
  		}
  		srq_db_key_mm = kmalloc(sizeof(*srq_db_key_mm), GFP_KERNEL);
  		if (!srq_db_key_mm) {
-@@ -2789,8 +2785,6 @@ err_free_srq_db_key_mm:
+@@ -2806,8 +2802,6 @@ int c4iw_create_srq(struct ib_srq *ib_srq, struct ib_srq_init_attr *attrs,
  	kfree(srq_db_key_mm);
  err_free_srq_key_mm:
  	kfree(srq_key_mm);
@@ -73,7 +74,7 @@ index eb9368be28c1..bbcac539777a 100644
  err_free_queue:
  	free_srq_queue(srq, ucontext ? &ucontext->uctx : &rhp->rdev.uctx,
  		       srq->wr_waitp);
-@@ -2813,8 +2807,6 @@ void c4iw_destroy_srq(struct ib_srq *ibsrq, struct ib_udata *udata)
+@@ -2830,8 +2824,6 @@ void c4iw_destroy_srq(struct ib_srq *ibsrq, struct ib_udata *udata)
  	rhp = srq->rhp;
  
  	pr_debug("%s id %d\n", __func__, srq->wq.qid);

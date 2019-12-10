@@ -1,4 +1,4 @@
-From 40ce7919d8730f5936da2bc8a21b46bd07db6411 Mon Sep 17 00:00:00 2001
+From 706cad7d9b9a97a23e442d8b55b2cdfb4104a094 Mon Sep 17 00:00:00 2001
 From: Marvin Liu <yong.liu@intel.com>
 Date: Tue, 22 Oct 2019 01:10:04 +0800
 Subject: [PATCH] virtio_ring: fix stalls for packed rings
@@ -46,12 +46,13 @@ Cc: Jason Wang <jasowang@redhat.com>
 Fixes: f51f982682e2a ("virtio_ring: leverage event idx in packed ring")
 Signed-off-by: Marvin Liu <yong.liu@intel.com>
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_ring.c b/drivers/virtio/virtio_ring.c
-index bdc08244a648..a8041e451e9e 100644
+index c8be1c4f5b55..b11ddb64e2f9 100644
 --- a/drivers/virtio/virtio_ring.c
 +++ b/drivers/virtio/virtio_ring.c
-@@ -1499,9 +1499,6 @@ static bool virtqueue_enable_cb_delayed_packed(struct virtqueue *_vq)
+@@ -1495,9 +1495,6 @@ static bool virtqueue_enable_cb_delayed_packed(struct virtqueue *_vq)
  		 * counter first before updating event flags.
  		 */
  		virtio_wmb(vq->weak_barriers);
@@ -61,7 +62,7 @@ index bdc08244a648..a8041e451e9e 100644
  	}
  
  	if (vq->packed.event_flags_shadow == VRING_PACKED_EVENT_FLAG_DISABLE) {
-@@ -1518,7 +1515,9 @@ static bool virtqueue_enable_cb_delayed_packed(struct virtqueue *_vq)
+@@ -1514,7 +1511,9 @@ static bool virtqueue_enable_cb_delayed_packed(struct virtqueue *_vq)
  	 */
  	virtio_mb(vq->weak_barriers);
  

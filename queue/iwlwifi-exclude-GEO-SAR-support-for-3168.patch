@@ -1,4 +1,4 @@
-From 12e36d98d3e5acf5fc57774e0a15906d55f30cb9 Mon Sep 17 00:00:00 2001
+From 351f9631b8227c551c9f9a49010fef0c9a8dc94c Mon Sep 17 00:00:00 2001
 From: Luca Coelho <luciano.coelho@intel.com>
 Date: Tue, 8 Oct 2019 13:10:53 +0300
 Subject: [PATCH] iwlwifi: exclude GEO SAR support for 3168
@@ -12,12 +12,13 @@ checks for it accordingly.
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Fixes: f5a47fae6aa3 ("iwlwifi: mvm: fix version check for GEO_TX_POWER_LIMIT support")
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/fw.c b/drivers/net/wireless/intel/iwlwifi/mvm/fw.c
-index 0d2229319261..d9eb2b286438 100644
+index f04e470bd13a..884f64f46d2d 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/fw.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/fw.c
-@@ -899,15 +899,17 @@ static bool iwl_mvm_sar_geo_support(struct iwl_mvm *mvm)
+@@ -882,15 +882,17 @@ static bool iwl_mvm_sar_geo_support(struct iwl_mvm *mvm)
  	 * firmware versions.  Unfortunately, we don't have a TLV API
  	 * flag to rely on, so rely on the major version which is in
  	 * the first byte of ucode_ver.  This was implemented

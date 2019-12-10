@@ -1,4 +1,4 @@
-From e6f4e274c1e52d1f0bfe293fb44ddf59de6c0374 Mon Sep 17 00:00:00 2001
+From c72f8dd573ede23df9e4e176401337a21348b822 Mon Sep 17 00:00:00 2001
 From: Pelle van Gils <pelle@vangils.xyz>
 Date: Thu, 24 Oct 2019 16:04:31 +0200
 Subject: [PATCH] drm/amdgpu/powerplay/vega10: allow undervolting in p7
@@ -14,12 +14,13 @@ Bug: https://bugzilla.kernel.org/show_bug.cgi?id=205277
 Signed-off-by: Pelle van Gils <pelle@vangils.xyz>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/hwmgr/vega10_hwmgr.c b/drivers/gpu/drm/amd/powerplay/hwmgr/vega10_hwmgr.c
-index d08493b67b67..beacfffbdc3e 100644
+index 384c37875cd0..a566aeda619b 100644
 --- a/drivers/gpu/drm/amd/powerplay/hwmgr/vega10_hwmgr.c
 +++ b/drivers/gpu/drm/amd/powerplay/hwmgr/vega10_hwmgr.c
-@@ -5098,9 +5098,7 @@ static void vega10_odn_update_soc_table(struct pp_hwmgr *hwmgr,
+@@ -5005,9 +5005,7 @@ static void vega10_odn_update_soc_table(struct pp_hwmgr *hwmgr,
  
  	if (type == PP_OD_EDIT_SCLK_VDDC_TABLE) {
  		podn_vdd_dep = &data->odn_dpm_table.vdd_dep_on_sclk;

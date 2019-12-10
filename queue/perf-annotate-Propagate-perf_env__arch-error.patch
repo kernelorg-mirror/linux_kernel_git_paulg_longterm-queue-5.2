@@ -1,4 +1,4 @@
-From a66fa0619a0ae3585ef09e9c33ecfb5c7c6cb72b Mon Sep 17 00:00:00 2001
+From 2d087e289ec8113b2656051840054285bff10196 Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 30 Sep 2019 15:06:01 -0300
 Subject: [PATCH] perf annotate: Propagate perf_env__arch() error
@@ -20,12 +20,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>,
 Cc: Will Deacon <will@kernel.org>
 Link: https://lkml.kernel.org/n/tip-it5d83kyusfhb1q1b0l4pxzs@git.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/annotate.c b/tools/perf/util/annotate.c
-index e830eadfca2a..9b7b9176e713 100644
+index b8dfcfe08bb1..63c171290dc2 100644
 --- a/tools/perf/util/annotate.c
 +++ b/tools/perf/util/annotate.c
-@@ -2071,7 +2071,7 @@ int symbol__annotate(struct symbol *sym, struct map *map,
+@@ -2060,7 +2060,7 @@ int symbol__annotate(struct symbol *sym, struct map *map,
  	int err;
  
  	if (!arch_name)

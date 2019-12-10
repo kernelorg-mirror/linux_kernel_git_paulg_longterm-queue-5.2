@@ -1,4 +1,4 @@
-From d9d4b1e46d9543a82c23f6df03f4ad697dab361b Mon Sep 17 00:00:00 2001
+From b816729e65250b476582f88ad21606a8f96729a4 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Thu, 3 Oct 2019 14:53:59 -0400
 Subject: [PATCH] HID: Fix assumption that devices have inputs
@@ -19,6 +19,7 @@ Reported-and-tested-by: syzbot+403741a091bf41d4ae79@syzkaller.appspotmail.com
 Signed-off-by: Alan Stern <stern@rowland.harvard.edu>
 CC: <stable@vger.kernel.org>
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-axff.c b/drivers/hid/hid-axff.c
 index 6654c1550e2e..fbe4e16ab029 100644
@@ -263,7 +264,7 @@ index c79a6ec43745..aed4ddc397a9 100644
  	if (!hid_validate_values(hid, HID_OUTPUT_REPORT, 0, 0, 7))
  		return -ENODEV;
 diff --git a/drivers/hid/hid-logitech-hidpp.c b/drivers/hid/hid-logitech-hidpp.c
-index 0179f7ed77e5..1ac1ecc1e67c 100644
+index 424d0f775ffa..9f02f187deea 100644
 --- a/drivers/hid/hid-logitech-hidpp.c
 +++ b/drivers/hid/hid-logitech-hidpp.c
 @@ -2084,8 +2084,8 @@ static void hidpp_ff_destroy(struct ff_device *ff)
@@ -292,7 +293,7 @@ index 0179f7ed77e5..1ac1ecc1e67c 100644
  		hid_err(hid, "Struct input_dev not set!\n");
  		return -EINVAL;
 diff --git a/drivers/hid/hid-microsoft.c b/drivers/hid/hid-microsoft.c
-index 2cf83856f2e4..2d8b589201a4 100644
+index 8b3a922bdad3..572b5789d20f 100644
 --- a/drivers/hid/hid-microsoft.c
 +++ b/drivers/hid/hid-microsoft.c
 @@ -328,11 +328,17 @@ static int ms_play_effect(struct input_dev *dev, void *data,

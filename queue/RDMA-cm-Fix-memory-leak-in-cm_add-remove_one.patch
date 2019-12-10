@@ -1,4 +1,4 @@
-From 94635c36f3854934a46d9e812e028d4721bbb0e6 Mon Sep 17 00:00:00 2001
+From 5c78bd3e1ca717f8a492767a8a7191b0b545b220 Mon Sep 17 00:00:00 2001
 From: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Date: Mon, 16 Sep 2019 10:11:51 +0300
 Subject: [PATCH] RDMA/cm: Fix memory leak in cm_add/remove_one
@@ -29,12 +29,13 @@ Signed-off-by: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/cm.c b/drivers/infiniband/core/cm.c
 index da10e6ccb43c..5920c0085d35 100644
 --- a/drivers/infiniband/core/cm.c
 +++ b/drivers/infiniband/core/cm.c
-@@ -4399,6 +4399,7 @@ error2:
+@@ -4399,6 +4399,7 @@ static void cm_add_one(struct ib_device *ib_device)
  error1:
  	port_modify.set_port_cap_mask = 0;
  	port_modify.clr_port_cap_mask = IB_PORT_CM_SUP;
@@ -42,7 +43,7 @@ index da10e6ccb43c..5920c0085d35 100644
  	while (--i) {
  		if (!rdma_cap_ib_cm(ib_device, i))
  			continue;
-@@ -4407,6 +4408,7 @@ error1:
+@@ -4407,6 +4408,7 @@ static void cm_add_one(struct ib_device *ib_device)
  		ib_modify_port(ib_device, port->port_num, 0, &port_modify);
  		ib_unregister_mad_agent(port->mad_agent);
  		cm_remove_port_fs(port);

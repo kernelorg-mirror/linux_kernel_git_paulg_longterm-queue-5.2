@@ -1,4 +1,4 @@
-From 33ea5aaa87cdae0f9af4d6b7ee4f650a1a36fd1d Mon Sep 17 00:00:00 2001
+From ac95b5462edb0b1025f299a12dfeb0bf536e4113 Mon Sep 17 00:00:00 2001
 From: ZhangXiaoxu <zhangxiaoxu5@huawei.com>
 Date: Thu, 26 Sep 2019 14:29:38 +0800
 Subject: [PATCH] nfs: Fix nfsi->nrequests count error on
@@ -56,12 +56,13 @@ no PG_INODE_REF flag, this maybe lead nrequests count error.
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: ZhangXiaoxu <zhangxiaoxu5@huawei.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/write.c b/fs/nfs/write.c
-index 85ca49549b39..52cab65f91cf 100644
+index ee6932c9819e..52b01508b9d5 100644
 --- a/fs/nfs/write.c
 +++ b/fs/nfs/write.c
-@@ -786,7 +786,6 @@ static void nfs_inode_remove_request(struct nfs_page *req)
+@@ -789,7 +789,6 @@ static void nfs_inode_remove_request(struct nfs_page *req)
  	struct nfs_inode *nfsi = NFS_I(inode);
  	struct nfs_page *head;
  
@@ -69,7 +70,7 @@ index 85ca49549b39..52cab65f91cf 100644
  	if (nfs_page_group_sync_on_bit(req, PG_REMOVE)) {
  		head = req->wb_head;
  
-@@ -799,8 +798,10 @@ static void nfs_inode_remove_request(struct nfs_page *req)
+@@ -802,8 +801,10 @@ static void nfs_inode_remove_request(struct nfs_page *req)
  		spin_unlock(&mapping->private_lock);
  	}
  

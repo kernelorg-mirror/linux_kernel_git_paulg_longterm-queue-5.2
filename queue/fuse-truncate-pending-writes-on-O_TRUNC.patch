@@ -1,4 +1,4 @@
-From e4648309b85a78f8c787457832269a8712a8673e Mon Sep 17 00:00:00 2001
+From 5f326be72d2723dfe2032aa2da8611e4902b8aa7 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Wed, 23 Oct 2019 14:26:37 +0200
 Subject: [PATCH] fuse: truncate pending writes on O_TRUNC
@@ -11,12 +11,13 @@ the obvious wrong results.
 Fixes: 4d99ff8f12eb ("fuse: Turn writeback cache on")
 Cc: <stable@vger.kernel.org> # v3.15+
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/fuse/file.c b/fs/fuse/file.c
-index 0f0225686aee..6edf949b9139 100644
+index fdff7bf4fa4f..36530c98b8ca 100644
 --- a/fs/fuse/file.c
 +++ b/fs/fuse/file.c
-@@ -217,7 +217,7 @@ int fuse_open_common(struct inode *inode, struct file *file, bool isdir)
+@@ -201,7 +201,7 @@ int fuse_open_common(struct inode *inode, struct file *file, bool isdir)
  {
  	struct fuse_conn *fc = get_fuse_conn(inode);
  	int err;
@@ -25,7 +26,7 @@ index 0f0225686aee..6edf949b9139 100644
  			  fc->atomic_o_trunc &&
  			  fc->writeback_cache;
  
-@@ -225,16 +225,20 @@ int fuse_open_common(struct inode *inode, struct file *file, bool isdir)
+@@ -209,16 +209,20 @@ int fuse_open_common(struct inode *inode, struct file *file, bool isdir)
  	if (err)
  		return err;
  

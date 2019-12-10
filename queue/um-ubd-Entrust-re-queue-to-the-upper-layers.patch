@@ -1,4 +1,4 @@
-From d848074b2f1eb11a38691285f7366bce83087014 Mon Sep 17 00:00:00 2001
+From ed5487bb7c865753066faff3aeb6e3822e6437e1 Mon Sep 17 00:00:00 2001
 From: Anton Ivanov <anton.ivanov@cambridgegreys.com>
 Date: Tue, 29 Oct 2019 09:13:34 +0000
 Subject: [PATCH] um-ubd: Entrust re-queue to the upper layers
@@ -12,9 +12,10 @@ Fixes: 53766defb8c8 ("um: Clean-up command processing in UML UBD driver")
 Cc: stable@vger.kernel.org # v5.0+
 Signed-off-by: Anton Ivanov <anton.ivanov@cambridgegreys.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/um/drivers/ubd_kern.c b/arch/um/drivers/ubd_kern.c
-index 612535cd9706..6627d7c30f37 100644
+index 33c1cd6a12ac..40ab9ad7aa96 100644
 --- a/arch/um/drivers/ubd_kern.c
 +++ b/arch/um/drivers/ubd_kern.c
 @@ -1403,8 +1403,12 @@ static blk_status_t ubd_queue_rq(struct blk_mq_hw_ctx *hctx,

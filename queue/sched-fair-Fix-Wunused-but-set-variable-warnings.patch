@@ -1,4 +1,4 @@
-From 763a9ec06c409dcde2a761aac4bb83ff3938e0b3 Mon Sep 17 00:00:00 2001
+From c268526fe9b5203d5bcc382d7873d857c2bc14d2 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Tue, 20 Aug 2019 14:40:55 -0400
 Subject: [PATCH] sched/fair: Fix -Wunused-but-set-variable warnings
@@ -30,12 +30,13 @@ Cc: pauld@redhat.com
 Fixes: de53fd7aedb1 ("sched/fair: Fix low cpu usage with high throttling by removing expiration of cpu-local slices")
 Link: https://lkml.kernel.org/r/1566326455-8038-1-git-send-email-cai@lca.pw
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 5bc23996ffae..dfdac90fd211 100644
+index 86f41e42c996..46ec31450b90 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4353,21 +4353,16 @@ static inline u64 sched_cfs_bandwidth_slice(void)
+@@ -4334,21 +4334,16 @@ static inline u64 sched_cfs_bandwidth_slice(void)
  }
  
  /*
@@ -62,7 +63,7 @@ index 5bc23996ffae..dfdac90fd211 100644
  }
  
  static inline struct cfs_bandwidth *tg_cfs_bandwidth(struct task_group *tg)
-@@ -4983,15 +4978,13 @@ static void init_cfs_rq_runtime(struct cfs_rq *cfs_rq)
+@@ -4971,15 +4966,13 @@ static void init_cfs_rq_runtime(struct cfs_rq *cfs_rq)
  
  void start_cfs_bandwidth(struct cfs_bandwidth *cfs_b)
  {

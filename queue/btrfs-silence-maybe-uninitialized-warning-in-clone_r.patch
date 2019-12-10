@@ -1,4 +1,4 @@
-From 431d39887d6273d6d84edf3c2eab09f4200e788a Mon Sep 17 00:00:00 2001
+From 048bbc09efc6cab4c41b7887897a6083863199ff Mon Sep 17 00:00:00 2001
 From: Austin Kim <austindh.kim@gmail.com>
 Date: Tue, 3 Sep 2019 12:30:19 +0900
 Subject: [PATCH] btrfs: silence maybe-uninitialized warning in clone_range
@@ -31,12 +31,13 @@ Signed-off-by: Austin Kim <austindh.kim@gmail.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ add note ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/send.c b/fs/btrfs/send.c
-index f3215028235c..123ac54af071 100644
+index d25271381c56..a6ae83b5426f 100644
 --- a/fs/btrfs/send.c
 +++ b/fs/btrfs/send.c
-@@ -5085,7 +5085,7 @@ static int clone_range(struct send_ctx *sctx,
+@@ -5070,7 +5070,7 @@ static int clone_range(struct send_ctx *sctx,
  	struct btrfs_path *path;
  	struct btrfs_key key;
  	int ret;

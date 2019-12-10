@@ -1,4 +1,4 @@
-From 52403cfbc635d28195167618690595013776ebde Mon Sep 17 00:00:00 2001
+From 976389bafbed5c5ce3e00d2035d11cf5984790b4 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 22 Oct 2019 17:31:27 +0200
 Subject: [PATCH] USB: ldusb: fix control-message timeout
@@ -14,12 +14,13 @@ Reported-by: syzbot+a4fbb3bb76cda0ea4e58@syzkaller.appspotmail.com
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191022153127.22295-1-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/ldusb.c b/drivers/usb/misc/ldusb.c
-index dd1ea25e42b1..8f86b4ebca89 100644
+index c3e764909fd0..f5e34c503454 100644
 --- a/drivers/usb/misc/ldusb.c
 +++ b/drivers/usb/misc/ldusb.c
-@@ -581,7 +581,7 @@ static ssize_t ld_usb_write(struct file *file, const char __user *buffer,
+@@ -580,7 +580,7 @@ static ssize_t ld_usb_write(struct file *file, const char __user *buffer,
  					 1 << 8, 0,
  					 dev->interrupt_out_buffer,
  					 bytes_to_write,

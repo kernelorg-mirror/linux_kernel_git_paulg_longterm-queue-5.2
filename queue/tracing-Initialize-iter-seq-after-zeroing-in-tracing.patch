@@ -1,4 +1,4 @@
-From d303de1fcf344ff7c15ed64c3f48a991c9958775 Mon Sep 17 00:00:00 2001
+From 5f59345c2f9e0ec6ea7ea45db170224ffb2a29fe Mon Sep 17 00:00:00 2001
 From: Petr Mladek <pmladek@suse.com>
 Date: Fri, 11 Oct 2019 16:21:34 +0200
 Subject: [PATCH] tracing: Initialize iter->seq after zeroing in
@@ -59,12 +59,13 @@ Link: http://lkml.kernel.org/r/20191011142134.11997-1-pmladek@suse.com
 
 Signed-off-by: Petr Mladek <pmladek@suse.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 2b4eff383505..6a0ee9178365 100644
+index 1a65ca0a91f6..44206f7d0394 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -6036,6 +6036,7 @@ waitagain:
+@@ -6009,6 +6009,7 @@ tracing_read_pipe(struct file *filp, char __user *ubuf,
  	       sizeof(struct trace_iterator) -
  	       offsetof(struct trace_iterator, seq));
  	cpumask_clear(iter->started);

@@ -1,4 +1,4 @@
-From b24e7598db62386a95a3c8b9c75630c5d56fe077 Mon Sep 17 00:00:00 2001
+From 1e9dbac92029495960118a413b984442082457f4 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Wed, 23 Oct 2019 14:26:37 +0200
 Subject: [PATCH] fuse: flush dirty data/metadata before non-truncate setattr
@@ -25,12 +25,13 @@ Tested-by: Giuseppe Scrivano <gscrivan@redhat.com>
 Fixes: 4d99ff8f12eb ("fuse: Turn writeback cache on")
 Cc: <stable@vger.kernel.org> # v3.15+
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/fuse/dir.c b/fs/fuse/dir.c
-index b77954a27538..54d638f9ba1c 100644
+index dd0f64f7bc06..0c4b6a41e385 100644
 --- a/fs/fuse/dir.c
 +++ b/fs/fuse/dir.c
-@@ -1522,6 +1522,19 @@ int fuse_do_setattr(struct dentry *dentry, struct iattr *attr,
+@@ -1476,6 +1476,19 @@ int fuse_do_setattr(struct dentry *dentry, struct iattr *attr,
  		is_truncate = true;
  	}
  

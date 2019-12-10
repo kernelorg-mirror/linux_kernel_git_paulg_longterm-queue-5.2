@@ -1,4 +1,4 @@
-From 42d7a9107d83223a5fcecc6732d626a6c074cbc2 Mon Sep 17 00:00:00 2001
+From 3df47773b406eb9dfc153ad23498edec54249909 Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 30 Sep 2019 15:48:12 -0300
 Subject: [PATCH] perf annotate: Fix arch specific ->init() failure errors
@@ -19,12 +19,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>,
 Cc: Will Deacon <will@kernel.org>
 Link: https://lkml.kernel.org/n/tip-pqx7srcv7tixgid251aeboj6@git.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/arch/arm/annotate/instructions.c b/tools/perf/arch/arm/annotate/instructions.c
-index e1d4b484cc4b..2ff6cedeb9c5 100644
+index f64516d5b23e..4708e185e7f5 100644
 --- a/tools/perf/arch/arm/annotate/instructions.c
 +++ b/tools/perf/arch/arm/annotate/instructions.c
-@@ -37,7 +37,7 @@ static int arm__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
+@@ -35,7 +35,7 @@ static int arm__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
  
  	arm = zalloc(sizeof(*arm));
  	if (!arm)
@@ -33,7 +34,7 @@ index e1d4b484cc4b..2ff6cedeb9c5 100644
  
  #define ARM_CONDS "(cc|cs|eq|ge|gt|hi|le|ls|lt|mi|ne|pl|vc|vs)"
  	err = regcomp(&arm->call_insn, "^blx?" ARM_CONDS "?$", REG_EXTENDED);
-@@ -59,5 +59,5 @@ out_free_call:
+@@ -57,5 +57,5 @@ static int arm__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
  	regfree(&arm->call_insn);
  out_free_arm:
  	free(arm);
@@ -41,10 +42,10 @@ index e1d4b484cc4b..2ff6cedeb9c5 100644
 +	return SYMBOL_ANNOTATE_ERRNO__ARCH_INIT_REGEXP;
  }
 diff --git a/tools/perf/arch/arm64/annotate/instructions.c b/tools/perf/arch/arm64/annotate/instructions.c
-index 43aa93ed8414..037e292ecd8e 100644
+index 8f70a1b282df..223e2f161f41 100644
 --- a/tools/perf/arch/arm64/annotate/instructions.c
 +++ b/tools/perf/arch/arm64/annotate/instructions.c
-@@ -95,7 +95,7 @@ static int arm64__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
+@@ -94,7 +94,7 @@ static int arm64__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
  
  	arm = zalloc(sizeof(*arm));
  	if (!arm)
@@ -53,7 +54,7 @@ index 43aa93ed8414..037e292ecd8e 100644
  
  	/* bl, blr */
  	err = regcomp(&arm->call_insn, "^blr?$", REG_EXTENDED);
-@@ -118,5 +118,5 @@ out_free_call:
+@@ -117,5 +117,5 @@ static int arm64__annotate_init(struct arch *arch, char *cpuid __maybe_unused)
  	regfree(&arm->call_insn);
  out_free_arm:
  	free(arm);
@@ -95,10 +96,10 @@ index 44f5aba78210..7eb5621c021d 100644
  	arch->initialized = true;
  	return err;
 diff --git a/tools/perf/util/annotate.c b/tools/perf/util/annotate.c
-index 1de1a7091c48..dc15352924f9 100644
+index bc0901d12809..83c2e34968ab 100644
 --- a/tools/perf/util/annotate.c
 +++ b/tools/perf/util/annotate.c
-@@ -1631,6 +1631,12 @@ int symbol__strerror_disassemble(struct symbol *sym __maybe_unused, struct map *
+@@ -1620,6 +1620,12 @@ int symbol__strerror_disassemble(struct symbol *sym __maybe_unused, struct map *
  	case SYMBOL_ANNOTATE_ERRNO__NO_LIBOPCODES_FOR_BPF:
  		scnprintf(buf, buflen, "Please link with binutils's libopcode to enable BPF annotation");
  		break;
@@ -112,7 +113,7 @@ index 1de1a7091c48..dc15352924f9 100644
  		scnprintf(buf, buflen, "Internal error: Invalid %d error code\n", errnum);
  		break;
 diff --git a/tools/perf/util/annotate.h b/tools/perf/util/annotate.h
-index d94be9140e31..116e21f49da6 100644
+index 5bc0cf655d37..a1191995fe77 100644
 --- a/tools/perf/util/annotate.h
 +++ b/tools/perf/util/annotate.h
 @@ -370,6 +370,8 @@ enum symbol_disassemble_errno {

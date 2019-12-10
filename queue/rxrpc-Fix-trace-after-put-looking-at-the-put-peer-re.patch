@@ -1,4 +1,4 @@
-From 55f6c98e3674ce16038a1949c3f9ca5a9a99f289 Mon Sep 17 00:00:00 2001
+From 7a21d22987eec3d82306816c3e31704169ff51bd Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 7 Oct 2019 10:58:29 +0100
 Subject: [PATCH] rxrpc: Fix trace-after-put looking at the put peer record
@@ -24,12 +24,13 @@ This can cause the following symptoms:
 Fixes: 1159d4b496f5 ("rxrpc: Add a tracepoint to track rxrpc_peer refcounting")
 Reported-by: syzbot+b9be979c55f2bea8ed30@syzkaller.appspotmail.com
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/trace/events/rxrpc.h b/include/trace/events/rxrpc.h
-index edc5c887a44c..45556fe771c3 100644
+index 0972c48d81d7..d19f8433d15f 100644
 --- a/include/trace/events/rxrpc.h
 +++ b/include/trace/events/rxrpc.h
-@@ -519,10 +519,10 @@ TRACE_EVENT(rxrpc_local,
+@@ -525,10 +525,10 @@ TRACE_EVENT(rxrpc_local,
  	    );
  
  TRACE_EVENT(rxrpc_peer,
@@ -42,7 +43,7 @@ index edc5c887a44c..45556fe771c3 100644
  
  	    TP_STRUCT__entry(
  		    __field(unsigned int,	peer		)
-@@ -532,7 +532,7 @@ TRACE_EVENT(rxrpc_peer,
+@@ -538,7 +538,7 @@ TRACE_EVENT(rxrpc_peer,
  			     ),
  
  	    TP_fast_assign(
@@ -52,10 +53,10 @@ index edc5c887a44c..45556fe771c3 100644
  		    __entry->usage = usage;
  		    __entry->where = where;
 diff --git a/net/rxrpc/peer_object.c b/net/rxrpc/peer_object.c
-index 9c3ac96f71cb..b700b7ecaa3d 100644
+index e6623a978922..64830d8c1fdb 100644
 --- a/net/rxrpc/peer_object.c
 +++ b/net/rxrpc/peer_object.c
-@@ -382,7 +382,7 @@ struct rxrpc_peer *rxrpc_get_peer(struct rxrpc_peer *peer)
+@@ -381,7 +381,7 @@ struct rxrpc_peer *rxrpc_get_peer(struct rxrpc_peer *peer)
  	int n;
  
  	n = atomic_inc_return(&peer->usage);
@@ -64,7 +65,7 @@ index 9c3ac96f71cb..b700b7ecaa3d 100644
  	return peer;
  }
  
-@@ -396,7 +396,7 @@ struct rxrpc_peer *rxrpc_get_peer_maybe(struct rxrpc_peer *peer)
+@@ -395,7 +395,7 @@ struct rxrpc_peer *rxrpc_get_peer_maybe(struct rxrpc_peer *peer)
  	if (peer) {
  		int n = atomic_fetch_add_unless(&peer->usage, 1, 0);
  		if (n > 0)

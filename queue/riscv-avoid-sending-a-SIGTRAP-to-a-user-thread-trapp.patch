@@ -1,4 +1,4 @@
-From e0c0fc18f10d5080cddde0e81505fd3e952c20c4 Mon Sep 17 00:00:00 2001
+From e424e1186b57be804c9d3d1362921b53a9028619 Mon Sep 17 00:00:00 2001
 From: Vincent Chen <vincent.chen@sifive.com>
 Date: Mon, 23 Sep 2019 08:45:15 +0800
 Subject: [PATCH] riscv: avoid sending a SIGTRAP to a user thread trapped in
@@ -15,12 +15,13 @@ Signed-off-by: Vincent Chen <vincent.chen@sifive.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 [paul.walmsley@sifive.com: fixed subject]
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/riscv/kernel/traps.c b/arch/riscv/kernel/traps.c
-index 055a937aca70..82f42a55451e 100644
+index 2001dda6c27a..1972edb13e40 100644
 --- a/arch/riscv/kernel/traps.c
 +++ b/arch/riscv/kernel/traps.c
-@@ -134,7 +134,7 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
+@@ -133,7 +133,7 @@ asmlinkage void do_trap_break(struct pt_regs *regs)
  			break;
  		case BUG_TRAP_TYPE_WARN:
  			regs->sepc += get_break_insn_length(regs->sepc);

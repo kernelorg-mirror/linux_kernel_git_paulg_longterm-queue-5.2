@@ -1,4 +1,4 @@
-From 8d8b83f5be2a3bdac3695a94e6cb5e50bd114869 Mon Sep 17 00:00:00 2001
+From 7bb632b9c8389cc18e79552909faac6ce5c0d759 Mon Sep 17 00:00:00 2001
 From: Quinn Tran <qutran@marvell.com>
 Date: Tue, 22 Oct 2019 12:36:43 -0700
 Subject: [PATCH] scsi: qla2xxx: Fix partial flash write of MBI
@@ -16,12 +16,13 @@ Signed-off-by: Quinn Tran <qutran@marvell.com>
 Signed-off-by: Girish Basrur <gbasrur@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_attr.c b/drivers/scsi/qla2xxx/qla_attr.c
-index 8b3015361428..8705ca6395e4 100644
+index 6b7b390b2e52..9584c5a48397 100644
 --- a/drivers/scsi/qla2xxx/qla_attr.c
 +++ b/drivers/scsi/qla2xxx/qla_attr.c
-@@ -440,9 +440,6 @@ qla2x00_sysfs_write_optrom_ctl(struct file *filp, struct kobject *kobj,
+@@ -441,9 +441,6 @@ qla2x00_sysfs_write_optrom_ctl(struct file *filp, struct kobject *kobj,
  		valid = 0;
  		if (ha->optrom_size == OPTROM_SIZE_2300 && start == 0)
  			valid = 1;
@@ -31,7 +32,7 @@ index 8b3015361428..8705ca6395e4 100644
  		else if (IS_QLA24XX_TYPE(ha) || IS_QLA25XX(ha))
  			valid = 1;
  		if (!valid) {
-@@ -489,8 +486,10 @@ qla2x00_sysfs_write_optrom_ctl(struct file *filp, struct kobject *kobj,
+@@ -491,8 +488,10 @@ qla2x00_sysfs_write_optrom_ctl(struct file *filp, struct kobject *kobj,
  		    "Writing flash region -- 0x%x/0x%x.\n",
  		    ha->optrom_region_start, ha->optrom_region_size);
  

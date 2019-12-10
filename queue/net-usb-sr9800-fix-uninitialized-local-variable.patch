@@ -1,4 +1,4 @@
-From 77b6d09f4ae66d42cd63b121af67780ae3d1a5e9 Mon Sep 17 00:00:00 2001
+From 13b860383e936401c8971148e9255cfef02cd06f Mon Sep 17 00:00:00 2001
 From: Valentin Vidic <vvidic@valentin-vidic.from.hr>
 Date: Tue, 15 Oct 2019 22:20:20 +0200
 Subject: [PATCH] net: usb: sr9800: fix uninitialized local variable
@@ -11,12 +11,13 @@ sr_read_cmd fails for some reason.
 Reported-by: syzbot+f1842130bbcfb335bac1@syzkaller.appspotmail.com
 Signed-off-by: Valentin Vidic <vvidic@valentin-vidic.from.hr>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/sr9800.c b/drivers/net/usb/sr9800.c
-index c5d4a0060124..681e0def6356 100644
+index 35f39f23d881..8f8c9ede88c2 100644
 --- a/drivers/net/usb/sr9800.c
 +++ b/drivers/net/usb/sr9800.c
-@@ -335,7 +335,7 @@ static void sr_set_multicast(struct net_device *net)
+@@ -336,7 +336,7 @@ static void sr_set_multicast(struct net_device *net)
  static int sr_mdio_read(struct net_device *net, int phy_id, int loc)
  {
  	struct usbnet *dev = netdev_priv(net);
