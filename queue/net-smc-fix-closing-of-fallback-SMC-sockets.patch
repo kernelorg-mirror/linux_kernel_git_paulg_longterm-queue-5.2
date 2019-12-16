@@ -1,4 +1,4 @@
-From f536dffc0b79738c3104af999318279dccbaa261 Mon Sep 17 00:00:00 2001
+From 2ed0efee6060cbee47949d1835d39ecd89920231 Mon Sep 17 00:00:00 2001
 From: Ursula Braun <ubraun@linux.ibm.com>
 Date: Wed, 23 Oct 2019 15:44:05 +0200
 Subject: [PATCH] net/smc: fix closing of fallback SMC sockets
@@ -22,7 +22,7 @@ Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/smc/af_smc.c b/net/smc/af_smc.c
-index 5b932583e407..d9566e84f2f9 100644
+index a3cc879d2589..6fb3ad8b4bdc 100644
 --- a/net/smc/af_smc.c
 +++ b/net/smc/af_smc.c
 @@ -123,6 +123,12 @@ struct proto smc_proto6 = {
@@ -35,10 +35,10 @@ index 5b932583e407..d9566e84f2f9 100644
 +	smc->clcsock->file = NULL;
 +}
 +
- static int __smc_release(struct smc_sock *smc)
+ static int smc_release(struct socket *sock)
  {
- 	struct sock *sk = &smc->sk;
-@@ -141,6 +147,7 @@ static int __smc_release(struct smc_sock *smc)
+ 	struct sock *sk = sock->sk;
+@@ -160,6 +166,7 @@ static int smc_release(struct socket *sock)
  		}
  		sk->sk_state = SMC_CLOSED;
  		sk->sk_state_change(sk);
