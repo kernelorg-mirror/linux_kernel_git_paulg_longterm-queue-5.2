@@ -1,4 +1,4 @@
-From ff2be865633e6fa523cd2db3b73197d795dec991 Mon Sep 17 00:00:00 2001
+From 41991d512e6752410a7dc9abe00829e7ece4f7d3 Mon Sep 17 00:00:00 2001
 From: Liam Girdwood <liam.r.girdwood@linux.intel.com>
 Date: Fri, 27 Sep 2019 15:05:36 -0500
 Subject: [PATCH] ASoC: SOF: Intel: initialise and verify FW crash dump data.
@@ -14,7 +14,7 @@ Link: https://lore.kernel.org/r/20190927200538.660-12-pierre-louis.bossart@linux
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/sof/intel/bdw.c b/sound/soc/sof/intel/bdw.c
-index e282179263e8..80e2826fb447 100644
+index 70d524ef9bc0..0ca3c1b55eeb 100644
 --- a/sound/soc/sof/intel/bdw.c
 +++ b/sound/soc/sof/intel/bdw.c
 @@ -37,6 +37,7 @@
@@ -37,7 +37,7 @@ index e282179263e8..80e2826fb447 100644
  	offset += xoops->arch_hdr.totalsize;
  	sof_mailbox_read(sdev, offset, panic_info, sizeof(*panic_info));
  
-@@ -451,6 +457,7 @@ static int bdw_probe(struct snd_sof_dev *sdev)
+@@ -588,6 +594,7 @@ static int bdw_probe(struct snd_sof_dev *sdev)
  	/* TODO: add offsets */
  	sdev->mmio_bar = BDW_DSP_BAR;
  	sdev->mailbox_bar = BDW_DSP_BAR;
@@ -46,7 +46,7 @@ index e282179263e8..80e2826fb447 100644
  	/* PCI base */
  	mmio = platform_get_resource(pdev, IORESOURCE_MEM,
 diff --git a/sound/soc/sof/intel/byt.c b/sound/soc/sof/intel/byt.c
-index 5e7a6aaa627a..a1e514f71739 100644
+index 39d1ae01c45d..73b1645ab971 100644
 --- a/sound/soc/sof/intel/byt.c
 +++ b/sound/soc/sof/intel/byt.c
 @@ -28,6 +28,7 @@
@@ -57,7 +57,7 @@ index 5e7a6aaa627a..a1e514f71739 100644
  
  /* DSP peripherals */
  #define DMAC0_OFFSET		0x098000
-@@ -126,6 +127,11 @@ static void byt_get_registers(struct snd_sof_dev *sdev,
+@@ -273,6 +274,11 @@ static void byt_get_registers(struct snd_sof_dev *sdev,
  	/* note: variable AR register array is not read */
  
  	/* then get panic info */
@@ -70,19 +70,19 @@ index 5e7a6aaa627a..a1e514f71739 100644
  	sof_mailbox_read(sdev, offset, panic_info, sizeof(*panic_info));
  
 diff --git a/sound/soc/sof/intel/hda.c b/sound/soc/sof/intel/hda.c
-index c72e9a09eee1..06e84679087b 100644
+index faf1a8ada091..b4853593ff1c 100644
 --- a/sound/soc/sof/intel/hda.c
 +++ b/sound/soc/sof/intel/hda.c
-@@ -35,6 +35,8 @@
- #define IS_CFL(pci) ((pci)->vendor == 0x8086 && (pci)->device == 0xa348)
- #define IS_CNL(pci) ((pci)->vendor == 0x8086 && (pci)->device == 0x9dc8)
+@@ -32,6 +32,8 @@
+ /* platform specific devices */
+ #include "shim.h"
  
 +#define EXCEPT_MAX_HDR_SIZE	0x400
 +
  /*
   * Debug
   */
-@@ -131,6 +133,11 @@ static void hda_dsp_get_registers(struct snd_sof_dev *sdev,
+@@ -116,6 +118,11 @@ static void hda_dsp_get_registers(struct snd_sof_dev *sdev,
  	/* note: variable AR register array is not read */
  
  	/* then get panic info */
