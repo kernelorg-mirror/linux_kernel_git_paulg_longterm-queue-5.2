@@ -1,9 +1,7 @@
-From foo@baz Wed 06 Nov 2019 03:23:18 PM CET
+From f1753bafe67aec0a8627264bc902dfebbf5c8c5b Mon Sep 17 00:00:00 2001
 From: Guillaume Nault <gnault@redhat.com>
 Date: Wed, 23 Oct 2019 18:39:04 +0200
-Subject: netns: fix GFP flags in rtnl_net_notifyid()
-
-From: Guillaume Nault <gnault@redhat.com>
+Subject: [PATCH] netns: fix GFP flags in rtnl_net_notifyid()
 
 [ Upstream commit d4e4fdf9e4a27c87edb79b1478955075be141f67 ]
 
@@ -37,17 +35,13 @@ Acked-by: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Acked-by: Pravin B Shelar <pshelar@ovn.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
----
- include/net/net_namespace.h |    2 +-
- net/core/dev.c              |    2 +-
- net/core/net_namespace.c    |   17 +++++++++--------
- net/core/rtnetlink.c        |   14 +++++++-------
- net/openvswitch/datapath.c  |   20 +++++++++++---------
- 5 files changed, 29 insertions(+), 26 deletions(-)
+[PG: use the v5.3.10 backported version here on v5.2.x]
 
+diff --git a/include/net/net_namespace.h b/include/net/net_namespace.h
+index 12689ddfc24c..3a78bc15423e 100644
 --- a/include/net/net_namespace.h
 +++ b/include/net/net_namespace.h
-@@ -333,7 +333,7 @@ static inline struct net *read_pnet(cons
+@@ -329,7 +329,7 @@ static inline struct net *read_pnet(const possible_net_t *pnet)
  #define __net_initconst	__initconst
  #endif
  
@@ -56,9 +50,11 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  int peernet2id(struct net *net, struct net *peer);
  bool peernet_has_id(struct net *net, struct net *peer);
  struct net *get_net_ns_by_id(struct net *net, int id);
+diff --git a/net/core/dev.c b/net/core/dev.c
+index 828ecca03c07..002d5d460495 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -9411,7 +9411,7 @@ int dev_change_net_namespace(struct net_
+@@ -9421,7 +9421,7 @@ int dev_change_net_namespace(struct net_device *dev, struct net *net, const char
  	call_netdevice_notifiers(NETDEV_UNREGISTER, dev);
  	rcu_barrier();
  
@@ -67,9 +63,11 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	/* If there is an ifindex conflict assign a new one */
  	if (__dev_get_by_index(net, dev->ifindex))
  		new_ifindex = dev_new_index(net);
+diff --git a/net/core/net_namespace.c b/net/core/net_namespace.c
+index 15f68842ac6b..95fd26c01c40 100644
 --- a/net/core/net_namespace.c
 +++ b/net/core/net_namespace.c
-@@ -245,11 +245,11 @@ static int __peernet2id(struct net *net,
+@@ -227,11 +227,11 @@ static int __peernet2id(struct net *net, struct net *peer)
  	return __peernet2id_alloc(net, peer, &no);
  }
  
@@ -83,7 +81,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  {
  	bool alloc = false, alive = false;
  	int id;
-@@ -268,7 +268,7 @@ int peernet2id_alloc(struct net *net, st
+@@ -250,7 +250,7 @@ int peernet2id_alloc(struct net *net, struct net *peer)
  	id = __peernet2id_alloc(net, peer, &alloc);
  	spin_unlock_bh(&net->nsid_lock);
  	if (alloc && id >= 0)
@@ -92,7 +90,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	if (alive)
  		put_net(peer);
  	return id;
-@@ -532,7 +532,8 @@ static void unhash_nsid(struct net *net,
+@@ -496,7 +496,8 @@ static void unhash_nsid(struct net *net, struct net *last)
  			idr_remove(&tmp->netns_ids, id);
  		spin_unlock_bh(&tmp->nsid_lock);
  		if (id >= 0)
@@ -102,7 +100,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  		if (tmp == last)
  			break;
  	}
-@@ -764,7 +765,7 @@ static int rtnl_net_newid(struct sk_buff
+@@ -722,7 +723,7 @@ static int rtnl_net_newid(struct sk_buff *skb, struct nlmsghdr *nlh,
  	err = alloc_netid(net, peer, nsid);
  	spin_unlock_bh(&net->nsid_lock);
  	if (err >= 0) {
@@ -111,7 +109,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  		err = 0;
  	} else if (err == -ENOSPC && nsid >= 0) {
  		err = -EEXIST;
-@@ -1051,7 +1052,7 @@ end:
+@@ -1009,7 +1010,7 @@ static int rtnl_net_dumpid(struct sk_buff *skb, struct netlink_callback *cb)
  	return err < 0 ? err : skb->len;
  }
  
@@ -120,7 +118,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  {
  	struct net_fill_args fillargs = {
  		.cmd = cmd,
-@@ -1060,7 +1061,7 @@ static void rtnl_net_notifyid(struct net
+@@ -1018,7 +1019,7 @@ static void rtnl_net_notifyid(struct net *net, int cmd, int id)
  	struct sk_buff *msg;
  	int err = -ENOMEM;
  
@@ -129,7 +127,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	if (!msg)
  		goto out;
  
-@@ -1068,7 +1069,7 @@ static void rtnl_net_notifyid(struct net
+@@ -1026,7 +1027,7 @@ static void rtnl_net_notifyid(struct net *net, int cmd, int id)
  	if (err < 0)
  		goto err_out;
  
@@ -138,9 +136,11 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	return;
  
  err_out:
+diff --git a/net/core/rtnetlink.c b/net/core/rtnetlink.c
+index cec60583931f..27478891adac 100644
 --- a/net/core/rtnetlink.c
 +++ b/net/core/rtnetlink.c
-@@ -1523,7 +1523,7 @@ static noinline_for_stack int nla_put_if
+@@ -1515,7 +1515,7 @@ static noinline_for_stack int nla_put_ifalias(struct sk_buff *skb,
  
  static int rtnl_fill_link_netnsid(struct sk_buff *skb,
  				  const struct net_device *dev,
@@ -149,7 +149,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  {
  	bool put_iflink = false;
  
-@@ -1531,7 +1531,7 @@ static int rtnl_fill_link_netnsid(struct
+@@ -1523,7 +1523,7 @@ static int rtnl_fill_link_netnsid(struct sk_buff *skb,
  		struct net *link_net = dev->rtnl_link_ops->get_link_net(dev);
  
  		if (!net_eq(dev_net(dev), link_net)) {
@@ -158,7 +158,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  
  			if (nla_put_s32(skb, IFLA_LINK_NETNSID, id))
  				return -EMSGSIZE;
-@@ -1589,7 +1589,7 @@ static int rtnl_fill_ifinfo(struct sk_bu
+@@ -1581,7 +1581,7 @@ static int rtnl_fill_ifinfo(struct sk_buff *skb,
  			    int type, u32 pid, u32 seq, u32 change,
  			    unsigned int flags, u32 ext_filter_mask,
  			    u32 event, int *new_nsid, int new_ifindex,
@@ -167,7 +167,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  {
  	struct ifinfomsg *ifm;
  	struct nlmsghdr *nlh;
-@@ -1681,7 +1681,7 @@ static int rtnl_fill_ifinfo(struct sk_bu
+@@ -1673,7 +1673,7 @@ static int rtnl_fill_ifinfo(struct sk_buff *skb,
  			goto nla_put_failure;
  	}
  
@@ -176,7 +176,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  		goto nla_put_failure;
  
  	if (new_nsid &&
-@@ -2001,7 +2001,7 @@ walk_entries:
+@@ -1992,7 +1992,7 @@ static int rtnl_dump_ifinfo(struct sk_buff *skb, struct netlink_callback *cb)
  					       NETLINK_CB(cb->skb).portid,
  					       nlh->nlmsg_seq, 0, flags,
  					       ext_filter_mask, 0, NULL, 0,
@@ -185,7 +185,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  
  			if (err < 0) {
  				if (likely(skb->len))
-@@ -3359,7 +3359,7 @@ static int rtnl_getlink(struct sk_buff *
+@@ -3350,7 +3350,7 @@ static int rtnl_getlink(struct sk_buff *skb, struct nlmsghdr *nlh,
  	err = rtnl_fill_ifinfo(nskb, dev, net,
  			       RTM_NEWLINK, NETLINK_CB(skb).portid,
  			       nlh->nlmsg_seq, 0, 0, ext_filter_mask,
@@ -194,7 +194,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	if (err < 0) {
  		/* -EMSGSIZE implies BUG in if_nlmsg_size */
  		WARN_ON(err == -EMSGSIZE);
-@@ -3471,7 +3471,7 @@ struct sk_buff *rtmsg_ifinfo_build_skb(i
+@@ -3462,7 +3462,7 @@ struct sk_buff *rtmsg_ifinfo_build_skb(int type, struct net_device *dev,
  
  	err = rtnl_fill_ifinfo(skb, dev, dev_net(dev),
  			       type, 0, 0, change, 0, 0, event,
@@ -203,9 +203,11 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	if (err < 0) {
  		/* -EMSGSIZE implies BUG in if_nlmsg_size() */
  		WARN_ON(err == -EMSGSIZE);
+diff --git a/net/openvswitch/datapath.c b/net/openvswitch/datapath.c
+index c29e9f766bd3..e5d477c490e0 100644
 --- a/net/openvswitch/datapath.c
 +++ b/net/openvswitch/datapath.c
-@@ -1850,7 +1850,7 @@ static struct genl_family dp_datapath_ge
+@@ -1849,7 +1849,7 @@ static struct genl_family dp_datapath_genl_family __ro_after_init = {
  /* Called with ovs_mutex or RCU read lock. */
  static int ovs_vport_cmd_fill_info(struct vport *vport, struct sk_buff *skb,
  				   struct net *net, u32 portid, u32 seq,
@@ -214,7 +216,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  {
  	struct ovs_header *ovs_header;
  	struct ovs_vport_stats vport_stats;
-@@ -1871,7 +1871,7 @@ static int ovs_vport_cmd_fill_info(struc
+@@ -1870,7 +1870,7 @@ static int ovs_vport_cmd_fill_info(struct vport *vport, struct sk_buff *skb,
  		goto nla_put_failure;
  
  	if (!net_eq(net, dev_net(vport->dev))) {
@@ -223,7 +225,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  
  		if (nla_put_s32(skb, OVS_VPORT_ATTR_NETNSID, id))
  			goto nla_put_failure;
-@@ -1912,11 +1912,12 @@ struct sk_buff *ovs_vport_cmd_build_info
+@@ -1911,11 +1911,12 @@ struct sk_buff *ovs_vport_cmd_build_info(struct vport *vport, struct net *net,
  	struct sk_buff *skb;
  	int retval;
  
@@ -238,16 +240,16 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	BUG_ON(retval < 0);
  
  	return skb;
-@@ -2058,7 +2059,7 @@ restart:
+@@ -2048,7 +2049,7 @@ static int ovs_vport_cmd_new(struct sk_buff *skb, struct genl_info *info)
  
  	err = ovs_vport_cmd_fill_info(vport, reply, genl_info_net(info),
  				      info->snd_portid, info->snd_seq, 0,
 -				      OVS_VPORT_CMD_NEW);
 +				      OVS_VPORT_CMD_NEW, GFP_KERNEL);
  
- 	new_headroom = netdev_get_fwd_headroom(vport->dev);
- 
-@@ -2119,7 +2120,7 @@ static int ovs_vport_cmd_set(struct sk_b
+ 	if (netdev_get_fwd_headroom(vport->dev) > dp->max_headroom)
+ 		update_headroom(dp);
+@@ -2107,7 +2108,7 @@ static int ovs_vport_cmd_set(struct sk_buff *skb, struct genl_info *info)
  
  	err = ovs_vport_cmd_fill_info(vport, reply, genl_info_net(info),
  				      info->snd_portid, info->snd_seq, 0,
@@ -256,7 +258,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	BUG_ON(err < 0);
  
  	ovs_unlock();
-@@ -2159,7 +2160,7 @@ static int ovs_vport_cmd_del(struct sk_b
+@@ -2146,7 +2147,7 @@ static int ovs_vport_cmd_del(struct sk_buff *skb, struct genl_info *info)
  
  	err = ovs_vport_cmd_fill_info(vport, reply, genl_info_net(info),
  				      info->snd_portid, info->snd_seq, 0,
@@ -265,7 +267,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	BUG_ON(err < 0);
  
  	/* the vport deletion may trigger dp headroom update */
-@@ -2206,7 +2207,7 @@ static int ovs_vport_cmd_get(struct sk_b
+@@ -2188,7 +2189,7 @@ static int ovs_vport_cmd_get(struct sk_buff *skb, struct genl_info *info)
  		goto exit_unlock_free;
  	err = ovs_vport_cmd_fill_info(vport, reply, genl_info_net(info),
  				      info->snd_portid, info->snd_seq, 0,
@@ -274,7 +276,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	BUG_ON(err < 0);
  	rcu_read_unlock();
  
-@@ -2242,7 +2243,8 @@ static int ovs_vport_cmd_dump(struct sk_
+@@ -2224,7 +2225,8 @@ static int ovs_vport_cmd_dump(struct sk_buff *skb, struct netlink_callback *cb)
  						    NETLINK_CB(cb->skb).portid,
  						    cb->nlh->nlmsg_seq,
  						    NLM_F_MULTI,
@@ -284,3 +286,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  				goto out;
  
  			j++;
+-- 
+2.7.4
+
