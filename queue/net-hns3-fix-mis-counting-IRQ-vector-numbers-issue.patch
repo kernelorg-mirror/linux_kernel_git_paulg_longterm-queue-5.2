@@ -1,4 +1,4 @@
-From 580a05f9d4ada3bfb689140d0efec1efdb8a48da Mon Sep 17 00:00:00 2001
+From 5287db4cbd3d7b949337f9a1975c4c295ee527a0 Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Fri, 18 Oct 2019 11:42:59 +0800
 Subject: [PATCH] net: hns3: fix mis-counting IRQ vector numbers issue
@@ -22,7 +22,7 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hnae3.h b/drivers/net/ethernet/hisilicon/hns3/hnae3.h
-index c4b7bf851a28..75ccc1e7076b 100644
+index ad21b0ef1946..b43ef9f0857d 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hnae3.h
 +++ b/drivers/net/ethernet/hisilicon/hns3/hnae3.h
 @@ -32,6 +32,8 @@
@@ -35,10 +35,10 @@ index c4b7bf851a28..75ccc1e7076b 100644
  #define HNAE3_DEV_ID_GE				0xA220
  #define HNAE3_DEV_ID_25GE			0xA221
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-index fd7f94372ff0..e02e01bd9eff 100644
+index f2bffc05e902..8d0123f79ffe 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-@@ -906,6 +906,9 @@ static int hclge_query_pf_resource(struct hclge_dev *hdev)
+@@ -796,6 +796,9 @@ static int hclge_query_pf_resource(struct hclge_dev *hdev)
  		hnae3_get_field(__le16_to_cpu(req->pf_intr_vector_number),
  				HCLGE_PF_VEC_NUM_M, HCLGE_PF_VEC_NUM_S);
  
@@ -48,7 +48,7 @@ index fd7f94372ff0..e02e01bd9eff 100644
  		/* PF should have NIC vectors and Roce vectors,
  		 * NIC vectors are queued before Roce vectors.
  		 */
-@@ -915,6 +918,15 @@ static int hclge_query_pf_resource(struct hclge_dev *hdev)
+@@ -805,6 +808,15 @@ static int hclge_query_pf_resource(struct hclge_dev *hdev)
  		hdev->num_msi =
  		hnae3_get_field(__le16_to_cpu(req->pf_intr_vector_number),
  				HCLGE_PF_VEC_NUM_M, HCLGE_PF_VEC_NUM_S);
@@ -64,7 +64,7 @@ index fd7f94372ff0..e02e01bd9eff 100644
  	}
  
  	return 0;
-@@ -1507,6 +1519,10 @@ static int  hclge_assign_tqp(struct hclge_vport *vport, u16 num_tqps)
+@@ -1385,6 +1397,10 @@ static int  hclge_assign_tqp(struct hclge_vport *vport, u16 num_tqps)
  	kinfo->rss_size = min_t(u16, hdev->rss_size_max,
  				vport->alloc_tqps / hdev->tm_info.num_tc);
  
@@ -75,7 +75,7 @@ index fd7f94372ff0..e02e01bd9eff 100644
  	return 0;
  }
  
-@@ -2285,7 +2301,8 @@ static int hclge_init_msi(struct hclge_dev *hdev)
+@@ -2112,7 +2128,8 @@ static int hclge_init_msi(struct hclge_dev *hdev)
  	int vectors;
  	int i;
  
@@ -85,7 +85,7 @@ index fd7f94372ff0..e02e01bd9eff 100644
  					PCI_IRQ_MSI | PCI_IRQ_MSIX);
  	if (vectors < 0) {
  		dev_err(&pdev->dev,
-@@ -2300,6 +2317,7 @@ static int hclge_init_msi(struct hclge_dev *hdev)
+@@ -2127,6 +2144,7 @@ static int hclge_init_msi(struct hclge_dev *hdev)
  
  	hdev->num_msi = vectors;
  	hdev->num_msi_left = vectors;
@@ -93,7 +93,7 @@ index fd7f94372ff0..e02e01bd9eff 100644
  	hdev->base_msi_vector = pdev->irq;
  	hdev->roce_base_vector = hdev->base_msi_vector +
  				hdev->roce_base_msix_offset;
-@@ -3903,6 +3921,7 @@ static int hclge_get_vector(struct hnae3_handle *handle, u16 vector_num,
+@@ -3561,6 +3579,7 @@ static int hclge_get_vector(struct hnae3_handle *handle, u16 vector_num,
  	int alloc = 0;
  	int i, j;
  
@@ -102,10 +102,10 @@ index fd7f94372ff0..e02e01bd9eff 100644
  
  	for (j = 0; j < vector_num; j++) {
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
-index 3e9574a9e22d..c3d56b872ed7 100644
+index dd06b11187b0..390cbb77e778 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
-@@ -763,6 +763,7 @@ struct hclge_dev {
+@@ -761,6 +761,7 @@ struct hclge_dev {
  	u32 base_msi_vector;
  	u16 *vector_status;
  	int *vector_irq;
@@ -114,13 +114,15 @@ index 3e9574a9e22d..c3d56b872ed7 100644
  	int roce_base_vector;
  
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_tm.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_tm.c
-index 9f0e35f27789..62399cc1c5a6 100644
+index 0d53062f7bb5..9fa0f85daf98 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_tm.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_tm.c
-@@ -537,9 +537,16 @@ static void hclge_tm_vport_tc_info_update(struct hclge_vport *vport)
+@@ -539,8 +539,16 @@ static void hclge_tm_vport_tc_info_update(struct hclge_vport *vport)
  		kinfo->rss_size = kinfo->req_rss_size;
  	} else if (kinfo->rss_size > max_rss_size ||
  		   (!kinfo->req_rss_size && kinfo->rss_size < max_rss_size)) {
+-		dev_info(&hdev->pdev->dev, "rss changes from %d to %d\n",
+-			 kinfo->rss_size, max_rss_size);
 +		/* if user not set rss, the rss_size should compare with the
 +		 * valid msi numbers to ensure one to one map between tqp and
 +		 * irq as default.
@@ -130,17 +132,15 @@ index 9f0e35f27789..62399cc1c5a6 100644
 +					     (hdev->num_nic_msi - 1) /
 +					     kinfo->num_tc);
 +
- 		/* Set to the maximum specification value (max_rss_size). */
--		dev_info(&hdev->pdev->dev, "rss changes from %d to %d\n",
--			 kinfo->rss_size, max_rss_size);
++		/* Set to the maximum specification value (max_rss_size). */
  		kinfo->rss_size = max_rss_size;
  	}
  
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
-index e3090b3dab1d..7d7e712691b9 100644
+index 3b02745605d4..48d943ae18be 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
-@@ -411,6 +411,13 @@ static int hclgevf_knic_setup(struct hclgevf_dev *hdev)
+@@ -409,6 +409,13 @@ static int hclgevf_knic_setup(struct hclgevf_dev *hdev)
  		kinfo->tqp[i] = &hdev->htqp[i].q;
  	}
  
@@ -154,7 +154,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  	return 0;
  }
  
-@@ -502,6 +509,7 @@ static int hclgevf_get_vector(struct hnae3_handle *handle, u16 vector_num,
+@@ -504,6 +511,7 @@ static int hclgevf_get_vector(struct hnae3_handle *handle, u16 vector_num,
  	int alloc = 0;
  	int i, j;
  
@@ -162,7 +162,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  	vector_num = min(hdev->num_msi_left, vector_num);
  
  	for (j = 0; j < vector_num; j++) {
-@@ -2246,13 +2254,14 @@ static int hclgevf_init_msi(struct hclgevf_dev *hdev)
+@@ -2146,13 +2154,14 @@ static int hclgevf_init_msi(struct hclgevf_dev *hdev)
  	int vectors;
  	int i;
  
@@ -179,7 +179,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  						PCI_IRQ_MSI | PCI_IRQ_MSIX);
  
  	if (vectors < 0) {
-@@ -2268,6 +2277,7 @@ static int hclgevf_init_msi(struct hclgevf_dev *hdev)
+@@ -2168,6 +2177,7 @@ static int hclgevf_init_msi(struct hclgevf_dev *hdev)
  
  	hdev->num_msi = vectors;
  	hdev->num_msi_left = vectors;
@@ -187,7 +187,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  	hdev->base_msi_vector = pdev->irq;
  	hdev->roce_base_vector = pdev->irq + hdev->roce_base_msix_offset;
  
-@@ -2533,7 +2543,7 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
+@@ -2419,7 +2429,7 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
  
  	req = (struct hclgevf_query_res_cmd *)desc.data;
  
@@ -196,7 +196,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  		hdev->roce_base_msix_offset =
  		hnae3_get_field(__le16_to_cpu(req->msixcap_localid_ba_rocee),
  				HCLGEVF_MSIX_OFT_ROCEE_M,
-@@ -2542,6 +2552,9 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
+@@ -2428,6 +2438,9 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
  		hnae3_get_field(__le16_to_cpu(req->vf_intr_vector_number),
  				HCLGEVF_VEC_NUM_M, HCLGEVF_VEC_NUM_S);
  
@@ -206,7 +206,7 @@ index e3090b3dab1d..7d7e712691b9 100644
  		/* VF should have NIC vectors and Roce vectors, NIC vectors
  		 * are queued before Roce vectors. The offset is fixed to 64.
  		 */
-@@ -2551,6 +2564,15 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
+@@ -2437,6 +2450,15 @@ static int hclgevf_query_vf_resource(struct hclgevf_dev *hdev)
  		hdev->num_msi =
  		hnae3_get_field(__le16_to_cpu(req->vf_intr_vector_number),
  				HCLGEVF_VEC_NUM_M, HCLGEVF_VEC_NUM_S);
@@ -223,10 +223,10 @@ index e3090b3dab1d..7d7e712691b9 100644
  
  	return 0;
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
-index bdde3afc286b..2b8d6bc6d224 100644
+index cc52f54f8c08..d6798e07a8b4 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
-@@ -270,6 +270,7 @@ struct hclgevf_dev {
+@@ -258,6 +258,7 @@ struct hclgevf_dev {
  	u16 num_msi;
  	u16 num_msi_left;
  	u16 num_msi_used;
