@@ -1,4 +1,4 @@
-From 0b834ba00ab5337e938c727e216e1f5249794717 Mon Sep 17 00:00:00 2001
+From 52752b65dc62ae78762eef153bd911f9a068440c Mon Sep 17 00:00:00 2001
 From: Paolo Abeni <pabeni@redhat.com>
 Date: Sat, 26 Oct 2019 11:53:39 +0200
 Subject: [PATCH] ipv4: fix route update on metric change.
@@ -45,12 +45,13 @@ Reported-and-suggested-by: Beniamino Galvani <bgalvani@redhat.com>
 Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_frontend.c b/net/ipv4/fib_frontend.c
-index dde77f72e03e..71c78d223dfd 100644
+index e54c2bcbb465..48137d37695e 100644
 --- a/net/ipv4/fib_frontend.c
 +++ b/net/ipv4/fib_frontend.c
-@@ -1148,7 +1148,7 @@ void fib_modify_prefix_metric(struct in_ifaddr *ifa, u32 new_metric)
+@@ -1105,7 +1105,7 @@ void fib_modify_prefix_metric(struct in_ifaddr *ifa, u32 new_metric)
  	if (!(dev->flags & IFF_UP) ||
  	    ifa->ifa_flags & (IFA_F_SECONDARY | IFA_F_NOPREFIXROUTE) ||
  	    ipv4_is_zeronet(prefix) ||

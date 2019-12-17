@@ -1,4 +1,4 @@
-From 39b65fbb813089e366b376bd8acc300b6fd646dc Mon Sep 17 00:00:00 2001
+From c4829c0de7f8601cb26720f55f7dd7dbaf814dcb Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Thu, 26 Sep 2019 11:14:26 +0300
 Subject: [PATCH] pinctrl: ns2: Fix off by one bugs in ns2_pinmux_enable()
@@ -15,9 +15,10 @@ Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Link: https://lore.kernel.org/r/20190926081426.GB2332@mwanda
 Acked-by: Scott Branden <scott.branden@broadcom.com>
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/bcm/pinctrl-ns2-mux.c b/drivers/pinctrl/bcm/pinctrl-ns2-mux.c
-index 2bf6af7df7d9..9fabc451550e 100644
+index 4b5cf0e0f16e..951090faa6a9 100644
 --- a/drivers/pinctrl/bcm/pinctrl-ns2-mux.c
 +++ b/drivers/pinctrl/bcm/pinctrl-ns2-mux.c
 @@ -640,8 +640,8 @@ static int ns2_pinmux_enable(struct pinctrl_dev *pctrl_dev,

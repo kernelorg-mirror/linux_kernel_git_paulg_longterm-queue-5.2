@@ -1,4 +1,4 @@
-From 137a0dbe3426fd7bcfe3f8117b36a87b3590e4eb Mon Sep 17 00:00:00 2001
+From b192ff3d10ba6b740f1eba6d055bfdcf7cf6d63b Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 23 Oct 2019 22:44:49 -0700
 Subject: [PATCH] udp: use skb_queue_empty_lockless()
@@ -60,12 +60,13 @@ Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 0
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/udp.c b/net/ipv4/udp.c
-index 14bc654b6842..2cc259736c2e 100644
+index c42f7002bba0..b3a3208e5e25 100644
 --- a/net/ipv4/udp.c
 +++ b/net/ipv4/udp.c
-@@ -1577,7 +1577,7 @@ static int first_packet_length(struct sock *sk)
+@@ -1600,7 +1600,7 @@ static int first_packet_length(struct sock *sk)
  
  	spin_lock_bh(&rcvq->lock);
  	skb = __first_packet_length(sk, rcvq, &total);
@@ -74,7 +75,7 @@ index 14bc654b6842..2cc259736c2e 100644
  		spin_lock(&sk_queue->lock);
  		skb_queue_splice_tail_init(sk_queue, rcvq);
  		spin_unlock(&sk_queue->lock);
-@@ -1650,7 +1650,7 @@ struct sk_buff *__skb_recv_udp(struct sock *sk, unsigned int flags,
+@@ -1673,7 +1673,7 @@ struct sk_buff *__skb_recv_udp(struct sock *sk, unsigned int flags,
  				return skb;
  			}
  
@@ -83,7 +84,7 @@ index 14bc654b6842..2cc259736c2e 100644
  				spin_unlock_bh(&queue->lock);
  				goto busy_check;
  			}
-@@ -1676,7 +1676,7 @@ struct sk_buff *__skb_recv_udp(struct sock *sk, unsigned int flags,
+@@ -1699,7 +1699,7 @@ struct sk_buff *__skb_recv_udp(struct sock *sk, unsigned int flags,
  				break;
  
  			sk_busy_loop(sk, flags & MSG_DONTWAIT);

@@ -1,4 +1,4 @@
-From 38b4fe320119859c11b1dc06f6b4987a16344fa1 Mon Sep 17 00:00:00 2001
+From 717fa6516e96691d2f8c1d0db60ee12e0031f36e Mon Sep 17 00:00:00 2001
 From: Andrew Lunn <andrew@lunn.ch>
 Date: Thu, 17 Oct 2019 21:29:26 +0200
 Subject: [PATCH] net: usb: lan78xx: Connect PHY before registering MAC
@@ -17,12 +17,13 @@ Reported-by: Daniel Wagner <dwagner@suse.de>
 Signed-off-by: Andrew Lunn <andrew@lunn.ch>
 Tested-by: Daniel Wagner <dwagner@suse.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index 58f5a219fb65..62948098191f 100644
+index dd9b3f4c4561..7dd6289b1ffc 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -3782,10 +3782,14 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3792,10 +3792,14 @@ static int lan78xx_probe(struct usb_interface *intf,
  	/* driver requires remote-wakeup capability during autosuspend. */
  	intf->needs_remote_wakeup = 1;
  
@@ -38,7 +39,7 @@ index 58f5a219fb65..62948098191f 100644
  	}
  
  	usb_set_intfdata(intf, dev);
-@@ -3798,14 +3802,10 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3808,14 +3812,10 @@ static int lan78xx_probe(struct usb_interface *intf,
  	pm_runtime_set_autosuspend_delay(&udev->dev,
  					 DEFAULT_AUTOSUSPEND_DELAY);
  

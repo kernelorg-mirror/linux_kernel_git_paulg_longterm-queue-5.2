@@ -1,4 +1,4 @@
-From 67e15fa5b487adb9b78a92789eeff2d6ec8f5cee Mon Sep 17 00:00:00 2001
+From d6940a823dd4a15eaa2ab68a171ffea05fdef8f8 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Sat, 31 Aug 2019 17:01:58 +0100
 Subject: [PATCH] ARM: mm: fix alignment handler faults under memory pressure
@@ -15,12 +15,13 @@ Use get_user() to read the instruction instead.
 Reported-by: Jing Xiangfeng <jingxiangfeng@huawei.com>
 Fixes: b255188f90e2 ("ARM: fix scheduling while atomic warning in alignment handling code")
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mm/alignment.c b/arch/arm/mm/alignment.c
-index 04b36436cbc0..6587432faf05 100644
+index 6067fa4de22b..529f54d94709 100644
 --- a/arch/arm/mm/alignment.c
 +++ b/arch/arm/mm/alignment.c
-@@ -767,6 +767,36 @@ do_alignment_t32_to_handler(unsigned long *pinstr, struct pt_regs *regs,
+@@ -765,6 +765,36 @@ do_alignment_t32_to_handler(unsigned long *pinstr, struct pt_regs *regs,
  	return NULL;
  }
  
@@ -57,7 +58,7 @@ index 04b36436cbc0..6587432faf05 100644
  static int
  do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
  {
-@@ -774,10 +804,10 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
+@@ -772,10 +802,10 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
  	unsigned long instr = 0, instrptr;
  	int (*handler)(unsigned long addr, unsigned long instr, struct pt_regs *regs);
  	unsigned int type;
@@ -69,7 +70,7 @@ index 04b36436cbc0..6587432faf05 100644
  
  	if (interrupts_enabled(regs))
  		local_irq_enable();
-@@ -786,15 +816,14 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
+@@ -784,15 +814,14 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
  
  	if (thumb_mode(regs)) {
  		u16 *ptr = (u16 *)(instrptr & ~1);
@@ -89,7 +90,7 @@ index 04b36436cbc0..6587432faf05 100644
  				instr = __opcode_thumb32_compose(tinstr, tinst2);
  				thumb2_32b = 1;
  			} else {
-@@ -803,8 +832,7 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
+@@ -801,8 +830,7 @@ do_alignment(unsigned long addr, unsigned int fsr, struct pt_regs *regs)
  			}
  		}
  	} else {

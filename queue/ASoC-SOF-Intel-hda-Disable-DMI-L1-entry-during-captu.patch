@@ -1,4 +1,4 @@
-From 43b2ab9009b13bfff47fcc1893de9244b39bdd54 Mon Sep 17 00:00:00 2001
+From 4b6e757b6c3b5dc6f3c04140cb4393f9a3b3ada4 Mon Sep 17 00:00:00 2001
 From: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Date: Fri, 27 Sep 2019 15:05:38 -0500
 Subject: [PATCH] ASoC: SOF: Intel: hda: Disable DMI L1 entry during capture
@@ -15,12 +15,13 @@ Signed-off-by: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20190927200538.660-14-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/sof/intel/Kconfig b/sound/soc/sof/intel/Kconfig
-index 479ba249e219..d62f51d33be1 100644
+index b86b5f9783fd..8b5cd8ef260b 100644
 --- a/sound/soc/sof/intel/Kconfig
 +++ b/sound/soc/sof/intel/Kconfig
-@@ -273,6 +273,16 @@ config SND_SOC_SOF_HDA_AUDIO_CODEC
+@@ -209,6 +209,16 @@ config SND_SOC_SOF_HDA_AUDIO_CODEC
  	  Say Y if you want to enable HDAudio codecs with SOF.
  	  If unsure select "N".
  
@@ -38,7 +39,7 @@ index 479ba249e219..d62f51d33be1 100644
  
  config SND_SOC_SOF_HDA_LINK_BASELINE
 diff --git a/sound/soc/sof/intel/hda-ctrl.c b/sound/soc/sof/intel/hda-ctrl.c
-index bc41028a7a01..df1909e1d950 100644
+index 07bc123112c9..5946c7e289d1 100644
 --- a/sound/soc/sof/intel/hda-ctrl.c
 +++ b/sound/soc/sof/intel/hda-ctrl.c
 @@ -139,20 +139,16 @@ void hda_dsp_ctrl_misc_clock_gating(struct snd_sof_dev *sdev, bool enable)
@@ -67,10 +68,10 @@ index bc41028a7a01..df1909e1d950 100644
  	/* enable/disable audio dsp power gating */
  	val = enable ? 0 : PCI_PGCTL_ADSPPGD;
 diff --git a/sound/soc/sof/intel/hda-stream.c b/sound/soc/sof/intel/hda-stream.c
-index ad8d41f22e92..2c7447188402 100644
+index c92006f89499..d72e1e1fa38e 100644
 --- a/sound/soc/sof/intel/hda-stream.c
 +++ b/sound/soc/sof/intel/hda-stream.c
-@@ -185,6 +185,17 @@ hda_dsp_stream_get(struct snd_sof_dev *sdev, int direction)
+@@ -177,6 +177,17 @@ hda_dsp_stream_get(struct snd_sof_dev *sdev, int direction)
  			direction == SNDRV_PCM_STREAM_PLAYBACK ?
  			"playback" : "capture");
  
@@ -88,7 +89,7 @@ index ad8d41f22e92..2c7447188402 100644
  	return stream;
  }
  
-@@ -193,23 +204,43 @@ int hda_dsp_stream_put(struct snd_sof_dev *sdev, int direction, int stream_tag)
+@@ -185,23 +196,43 @@ int hda_dsp_stream_put(struct snd_sof_dev *sdev, int direction, int stream_tag)
  {
  	struct hdac_bus *bus = sof_to_bus(sdev);
  	struct hdac_stream *s;
@@ -140,7 +141,7 @@ index ad8d41f22e92..2c7447188402 100644
  
  int hda_dsp_stream_trigger(struct snd_sof_dev *sdev,
 diff --git a/sound/soc/sof/intel/hda.h b/sound/soc/sof/intel/hda.h
-index 5591841a1b6f..23e430d3e056 100644
+index 92d45c43b4b1..137f2faf4726 100644
 --- a/sound/soc/sof/intel/hda.h
 +++ b/sound/soc/sof/intel/hda.h
 @@ -39,7 +39,6 @@
@@ -151,7 +152,7 @@ index 5591841a1b6f..23e430d3e056 100644
  
  /* SOF_HDA_GCTL register bist */
  #define SOF_HDA_GCTL_RESET		BIT(0)
-@@ -228,6 +227,10 @@
+@@ -221,6 +220,10 @@
  #define HDA_DSP_REG_HIPCIE		(HDA_DSP_IPC_BASE + 0x0C)
  #define HDA_DSP_REG_HIPCCTL		(HDA_DSP_IPC_BASE + 0x10)
  

@@ -1,4 +1,4 @@
-From 9df86bdb6746d7fcfc2fda715f7a7c3d0ddb2654 Mon Sep 17 00:00:00 2001
+From 3d4a4cfb4ef73186cecbf4e2023cd4d7420b79e8 Mon Sep 17 00:00:00 2001
 From: Maxim Mikityanskiy <maximmi@mellanox.com>
 Date: Mon, 16 Sep 2019 14:54:20 +0300
 Subject: [PATCH] net/mlx5e: Fix handling of compressed CQEs in case of low
@@ -34,12 +34,13 @@ compression and busy_poll/busy_read were enabled.
 Fixes: 7219ab34f184 ("net/mlx5e: CQE compression")
 Signed-off-by: Maxim Mikityanskiy <maximmi@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_rx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_rx.c
-index d6a547238de0..82cffb3a9964 100644
+index 8a5f9411cac6..6c0491abf6e2 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_rx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_rx.c
-@@ -1386,8 +1386,11 @@ int mlx5e_poll_rx_cq(struct mlx5e_cq *cq, int budget)
+@@ -1312,8 +1312,11 @@ int mlx5e_poll_rx_cq(struct mlx5e_cq *cq, int budget)
  	if (unlikely(!test_bit(MLX5E_RQ_STATE_ENABLED, &rq->state)))
  		return 0;
  

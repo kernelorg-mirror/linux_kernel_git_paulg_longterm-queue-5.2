@@ -1,4 +1,4 @@
-From d46b0da7a33dd8c99d969834f682267a45444ab3 Mon Sep 17 00:00:00 2001
+From 7a3552d0d99303b4de2153303e15f2afcab22c21 Mon Sep 17 00:00:00 2001
 From: Dave Wysochanski <dwysocha@redhat.com>
 Date: Wed, 23 Oct 2019 05:02:33 -0400
 Subject: [PATCH] cifs: Fix cifsInodeInfo lock_sem deadlock when reconnect
@@ -35,12 +35,13 @@ Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Suggested-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Reviewed--by: Ronnie Sahlberg <lsahlber@redhat.com>
 Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/cifsglob.h b/fs/cifs/cifsglob.h
-index 50dfd9049370..d78bfcc19156 100644
+index 85aa1bc930f1..7b98889d4308 100644
 --- a/fs/cifs/cifsglob.h
 +++ b/fs/cifs/cifsglob.h
-@@ -1391,6 +1391,11 @@ void cifsFileInfo_put(struct cifsFileInfo *cifs_file);
+@@ -1376,6 +1376,11 @@ void cifsFileInfo_put(struct cifsFileInfo *cifs_file);
  struct cifsInodeInfo {
  	bool can_cache_brlcks;
  	struct list_head llist;	/* locks helb by this inode */
@@ -53,10 +54,10 @@ index 50dfd9049370..d78bfcc19156 100644
  	/* BB add in lists for dirty pages i.e. write caching info for oplock */
  	struct list_head openFileList;
 diff --git a/fs/cifs/cifsproto.h b/fs/cifs/cifsproto.h
-index e53e9f62b87b..fe597d3d5208 100644
+index e23234207fc2..6d7c692ce2ba 100644
 --- a/fs/cifs/cifsproto.h
 +++ b/fs/cifs/cifsproto.h
-@@ -170,6 +170,7 @@ extern int cifs_unlock_range(struct cifsFileInfo *cfile,
+@@ -166,6 +166,7 @@ extern int cifs_unlock_range(struct cifsFileInfo *cfile,
  			     struct file_lock *flock, const unsigned int xid);
  extern int cifs_push_mandatory_locks(struct cifsFileInfo *cfile);
  
@@ -65,7 +66,7 @@ index e53e9f62b87b..fe597d3d5208 100644
  					      struct file *file,
  					      struct tcon_link *tlink,
 diff --git a/fs/cifs/file.c b/fs/cifs/file.c
-index 64827938ecf7..fa7b0fa72bb3 100644
+index 53dbb6e0d390..facb52d37d19 100644
 --- a/fs/cifs/file.c
 +++ b/fs/cifs/file.c
 @@ -281,6 +281,13 @@ cifs_has_mand_locks(struct cifsInodeInfo *cinode)
@@ -155,10 +156,10 @@ index 64827938ecf7..fa7b0fa72bb3 100644
  		cur = buf;
  		num = 0;
 diff --git a/fs/cifs/smb2file.c b/fs/cifs/smb2file.c
-index e6a1fc72018f..8b0b512c5792 100644
+index 54bffb2a1786..2abfa2703060 100644
 --- a/fs/cifs/smb2file.c
 +++ b/fs/cifs/smb2file.c
-@@ -145,7 +145,7 @@ smb2_unlock_range(struct cifsFileInfo *cfile, struct file_lock *flock,
+@@ -139,7 +139,7 @@ smb2_unlock_range(struct cifsFileInfo *cfile, struct file_lock *flock,
  
  	cur = buf;
  

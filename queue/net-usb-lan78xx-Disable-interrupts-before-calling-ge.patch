@@ -1,4 +1,4 @@
-From 0a29ac5bd3a988dc151c8d26910dec2557421f64 Mon Sep 17 00:00:00 2001
+From 0819acecc9620dda9f89e32ad84cb9dc0cde8421 Mon Sep 17 00:00:00 2001
 From: Daniel Wagner <dwagner@suse.de>
 Date: Fri, 25 Oct 2019 10:04:13 +0200
 Subject: [PATCH] net: usb: lan78xx: Disable interrupts before calling
@@ -69,12 +69,13 @@ Cc: David Miller <davem@davemloft.net>
 Signed-off-by: Daniel Wagner <dwagner@suse.de>
 Tested-by: Stefan Wahren <wahrenst@gmx.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index 62948098191f..f24a1b0b801f 100644
+index f033fee225a1..dd9b3f4c4561 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -1264,8 +1264,11 @@ static void lan78xx_status(struct lan78xx_net *dev, struct urb *urb)
+@@ -1265,8 +1265,11 @@ static void lan78xx_status(struct lan78xx_net *dev, struct urb *urb)
  		netif_dbg(dev, link, dev->net, "PHY INTR: 0x%08x\n", intdata);
  		lan78xx_defer_kevent(dev, EVENT_LINK_RESET);
  

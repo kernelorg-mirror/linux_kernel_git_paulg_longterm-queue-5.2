@@ -1,4 +1,4 @@
-From 4ea99936a1630f51fc3a2d61a58ec4a1c4b7d55a Mon Sep 17 00:00:00 2001
+From d35e9545daaa9e9b880d49bf459fc7942847f4d3 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Thu, 7 Nov 2019 21:43:41 -0500
 Subject: [PATCH] ext4: add more paranoia checking in ext4_expand_extra_isize
@@ -19,12 +19,13 @@ Reported-by: syzbot+33d7ea72e47de3bdf4e1@syzkaller.appspotmail.com
 Reported-by: syzbot+44b6763edfc17144296f@syzkaller.appspotmail.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index 381813205f99..c6e3fe287b50 100644
+index a084e84610f8..bba032723bb6 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -5569,8 +5569,23 @@ static int __ext4_expand_extra_isize(struct inode *inode,
+@@ -5929,8 +5929,23 @@ static int __ext4_expand_extra_isize(struct inode *inode,
  {
  	struct ext4_inode *raw_inode;
  	struct ext4_xattr_ibody_header *header;
@@ -49,10 +50,10 @@ index 381813205f99..c6e3fe287b50 100644
  
  	header = IHDR(inode, raw_inode);
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index 7796e2ffc294..71af8780d4ee 100644
+index 4079605d437a..c3bbe57ebc43 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -3545,12 +3545,15 @@ static void ext4_clamp_want_extra_isize(struct super_block *sb)
+@@ -3544,12 +3544,15 @@ static void ext4_clamp_want_extra_isize(struct super_block *sb)
  {
  	struct ext4_sb_info *sbi = EXT4_SB(sb);
  	struct ext4_super_block *es = sbi->s_es;
@@ -73,7 +74,7 @@ index 7796e2ffc294..71af8780d4ee 100644
  		if (ext4_has_feature_extra_isize(sb)) {
  			if (sbi->s_want_extra_isize <
  			    le16_to_cpu(es->s_want_extra_isize))
-@@ -3563,10 +3566,10 @@ static void ext4_clamp_want_extra_isize(struct super_block *sb)
+@@ -3562,10 +3565,10 @@ static void ext4_clamp_want_extra_isize(struct super_block *sb)
  		}
  	}
  	/* Check if enough inode space is available */

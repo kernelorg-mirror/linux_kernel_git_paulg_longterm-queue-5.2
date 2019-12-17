@@ -1,4 +1,4 @@
-From 3122051edc7c27cc08534be730f4c7c180919b8a Mon Sep 17 00:00:00 2001
+From a772698fbff7682ecdcfcc183d2d6af8816ed7f2 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Christian=20K=C3=B6nig?= <christian.koenig@amd.com>
 Date: Thu, 19 Sep 2019 10:38:57 +0200
 Subject: [PATCH] drm/amdgpu: fix potential VM faults
@@ -14,12 +14,13 @@ pressure we should not evict old ones.
 Signed-off-by: Christian König <christian.koenig@amd.com>
 Acked-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_object.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_object.c
-index 1fead0e8b890..7289e1b4fb60 100644
+index 93b2c5a48a71..2f0bfd7a5389 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_object.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_object.c
-@@ -453,7 +453,8 @@ static int amdgpu_bo_do_create(struct amdgpu_device *adev,
+@@ -421,7 +421,8 @@ static int amdgpu_bo_do_create(struct amdgpu_device *adev,
  		.interruptible = (bp->type != ttm_bo_type_kernel),
  		.no_wait_gpu = false,
  		.resv = bp->resv,

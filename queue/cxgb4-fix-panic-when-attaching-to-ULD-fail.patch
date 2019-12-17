@@ -1,4 +1,4 @@
-From fc89cc358fb64e2429aeae0f37906126636507ec Mon Sep 17 00:00:00 2001
+From 11ccb2b93320436010e2269175eeae2c1ae011a0 Mon Sep 17 00:00:00 2001
 From: Vishal Kulkarni <vishal@chelsio.com>
 Date: Wed, 30 Oct 2019 20:17:57 +0530
 Subject: [PATCH] cxgb4: fix panic when attaching to ULD fail
@@ -14,12 +14,13 @@ Fixes: 94cdb8bb993a ("cxgb4: Add support for dynamic allocation of resources for
 Signed-off-by: Shahjada Abul Husain <shahjada@chelsio.com>
 Signed-off-by: Vishal Kulkarni <vishal@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_uld.c b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_uld.c
-index a4dead4ab0ed..86b528d8364c 100644
+index bf17cf3ef613..96d2b7806e28 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_uld.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_uld.c
-@@ -695,10 +695,10 @@ static void uld_init(struct adapter *adap, struct cxgb4_lld_info *lld)
+@@ -686,10 +686,10 @@ static void uld_init(struct adapter *adap, struct cxgb4_lld_info *lld)
  	lld->write_cmpl_support = adap->params.write_cmpl_support;
  }
  
@@ -32,7 +33,7 @@ index a4dead4ab0ed..86b528d8364c 100644
  
  	uld_init(adap, &lli);
  	uld_queue_init(adap, uld, &lli);
-@@ -708,7 +708,7 @@ static void uld_attach(struct adapter *adap, unsigned int uld)
+@@ -699,7 +699,7 @@ static void uld_attach(struct adapter *adap, unsigned int uld)
  		dev_warn(adap->pdev_dev,
  			 "could not attach to the %s driver, error %ld\n",
  			 adap->uld[uld].name, PTR_ERR(handle));
@@ -41,7 +42,7 @@ index a4dead4ab0ed..86b528d8364c 100644
  	}
  
  	adap->uld[uld].handle = handle;
-@@ -716,22 +716,22 @@ static void uld_attach(struct adapter *adap, unsigned int uld)
+@@ -707,22 +707,22 @@ static void uld_attach(struct adapter *adap, unsigned int uld)
  
  	if (adap->flags & CXGB4_FULL_INIT_DONE)
  		adap->uld[uld].state_change(handle, CXGB4_STATE_UP);
@@ -72,7 +73,7 @@ index a4dead4ab0ed..86b528d8364c 100644
  
  	if (type >= CXGB4_ULD_MAX)
  		return;
-@@ -763,8 +763,12 @@ void cxgb4_register_uld(enum cxgb4_uld type,
+@@ -754,8 +754,12 @@ void cxgb4_register_uld(enum cxgb4_uld type,
  		if (ret)
  			goto free_irq;
  		adap->uld[type] = *p;

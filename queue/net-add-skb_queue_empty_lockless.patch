@@ -1,4 +1,4 @@
-From d7d16a89350ab263484c0aa2b523dd3a234e4a80 Mon Sep 17 00:00:00 2001
+From 155f9ae9e73caca3f29cf80a18ec6915ebaab95f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 23 Oct 2019 22:44:48 -0700
 Subject: [PATCH] net: add skb_queue_empty_lockless()
@@ -20,12 +20,13 @@ for current compilers.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
-index a391147c03d4..64a395c7f689 100644
+index 64fa59b2c8d5..732f0a5de57e 100644
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -1496,6 +1496,19 @@ static inline int skb_queue_empty(const struct sk_buff_head *list)
+@@ -1485,6 +1485,19 @@ static inline int skb_queue_empty(const struct sk_buff_head *list)
  }
  
  /**
@@ -45,7 +46,7 @@ index a391147c03d4..64a395c7f689 100644
   *	skb_queue_is_last - check if skb is the last entry in the queue
   *	@list: queue head
   *	@skb: buffer
-@@ -1848,9 +1861,11 @@ static inline void __skb_insert(struct sk_buff *newsk,
+@@ -1837,9 +1850,11 @@ static inline void __skb_insert(struct sk_buff *newsk,
  				struct sk_buff *prev, struct sk_buff *next,
  				struct sk_buff_head *list)
  {
@@ -60,7 +61,7 @@ index a391147c03d4..64a395c7f689 100644
  	list->qlen++;
  }
  
-@@ -1861,11 +1876,11 @@ static inline void __skb_queue_splice(const struct sk_buff_head *list,
+@@ -1850,11 +1865,11 @@ static inline void __skb_queue_splice(const struct sk_buff_head *list,
  	struct sk_buff *first = list->next;
  	struct sk_buff *last = list->prev;
  
@@ -76,7 +77,7 @@ index a391147c03d4..64a395c7f689 100644
  }
  
  /**
-@@ -2006,8 +2021,8 @@ static inline void __skb_unlink(struct sk_buff *skb, struct sk_buff_head *list)
+@@ -1995,8 +2010,8 @@ static inline void __skb_unlink(struct sk_buff *skb, struct sk_buff_head *list)
  	next	   = skb->next;
  	prev	   = skb->prev;
  	skb->next  = skb->prev = NULL;

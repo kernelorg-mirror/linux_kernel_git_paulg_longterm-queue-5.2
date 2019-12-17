@@ -1,4 +1,4 @@
-From 6d6b0d0d5afc8c4c84b08261260ba11dfa5206f2 Mon Sep 17 00:00:00 2001
+From 29143d76b32e658d921bda40f61825dd53f27ae1 Mon Sep 17 00:00:00 2001
 From: Fabrice Gasnier <fabrice.gasnier@st.com>
 Date: Tue, 1 Oct 2019 10:51:09 +0200
 Subject: [PATCH] i2c: stm32f7: fix a race in slave mode with arbitration loss
@@ -28,12 +28,13 @@ Fixes: 60d609f30de2 ("i2c: i2c-stm32f7: Add slave support")
 Signed-off-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Reviewed-by: Pierre-Yves MORDRET <pierre-yves.mordret@st.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-stm32f7.c b/drivers/i2c/busses/i2c-stm32f7.c
-index c8ce6c8dd404..073bf57a9821 100644
+index 25572fd63a4c..6c8da49c7727 100644
 --- a/drivers/i2c/busses/i2c-stm32f7.c
 +++ b/drivers/i2c/busses/i2c-stm32f7.c
-@@ -1503,7 +1503,7 @@ static irqreturn_t stm32f7_i2c_isr_error(int irq, void *data)
+@@ -1500,7 +1500,7 @@ static irqreturn_t stm32f7_i2c_isr_error(int irq, void *data)
  	void __iomem *base = i2c_dev->base;
  	struct device *dev = i2c_dev->dev;
  	struct stm32_i2c_dma *dma = i2c_dev->dma;
@@ -42,7 +43,7 @@ index c8ce6c8dd404..073bf57a9821 100644
  
  	status = readl_relaxed(i2c_dev->base + STM32F7_I2C_ISR);
  
-@@ -1528,12 +1528,15 @@ static irqreturn_t stm32f7_i2c_isr_error(int irq, void *data)
+@@ -1525,12 +1525,15 @@ static irqreturn_t stm32f7_i2c_isr_error(int irq, void *data)
  		f7_msg->result = -EINVAL;
  	}
  

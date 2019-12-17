@@ -1,4 +1,4 @@
-From 6080728ff8e9c9116e52e6f840152356ac2fea56 Mon Sep 17 00:00:00 2001
+From c6bfe2d971a2b1ce53bda0b7995c0016166885a0 Mon Sep 17 00:00:00 2001
 From: Yunfeng Ye <yeyunfeng@huawei.com>
 Date: Tue, 15 Oct 2019 16:30:08 +0800
 Subject: [PATCH] perf tools: Fix resource leak of closedir() on the error
@@ -32,12 +32,13 @@ Cc: Song Liu <songliubraving@fb.com>
 Cc: Yonghong Song <yhs@fb.com>
 Link: http://lore.kernel.org/lkml/cd5f7cd2-b80d-6add-20a1-32f4f43e0744@huawei.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/header.c b/tools/perf/util/header.c
-index 86d9396cb131..becc2d109423 100644
+index ecc68e73c414..fba6ba96d911 100644
 --- a/tools/perf/util/header.c
 +++ b/tools/perf/util/header.c
-@@ -1296,8 +1296,10 @@ static int build_mem_topology(struct memory_node *nodes, u64 size, u64 *cntp)
+@@ -1262,8 +1262,10 @@ static int build_mem_topology(struct memory_node *nodes, u64 size, u64 *cntp)
  			continue;
  
  		if (WARN_ONCE(cnt >= size,
@@ -50,10 +51,10 @@ index 86d9396cb131..becc2d109423 100644
  		ret = memory_node__read(&nodes[cnt++], idx);
  	}
 diff --git a/tools/perf/util/util.c b/tools/perf/util/util.c
-index 5eda6e19c947..ae56c766eda1 100644
+index d388f80d8703..fc9cffb4087d 100644
 --- a/tools/perf/util/util.c
 +++ b/tools/perf/util/util.c
-@@ -154,8 +154,10 @@ static int rm_rf_depth_pat(const char *path, int depth, const char **pat)
+@@ -176,8 +176,10 @@ static int rm_rf_depth_pat(const char *path, int depth, const char **pat)
  		if (!strcmp(d->d_name, ".") || !strcmp(d->d_name, ".."))
  			continue;
  

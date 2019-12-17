@@ -1,4 +1,4 @@
-From 131cb1210d4b58acb0695707dad2eb90dcb50a2a Mon Sep 17 00:00:00 2001
+From 52cc4490b025f7c5734c3201fd9a2b3479b78982 Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Tue, 17 Sep 2019 17:40:20 +0200
 Subject: [PATCH] regulator: of: fix suspend-min/max-voltage parsing
@@ -16,12 +16,13 @@ Fixes: f7efad10b5c4 ("regulator: add PM suspend and resume hooks")
 Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Link: https://lore.kernel.org/r/20190917154021.14693-3-m.felsch@pengutronix.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/of_regulator.c b/drivers/regulator/of_regulator.c
-index 9112faa6a9a0..38dd06fbab38 100644
+index 0ead1164e4d6..557ce6c9c024 100644
 --- a/drivers/regulator/of_regulator.c
 +++ b/drivers/regulator/of_regulator.c
-@@ -231,12 +231,12 @@ static int of_get_regulation_constraints(struct device *dev,
+@@ -217,12 +217,12 @@ static void of_get_regulation_constraints(struct device_node *np,
  					"regulator-off-in-suspend"))
  			suspend_state->enabled = DISABLE_IN_SUSPEND;
  

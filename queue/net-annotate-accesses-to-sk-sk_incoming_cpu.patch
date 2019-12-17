@@ -1,4 +1,4 @@
-From 7170a977743b72cf3eb46ef6ef89885dc7ad3621 Mon Sep 17 00:00:00 2001
+From 8f963115bff3ec748505cb414d4b3e3d4557e6e4 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 30 Oct 2019 13:00:04 -0700
 Subject: [PATCH] net: annotate accesses to sk->sk_incoming_cpu
@@ -67,12 +67,13 @@ Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 0
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sock.h b/include/net/sock.h
-index c31a9ed86d5a..8f9adcfac41b 100644
+index 526de911cd91..8e6e348017f3 100644
 --- a/include/net/sock.h
 +++ b/include/net/sock.h
-@@ -954,8 +954,8 @@ static inline void sk_incoming_cpu_update(struct sock *sk)
+@@ -949,8 +949,8 @@ static inline void sk_incoming_cpu_update(struct sock *sk)
  {
  	int cpu = raw_smp_processor_id();
  
@@ -84,10 +85,10 @@ index c31a9ed86d5a..8f9adcfac41b 100644
  
  static inline void sock_rps_record_flow_hash(__u32 hash)
 diff --git a/net/core/sock.c b/net/core/sock.c
-index b8e758bcb6ad..ac78a570e43a 100644
+index 3d54153b8325..97e4e1d14691 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -1127,7 +1127,7 @@ int sock_setsockopt(struct socket *sock, int level, int optname,
+@@ -1121,7 +1121,7 @@ int sock_setsockopt(struct socket *sock, int level, int optname,
  		break;
  		}
  	case SO_INCOMING_CPU:
@@ -96,7 +97,7 @@ index b8e758bcb6ad..ac78a570e43a 100644
  		break;
  
  	case SO_CNX_ADVICE:
-@@ -1476,7 +1476,7 @@ int sock_getsockopt(struct socket *sock, int level, int optname,
+@@ -1470,7 +1470,7 @@ int sock_getsockopt(struct socket *sock, int level, int optname,
  		break;
  
  	case SO_INCOMING_CPU:
@@ -106,7 +107,7 @@ index b8e758bcb6ad..ac78a570e43a 100644
  
  	case SO_MEMINFO:
 diff --git a/net/ipv4/inet_hashtables.c b/net/ipv4/inet_hashtables.c
-index 97824864e40d..83fb00153018 100644
+index c4503073248b..f19cf93d160f 100644
 --- a/net/ipv4/inet_hashtables.c
 +++ b/net/ipv4/inet_hashtables.c
 @@ -240,7 +240,7 @@ static inline int compute_score(struct sock *sk, struct net *net,
@@ -119,10 +120,10 @@ index 97824864e40d..83fb00153018 100644
  	}
  	return score;
 diff --git a/net/ipv4/udp.c b/net/ipv4/udp.c
-index d1ed160af202..1d58ce829dca 100644
+index 665f26e32d77..7b8ce13661c5 100644
 --- a/net/ipv4/udp.c
 +++ b/net/ipv4/udp.c
-@@ -388,7 +388,7 @@ static int compute_score(struct sock *sk, struct net *net,
+@@ -399,7 +399,7 @@ static int compute_score(struct sock *sk, struct net *net,
  		return -1;
  	score += 4;
  
@@ -132,7 +133,7 @@ index d1ed160af202..1d58ce829dca 100644
  	return score;
  }
 diff --git a/net/ipv6/inet6_hashtables.c b/net/ipv6/inet6_hashtables.c
-index cf60fae9533b..fbe9d4295eac 100644
+index b2a55f300318..df28da487303 100644
 --- a/net/ipv6/inet6_hashtables.c
 +++ b/net/ipv6/inet6_hashtables.c
 @@ -105,7 +105,7 @@ static inline int compute_score(struct sock *sk, struct net *net,
@@ -145,10 +146,10 @@ index cf60fae9533b..fbe9d4295eac 100644
  	}
  	return score;
 diff --git a/net/ipv6/udp.c b/net/ipv6/udp.c
-index 6324d3a8cb53..9fec580c968e 100644
+index f0b5edd861d0..9011a750f74f 100644
 --- a/net/ipv6/udp.c
 +++ b/net/ipv6/udp.c
-@@ -135,7 +135,7 @@ static int compute_score(struct sock *sk, struct net *net,
+@@ -145,7 +145,7 @@ static int compute_score(struct sock *sk, struct net *net,
  		return -1;
  	score++;
  

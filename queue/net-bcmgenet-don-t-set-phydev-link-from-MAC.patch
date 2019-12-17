@@ -1,4 +1,4 @@
-From 7de48402faa32298c3551ea32c76ccb4f9d3025d Mon Sep 17 00:00:00 2001
+From 30f425544ea21cbb481513eacba00dc82ae5784d Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Wed, 16 Oct 2019 16:06:29 -0700
 Subject: [PATCH] net: bcmgenet: don't set phydev->link from MAC
@@ -21,12 +21,13 @@ Fixes: 88d6272acaaa ("net: phy: avoid unneeded MDIO reads in genphy_read_status"
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index 12cb77ef1081..10d68017ff6c 100644
+index 2369b4bd63e3..a87237750a0a 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-@@ -2612,10 +2612,8 @@ static void bcmgenet_irq_task(struct work_struct *work)
+@@ -2616,10 +2616,8 @@ static void bcmgenet_irq_task(struct work_struct *work)
  	spin_unlock_irq(&priv->lock);
  
  	/* Link UP/DOWN event */

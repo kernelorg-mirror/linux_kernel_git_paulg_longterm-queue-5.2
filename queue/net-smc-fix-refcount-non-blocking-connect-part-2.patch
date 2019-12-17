@@ -1,4 +1,4 @@
-From 6d6dd528d5af05dc2d0c773951ed68d630a0c3f1 Mon Sep 17 00:00:00 2001
+From 0bb43d6b565ecd2e33df7c674c305d95b482989f Mon Sep 17 00:00:00 2001
 From: Ursula Braun <ubraun@linux.ibm.com>
 Date: Tue, 12 Nov 2019 16:03:41 +0100
 Subject: [PATCH] net/smc: fix refcount non-blocking connect() -part 2
@@ -18,12 +18,13 @@ Fixes: 301428ea3708 ("net/smc: fix refcounting for non-blocking connect()")
 Signed-off-by: Ursula Braun <ubraun@linux.ibm.com>
 Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/smc/af_smc.c b/net/smc/af_smc.c
-index 47946f489fd4..8edf1619f0e4 100644
+index 7c4d59524c58..e04414f84a87 100644
 --- a/net/smc/af_smc.c
 +++ b/net/smc/af_smc.c
-@@ -796,6 +796,7 @@ static void smc_connect_work(struct work_struct *work)
+@@ -786,6 +786,7 @@ static void smc_connect_work(struct work_struct *work)
  			smc->sk.sk_err = EPIPE;
  		else if (signal_pending(current))
  			smc->sk.sk_err = -sock_intr_errno(timeo);

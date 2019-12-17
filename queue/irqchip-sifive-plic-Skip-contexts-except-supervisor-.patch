@@ -1,4 +1,4 @@
-From 41860cc447045c811ce6d5a92f93a065a691fe8e Mon Sep 17 00:00:00 2001
+From 092a5fa0245644315d986031a88aa98d4d15632d Mon Sep 17 00:00:00 2001
 From: Alan Mikhak <alan.mikhak@sifive.com>
 Date: Thu, 24 Oct 2019 09:11:43 -0700
 Subject: [PATCH] irqchip/sifive-plic: Skip contexts except supervisor in
@@ -27,12 +27,13 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Acked-by: Paul Walmsley <paul.walmsley@sifive.com> # arch/riscv
 Link: https://lkml.kernel.org/r/1571933503-21504-1-git-send-email-alan.mikhak@sifive.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/irqchip/irq-sifive-plic.c b/drivers/irqchip/irq-sifive-plic.c
-index 3e51deedbcc8..b1a33f97db03 100644
+index daefc52b0ec5..7d0a12fe2714 100644
 --- a/drivers/irqchip/irq-sifive-plic.c
 +++ b/drivers/irqchip/irq-sifive-plic.c
-@@ -251,8 +251,8 @@ static int __init plic_init(struct device_node *node,
+@@ -252,8 +252,8 @@ static int __init plic_init(struct device_node *node,
  			continue;
  		}
  

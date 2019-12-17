@@ -1,4 +1,4 @@
-From 20eb4f29b60286e0d6dc01d9c260b4bd383c58fb Mon Sep 17 00:00:00 2001
+From 1a3cfa10a0d7845c158157cba4dbda245ed20517 Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Thu, 24 Oct 2019 13:50:27 -0700
 Subject: [PATCH] net: fix sk_page_frag() recursion from memory reclaim
@@ -95,6 +95,7 @@ Cc: Josef Bacik <josef@toxicpanda.com>
 Cc: Eric Dumazet <eric.dumazet@gmail.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/gfp.h b/include/linux/gfp.h
 index fb07b503dc45..61f2f6ff9467 100644
@@ -131,10 +132,10 @@ index fb07b503dc45..61f2f6ff9467 100644
  #define OPT_ZONE_HIGHMEM ZONE_HIGHMEM
  #else
 diff --git a/include/net/sock.h b/include/net/sock.h
-index f69b58bff7e5..c31a9ed86d5a 100644
+index 8e6e348017f3..f637c1da8f05 100644
 --- a/include/net/sock.h
 +++ b/include/net/sock.h
-@@ -2242,12 +2242,17 @@ struct sk_buff *sk_stream_alloc_skb(struct sock *sk, int size, gfp_t gfp,
+@@ -2233,12 +2233,17 @@ struct sk_buff *sk_stream_alloc_skb(struct sock *sk, int size, gfp_t gfp,
   * sk_page_frag - return an appropriate page_frag
   * @sk: socket
   *

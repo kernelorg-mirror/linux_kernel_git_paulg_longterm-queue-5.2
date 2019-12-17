@@ -1,4 +1,4 @@
-From 57ff2df1b952c7934d7b0e1d3a2ec403ec76edec Mon Sep 17 00:00:00 2001
+From d972519f0d112d255555a164157dd36f08ef7d7d Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Mon, 16 Sep 2019 17:47:51 +0300
 Subject: [PATCH] pinctrl: intel: Allocate IRQ chip dynamic
@@ -20,9 +20,10 @@ Reported-by: Federico Ricchiuto <fed.ricchiuto@gmail.com>
 Suggested-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/intel/pinctrl-intel.c b/drivers/pinctrl/intel/pinctrl-intel.c
-index 1f13bcd0e4e1..bc013599a9a3 100644
+index a18d6eefe672..4323796cbe11 100644
 --- a/drivers/pinctrl/intel/pinctrl-intel.c
 +++ b/drivers/pinctrl/intel/pinctrl-intel.c
 @@ -96,6 +96,7 @@ struct intel_pinctrl_context {
@@ -41,7 +42,7 @@ index 1f13bcd0e4e1..bc013599a9a3 100644
  	const struct intel_pinctrl_soc_data *soc;
  	struct intel_community *communities;
  	size_t ncommunities;
-@@ -1139,16 +1141,6 @@ static irqreturn_t intel_gpio_irq(int irq, void *data)
+@@ -1081,16 +1083,6 @@ static irqreturn_t intel_gpio_irq(int irq, void *data)
  	return ret;
  }
  
@@ -58,7 +59,7 @@ index 1f13bcd0e4e1..bc013599a9a3 100644
  static int intel_gpio_add_pin_ranges(struct intel_pinctrl *pctrl,
  				     const struct intel_community *community)
  {
-@@ -1198,12 +1190,22 @@ static int intel_gpio_probe(struct intel_pinctrl *pctrl, int irq)
+@@ -1140,12 +1132,22 @@ static int intel_gpio_probe(struct intel_pinctrl *pctrl, int irq)
  
  	pctrl->chip = intel_gpio_chip;
  
@@ -81,7 +82,7 @@ index 1f13bcd0e4e1..bc013599a9a3 100644
  	ret = devm_gpiochip_add_data(pctrl->dev, &pctrl->chip, pctrl);
  	if (ret) {
  		dev_err(pctrl->dev, "failed to register gpiochip\n");
-@@ -1233,15 +1235,14 @@ static int intel_gpio_probe(struct intel_pinctrl *pctrl, int irq)
+@@ -1175,15 +1177,14 @@ static int intel_gpio_probe(struct intel_pinctrl *pctrl, int irq)
  		return ret;
  	}
  

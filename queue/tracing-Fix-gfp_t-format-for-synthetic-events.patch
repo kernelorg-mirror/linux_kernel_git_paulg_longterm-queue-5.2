@@ -1,4 +1,4 @@
-From 9fa8c9c647be624e91b09ecffa7cd97ee0600b40 Mon Sep 17 00:00:00 2001
+From 7d8ff5d7d0bc438af1b2de9b91169f8746e104a1 Mon Sep 17 00:00:00 2001
 From: Zhengjun Xing <zhengjun.xing@linux.intel.com>
 Date: Fri, 18 Oct 2019 09:20:34 +0800
 Subject: [PATCH] tracing: Fix "gfp_t" format for synthetic events
@@ -33,12 +33,13 @@ Link: http://lkml.kernel.org/r/20191018012034.6404-1-zhengjun.xing@linux.intel.c
 Reviewed-by: Tom Zanussi <tom.zanussi@linux.intel.com>
 Signed-off-by: Zhengjun Xing <zhengjun.xing@linux.intel.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index 57648c5aa679..7482a1466ebf 100644
+index dd310d3b5843..725b9b35f933 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -679,6 +679,8 @@ static bool synth_field_signed(char *type)
+@@ -674,6 +674,8 @@ static bool synth_field_signed(char *type)
  {
  	if (str_has_prefix(type, "u"))
  		return false;

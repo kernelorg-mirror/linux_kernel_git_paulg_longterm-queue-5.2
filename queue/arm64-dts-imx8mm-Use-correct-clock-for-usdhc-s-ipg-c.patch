@@ -1,4 +1,4 @@
-From a6a40d5688f2264afd40574ee1c92e5f824b34ba Mon Sep 17 00:00:00 2001
+From 74825b0f12f50289718703ce4c7ad4344d9a69ac Mon Sep 17 00:00:00 2001
 From: Anson Huang <Anson.Huang@nxp.com>
 Date: Tue, 8 Oct 2019 08:55:44 +0800
 Subject: [PATCH] arm64: dts: imx8mm: Use correct clock for usdhc's ipg clk
@@ -11,12 +11,13 @@ assign it explicitly instead of using IMX8MM_CLK_DUMMY.
 Fixes: a05ea40eb384 ("arm64: dts: imx: Add i.mx8mm dtsi support")
 Signed-off-by: Anson Huang <Anson.Huang@nxp.com>
 Signed-off-by: Shawn Guo <shawnguo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/boot/dts/freescale/imx8mm.dtsi b/arch/arm64/boot/dts/freescale/imx8mm.dtsi
-index 5f9d0da196e1..58b8cd06cae7 100644
+index 6b407a94c06e..6e0026881f56 100644
 --- a/arch/arm64/boot/dts/freescale/imx8mm.dtsi
 +++ b/arch/arm64/boot/dts/freescale/imx8mm.dtsi
-@@ -694,7 +694,7 @@
+@@ -554,7 +554,7 @@
  				compatible = "fsl,imx8mm-usdhc", "fsl,imx7d-usdhc";
  				reg = <0x30b40000 0x10000>;
  				interrupts = <GIC_SPI 22 IRQ_TYPE_LEVEL_HIGH>;
@@ -25,7 +26,7 @@ index 5f9d0da196e1..58b8cd06cae7 100644
  					 <&clk IMX8MM_CLK_NAND_USDHC_BUS>,
  					 <&clk IMX8MM_CLK_USDHC1_ROOT>;
  				clock-names = "ipg", "ahb", "per";
-@@ -710,7 +710,7 @@
+@@ -570,7 +570,7 @@
  				compatible = "fsl,imx8mm-usdhc", "fsl,imx7d-usdhc";
  				reg = <0x30b50000 0x10000>;
  				interrupts = <GIC_SPI 23 IRQ_TYPE_LEVEL_HIGH>;
@@ -34,7 +35,7 @@ index 5f9d0da196e1..58b8cd06cae7 100644
  					 <&clk IMX8MM_CLK_NAND_USDHC_BUS>,
  					 <&clk IMX8MM_CLK_USDHC2_ROOT>;
  				clock-names = "ipg", "ahb", "per";
-@@ -724,7 +724,7 @@
+@@ -584,7 +584,7 @@
  				compatible = "fsl,imx8mm-usdhc", "fsl,imx7d-usdhc";
  				reg = <0x30b60000 0x10000>;
  				interrupts = <GIC_SPI 24 IRQ_TYPE_LEVEL_HIGH>;

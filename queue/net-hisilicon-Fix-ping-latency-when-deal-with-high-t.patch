@@ -1,4 +1,4 @@
-From e56bd641ca61beb92b135298d5046905f920b734 Mon Sep 17 00:00:00 2001
+From df8fccdba3d17e6f5875c3b447a27e0ea02ff88c Mon Sep 17 00:00:00 2001
 From: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Date: Mon, 28 Oct 2019 13:09:46 +0800
 Subject: [PATCH] net: hisilicon: Fix ping latency when deal with high
@@ -14,12 +14,13 @@ and then the buffer where the valid data is located can take effect.
 
 Signed-off-by: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hip04_eth.c b/drivers/net/ethernet/hisilicon/hip04_eth.c
-index ad6d91219daf..4606a7e4a6d1 100644
+index 51cf6b0db904..1946f29190fb 100644
 --- a/drivers/net/ethernet/hisilicon/hip04_eth.c
 +++ b/drivers/net/ethernet/hisilicon/hip04_eth.c
-@@ -237,6 +237,7 @@ struct hip04_priv {
+@@ -170,6 +170,7 @@ struct hip04_priv {
  	dma_addr_t rx_phys[RX_DESC_NUM];
  	unsigned int rx_head;
  	unsigned int rx_buf_size;
@@ -27,7 +28,7 @@ index ad6d91219daf..4606a7e4a6d1 100644
  
  	struct device_node *phy_node;
  	struct phy_device *phy;
-@@ -575,7 +576,6 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
+@@ -484,7 +485,6 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
  	struct hip04_priv *priv = container_of(napi, struct hip04_priv, napi);
  	struct net_device *ndev = priv->ndev;
  	struct net_device_stats *stats = &ndev->stats;
@@ -35,7 +36,7 @@ index ad6d91219daf..4606a7e4a6d1 100644
  	struct rx_desc *desc;
  	struct sk_buff *skb;
  	unsigned char *buf;
-@@ -588,8 +588,8 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
+@@ -497,8 +497,8 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
  
  	/* clean up tx descriptors */
  	tx_remaining = hip04_tx_reclaim(ndev, false);
@@ -46,7 +47,7 @@ index ad6d91219daf..4606a7e4a6d1 100644
  		buf = priv->rx_buf[priv->rx_head];
  		skb = build_skb(buf, priv->rx_buf_size);
  		if (unlikely(!skb)) {
-@@ -635,11 +635,13 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
+@@ -544,11 +544,13 @@ static int hip04_rx_poll(struct napi_struct *napi, int budget)
  		hip04_set_recv_desc(priv, phys);
  
  		priv->rx_head = RX_NEXT(priv->rx_head);
@@ -63,7 +64,7 @@ index ad6d91219daf..4606a7e4a6d1 100644
  	}
  
  	if (!(priv->reg_inten & RCV_INT)) {
-@@ -724,6 +726,7 @@ static int hip04_mac_open(struct net_device *ndev)
+@@ -633,6 +635,7 @@ static int hip04_mac_open(struct net_device *ndev)
  	int i;
  
  	priv->rx_head = 0;

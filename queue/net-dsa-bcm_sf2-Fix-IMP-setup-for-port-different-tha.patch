@@ -1,4 +1,4 @@
-From 5fc0f21246e50afdf318b5a3a941f7f4f57b8947 Mon Sep 17 00:00:00 2001
+From 7ad5a3f67946611434f99228690b45273d905810 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Thu, 31 Oct 2019 15:54:05 -0700
 Subject: [PATCH] net: dsa: bcm_sf2: Fix IMP setup for port different than 8
@@ -14,9 +14,10 @@ bits if we are not configured for port 8.
 Fixes: 9f91484f6fcc ("net: dsa: make "label" property optional for dsa2")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2.c b/drivers/net/dsa/bcm_sf2.c
-index 26509fa37a50..d44651ad520c 100644
+index 3811fdbda13e..ac9e88813cd5 100644
 --- a/drivers/net/dsa/bcm_sf2.c
 +++ b/drivers/net/dsa/bcm_sf2.c
 @@ -37,22 +37,11 @@ static void bcm_sf2_imp_setup(struct dsa_switch *ds, int port)

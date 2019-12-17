@@ -1,4 +1,4 @@
-From a793183caa9afae907a0d7ddd2ffd57329369bf5 Mon Sep 17 00:00:00 2001
+From 9c154c58aa9d480b2955119c5453f44f0ffa1a86 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 24 Oct 2019 11:43:31 -0700
 Subject: [PATCH] udp: fix data-race in udp_set_dev_scratch()
@@ -58,12 +58,13 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Paolo Abeni <pabeni@redhat.com>
 Reviewed-by: Paolo Abeni <pabeni@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/udp.c b/net/ipv4/udp.c
-index 345a3d43f5a6..d1ed160af202 100644
+index 7b8ce13661c5..c42f7002bba0 100644
 --- a/net/ipv4/udp.c
 +++ b/net/ipv4/udp.c
-@@ -1316,6 +1316,20 @@ static void udp_set_dev_scratch(struct sk_buff *skb)
+@@ -1328,6 +1328,20 @@ static void udp_set_dev_scratch(struct sk_buff *skb)
  		scratch->_tsize_state |= UDP_SKB_IS_STATELESS;
  }
  
@@ -84,7 +85,7 @@ index 345a3d43f5a6..d1ed160af202 100644
  static int udp_skb_truesize(struct sk_buff *skb)
  {
  	return udp_skb_scratch(skb)->_tsize_state & ~UDP_SKB_IS_STATELESS;
-@@ -1550,10 +1564,7 @@ static struct sk_buff *__first_packet_length(struct sock *sk,
+@@ -1562,10 +1576,7 @@ static struct sk_buff *__first_packet_length(struct sock *sk,
  			*total += skb->truesize;
  			kfree_skb(skb);
  		} else {

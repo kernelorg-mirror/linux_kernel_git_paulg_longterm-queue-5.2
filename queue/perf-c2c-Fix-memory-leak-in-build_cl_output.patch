@@ -1,4 +1,4 @@
-From ae199c580da1754a2b051321eeb76d6dacd8707b Mon Sep 17 00:00:00 2001
+From 8695a1b81da155e18adf9911d176fd1dbefce296 Mon Sep 17 00:00:00 2001
 From: Yunfeng Ye <yeyunfeng@huawei.com>
 Date: Tue, 15 Oct 2019 10:54:14 +0800
 Subject: [PATCH] perf c2c: Fix memory leak in build_cl_output()
@@ -18,12 +18,13 @@ Cc: Namhyung Kim <namhyung@kernel.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/4d3c0178-5482-c313-98e1-f82090d2d456@huawei.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-c2c.c b/tools/perf/builtin-c2c.c
-index 3542b6ab9813..e69f44941aad 100644
+index 9e6cc868bdb4..3c39b72e1e74 100644
 --- a/tools/perf/builtin-c2c.c
 +++ b/tools/perf/builtin-c2c.c
-@@ -2635,6 +2635,7 @@ static int build_cl_output(char *cl_sort, bool no_source)
+@@ -2627,6 +2627,7 @@ static int build_cl_output(char *cl_sort, bool no_source)
  	bool add_sym   = false;
  	bool add_dso   = false;
  	bool add_src   = false;
@@ -31,7 +32,7 @@ index 3542b6ab9813..e69f44941aad 100644
  
  	if (!buf)
  		return -ENOMEM;
-@@ -2653,7 +2654,8 @@ static int build_cl_output(char *cl_sort, bool no_source)
+@@ -2645,7 +2646,8 @@ static int build_cl_output(char *cl_sort, bool no_source)
  			add_dso = true;
  		} else if (strcmp(tok, "offset")) {
  			pr_err("unrecognized sort token: %s\n", tok);
@@ -41,7 +42,7 @@ index 3542b6ab9813..e69f44941aad 100644
  		}
  	}
  
-@@ -2676,13 +2678,15 @@ static int build_cl_output(char *cl_sort, bool no_source)
+@@ -2668,13 +2670,15 @@ static int build_cl_output(char *cl_sort, bool no_source)
  		add_sym ? "symbol," : "",
  		add_dso ? "dso," : "",
  		add_src ? "cl_srcline," : "",

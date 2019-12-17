@@ -1,4 +1,4 @@
-From 7ce23e8e0a9cd38338fc8316ac5772666b565ca9 Mon Sep 17 00:00:00 2001
+From 95a7b64f82d0f8f7967cbbeabefbea8fe3f04ad9 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Mon, 21 Oct 2019 15:56:28 -0400
 Subject: [PATCH] nbd: handle racing with error'ed out commands
@@ -40,12 +40,13 @@ Reviewed-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index f9e189534304..e200c7c9ddc4 100644
+index 76c04edb1b67..80fe62139a9c 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -710,6 +710,12 @@ static struct nbd_cmd *nbd_read_stat(struct nbd_device *nbd, int index)
+@@ -671,6 +671,12 @@ static struct nbd_cmd *nbd_read_stat(struct nbd_device *nbd, int index)
  		ret = -ENOENT;
  		goto out;
  	}

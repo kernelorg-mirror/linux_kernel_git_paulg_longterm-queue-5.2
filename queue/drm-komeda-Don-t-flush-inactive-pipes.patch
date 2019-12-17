@@ -1,4 +1,4 @@
-From b88639b8e3808c948169af390bd7e84e909bde8d Mon Sep 17 00:00:00 2001
+From 6a70e11c22250d1f6b5642e357c50a8a6451e9e9 Mon Sep 17 00:00:00 2001
 From: Mihail Atanassov <Mihail.Atanassov@arm.com>
 Date: Thu, 10 Oct 2019 10:30:07 +0000
 Subject: [PATCH] drm/komeda: Don't flush inactive pipes
@@ -13,12 +13,13 @@ with the ACTIVE_ONLY flag.
 Reviewed-by: James Qian Wang (Arm Technology China) <james.qian.wang@arm.com>
 Signed-off-by: Mihail Atanassov <mihail.atanassov@arm.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191010102950.56253-1-mihail.atanassov@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/arm/display/komeda/komeda_kms.c b/drivers/gpu/drm/arm/display/komeda/komeda_kms.c
-index 8820ce15ce37..ae274902ff92 100644
+index 86f6542afb40..73e648bed1ff 100644
 --- a/drivers/gpu/drm/arm/display/komeda/komeda_kms.c
 +++ b/drivers/gpu/drm/arm/display/komeda/komeda_kms.c
-@@ -82,7 +82,8 @@ static void komeda_kms_commit_tail(struct drm_atomic_state *old_state)
+@@ -85,7 +85,8 @@ static void komeda_kms_commit_tail(struct drm_atomic_state *old_state)
  
  	drm_atomic_helper_commit_modeset_disables(dev, old_state);
  

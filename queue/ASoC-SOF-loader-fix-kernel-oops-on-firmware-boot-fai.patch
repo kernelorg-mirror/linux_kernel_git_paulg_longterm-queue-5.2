@@ -1,4 +1,4 @@
-From 798614885a0e1b867ceb0197c30c2d82575c73b0 Mon Sep 17 00:00:00 2001
+From f0c8c58983c5b6c6d4d6b2d5a4e27f7ea2278362 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Fri, 27 Sep 2019 15:05:26 -0500
 Subject: [PATCH] ASoC: SOF: loader: fix kernel oops on firmware boot failure
@@ -15,12 +15,13 @@ not change the programming flow.
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20190927200538.660-2-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/sof/loader.c b/sound/soc/sof/loader.c
-index d7f32745fefe..9a9a381a908d 100644
+index 628fae552442..66238ae44ab7 100644
 --- a/sound/soc/sof/loader.c
 +++ b/sound/soc/sof/loader.c
-@@ -546,10 +546,10 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
+@@ -372,10 +372,10 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
  				 msecs_to_jiffies(sdev->boot_timeout));
  	if (ret == 0) {
  		dev_err(sdev->dev, "error: firmware boot failure\n");

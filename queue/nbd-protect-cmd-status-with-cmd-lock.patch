@@ -1,4 +1,4 @@
-From de6346ecbc8f5591ebd6c44ac164e8b8671d71d7 Mon Sep 17 00:00:00 2001
+From 5d6e015cded59f747c67ca31a95adc2e8e407b50 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Mon, 21 Oct 2019 15:56:27 -0400
 Subject: [PATCH] nbd: protect cmd->status with cmd->lock
@@ -15,12 +15,13 @@ For the clear_req cause this is initiated by the user, so again is safe.
 Reviewed-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index 478aa86fc1f2..f9e189534304 100644
+index 6b91b1b95ef0..76c04edb1b67 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -385,17 +385,16 @@ static enum blk_eh_timer_return nbd_xmit_timeout(struct request *req,
+@@ -349,17 +349,16 @@ static enum blk_eh_timer_return nbd_xmit_timeout(struct request *req,
  	struct nbd_device *nbd = cmd->nbd;
  	struct nbd_config *config;
  
@@ -42,7 +43,7 @@ index 478aa86fc1f2..f9e189534304 100644
  	if (config->num_connections > 1) {
  		dev_err_ratelimited(nbd_to_dev(nbd),
  				    "Connection timed out, retrying (%d/%d alive)\n",
-@@ -792,7 +791,10 @@ static bool nbd_clear_req(struct request *req, void *data, bool reserved)
+@@ -753,7 +752,10 @@ static bool nbd_clear_req(struct request *req, void *data, bool reserved)
  {
  	struct nbd_cmd *cmd = blk_mq_rq_to_pdu(req);
  

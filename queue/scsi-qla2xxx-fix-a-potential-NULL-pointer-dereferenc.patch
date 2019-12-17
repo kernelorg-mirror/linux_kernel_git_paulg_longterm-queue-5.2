@@ -1,4 +1,4 @@
-From 35a79a63517981a8aea395497c548776347deda8 Mon Sep 17 00:00:00 2001
+From 1ca65ebd2038293b9f6966ce6e361f0e13ebafa7 Mon Sep 17 00:00:00 2001
 From: Allen Pais <allen.pais@oracle.com>
 Date: Wed, 18 Sep 2019 22:06:58 +0530
 Subject: [PATCH] scsi: qla2xxx: fix a potential NULL pointer dereference
@@ -13,12 +13,13 @@ Signed-off-by: Allen Pais <allen.pais@oracle.com>
 Reviewed-by: Martin Wilck <mwilck@suse.com>
 Acked-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_os.c b/drivers/scsi/qla2xxx/qla_os.c
-index ee47de9fbc05..e4d765fc03ea 100644
+index b5ef1148eea8..42f7ffd67742 100644
 --- a/drivers/scsi/qla2xxx/qla_os.c
 +++ b/drivers/scsi/qla2xxx/qla_os.c
-@@ -3224,6 +3224,10 @@ qla2x00_probe_one(struct pci_dev *pdev, const struct pci_device_id *id)
+@@ -3232,6 +3232,10 @@ qla2x00_probe_one(struct pci_dev *pdev, const struct pci_device_id *id)
  	    req->req_q_in, req->req_q_out, rsp->rsp_q_in, rsp->rsp_q_out);
  
  	ha->wq = alloc_workqueue("qla2xxx_wq", 0, 0);

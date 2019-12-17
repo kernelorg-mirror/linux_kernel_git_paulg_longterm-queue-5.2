@@ -1,4 +1,4 @@
-From 88824e3bf29a2fcacfd9ebbfe03063649f0f3254 Mon Sep 17 00:00:00 2001
+From b38a3703d8800cbf37b804d356e967c6efb20c85 Mon Sep 17 00:00:00 2001
 From: Benjamin Herrenschmidt <benh@kernel.crashing.org>
 Date: Fri, 25 Oct 2019 13:47:24 +1100
 Subject: [PATCH] net: ethernet: ftgmac100: Fix DMA coherency issue with SW
@@ -24,12 +24,13 @@ Fixes: 05690d633f30 ("ftgmac100: Upgrade to NETIF_F_HW_CSUM")
 Reviewed-by: Vijay Khemka <vijaykhemka@fb.com>
 Tested-by: Vijay Khemka <vijaykhemka@fb.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/faraday/ftgmac100.c b/drivers/net/ethernet/faraday/ftgmac100.c
-index 9b7af94a40bb..96e9565f1e08 100644
+index 055f77c70fa3..e671914fc247 100644
 --- a/drivers/net/ethernet/faraday/ftgmac100.c
 +++ b/drivers/net/ethernet/faraday/ftgmac100.c
-@@ -727,6 +727,18 @@ static netdev_tx_t ftgmac100_hard_start_xmit(struct sk_buff *skb,
+@@ -726,6 +726,18 @@ static netdev_tx_t ftgmac100_hard_start_xmit(struct sk_buff *skb,
  	 */
  	nfrags = skb_shinfo(skb)->nr_frags;
  
@@ -48,7 +49,7 @@ index 9b7af94a40bb..96e9565f1e08 100644
  	/* Get header len */
  	len = skb_headlen(skb);
  
-@@ -753,19 +765,6 @@ static netdev_tx_t ftgmac100_hard_start_xmit(struct sk_buff *skb,
+@@ -752,19 +764,6 @@ static netdev_tx_t ftgmac100_hard_start_xmit(struct sk_buff *skb,
  	if (nfrags == 0)
  		f_ctl_stat |= FTGMAC100_TXDES0_LTS;
  	txdes->txdes3 = cpu_to_le32(map);

@@ -1,4 +1,4 @@
-From 163be6ff7739b12ff300d77897d340f661821da2 Mon Sep 17 00:00:00 2001
+From 1708b2a269de877c351391446aee384808d72e64 Mon Sep 17 00:00:00 2001
 From: Roger Quadros <rogerq@ti.com>
 Date: Thu, 22 Aug 2019 16:40:28 +0300
 Subject: [PATCH] usb: gadget: udc: core: Fix segfault if udc_bind_to_driver()
@@ -76,12 +76,13 @@ Segmentation fault
 Acked-by: Alan Stern <stern@rowland.harvard.edu>
 Signed-off-by: Roger Quadros <rogerq@ti.com>
 Signed-off-by: Felipe Balbi <felipe.balbi@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/core.c b/drivers/usb/gadget/udc/core.c
-index 7cf34beb50df..92af8dc98c3d 100644
+index 4d8f8f4ecf98..51fa614b4079 100644
 --- a/drivers/usb/gadget/udc/core.c
 +++ b/drivers/usb/gadget/udc/core.c
-@@ -1143,7 +1143,7 @@ static int check_pending_gadget_drivers(struct usb_udc *udc)
+@@ -1154,7 +1154,7 @@ static int check_pending_gadget_drivers(struct usb_udc *udc)
  						dev_name(&udc->dev)) == 0) {
  			ret = udc_bind_to_driver(udc, driver);
  			if (ret != -EPROBE_DEFER)

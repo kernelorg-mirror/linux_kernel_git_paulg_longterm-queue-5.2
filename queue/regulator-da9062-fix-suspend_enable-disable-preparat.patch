@@ -1,4 +1,4 @@
-From a72865f057820ea9f57597915da4b651d65eb92f Mon Sep 17 00:00:00 2001
+From 94c31579cefb8b1db14111eebbd5c04a64d4310d Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Tue, 17 Sep 2019 14:42:42 +0200
 Subject: [PATCH] regulator: da9062: fix suspend_enable/disable preparation
@@ -27,9 +27,10 @@ Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Reviewed-by: Adam Thomson <Adam.Thomson.Opensource@diasemi.com>
 Link: https://lore.kernel.org/r/20190917124246.11732-2-m.felsch@pengutronix.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/da9062-regulator.c b/drivers/regulator/da9062-regulator.c
-index 56f3f72d7707..710e67081d53 100644
+index a02e0488410f..b6c147ee3cd1 100644
 --- a/drivers/regulator/da9062-regulator.c
 +++ b/drivers/regulator/da9062-regulator.c
 @@ -136,7 +136,6 @@ static int da9062_buck_set_mode(struct regulator_dev *rdev, unsigned mode)
@@ -125,7 +126,7 @@ index 56f3f72d7707..710e67081d53 100644
  	},
  	{
  		.desc.id = DA9061_ID_LDO1,
-@@ -509,10 +485,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
+@@ -508,10 +484,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO1_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO1_B,
@@ -139,7 +140,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO1_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -542,10 +518,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
+@@ -540,10 +516,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO2_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO2_B,
@@ -153,7 +154,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO2_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -575,10 +551,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
+@@ -572,10 +548,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO3_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO3_B,
@@ -167,7 +168,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO3_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -608,10 +584,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
+@@ -604,10 +580,10 @@ static const struct da9062_regulator_info local_da9061_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO4_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO4_B,
@@ -181,7 +182,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO4_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -652,10 +628,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -648,10 +624,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			__builtin_ffs((int)DA9062AA_BUCK1_MODE_MASK) - 1,
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_BUCK1_MODE_MASK)) - 1),
@@ -195,7 +196,7 @@ index 56f3f72d7707..710e67081d53 100644
  	},
  	{
  		.desc.id = DA9062_ID_BUCK2,
-@@ -688,10 +664,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -684,10 +660,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			__builtin_ffs((int)DA9062AA_BUCK2_MODE_MASK) - 1,
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_BUCK2_MODE_MASK)) - 1),
@@ -209,7 +210,7 @@ index 56f3f72d7707..710e67081d53 100644
  	},
  	{
  		.desc.id = DA9062_ID_BUCK3,
-@@ -724,10 +700,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -720,10 +696,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			__builtin_ffs((int)DA9062AA_BUCK3_MODE_MASK) - 1,
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_BUCK3_MODE_MASK)) - 1),
@@ -223,7 +224,7 @@ index 56f3f72d7707..710e67081d53 100644
  	},
  	{
  		.desc.id = DA9062_ID_BUCK4,
-@@ -760,10 +736,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -756,10 +732,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			__builtin_ffs((int)DA9062AA_BUCK4_MODE_MASK) - 1,
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_BUCK4_MODE_MASK)) - 1),
@@ -237,7 +238,7 @@ index 56f3f72d7707..710e67081d53 100644
  	},
  	{
  		.desc.id = DA9062_ID_LDO1,
-@@ -789,10 +765,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -784,10 +760,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO1_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO1_B,
@@ -251,7 +252,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO1_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -822,10 +798,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -816,10 +792,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO2_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO2_B,
@@ -265,7 +266,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO2_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -855,10 +831,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -848,10 +824,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO3_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO3_B,
@@ -279,7 +280,7 @@ index 56f3f72d7707..710e67081d53 100644
  		.oc_event = REG_FIELD(DA9062AA_STATUS_D,
  			__builtin_ffs((int)DA9062AA_LDO3_ILIM_MASK) - 1,
  			sizeof(unsigned int) * 8 -
-@@ -888,10 +864,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
+@@ -880,10 +856,10 @@ static const struct da9062_regulator_info local_da9062_regulator_info[] = {
  			sizeof(unsigned int) * 8 -
  			__builtin_clz((DA9062AA_LDO4_SL_B_MASK)) - 1),
  		.suspend_vsel_reg = DA9062AA_VLDO4_B,

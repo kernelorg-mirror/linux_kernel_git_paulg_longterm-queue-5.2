@@ -1,4 +1,4 @@
-From 7c422d0ce97552dde4a97e6290de70ec6efb0fc6 Mon Sep 17 00:00:00 2001
+From c7525fb562574bd8188e10179e281aec8338e0e4 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 23 Oct 2019 22:44:52 -0700
 Subject: [PATCH] net: add READ_ONCE() annotation in
@@ -60,9 +60,10 @@ Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 0
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/datagram.c b/net/core/datagram.c
-index 03515e46a49a..da3c24ed129c 100644
+index b824b8117137..5dc112ec7286 100644
 --- a/net/core/datagram.c
 +++ b/net/core/datagram.c
 @@ -97,7 +97,7 @@ int __skb_wait_for_more_packets(struct sock *sk, int *err, long *timeo_p,
