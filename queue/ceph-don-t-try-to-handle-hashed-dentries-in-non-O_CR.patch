@@ -1,4 +1,4 @@
-From 5bb5e6ee6f5c557dcd19822eccd7bcced1e1a410 Mon Sep 17 00:00:00 2001
+From 5fd73f09e5785a8dd7159a1c410f42da7f24508d Mon Sep 17 00:00:00 2001
 From: Jeff Layton <jlayton@kernel.org>
 Date: Wed, 30 Oct 2019 12:15:10 -0400
 Subject: [PATCH] ceph: don't try to handle hashed dentries in non-O_CREAT
@@ -25,13 +25,13 @@ Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 
 diff --git a/fs/ceph/file.c b/fs/ceph/file.c
-index d277f71abe0b..d2854cd2f4f5 100644
+index 7a57db8e2fa9..ead1d70878f1 100644
 --- a/fs/ceph/file.c
 +++ b/fs/ceph/file.c
-@@ -462,6 +462,9 @@ int ceph_atomic_open(struct inode *dir, struct dentry *dentry,
- 		err = ceph_security_init_secctx(dentry, mode, &as_ctx);
+@@ -454,6 +454,9 @@ int ceph_atomic_open(struct inode *dir, struct dentry *dentry,
+ 		err = ceph_pre_init_acls(dir, &mode, &acls);
  		if (err < 0)
- 			goto out_ctx;
+ 			return err;
 +	} else if (!d_in_lookup(dentry)) {
 +		/* If it's not being looked up, it's negative */
 +		return -ENOENT;
