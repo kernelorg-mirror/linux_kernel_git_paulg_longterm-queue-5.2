@@ -1,4 +1,4 @@
-From 02b1fa07bb58f5d1f349b5b09eb936739a7b20fc Mon Sep 17 00:00:00 2001
+From e7d7319d8ac1475032fb54da0f222ba70c8ff8e9 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Tue, 5 Nov 2019 14:24:34 -0800
 Subject: [PATCH] net/tls: don't pay attention to sk_write_pending when pushing
@@ -22,10 +22,10 @@ Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/tls/tls_device.c b/net/tls/tls_device.c
-index f959487c5cd1..5a3715ddc592 100644
+index 4cfcce211c2f..a1c18d46ce86 100644
 --- a/net/tls/tls_device.c
 +++ b/net/tls/tls_device.c
-@@ -623,9 +623,11 @@ static int tls_device_push_pending_record(struct sock *sk, int flags)
+@@ -544,9 +544,11 @@ static int tls_device_push_pending_record(struct sock *sk, int flags)
  
  void tls_device_write_space(struct sock *sk, struct tls_context *ctx)
  {
@@ -39,10 +39,10 @@ index f959487c5cd1..5a3715ddc592 100644
  		tls_push_partial_record(sk, ctx,
  					MSG_DONTWAIT | MSG_NOSIGNAL |
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index c2b5e0d2ba1a..e155b792df0b 100644
+index e2385183526e..4d6d891c8c9d 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -2180,12 +2180,9 @@ void tls_sw_write_space(struct sock *sk, struct tls_context *ctx)
+@@ -2151,12 +2151,9 @@ void tls_sw_write_space(struct sock *sk, struct tls_context *ctx)
  	struct tls_sw_context_tx *tx_ctx = tls_sw_ctx_tx(ctx);
  
  	/* Schedule the transmission if tx list is ready */
@@ -57,7 +57,7 @@ index c2b5e0d2ba1a..e155b792df0b 100644
 +		schedule_delayed_work(&tx_ctx->tx_work.work, 0);
  }
  
- void tls_sw_strparser_arm(struct sock *sk, struct tls_context *tls_ctx)
+ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx)
 -- 
 2.7.4
 
