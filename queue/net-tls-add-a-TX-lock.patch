@@ -1,4 +1,4 @@
-From 79ffe6087e9145d2377385cac48d0d6a6b4225a5 Mon Sep 17 00:00:00 2001
+From d728702b055a29764b984abbfb11ec5a5f483bbc Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Tue, 5 Nov 2019 14:24:35 -0800
 Subject: [PATCH] net/tls: add a TX lock
@@ -41,7 +41,7 @@ Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/tls.h b/include/net/tls.h
-index c664e6dba0d1..794e297483ea 100644
+index 889df0312cd1..ac5e7cc183b6 100644
 --- a/include/net/tls.h
 +++ b/include/net/tls.h
 @@ -40,6 +40,7 @@
@@ -49,25 +49,25 @@ index c664e6dba0d1..794e297483ea 100644
  #include <linux/tcp.h>
  #include <linux/skmsg.h>
 +#include <linux/mutex.h>
- #include <linux/netdevice.h>
- #include <linux/rcupdate.h>
  
-@@ -269,6 +270,10 @@ struct tls_context {
- 
+ #include <net/tcp.h>
+ #include <net/strparser.h>
+@@ -265,6 +266,10 @@ struct tls_context {
  	bool in_tcp_sendpages;
  	bool pending_open_record_frags;
-+
+ 
 +	struct mutex tx_lock; /* protects partially_sent_* fields and
 +			       * per-type TX fields
 +			       */
- 	unsigned long flags;
++
+ 	int (*push_pending_record)(struct sock *sk, int flags);
  
- 	/* cache cold stuff */
+ 	void (*sk_write_space)(struct sock *sk);
 diff --git a/net/tls/tls_device.c b/net/tls/tls_device.c
-index 5a3715ddc592..683d00837693 100644
+index a1c18d46ce86..3964bf79e12b 100644
 --- a/net/tls/tls_device.c
 +++ b/net/tls/tls_device.c
-@@ -523,8 +523,10 @@ last_record:
+@@ -451,8 +451,10 @@ static int tls_push_data(struct sock *sk,
  int tls_device_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  {
  	unsigned char record_type = TLS_RECORD_TYPE_DATA;
@@ -78,7 +78,7 @@ index 5a3715ddc592..683d00837693 100644
  	lock_sock(sk);
  
  	if (unlikely(msg->msg_controllen)) {
-@@ -538,12 +540,14 @@ int tls_device_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
+@@ -466,12 +468,14 @@ int tls_device_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  
  out:
  	release_sock(sk);
@@ -93,7 +93,7 @@ index 5a3715ddc592..683d00837693 100644
  	struct iov_iter	msg_iter;
  	char *kaddr = kmap(page);
  	struct kvec iov;
-@@ -552,6 +556,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
+@@ -480,6 +484,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
  	if (flags & MSG_SENDPAGE_NOTLAST)
  		flags |= MSG_MORE;
  
@@ -101,7 +101,7 @@ index 5a3715ddc592..683d00837693 100644
  	lock_sock(sk);
  
  	if (flags & MSG_OOB) {
-@@ -568,6 +573,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
+@@ -496,6 +501,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
  
  out:
  	release_sock(sk);
@@ -110,27 +110,27 @@ index 5a3715ddc592..683d00837693 100644
  }
  
 diff --git a/net/tls/tls_main.c b/net/tls/tls_main.c
-index ac88877dcade..0775ae40fcfb 100644
+index 4674e57e66b0..cc4da2b8c4e4 100644
 --- a/net/tls/tls_main.c
 +++ b/net/tls/tls_main.c
-@@ -267,6 +267,7 @@ void tls_ctx_free(struct sock *sk, struct tls_context *ctx)
+@@ -258,6 +258,7 @@ void tls_ctx_free(struct tls_context *ctx)
  
  	memzero_explicit(&ctx->crypto_send, sizeof(ctx->crypto_send));
  	memzero_explicit(&ctx->crypto_recv, sizeof(ctx->crypto_recv));
 +	mutex_destroy(&ctx->tx_lock);
+ 	kfree(ctx);
+ }
  
- 	if (sk)
- 		kfree_rcu(ctx, rcu);
-@@ -612,6 +613,7 @@ static struct tls_context *create_ctx(struct sock *sk)
+@@ -603,6 +604,7 @@ static struct tls_context *create_ctx(struct sock *sk)
  	if (!ctx)
  		return NULL;
  
 +	mutex_init(&ctx->tx_lock);
- 	rcu_assign_pointer(icsk->icsk_ulp_data, ctx);
- 	ctx->sk_proto = sk->sk_prot;
- 	return ctx;
+ 	icsk->icsk_ulp_data = ctx;
+ 	ctx->setsockopt = sk->sk_prot->setsockopt;
+ 	ctx->getsockopt = sk->sk_prot->getsockopt;
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index e155b792df0b..446f23c1f3ce 100644
+index 4d6d891c8c9d..3312a604ca95 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
 @@ -897,15 +897,9 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
@@ -150,7 +150,7 @@ index e155b792df0b..446f23c1f3ce 100644
  	if (unlikely(msg->msg_controllen)) {
  		ret = tls_proccess_cmsg(sk, msg, &record_type);
  		if (ret) {
-@@ -1091,6 +1085,7 @@ send_end:
+@@ -1091,6 +1085,7 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  	ret = sk_stream_error(sk, msg->msg_flags, ret);
  
  	release_sock(sk);
@@ -172,7 +172,7 @@ index e155b792df0b..446f23c1f3ce 100644
  	/* Call the sk_stream functions to manage the sndbuf mem. */
  	while (size > 0) {
  		size_t copy, required_size;
-@@ -1219,15 +1207,18 @@ sendpage_end:
+@@ -1219,15 +1207,18 @@ static int tls_sw_do_sendpage(struct sock *sk, struct page *page,
  int tls_sw_sendpage(struct sock *sk, struct page *page,
  		    int offset, size_t size, int flags)
  {
@@ -191,10 +191,10 @@ index e155b792df0b..446f23c1f3ce 100644
  	return ret;
  }
  
-@@ -2170,9 +2161,11 @@ static void tx_work_handler(struct work_struct *work)
- 
+@@ -2141,9 +2132,11 @@ static void tx_work_handler(struct work_struct *work)
  	if (!test_and_clear_bit(BIT_TX_SCHEDULED, &ctx->tx_bitmask))
  		return;
+ 
 +	mutex_lock(&tls_ctx->tx_lock);
  	lock_sock(sk);
  	tls_tx_records(sk, -1);
