@@ -1,4 +1,4 @@
-From 2bce1ebed17da54c65042ec2b962e3234bad5b47 Mon Sep 17 00:00:00 2001
+From dd9a86fd7aca528fcb538100038c85b891eb14e3 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Mon, 21 Oct 2019 18:47:55 +0000
 Subject: [PATCH] macsec: fix refcnt leak in module exit routine
@@ -40,10 +40,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/macsec.c b/drivers/net/macsec.c
-index e2a3d1d5795f..9e97b66b26d3 100644
+index cb7637364b40..1bd113b142ea 100644
 --- a/drivers/net/macsec.c
 +++ b/drivers/net/macsec.c
-@@ -3000,12 +3000,10 @@ static const struct nla_policy macsec_rtnl_policy[IFLA_MACSEC_MAX + 1] = {
+@@ -3001,12 +3001,10 @@ static const struct nla_policy macsec_rtnl_policy[IFLA_MACSEC_MAX + 1] = {
  static void macsec_free_netdev(struct net_device *dev)
  {
  	struct macsec_dev *macsec = macsec_priv(dev);
@@ -56,15 +56,15 @@ index e2a3d1d5795f..9e97b66b26d3 100644
  }
  
  static void macsec_setup(struct net_device *dev)
-@@ -3260,8 +3258,6 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
+@@ -3261,8 +3259,6 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
  	if (err < 0)
  		return err;
  
 -	dev_hold(real_dev);
 -
  	macsec->nest_level = dev_get_nest_level(real_dev) + 1;
- 
- 	err = netdev_upper_dev_link(real_dev, dev, extack);
+ 	netdev_lockdep_set_classes(dev);
+ 	lockdep_set_class_and_subclass(&dev->addr_list_lock,
 -- 
 2.7.4
 
