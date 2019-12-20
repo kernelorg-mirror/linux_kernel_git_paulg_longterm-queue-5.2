@@ -1,4 +1,4 @@
-From fe6f85ca121e9c74e7490fe66b0c5aae38e332c3 Mon Sep 17 00:00:00 2001
+From 95e48d5b90102dcfdbcc60eec3e681eba8517b10 Mon Sep 17 00:00:00 2001
 From: Jan Beulich <jbeulich@suse.com>
 Date: Tue, 29 Oct 2019 10:34:19 +0100
 Subject: [PATCH] x86/apic/32: Avoid bogus LDR warnings
@@ -29,10 +29,10 @@ Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/666d8f91-b5a8-1afd-7add-821e72a35f03@suse.com
 
 diff --git a/arch/x86/kernel/apic/apic.c b/arch/x86/kernel/apic/apic.c
-index 9e2dd2b296cd..2b0faf86da1b 100644
+index a18d6dd934e5..142e7cfa8a3c 100644
 --- a/arch/x86/kernel/apic/apic.c
 +++ b/arch/x86/kernel/apic/apic.c
-@@ -1586,9 +1586,6 @@ static void setup_local_APIC(void)
+@@ -1540,9 +1540,6 @@ static void setup_local_APIC(void)
  {
  	int cpu = smp_processor_id();
  	unsigned int value;
@@ -40,9 +40,9 @@ index 9e2dd2b296cd..2b0faf86da1b 100644
 -	int logical_apicid, ldr_apicid;
 -#endif
  
+ 
  	if (disable_apic) {
- 		disable_ioapic_support();
-@@ -1626,16 +1623,21 @@ static void setup_local_APIC(void)
+@@ -1583,16 +1580,21 @@ static void setup_local_APIC(void)
  	apic->init_apic_ldr();
  
  #ifdef CONFIG_X86_32
