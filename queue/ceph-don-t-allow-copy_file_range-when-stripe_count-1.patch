@@ -1,4 +1,4 @@
-From a3a0819388b2bf15e7eafe38ff6aacfc27b12df0 Mon Sep 17 00:00:00 2001
+From bd02c6bd3bcc0280b84c0725e11dbdfa07e99757 Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Thu, 31 Oct 2019 11:49:39 +0000
 Subject: [PATCH] ceph: don't allow copy_file_range when stripe_count != 1
@@ -40,11 +40,11 @@ Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 
 diff --git a/fs/ceph/file.c b/fs/ceph/file.c
-index d2854cd2f4f5..bd77adb64bfd 100644
+index ead1d70878f1..8eb5f973744f 100644
 --- a/fs/ceph/file.c
 +++ b/fs/ceph/file.c
-@@ -1959,10 +1959,18 @@ static ssize_t __ceph_copy_file_range(struct file *src_file, loff_t src_off,
- 	if (ceph_test_mount_opt(src_fsc, NOCOPYFROM))
+@@ -1926,10 +1926,18 @@ static ssize_t ceph_copy_file_range(struct file *src_file, loff_t src_off,
+ 	if (ceph_test_mount_opt(ceph_inode_to_client(src_inode), NOCOPYFROM))
  		return -EOPNOTSUPP;
  
 +	/*
