@@ -1,4 +1,4 @@
-From aa8dd816732b2bab28c54bc4d2ccf3fc8a6e0892 Mon Sep 17 00:00:00 2001
+From ab2f65d6f83bbb95e0f2a880f21641030508283e Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 29 Oct 2019 13:50:19 +0000
 Subject: [PATCH] ceph: fix RCU case handling in ceph_d_revalidate()
@@ -18,10 +18,10 @@ Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 
 diff --git a/fs/ceph/dir.c b/fs/ceph/dir.c
-index 4ca0b8ff9a72..d17a789fd856 100644
+index 1271024a3797..950cb6b20063 100644
 --- a/fs/ceph/dir.c
 +++ b/fs/ceph/dir.c
-@@ -1553,36 +1553,37 @@ static int ceph_d_revalidate(struct dentry *dentry, unsigned int flags)
+@@ -1542,36 +1542,37 @@ static int ceph_d_revalidate(struct dentry *dentry, unsigned int flags)
  {
  	int valid = 0;
  	struct dentry *parent;
@@ -55,7 +55,7 @@ index 4ca0b8ff9a72..d17a789fd856 100644
 +	} else if (inode && ceph_snap(inode) == CEPH_SNAPDIR) {
  		valid = 1;
  	} else {
- 		valid = dentry_lease_is_valid(dentry, flags);
+ 		valid = dentry_lease_is_valid(dentry, flags, dir);
  		if (valid == -ECHILD)
  			return valid;
  		if (valid || dir_lease_is_valid(dir, dentry)) {
