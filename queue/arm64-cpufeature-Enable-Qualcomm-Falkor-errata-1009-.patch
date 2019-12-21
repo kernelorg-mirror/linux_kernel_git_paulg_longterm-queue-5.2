@@ -1,4 +1,4 @@
-From 36c602dcdd872e9f9b91aae5266b6d7d72b69b96 Mon Sep 17 00:00:00 2001
+From ed848ce3f0e1e56eeafeb77f6768ba38a4b61460 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Tue, 29 Oct 2019 16:27:38 -0700
 Subject: [PATCH] arm64: cpufeature: Enable Qualcomm Falkor errata 1009 for
@@ -13,24 +13,24 @@ Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 [will: Update entry in silicon-errata.rst]
 Signed-off-by: Will Deacon <will@kernel.org>
 
-diff --git a/Documentation/arm64/silicon-errata.rst b/Documentation/arm64/silicon-errata.rst
-index ab7ed2fd072f..25d62272de73 100644
---- a/Documentation/arm64/silicon-errata.rst
-+++ b/Documentation/arm64/silicon-errata.rst
-@@ -126,7 +126,7 @@ stable kernels.
- +----------------+-----------------+-----------------+-----------------------------+
+diff --git a/Documentation/arm64/silicon-errata.txt b/Documentation/arm64/silicon-errata.txt
+index 2735462d5958..bc80586f9593 100644
+--- a/Documentation/arm64/silicon-errata.txt
++++ b/Documentation/arm64/silicon-errata.txt
+@@ -82,7 +82,7 @@ stable kernels.
+ | Hisilicon      | Hip08 SMMU PMCG | #162001800      | N/A                         |
+ |                |                 |                 |                             |
  | Qualcomm Tech. | Kryo/Falkor v1  | E1003           | QCOM_FALKOR_ERRATUM_1003    |
- +----------------+-----------------+-----------------+-----------------------------+
 -| Qualcomm Tech. | Falkor v1       | E1009           | QCOM_FALKOR_ERRATUM_1009    |
 +| Qualcomm Tech. | Kryo/Falkor v1  | E1009           | QCOM_FALKOR_ERRATUM_1009    |
- +----------------+-----------------+-----------------+-----------------------------+
  | Qualcomm Tech. | QDF2400 ITS     | E0065           | QCOM_QDF2400_ERRATUM_0065   |
- +----------------+-----------------+-----------------+-----------------------------+
+ | Qualcomm Tech. | Falkor v{1,2}   | E1041           | QCOM_FALKOR_ERRATUM_1041    |
+ | Fujitsu        | A64FX           | E#010001        | FUJITSU_ERRATUM_010001      |
 diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
-index 7f9b699969c7..091e3ec0f420 100644
+index ca68142b10b9..9a8b1b53d5fb 100644
 --- a/arch/arm64/kernel/cpu_errata.c
 +++ b/arch/arm64/kernel/cpu_errata.c
-@@ -659,17 +659,23 @@ static const struct midr_range arm64_harden_el2_vectors[] = {
+@@ -623,17 +623,23 @@ static const struct midr_range arm64_harden_el2_vectors[] = {
  #endif
  
  #ifdef CONFIG_ARM64_WORKAROUND_REPEAT_TLBI
@@ -59,7 +59,7 @@ index 7f9b699969c7..091e3ec0f420 100644
  #endif
  
  #ifdef CONFIG_CAVIUM_ERRATUM_27456
-@@ -825,7 +831,9 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
+@@ -789,7 +795,9 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
  	{
  		.desc = "Qualcomm erratum 1009, ARM erratum 1286807",
  		.capability = ARM64_WORKAROUND_REPEAT_TLBI,
