@@ -1,4 +1,4 @@
-From e74540b285569d2b1e14fe7aee92297078f235ce Mon Sep 17 00:00:00 2001
+From dbd09ac6930d260ded0619bc6f1813d630f89ef0 Mon Sep 17 00:00:00 2001
 From: Shuning Zhang <sunny.s.zhang@oracle.com>
 Date: Tue, 5 Nov 2019 21:16:34 -0800
 Subject: [PATCH] ocfs2: protect extent tree in ocfs2_prepare_inode_for_write()
@@ -53,10 +53,10 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/fs/ocfs2/file.c b/fs/ocfs2/file.c
-index 53939bf9d7d2..9876db52913a 100644
+index 4435df3e5adb..f6d790b7f2e2 100644
 --- a/fs/ocfs2/file.c
 +++ b/fs/ocfs2/file.c
-@@ -2098,53 +2098,89 @@ static int ocfs2_is_io_unaligned(struct inode *inode, size_t count, loff_t pos)
+@@ -2092,54 +2092,90 @@ static int ocfs2_is_io_unaligned(struct inode *inode, size_t count, loff_t pos)
  	return 0;
  }
  
@@ -145,6 +145,7 @@ index 53939bf9d7d2..9876db52913a 100644
  	struct dentry *dentry = file->f_path.dentry;
  	struct inode *inode = d_inode(dentry);
  	struct buffer_head *di_bh = NULL;
+ 	loff_t end;
 +	u32 cpos;
 +	u32 clusters;
  
@@ -169,7 +170,7 @@ index 53939bf9d7d2..9876db52913a 100644
  			if (ret != -EAGAIN)
  				mlog_errno(ret);
  			goto out;
-@@ -2156,15 +2192,8 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
+@@ -2151,15 +2187,8 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  		 */
  		if (!wait && !overwrite_io) {
  			overwrite_io = 1;
@@ -185,7 +186,7 @@ index 53939bf9d7d2..9876db52913a 100644
  			if (ret < 0) {
  				if (ret != -EAGAIN)
  					mlog_errno(ret);
-@@ -2183,7 +2212,10 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
+@@ -2178,7 +2207,10 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  		 * set inode->i_size at the end of a write. */
  		if (should_remove_suid(dentry)) {
  			if (meta_level == 0) {
@@ -197,7 +198,7 @@ index 53939bf9d7d2..9876db52913a 100644
  				meta_level = 1;
  				continue;
  			}
-@@ -2197,18 +2229,32 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
+@@ -2194,18 +2226,32 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  
  		ret = ocfs2_check_range_for_refcount(inode, pos, count);
  		if (ret == 1) {
@@ -239,7 +240,7 @@ index 53939bf9d7d2..9876db52913a 100644
  			goto out_unlock;
  		}
  
-@@ -2219,10 +2265,10 @@ out_unlock:
+@@ -2216,10 +2262,10 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  	trace_ocfs2_prepare_inode_for_write(OCFS2_I(inode)->ip_blkno,
  					    pos, count, wait);
  
