@@ -1,4 +1,4 @@
-From bfc97f9f199cb041cf897af3af096540948cc705 Mon Sep 17 00:00:00 2001
+From 41c88640d62f7b9f4221153a03ceca31d20d29ba Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Thu, 31 Oct 2019 14:47:23 -0700
 Subject: [PATCH] arm64: apply ARM64_ERRATUM_845719 workaround for Brahma-B53
@@ -17,20 +17,20 @@ Signed-off-by: Doug Berger <opendmb@gmail.com>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Will Deacon <will@kernel.org>
 
-diff --git a/Documentation/arm64/silicon-errata.rst b/Documentation/arm64/silicon-errata.rst
-index 25d62272de73..189a1768e26a 100644
---- a/Documentation/arm64/silicon-errata.rst
-+++ b/Documentation/arm64/silicon-errata.rst
-@@ -91,6 +91,9 @@ stable kernels.
+diff --git a/Documentation/arm64/silicon-errata.txt b/Documentation/arm64/silicon-errata.txt
+index bc80586f9593..d0e250bd677c 100644
+--- a/Documentation/arm64/silicon-errata.txt
++++ b/Documentation/arm64/silicon-errata.txt
+@@ -65,6 +65,9 @@ stable kernels.
+ | ARM            | Neoverse-N1     | #1188873,1418040| ARM64_ERRATUM_1418040       |
  | ARM            | MMU-500         | #841119,826419  | N/A                         |
- +----------------+-----------------+-----------------+-----------------------------+
- +----------------+-----------------+-----------------+-----------------------------+
+ |                |                 |                 |                             |
 +| Broadcom       | Brahma-B53      | N/A             | ARM64_ERRATUM_845719        |
 ++----------------+-----------------+-----------------+-----------------------------+
 ++----------------+-----------------+-----------------+-----------------------------+
  | Cavium         | ThunderX ITS    | #22375,24313    | CAVIUM_ERRATUM_22375        |
- +----------------+-----------------+-----------------+-----------------------------+
  | Cavium         | ThunderX ITS    | #23144          | CAVIUM_ERRATUM_23144        |
+ | Cavium         | ThunderX GICv3  | #23154          | CAVIUM_ERRATUM_23154        |
 diff --git a/arch/arm64/include/asm/cputype.h b/arch/arm64/include/asm/cputype.h
 index b1454d117cd2..aca07c2f6e6e 100644
 --- a/arch/arm64/include/asm/cputype.h
@@ -52,10 +52,10 @@ index b1454d117cd2..aca07c2f6e6e 100644
  #define MIDR_QCOM_FALKOR_V1 MIDR_CPU_MODEL(ARM_CPU_IMP_QCOM, QCOM_CPU_PART_FALKOR_V1)
  #define MIDR_QCOM_FALKOR MIDR_CPU_MODEL(ARM_CPU_IMP_QCOM, QCOM_CPU_PART_FALKOR)
 diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
-index 091e3ec0f420..b5eeba7f5d84 100644
+index 9a8b1b53d5fb..6d4b2802cf7e 100644
 --- a/arch/arm64/kernel/cpu_errata.c
 +++ b/arch/arm64/kernel/cpu_errata.c
-@@ -743,6 +743,16 @@ static const struct midr_range erratum_1418040_list[] = {
+@@ -707,6 +707,16 @@ static const struct midr_range erratum_1418040_list[] = {
  };
  #endif
  
@@ -72,7 +72,7 @@ index 091e3ec0f420..b5eeba7f5d84 100644
  const struct arm64_cpu_capabilities arm64_errata[] = {
  #ifdef CONFIG_ARM64_WORKAROUND_CLEAN_CACHE
  	{
-@@ -783,10 +793,9 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
+@@ -747,10 +757,9 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
  #endif
  #ifdef CONFIG_ARM64_ERRATUM_845719
  	{
