@@ -1,4 +1,4 @@
-From 1cf45b8fdbb87040e1d1bd793891089f4678aa41 Mon Sep 17 00:00:00 2001
+From a95c100614c04f6d828aeadc90b6bd220e1e9c6c Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Thu, 31 Oct 2019 14:47:25 -0700
 Subject: [PATCH] arm64: apply ARM64_ERRATUM_843419 workaround for Brahma-B53
@@ -17,24 +17,24 @@ cpucap_multi_entry_cap_matches to match our entries.
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Will Deacon <will@kernel.org>
 
-diff --git a/Documentation/arm64/silicon-errata.rst b/Documentation/arm64/silicon-errata.rst
-index 189a1768e26a..5a09661330fc 100644
---- a/Documentation/arm64/silicon-errata.rst
-+++ b/Documentation/arm64/silicon-errata.rst
-@@ -93,6 +93,8 @@ stable kernels.
- +----------------+-----------------+-----------------+-----------------------------+
+diff --git a/Documentation/arm64/silicon-errata.txt b/Documentation/arm64/silicon-errata.txt
+index d0e250bd677c..7f0e56e43738 100644
+--- a/Documentation/arm64/silicon-errata.txt
++++ b/Documentation/arm64/silicon-errata.txt
+@@ -67,6 +67,8 @@ stable kernels.
+ |                |                 |                 |                             |
  | Broadcom       | Brahma-B53      | N/A             | ARM64_ERRATUM_845719        |
  +----------------+-----------------+-----------------+-----------------------------+
 +| Broadcom       | Brahma-B53      | N/A             | ARM64_ERRATUM_843419        |
 ++----------------+-----------------+-----------------+-----------------------------+
  +----------------+-----------------+-----------------+-----------------------------+
  | Cavium         | ThunderX ITS    | #22375,24313    | CAVIUM_ERRATUM_22375        |
- +----------------+-----------------+-----------------+-----------------------------+
+ | Cavium         | ThunderX ITS    | #23144          | CAVIUM_ERRATUM_23144        |
 diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
-index a1983c0a872b..93f34b4eca25 100644
+index 7b6278d67a54..c3459d8e55d2 100644
 --- a/arch/arm64/kernel/cpu_errata.c
 +++ b/arch/arm64/kernel/cpu_errata.c
-@@ -755,6 +755,23 @@ static const struct midr_range erratum_845719_list[] = {
+@@ -719,6 +719,23 @@ static const struct midr_range erratum_845719_list[] = {
  };
  #endif
  
@@ -58,7 +58,7 @@ index a1983c0a872b..93f34b4eca25 100644
  const struct arm64_cpu_capabilities arm64_errata[] = {
  #ifdef CONFIG_ARM64_WORKAROUND_CLEAN_CACHE
  	{
-@@ -786,11 +803,11 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
+@@ -750,11 +767,11 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
  #endif
  #ifdef CONFIG_ARM64_ERRATUM_843419
  	{
