@@ -1,4 +1,4 @@
-From ad9bd8daf2f9938572b0604e1280fefa8f338581 Mon Sep 17 00:00:00 2001
+From 931285ce52dcce6b0d628b68da8fbd4c2ec1beb4 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 29 Oct 2019 09:12:32 +0000
 Subject: [PATCH] bonding: fix using uninitialized mode_lock
@@ -83,10 +83,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index a48950b81434..480f9459b402 100644
+index 8a84a8808f91..b597806252a6 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -4284,6 +4284,7 @@ void bond_setup(struct net_device *bond_dev)
+@@ -4305,6 +4305,7 @@ void bond_setup(struct net_device *bond_dev)
  {
  	struct bonding *bond = netdev_priv(bond_dev);
  
@@ -94,9 +94,9 @@ index a48950b81434..480f9459b402 100644
  	bond->params = bonding_defaults;
  
  	/* Initialize pointers */
-@@ -4756,7 +4757,6 @@ static int bond_init(struct net_device *bond_dev)
- 	if (!bond->wq)
- 		return -ENOMEM;
+@@ -4779,7 +4780,6 @@ static int bond_init(struct net_device *bond_dev)
+ 	bond->nest_level = SINGLE_DEPTH_NESTING;
+ 	netdev_lockdep_set_classes(bond_dev);
  
 -	spin_lock_init(&bond->mode_lock);
  	spin_lock_init(&bond->stats_lock);
