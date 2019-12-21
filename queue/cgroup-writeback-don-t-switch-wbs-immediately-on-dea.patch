@@ -1,4 +1,4 @@
-From 65de03e251382306a4575b1779c57c87889eee49 Mon Sep 17 00:00:00 2001
+From 869c4cfae57ceee76b8b14e35b1c6254195f4f86 Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Fri, 8 Nov 2019 12:18:29 -0800
 Subject: [PATCH] cgroup,writeback: don't switch wbs immediately on dead wbs if
@@ -36,7 +36,7 @@ Signed-off-by: Tejun Heo <tj@kernel.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/fs/fs-writeback.c b/fs/fs-writeback.c
-index 8461a6322039..335607b8c5c0 100644
+index 9ebfb1b28430..9f1c208f57da 100644
 --- a/fs/fs-writeback.c
 +++ b/fs/fs-writeback.c
 @@ -576,10 +576,13 @@ void wbc_attach_and_unlock_inode(struct writeback_control *wbc,
@@ -55,7 +55,7 @@ index 8461a6322039..335607b8c5c0 100644
 +	if (unlikely(wb_dying(wbc->wb) && !css_is_dying(wbc->wb->memcg_css)))
  		inode_switch_wbs(inode, wbc->wb_id);
  }
- EXPORT_SYMBOL_GPL(wbc_attach_and_unlock_inode);
+ 
 -- 
 2.7.4
 
