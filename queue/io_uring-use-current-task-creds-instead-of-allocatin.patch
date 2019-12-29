@@ -64,33 +64,8 @@ throughout the stack.
 Fixes: 181e448d8709 ("io_uring: async workers should inherit the user creds")
 Reported-by: syzbot+5320383e16029ba057ff@syzkaller.appspotmail.com
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+[PG: drop chunks not in v5.2 as per v5.3.11-stable b'port of 181e448d8709]
 
-diff --git a/fs/io-wq.c b/fs/io-wq.c
-index 91b85df0861e..74b40506c5d9 100644
---- a/fs/io-wq.c
-+++ b/fs/io-wq.c
-@@ -111,7 +111,7 @@ struct io_wq {
- 
- 	struct task_struct *manager;
- 	struct user_struct *user;
--	struct cred *creds;
-+	const struct cred *creds;
- 	struct mm_struct *mm;
- 	refcount_t refs;
- 	struct completion done;
-diff --git a/fs/io-wq.h b/fs/io-wq.h
-index 600e0158cba7..dd0af0d7376c 100644
---- a/fs/io-wq.h
-+++ b/fs/io-wq.h
-@@ -87,7 +87,7 @@ typedef void (put_work_fn)(struct io_wq_work *);
- struct io_wq_data {
- 	struct mm_struct *mm;
- 	struct user_struct *user;
--	struct cred *creds;
-+	const struct cred *creds;
- 
- 	get_work_fn *get_work;
- 	put_work_fn *put_work;
 diff --git a/fs/io_uring.c b/fs/io_uring.c
 index ec53aa7cdc94..5cab7a047317 100644
 --- a/fs/io_uring.c
