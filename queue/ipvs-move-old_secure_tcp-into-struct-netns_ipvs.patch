@@ -1,4 +1,4 @@
-From c24b75e0f9239e78105f81c5f03a751641eb07ef Mon Sep 17 00:00:00 2001
+From 5447c0ecdcbbd81754818a54dcfaa0f40cb00896 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 23 Oct 2019 09:53:03 -0700
 Subject: [PATCH] ipvs: move old_secure_tcp into struct netns_ipvs
@@ -37,12 +37,13 @@ Fixes: a0840e2e165a ("IPVS: netns, ip_vs_ctl local vars moved to ipvs struct.")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Simon Horman <horms@verge.net.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/ip_vs.h b/include/net/ip_vs.h
-index 3759167f91f5..078887c8c586 100644
+index b36a1df93e7c..b71ad28fdc98 100644
 --- a/include/net/ip_vs.h
 +++ b/include/net/ip_vs.h
-@@ -889,6 +889,7 @@ struct netns_ipvs {
+@@ -887,6 +887,7 @@ struct netns_ipvs {
  	struct delayed_work	defense_work;   /* Work handler */
  	int			drop_rate;
  	int			drop_counter;
@@ -51,7 +52,7 @@ index 3759167f91f5..078887c8c586 100644
  	/* locks in ctl.c */
  	spinlock_t		dropentry_lock;  /* drop entry handling */
 diff --git a/net/netfilter/ipvs/ip_vs_ctl.c b/net/netfilter/ipvs/ip_vs_ctl.c
-index c8f81dd15c83..3cccc88ef817 100644
+index f62335be4643..2e3b59d79ffb 100644
 --- a/net/netfilter/ipvs/ip_vs_ctl.c
 +++ b/net/netfilter/ipvs/ip_vs_ctl.c
 @@ -93,7 +93,6 @@ static bool __ip_vs_addr_is_local_v6(struct net *net,

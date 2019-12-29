@@ -1,4 +1,4 @@
-From c8973df2da677f375f8b12b6eefca2f44c8884d5 Mon Sep 17 00:00:00 2001
+From 413bdfd6871fbe3ebddd0932655b1ca3dbceed46 Mon Sep 17 00:00:00 2001
 From: Rafi Wiener <rafiw@mellanox.com>
 Date: Wed, 2 Oct 2019 15:02:43 +0300
 Subject: [PATCH] RDMA/mlx5: Clear old rate limit when closing QP
@@ -15,12 +15,13 @@ Signed-off-by: Oleg Kuporosov <olegk@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Link: https://lore.kernel.org/r/20191002120243.16971-1-leon@kernel.org
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/qp.c b/drivers/infiniband/hw/mlx5/qp.c
-index 8937d72ddcf6..5fd071c05944 100644
+index 6dbca72a73b1..62e70c4b3ed0 100644
 --- a/drivers/infiniband/hw/mlx5/qp.c
 +++ b/drivers/infiniband/hw/mlx5/qp.c
-@@ -3249,10 +3249,12 @@ static int modify_raw_packet_qp_sq(
+@@ -3254,10 +3254,12 @@ static int modify_raw_packet_qp_sq(
  	}
  
  	/* Only remove the old rate after new rate was set */

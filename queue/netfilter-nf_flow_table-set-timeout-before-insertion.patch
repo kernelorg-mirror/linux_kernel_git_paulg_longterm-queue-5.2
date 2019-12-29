@@ -1,4 +1,4 @@
-From daf61b026f4686250e6afa619e6d7b49edc61df7 Mon Sep 17 00:00:00 2001
+From e85fa574e66459a838126f67206ac459bc0e1ab5 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Mon, 14 Oct 2019 11:03:15 +0200
 Subject: [PATCH] netfilter: nf_flow_table: set timeout before insertion into
@@ -31,9 +31,10 @@ Other garbage collector might remove an entry not fully set up yet.
 
 Fixes: 43c8f131184f ("netfilter: nf_flow_table: fix missing error check for rhashtable_insert_fast")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_flow_table_core.c b/net/netfilter/nf_flow_table_core.c
-index 132f5228b431..128245efe84a 100644
+index 55106bebf2b5..750fd60dad6f 100644
 --- a/net/netfilter/nf_flow_table_core.c
 +++ b/net/netfilter/nf_flow_table_core.c
 @@ -202,6 +202,8 @@ int flow_offload_add(struct nf_flowtable *flow_table, struct flow_offload *flow)

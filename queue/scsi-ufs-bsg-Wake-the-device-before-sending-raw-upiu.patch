@@ -1,4 +1,4 @@
-From 74e5e468b664d3739b2872d54764af97ac38e795 Mon Sep 17 00:00:00 2001
+From deef4513c03986ef066b881c8173fa3c2065cca6 Mon Sep 17 00:00:00 2001
 From: Avri Altman <avri.altman@wdc.com>
 Date: Thu, 10 Oct 2019 11:31:07 +0300
 Subject: [PATCH] scsi: ufs-bsg: Wake the device before sending raw upiu
@@ -20,9 +20,10 @@ Link: https://lore.kernel.org/r/1570696267-8487-1-git-send-email-avri.altman@wdc
 Reported-by: Yuliy Izrailov <yuliy.izrailov@wdc.com>
 Signed-off-by: Avri Altman <avri.altman@wdc.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufs_bsg.c b/drivers/scsi/ufs/ufs_bsg.c
-index a9344eb4e047..dc2f6d2b46ed 100644
+index 869e71f861d6..f0d7df41497f 100644
 --- a/drivers/scsi/ufs/ufs_bsg.c
 +++ b/drivers/scsi/ufs/ufs_bsg.c
 @@ -98,6 +98,8 @@ static int ufs_bsg_request(struct bsg_job *job)

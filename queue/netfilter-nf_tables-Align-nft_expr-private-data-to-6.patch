@@ -1,4 +1,4 @@
-From 250367c59e6ba0d79d702a059712d66edacd4a1a Mon Sep 17 00:00:00 2001
+From 99a256d7688008b1aa1e7df545e900a5b9f4455d Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Thu, 31 Oct 2019 11:06:24 +0100
 Subject: [PATCH] netfilter: nf_tables: Align nft_expr private data to 64-bit
@@ -38,12 +38,13 @@ Fixes: 96518518cc41 ("netfilter: add nftables")
 Signed-off-by: Lukas Wunner <lukas@wunner.de>
 Cc: stable@vger.kernel.org # v3.13+
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/netfilter/nf_tables.h b/include/net/netfilter/nf_tables.h
-index 001d294edf57..2d0275f13bbf 100644
+index 930d062940b7..1634397e302f 100644
 --- a/include/net/netfilter/nf_tables.h
 +++ b/include/net/netfilter/nf_tables.h
-@@ -820,7 +820,8 @@ struct nft_expr_ops {
+@@ -792,7 +792,8 @@ struct nft_expr_ops {
   */
  struct nft_expr {
  	const struct nft_expr_ops	*ops;

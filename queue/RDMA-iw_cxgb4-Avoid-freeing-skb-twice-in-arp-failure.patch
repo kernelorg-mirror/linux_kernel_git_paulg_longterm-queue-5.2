@@ -1,4 +1,4 @@
-From d4934f45693651ea15357dd6c7c36be28b6da884 Mon Sep 17 00:00:00 2001
+From 9e7c1a20551c9655d1439c9260efbf9589d673b4 Mon Sep 17 00:00:00 2001
 From: Potnuri Bharat Teja <bharat@chelsio.com>
 Date: Fri, 25 Oct 2019 18:04:40 +0530
 Subject: [PATCH] RDMA/iw_cxgb4: Avoid freeing skb twice in arp failure case
@@ -14,9 +14,10 @@ Signed-off-by: Dakshaja Uppalapati <dakshaja@chelsio.com>
 Signed-off-by: Potnuri Bharat Teja <bharat@chelsio.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/cxgb4/cm.c b/drivers/infiniband/hw/cxgb4/cm.c
-index 9e8eca7b613c..347dc242fb88 100644
+index f792b410d5bd..216c69325659 100644
 --- a/drivers/infiniband/hw/cxgb4/cm.c
 +++ b/drivers/infiniband/hw/cxgb4/cm.c
 @@ -495,7 +495,6 @@ static int _put_ep_safe(struct c4iw_dev *dev, struct sk_buff *skb)

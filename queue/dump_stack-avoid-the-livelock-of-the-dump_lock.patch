@@ -1,4 +1,4 @@
-From 5cbf2fff3bba8d3c6a4d47c1754de1cf57e2b01f Mon Sep 17 00:00:00 2001
+From 92fddba0a1dba3caa174a55417eae1cbcdf00062 Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Tue, 5 Nov 2019 21:16:57 -0800
 Subject: [PATCH] dump_stack: avoid the livelock of the dump_lock
@@ -21,12 +21,13 @@ Suggested-by: Linus Torvalds <torvalds@linux-foundation.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/dump_stack.c b/lib/dump_stack.c
 index 5cff72f18c4a..33ffbf308853 100644
 --- a/lib/dump_stack.c
 +++ b/lib/dump_stack.c
-@@ -106,7 +106,12 @@ retry:
+@@ -106,7 +106,12 @@ asmlinkage __visible void dump_stack(void)
  		was_locked = 1;
  	} else {
  		local_irq_restore(flags);

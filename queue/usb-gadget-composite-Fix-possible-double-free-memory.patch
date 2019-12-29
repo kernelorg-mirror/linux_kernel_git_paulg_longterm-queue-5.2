@@ -1,4 +1,4 @@
-From 1c20c89b0421b52b2417bb0f62a611bc669eda1d Mon Sep 17 00:00:00 2001
+From f6e1dc813456231d6a70faceaf2f868ae6190f77 Mon Sep 17 00:00:00 2001
 From: Chandana Kishori Chiluveru <cchiluve@codeaurora.org>
 Date: Tue, 1 Oct 2019 13:16:48 +0530
 Subject: [PATCH] usb: gadget: composite: Fix possible double free memory bug
@@ -32,12 +32,13 @@ kfree.
 
 Signed-off-by: Chandana Kishori Chiluveru <cchiluve@codeaurora.org>
 Signed-off-by: Felipe Balbi <felipe.balbi@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/composite.c b/drivers/usb/gadget/composite.c
-index d516e8d6cd7f..5ec54b69c29c 100644
+index dfcabadeed01..33115e19756c 100644
 --- a/drivers/usb/gadget/composite.c
 +++ b/drivers/usb/gadget/composite.c
-@@ -2170,14 +2170,18 @@ void composite_dev_cleanup(struct usb_composite_dev *cdev)
+@@ -2156,14 +2156,18 @@ void composite_dev_cleanup(struct usb_composite_dev *cdev)
  			usb_ep_dequeue(cdev->gadget->ep0, cdev->os_desc_req);
  
  		kfree(cdev->os_desc_req->buf);

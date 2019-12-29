@@ -1,4 +1,4 @@
-From 317b96bb14303c7998dbcd5bc606bd8038fdd4b4 Mon Sep 17 00:00:00 2001
+From 4911f31ed987eb097b2bb3f86bf8bf51c27e068e Mon Sep 17 00:00:00 2001
 From: Kim Phillips <kim.phillips@amd.com>
 Date: Wed, 23 Oct 2019 10:09:54 -0500
 Subject: [PATCH] perf/x86/amd/ibs: Fix reading of the IBS OpData register and
@@ -30,12 +30,13 @@ Cc: Vince Weaver <vincent.weaver@maine.edu>
 Fixes: d47e8238cd76 ("perf/x86-ibs: Take instruction pointer from ibs sample")
 Link: https://lkml.kernel.org/r/20191023150955.30292-1-kim.phillips@amd.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/events/amd/ibs.c b/arch/x86/events/amd/ibs.c
 index 5b35b7ea5d72..98ba21a588a1 100644
 --- a/arch/x86/events/amd/ibs.c
 +++ b/arch/x86/events/amd/ibs.c
-@@ -614,7 +614,7 @@ fail:
+@@ -614,7 +614,7 @@ static int perf_ibs_handle_irq(struct perf_ibs *perf_ibs, struct pt_regs *iregs)
  	if (event->attr.sample_type & PERF_SAMPLE_RAW)
  		offset_max = perf_ibs->offset_max;
  	else if (check_rip)

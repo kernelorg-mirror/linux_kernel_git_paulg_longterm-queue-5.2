@@ -1,4 +1,4 @@
-From d98da49977f67394db492f06c00b1fb1cc090c05 Mon Sep 17 00:00:00 2001
+From 4609e1020406dc99a81991a1bc78564d144f9984 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 11 Oct 2019 09:03:54 -0400
 Subject: [PATCH] btrfs: save i_size to avoid double evaluation of i_size_read
@@ -93,12 +93,13 @@ Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ changelog updated ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index c3f386b7cc0b..c6dc4dd16cf7 100644
+index 2b393f387fac..da63d27eee54 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -474,6 +474,7 @@ static noinline int compress_file_range(struct async_chunk *async_chunk)
+@@ -471,6 +471,7 @@ static noinline void compress_file_range(struct async_chunk *async_chunk,
  	u64 start = async_chunk->start;
  	u64 end = async_chunk->end;
  	u64 actual_end;
@@ -106,7 +107,7 @@ index c3f386b7cc0b..c6dc4dd16cf7 100644
  	int ret = 0;
  	struct page **pages = NULL;
  	unsigned long nr_pages;
-@@ -488,7 +489,19 @@ static noinline int compress_file_range(struct async_chunk *async_chunk)
+@@ -484,7 +485,19 @@ static noinline void compress_file_range(struct async_chunk *async_chunk,
  	inode_should_defrag(BTRFS_I(inode), start, end, end - start + 1,
  			SZ_16K);
  

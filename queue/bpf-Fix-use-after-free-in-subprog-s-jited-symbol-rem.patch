@@ -1,4 +1,4 @@
-From cd7455f1013ef96d5cbf5c05d2b7c06f273810a6 Mon Sep 17 00:00:00 2001
+From 1357455ce61ab0f6d9daca745de7a43f772e073b Mon Sep 17 00:00:00 2001
 From: Daniel Borkmann <daniel@iogearbox.net>
 Date: Tue, 22 Oct 2019 15:57:23 +0200
 Subject: [PATCH] bpf: Fix use after free in subprog's jited symbol removal
@@ -66,12 +66,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Tested-by: syzbot+710043c5d1d5b5013bc7@syzkaller.appspotmail.com
 Link: https://lore.kernel.org/bpf/55f6367324c2d7e9583fa9ccf5385dcbba0d7a6e.1571752452.git.daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/filter.h b/include/linux/filter.h
-index 2ce57645f3cd..0367a75f873b 100644
+index 7148bab96943..206a62d07d9d 100644
 --- a/include/linux/filter.h
 +++ b/include/linux/filter.h
-@@ -1099,7 +1099,6 @@ static inline void bpf_get_prog_name(const struct bpf_prog *prog, char *sym)
+@@ -1063,7 +1063,6 @@ static inline void bpf_get_prog_name(const struct bpf_prog *prog, char *sym)
  
  #endif /* CONFIG_BPF_JIT */
  
@@ -80,7 +81,7 @@ index 2ce57645f3cd..0367a75f873b 100644
  
  #define BPF_ANC		BIT(15)
 diff --git a/kernel/bpf/core.c b/kernel/bpf/core.c
-index 66088a9e9b9e..ef0e1e3e66f4 100644
+index ceee0730fba5..fe8a72dc3a47 100644
 --- a/kernel/bpf/core.c
 +++ b/kernel/bpf/core.c
 @@ -502,7 +502,7 @@ int bpf_remove_insns(struct bpf_prog *prog, u32 off, u32 cnt)
@@ -93,10 +94,10 @@ index 66088a9e9b9e..ef0e1e3e66f4 100644
  	int i;
  
 diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
-index 82eabd4e38ad..bcfc362de4f2 100644
+index d2146277071f..f03e03775567 100644
 --- a/kernel/bpf/syscall.c
 +++ b/kernel/bpf/syscall.c
-@@ -1332,18 +1332,26 @@ static void __bpf_prog_put_rcu(struct rcu_head *rcu)
+@@ -1319,18 +1319,26 @@ static void __bpf_prog_put_rcu(struct rcu_head *rcu)
  	bpf_prog_free(aux->prog);
  }
  
@@ -129,7 +130,7 @@ index 82eabd4e38ad..bcfc362de4f2 100644
  	}
  }
  
-@@ -1741,11 +1749,12 @@ static int bpf_prog_load(union bpf_attr *attr, union bpf_attr __user *uattr)
+@@ -1709,11 +1717,12 @@ static int bpf_prog_load(union bpf_attr *attr, union bpf_attr __user *uattr)
  	return err;
  
  free_used_maps:

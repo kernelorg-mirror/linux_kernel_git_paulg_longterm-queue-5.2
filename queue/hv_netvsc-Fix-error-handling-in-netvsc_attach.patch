@@ -1,4 +1,4 @@
-From 719b85c336ed35565d0f3982269d6f684087bb00 Mon Sep 17 00:00:00 2001
+From be1809c6d76a31925e84713cc7a55fdf22eb0918 Mon Sep 17 00:00:00 2001
 From: Haiyang Zhang <haiyangz@microsoft.com>
 Date: Wed, 30 Oct 2019 15:32:13 +0000
 Subject: [PATCH] hv_netvsc: Fix error handling in netvsc_attach()
@@ -12,9 +12,10 @@ netvsc_attach() from its callers will fail and hang.
 Fixes: 7b2ee50c0cd5 ("hv_netvsc: common detach logic")
 Signed-off-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/netvsc_drv.c b/drivers/net/hyperv/netvsc_drv.c
-index bab7c1f84dfd..963509add611 100644
+index e8fce6d715ef..8ed79b418d88 100644
 --- a/drivers/net/hyperv/netvsc_drv.c
 +++ b/drivers/net/hyperv/netvsc_drv.c
 @@ -982,7 +982,7 @@ static int netvsc_attach(struct net_device *ndev,

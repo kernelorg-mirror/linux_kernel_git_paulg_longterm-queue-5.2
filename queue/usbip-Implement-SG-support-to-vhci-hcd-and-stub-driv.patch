@@ -1,4 +1,4 @@
-From ea44d190764b4422af4d1c29eaeb9e69e353b406 Mon Sep 17 00:00:00 2001
+From 87c561de8fd0d61b6e79a416c9f9989c506ae68f Mon Sep 17 00:00:00 2001
 From: Suwan Kim <suwan.kim027@gmail.com>
 Date: Wed, 28 Aug 2019 12:27:41 +0900
 Subject: [PATCH] usbip: Implement SG support to vhci-hcd and stub driver
@@ -139,6 +139,7 @@ Signed-off-by: Suwan Kim <suwan.kim027@gmail.com>
 Acked-by: Shuah khan <skhan@linuxfoundation.org>
 Link: https://lore.kernel.org/r/20190828032741.12234-1-suwan.kim027@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/usbip/stub.h b/drivers/usb/usbip/stub.h
 index 35618ceb2791..d11270560c24 100644
@@ -166,7 +167,7 @@ index 35618ceb2791..d11270560c24 100644
  
  /* stub_rx.c */
 diff --git a/drivers/usb/usbip/stub_main.c b/drivers/usb/usbip/stub_main.c
-index 2e4bfccd4bfc..c1c0bbc9f8b1 100644
+index bf8a5feb0ee9..a20bb2d04f4d 100644
 --- a/drivers/usb/usbip/stub_main.c
 +++ b/drivers/usb/usbip/stub_main.c
 @@ -6,6 +6,7 @@
@@ -177,7 +178,7 @@ index 2e4bfccd4bfc..c1c0bbc9f8b1 100644
  
  #include "usbip_common.h"
  #include "stub.h"
-@@ -281,13 +282,49 @@ static struct stub_priv *stub_priv_pop_from_listhead(struct list_head *listhead)
+@@ -283,13 +284,49 @@ static struct stub_priv *stub_priv_pop_from_listhead(struct list_head *listhead)
  	struct stub_priv *priv, *tmp;
  
  	list_for_each_entry_safe(priv, tmp, listhead, list) {
@@ -228,7 +229,7 @@ index 2e4bfccd4bfc..c1c0bbc9f8b1 100644
  static struct stub_priv *stub_priv_pop(struct stub_device *sdev)
  {
  	unsigned long flags;
-@@ -314,25 +351,15 @@ done:
+@@ -316,25 +353,15 @@ static struct stub_priv *stub_priv_pop(struct stub_device *sdev)
  void stub_device_cleanup_urbs(struct stub_device *sdev)
  {
  	struct stub_priv *priv;
@@ -817,7 +818,7 @@ index 44cd64518925..33f8972ba842 100644
  
  	spin_lock_irqsave(&vhci->lock, flags);
 diff --git a/drivers/usb/usbip/vhci_tx.c b/drivers/usb/usbip/vhci_tx.c
-index 2fa26d0578d7..c3803785f6ef 100644
+index 9aed15a358b7..61b1fd379ad2 100644
 --- a/drivers/usb/usbip/vhci_tx.c
 +++ b/drivers/usb/usbip/vhci_tx.c
 @@ -5,6 +5,7 @@

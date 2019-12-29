@@ -1,4 +1,4 @@
-From 777a8b32bc0f9bb25848a025f72a9febc30d9033 Mon Sep 17 00:00:00 2001
+From 7ebcdaa9c2d9f08b53f3bb0b5d14f0a2814b04f9 Mon Sep 17 00:00:00 2001
 From: Parav Pandit <parav@mellanox.com>
 Date: Wed, 2 Oct 2019 15:17:50 +0300
 Subject: [PATCH] IB/core: Use rdma_read_gid_l2_fields to compare GID L2 fields
@@ -21,12 +21,13 @@ Signed-off-by: Parav Pandit <parav@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Link: https://lore.kernel.org/r/20191002121750.17313-1-leon@kernel.org
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/verbs.c b/drivers/infiniband/core/verbs.c
-index f974b6854224..35c2841a569e 100644
+index e666a1f7608d..10a0e49b70a0 100644
 --- a/drivers/infiniband/core/verbs.c
 +++ b/drivers/infiniband/core/verbs.c
-@@ -662,16 +662,17 @@ static bool find_gid_index(const union ib_gid *gid,
+@@ -661,16 +661,17 @@ static bool find_gid_index(const union ib_gid *gid,
  			   void *context)
  {
  	struct find_gid_index_context *ctx = context;

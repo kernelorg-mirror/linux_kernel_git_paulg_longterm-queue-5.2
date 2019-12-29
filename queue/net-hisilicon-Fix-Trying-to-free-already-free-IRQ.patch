@@ -1,4 +1,4 @@
-From 63a41746827cb16dc6ad0d4d761ab4e7dda7a0c3 Mon Sep 17 00:00:00 2001
+From 9b9949b377889bff32843c30fafbae418430dcb4 Mon Sep 17 00:00:00 2001
 From: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Date: Fri, 25 Oct 2019 21:48:22 +0800
 Subject: [PATCH] net: hisilicon: Fix "Trying to free already-free IRQ"
@@ -35,12 +35,13 @@ To solve the problem free_irq has been moved out of hip04_remove.
 
 Signed-off-by: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hip04_eth.c b/drivers/net/ethernet/hisilicon/hip04_eth.c
-index c84167447abe..ad6d91219daf 100644
+index 1946f29190fb..d6ee94339742 100644
 --- a/drivers/net/ethernet/hisilicon/hip04_eth.c
 +++ b/drivers/net/ethernet/hisilicon/hip04_eth.c
-@@ -1038,7 +1038,6 @@ static int hip04_remove(struct platform_device *pdev)
+@@ -942,7 +942,6 @@ static int hip04_remove(struct platform_device *pdev)
  
  	hip04_free_ring(ndev, d);
  	unregister_netdev(ndev);

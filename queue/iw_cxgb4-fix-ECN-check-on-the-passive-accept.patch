@@ -1,4 +1,4 @@
-From 612e0486ad0845c41ac10492e78144f99e326375 Mon Sep 17 00:00:00 2001
+From b2bc331b88e86c5a7db4217d9cc0b0d8b6337210 Mon Sep 17 00:00:00 2001
 From: Potnuri Bharat Teja <bharat@chelsio.com>
 Date: Thu, 3 Oct 2019 16:13:53 +0530
 Subject: [PATCH] iw_cxgb4: fix ECN check on the passive accept
@@ -15,12 +15,13 @@ Fixes: 92e7ae7172 ("iw_cxgb4: Choose appropriate hw mtu index and ISS for iWARP 
 Signed-off-by: Potnuri Bharat Teja <bharat@chelsio.com>
 Link: https://lore.kernel.org/r/20191003104353.11590-1-bharat@chelsio.com
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/cxgb4/cm.c b/drivers/infiniband/hw/cxgb4/cm.c
-index e87fc0408470..9e8eca7b613c 100644
+index 0f3b1193d5f8..f792b410d5bd 100644
 --- a/drivers/infiniband/hw/cxgb4/cm.c
 +++ b/drivers/infiniband/hw/cxgb4/cm.c
-@@ -2424,20 +2424,6 @@ static int accept_cr(struct c4iw_ep *ep, struct sk_buff *skb,
+@@ -2421,20 +2421,6 @@ static int accept_cr(struct c4iw_ep *ep, struct sk_buff *skb,
  	enum chip_type adapter_type = ep->com.dev->rdev.lldi.adapter_type;
  
  	pr_debug("ep %p tid %u\n", ep, ep->hwtid);
@@ -41,7 +42,7 @@ index e87fc0408470..9e8eca7b613c 100644
  	cxgb_best_mtu(ep->com.dev->rdev.lldi.mtus, ep->mtu, &mtu_idx,
  		      enable_tcp_timestamps && req->tcpopt.tstamp,
  		      (ep->com.remote_addr.ss_family == AF_INET) ? 0 : 1);
-@@ -2483,6 +2469,20 @@ static int accept_cr(struct c4iw_ep *ep, struct sk_buff *skb,
+@@ -2480,6 +2466,20 @@ static int accept_cr(struct c4iw_ep *ep, struct sk_buff *skb,
  		if (tcph->ece && tcph->cwr)
  			opt2 |= CCTRL_ECN_V(1);
  	}

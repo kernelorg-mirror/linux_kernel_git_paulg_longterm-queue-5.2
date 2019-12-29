@@ -1,4 +1,4 @@
-From ff479731c3859609530416a18ddb3db5db019b66 Mon Sep 17 00:00:00 2001
+From 3500d75b1df624304033afac4da93b06b52d9ece Mon Sep 17 00:00:00 2001
 From: Jason Gerecke <killertofu@gmail.com>
 Date: Wed, 6 Nov 2019 11:59:46 -0800
 Subject: [PATCH] HID: wacom: generic: Treat serial number and related fields
@@ -27,6 +27,7 @@ CC: <stable@vger.kernel.org> # v4.10+
 Signed-off-by: Jason Gerecke <jason.gerecke@wacom.com>
 Reviewed-by: Aaron Armstrong Skomra <aaron.skomra@wacom.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/wacom.h b/drivers/hid/wacom.h
 index 4a7f8d363220..203d27d198b8 100644
@@ -55,10 +56,10 @@ index 4a7f8d363220..203d27d198b8 100644
  
  void wacom_wac_irq(struct wacom_wac *wacom_wac, size_t len);
 diff --git a/drivers/hid/wacom_wac.c b/drivers/hid/wacom_wac.c
-index 2b0a5b8ca6e6..ccb74529bc78 100644
+index 6be98851edca..c42f2e114d43 100644
 --- a/drivers/hid/wacom_wac.c
 +++ b/drivers/hid/wacom_wac.c
-@@ -2303,7 +2303,7 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
+@@ -2248,7 +2248,7 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
  	case HID_DG_TOOLSERIALNUMBER:
  		if (value) {
  			wacom_wac->serial[0] = (wacom_wac->serial[0] & ~0xFFFFFFFFULL);
@@ -67,7 +68,7 @@ index 2b0a5b8ca6e6..ccb74529bc78 100644
  		}
  		return;
  	case HID_DG_TWIST:
-@@ -2319,15 +2319,17 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
+@@ -2264,15 +2264,17 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
  		return;
  	case WACOM_HID_WD_SERIALHI:
  		if (value) {
@@ -87,7 +88,7 @@ index 2b0a5b8ca6e6..ccb74529bc78 100644
  			}
  		}
  		return;
-@@ -2339,7 +2341,7 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
+@@ -2284,7 +2286,7 @@ static void wacom_wac_pen_event(struct hid_device *hdev, struct hid_field *field
  		 * bitwise OR so the complete value can be built
  		 * up over time :(
  		 */

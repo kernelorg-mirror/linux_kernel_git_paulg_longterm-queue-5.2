@@ -1,4 +1,4 @@
-From e0a312629fefa943534fc46f7bfbe6de3fdaf463 Mon Sep 17 00:00:00 2001
+From cc7aa95cea558a3d6df14f49c54220a0ab0c026d Mon Sep 17 00:00:00 2001
 From: David Ahern <dsahern@kernel.org>
 Date: Thu, 7 Nov 2019 18:29:52 +0000
 Subject: [PATCH] ipv4: Fix table id reference in fib_sync_down_addr
@@ -14,12 +14,13 @@ Fixes: 5a56a0b3a45d ("net: Don't delete routes in different VRFs")
 Reported-by: Hendrik Donner <hd@os-cillation.de>
 Signed-off-by: David Ahern <dsahern@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_semantics.c b/net/ipv4/fib_semantics.c
-index 0913a090b2bf..f1888c683426 100644
+index bfa49a88d03a..cf0d6666c8dd 100644
 --- a/net/ipv4/fib_semantics.c
 +++ b/net/ipv4/fib_semantics.c
-@@ -1814,8 +1814,8 @@ int fib_sync_down_addr(struct net_device *dev, __be32 local)
+@@ -1652,8 +1652,8 @@ int fib_sync_down_addr(struct net_device *dev, __be32 local)
  	int ret = 0;
  	unsigned int hash = fib_laddr_hashfn(local);
  	struct hlist_head *head = &fib_info_laddrhash[hash];

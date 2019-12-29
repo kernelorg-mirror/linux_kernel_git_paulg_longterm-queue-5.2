@@ -1,4 +1,4 @@
-From bf5a6b4c474c589244dc25ee1af2c3c829228ef8 Mon Sep 17 00:00:00 2001
+From ea92c5a724e47b903848dd99984cfa6e7c280902 Mon Sep 17 00:00:00 2001
 From: Salil Mehta <salil.mehta@huawei.com>
 Date: Thu, 7 Nov 2019 17:09:53 +0000
 Subject: [PATCH] net: hns: Fix the stray netpoll locks causing deadlock in
@@ -43,6 +43,7 @@ Acked-by: Marc Zyngier <maz@kernel.org>
 Tested-by: Marc Zyngier <maz@kernel.org>
 Signed-off-by: Salil Mehta <salil.mehta@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns/hnae.c b/drivers/net/ethernet/hisilicon/hns/hnae.c
 index 6d0457eb4faa..08339278c722 100644
@@ -71,7 +72,7 @@ index e9c67c06bfd2..6ab9458302e1 100644
  	u32 buf_size;       /* size for hnae_desc->addr, preset by AE */
  	u16 desc_num;       /* total number of desc */
 diff --git a/drivers/net/ethernet/hisilicon/hns/hns_enet.c b/drivers/net/ethernet/hisilicon/hns/hns_enet.c
-index a48396dd4ebb..14ab20491fd0 100644
+index fe879c07ae3c..dd0969a6cb20 100644
 --- a/drivers/net/ethernet/hisilicon/hns/hns_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns/hns_enet.c
 @@ -943,15 +943,6 @@ static int is_valid_clean_head(struct hnae_ring *ring, int h)

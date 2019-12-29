@@ -1,4 +1,4 @@
-From 57f8770620e9b51c61089751f0b5ad3dbe376ff2 Mon Sep 17 00:00:00 2001
+From 01066086d3dbda19db0c472381505d1bce344650 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Tue, 20 Aug 2019 17:17:09 +0200
 Subject: [PATCH] ALSA: usb-audio: More validations of descriptor units
@@ -15,6 +15,7 @@ superfluous after this patch.  They'll be cleaned up eventually
 later.
 
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/Makefile b/sound/usb/Makefile
 index e1ce257ab705..d27a21b0ff9c 100644
@@ -92,7 +93,7 @@ index bd303a1ba1b7..606a2cb23eab 100644
  			if (pd_desc->baEntityID[i] == id) {
  				pd->pd_id = pd_desc->bPowerDomainID;
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index 78858918cbc1..7e9735aa7ac9 100644
+index 059b70313f35..5db6aae5141c 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
 @@ -248,6 +248,9 @@ static int create_yamaha_midi_quirk(struct snd_usb_audio *chip,
@@ -197,7 +198,7 @@ index e852c7fd6109..a0649c8ae460 100644
  		goto found_clock;
 diff --git a/sound/usb/validate.c b/sound/usb/validate.c
 new file mode 100644
-index 000000000000..3c8f73a0eb12
+index 000000000000..03ec90eed632
 --- /dev/null
 +++ b/sound/usb/validate.c
 @@ -0,0 +1,331 @@

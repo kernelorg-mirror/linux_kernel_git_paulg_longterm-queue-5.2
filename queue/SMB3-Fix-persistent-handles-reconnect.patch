@@ -1,4 +1,4 @@
-From d243af7ab9feb49f11f2c0050d2077e2d9556f9b Mon Sep 17 00:00:00 2001
+From 09993eeea5d3e6a8fe5acb579263a3d99b44dfdf Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Wed, 6 Nov 2019 13:58:15 -0800
 Subject: [PATCH] SMB3: Fix persistent handles reconnect
@@ -17,12 +17,13 @@ of the reconnect persistent handle context.
 Cc: Stable <stable@vger.kernel.org> # 4.19.x
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2pdu.h b/fs/cifs/smb2pdu.h
-index ea735d59c36e..0abfde6d0b05 100644
+index 858353d20c39..06e4bfac68cc 100644
 --- a/fs/cifs/smb2pdu.h
 +++ b/fs/cifs/smb2pdu.h
-@@ -838,6 +838,7 @@ struct create_durable_handle_reconnect_v2 {
+@@ -816,6 +816,7 @@ struct create_durable_handle_reconnect_v2 {
  	struct create_context ccontext;
  	__u8   Name[8];
  	struct durable_reconnect_context_v2 dcontext;

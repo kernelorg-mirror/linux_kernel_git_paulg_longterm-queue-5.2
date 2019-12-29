@@ -1,4 +1,4 @@
-From 3b4d9eb2ee74dd5ea7fa36cffb0ca7f5bc4924da Mon Sep 17 00:00:00 2001
+From c0dc71232f381d601d924b21614618f594a95ec1 Mon Sep 17 00:00:00 2001
 From: Daniel Borkmann <daniel@iogearbox.net>
 Date: Tue, 22 Oct 2019 23:30:38 +0200
 Subject: [PATCH] bpf: Fix use after free in bpf_get_prog_name
@@ -30,12 +30,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Yonghong Song <yhs@fb.com>
 Cc: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/875f2906a7c1a0691f2d567b4d8e4ea2739b1e88.1571779205.git.daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
-index bcfc362de4f2..0937719b87e2 100644
+index f03e03775567..f7a181f4d680 100644
 --- a/kernel/bpf/syscall.c
 +++ b/kernel/bpf/syscall.c
-@@ -1326,6 +1326,7 @@ static void __bpf_prog_put_rcu(struct rcu_head *rcu)
+@@ -1313,6 +1313,7 @@ static void __bpf_prog_put_rcu(struct rcu_head *rcu)
  {
  	struct bpf_prog_aux *aux = container_of(rcu, struct bpf_prog_aux, rcu);
  
@@ -43,7 +44,7 @@ index bcfc362de4f2..0937719b87e2 100644
  	free_used_maps(aux);
  	bpf_prog_uncharge_memlock(aux->prog);
  	security_bpf_prog_free(aux);
-@@ -1336,7 +1337,6 @@ static void __bpf_prog_put_noref(struct bpf_prog *prog, bool deferred)
+@@ -1323,7 +1324,6 @@ static void __bpf_prog_put_noref(struct bpf_prog *prog, bool deferred)
  {
  	bpf_prog_kallsyms_del_all(prog);
  	btf_put(prog->aux->btf);

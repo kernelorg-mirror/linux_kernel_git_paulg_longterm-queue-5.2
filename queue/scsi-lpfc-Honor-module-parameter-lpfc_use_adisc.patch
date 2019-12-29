@@ -1,4 +1,4 @@
-From 0fd103ccfe6a06e40e2d9d8c91d96332cc9e1239 Mon Sep 17 00:00:00 2001
+From 4dc0c69afa4240c1919b938f329db21f412027ba Mon Sep 17 00:00:00 2001
 From: Daniel Wagner <dwagner@suse.de>
 Date: Tue, 22 Oct 2019 09:21:12 +0200
 Subject: [PATCH] scsi: lpfc: Honor module parameter lpfc_use_adisc
@@ -37,12 +37,13 @@ Reviewed-by: Hannes Reinecke <hare@suse.de>
 Reviewed-by: James Smart <james.smart@broadcom.com>
 Signed-off-by: Daniel Wagner <dwagner@suse.de>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_nportdisc.c b/drivers/scsi/lpfc/lpfc_nportdisc.c
-index f4b879d25fe9..fc6e4546d738 100644
+index 59252bfca14e..41309ac65693 100644
 --- a/drivers/scsi/lpfc/lpfc_nportdisc.c
 +++ b/drivers/scsi/lpfc/lpfc_nportdisc.c
-@@ -851,9 +851,9 @@ lpfc_disc_set_adisc(struct lpfc_vport *vport, struct lpfc_nodelist *ndlp)
+@@ -845,9 +845,9 @@ lpfc_disc_set_adisc(struct lpfc_vport *vport, struct lpfc_nodelist *ndlp)
  
  	if (!(vport->fc_flag & FC_PT2PT)) {
  		/* Check config parameter use-adisc or FCP-2 */

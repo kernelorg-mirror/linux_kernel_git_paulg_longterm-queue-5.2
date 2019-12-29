@@ -1,4 +1,4 @@
-From 65de65d9033750d2cf1b336c9d6e9da3a8b5cc6e Mon Sep 17 00:00:00 2001
+From ff3ef5b72c42953195819c030d386d22985d272d Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Mon, 21 Oct 2019 18:47:52 +0000
 Subject: [PATCH] bonding: fix unexpected IFF_BONDING bit unset
@@ -64,12 +64,13 @@ Splat looks like:
 Fixes: 0b680e753724 ("[PATCH] bonding: Add priv_flag to avoid event mishandling")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index ac1b09b56c77..92713b93f66f 100644
+index 0914b0a69bd9..4e5ec07cbcbe 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -1816,7 +1816,8 @@ err_detach:
+@@ -1813,7 +1813,8 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
  	slave_disable_netpoll(new_slave);
  
  err_close:
@@ -79,7 +80,7 @@ index ac1b09b56c77..92713b93f66f 100644
  	dev_close(slave_dev);
  
  err_restore_mac:
-@@ -2017,7 +2018,8 @@ static int __bond_release_one(struct net_device *bond_dev,
+@@ -2019,7 +2020,8 @@ static int __bond_release_one(struct net_device *bond_dev,
  	else
  		dev_set_mtu(slave_dev, slave->original_mtu);
  

@@ -1,4 +1,4 @@
-From 1bef4c223b8588cf50433bdc2c6953d82949b3b3 Mon Sep 17 00:00:00 2001
+From 7f6715f50fe0822974f2bfd03a77fcd65a06167a Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 7 Nov 2019 09:26:19 -0800
 Subject: [PATCH] ipv6: fixes rt6_probe() and fib6_nh->last_probe init
@@ -72,12 +72,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/route.c b/net/ipv6/route.c
-index a63ff85fe141..e60bf8e7dd1a 100644
+index 6a6e403c71ac..8bd4a7bd1adf 100644
 --- a/net/ipv6/route.c
 +++ b/net/ipv6/route.c
-@@ -621,6 +621,7 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
+@@ -546,6 +546,7 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
  {
  	struct __rt6_probe_work *work = NULL;
  	const struct in6_addr *nh_gw;
@@ -85,7 +86,7 @@ index a63ff85fe141..e60bf8e7dd1a 100644
  	struct neighbour *neigh;
  	struct net_device *dev;
  	struct inet6_dev *idev;
-@@ -639,6 +640,7 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
+@@ -564,6 +565,7 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
  	nh_gw = &fib6_nh->fib_nh_gw6;
  	dev = fib6_nh->fib_nh_dev;
  	rcu_read_lock_bh();
@@ -93,7 +94,7 @@ index a63ff85fe141..e60bf8e7dd1a 100644
  	idev = __in6_dev_get(dev);
  	neigh = __ipv6_neigh_lookup_noref(dev, nh_gw);
  	if (neigh) {
-@@ -654,13 +656,15 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
+@@ -579,13 +581,15 @@ static void rt6_probe(struct fib6_nh *fib6_nh)
  				__neigh_set_probe_once(neigh);
  		}
  		write_unlock(&neigh->lock);
@@ -112,7 +113,7 @@ index a63ff85fe141..e60bf8e7dd1a 100644
  		INIT_WORK(&work->work, rt6_probe_deferred);
  		work->target = *nh_gw;
  		dev_hold(dev);
-@@ -3383,6 +3387,9 @@ int fib6_nh_init(struct net *net, struct fib6_nh *fib6_nh,
+@@ -2991,6 +2995,9 @@ int fib6_nh_init(struct net *net, struct fib6_nh *fib6_nh,
  	int err;
  
  	fib6_nh->fib_nh_family = AF_INET6;

@@ -1,4 +1,4 @@
-From b27507bb59ed504d7fa4d6a35f25a8cc39903b54 Mon Sep 17 00:00:00 2001
+From 3870d41bc14d11186d39d90234a6e94d73411d7a Mon Sep 17 00:00:00 2001
 From: Juliet Kim <julietk@linux.vnet.ibm.com>
 Date: Fri, 20 Sep 2019 16:11:22 -0400
 Subject: [PATCH] net/ibmvnic: unlock rtnl_lock in reset so linkwatch_event can
@@ -26,9 +26,10 @@ and run during the reset.
 Fixes: a5681e20b541 ("net/ibmnvic: Fix deadlock problem in reset")
 Signed-off-by: Juliet Kim <julietk@linux.vnet.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 3816fff75bb5..d7db5cc51f6a 100644
+index 964e7d62f4b1..5ef7704cd98d 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
 @@ -1724,6 +1724,86 @@ static int ibmvnic_set_mac(struct net_device *netdev, void *p)

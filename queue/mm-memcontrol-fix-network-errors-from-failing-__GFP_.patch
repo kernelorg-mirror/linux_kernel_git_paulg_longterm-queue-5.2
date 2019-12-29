@@ -1,4 +1,4 @@
-From 869712fd3de5a90b7ba23ae1272278cddc66b37b Mon Sep 17 00:00:00 2001
+From 9cb27770aacd399e202ebf627e5a354b83d07155 Mon Sep 17 00:00:00 2001
 From: Johannes Weiner <hannes@cmpxchg.org>
 Date: Tue, 5 Nov 2019 21:17:13 -0800
 Subject: [PATCH] mm: memcontrol: fix network errors from failing __GFP_ATOMIC
@@ -73,12 +73,13 @@ Cc: Michal Hocko <mhocko@kernel.org>
 Cc: <stable@vger.kernel.org>	[4.18+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index 2655c07baada..37592dd7ae32 100644
+index 3ef243948993..4996f5532a90 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
-@@ -2535,6 +2535,15 @@ retry:
+@@ -2331,6 +2331,15 @@ static int try_charge(struct mem_cgroup *memcg, gfp_t gfp_mask,
  	}
  
  	/*

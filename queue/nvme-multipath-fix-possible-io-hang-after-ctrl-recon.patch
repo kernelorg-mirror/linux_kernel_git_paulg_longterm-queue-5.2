@@ -1,4 +1,4 @@
-From af8fd0424713a2adb812d10d55e86718152cf656 Mon Sep 17 00:00:00 2001
+From 4207e09fa4d6f31284c0feb9c5375858bba696dc Mon Sep 17 00:00:00 2001
 From: Anton Eidelman <anton@lightbitslabs.com>
 Date: Fri, 18 Oct 2019 11:32:50 -0700
 Subject: [PATCH] nvme-multipath: fix possible io hang after ctrl reconnect
@@ -40,12 +40,13 @@ Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Anton Eidelman <anton@lightbitslabs.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 30de7efef003..d320684d25b2 100644
+index f928bcfc57b5..0a2cda48721a 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -715,7 +715,7 @@ int nvme_mpath_init(struct nvme_ctrl *ctrl, struct nvme_id_ctrl *id)
+@@ -707,7 +707,7 @@ int nvme_mpath_init(struct nvme_ctrl *ctrl, struct nvme_id_ctrl *id)
  		goto out;
  	}
  

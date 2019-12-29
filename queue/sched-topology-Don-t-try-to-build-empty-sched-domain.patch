@@ -1,4 +1,4 @@
-From cd1cb3350561d2bf544ddfef76fbf0b1c9c7178f Mon Sep 17 00:00:00 2001
+From 2a79b4f465ccba60c17661567cecc397960b9d0c Mon Sep 17 00:00:00 2001
 From: Valentin Schneider <valentin.schneider@arm.com>
 Date: Wed, 23 Oct 2019 16:37:44 +0100
 Subject: [PATCH] sched/topology: Don't try to build empty sched domains
@@ -73,12 +73,13 @@ Cc: vincent.guittot@linaro.org
 Fixes: 05484e098448 ("sched/topology: Add SD_ASYM_CPUCAPACITY flag detection")
 Link: https://lkml.kernel.org/r/20191023153745.19515-2-valentin.schneider@arm.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/cpuset.c b/kernel/cgroup/cpuset.c
-index c52bc91f882b..c87ee6412b36 100644
+index 515525ff1cfd..e843e6351561 100644
 --- a/kernel/cgroup/cpuset.c
 +++ b/kernel/cgroup/cpuset.c
-@@ -798,7 +798,8 @@ static int generate_sched_domains(cpumask_var_t **domains,
+@@ -839,7 +839,8 @@ static int generate_sched_domains(cpumask_var_t **domains,
  		    cpumask_subset(cp->cpus_allowed, top_cpuset.effective_cpus))
  			continue;
  
@@ -89,10 +90,10 @@ index c52bc91f882b..c87ee6412b36 100644
  
  		/* skip @cp's subtree if not a partition root */
 diff --git a/kernel/sched/topology.c b/kernel/sched/topology.c
-index b5667a273bf6..9318acf1d1fe 100644
+index f53f89df837d..706cf74f1438 100644
 --- a/kernel/sched/topology.c
 +++ b/kernel/sched/topology.c
-@@ -1948,7 +1948,7 @@ next_level:
+@@ -1937,7 +1937,7 @@ static struct sched_domain_topology_level
  static int
  build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *attr)
  {
@@ -101,7 +102,7 @@ index b5667a273bf6..9318acf1d1fe 100644
  	struct sched_domain *sd;
  	struct s_data d;
  	struct rq *rq = NULL;
-@@ -1956,6 +1956,9 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
+@@ -1945,6 +1945,9 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
  	struct sched_domain_topology_level *tl_asym;
  	bool has_asym = false;
  

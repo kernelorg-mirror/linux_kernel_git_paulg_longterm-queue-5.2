@@ -1,4 +1,4 @@
-From c2ff2a36eff60efb5e123c940115216d6bf65684 Mon Sep 17 00:00:00 2001
+From c64c38b873d40c6dcb68009e85965c0ae2b9a280 Mon Sep 17 00:00:00 2001
 From: Himanshu Madhani <hmadhani@marvell.com>
 Date: Tue, 22 Oct 2019 12:36:42 -0700
 Subject: [PATCH] scsi: qla2xxx: Initialized mailbox to prevent driver load
@@ -20,12 +20,13 @@ Following message is seen in the log file:
 Link: https://lore.kernel.org/r/20191022193643.7076-2-hmadhani@marvell.com
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_mbx.c b/drivers/scsi/qla2xxx/qla_mbx.c
-index 1cc6913f76c4..4a1f21c11758 100644
+index 133f5f6270ff..24ca1bcb6f7f 100644
 --- a/drivers/scsi/qla2xxx/qla_mbx.c
 +++ b/drivers/scsi/qla2xxx/qla_mbx.c
-@@ -702,6 +702,7 @@ qla2x00_execute_fw(scsi_qla_host_t *vha, uint32_t risc_addr)
+@@ -710,6 +710,7 @@ qla2x00_execute_fw(scsi_qla_host_t *vha, uint32_t risc_addr)
  		mcp->mb[2] = LSW(risc_addr);
  		mcp->mb[3] = 0;
  		mcp->mb[4] = 0;
@@ -33,7 +34,7 @@ index 1cc6913f76c4..4a1f21c11758 100644
  		ha->flags.using_lr_setting = 0;
  		if (IS_QLA25XX(ha) || IS_QLA81XX(ha) || IS_QLA83XX(ha) ||
  		    IS_QLA27XX(ha) || IS_QLA28XX(ha)) {
-@@ -746,7 +747,7 @@ qla2x00_execute_fw(scsi_qla_host_t *vha, uint32_t risc_addr)
+@@ -754,7 +755,7 @@ qla2x00_execute_fw(scsi_qla_host_t *vha, uint32_t risc_addr)
  		if (ha->flags.exchoffld_enabled)
  			mcp->mb[4] |= ENABLE_EXCHANGE_OFFLD;
  

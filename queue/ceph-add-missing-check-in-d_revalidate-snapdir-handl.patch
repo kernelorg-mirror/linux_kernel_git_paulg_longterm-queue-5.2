@@ -1,4 +1,4 @@
-From 1f08529c84cfecaf1261ed9b7e17fab18541c58f Mon Sep 17 00:00:00 2001
+From 4031b1539ac2ee3d78b1f3295a0123fe5a8244e1 Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 29 Oct 2019 13:53:29 +0000
 Subject: [PATCH] ceph: add missing check in d_revalidate snapdir handling
@@ -11,12 +11,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/inode.c b/fs/ceph/inode.c
-index 9f135624ae47..c07407586ce8 100644
+index b1e49fcf7754..99c980896f79 100644
 --- a/fs/ceph/inode.c
 +++ b/fs/ceph/inode.c
-@@ -1434,6 +1434,7 @@ retry_lookup:
+@@ -1414,6 +1414,7 @@ int ceph_fill_trace(struct super_block *sb, struct ceph_mds_request *req)
  		dout(" final dn %p\n", dn);
  	} else if ((req->r_op == CEPH_MDS_OP_LOOKUPSNAP ||
  		    req->r_op == CEPH_MDS_OP_MKSNAP) &&

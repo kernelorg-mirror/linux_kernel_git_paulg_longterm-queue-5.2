@@ -1,4 +1,4 @@
-From d4d8257754c3300ea2a465dadf8d2b02c713c920 Mon Sep 17 00:00:00 2001
+From 7760bdc1d889606dc31da04b485350d91c4b7bfa Mon Sep 17 00:00:00 2001
 From: Suwan Kim <suwan.kim027@gmail.com>
 Date: Tue, 22 Oct 2019 18:30:17 +0900
 Subject: [PATCH] usbip: Fix free of unallocated memory in vhci tx
@@ -20,9 +20,10 @@ Reviewed-by: Julia Lawall <julia.lawall@lip6.fr>
 Acked-by: Shuah Khan <skhan@linuxfoundation.org>
 Link: https://lore.kernel.org/r/20191022093017.8027-1-suwan.kim027@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/usbip/vhci_tx.c b/drivers/usb/usbip/vhci_tx.c
-index c3803785f6ef..0ae40a13a9fe 100644
+index 61b1fd379ad2..acac49402c2b 100644
 --- a/drivers/usb/usbip/vhci_tx.c
 +++ b/drivers/usb/usbip/vhci_tx.c
 @@ -147,7 +147,10 @@ static int vhci_send_cmd_submit(struct vhci_device *vdev)

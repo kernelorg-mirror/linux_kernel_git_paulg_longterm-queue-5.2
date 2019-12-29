@@ -1,4 +1,4 @@
-From 62931f59ce9cbabb934a431f48f2f1f441c605ac Mon Sep 17 00:00:00 2001
+From fffea05f373a245da3d70fc7cdc9ac1d736e3e51 Mon Sep 17 00:00:00 2001
 From: Davide Caratti <dcaratti@redhat.com>
 Date: Sat, 19 Oct 2019 17:34:35 +0200
 Subject: [PATCH] ipvs: don't ignore errors in case refcounting ip_vs module
@@ -65,9 +65,10 @@ Change since v1:
 Signed-off-by: Davide Caratti <dcaratti@redhat.com>
 Signed-off-by: Julian Anastasov <ja@ssi.bg>
 Signed-off-by: Simon Horman <horms@verge.net.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipvs/ip_vs_app.c b/net/netfilter/ipvs/ip_vs_app.c
-index 4515056ef1c2..f9b16f2b2219 100644
+index bfd4365a8d73..fce55eacf583 100644
 --- a/net/netfilter/ipvs/ip_vs_app.c
 +++ b/net/netfilter/ipvs/ip_vs_app.c
 @@ -193,21 +193,29 @@ struct ip_vs_app *register_ip_vs_app(struct netns_ipvs *ipvs, struct ip_vs_app *
@@ -103,10 +104,10 @@ index 4515056ef1c2..f9b16f2b2219 100644
  out_unlock:
  	mutex_unlock(&__ip_vs_app_mutex);
 diff --git a/net/netfilter/ipvs/ip_vs_ctl.c b/net/netfilter/ipvs/ip_vs_ctl.c
-index 8b48e7ce1c2c..c8f81dd15c83 100644
+index 741d91aa4a8d..f62335be4643 100644
 --- a/net/netfilter/ipvs/ip_vs_ctl.c
 +++ b/net/netfilter/ipvs/ip_vs_ctl.c
-@@ -1275,7 +1275,8 @@ ip_vs_add_service(struct netns_ipvs *ipvs, struct ip_vs_service_user_kern *u,
+@@ -1217,7 +1217,8 @@ ip_vs_add_service(struct netns_ipvs *ipvs, struct ip_vs_service_user_kern *u,
  	struct ip_vs_service *svc = NULL;
  
  	/* increase the module use count */
@@ -116,7 +117,7 @@ index 8b48e7ce1c2c..c8f81dd15c83 100644
  
  	/* Lookup the scheduler by 'u->sched_name' */
  	if (strcmp(u->sched_name, "none")) {
-@@ -2435,9 +2436,6 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
+@@ -2377,9 +2378,6 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
  	if (copy_from_user(arg, user, len) != 0)
  		return -EFAULT;
  
@@ -126,7 +127,7 @@ index 8b48e7ce1c2c..c8f81dd15c83 100644
  	/* Handle daemons since they have another lock */
  	if (cmd == IP_VS_SO_SET_STARTDAEMON ||
  	    cmd == IP_VS_SO_SET_STOPDAEMON) {
-@@ -2450,13 +2448,13 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
+@@ -2392,13 +2390,13 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
  			ret = -EINVAL;
  			if (strscpy(cfg.mcast_ifn, dm->mcast_ifn,
  				    sizeof(cfg.mcast_ifn)) <= 0)
@@ -142,7 +143,7 @@ index 8b48e7ce1c2c..c8f81dd15c83 100644
  	}
  
  	mutex_lock(&__ip_vs_mutex);
-@@ -2551,10 +2549,6 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
+@@ -2493,10 +2491,6 @@ do_ip_vs_set_ctl(struct sock *sk, int cmd, void __user *user, unsigned int len)
  
    out_unlock:
  	mutex_unlock(&__ip_vs_mutex);
@@ -206,7 +207,7 @@ index a4a78c4b06de..8dc892a9dc91 100644
  	return 0;
  
  out:
-@@ -1924,11 +1925,17 @@ out:
+@@ -1924,11 +1925,17 @@ int start_sync_thread(struct netns_ipvs *ipvs, struct ipvs_sync_daemon_cfg *c,
  		}
  		kfree(ti);
  	}

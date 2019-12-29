@@ -1,4 +1,4 @@
-From 9edb455e6797bb50aa38ef71e62668966065ede8 Mon Sep 17 00:00:00 2001
+From f24e1a6aaa23ea24419a1cbba0f39a84168e9bd0 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Thu, 17 Oct 2019 09:02:20 -0400
 Subject: [PATCH] SUNRPC: The RDMA back channel mustn't disappear while
@@ -14,12 +14,13 @@ Reported-by: Neil Brown <neilb@suse.de>
 Fixes: 63cae47005af ("xprtrdma: Handle incoming backward direction RPC calls")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/xprtrdma/backchannel.c b/net/sunrpc/xprtrdma/backchannel.c
-index 50e075fcdd8f..b458bf53ca69 100644
+index ce986591f213..63b000824654 100644
 --- a/net/sunrpc/xprtrdma/backchannel.c
 +++ b/net/sunrpc/xprtrdma/backchannel.c
-@@ -163,6 +163,7 @@ void xprt_rdma_bc_free_rqst(struct rpc_rqst *rqst)
+@@ -158,6 +158,7 @@ void xprt_rdma_bc_free_rqst(struct rpc_rqst *rqst)
  	spin_lock(&xprt->bc_pa_lock);
  	list_add_tail(&rqst->rq_bc_pa_list, &xprt->bc_pa_list);
  	spin_unlock(&xprt->bc_pa_lock);
@@ -27,7 +28,7 @@ index 50e075fcdd8f..b458bf53ca69 100644
  }
  
  static struct rpc_rqst *rpcrdma_bc_rqst_get(struct rpcrdma_xprt *r_xprt)
-@@ -259,6 +260,7 @@ void rpcrdma_bc_receive_call(struct rpcrdma_xprt *r_xprt,
+@@ -254,6 +255,7 @@ void rpcrdma_bc_receive_call(struct rpcrdma_xprt *r_xprt,
  
  	/* Queue rqst for ULP's callback service */
  	bc_serv = xprt->bc_serv;

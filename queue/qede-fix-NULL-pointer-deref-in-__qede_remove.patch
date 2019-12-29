@@ -1,4 +1,4 @@
-From deabc87111c690097c03765ea017cd500f7376fc Mon Sep 17 00:00:00 2001
+From ed31eb537abd9e77790910f04ccf85fc1ca4a9ef Mon Sep 17 00:00:00 2001
 From: Manish Chopra <manishc@marvell.com>
 Date: Fri, 8 Nov 2019 02:42:30 -0800
 Subject: [PATCH] qede: fix NULL pointer deref in __qede_remove()
@@ -71,12 +71,13 @@ Signed-off-by: Manish Chopra <manishc@marvell.com>
 Signed-off-by: Ariel Elior <aelior@marvell.com>
 Signed-off-by: Sudarsana Kalluru <skalluru@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qede/qede_main.c b/drivers/net/ethernet/qlogic/qede/qede_main.c
-index 8d1c208f778f..a220cc7c947a 100644
+index 02a97c659e29..064436023ce9 100644
 --- a/drivers/net/ethernet/qlogic/qede/qede_main.c
 +++ b/drivers/net/ethernet/qlogic/qede/qede_main.c
-@@ -1208,8 +1208,16 @@ enum qede_remove_mode {
+@@ -1221,8 +1221,16 @@ enum qede_remove_mode {
  static void __qede_remove(struct pci_dev *pdev, enum qede_remove_mode mode)
  {
  	struct net_device *ndev = pci_get_drvdata(pdev);

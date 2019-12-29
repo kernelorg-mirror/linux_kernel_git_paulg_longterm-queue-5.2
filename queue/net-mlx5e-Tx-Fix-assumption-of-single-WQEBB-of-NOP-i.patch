@@ -1,4 +1,4 @@
-From 0c258dec8d98af15b34dbffdb89c008b6da01ff8 Mon Sep 17 00:00:00 2001
+From ec36fdf0fcdf92696b7f47004924a1184066d4d7 Mon Sep 17 00:00:00 2001
 From: Tariq Toukan <tariqt@mellanox.com>
 Date: Mon, 16 Sep 2019 17:43:33 +0300
 Subject: [PATCH] net/mlx5e: Tx, Fix assumption of single WQEBB of NOP in
@@ -13,12 +13,13 @@ Fixes: 9ab0233728ca ("net/mlx5e: Tx, Don't implicitly assume SKB-less wqe has on
 Signed-off-by: Tariq Toukan <tariqt@mellanox.com>
 Reviewed-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-index 7569287f8f3c..b476b007f093 100644
+index bbdfdaf06391..813baf5e6aa2 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-@@ -1349,9 +1349,13 @@ static void mlx5e_deactivate_txqsq(struct mlx5e_txqsq *sq)
+@@ -1305,9 +1305,13 @@ static void mlx5e_deactivate_txqsq(struct mlx5e_txqsq *sq)
  	/* last doorbell out, godspeed .. */
  	if (mlx5e_wqc_has_room_for(wq, sq->cc, sq->pc, 1)) {
  		u16 pi = mlx5_wq_cyc_ctr2ix(wq, sq->pc);
@@ -34,10 +35,10 @@ index 7569287f8f3c..b476b007f093 100644
  		mlx5e_notify_hw(wq, sq->pc, sq->uar_map, &nop->ctrl);
  	}
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-index d3a67a9b4eba..9094e9519db7 100644
+index 701e5dc75bb0..1729f4ad608a 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-@@ -550,8 +550,8 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
+@@ -596,8 +596,8 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
  		wi = &sq->db.wqe_info[ci];
  		skb = wi->skb;
  

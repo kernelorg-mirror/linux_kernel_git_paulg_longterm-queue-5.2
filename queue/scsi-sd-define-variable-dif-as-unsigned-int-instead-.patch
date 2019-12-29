@@ -1,4 +1,4 @@
-From 0cf9f4e547cebb5f5d2d046437c71ddcc8ea4a39 Mon Sep 17 00:00:00 2001
+From db4fe7e49217cd2c4e1b05c0e28a06b9b14415a1 Mon Sep 17 00:00:00 2001
 From: Xiang Chen <chenxiang66@hisilicon.com>
 Date: Tue, 22 Oct 2019 14:27:08 +0800
 Subject: [PATCH] scsi: sd: define variable dif as unsigned int instead of bool
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/1571725628-132736-1-git-send-email-chenxiang66@h
 Signed-off-by: Xiang Chen <chenxiang66@hisilicon.com>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/sd.c b/drivers/scsi/sd.c
-index 0f96eb0ddbfa..fe05475ce5dc 100644
+index 19b53ce14822..3f52e925dd1f 100644
 --- a/drivers/scsi/sd.c
 +++ b/drivers/scsi/sd.c
-@@ -1166,11 +1166,12 @@ static blk_status_t sd_setup_read_write_cmnd(struct scsi_cmnd *cmd)
+@@ -1165,11 +1165,12 @@ static blk_status_t sd_setup_read_write_cmnd(struct scsi_cmnd *cmd)
  	sector_t lba = sectors_to_logical(sdp, blk_rq_pos(rq));
  	sector_t threshold;
  	unsigned int nr_blocks = sectors_to_logical(sdp, blk_rq_sectors(rq));

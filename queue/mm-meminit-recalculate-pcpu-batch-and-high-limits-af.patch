@@ -1,4 +1,4 @@
-From 3e8fc0075e24338b1117cdff6a79477427b8dbed Mon Sep 17 00:00:00 2001
+From 28589b192e6bff223f470b467932d198f7ce94ae Mon Sep 17 00:00:00 2001
 From: Mel Gorman <mgorman@techsingularity.net>
 Date: Tue, 5 Nov 2019 21:16:27 -0800
 Subject: [PATCH] mm, meminit: recalculate pcpu batch and high limits after
@@ -78,12 +78,13 @@ Cc: Qian Cai <cai@lca.pw>
 Cc: <stable@vger.kernel.org>	[4.1+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index ecc3dbad606b..6c717ad5f5c5 100644
+index 8b6a295fdb02..30ca6634b3cd 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -1948,6 +1948,14 @@ void __init page_alloc_init_late(void)
+@@ -1893,6 +1893,14 @@ void __init page_alloc_init_late(void)
  	wait_for_completion(&pgdat_init_all_done_comp);
  
  	/*
@@ -98,7 +99,7 @@ index ecc3dbad606b..6c717ad5f5c5 100644
  	 * We initialized the rest of the deferred pages.  Permanently disable
  	 * on-demand struct page initialization.
  	 */
-@@ -8514,7 +8522,6 @@ void free_contig_range(unsigned long pfn, unsigned int nr_pages)
+@@ -8400,7 +8408,6 @@ void free_contig_range(unsigned long pfn, unsigned int nr_pages)
  	WARN(count != 0, "%d pages are still in use!\n", count);
  }
  
@@ -106,7 +107,7 @@ index ecc3dbad606b..6c717ad5f5c5 100644
  /*
   * The zone indicated has a new number of managed_pages; batch sizes and percpu
   * page high values need to be recalulated.
-@@ -8528,7 +8535,6 @@ void __meminit zone_pcp_update(struct zone *zone)
+@@ -8414,7 +8421,6 @@ void __meminit zone_pcp_update(struct zone *zone)
  				per_cpu_ptr(zone->pageset, cpu));
  	mutex_unlock(&pcp_batch_high_lock);
  }

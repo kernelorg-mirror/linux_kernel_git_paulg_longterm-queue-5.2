@@ -1,4 +1,4 @@
-From c3aab9a0bd91b696a852169479b7db1ece6cbf8c Mon Sep 17 00:00:00 2001
+From eaa85509cbfb43dc2e6993c9c43bad5c7b52ebd7 Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Mon, 23 Sep 2019 15:34:45 -0700
 Subject: [PATCH] mm/filemap.c: don't initiate writeback if mapping has no
@@ -28,9 +28,10 @@ Cc: Jens Axboe <axboe@kernel.dk>
 Cc: Johannes Weiner <hannes@cmpxchg.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/filemap.c b/mm/filemap.c
-index 5f30aedd7363..82f3b9a3a940 100644
+index 861e26ee4c72..400179de5673 100644
 --- a/mm/filemap.c
 +++ b/mm/filemap.c
 @@ -408,7 +408,8 @@ int __filemap_fdatawrite_range(struct address_space *mapping, loff_t start,

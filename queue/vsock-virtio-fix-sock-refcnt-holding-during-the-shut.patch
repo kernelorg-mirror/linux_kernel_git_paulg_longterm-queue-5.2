@@ -1,4 +1,4 @@
-From ad8a7220355d39cddce8eac1cea9677333e8b821 Mon Sep 17 00:00:00 2001
+From 19e07c460f3dbb3852defe1a0c5dba06f6dd8598 Mon Sep 17 00:00:00 2001
 From: Stefano Garzarella <sgarzare@redhat.com>
 Date: Fri, 8 Nov 2019 17:08:50 +0100
 Subject: [PATCH] vsock/virtio: fix sock refcnt holding during the shutdown
@@ -22,12 +22,13 @@ Fixes: 42f5cda5eaf4 ("vsock/virtio: set SOCK_DONE on peer shutdown")
 Cc: Stephen Barber <smbarber@chromium.org>
 Signed-off-by: Stefano Garzarella <sgarzare@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/vmw_vsock/virtio_transport_common.c b/net/vmw_vsock/virtio_transport_common.c
-index 481f7f8a1655..fb2060dffb0a 100644
+index a7adffd062c7..058d59fceddd 100644
 --- a/net/vmw_vsock/virtio_transport_common.c
 +++ b/net/vmw_vsock/virtio_transport_common.c
-@@ -947,9 +947,11 @@ virtio_transport_recv_connected(struct sock *sk,
+@@ -870,9 +870,11 @@ virtio_transport_recv_connected(struct sock *sk,
  		if (le32_to_cpu(pkt->hdr.flags) & VIRTIO_VSOCK_SHUTDOWN_SEND)
  			vsk->peer_shutdown |= SEND_SHUTDOWN;
  		if (vsk->peer_shutdown == SHUTDOWN_MASK &&

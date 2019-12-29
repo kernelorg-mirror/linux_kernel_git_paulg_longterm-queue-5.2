@@ -1,4 +1,4 @@
-From 169226f7e0d275c1879551f37484ef6683579a5c Mon Sep 17 00:00:00 2001
+From 98e6752c01b2bb500366f24b0760aa3d2655a7a9 Mon Sep 17 00:00:00 2001
 From: Yang Shi <yang.shi@linux.alibaba.com>
 Date: Tue, 5 Nov 2019 21:16:30 -0800
 Subject: [PATCH] mm: thp: handle page cache THP correctly in
@@ -73,12 +73,13 @@ Cc: Matthew Wilcox <willy@infradead.org>
 Cc: <stable@vger.kernel.org>	[4.8+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/mm.h b/include/linux/mm.h
-index cc292273e6ba..a2adf95b3f9c 100644
+index 0a6dae2f2b84..ae628a032f77 100644
 --- a/include/linux/mm.h
 +++ b/include/linux/mm.h
-@@ -695,11 +695,6 @@ static inline void *kvcalloc(size_t n, size_t size, gfp_t flags)
+@@ -678,11 +678,6 @@ static inline void *kvcalloc(size_t n, size_t size, gfp_t flags)
  
  extern void kvfree(const void *addr);
  
@@ -91,10 +92,10 @@ index cc292273e6ba..a2adf95b3f9c 100644
  {
  	VM_BUG_ON_PAGE(!PageCompound(page), page);
 diff --git a/include/linux/mm_types.h b/include/linux/mm_types.h
-index 2222fa795284..270aa8fd2800 100644
+index 8ec38b11b361..20d1077f30e6 100644
 --- a/include/linux/mm_types.h
 +++ b/include/linux/mm_types.h
-@@ -221,6 +221,11 @@ struct page {
+@@ -212,6 +212,11 @@ struct page {
  #endif
  } _struct_page_alignment;
  
@@ -107,10 +108,10 @@ index 2222fa795284..270aa8fd2800 100644
   * Used for sizing the vmemmap region on some architectures
   */
 diff --git a/include/linux/page-flags.h b/include/linux/page-flags.h
-index f91cb8898ff0..1bf83c8fcaa7 100644
+index 9f8712a4b1a5..fd6549160f2c 100644
 --- a/include/linux/page-flags.h
 +++ b/include/linux/page-flags.h
-@@ -622,12 +622,28 @@ static inline int PageTransCompound(struct page *page)
+@@ -618,12 +618,28 @@ static inline int PageTransCompound(struct page *page)
   *
   * Unlike PageTransCompound, this is safe to be called only while
   * split_huge_pmd() cannot run from under us, like if protected by the

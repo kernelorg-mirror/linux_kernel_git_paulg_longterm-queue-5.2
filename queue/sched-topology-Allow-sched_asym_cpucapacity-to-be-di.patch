@@ -1,4 +1,4 @@
-From e284df705cf1eeedb5ec3a66ed82d17a64659150 Mon Sep 17 00:00:00 2001
+From 82bdee0f8780a01aaba05dec0063e522751ff139 Mon Sep 17 00:00:00 2001
 From: Valentin Schneider <valentin.schneider@arm.com>
 Date: Wed, 23 Oct 2019 16:37:45 +0100
 Subject: [PATCH] sched/topology: Allow sched_asym_cpucapacity to be disabled
@@ -79,12 +79,13 @@ Cc: vincent.guittot@linaro.org
 Fixes: df054e8445a4 ("sched/topology: Add static_key for asymmetric CPU capacity optimizations")
 Link: https://lkml.kernel.org/r/20191023153745.19515-3-valentin.schneider@arm.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/topology.c b/kernel/sched/topology.c
-index 9318acf1d1fe..49b835f1305f 100644
+index 706cf74f1438..c429964ff9cf 100644
 --- a/kernel/sched/topology.c
 +++ b/kernel/sched/topology.c
-@@ -2029,7 +2029,7 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
+@@ -2018,7 +2018,7 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
  	rcu_read_unlock();
  
  	if (has_asym)
@@ -93,7 +94,7 @@ index 9318acf1d1fe..49b835f1305f 100644
  
  	if (rq && sched_debug_enabled) {
  		pr_info("root domain span: %*pbl (max cpu_capacity = %lu)\n",
-@@ -2124,8 +2124,12 @@ int sched_init_domains(const struct cpumask *cpu_map)
+@@ -2113,8 +2113,12 @@ int sched_init_domains(const struct cpumask *cpu_map)
   */
  static void detach_destroy_domains(const struct cpumask *cpu_map)
  {

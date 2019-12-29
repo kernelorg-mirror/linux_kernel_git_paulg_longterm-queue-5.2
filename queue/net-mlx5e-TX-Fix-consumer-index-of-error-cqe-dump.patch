@@ -1,4 +1,4 @@
-From 61ea02d2c13106116c6e4916ac5d9dd41151c959 Mon Sep 17 00:00:00 2001
+From 2e7b396fe6437f0e2b864641c6a033a3eba8c41e Mon Sep 17 00:00:00 2001
 From: Tariq Toukan <tariqt@mellanox.com>
 Date: Tue, 24 Sep 2019 11:29:09 +0300
 Subject: [PATCH] net/mlx5e: TX, Fix consumer index of error cqe dump
@@ -13,12 +13,13 @@ Decrease one for the print command.
 Fixes: 16cc14d81733 ("net/mlx5e: Dump xmit error completions")
 Signed-off-by: Tariq Toukan <tariqt@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-index 8dd8f0be101b..67dc4f0921b6 100644
+index 1729f4ad608a..47826a35b8b6 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-@@ -403,7 +403,10 @@ netdev_tx_t mlx5e_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -456,7 +456,10 @@ netdev_tx_t mlx5e_xmit(struct sk_buff *skb, struct net_device *dev)
  static void mlx5e_dump_error_cqe(struct mlx5e_txqsq *sq,
  				 struct mlx5_err_cqe *err_cqe)
  {

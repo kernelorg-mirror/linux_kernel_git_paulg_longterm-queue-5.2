@@ -1,4 +1,4 @@
-From 1962f86b42ed06ea6af9ff09390243b99d9eb83a Mon Sep 17 00:00:00 2001
+From 074d0e1fc2f28530752cc1097abe423d6541a1d0 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Mon, 21 Oct 2019 18:47:59 +0000
 Subject: [PATCH] virt_wifi: fix refcnt leak in module exit routine
@@ -56,9 +56,10 @@ lower interface.
 Fixes: c7cdba31ed8b ("mac80211-next: rtnetlink wifi simulation device")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/virt_wifi.c b/drivers/net/wireless/virt_wifi.c
-index be92e1220284..7997cc6de334 100644
+index 606999f102eb..f0e5225e2ee9 100644
 --- a/drivers/net/wireless/virt_wifi.c
 +++ b/drivers/net/wireless/virt_wifi.c
 @@ -548,6 +548,7 @@ static int virt_wifi_newlink(struct net *src_net, struct net_device *dev,

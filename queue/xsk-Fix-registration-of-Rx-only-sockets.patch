@@ -1,4 +1,4 @@
-From 2afd23f78f39da84937006ecd24aa664a4ab052b Mon Sep 17 00:00:00 2001
+From 93c107a2e0b0b2d52b438ccb5e2ba038d643f530 Mon Sep 17 00:00:00 2001
 From: Magnus Karlsson <magnus.karlsson@intel.com>
 Date: Mon, 21 Oct 2019 10:16:58 +0200
 Subject: [PATCH] xsk: Fix registration of Rx-only sockets
@@ -24,12 +24,13 @@ Signed-off-by: Magnus Karlsson <magnus.karlsson@intel.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 Link: https://lore.kernel.org/bpf/1571645818-16244-1-git-send-email-magnus.karlsson@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xdp/xdp_umem.c b/net/xdp/xdp_umem.c
-index 16d5f353163a..3049af269fbf 100644
+index 9bd7b96027c1..6ad8031c0a54 100644
 --- a/net/xdp/xdp_umem.c
 +++ b/net/xdp/xdp_umem.c
-@@ -27,6 +27,9 @@ void xdp_add_sk_umem(struct xdp_umem *umem, struct xdp_sock *xs)
+@@ -26,6 +26,9 @@ void xdp_add_sk_umem(struct xdp_umem *umem, struct xdp_sock *xs)
  {
  	unsigned long flags;
  
@@ -39,7 +40,7 @@ index 16d5f353163a..3049af269fbf 100644
  	spin_lock_irqsave(&umem->xsk_list_lock, flags);
  	list_add_rcu(&xs->list, &umem->xsk_list);
  	spin_unlock_irqrestore(&umem->xsk_list_lock, flags);
-@@ -36,6 +39,9 @@ void xdp_del_sk_umem(struct xdp_umem *umem, struct xdp_sock *xs)
+@@ -35,6 +38,9 @@ void xdp_del_sk_umem(struct xdp_umem *umem, struct xdp_sock *xs)
  {
  	unsigned long flags;
  

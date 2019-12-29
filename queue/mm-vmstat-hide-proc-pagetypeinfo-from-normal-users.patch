@@ -1,4 +1,4 @@
-From abaed0112c1db08be15a784a2c5c8a8b3063cdd3 Mon Sep 17 00:00:00 2001
+From e2c87b9854fdd583e298e5fb44b5358975155539 Mon Sep 17 00:00:00 2001
 From: Michal Hocko <mhocko@suse.com>
 Date: Tue, 5 Nov 2019 21:16:40 -0800
 Subject: [PATCH] mm, vmstat: hide /proc/pagetypeinfo from normal users
@@ -36,12 +36,13 @@ Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/vmstat.c b/mm/vmstat.c
-index 6afc892a148a..4e885ecd44d1 100644
+index fd7e16ca6996..3c85f760bdd0 100644
 --- a/mm/vmstat.c
 +++ b/mm/vmstat.c
-@@ -1972,7 +1972,7 @@ void __init init_mm_internals(void)
+@@ -1970,7 +1970,7 @@ void __init init_mm_internals(void)
  #endif
  #ifdef CONFIG_PROC_FS
  	proc_create_seq("buddyinfo", 0444, NULL, &fragmentation_op);

@@ -1,4 +1,4 @@
-From 7bd0650be63cbb9e45e394d689c81365fe48e495 Mon Sep 17 00:00:00 2001
+From f9bcccfe50a2c5422215f108daad1958648324cb Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Sun, 27 Oct 2019 20:53:09 +0100
 Subject: [PATCH] mt76: dma: fix buffer unmap with non-linear skbs
@@ -15,12 +15,13 @@ non-linear skbs.
 Fixes: 17f1de56df05 ("mt76: add common code shared between multiple chipsets")
 Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/mediatek/mt76/dma.c b/drivers/net/wireless/mediatek/mt76/dma.c
-index c747eb24581c..8f69d00bd940 100644
+index 4381155375e1..5fb158f40a95 100644
 --- a/drivers/net/wireless/mediatek/mt76/dma.c
 +++ b/drivers/net/wireless/mediatek/mt76/dma.c
-@@ -53,8 +53,10 @@ mt76_dma_add_buf(struct mt76_dev *dev, struct mt76_queue *q,
+@@ -64,8 +64,10 @@ mt76_dma_add_buf(struct mt76_dev *dev, struct mt76_queue *q,
  	u32 ctrl;
  	int i, idx = -1;
  
@@ -32,7 +33,7 @@ index c747eb24581c..8f69d00bd940 100644
  
  	for (i = 0; i < nbufs; i += 2, buf += 2) {
  		u32 buf0 = buf[0].addr, buf1 = 0;
-@@ -97,7 +99,7 @@ mt76_dma_tx_cleanup_idx(struct mt76_dev *dev, struct mt76_queue *q, int idx,
+@@ -108,7 +110,7 @@ mt76_dma_tx_cleanup_idx(struct mt76_dev *dev, struct mt76_queue *q, int idx,
  	__le32 __ctrl = READ_ONCE(q->desc[idx].ctrl);
  	u32 ctrl = le32_to_cpu(__ctrl);
  
@@ -42,10 +43,10 @@ index c747eb24581c..8f69d00bd940 100644
  		u32 len = FIELD_GET(MT_DMA_CTL_SD_LEN0, ctrl);
  
 diff --git a/drivers/net/wireless/mediatek/mt76/mt76.h b/drivers/net/wireless/mediatek/mt76/mt76.h
-index dc468ed9434a..8aec7ccf2d79 100644
+index 889b76deb703..c736bd0b8eab 100644
 --- a/drivers/net/wireless/mediatek/mt76/mt76.h
 +++ b/drivers/net/wireless/mediatek/mt76/mt76.h
-@@ -93,8 +93,9 @@ struct mt76_queue_entry {
+@@ -102,8 +102,9 @@ struct mt76_queue_entry {
  		struct urb *urb;
  	};
  	enum mt76_txq_id qid;

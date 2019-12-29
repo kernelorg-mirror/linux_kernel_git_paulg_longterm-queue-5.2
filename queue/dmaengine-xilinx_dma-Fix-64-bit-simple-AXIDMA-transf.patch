@@ -1,4 +1,4 @@
-From 68fe2b520cee829ed518b4b1f64d2a557bcbffe1 Mon Sep 17 00:00:00 2001
+From 62be14123a1ae4ace494f9dd06f6d9575e6ddc42 Mon Sep 17 00:00:00 2001
 From: Radhey Shyam Pandey <radhey.shyam.pandey@xilinx.com>
 Date: Thu, 26 Sep 2019 16:20:57 +0530
 Subject: [PATCH] dmaengine: xilinx_dma: Fix 64-bit simple AXIDMA transfer
@@ -12,12 +12,13 @@ mode using 64-bit addressing.
 Signed-off-by: Radhey Shyam Pandey <radhey.shyam.pandey@xilinx.com>
 Link: https://lore.kernel.org/r/1569495060-18117-2-git-send-email-radhey.shyam.pandey@xilinx.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/xilinx/xilinx_dma.c b/drivers/dma/xilinx/xilinx_dma.c
-index e7dc3c4dc8e0..1fbe0258578b 100644
+index 36c092349b5b..b75c8e187485 100644
 --- a/drivers/dma/xilinx/xilinx_dma.c
 +++ b/drivers/dma/xilinx/xilinx_dma.c
-@@ -1354,7 +1354,8 @@ static void xilinx_dma_start_transfer(struct xilinx_dma_chan *chan)
+@@ -1356,7 +1356,8 @@ static void xilinx_dma_start_transfer(struct xilinx_dma_chan *chan)
  					   node);
  		hw = &segment->hw;
  

@@ -1,4 +1,4 @@
-From 220dd7699c46d5940115bd797b01b2ab047c87b8 Mon Sep 17 00:00:00 2001
+From bc1b408a0366b40f1f4218b06ba9d9cecc9ebdda Mon Sep 17 00:00:00 2001
 From: Kairui Song <kasong@redhat.com>
 Date: Tue, 29 Oct 2019 18:37:54 +0100
 Subject: [PATCH] x86, efi: Never relocate kernel below lowest acceptable
@@ -49,9 +49,10 @@ Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: linux-efi@vger.kernel.org
 Link: https://lkml.kernel.org/r/20191029173755.27149-6-ardb@kernel.org
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/boot/compressed/eboot.c b/arch/x86/boot/compressed/eboot.c
-index d6662fdef300..82bc60c8acb2 100644
+index 220d1279d0e2..712f8687ce82 100644
 --- a/arch/x86/boot/compressed/eboot.c
 +++ b/arch/x86/boot/compressed/eboot.c
 @@ -13,6 +13,7 @@
@@ -62,7 +63,7 @@ index d6662fdef300..82bc60c8acb2 100644
  
  #include "../string.h"
  #include "eboot.h"
-@@ -813,7 +814,8 @@ efi_main(struct efi_config *c, struct boot_params *boot_params)
+@@ -821,7 +822,8 @@ efi_main(struct efi_config *c, struct boot_params *boot_params)
  		status = efi_relocate_kernel(sys_table, &bzimage_addr,
  					     hdr->init_size, hdr->init_size,
  					     hdr->pref_address,
@@ -86,10 +87,10 @@ index ffa242ad0a82..41213bf5fcf5 100644
  		pr_efi_err(sys_table, "Failed to relocate kernel.\n");
  		efi_free(sys_table, *reserve_size, *reserve_addr);
 diff --git a/drivers/firmware/efi/libstub/efi-stub-helper.c b/drivers/firmware/efi/libstub/efi-stub-helper.c
-index 3caae7f2cf56..35dbc2791c97 100644
+index e4610e72b78f..8676e03e7411 100644
 --- a/drivers/firmware/efi/libstub/efi-stub-helper.c
 +++ b/drivers/firmware/efi/libstub/efi-stub-helper.c
-@@ -260,11 +260,11 @@ fail:
+@@ -260,11 +260,11 @@ efi_status_t efi_high_alloc(efi_system_table_t *sys_table_arg,
  }
  
  /*
@@ -143,10 +144,10 @@ index 3caae7f2cf56..35dbc2791c97 100644
  	if (status != EFI_SUCCESS) {
  		pr_efi_err(sys_table_arg, "Failed to allocate usable memory for kernel.\n");
 diff --git a/include/linux/efi.h b/include/linux/efi.h
-index bd3837022307..d87acf62958e 100644
+index 6ebc2098cfe1..2f4472777aeb 100644
 --- a/include/linux/efi.h
 +++ b/include/linux/efi.h
-@@ -1579,9 +1579,22 @@ char *efi_convert_cmdline(efi_system_table_t *sys_table_arg,
+@@ -1583,9 +1583,22 @@ char *efi_convert_cmdline(efi_system_table_t *sys_table_arg,
  efi_status_t efi_get_memory_map(efi_system_table_t *sys_table_arg,
  				struct efi_boot_memmap *map);
  
@@ -170,7 +171,7 @@ index bd3837022307..d87acf62958e 100644
  
  efi_status_t efi_high_alloc(efi_system_table_t *sys_table_arg,
  			    unsigned long size, unsigned long align,
-@@ -1592,7 +1605,8 @@ efi_status_t efi_relocate_kernel(efi_system_table_t *sys_table_arg,
+@@ -1596,7 +1609,8 @@ efi_status_t efi_relocate_kernel(efi_system_table_t *sys_table_arg,
  				 unsigned long image_size,
  				 unsigned long alloc_size,
  				 unsigned long preferred_addr,

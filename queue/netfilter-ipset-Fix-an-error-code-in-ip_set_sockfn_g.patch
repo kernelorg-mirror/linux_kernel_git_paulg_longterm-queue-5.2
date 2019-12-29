@@ -1,4 +1,4 @@
-From 30b7244d79651460ff114ba8f7987ed94c86b99a Mon Sep 17 00:00:00 2001
+From 3cdb81ae961d2f5f5bb9ccc8deb364538c289edc Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Sat, 24 Aug 2019 17:49:55 +0300
 Subject: [PATCH] netfilter: ipset: Fix an error code in ip_set_sockfn_get()
@@ -13,12 +13,13 @@ return -EFAULT.
 Fixes: a7b4f989a629 ("netfilter: ipset: IP set core support")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Jozsef Kadlecsik <kadlec@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
-index e64d5f9a89dd..e7288eab7512 100644
+index e103c875383a..528c94986ae6 100644
 --- a/net/netfilter/ipset/ip_set_core.c
 +++ b/net/netfilter/ipset/ip_set_core.c
-@@ -2069,8 +2069,9 @@ ip_set_sockfn_get(struct sock *sk, int optval, void __user *user, int *len)
+@@ -2100,8 +2100,9 @@ ip_set_sockfn_get(struct sock *sk, int optval, void __user *user, int *len)
  		}
  
  		req_version->version = IPSET_PROTOCOL;
@@ -30,7 +31,7 @@ index e64d5f9a89dd..e7288eab7512 100644
  		goto done;
  	}
  	case IP_SET_OP_GET_BYNAME: {
-@@ -2129,7 +2130,8 @@ ip_set_sockfn_get(struct sock *sk, int optval, void __user *user, int *len)
+@@ -2160,7 +2161,8 @@ ip_set_sockfn_get(struct sock *sk, int optval, void __user *user, int *len)
  	}	/* end of switch(op) */
  
  copy:

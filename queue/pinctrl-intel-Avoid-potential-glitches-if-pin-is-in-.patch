@@ -1,4 +1,4 @@
-From 29c2c6aa32405dfee4a29911a51ba133edcedb0f Mon Sep 17 00:00:00 2001
+From 7d3bd439e92b74450b05c5721f7567da807f7ac7 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Mon, 14 Oct 2019 12:51:04 +0300
 Subject: [PATCH] pinctrl: intel: Avoid potential glitches if pin is in GPIO
@@ -24,9 +24,10 @@ Reported-by: Oliver Barta <oliver.barta@aptiv.com>
 Reported-by: Malin Jonsson <malin.jonsson@ericsson.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/intel/pinctrl-intel.c b/drivers/pinctrl/intel/pinctrl-intel.c
-index bc013599a9a3..83981ad66a71 100644
+index 4323796cbe11..8fb6c9668c37 100644
 --- a/drivers/pinctrl/intel/pinctrl-intel.c
 +++ b/drivers/pinctrl/intel/pinctrl-intel.c
 @@ -52,6 +52,7 @@
@@ -37,7 +38,7 @@ index bc013599a9a3..83981ad66a71 100644
  #define PADCFG0_GPIORXDIS		BIT(9)
  #define PADCFG0_GPIOTXDIS		BIT(8)
  #define PADCFG0_GPIORXSTATE		BIT(1)
-@@ -332,7 +333,7 @@ static void intel_pin_dbg_show(struct pinctrl_dev *pctldev, struct seq_file *s,
+@@ -307,7 +308,7 @@ static void intel_pin_dbg_show(struct pinctrl_dev *pctldev, struct seq_file *s,
  	cfg1 = readl(intel_get_padcfg(pctrl, pin, PADCFG1));
  
  	mode = (cfg0 & PADCFG0_PMODE_MASK) >> PADCFG0_PMODE_SHIFT;
@@ -46,7 +47,7 @@ index bc013599a9a3..83981ad66a71 100644
  		seq_puts(s, "GPIO ");
  	else
  		seq_printf(s, "mode %d ", mode);
-@@ -458,6 +459,11 @@ static void __intel_gpio_set_direction(void __iomem *padcfg0, bool input)
+@@ -428,6 +429,11 @@ static void __intel_gpio_set_direction(void __iomem *padcfg0, bool input)
  	writel(value, padcfg0);
  }
  
@@ -58,7 +59,7 @@ index bc013599a9a3..83981ad66a71 100644
  static void intel_gpio_set_gpio_mode(void __iomem *padcfg0)
  {
  	u32 value;
-@@ -491,7 +497,20 @@ static int intel_gpio_request_enable(struct pinctrl_dev *pctldev,
+@@ -456,7 +462,20 @@ static int intel_gpio_request_enable(struct pinctrl_dev *pctldev,
  	}
  
  	padcfg0 = intel_get_padcfg(pctrl, pin, PADCFG0);

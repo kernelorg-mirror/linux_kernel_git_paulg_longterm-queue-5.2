@@ -1,4 +1,4 @@
-From 683916f6a84023407761d843048f1aea486b2612 Mon Sep 17 00:00:00 2001
+From 74ba1fbe5cc67200c08428cef8d473aa8fa316dc Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Mon, 4 Nov 2019 15:36:57 -0800
 Subject: [PATCH] net/tls: fix sk_msg trim on fallback to copy mode
@@ -35,9 +35,10 @@ Co-developed-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Signed-off-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skmsg.h b/include/linux/skmsg.h
-index e4b3fb4bb77c..ce7055259877 100644
+index 50ced8aba9db..4afabf2d2a42 100644
 --- a/include/linux/skmsg.h
 +++ b/include/linux/skmsg.h
 @@ -139,6 +139,11 @@ static inline void sk_msg_apply_bytes(struct sk_psock *psock, u32 bytes)
@@ -64,10 +65,10 @@ index e4b3fb4bb77c..ce7055259877 100644
  
  static inline struct scatterlist *sk_msg_elem(struct sk_msg *msg, int which)
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index cf390e0aa73d..ad31e4e53d0a 100644
+index 93bffaad2135..c7b1fe18a3b8 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -270,18 +270,28 @@ void sk_msg_trim(struct sock *sk, struct sk_msg *msg, int len)
+@@ -271,18 +271,28 @@ void sk_msg_trim(struct sock *sk, struct sk_msg *msg, int len)
  
  	msg->sg.data[i].length -= trim;
  	sk_mem_uncharge(sk, trim);

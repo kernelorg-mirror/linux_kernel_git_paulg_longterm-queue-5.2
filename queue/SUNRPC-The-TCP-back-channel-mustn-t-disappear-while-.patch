@@ -1,4 +1,4 @@
-From 875f0706accd6501c3209bb99df8573171fb5d75 Mon Sep 17 00:00:00 2001
+From 0d8a2510f5905b1670b248c1915b73f45b31caa5 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Thu, 17 Oct 2019 09:02:19 -0400
 Subject: [PATCH] SUNRPC: The TCP back channel mustn't disappear while requests
@@ -14,12 +14,13 @@ Reported-by: Neil Brown <neilb@suse.de>
 Fixes: 2ea24497a1b3 ("SUNRPC: RPC callbacks may be split across several..")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/backchannel_rqst.c b/net/sunrpc/backchannel_rqst.c
-index 339e8c077c2d..7eb251372f94 100644
+index c47d82622fd1..dd6caa594fbf 100644
 --- a/net/sunrpc/backchannel_rqst.c
 +++ b/net/sunrpc/backchannel_rqst.c
-@@ -307,8 +307,8 @@ void xprt_free_bc_rqst(struct rpc_rqst *req)
+@@ -303,8 +303,8 @@ void xprt_free_bc_rqst(struct rpc_rqst *req)
  		 */
  		dprintk("RPC:       Last session removed req=%p\n", req);
  		xprt_free_allocation(req);
@@ -29,7 +30,7 @@ index 339e8c077c2d..7eb251372f94 100644
  }
  
  /*
-@@ -339,7 +339,7 @@ found:
+@@ -335,7 +335,7 @@ struct rpc_rqst *xprt_lookup_bc_request(struct rpc_xprt *xprt, __be32 xid)
  		spin_unlock(&xprt->bc_pa_lock);
  		if (new) {
  			if (req != new)
@@ -38,7 +39,7 @@ index 339e8c077c2d..7eb251372f94 100644
  			break;
  		} else if (req)
  			break;
-@@ -368,6 +368,7 @@ void xprt_complete_bc_request(struct rpc_rqst *req, uint32_t copied)
+@@ -364,6 +364,7 @@ void xprt_complete_bc_request(struct rpc_rqst *req, uint32_t copied)
  	set_bit(RPC_BC_PA_IN_USE, &req->rq_bc_pa_state);
  
  	dprintk("RPC:       add callback request to list\n");

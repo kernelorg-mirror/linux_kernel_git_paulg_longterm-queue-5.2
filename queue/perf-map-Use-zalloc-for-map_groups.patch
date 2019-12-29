@@ -1,4 +1,4 @@
-From ab6cd0e5276e24403751e0b3b8ed807738a8571f Mon Sep 17 00:00:00 2001
+From 93e6029c4a4f492a8c24fb451232f575076fb7d5 Mon Sep 17 00:00:00 2001
 From: John Keeping <john@metanate.com>
 Date: Thu, 15 Aug 2019 11:01:44 +0100
 Subject: [PATCH] perf map: Use zalloc for map_groups
@@ -18,12 +18,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: john keeping <john@metanate.com>
 Link: http://lkml.kernel.org/r/20190815100146.28842-1-john@metanate.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/map.c b/tools/perf/util/map.c
-index 668410b1d426..44b556812e4b 100644
+index a9a4fffed67c..e6458145a428 100644
 --- a/tools/perf/util/map.c
 +++ b/tools/perf/util/map.c
-@@ -636,7 +636,7 @@ bool map_groups__empty(struct map_groups *mg)
+@@ -631,7 +631,7 @@ bool map_groups__empty(struct map_groups *mg)
  
  struct map_groups *map_groups__new(struct machine *machine)
  {

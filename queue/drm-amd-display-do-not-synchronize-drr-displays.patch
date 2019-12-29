@@ -1,4 +1,4 @@
-From 8775e89fa7121535d2da738c95167b8c65aa6e90 Mon Sep 17 00:00:00 2001
+From ea39ae2e0b6a8d9ba5ac520f6f33f880f2d7607e Mon Sep 17 00:00:00 2001
 From: Jun Lei <Jun.Lei@amd.com>
 Date: Thu, 3 Oct 2019 15:09:53 -0400
 Subject: [PATCH] drm/amd/display: do not synchronize "drr" displays
@@ -22,12 +22,13 @@ Reviewed-by: Yongqiang Sun <yongqiang.sun@amd.com>
 Acked-by: Anthony Koo <Anthony.Koo@amd.com>
 Acked-by: Leo Li <sunpeng.li@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc_resource.c b/drivers/gpu/drm/amd/display/dc/core/dc_resource.c
-index 8f70295179ff..f25ac17f47fa 100644
+index c404b5e930f0..b23a85abf6cb 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc_resource.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc_resource.c
-@@ -404,6 +404,9 @@ bool resource_are_streams_timing_synchronizable(
+@@ -390,6 +390,9 @@ bool resource_are_streams_timing_synchronizable(
  	if (stream1->view_format != stream2->view_format)
  		return false;
  
@@ -37,7 +38,7 @@ index 8f70295179ff..f25ac17f47fa 100644
  	return true;
  }
  static bool is_dp_and_hdmi_sharable(
-@@ -1540,6 +1543,9 @@ bool dc_is_stream_unchanged(
+@@ -1559,6 +1562,9 @@ bool dc_is_stream_unchanged(
  	if (!are_stream_backends_same(old_stream, stream))
  		return false;
  

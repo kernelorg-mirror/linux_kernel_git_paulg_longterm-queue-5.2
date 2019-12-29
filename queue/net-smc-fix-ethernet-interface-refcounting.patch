@@ -1,4 +1,4 @@
-From 98f3375505b8d6517bd6710bc6d4f6289eeb30aa Mon Sep 17 00:00:00 2001
+From 621e385c3f92e292c1986340b5ef1e4c5673390e Mon Sep 17 00:00:00 2001
 From: Ursula Braun <ubraun@linux.ibm.com>
 Date: Wed, 6 Nov 2019 10:49:57 +0100
 Subject: [PATCH] net/smc: fix ethernet interface refcounting
@@ -17,9 +17,10 @@ Fixes: 890a2cb4a966 ("net/smc: rework pnet table")
 Signed-off-by: Ursula Braun <ubraun@linux.ibm.com>
 Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/smc/smc_pnet.c b/net/smc/smc_pnet.c
-index 2920b006f65c..571e6d84da3b 100644
+index bab2da8cf17a..a20594056fef 100644
 --- a/net/smc/smc_pnet.c
 +++ b/net/smc/smc_pnet.c
 @@ -376,8 +376,6 @@ static int smc_pnet_fill_entry(struct net *net,

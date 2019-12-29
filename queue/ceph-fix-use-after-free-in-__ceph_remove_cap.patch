@@ -1,4 +1,4 @@
-From ea60ed6fcf29eebc78f2ce91491e6309ee005a01 Mon Sep 17 00:00:00 2001
+From ed8e2005c8a528326f0017757fc39033f742c14c Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Fri, 25 Oct 2019 14:05:24 +0100
 Subject: [PATCH] ceph: fix use-after-free in __ceph_remove_cap()
@@ -37,12 +37,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Luis Henriques <lhenriques@suse.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/caps.c b/fs/ceph/caps.c
-index d3b9c9d5c1bd..f5a38910a82b 100644
+index 07ac2de542eb..2c577bca577c 100644
 --- a/fs/ceph/caps.c
 +++ b/fs/ceph/caps.c
-@@ -1058,6 +1058,11 @@ void __ceph_remove_cap(struct ceph_cap *cap, bool queue_release)
+@@ -1086,6 +1086,11 @@ void __ceph_remove_cap(struct ceph_cap *cap, bool queue_release)
  
  	dout("__ceph_remove_cap %p from %p\n", cap, &ci->vfs_inode);
  
@@ -54,7 +55,7 @@ index d3b9c9d5c1bd..f5a38910a82b 100644
  	/* remove from session list */
  	spin_lock(&session->s_cap_lock);
  	if (session->s_cap_iterator == cap) {
-@@ -1091,11 +1096,6 @@ void __ceph_remove_cap(struct ceph_cap *cap, bool queue_release)
+@@ -1119,11 +1124,6 @@ void __ceph_remove_cap(struct ceph_cap *cap, bool queue_release)
  
  	spin_unlock(&session->s_cap_lock);
  

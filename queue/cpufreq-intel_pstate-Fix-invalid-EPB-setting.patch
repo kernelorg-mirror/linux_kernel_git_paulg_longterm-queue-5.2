@@ -1,4 +1,4 @@
-From c31432fa7f825de0e19838f1ac7746381c509ec4 Mon Sep 17 00:00:00 2001
+From d3f8093506d6f854eafb08e48eb5433b69d49ade Mon Sep 17 00:00:00 2001
 From: Srinivas Pandruvada <srinivas.pandruvada@linux.intel.com>
 Date: Thu, 31 Oct 2019 12:26:20 -0700
 Subject: [PATCH] cpufreq: intel_pstate: Fix invalid EPB setting
@@ -20,12 +20,13 @@ Cc: 5.2+ <stable@vger.kernel.org> # 5.2+
 Signed-off-by: Srinivas Pandruvada <srinivas.pandruvada@linux.intel.com>
 [ rjw: Changelog ]
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpufreq/intel_pstate.c b/drivers/cpufreq/intel_pstate.c
-index 53a51c169451..8ab31702cf6a 100644
+index f2ff5de988c1..6dc359a00956 100644
 --- a/drivers/cpufreq/intel_pstate.c
 +++ b/drivers/cpufreq/intel_pstate.c
-@@ -847,11 +847,9 @@ static void intel_pstate_hwp_force_min_perf(int cpu)
+@@ -846,11 +846,9 @@ static void intel_pstate_hwp_force_min_perf(int cpu)
  	value |= HWP_MAX_PERF(min_perf);
  	value |= HWP_MIN_PERF(min_perf);
  

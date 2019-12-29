@@ -1,4 +1,4 @@
-From 8d5cfd7f76a2414e23c74bb8858af7540365d985 Mon Sep 17 00:00:00 2001
+From 14c625fa37d260389739c36ee2e83bf8be4a5ba9 Mon Sep 17 00:00:00 2001
 From: Manfred Rudigier <manfred.rudigier@omicronenergy.com>
 Date: Thu, 15 Aug 2019 13:55:20 -0700
 Subject: [PATCH] igb: Fix constant media auto sense switching when no cable is
@@ -22,12 +22,13 @@ AUTOSENSE_EN bit is cleared.
 Signed-off-by: Manfred Rudigier <manfred.rudigier@omicronenergy.com>
 Tested-by: Aaron Brown <aaron.f.brown@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/igb/igb_main.c b/drivers/net/ethernet/intel/igb/igb_main.c
-index 17a961c3d6e4..9148c62d9ac5 100644
+index 005c1693efc8..a7e52e33c90a 100644
 --- a/drivers/net/ethernet/intel/igb/igb_main.c
 +++ b/drivers/net/ethernet/intel/igb/igb_main.c
-@@ -2065,7 +2065,8 @@ static void igb_check_swap_media(struct igb_adapter *adapter)
+@@ -2063,7 +2063,8 @@ static void igb_check_swap_media(struct igb_adapter *adapter)
  	if ((hw->phy.media_type == e1000_media_type_copper) &&
  	    (!(connsw & E1000_CONNSW_AUTOSENSE_EN))) {
  		swap_now = true;

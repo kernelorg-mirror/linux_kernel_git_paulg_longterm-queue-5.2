@@ -1,4 +1,4 @@
-From 75be6f703a141b048590d659a3954c4fedd30bba Mon Sep 17 00:00:00 2001
+From 0c82e8a6086a7ade3b1caed15c69cfd5d758fad8 Mon Sep 17 00:00:00 2001
 From: Kan Liang <kan.liang@linux.intel.com>
 Date: Fri, 25 Oct 2019 07:43:13 -0700
 Subject: [PATCH] perf/x86/uncore: Fix event group support
@@ -54,12 +54,13 @@ Cc: linux-perf@eclists.intel.com
 Fixes: 087bfbb03269 ("perf/x86: Add generic Intel uncore PMU support")
 Link: https://lkml.kernel.org/r/1572014593-31591-1-git-send-email-kan.liang@linux.intel.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/events/intel/uncore.c b/arch/x86/events/intel/uncore.c
-index 6fc2e06ab4c6..86467f85c383 100644
+index 089bfcdf2f7f..c69ca14e8f49 100644
 --- a/arch/x86/events/intel/uncore.c
 +++ b/arch/x86/events/intel/uncore.c
-@@ -502,10 +502,8 @@ void uncore_pmu_event_start(struct perf_event *event, int flags)
+@@ -486,10 +486,8 @@ void uncore_pmu_event_start(struct perf_event *event, int flags)
  	local64_set(&event->hw.prev_count, uncore_read_counter(box, event));
  	uncore_enable_event(box, event);
  
@@ -71,7 +72,7 @@ index 6fc2e06ab4c6..86467f85c383 100644
  }
  
  void uncore_pmu_event_stop(struct perf_event *event, int flags)
-@@ -529,10 +527,8 @@ void uncore_pmu_event_stop(struct perf_event *event, int flags)
+@@ -513,10 +511,8 @@ void uncore_pmu_event_stop(struct perf_event *event, int flags)
  		WARN_ON_ONCE(hwc->state & PERF_HES_STOPPED);
  		hwc->state |= PERF_HES_STOPPED;
  
@@ -83,7 +84,7 @@ index 6fc2e06ab4c6..86467f85c383 100644
  	}
  
  	if ((flags & PERF_EF_UPDATE) && !(hwc->state & PERF_HES_UPTODATE)) {
-@@ -778,6 +774,40 @@ static int uncore_pmu_event_init(struct perf_event *event)
+@@ -762,6 +758,40 @@ static int uncore_pmu_event_init(struct perf_event *event)
  	return ret;
  }
  
@@ -124,7 +125,7 @@ index 6fc2e06ab4c6..86467f85c383 100644
  static ssize_t uncore_get_attr_cpumask(struct device *dev,
  				struct device_attribute *attr, char *buf)
  {
-@@ -803,6 +833,8 @@ static int uncore_pmu_register(struct intel_uncore_pmu *pmu)
+@@ -787,6 +817,8 @@ static int uncore_pmu_register(struct intel_uncore_pmu *pmu)
  		pmu->pmu = (struct pmu) {
  			.attr_groups	= pmu->type->attr_groups,
  			.task_ctx_nr	= perf_invalid_context,
@@ -134,10 +135,10 @@ index 6fc2e06ab4c6..86467f85c383 100644
  			.add		= uncore_pmu_event_add,
  			.del		= uncore_pmu_event_del,
 diff --git a/arch/x86/events/intel/uncore.h b/arch/x86/events/intel/uncore.h
-index f36f7bebbc1b..bbfdaa720b45 100644
+index 28499e39679f..8a9c3fbb51c9 100644
 --- a/arch/x86/events/intel/uncore.h
 +++ b/arch/x86/events/intel/uncore.h
-@@ -441,18 +441,6 @@ static inline int uncore_freerunning_hw_config(struct intel_uncore_box *box,
+@@ -429,18 +429,6 @@ static inline int uncore_freerunning_hw_config(struct intel_uncore_box *box,
  	return -EINVAL;
  }
  

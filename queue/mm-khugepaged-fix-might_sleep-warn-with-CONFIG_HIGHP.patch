@@ -1,4 +1,4 @@
-From ec649c9d454ea372dcf16cccf48250994f1d7788 Mon Sep 17 00:00:00 2001
+From e36ed61a8ad49548c9b8b2a46162f8663f5b1679 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Ville=20Syrj=C3=A4l=C3=A4?= <ville.syrjala@linux.intel.com>
 Date: Tue, 5 Nov 2019 21:16:48 -0800
 Subject: [PATCH] mm/khugepaged: fix might_sleep() warn with CONFIG_HIGHPTE=y
@@ -46,12 +46,13 @@ Cc: Andrea Arcangeli <aarcange@redhat.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/khugepaged.c b/mm/khugepaged.c
-index 0a1b4b484ac5..f05d27b7183d 100644
+index eaaa21b23215..5ce6d8728e2b 100644
 --- a/mm/khugepaged.c
 +++ b/mm/khugepaged.c
-@@ -1028,12 +1028,13 @@ static void collapse_huge_page(struct mm_struct *mm,
+@@ -1016,12 +1016,13 @@ static void collapse_huge_page(struct mm_struct *mm,
  
  	anon_vma_lock_write(vma->anon_vma);
  

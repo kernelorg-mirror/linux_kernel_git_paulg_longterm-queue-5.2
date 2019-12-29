@@ -1,4 +1,4 @@
-From 2ccb4f16d013a0954459061d38172b1c53553ba6 Mon Sep 17 00:00:00 2001
+From e5f36dfae528dc3df9e1718fc86952ef0eae692b Mon Sep 17 00:00:00 2001
 From: Nicolin Chen <nicoleotsuka@gmail.com>
 Date: Mon, 21 Oct 2019 17:59:22 -0700
 Subject: [PATCH] hwmon: (ina3221) Fix read timeout issue
@@ -17,9 +17,10 @@ Fixes: 5c090abf945b ("hwmon: (ina3221) Add averaging mode support")
 Signed-off-by: Nicolin Chen <nicoleotsuka@gmail.com>
 Link: https://lore.kernel.org/r/20191022005922.30239-1-nicoleotsuka@gmail.com
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwmon/ina3221.c b/drivers/hwmon/ina3221.c
-index 0037e2bdacd6..8a51dcf055ea 100644
+index 55943b4dcc7b..38473fb61965 100644
 --- a/drivers/hwmon/ina3221.c
 +++ b/drivers/hwmon/ina3221.c
 @@ -170,7 +170,7 @@ static inline int ina3221_wait_for_data(struct ina3221_data *ina)
