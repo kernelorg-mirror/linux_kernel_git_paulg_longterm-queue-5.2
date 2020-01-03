@@ -1,4 +1,4 @@
-From a78986aae9b2988f8493f9f65a587ee433e83bc3 Mon Sep 17 00:00:00 2001
+From 3f9a0cb1c3f5f490e7dd317e99f5211eba576e94 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Mon, 11 Nov 2019 14:12:27 -0800
 Subject: [PATCH] KVM: MMU: Do not treat ZONE_DEVICE pages as being reserved
@@ -37,10 +37,10 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 24c23c66b226..bf82b1f2e834 100644
+index d21517f49ba1..35348302a6e0 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
-@@ -3306,7 +3306,7 @@ static void transparent_hugepage_adjust(struct kvm_vcpu *vcpu,
+@@ -3326,7 +3326,7 @@ static void transparent_hugepage_adjust(struct kvm_vcpu *vcpu,
  	 * here.
  	 */
  	if (!is_error_noslot_pfn(pfn) && !kvm_is_reserved_pfn(pfn) &&
@@ -49,7 +49,7 @@ index 24c23c66b226..bf82b1f2e834 100644
  	    PageTransCompoundMap(pfn_to_page(pfn)) &&
  	    !mmu_gfn_lpage_is_disallowed(vcpu, gfn, PT_DIRECTORY_LEVEL)) {
  		unsigned long mask;
-@@ -5914,9 +5914,9 @@ static bool kvm_mmu_zap_collapsible_spte(struct kvm *kvm,
+@@ -5954,9 +5954,9 @@ static bool kvm_mmu_zap_collapsible_spte(struct kvm *kvm,
  		 * the guest, and the guest page table is using 4K page size
  		 * mapping if the indirect sp has level = 1.
  		 */
@@ -63,10 +63,10 @@ index 24c23c66b226..bf82b1f2e834 100644
  
  			if (kvm_available_flush_tlb_with_range())
 diff --git a/include/linux/kvm_host.h b/include/linux/kvm_host.h
-index 719fc3e15ea4..290dbe353a47 100644
+index 5fe864abf541..c8b357965f56 100644
 --- a/include/linux/kvm_host.h
 +++ b/include/linux/kvm_host.h
-@@ -966,6 +966,7 @@ int kvm_cpu_has_pending_timer(struct kvm_vcpu *vcpu);
+@@ -964,6 +964,7 @@ int kvm_cpu_has_pending_timer(struct kvm_vcpu *vcpu);
  void kvm_vcpu_kick(struct kvm_vcpu *vcpu);
  
  bool kvm_is_reserved_pfn(kvm_pfn_t pfn);
@@ -75,10 +75,10 @@ index 719fc3e15ea4..290dbe353a47 100644
  struct kvm_irq_ack_notifier {
  	struct hlist_node link;
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index e7a07132cd7f..0dac149ead16 100644
+index a8b3332218fe..11852388b619 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
-@@ -149,10 +149,30 @@ __weak int kvm_arch_mmu_notifier_invalidate_range(struct kvm *kvm,
+@@ -150,10 +150,30 @@ __weak int kvm_arch_mmu_notifier_invalidate_range(struct kvm *kvm,
  	return 0;
  }
  
@@ -110,7 +110,7 @@ index e7a07132cd7f..0dac149ead16 100644
  
  	return true;
  }
-@@ -1857,7 +1877,7 @@ EXPORT_SYMBOL_GPL(kvm_release_pfn_dirty);
+@@ -1881,7 +1901,7 @@ EXPORT_SYMBOL_GPL(kvm_release_pfn_dirty);
  
  void kvm_set_pfn_dirty(kvm_pfn_t pfn)
  {
@@ -118,8 +118,8 @@ index e7a07132cd7f..0dac149ead16 100644
 +	if (!kvm_is_reserved_pfn(pfn) && !kvm_is_zone_device_pfn(pfn)) {
  		struct page *page = pfn_to_page(pfn);
  
- 		SetPageDirty(page);
-@@ -1867,7 +1887,7 @@ EXPORT_SYMBOL_GPL(kvm_set_pfn_dirty);
+ 		if (!PageReserved(page))
+@@ -1892,7 +1912,7 @@ EXPORT_SYMBOL_GPL(kvm_set_pfn_dirty);
  
  void kvm_set_pfn_accessed(kvm_pfn_t pfn)
  {
