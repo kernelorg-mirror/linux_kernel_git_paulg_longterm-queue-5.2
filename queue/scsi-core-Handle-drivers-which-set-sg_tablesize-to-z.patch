@@ -1,4 +1,4 @@
-From 9393c8de628cf0968d81a17cc11841e42191e041 Mon Sep 17 00:00:00 2001
+From 05b876ab443a7ca8eb2403246e9ad71a8c70ce4a Mon Sep 17 00:00:00 2001
 From: Michael Schmitz <schmitzmic@gmail.com>
 Date: Tue, 5 Nov 2019 15:49:10 +1300
 Subject: [PATCH] scsi: core: Handle drivers which set sg_tablesize to zero
@@ -28,21 +28,22 @@ CC: Finn Thain <fthain@telegraphics.com.au>
 Link: https://lore.kernel.org/r/1572922150-4358-1-git-send-email-schmitzmic@gmail.com
 Signed-off-by: Michael Schmitz <schmitzmic@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+[PG: scsi_mq_inline_sgl_size  --->  scsi_mq_sgl_size for v5.2.x codebase]
 
 diff --git a/drivers/scsi/scsi_lib.c b/drivers/scsi/scsi_lib.c
-index dc210b9d4896..3a352a4601b1 100644
+index 506062081d8e..3093e8f3af6e 100644
 --- a/drivers/scsi/scsi_lib.c
 +++ b/drivers/scsi/scsi_lib.c
-@@ -1882,7 +1882,8 @@ int scsi_mq_setup_tags(struct Scsi_Host *shost)
+@@ -1833,7 +1833,8 @@ int scsi_mq_setup_tags(struct Scsi_Host *shost)
  {
  	unsigned int cmd_size, sgl_size;
  
--	sgl_size = scsi_mq_inline_sgl_size(shost);
+-	sgl_size = scsi_mq_sgl_size(shost);
 +	sgl_size = max_t(unsigned int, sizeof(struct scatterlist),
-+				scsi_mq_inline_sgl_size(shost));
++				scsi_mq_sgl_size(shost));
  	cmd_size = sizeof(struct scsi_cmnd) + shost->hostt->cmd_size + sgl_size;
  	if (scsi_host_get_prot(shost))
- 		cmd_size += sizeof(struct scsi_data_buffer) +
+ 		cmd_size += sizeof(struct scsi_data_buffer) + sgl_size;
 -- 
 2.7.4
 
