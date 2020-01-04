@@ -1,4 +1,4 @@
-From 30e9e0550bf693c94bc15827781fe42dd60be634 Mon Sep 17 00:00:00 2001
+From 1e3dc1877c8a04282bf60c262b1babc4eff4e621 Mon Sep 17 00:00:00 2001
 From: Eran Ben Elisha <eranbe@mellanox.com>
 Date: Sun, 17 Nov 2019 10:18:59 +0200
 Subject: [PATCH] net/mlxfw: Verify FSM error code translation doesn't exceed
@@ -17,10 +17,10 @@ Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxfw/mlxfw_fsm.c b/drivers/net/ethernet/mellanox/mlxfw/mlxfw_fsm.c
-index 67990406cba2..29e95d0a6ad1 100644
+index 240c027e5f07..f35a053f203a 100644
 --- a/drivers/net/ethernet/mellanox/mlxfw/mlxfw_fsm.c
 +++ b/drivers/net/ethernet/mellanox/mlxfw/mlxfw_fsm.c
-@@ -66,6 +66,8 @@ static int mlxfw_fsm_state_wait(struct mlxfw_dev *mlxfw_dev, u32 fwhandle,
+@@ -55,6 +55,8 @@ static int mlxfw_fsm_state_wait(struct mlxfw_dev *mlxfw_dev, u32 fwhandle,
  		return err;
  
  	if (fsm_state_err != MLXFW_FSM_STATE_ERR_OK) {
@@ -28,7 +28,7 @@ index 67990406cba2..29e95d0a6ad1 100644
 +				      fsm_state_err, MLXFW_FSM_STATE_ERR_MAX);
  		pr_err("Firmware flash failed: %s\n",
  		       mlxfw_fsm_state_err_str[fsm_state_err]);
- 		NL_SET_ERR_MSG_MOD(extack, "Firmware flash failed");
+ 		return -EINVAL;
 -- 
 2.7.4
 
