@@ -1,8 +1,9 @@
 From 00d6c019b5bc175cee3770e0e659f2b5f4804ea5 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 18 Oct 2019 20:19:33 -0700
-Subject: [PATCH] mm/memory_hotplug: don't access uninitialized memmaps in
- shrink_pgdat_span()
+Subject: mm/memory_hotplug: don't access uninitialized memmaps in shrink_pgdat_span()
+
+From: David Hildenbrand <david@redhat.com>
 
 commit 00d6c019b5bc175cee3770e0e659f2b5f4804ea5 upstream.
 
@@ -76,12 +77,17 @@ Cc: Yu Zhao <yuzhao@google.com>
 Cc: <stable@vger.kernel.org>	[4.13+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use 4.19.86-stable version of the backport.]
 
-diff --git a/mm/memory_hotplug.c b/mm/memory_hotplug.c
-index b1be791f772d..df570e5c71cc 100644
+
+---
+ mm/memory_hotplug.c |   77 ++++++++++------------------------------------------
+ 1 file changed, 16 insertions(+), 61 deletions(-)
+
 --- a/mm/memory_hotplug.c
 +++ b/mm/memory_hotplug.c
-@@ -436,67 +436,25 @@ static void shrink_zone_span(struct zone *zone, unsigned long start_pfn,
+@@ -437,70 +437,25 @@ static void shrink_zone_span(struct zone
  	zone_span_writeunlock(zone);
  }
  
@@ -93,6 +99,7 @@ index b1be791f772d..df570e5c71cc 100644
 -	unsigned long p = pgdat_end_pfn(pgdat); /* pgdat_end_pfn namespace clash */
 -	unsigned long pgdat_end_pfn = p;
 -	unsigned long pfn;
+-	struct mem_section *ms;
 -	int nid = pgdat->node_id;
 -
 -	if (pgdat_start_pfn == start_pfn) {
@@ -129,25 +136,28 @@ index b1be791f772d..df570e5c71cc 100644
 -	 * has only hole or not.
 -	 */
 -	pfn = pgdat_start_pfn;
--	for (; pfn < pgdat_end_pfn; pfn += PAGES_PER_SUBSECTION) {
--		if (unlikely(!pfn_valid(pfn)))
+-	for (; pfn < pgdat_end_pfn; pfn += PAGES_PER_SECTION) {
+-		ms = __pfn_to_section(pfn);
+-
+-		if (unlikely(!valid_section(ms)))
 -			continue;
 -
 -		if (pfn_to_nid(pfn) != nid)
 -			continue;
+-
+-		 /* If the section is current section, it continues the loop */
+-		if (start_pfn == pfn)
+-			continue;
 +	unsigned long node_start_pfn = 0, node_end_pfn = 0;
 +	struct zone *zone;
  
--		/* Skip range to be removed */
--		if (pfn >= start_pfn && pfn < end_pfn)
--			continue;
+-		/* If we find valid section, we have nothing to do */
+-		return;
 +	for (zone = pgdat->node_zones;
 +	     zone < pgdat->node_zones + MAX_NR_ZONES; zone++) {
 +		unsigned long zone_end_pfn = zone->zone_start_pfn +
 +					     zone->spanned_pages;
- 
--		/* If we find valid section, we have nothing to do */
--		return;
++
 +		/* No need to lock the zones, they can't change. */
 +		if (zone_end_pfn > node_end_pfn)
 +			node_end_pfn = zone_end_pfn;
@@ -162,8 +172,8 @@ index b1be791f772d..df570e5c71cc 100644
 +	pgdat->node_spanned_pages = node_end_pfn - node_start_pfn;
  }
  
- static void __remove_zone(struct zone *zone, unsigned long start_pfn,
-@@ -507,7 +465,7 @@ static void __remove_zone(struct zone *zone, unsigned long start_pfn,
+ static void __remove_zone(struct zone *zone, unsigned long start_pfn)
+@@ -511,7 +466,7 @@ static void __remove_zone(struct zone *z
  
  	pgdat_resize_lock(zone->zone_pgdat, &flags);
  	shrink_zone_span(zone, start_pfn, start_pfn + nr_pages);
@@ -172,6 +182,3 @@ index b1be791f772d..df570e5c71cc 100644
  	pgdat_resize_unlock(zone->zone_pgdat, &flags);
  }
  
--- 
-2.7.4
-
