@@ -1,4 +1,4 @@
-From d4ffb02dee2fcb20e0c8086a8d1305bf885820bb Mon Sep 17 00:00:00 2001
+From fcf980d3d21d43441715f1a675bd36eef4cc0e32 Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Mon, 18 Nov 2019 10:40:51 -0500
 Subject: [PATCH] net/tls: enable sk_msg redirect to tls socket egress
@@ -26,32 +26,32 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/tls.h b/include/net/tls.h
-index 794e297483ea..f4ad831eaa02 100644
+index ac5e7cc183b6..722520b71133 100644
 --- a/include/net/tls.h
 +++ b/include/net/tls.h
-@@ -356,6 +356,8 @@ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx);
- void tls_sw_strparser_arm(struct sock *sk, struct tls_context *ctx);
- void tls_sw_strparser_done(struct tls_context *tls_ctx);
+@@ -327,6 +327,8 @@ int tls_sk_attach(struct sock *sk, int optname, char __user *optval,
+ 
+ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx);
  int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size);
 +int tls_sw_sendpage_locked(struct sock *sk, struct page *page,
 +			   int offset, size_t size, int flags);
  int tls_sw_sendpage(struct sock *sk, struct page *page,
  		    int offset, size_t size, int flags);
- void tls_sw_cancel_work_tx(struct tls_context *tls_ctx);
+ void tls_sw_close(struct sock *sk, long timeout);
 diff --git a/net/tls/tls_main.c b/net/tls/tls_main.c
-index 0775ae40fcfb..f874cc0da45d 100644
+index cc4da2b8c4e4..9122c5b86cad 100644
 --- a/net/tls/tls_main.c
 +++ b/net/tls/tls_main.c
-@@ -908,6 +908,7 @@ static int __init tls_register(void)
+@@ -827,6 +827,7 @@ static int __init tls_register(void)
  {
  	tls_sw_proto_ops = inet_stream_ops;
  	tls_sw_proto_ops.splice_read = tls_sw_splice_read;
 +	tls_sw_proto_ops.sendpage_locked   = tls_sw_sendpage_locked,
  
+ #ifdef CONFIG_TLS_DEVICE
  	tls_device_init();
- 	tcp_register_ulp(&tcp_tls_ulp_ops);
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 446f23c1f3ce..319735d5c084 100644
+index 3312a604ca95..7554a917acfe 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
 @@ -1204,6 +1204,17 @@ static int tls_sw_do_sendpage(struct sock *sk, struct page *page,
