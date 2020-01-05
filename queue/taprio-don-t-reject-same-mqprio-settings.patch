@@ -1,4 +1,4 @@
-From b5a0faa3572ac70bd374bd66190ac3ad4fddab20 Mon Sep 17 00:00:00 2001
+From 337f77b4f4df0a694309a19e87d2420dc1f3ff9f Mon Sep 17 00:00:00 2001
 From: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Date: Tue, 19 Nov 2019 02:23:12 +0200
 Subject: [PATCH] taprio: don't reject same mqprio settings
@@ -25,10 +25,10 @@ Signed-off-by: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/sched/sch_taprio.c b/net/sched/sch_taprio.c
-index 7cd68628c637..c609373c8661 100644
+index 2f2967dcf15a..49c5379696d8 100644
 --- a/net/sched/sch_taprio.c
 +++ b/net/sched/sch_taprio.c
-@@ -922,7 +922,7 @@ static int taprio_parse_mqprio_opt(struct net_device *dev,
+@@ -552,7 +552,7 @@ static int taprio_parse_mqprio_opt(struct net_device *dev,
  	}
  
  	/* Verify priority mapping uses valid tcs */
@@ -37,8 +37,8 @@ index 7cd68628c637..c609373c8661 100644
  		if (qopt->prio_tc_map[i] >= qopt->num_tc) {
  			NL_SET_ERR_MSG(extack, "Invalid traffic class in priority to traffic class mapping");
  			return -EINVAL;
-@@ -1347,6 +1347,26 @@ static int taprio_parse_clockid(struct Qdisc *sch, struct nlattr **tb,
- 	return err;
+@@ -709,6 +709,26 @@ static int taprio_dev_notifier(struct notifier_block *nb, unsigned long event,
+ 	return NOTIFY_DONE;
  }
  
 +static int taprio_mqprio_cmp(const struct net_device *dev,
@@ -64,7 +64,7 @@ index 7cd68628c637..c609373c8661 100644
  static int taprio_change(struct Qdisc *sch, struct nlattr *opt,
  			 struct netlink_ext_ack *extack)
  {
-@@ -1398,6 +1418,10 @@ static int taprio_change(struct Qdisc *sch, struct nlattr *opt,
+@@ -745,6 +765,10 @@ static int taprio_change(struct Qdisc *sch, struct nlattr *opt,
  	admin = rcu_dereference(q->admin_sched);
  	rcu_read_unlock();
  
@@ -75,7 +75,7 @@ index 7cd68628c637..c609373c8661 100644
  	if (mqprio && (oper || admin)) {
  		NL_SET_ERR_MSG(extack, "Changing the traffic mapping of a running schedule is not supported");
  		err = -ENOTSUPP;
-@@ -1455,7 +1479,7 @@ static int taprio_change(struct Qdisc *sch, struct nlattr *opt,
+@@ -801,7 +825,7 @@ static int taprio_change(struct Qdisc *sch, struct nlattr *opt,
  					    mqprio->offset[i]);
  
  		/* Always use supplied priority mappings */
