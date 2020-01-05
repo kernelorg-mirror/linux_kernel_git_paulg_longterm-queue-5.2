@@ -1,4 +1,4 @@
-From 2d691aeca4aecbb8d0414a777a46981a8e142b05 Mon Sep 17 00:00:00 2001
+From 56c5482ab66ad8a0ba57d3ce1c4a0f09ec69dc4d Mon Sep 17 00:00:00 2001
 From: Chris Wilson <chris@chris-wilson.co.uk>
 Date: Mon, 11 Nov 2019 13:32:03 +0000
 Subject: [PATCH] drm/i915/userptr: Try to acquire the page lock around
@@ -43,12 +43,12 @@ Signed-off-by: Joonas Lahtinen <joonas.lahtinen@linux.intel.com>
 (cherry picked from commit cee7fb437edcdb2f9f8affa959e274997f5dca4d)
 Signed-off-by: Rodrigo Vivi <rodrigo.vivi@intel.com>
 
-diff --git a/drivers/gpu/drm/i915/gem/i915_gem_userptr.c b/drivers/gpu/drm/i915/gem/i915_gem_userptr.c
-index 6b3b50f0f6d9..abfbac49b8e8 100644
---- a/drivers/gpu/drm/i915/gem/i915_gem_userptr.c
-+++ b/drivers/gpu/drm/i915/gem/i915_gem_userptr.c
-@@ -671,8 +671,28 @@ i915_gem_userptr_put_pages(struct drm_i915_gem_object *obj,
- 		obj->mm.dirty = false;
+diff --git a/drivers/gpu/drm/i915/i915_gem_userptr.c b/drivers/gpu/drm/i915/i915_gem_userptr.c
+index 8079ea3af103..c91ae67a39c3 100644
+--- a/drivers/gpu/drm/i915/i915_gem_userptr.c
++++ b/drivers/gpu/drm/i915/i915_gem_userptr.c
+@@ -677,8 +677,28 @@ i915_gem_userptr_put_pages(struct drm_i915_gem_object *obj,
+ 	i915_gem_gtt_finish_pages(obj, pages);
  
  	for_each_sgt_page(page, sgt_iter, pages) {
 -		if (obj->mm.dirty)
