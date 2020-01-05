@@ -1,4 +1,4 @@
-From f8914a14623a79b73f72b2b1ee4cd9b2cb91b735 Mon Sep 17 00:00:00 2001
+From b89479588722bacbe9c0a1c8dc02b7fa07b7d00e Mon Sep 17 00:00:00 2001
 From: Christian Lamparter <chunkeey@gmail.com>
 Date: Fri, 6 Sep 2019 23:54:23 +0200
 Subject: [PATCH] ath10k: restore QCA9880-AR1A (v1) detection
@@ -18,19 +18,19 @@ Signed-off-by: Christian Lamparter <chunkeey@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 
 diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/ath10k/pci.c
-index bc3dc79de01a..bb44f5a0941b 100644
+index 6e5f7ae00253..7f7cb96dc1b5 100644
 --- a/drivers/net/wireless/ath/ath10k/pci.c
 +++ b/drivers/net/wireless/ath/ath10k/pci.c
-@@ -3486,7 +3486,7 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
+@@ -3494,7 +3494,7 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
  	struct ath10k_pci *ar_pci;
  	enum ath10k_hw_rev hw_rev;
- 	struct ath10k_bus_params bus_params = {};
+ 	struct ath10k_bus_params bus_params;
 -	bool pci_ps;
 +	bool pci_ps, is_qca988x = false;
  	int (*pci_soft_reset)(struct ath10k *ar);
  	int (*pci_hard_reset)(struct ath10k *ar);
  	u32 (*targ_cpu_to_ce_addr)(struct ath10k *ar, u32 addr);
-@@ -3496,6 +3496,7 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
+@@ -3504,6 +3504,7 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
  	case QCA988X_2_0_DEVICE_ID:
  		hw_rev = ATH10K_HW_QCA988X;
  		pci_ps = false;
@@ -38,7 +38,7 @@ index bc3dc79de01a..bb44f5a0941b 100644
  		pci_soft_reset = ath10k_pci_warm_reset;
  		pci_hard_reset = ath10k_pci_qca988x_chip_reset;
  		targ_cpu_to_ce_addr = ath10k_pci_qca988x_targ_cpu_to_ce_addr;
-@@ -3615,25 +3616,34 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
+@@ -3623,25 +3624,34 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
  		goto err_deinit_irq;
  	}
  
@@ -83,7 +83,7 @@ index bc3dc79de01a..bb44f5a0941b 100644
  
  	ret = ath10k_core_register(ar, &bus_params);
  	if (ret) {
-@@ -3643,6 +3653,10 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
+@@ -3651,6 +3661,10 @@ static int ath10k_pci_probe(struct pci_dev *pdev,
  
  	return 0;
  
