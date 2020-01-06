@@ -1,4 +1,4 @@
-From c7a191464078262bf799136317c95824e26a222b Mon Sep 17 00:00:00 2001
+From 6e2872250c0c11daa3ab4e118bf567ed9435db34 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Mon, 7 Oct 2019 12:09:04 -0300
 Subject: [PATCH] media: usbvision: Fix invalid accesses after device
@@ -31,12 +31,12 @@ Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/media/usb/usbvision/usbvision-video.c b/drivers/media/usb/usbvision/usbvision-video.c
-index cdc66adda755..62dec73aec6e 100644
+index 6d42154e3d0a..448df5ca625d 100644
 --- a/drivers/media/usb/usbvision/usbvision-video.c
 +++ b/drivers/media/usb/usbvision/usbvision-video.c
-@@ -453,6 +453,9 @@ static int vidioc_querycap(struct file *file, void  *priv,
- {
+@@ -454,6 +454,9 @@ static int vidioc_querycap(struct file *file, void  *priv,
  	struct usb_usbvision *usbvision = video_drvdata(file);
+ 	struct video_device *vdev = video_devdata(file);
  
 +	if (!usbvision->dev)
 +		return -ENODEV;
@@ -44,7 +44,7 @@ index cdc66adda755..62dec73aec6e 100644
  	strscpy(vc->driver, "USBVision", sizeof(vc->driver));
  	strscpy(vc->card,
  		usbvision_device_data[usbvision->dev_model].model_string,
-@@ -1099,8 +1102,9 @@ static int usbvision_radio_close(struct file *file)
+@@ -1117,8 +1120,9 @@ static int usbvision_radio_close(struct file *file)
  	mutex_lock(&usbvision->v4l2_lock);
  	/* Set packet size to 0 */
  	usbvision->iface_alt = 0;
