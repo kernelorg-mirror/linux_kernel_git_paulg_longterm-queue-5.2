@@ -1,4 +1,4 @@
-From f70267f379b5e5e11bdc5d72a56bf17e5feed01f Mon Sep 17 00:00:00 2001
+From f72e291f08e6267933741aa814ad3744b9226b62 Mon Sep 17 00:00:00 2001
 From: Jason Yan <yanaijie@huawei.com>
 Date: Fri, 6 Dec 2019 09:11:18 +0800
 Subject: [PATCH] scsi: libsas: stop discovering if oob mode is disconnected
@@ -108,12 +108,13 @@ Reported-by: Gao Chuan <gaochuan4@huawei.com>
 Reviewed-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Jason Yan <yanaijie@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/libsas/sas_discover.c b/drivers/scsi/libsas/sas_discover.c
-index f47b4b281b14..d7302c2052f9 100644
+index 726ada9b8c79..f06792bd6ef6 100644
 --- a/drivers/scsi/libsas/sas_discover.c
 +++ b/drivers/scsi/libsas/sas_discover.c
-@@ -81,12 +81,21 @@ static int sas_get_port_device(struct asd_sas_port *port)
+@@ -97,12 +97,21 @@ static int sas_get_port_device(struct asd_sas_port *port)
  		else
  			dev->dev_type = SAS_SATA_DEV;
  		dev->tproto = SAS_PROTOCOL_SATA;

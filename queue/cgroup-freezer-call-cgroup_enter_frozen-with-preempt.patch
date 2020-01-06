@@ -1,4 +1,4 @@
-From 937c6b27c73e02cd4114f95f5c37ba2c29fadba1 Mon Sep 17 00:00:00 2001
+From 03d9abeab4ccc86b9272588001fdd350c6f0b47a Mon Sep 17 00:00:00 2001
 From: Oleg Nesterov <oleg@redhat.com>
 Date: Wed, 9 Oct 2019 17:02:30 +0200
 Subject: [PATCH] cgroup: freezer: call cgroup_enter_frozen() with preemption
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Oleg Nesterov <oleg@redhat.com>
 Acked-by: Roman Gushchin <guro@fb.com>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/signal.c b/kernel/signal.c
-index c4da1ef56fdf..bcd46f547db3 100644
+index 8aad311cbd59..07da8def4329 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
-@@ -2205,8 +2205,8 @@ static void ptrace_stop(int exit_code, int why, int clear_code, kernel_siginfo_t
+@@ -2155,8 +2155,8 @@ static void ptrace_stop(int exit_code, int why, int clear_code, kernel_siginfo_t
  		 */
  		preempt_disable();
  		read_unlock(&tasklist_lock);

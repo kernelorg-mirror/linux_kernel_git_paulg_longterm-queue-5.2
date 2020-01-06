@@ -1,4 +1,4 @@
-From 7901cd97963d6cbde88fa25a4a446db3554c16c6 Mon Sep 17 00:00:00 2001
+From c8998fa8d246d2ea349af7b3d643530a9535a7b5 Mon Sep 17 00:00:00 2001
 From: Guillaume Nault <gnault@redhat.com>
 Date: Fri, 15 Nov 2019 18:29:52 +0100
 Subject: [PATCH] ipmr: Fix skb headroom in ipmr_get_route().
@@ -62,9 +62,10 @@ skb_clone().
 Fixes: 404eb77ea766 ("ipv4: support sport, dport and ip_proto in RTM_GETROUTE")
 Signed-off-by: Guillaume Nault <gnault@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/ipmr.c b/net/ipv4/ipmr.c
-index 716d5472c022..58007439cffd 100644
+index c07bc82cbbe9..f2daddf1afac 100644
 --- a/net/ipv4/ipmr.c
 +++ b/net/ipv4/ipmr.c
 @@ -2289,7 +2289,8 @@ int ipmr_get_route(struct net *net, struct sk_buff *skb,

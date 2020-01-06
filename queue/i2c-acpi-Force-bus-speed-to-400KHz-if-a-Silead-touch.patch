@@ -1,4 +1,4 @@
-From 7574c0db2e68c4d0bae9d415a683bdd8b2a761e9 Mon Sep 17 00:00:00 2001
+From 93095e81a808fc67e3ea986e15531d49fce6b982 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Wed, 13 Nov 2019 19:29:38 +0100
 Subject: [PATCH] i2c: acpi: Force bus speed to 400KHz if a Silead touchscreen
@@ -31,9 +31,10 @@ Acked-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 [wsa: rewording warning a little]
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/i2c-core-acpi.c b/drivers/i2c/i2c-core-acpi.c
-index 9cb2aa1e20ef..62a1c92ab803 100644
+index d84095591e45..9a3bcfcad35f 100644
 --- a/drivers/i2c/i2c-core-acpi.c
 +++ b/drivers/i2c/i2c-core-acpi.c
 @@ -39,6 +39,7 @@ struct i2c_acpi_lookup {
@@ -44,7 +45,7 @@ index 9cb2aa1e20ef..62a1c92ab803 100644
  };
  
  /**
-@@ -285,6 +286,19 @@ i2c_acpi_match_device(const struct acpi_device_id *matches,
+@@ -259,6 +260,19 @@ i2c_acpi_match_device(const struct acpi_device_id *matches,
  	return acpi_match_device(matches, &client->dev);
  }
  
@@ -64,7 +65,7 @@ index 9cb2aa1e20ef..62a1c92ab803 100644
  static acpi_status i2c_acpi_lookup_speed(acpi_handle handle, u32 level,
  					   void *data, void **return_value)
  {
-@@ -303,6 +317,9 @@ static acpi_status i2c_acpi_lookup_speed(acpi_handle handle, u32 level,
+@@ -277,6 +291,9 @@ static acpi_status i2c_acpi_lookup_speed(acpi_handle handle, u32 level,
  	if (lookup->speed <= lookup->min_speed)
  		lookup->min_speed = lookup->speed;
  
@@ -74,7 +75,7 @@ index 9cb2aa1e20ef..62a1c92ab803 100644
  	return AE_OK;
  }
  
-@@ -340,7 +357,16 @@ u32 i2c_acpi_find_bus_speed(struct device *dev)
+@@ -314,7 +331,16 @@ u32 i2c_acpi_find_bus_speed(struct device *dev)
  		return 0;
  	}
  

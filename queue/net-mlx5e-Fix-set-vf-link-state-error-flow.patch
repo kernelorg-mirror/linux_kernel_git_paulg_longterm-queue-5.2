@@ -1,4 +1,4 @@
-From 751021218f7e66ee9bbaa2be23056e447cd75ec4 Mon Sep 17 00:00:00 2001
+From 642c4cb53a6bca1e9814e6b585e763a5a1d9773a Mon Sep 17 00:00:00 2001
 From: Roi Dayan <roid@mellanox.com>
 Date: Wed, 13 Nov 2019 14:42:00 +0200
 Subject: [PATCH] net/mlx5e: Fix set vf link state error flow
@@ -12,12 +12,13 @@ Fixes: 1ab2068a4c66 ("net/mlx5: Implement vports admin state backup/restore")
 Signed-off-by: Roi Dayan <roid@mellanox.com>
 Reviewed-by: Vlad Buslov <vladbu@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-index 30aae76b6a1d..60fddf8afc99 100644
+index 535221b5256b..580292749ad6 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-@@ -2117,7 +2117,7 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
+@@ -1980,7 +1980,7 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
  
  unlock:
  	mutex_unlock(&esw->state_lock);

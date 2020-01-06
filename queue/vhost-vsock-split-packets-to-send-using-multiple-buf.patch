@@ -1,4 +1,4 @@
-From 6dbd3e66e7785a2f055bf84d98de9b8fd31ff3f5 Mon Sep 17 00:00:00 2001
+From 588192b9a70f0be7f93c32eb666e8c7e6a501039 Mon Sep 17 00:00:00 2001
 From: Stefano Garzarella <sgarzare@redhat.com>
 Date: Tue, 30 Jul 2019 17:43:33 +0200
 Subject: [PATCH] vhost/vsock: split packets to send using multiple buffers
@@ -14,9 +14,10 @@ Signed-off-by: Stefano Garzarella <sgarzare@redhat.com>
 Reviewed-by: Stefan Hajnoczi <stefanha@redhat.com>
 Acked-by: Michael S. Tsirkin <mst@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vhost/vsock.c b/drivers/vhost/vsock.c
-index 6c8390a2af52..9f57736fe15e 100644
+index 6a50e1d0529c..d91fe6dd172c 100644
 --- a/drivers/vhost/vsock.c
 +++ b/drivers/vhost/vsock.c
 @@ -102,7 +102,7 @@ vhost_transport_do_send_pkt(struct vhost_vsock *vsock,
@@ -119,10 +120,10 @@ index 6c8390a2af52..9f57736fe15e 100644
  	if (added)
  		vhost_signal(&vsock->dev, vq);
 diff --git a/net/vmw_vsock/virtio_transport_common.c b/net/vmw_vsock/virtio_transport_common.c
-index 34a2b42313b7..56fab3f03d0e 100644
+index 058d59fceddd..279d838784e5 100644
 --- a/net/vmw_vsock/virtio_transport_common.c
 +++ b/net/vmw_vsock/virtio_transport_common.c
-@@ -97,8 +97,17 @@ static struct sk_buff *virtio_transport_build_skb(void *opaque)
+@@ -91,8 +91,17 @@ static struct sk_buff *virtio_transport_build_skb(void *opaque)
  	struct virtio_vsock_pkt *pkt = opaque;
  	struct af_vsockmon_hdr *hdr;
  	struct sk_buff *skb;
@@ -141,7 +142,7 @@ index 34a2b42313b7..56fab3f03d0e 100644
  			GFP_ATOMIC);
  	if (!skb)
  		return NULL;
-@@ -138,8 +147,8 @@ static struct sk_buff *virtio_transport_build_skb(void *opaque)
+@@ -132,8 +141,8 @@ static struct sk_buff *virtio_transport_build_skb(void *opaque)
  
  	skb_put_data(skb, &pkt->hdr, sizeof(pkt->hdr));
  

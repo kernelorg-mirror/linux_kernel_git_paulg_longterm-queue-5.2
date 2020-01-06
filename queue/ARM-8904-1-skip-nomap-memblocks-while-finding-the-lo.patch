@@ -1,4 +1,4 @@
-From 1d31999cf04c21709f72ceb17e65b54a401330da Mon Sep 17 00:00:00 2001
+From 11a7315f38202b71021635c3c7d8988dff26162c Mon Sep 17 00:00:00 2001
 From: Chester Lin <clin@suse.com>
 Date: Fri, 30 Aug 2019 14:30:07 +0100
 Subject: [PATCH] ARM: 8904/1: skip nomap memblocks while finding the
@@ -14,9 +14,10 @@ the boundary.
 Signed-off-by: Chester Lin <clin@suse.com>
 Reviewed-by: Mike Rapoport <rppt@linux.ibm.com>
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mm/mmu.c b/arch/arm/mm/mmu.c
-index d5e0b908f0ba..25da9b2d9610 100644
+index 13233c7917fe..e5e54a5151c9 100644
 --- a/arch/arm/mm/mmu.c
 +++ b/arch/arm/mm/mmu.c
 @@ -1197,6 +1197,9 @@ void __init adjust_lowmem_bounds(void)

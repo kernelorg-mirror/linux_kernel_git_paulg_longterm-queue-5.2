@@ -1,4 +1,4 @@
-From 3b8720e63f4a1fc6f422a49ecbaa3b59c86d5aaf Mon Sep 17 00:00:00 2001
+From 0845d6bb82a05350f3465ea69768abe030f06129 Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Sun, 21 Jul 2019 22:19:56 +0200
 Subject: [PATCH] fbdev: Ditch fb_edid_add_monspecs
@@ -22,6 +22,7 @@ Cc: Tavis Ormandy <taviso@gmail.com>
 Signed-off-by: Daniel Vetter <daniel.vetter@intel.com>
 Signed-off-by: Bartlomiej Zolnierkiewicz <b.zolnierkie@samsung.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190721201956.941-1-daniel.vetter@ffwll.ch
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/fbdev/core/fbmon.c b/drivers/video/fbdev/core/fbmon.c
 index 3558a70a6664..8e2e19f3bf44 100644
@@ -213,10 +214,10 @@ index ac049871704d..6473e0dfe146 100644
  	/* 0 640x350-85 VESA */
  	{ NULL, 85, 640, 350, 31746,  96, 32, 60, 32, 64, 3,
 diff --git a/include/linux/fb.h b/include/linux/fb.h
-index 303771264644..50948e519897 100644
+index f52ef0ad6781..1023dd44511a 100644
 --- a/include/linux/fb.h
 +++ b/include/linux/fb.h
-@@ -721,8 +721,6 @@ extern int fb_parse_edid(unsigned char *edid, struct fb_var_screeninfo *var);
+@@ -742,8 +742,6 @@ extern int fb_parse_edid(unsigned char *edid, struct fb_var_screeninfo *var);
  extern const unsigned char *fb_firmware_edid(struct device *device);
  extern void fb_edid_to_monspecs(unsigned char *edid,
  				struct fb_monspecs *specs);
@@ -225,7 +226,7 @@ index 303771264644..50948e519897 100644
  extern void fb_destroy_modedb(struct fb_videomode *modedb);
  extern int fb_find_mode_cvt(struct fb_videomode *mode, int margins, int rb);
  extern unsigned char *fb_ddc_read(struct i2c_adapter *adapter);
-@@ -796,7 +794,6 @@ struct dmt_videomode {
+@@ -817,7 +815,6 @@ struct dmt_videomode {
  
  extern const char *fb_mode_option;
  extern const struct fb_videomode vesa_modes[];

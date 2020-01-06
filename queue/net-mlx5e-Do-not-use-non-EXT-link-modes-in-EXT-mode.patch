@@ -1,4 +1,4 @@
-From 24960574505c49b102ca1dfa6bf109669bca2a66 Mon Sep 17 00:00:00 2001
+From 0528b32185789082a45a3a13239b37d47c4e00f4 Mon Sep 17 00:00:00 2001
 From: Eran Ben Elisha <eranbe@mellanox.com>
 Date: Sun, 17 Nov 2019 15:17:05 +0200
 Subject: [PATCH] net/mlx5e: Do not use non-EXT link modes in EXT mode
@@ -24,12 +24,13 @@ Fixes: 6a897372417e ("net/mlx5: ethtool, Add ethtool support for 50Gbps per lane
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Reviewed-by: Aya Levin <ayal@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-index 327c93a7bd55..95601269fa2e 100644
+index 06f9bd6a45e3..6f1216dc31da 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-@@ -708,9 +708,9 @@ static int get_fec_supported_advertised(struct mlx5_core_dev *dev,
+@@ -687,9 +687,9 @@ static int get_fec_supported_advertised(struct mlx5_core_dev *dev,
  
  static void ptys2ethtool_supported_advertised_port(struct ethtool_link_ksettings *link_ksettings,
  						   u32 eth_proto_cap,
@@ -41,7 +42,7 @@ index 327c93a7bd55..95601269fa2e 100644
  		if (eth_proto_cap & (MLX5E_PROT_MASK(MLX5E_10GBASE_CR)
  				   | MLX5E_PROT_MASK(MLX5E_10GBASE_SR)
  				   | MLX5E_PROT_MASK(MLX5E_40GBASE_CR4)
-@@ -842,9 +842,9 @@ static int ptys2connector_type[MLX5E_CONNECTOR_TYPE_NUMBER] = {
+@@ -821,9 +821,9 @@ static int ptys2connector_type[MLX5E_CONNECTOR_TYPE_NUMBER] = {
  		[MLX5E_PORT_OTHER]              = PORT_OTHER,
  	};
  
@@ -53,7 +54,7 @@ index 327c93a7bd55..95601269fa2e 100644
  		return ptys2connector_type[connector_type];
  
  	if (eth_proto &
-@@ -945,9 +945,9 @@ int mlx5e_ethtool_get_link_ksettings(struct mlx5e_priv *priv,
+@@ -924,9 +924,9 @@ int mlx5e_ethtool_get_link_ksettings(struct mlx5e_priv *priv,
  	eth_proto_oper = eth_proto_oper ? eth_proto_oper : eth_proto_cap;
  
  	link_ksettings->base.port = get_connector_port(eth_proto_oper,

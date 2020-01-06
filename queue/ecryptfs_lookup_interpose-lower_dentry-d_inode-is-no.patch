@@ -1,4 +1,4 @@
-From e72b9dd6a5f17d0fb51f16f8685f3004361e83d0 Mon Sep 17 00:00:00 2001
+From 76237b4ed67d1b4010ec2ef99d06cf7eaf67a68d Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sun, 3 Nov 2019 13:45:04 -0500
 Subject: [PATCH] ecryptfs_lookup_interpose(): lower_dentry->d_inode is not
@@ -14,12 +14,13 @@ earlier to a function that won't accept NULL is not a good idea.
 
 Cc: stable@vger.kernel.org
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ecryptfs/inode.c b/fs/ecryptfs/inode.c
-index a905d5f4f3b0..3c2298721359 100644
+index 1e994d780f37..21c1067f7897 100644
 --- a/fs/ecryptfs/inode.c
 +++ b/fs/ecryptfs/inode.c
-@@ -319,7 +319,7 @@ static int ecryptfs_i_size_read(struct dentry *dentry, struct inode *inode)
+@@ -311,7 +311,7 @@ static int ecryptfs_i_size_read(struct dentry *dentry, struct inode *inode)
  static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
  				     struct dentry *lower_dentry)
  {
@@ -28,7 +29,7 @@ index a905d5f4f3b0..3c2298721359 100644
  	struct ecryptfs_dentry_info *dentry_info;
  	struct vfsmount *lower_mnt;
  	int rc = 0;
-@@ -339,7 +339,15 @@ static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
+@@ -331,7 +331,15 @@ static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
  	dentry_info->lower_path.mnt = lower_mnt;
  	dentry_info->lower_path.dentry = lower_dentry;
  

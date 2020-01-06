@@ -1,4 +1,4 @@
-From 2fd37912cfb019228bf246215938e6f7619516a2 Mon Sep 17 00:00:00 2001
+From f42d0df86836e55459566a6d760b3cc4debeef0e Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Thu, 11 Jul 2019 13:40:57 +0200
 Subject: [PATCH] x86/entry/64: Simplify idtentry a little
@@ -23,12 +23,13 @@ Cc: zhe.he@windriver.com
 Cc: joel@joelfernandes.org
 Cc: devel@etsukata.com
 Link: https://lkml.kernel.org/r/20190711114336.002429503@infradead.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/entry_64.S b/arch/x86/entry/entry_64.S
-index 0ea4831a72a4..3db5fede743b 100644
+index 594b2fa7da80..18a80606f157 100644
 --- a/arch/x86/entry/entry_64.S
 +++ b/arch/x86/entry/entry_64.S
-@@ -864,6 +864,52 @@ apicinterrupt IRQ_WORK_VECTOR			irq_work_interrupt		smp_irq_work_interrupt
+@@ -866,6 +866,52 @@ apicinterrupt IRQ_WORK_VECTOR			irq_work_interrupt		smp_irq_work_interrupt
   */
  #define CPU_TSS_IST(x) PER_CPU_VAR(cpu_tss_rw) + (TSS_ist + (x) * 8)
  
@@ -81,7 +82,7 @@ index 0ea4831a72a4..3db5fede743b 100644
  /**
   * idtentry - Generate an IDT entry stub
   * @sym:		Name of the generated entry point
-@@ -934,47 +980,7 @@ ENTRY(\sym)
+@@ -936,47 +982,7 @@ ENTRY(\sym)
  .Lfrom_usermode_no_gap_\@:
  	.endif
  
@@ -130,7 +131,7 @@ index 0ea4831a72a4..3db5fede743b 100644
  
  	.if \paranoid == 1
  	/*
-@@ -983,21 +989,9 @@ ENTRY(\sym)
+@@ -985,21 +991,9 @@ ENTRY(\sym)
  	 * run in real process context if user_mode(regs).
  	 */
  .Lfrom_usermode_switch_stack_\@:

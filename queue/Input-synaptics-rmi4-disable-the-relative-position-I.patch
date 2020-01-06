@@ -1,4 +1,4 @@
-From f6aabe1ff1d9d7bad0879253011216438bdb2530 Mon Sep 17 00:00:00 2001
+From 21c4d7df83903bf662766637941386de0e9d84fb Mon Sep 17 00:00:00 2001
 From: Andrew Duggan <aduggan@synaptics.com>
 Date: Mon, 4 Nov 2019 16:06:44 -0800
 Subject: [PATCH] Input: synaptics-rmi4 - disable the relative position IRQ in
@@ -31,9 +31,10 @@ Reported-by: Simon Wood <simon@mungewell.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191025002527.3189-2-aduggan@synaptics.com
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/rmi4/rmi_f12.c b/drivers/input/rmi4/rmi_f12.c
-index d20a5d6780d1..734077f2c40b 100644
+index bb14369e34a7..04cebc8e962b 100644
 --- a/drivers/input/rmi4/rmi_f12.c
 +++ b/drivers/input/rmi4/rmi_f12.c
 @@ -55,6 +55,9 @@ struct f12_data {
@@ -46,7 +47,7 @@ index d20a5d6780d1..734077f2c40b 100644
  };
  
  static int rmi_f12_read_sensor_tuning(struct f12_data *f12)
-@@ -291,9 +294,18 @@ static int rmi_f12_write_control_regs(struct rmi_function *fn)
+@@ -293,9 +296,18 @@ static int rmi_f12_write_control_regs(struct rmi_function *fn)
  static int rmi_f12_config(struct rmi_function *fn)
  {
  	struct rmi_driver *drv = fn->rmi_dev->driver;
@@ -66,7 +67,7 @@ index d20a5d6780d1..734077f2c40b 100644
  
  	ret = rmi_f12_write_control_regs(fn);
  	if (ret)
-@@ -315,9 +327,12 @@ static int rmi_f12_probe(struct rmi_function *fn)
+@@ -317,9 +329,12 @@ static int rmi_f12_probe(struct rmi_function *fn)
  	struct rmi_device_platform_data *pdata = rmi_get_platform_data(rmi_dev);
  	struct rmi_driver_data *drvdata = dev_get_drvdata(&rmi_dev->dev);
  	u16 data_offset = 0;
@@ -79,7 +80,7 @@ index d20a5d6780d1..734077f2c40b 100644
  	ret = rmi_read(fn->rmi_dev, query_addr, &buf);
  	if (ret < 0) {
  		dev_err(&fn->dev, "Failed to read general info register: %d\n",
-@@ -332,10 +347,19 @@ static int rmi_f12_probe(struct rmi_function *fn)
+@@ -334,10 +349,19 @@ static int rmi_f12_probe(struct rmi_function *fn)
  		return -ENODEV;
  	}
  

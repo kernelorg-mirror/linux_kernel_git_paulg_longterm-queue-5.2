@@ -1,4 +1,4 @@
-From 5d40d95e7e64756cc30606c2ba169271704d47cb Mon Sep 17 00:00:00 2001
+From c89b9739b979a29a3c58e7d4e30679cca4b29fb6 Mon Sep 17 00:00:00 2001
 From: Andrew Duggan <aduggan@synaptics.com>
 Date: Mon, 4 Nov 2019 16:07:30 -0800
 Subject: [PATCH] Input: synaptics-rmi4 - do not consume more data than we have
@@ -17,6 +17,7 @@ Signed-off-by: Andrew Duggan <aduggan@synaptics.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191025002527.3189-3-aduggan@synaptics.com
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/rmi4/rmi_f11.c b/drivers/input/rmi4/rmi_f11.c
 index f28a7158b2ef..26c239325f95 100644
@@ -34,10 +35,10 @@ index f28a7158b2ef..26c239325f95 100644
  		error = rmi_read_block(rmi_dev,
  				data_base_addr, f11->sensor.data_pkt,
 diff --git a/drivers/input/rmi4/rmi_f12.c b/drivers/input/rmi4/rmi_f12.c
-index 734077f2c40b..7e97944f7616 100644
+index 04cebc8e962b..41287e39efc2 100644
 --- a/drivers/input/rmi4/rmi_f12.c
 +++ b/drivers/input/rmi4/rmi_f12.c
-@@ -212,8 +212,8 @@ static irqreturn_t rmi_f12_attention(int irq, void *ctx)
+@@ -214,8 +214,8 @@ static irqreturn_t rmi_f12_attention(int irq, void *ctx)
  			valid_bytes = sensor->attn_size;
  		memcpy(sensor->data_pkt, drvdata->attn_data.data,
  			valid_bytes);

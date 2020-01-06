@@ -1,4 +1,4 @@
-From 4e7120d79edb31e4ee68e6f8421448e4603be1e9 Mon Sep 17 00:00:00 2001
+From c0a721363b3a7833c611115a82e04b58aead1677 Mon Sep 17 00:00:00 2001
 From: Eric Auger <eric.auger@redhat.com>
 Date: Fri, 8 Nov 2019 16:58:03 +0100
 Subject: [PATCH] iommu/vt-d: Fix QI_DEV_IOTLB_PFSID and QI_DEV_EIOTLB_PFSID
@@ -19,12 +19,13 @@ Acked-by: Jacob Pan <jacob.jun.pan@linux.intel.com>
 Cc: stable@vger.kernel.org # v4.19+
 Acked-by: Lu Baolu <baolu.lu@linux.intel.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/intel-iommu.h b/include/linux/intel-iommu.h
-index ed11ef594378..6d8bf4bdf240 100644
+index ba8dc520cc79..1a1f77f77c0e 100644
 --- a/include/linux/intel-iommu.h
 +++ b/include/linux/intel-iommu.h
-@@ -336,7 +336,8 @@ enum {
+@@ -334,7 +334,8 @@ enum {
  #define QI_DEV_IOTLB_SID(sid)	((u64)((sid) & 0xffff) << 32)
  #define QI_DEV_IOTLB_QDEP(qdep)	(((qdep) & 0x1f) << 16)
  #define QI_DEV_IOTLB_ADDR(addr)	((u64)(addr) & VTD_PAGE_MASK)
@@ -34,7 +35,7 @@ index ed11ef594378..6d8bf4bdf240 100644
  #define QI_DEV_IOTLB_SIZE	1
  #define QI_DEV_IOTLB_MAX_INVS	32
  
-@@ -360,7 +361,8 @@ enum {
+@@ -358,7 +359,8 @@ enum {
  #define QI_DEV_EIOTLB_PASID(p)	(((u64)p) << 32)
  #define QI_DEV_EIOTLB_SID(sid)	((u64)((sid) & 0xffff) << 16)
  #define QI_DEV_EIOTLB_QDEP(qd)	((u64)((qd) & 0x1f) << 4)

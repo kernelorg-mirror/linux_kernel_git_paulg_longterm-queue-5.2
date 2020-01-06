@@ -1,4 +1,4 @@
-From a85dfc305a21acfc48fa28a0fa0a0cb6ad496120 Mon Sep 17 00:00:00 2001
+From 7c54d794a58f779830a66c3052ae9af315e761bc Mon Sep 17 00:00:00 2001
 From: Yang Shi <yang.shi@linux.alibaba.com>
 Date: Fri, 15 Nov 2019 17:34:33 -0800
 Subject: [PATCH] mm: mempolicy: fix the wrong return value and potential pages
@@ -31,12 +31,13 @@ Cc: Mel Gorman <mgorman@techsingularity.net>
 Cc: <stable@vger.kernel.org>	[4.19 and 5.2+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/mempolicy.c b/mm/mempolicy.c
-index 4ae967bcf954..e08c94170ae4 100644
+index ca3f443c8fc1..ec80a36b324e 100644
 --- a/mm/mempolicy.c
 +++ b/mm/mempolicy.c
-@@ -672,7 +672,9 @@ static const struct mm_walk_ops queue_pages_walk_ops = {
+@@ -666,7 +666,9 @@ static int queue_pages_test_walk(unsigned long start, unsigned long end,
   * 1 - there is unmovable page, but MPOL_MF_MOVE* & MPOL_MF_STRICT were
   *     specified.
   * 0 - queue pages successfully or no misplaced page.
@@ -47,7 +48,7 @@ index 4ae967bcf954..e08c94170ae4 100644
   */
  static int
  queue_pages_range(struct mm_struct *mm, unsigned long start, unsigned long end,
-@@ -1286,7 +1288,7 @@ static long do_mbind(unsigned long start, unsigned long len,
+@@ -1287,7 +1289,7 @@ static long do_mbind(unsigned long start, unsigned long len,
  			  flags | MPOL_MF_INVERT, &pagelist);
  
  	if (ret < 0) {
@@ -56,7 +57,7 @@ index 4ae967bcf954..e08c94170ae4 100644
  		goto up_out;
  	}
  
-@@ -1305,10 +1307,12 @@ static long do_mbind(unsigned long start, unsigned long len,
+@@ -1306,10 +1308,12 @@ static long do_mbind(unsigned long start, unsigned long len,
  
  		if ((ret > 0) || (nr_failed && (flags & MPOL_MF_STRICT)))
  			err = -EIO;

@@ -1,4 +1,4 @@
-From 7165ef890a4c44cf16db66b82fd78448f4bde6ba Mon Sep 17 00:00:00 2001
+From c14453371338c74cfc043885ef14755a723b32d3 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Wed, 24 Jul 2019 23:31:08 -0700
 Subject: [PATCH] ath10k: Fix HOST capability QMI incompatibility
@@ -25,6 +25,7 @@ Fixes: 768ec4c012ac ("ath10k: update HOST capability qmi message")
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Acked-by: Rob Herring <robh@kernel.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/devicetree/bindings/net/wireless/qcom,ath10k.txt b/Documentation/devicetree/bindings/net/wireless/qcom,ath10k.txt
 index ae661e65354e..f9499b20d840 100644
@@ -44,10 +45,10 @@ index ae661e65354e..f9499b20d840 100644
  Example (to supply PCI based wifi block details):
  
 diff --git a/drivers/net/wireless/ath/ath10k/qmi.c b/drivers/net/wireless/ath/ath10k/qmi.c
-index 3b63b6257c43..545ac1f06997 100644
+index 8f8f717a23ee..eed2626a0d74 100644
 --- a/drivers/net/wireless/ath/ath10k/qmi.c
 +++ b/drivers/net/wireless/ath/ath10k/qmi.c
-@@ -581,22 +581,29 @@ static int ath10k_qmi_host_cap_send_sync(struct ath10k_qmi *qmi)
+@@ -580,22 +580,29 @@ static int ath10k_qmi_host_cap_send_sync(struct ath10k_qmi *qmi)
  {
  	struct wlfw_host_cap_resp_msg_v01 resp = {};
  	struct wlfw_host_cap_req_msg_v01 req = {};
@@ -126,10 +127,10 @@ index bca1186e1560..4d107e1364a8 100644
  struct wlfw_host_cap_resp_msg_v01 {
  	struct qmi_response_type_v01 resp;
 diff --git a/drivers/net/wireless/ath/ath10k/snoc.c b/drivers/net/wireless/ath/ath10k/snoc.c
-index b491361e6ed4..fc15a0037f0e 100644
+index 873cb4ce419b..c0fc96c29bf1 100644
 --- a/drivers/net/wireless/ath/ath10k/snoc.c
 +++ b/drivers/net/wireless/ath/ath10k/snoc.c
-@@ -1261,6 +1261,15 @@ static int ath10k_snoc_resource_init(struct ath10k *ar)
+@@ -1246,6 +1246,15 @@ static int ath10k_snoc_resource_init(struct ath10k *ar)
  	return ret;
  }
  
@@ -145,7 +146,7 @@ index b491361e6ed4..fc15a0037f0e 100644
  int ath10k_snoc_fw_indication(struct ath10k *ar, u64 type)
  {
  	struct ath10k_snoc *ar_snoc = ath10k_snoc_priv(ar);
-@@ -1678,6 +1687,8 @@ static int ath10k_snoc_probe(struct platform_device *pdev)
+@@ -1663,6 +1672,8 @@ static int ath10k_snoc_probe(struct platform_device *pdev)
  	ar->ce_priv = &ar_snoc->ce;
  	msa_size = drv_data->msa_size;
  

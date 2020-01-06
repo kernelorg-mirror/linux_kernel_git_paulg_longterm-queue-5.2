@@ -1,4 +1,4 @@
-From 5aa4277d4368c099223bbcd3a9086f3351a12ce9 Mon Sep 17 00:00:00 2001
+From bde343bc26744a0176d27c70089e1b7c7adf93d5 Mon Sep 17 00:00:00 2001
 From: Ioana Ciornei <ioana.ciornei@nxp.com>
 Date: Tue, 12 Nov 2019 18:21:52 +0200
 Subject: [PATCH] dpaa2-eth: free already allocated channels on probe defer
@@ -15,12 +15,13 @@ Fix this by freeing the channels on the error path.
 Fixes: d7f5a9d89a55 ("dpaa2-eth: defer probe on object allocate")
 Signed-off-by: Ioana Ciornei <ioana.ciornei@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
-index 19379bae0144..bf5add954181 100644
+index 7d2390e3df77..60ac993ada36 100644
 --- a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
 +++ b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
-@@ -2232,8 +2232,16 @@ static int setup_dpio(struct dpaa2_eth_priv *priv)
+@@ -2089,8 +2089,16 @@ static int setup_dpio(struct dpaa2_eth_priv *priv)
  err_service_reg:
  	free_channel(priv, channel);
  err_alloc_ch:

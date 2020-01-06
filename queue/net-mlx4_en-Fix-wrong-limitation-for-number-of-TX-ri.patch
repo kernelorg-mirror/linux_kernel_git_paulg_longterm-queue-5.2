@@ -1,4 +1,4 @@
-From 2744bf42680f64ebf2ee8a00354897857c073331 Mon Sep 17 00:00:00 2001
+From 4ab303bf9cbfe886995b170d8125f49bba407083 Mon Sep 17 00:00:00 2001
 From: Tariq Toukan <tariqt@mellanox.com>
 Date: Mon, 18 Nov 2019 11:41:04 +0200
 Subject: [PATCH] net/mlx4_en: Fix wrong limitation for number of TX rings
@@ -13,9 +13,10 @@ a new value is assigned for num_up.
 Fixes: 7e1dc5e926d5 ("net/mlx4_en: Limit the number of TX rings")
 Signed-off-by: Tariq Toukan <tariqt@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx4/en_ethtool.c b/drivers/net/ethernet/mellanox/mlx4/en_ethtool.c
-index c12da02c2d1b..a1202e53710c 100644
+index 949ec70b6c13..e639a365ac2d 100644
 --- a/drivers/net/ethernet/mellanox/mlx4/en_ethtool.c
 +++ b/drivers/net/ethernet/mellanox/mlx4/en_ethtool.c
 @@ -1812,6 +1812,7 @@ static int mlx4_en_set_channels(struct net_device *dev,
@@ -44,7 +45,7 @@ index c12da02c2d1b..a1202e53710c 100644
  	}
  
 diff --git a/drivers/net/ethernet/mellanox/mlx4/en_netdev.c b/drivers/net/ethernet/mellanox/mlx4/en_netdev.c
-index 40ec5acf79c0..70fd246840e2 100644
+index c1438ae52a11..ba4f195a36d6 100644
 --- a/drivers/net/ethernet/mellanox/mlx4/en_netdev.c
 +++ b/drivers/net/ethernet/mellanox/mlx4/en_netdev.c
 @@ -91,6 +91,7 @@ int mlx4_en_alloc_tx_queue_per_tc(struct net_device *dev, u8 tc)

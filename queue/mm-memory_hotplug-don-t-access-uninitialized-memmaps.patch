@@ -1,9 +1,8 @@
-From 00d6c019b5bc175cee3770e0e659f2b5f4804ea5 Mon Sep 17 00:00:00 2001
+From cba896f82fa3333eb605c566918f85903fed2ba5 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 18 Oct 2019 20:19:33 -0700
-Subject: mm/memory_hotplug: don't access uninitialized memmaps in shrink_pgdat_span()
-
-From: David Hildenbrand <david@redhat.com>
+Subject: [PATCH] mm/memory_hotplug: don't access uninitialized memmaps in
+ shrink_pgdat_span()
 
 commit 00d6c019b5bc175cee3770e0e659f2b5f4804ea5 upstream.
 
@@ -79,15 +78,13 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 [PG: use 4.19.86-stable version of the backport.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
-
----
- mm/memory_hotplug.c |   77 ++++++++++------------------------------------------
- 1 file changed, 16 insertions(+), 61 deletions(-)
-
+diff --git a/mm/memory_hotplug.c b/mm/memory_hotplug.c
+index 12eac3017ec2..253fab3f7415 100644
 --- a/mm/memory_hotplug.c
 +++ b/mm/memory_hotplug.c
-@@ -437,70 +437,25 @@ static void shrink_zone_span(struct zone
+@@ -440,70 +440,25 @@ static void shrink_zone_span(struct zone *zone, unsigned long start_pfn,
  	zone_span_writeunlock(zone);
  }
  
@@ -144,20 +141,19 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 -
 -		if (pfn_to_nid(pfn) != nid)
 -			continue;
--
--		 /* If the section is current section, it continues the loop */
--		if (start_pfn == pfn)
--			continue;
 +	unsigned long node_start_pfn = 0, node_end_pfn = 0;
 +	struct zone *zone;
  
--		/* If we find valid section, we have nothing to do */
--		return;
+-		 /* If the section is current section, it continues the loop */
+-		if (start_pfn == pfn)
+-			continue;
 +	for (zone = pgdat->node_zones;
 +	     zone < pgdat->node_zones + MAX_NR_ZONES; zone++) {
 +		unsigned long zone_end_pfn = zone->zone_start_pfn +
 +					     zone->spanned_pages;
-+
+ 
+-		/* If we find valid section, we have nothing to do */
+-		return;
 +		/* No need to lock the zones, they can't change. */
 +		if (zone_end_pfn > node_end_pfn)
 +			node_end_pfn = zone_end_pfn;
@@ -173,7 +169,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  }
  
  static void __remove_zone(struct zone *zone, unsigned long start_pfn)
-@@ -511,7 +466,7 @@ static void __remove_zone(struct zone *z
+@@ -514,7 +469,7 @@ static void __remove_zone(struct zone *zone, unsigned long start_pfn)
  
  	pgdat_resize_lock(zone->zone_pgdat, &flags);
  	shrink_zone_span(zone, start_pfn, start_pfn + nr_pages);
@@ -182,3 +178,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	pgdat_resize_unlock(zone->zone_pgdat, &flags);
  }
  
+-- 
+2.7.4
+

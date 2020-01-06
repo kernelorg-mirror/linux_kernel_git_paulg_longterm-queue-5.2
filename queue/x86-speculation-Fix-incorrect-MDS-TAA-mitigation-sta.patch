@@ -1,4 +1,4 @@
-From 64870ed1b12e235cfca3f6c6da75b542c973ff78 Mon Sep 17 00:00:00 2001
+From 5568bbb02609f106bbd09d169aadee4de3d6f5d3 Mon Sep 17 00:00:00 2001
 From: Waiman Long <longman@redhat.com>
 Date: Fri, 15 Nov 2019 11:14:44 -0500
 Subject: [PATCH] x86/speculation: Fix incorrect MDS/TAA mitigation status
@@ -51,6 +51,7 @@ Cc: Tony Luck <tony.luck@intel.com>
 Cc: Tyler Hicks <tyhicks@canonical.com>
 Cc: x86-ml <x86@kernel.org>
 Link: https://lkml.kernel.org/r/20191115161445.30809-2-longman@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/hw-vuln/mds.rst b/Documentation/admin-guide/hw-vuln/mds.rst
 index e3a796c0d3a2..2d19c9f4c1fe 100644
@@ -87,10 +88,10 @@ index fddbd7579c53..af6865b822d2 100644
  The kernel command line also allows to control the TSX feature using the
  parameter "tsx=" on CPUs which support TSX control. MSR_IA32_TSX_CTRL is used
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index 8dee8f68fe15..9983ac73b66d 100644
+index 206cf1298ccd..9b585e3010f9 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -2473,6 +2473,12 @@
+@@ -2432,6 +2432,12 @@
  				     SMT on vulnerable CPUs
  			off        - Unconditionally disable MDS mitigation
  
@@ -103,7 +104,7 @@ index 8dee8f68fe15..9983ac73b66d 100644
  			Not specifying this option is equivalent to
  			mds=full.
  
-@@ -4931,6 +4937,11 @@
+@@ -4882,6 +4888,11 @@
  				     vulnerable to cross-thread TAA attacks.
  			off        - Unconditionally disable TAA mitigation
  
@@ -116,7 +117,7 @@ index 8dee8f68fe15..9983ac73b66d 100644
  			tsx_async_abort=full.  On CPUs which are MDS affected
  			and deploy MDS mitigation, TAA mitigation is not
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index 4c7b0fa15a19..cb513eaa0df1 100644
+index 63f576836251..db9965bfe93f 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
 @@ -304,8 +304,12 @@ static void __init taa_select_mitigation(void)

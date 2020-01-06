@@ -1,4 +1,4 @@
-From ce8e8087cf3b5b4f19d29248bfc7deef95525490 Mon Sep 17 00:00:00 2001
+From f6167331aa0f9051cce0ef388b11797270b107b9 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Fri, 25 Oct 2019 15:58:42 -0400
 Subject: [PATCH] IB/hfi1: TID RDMA WRITE should not return
@@ -25,12 +25,13 @@ Reviewed-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/rc.c b/drivers/infiniband/hw/hfi1/rc.c
-index 513a8aac9ccd..1a3c647675a7 100644
+index 5c0d90418e8c..0d3e86da2784 100644
 --- a/drivers/infiniband/hw/hfi1/rc.c
 +++ b/drivers/infiniband/hw/hfi1/rc.c
-@@ -2209,15 +2209,15 @@ int do_rc_ack(struct rvt_qp *qp, u32 aeth, u32 psn, int opcode,
+@@ -2210,15 +2210,15 @@ int do_rc_ack(struct rvt_qp *qp, u32 aeth, u32 psn, int opcode,
  		if (qp->s_flags & RVT_S_WAIT_RNR)
  			goto bail_stop;
  		rdi = ib_to_rvt(qp->ibqp.device);

@@ -1,4 +1,4 @@
-From 22bb13653410424d9fce8d447506a41f8292f22f Mon Sep 17 00:00:00 2001
+From 01dec76d6c61830a37251f829030ba3a5d315e77 Mon Sep 17 00:00:00 2001
 From: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Date: Fri, 4 Oct 2019 16:49:34 -0400
 Subject: [PATCH] IB/hfi1: Use a common pad buffer for 9B and 16B packets
@@ -19,9 +19,10 @@ Signed-off-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Link: https://lore.kernel.org/r/20191004204934.26838.13099.stgit@awfm-01.aw.intel.com
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/sdma.c b/drivers/infiniband/hw/hfi1/sdma.c
-index 2ed7bfd5feea..c61b6022575e 100644
+index bc45b3b11f91..5f1212837e5c 100644
 --- a/drivers/infiniband/hw/hfi1/sdma.c
 +++ b/drivers/infiniband/hw/hfi1/sdma.c
 @@ -65,6 +65,7 @@
@@ -32,7 +33,7 @@ index 2ed7bfd5feea..c61b6022575e 100644
  
  static uint sdma_descq_cnt = SDMA_DESCQ_CNT;
  module_param(sdma_descq_cnt, uint, S_IRUGO);
-@@ -1296,7 +1297,7 @@ void sdma_clean(struct hfi1_devdata *dd, size_t num_engines)
+@@ -1297,7 +1298,7 @@ void sdma_clean(struct hfi1_devdata *dd, size_t num_engines)
  	struct sdma_engine *sde;
  
  	if (dd->sdma_pad_dma) {
@@ -41,7 +42,7 @@ index 2ed7bfd5feea..c61b6022575e 100644
  				  (void *)dd->sdma_pad_dma,
  				  dd->sdma_pad_phys);
  		dd->sdma_pad_dma = NULL;
-@@ -1491,7 +1492,7 @@ int sdma_init(struct hfi1_devdata *dd, u8 port)
+@@ -1492,7 +1493,7 @@ int sdma_init(struct hfi1_devdata *dd, u8 port)
  	}
  
  	/* Allocate memory for pad */
@@ -51,7 +52,7 @@ index 2ed7bfd5feea..c61b6022575e 100644
  	if (!dd->sdma_pad_dma) {
  		dd_dev_err(dd, "failed to allocate SendDMA pad memory\n");
 diff --git a/drivers/infiniband/hw/hfi1/verbs.c b/drivers/infiniband/hw/hfi1/verbs.c
-index 7bff0a1e713d..089e201d7550 100644
+index 7f9c23450579..e02ee5af0303 100644
 --- a/drivers/infiniband/hw/hfi1/verbs.c
 +++ b/drivers/infiniband/hw/hfi1/verbs.c
 @@ -147,9 +147,6 @@ static int pio_wait(struct rvt_qp *qp,

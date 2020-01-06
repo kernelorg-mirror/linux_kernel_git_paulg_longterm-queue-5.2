@@ -1,4 +1,4 @@
-From c9a6820fc0da2603be3054ee7590eb9f350508a7 Mon Sep 17 00:00:00 2001
+From b7396f0ca765e5dd145c48a43816baa4cb199cd7 Mon Sep 17 00:00:00 2001
 From: Wei Wang <wei.w.wang@intel.com>
 Date: Tue, 19 Nov 2019 05:02:33 -0500
 Subject: [PATCH] virtio_balloon: fix shrinker count
@@ -14,12 +14,13 @@ Fixes: 71994620bb25 ("virtio_balloon: replace oom notifier with shrinker")
 Signed-off-by: Wei Wang <wei.w.wang@intel.com>
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Reviewed-by: David Hildenbrand <david@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index 51134f9a3ee7..e05679c478e2 100644
+index 44339fc87cc7..dbccf97adf34 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -826,7 +826,7 @@ static unsigned long virtio_balloon_shrinker_count(struct shrinker *shrinker,
+@@ -825,7 +825,7 @@ static unsigned long virtio_balloon_shrinker_count(struct shrinker *shrinker,
  	unsigned long count;
  
  	count = vb->num_pages / VIRTIO_BALLOON_PAGES_PER_PAGE;

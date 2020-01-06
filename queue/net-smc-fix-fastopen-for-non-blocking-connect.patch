@@ -1,4 +1,4 @@
-From 8204df72bea1a7d83d0777add6da98a41dfbdc34 Mon Sep 17 00:00:00 2001
+From aa7bdffb2a79d695fde4d6225241307a3afce548 Mon Sep 17 00:00:00 2001
 From: Ursula Braun <ubraun@linux.ibm.com>
 Date: Fri, 15 Nov 2019 12:39:30 +0100
 Subject: [PATCH] net/smc: fix fastopen for non-blocking connect()
@@ -19,12 +19,13 @@ Fixes: e1bbdd570474 ("net/smc: reduce sock_put() for fallback sockets")
 Signed-off-by: Ursula Braun <ubraun@linux.ibm.com>
 Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/smc/af_smc.c b/net/smc/af_smc.c
-index 8edf1619f0e4..737b49909a7a 100644
+index e04414f84a87..a9f12fae156b 100644
 --- a/net/smc/af_smc.c
 +++ b/net/smc/af_smc.c
-@@ -1732,7 +1732,7 @@ static int smc_setsockopt(struct socket *sock, int level, int optname,
+@@ -1741,7 +1741,7 @@ static int smc_setsockopt(struct socket *sock, int level, int optname,
  	case TCP_FASTOPEN_KEY:
  	case TCP_FASTOPEN_NO_COOKIE:
  		/* option not supported by SMC */

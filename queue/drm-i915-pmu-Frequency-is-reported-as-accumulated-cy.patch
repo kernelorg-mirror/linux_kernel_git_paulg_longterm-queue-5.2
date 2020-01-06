@@ -1,4 +1,4 @@
-From add3eeed3683e2636ef524db48e1a678757c8e96 Mon Sep 17 00:00:00 2001
+From b422ff509bd29a08e65bc00ab6f3397346680a13 Mon Sep 17 00:00:00 2001
 From: Chris Wilson <chris@chris-wilson.co.uk>
 Date: Sat, 9 Nov 2019 10:53:56 +0000
 Subject: [PATCH] drm/i915/pmu: "Frequency" is reported as accumulated cycles
@@ -19,12 +19,13 @@ Link: https://patchwork.freedesktop.org/patch/msgid/20191109105356.5273-1-chris@
 Signed-off-by: Joonas Lahtinen <joonas.lahtinen@linux.intel.com>
 (cherry picked from commit a7d87b70d6da96c6772e50728c8b4e78e4cbfd55)
 Signed-off-by: Rodrigo Vivi <rodrigo.vivi@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/i915_pmu.c b/drivers/gpu/drm/i915/i915_pmu.c
-index 8e251e719390..212acaef581e 100644
+index 46a52da3db29..162b874799d1 100644
 --- a/drivers/gpu/drm/i915/i915_pmu.c
 +++ b/drivers/gpu/drm/i915/i915_pmu.c
-@@ -843,8 +843,8 @@ create_event_attributes(struct i915_pmu *pmu)
+@@ -827,8 +827,8 @@ create_event_attributes(struct drm_i915_private *i915)
  		const char *name;
  		const char *unit;
  	} events[] = {

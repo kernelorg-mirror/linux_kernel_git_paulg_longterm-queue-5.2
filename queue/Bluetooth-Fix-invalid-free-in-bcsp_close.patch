@@ -1,4 +1,4 @@
-From cf94da6f502d8caecabd56b194541c873c8a7a3c Mon Sep 17 00:00:00 2001
+From 76dc5f90d7fccbfa67e3c0bdbce052bdc51a3ae3 Mon Sep 17 00:00:00 2001
 From: Tomas Bortoli <tomasbortoli@gmail.com>
 Date: Fri, 1 Nov 2019 21:42:44 +0100
 Subject: [PATCH] Bluetooth: Fix invalid-free in bcsp_close()
@@ -13,6 +13,7 @@ Nullify bcsp->rx_skb every time it is freed.
 Signed-off-by: Tomas Bortoli <tomasbortoli@gmail.com>
 Reported-by: syzbot+a0d209a4676664613e76@syzkaller.appspotmail.com
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/bluetooth/hci_bcsp.c b/drivers/bluetooth/hci_bcsp.c
 index fe2e307009f4..cf4a56095817 100644

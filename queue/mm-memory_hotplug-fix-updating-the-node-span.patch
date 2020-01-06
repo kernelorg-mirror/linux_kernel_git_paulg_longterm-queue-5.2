@@ -1,4 +1,4 @@
-From 656d571193262a11c2daa4012e53e4d645bbce56 Mon Sep 17 00:00:00 2001
+From 1e7c9f4e35ed73cc278345e1c460f712f13c873b Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Tue, 5 Nov 2019 21:17:10 -0800
 Subject: [PATCH] mm/memory_hotplug: fix updating the node span
@@ -36,12 +36,13 @@ Cc: Pavel Tatashin <pasha.tatashin@soleen.com>
 Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memory_hotplug.c b/mm/memory_hotplug.c
-index df570e5c71cc..07e5c67f48a8 100644
+index 253fab3f7415..86925cc7a36f 100644
 --- a/mm/memory_hotplug.c
 +++ b/mm/memory_hotplug.c
-@@ -447,6 +447,14 @@ static void update_pgdat_span(struct pglist_data *pgdat)
+@@ -451,6 +451,14 @@ static void update_pgdat_span(struct pglist_data *pgdat)
  					     zone->spanned_pages;
  
  		/* No need to lock the zones, they can't change. */

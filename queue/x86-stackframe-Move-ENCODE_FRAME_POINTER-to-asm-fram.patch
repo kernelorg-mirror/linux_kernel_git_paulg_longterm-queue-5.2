@@ -1,4 +1,4 @@
-From a9b3c6998d4a7d53a787cf4d0fd4a4c11239e517 Mon Sep 17 00:00:00 2001
+From a5b165d51f158c4ffd5286d84f7506d7891d09b9 Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Wed, 8 May 2019 14:30:48 +0200
 Subject: [PATCH] x86/stackframe: Move ENCODE_FRAME_POINTER to asm/frame.h
@@ -17,9 +17,10 @@ Cc: Linus Torvalds <torvalds@linux-foundation.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/calling.h b/arch/x86/entry/calling.h
-index efb0d1b1f15f..9f1f9e3b8230 100644
+index d6f2e29be3e2..7ce7ac9d9d3f 100644
 --- a/arch/x86/entry/calling.h
 +++ b/arch/x86/entry/calling.h
 @@ -172,21 +172,6 @@ For 32-bit we have the following conventions - kernel is built with
@@ -45,7 +46,7 @@ index efb0d1b1f15f..9f1f9e3b8230 100644
  
  /*
 diff --git a/arch/x86/entry/entry_32.S b/arch/x86/entry/entry_32.S
-index 7040d7e96250..ac2b3b4e09f7 100644
+index 517e42de9797..87dbb751bf4a 100644
 --- a/arch/x86/entry/entry_32.S
 +++ b/arch/x86/entry/entry_32.S
 @@ -246,22 +246,6 @@

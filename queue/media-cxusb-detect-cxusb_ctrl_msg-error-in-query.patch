@@ -1,4 +1,4 @@
-From ca8f245f284eeffa56f3b7a5eb6fc503159ee028 Mon Sep 17 00:00:00 2001
+From da1f11725cbfb404d2b1ef4de8fb9fe1cc78a828 Mon Sep 17 00:00:00 2001
 From: Vito Caputo <vcaputo@pengaru.com>
 Date: Sun, 13 Oct 2019 23:08:45 -0300
 Subject: [PATCH] media: cxusb: detect cxusb_ctrl_msg error in query
@@ -56,12 +56,13 @@ Signed-off-by: Vito Caputo <vcaputo@pengaru.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/usb/dvb-usb/cxusb.c b/drivers/media/usb/dvb-usb/cxusb.c
-index f02fa0a67aa4..fac19ec46089 100644
+index 8039ba4ebf68..993599355dcb 100644
 --- a/drivers/media/usb/dvb-usb/cxusb.c
 +++ b/drivers/media/usb/dvb-usb/cxusb.c
-@@ -521,7 +521,8 @@ static int cxusb_rc_query(struct dvb_usb_device *d)
+@@ -454,7 +454,8 @@ static int cxusb_rc_query(struct dvb_usb_device *d)
  {
  	u8 ircode[4];
  

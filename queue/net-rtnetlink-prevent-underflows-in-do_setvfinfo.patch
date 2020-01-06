@@ -1,4 +1,4 @@
-From ff08ddba3a55caadd0ae531975b06b407d008ae7 Mon Sep 17 00:00:00 2001
+From c8e87a48e7f6ba5f9d2ac57f3074a7c0f677b21a Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 20 Nov 2019 15:34:38 +0300
 Subject: [PATCH] net: rtnetlink: prevent underflows in do_setvfinfo()
@@ -77,12 +77,13 @@ drivers/net/ethernet/intel/i40e/i40e_virtchnl_pf.c:4504 i40e_ndo_set_vf_trust() 
 
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/rtnetlink.c b/net/core/rtnetlink.c
-index c81cd80114d9..e4ec575c1fba 100644
+index 6b73e0488901..48e8a826b32b 100644
 --- a/net/core/rtnetlink.c
 +++ b/net/core/rtnetlink.c
-@@ -2195,6 +2195,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2186,6 +2186,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_MAC]) {
  		struct ifla_vf_mac *ivm = nla_data(tb[IFLA_VF_MAC]);
  
@@ -91,7 +92,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_mac)
  			err = ops->ndo_set_vf_mac(dev, ivm->vf,
-@@ -2206,6 +2208,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2197,6 +2199,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_VLAN]) {
  		struct ifla_vf_vlan *ivv = nla_data(tb[IFLA_VF_VLAN]);
  
@@ -100,7 +101,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_vlan)
  			err = ops->ndo_set_vf_vlan(dev, ivv->vf, ivv->vlan,
-@@ -2238,6 +2242,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2229,6 +2233,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  		if (len == 0)
  			return -EINVAL;
  
@@ -109,7 +110,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = ops->ndo_set_vf_vlan(dev, ivvl[0]->vf, ivvl[0]->vlan,
  					   ivvl[0]->qos, ivvl[0]->vlan_proto);
  		if (err < 0)
-@@ -2248,6 +2254,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2239,6 +2245,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  		struct ifla_vf_tx_rate *ivt = nla_data(tb[IFLA_VF_TX_RATE]);
  		struct ifla_vf_info ivf;
  
@@ -118,7 +119,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_get_vf_config)
  			err = ops->ndo_get_vf_config(dev, ivt->vf, &ivf);
-@@ -2266,6 +2274,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2257,6 +2265,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_RATE]) {
  		struct ifla_vf_rate *ivt = nla_data(tb[IFLA_VF_RATE]);
  
@@ -127,7 +128,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_rate)
  			err = ops->ndo_set_vf_rate(dev, ivt->vf,
-@@ -2278,6 +2288,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2269,6 +2279,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_SPOOFCHK]) {
  		struct ifla_vf_spoofchk *ivs = nla_data(tb[IFLA_VF_SPOOFCHK]);
  
@@ -136,7 +137,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_spoofchk)
  			err = ops->ndo_set_vf_spoofchk(dev, ivs->vf,
-@@ -2289,6 +2301,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2280,6 +2292,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_LINK_STATE]) {
  		struct ifla_vf_link_state *ivl = nla_data(tb[IFLA_VF_LINK_STATE]);
  
@@ -145,7 +146,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_link_state)
  			err = ops->ndo_set_vf_link_state(dev, ivl->vf,
-@@ -2302,6 +2316,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2293,6 +2307,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  
  		err = -EOPNOTSUPP;
  		ivrssq_en = nla_data(tb[IFLA_VF_RSS_QUERY_EN]);
@@ -154,7 +155,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		if (ops->ndo_set_vf_rss_query_en)
  			err = ops->ndo_set_vf_rss_query_en(dev, ivrssq_en->vf,
  							   ivrssq_en->setting);
-@@ -2312,6 +2328,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2303,6 +2319,8 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_TRUST]) {
  		struct ifla_vf_trust *ivt = nla_data(tb[IFLA_VF_TRUST]);
  
@@ -163,7 +164,7 @@ index c81cd80114d9..e4ec575c1fba 100644
  		err = -EOPNOTSUPP;
  		if (ops->ndo_set_vf_trust)
  			err = ops->ndo_set_vf_trust(dev, ivt->vf, ivt->setting);
-@@ -2322,15 +2340,18 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
+@@ -2313,15 +2331,18 @@ static int do_setvfinfo(struct net_device *dev, struct nlattr **tb)
  	if (tb[IFLA_VF_IB_NODE_GUID]) {
  		struct ifla_vf_guid *ivt = nla_data(tb[IFLA_VF_IB_NODE_GUID]);
  

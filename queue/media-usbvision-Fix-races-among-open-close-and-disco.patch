@@ -1,4 +1,4 @@
-From 9e08117c9d4efc1e1bc6fce83dab856d9fd284b6 Mon Sep 17 00:00:00 2001
+From 273bca878eb1ea15aa7ab7c002d1e53de4a5a213 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Mon, 7 Oct 2019 12:09:53 -0300
 Subject: [PATCH] media: usbvision: Fix races among open, close, and disconnect
@@ -32,9 +32,10 @@ Signed-off-by: Alan Stern <stern@rowland.harvard.edu>
 CC: <stable@vger.kernel.org>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/usb/usbvision/usbvision-video.c b/drivers/media/usb/usbvision/usbvision-video.c
-index 62dec73aec6e..93d36aab824f 100644
+index 448df5ca625d..63856843e01c 100644
 --- a/drivers/media/usb/usbvision/usbvision-video.c
 +++ b/drivers/media/usb/usbvision/usbvision-video.c
 @@ -314,6 +314,10 @@ static int usbvision_v4l2_open(struct file *file)
@@ -68,7 +69,7 @@ index 62dec73aec6e..93d36aab824f 100644
  		printk(KERN_INFO "%s: Final disconnect\n", __func__);
  		usbvision_release(usbvision);
  		return 0;
-@@ -1064,6 +1070,11 @@ static int usbvision_radio_open(struct file *file)
+@@ -1082,6 +1088,11 @@ static int usbvision_radio_open(struct file *file)
  
  	if (mutex_lock_interruptible(&usbvision->v4l2_lock))
  		return -ERESTARTSYS;
@@ -80,7 +81,7 @@ index 62dec73aec6e..93d36aab824f 100644
  	err_code = v4l2_fh_open(file);
  	if (err_code)
  		goto out;
-@@ -1096,6 +1107,7 @@ static int usbvision_radio_open(struct file *file)
+@@ -1114,6 +1125,7 @@ static int usbvision_radio_open(struct file *file)
  static int usbvision_radio_close(struct file *file)
  {
  	struct usb_usbvision *usbvision = video_drvdata(file);
@@ -88,7 +89,7 @@ index 62dec73aec6e..93d36aab824f 100644
  
  	PDEBUG(DBG_IO, "");
  
-@@ -1109,9 +1121,10 @@ static int usbvision_radio_close(struct file *file)
+@@ -1127,9 +1139,10 @@ static int usbvision_radio_close(struct file *file)
  	usbvision_audio_off(usbvision);
  	usbvision->radio = 0;
  	usbvision->user--;
@@ -100,7 +101,7 @@ index 62dec73aec6e..93d36aab824f 100644
  		printk(KERN_INFO "%s: Final disconnect\n", __func__);
  		v4l2_fh_release(file);
  		usbvision_release(usbvision);
-@@ -1543,6 +1556,7 @@ static int usbvision_probe(struct usb_interface *intf,
+@@ -1555,6 +1568,7 @@ static int usbvision_probe(struct usb_interface *intf,
  static void usbvision_disconnect(struct usb_interface *intf)
  {
  	struct usb_usbvision *usbvision = to_usbvision(usb_get_intfdata(intf));
@@ -108,7 +109,7 @@ index 62dec73aec6e..93d36aab824f 100644
  
  	PDEBUG(DBG_PROBE, "");
  
-@@ -1559,13 +1573,14 @@ static void usbvision_disconnect(struct usb_interface *intf)
+@@ -1571,13 +1585,14 @@ static void usbvision_disconnect(struct usb_interface *intf)
  	v4l2_device_disconnect(&usbvision->v4l2_dev);
  	usbvision_i2c_unregister(usbvision);
  	usbvision->remove_pending = 1;	/* Now all ISO data will be ignored */

@@ -1,4 +1,4 @@
-From e6c617102c7e4ac1398cb0b98ff1f0727755b520 Mon Sep 17 00:00:00 2001
+From 75c051d19f1420590c7b409625d2908ee84c26c0 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 8 Nov 2019 16:11:56 +0000
 Subject: [PATCH] Btrfs: fix log context list corruption after rename exchange
@@ -79,12 +79,13 @@ CC: stable@vger.kernel.org # 4.19+
 Tested-by: Su Yue <Damenly_Su@gmx.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index c6dc4dd16cf7..015910079e73 100644
+index da63d27eee54..7fd127aa06a5 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -9744,6 +9744,18 @@ static int btrfs_rename_exchange(struct inode *old_dir,
+@@ -9704,6 +9704,18 @@ static int btrfs_rename_exchange(struct inode *old_dir,
  			commit_transaction = true;
  	}
  	if (commit_transaction) {
@@ -103,7 +104,7 @@ index c6dc4dd16cf7..015910079e73 100644
  		ret = btrfs_commit_transaction(trans);
  	} else {
  		int ret2;
-@@ -9757,6 +9769,9 @@ static int btrfs_rename_exchange(struct inode *old_dir,
+@@ -9717,6 +9729,9 @@ static int btrfs_rename_exchange(struct inode *old_dir,
  	if (old_ino == BTRFS_FIRST_FREE_OBJECTID)
  		up_read(&fs_info->subvol_sem);
  

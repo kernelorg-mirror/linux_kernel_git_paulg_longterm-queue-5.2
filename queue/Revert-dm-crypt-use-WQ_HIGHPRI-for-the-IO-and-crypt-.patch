@@ -1,4 +1,4 @@
-From f612b2132db529feac4f965f28a1b9258ea7c22b Mon Sep 17 00:00:00 2001
+From 1b18dd793c3b4f2a3e5ba1488ff773e43142823c Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Wed, 20 Nov 2019 17:27:39 -0500
 Subject: [PATCH] Revert "dm crypt: use WQ_HIGHPRI for the IO and crypt
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org
 Bug: https://bugzilla.kernel.org/show_bug.cgi?id=199857
 Reported-by: Vito Caputo <vcaputo@pengaru.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-crypt.c b/drivers/md/dm-crypt.c
-index f87f6495652f..eb9782fc93fe 100644
+index 1b16d34bb785..e78e4d3d3352 100644
 --- a/drivers/md/dm-crypt.c
 +++ b/drivers/md/dm-crypt.c
-@@ -2700,21 +2700,18 @@ static int crypt_ctr(struct dm_target *ti, unsigned int argc, char **argv)
+@@ -2826,21 +2826,18 @@ static int crypt_ctr(struct dm_target *ti, unsigned int argc, char **argv)
  	}
  
  	ret = -ENOMEM;

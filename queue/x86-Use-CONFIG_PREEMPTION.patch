@@ -1,4 +1,4 @@
-From 48593975aeee548f25e256c515fd1d1e3fb2cc20 Mon Sep 17 00:00:00 2001
+From 503dfb73e13b557a1866ac363a29c8b1089b6db3 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 26 Jul 2019 23:19:42 +0200
 Subject: [PATCH] x86: Use CONFIG_PREEMPTION
@@ -22,6 +22,7 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Steven Rostedt <rostedt@goodmis.org>
 Link: http://lkml.kernel.org/r/20190726212124.608488448@linutronix.de
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/entry_32.S b/arch/x86/entry/entry_32.S
 index 4f86928246e7..f83ca5aa8b77 100644
@@ -55,10 +56,10 @@ index 4f86928246e7..f83ca5aa8b77 100644
  #endif
  	jmp	ret_from_intr
 diff --git a/arch/x86/entry/entry_64.S b/arch/x86/entry/entry_64.S
-index 3f5a978a02a7..9701464341e4 100644
+index 7d81e14b6226..c2604cb55c63 100644
 --- a/arch/x86/entry/entry_64.S
 +++ b/arch/x86/entry/entry_64.S
-@@ -662,7 +662,7 @@ GLOBAL(swapgs_restore_regs_and_return_to_usermode)
+@@ -664,7 +664,7 @@ GLOBAL(swapgs_restore_regs_and_return_to_usermode)
  
  /* Returning to kernel space */
  retint_kernel:
@@ -67,7 +68,7 @@ index 3f5a978a02a7..9701464341e4 100644
  	/* Interrupts are off */
  	/* Check if we need preemption */
  	btl	$9, EFLAGS(%rsp)		/* were interrupts off? */
-@@ -1113,7 +1113,7 @@ ENTRY(xen_do_hypervisor_callback)		/* do_hypervisor_callback(struct *pt_regs) */
+@@ -1115,7 +1115,7 @@ ENTRY(xen_do_hypervisor_callback)		/* do_hypervisor_callback(struct *pt_regs) */
  	call	xen_evtchn_do_upcall
  	LEAVE_IRQ_STACK
  
@@ -90,10 +91,10 @@ index cb3464525b37..2713490611a3 100644
  	THUNK ___preempt_schedule_notrace, preempt_schedule_notrace
  	EXPORT_SYMBOL(___preempt_schedule)
 diff --git a/arch/x86/entry/thunk_64.S b/arch/x86/entry/thunk_64.S
-index cc20465b2867..ea5c4167086c 100644
+index cfdca8b42c70..d6d1fdc09f9e 100644
 --- a/arch/x86/entry/thunk_64.S
 +++ b/arch/x86/entry/thunk_64.S
-@@ -46,7 +46,7 @@
+@@ -47,7 +47,7 @@
  	THUNK lockdep_sys_exit_thunk,lockdep_sys_exit
  #endif
  
@@ -102,7 +103,7 @@ index cc20465b2867..ea5c4167086c 100644
  	THUNK ___preempt_schedule, preempt_schedule
  	THUNK ___preempt_schedule_notrace, preempt_schedule_notrace
  	EXPORT_SYMBOL(___preempt_schedule)
-@@ -55,7 +55,7 @@
+@@ -56,7 +56,7 @@
  
  #if defined(CONFIG_TRACE_IRQFLAGS) \
   || defined(CONFIG_DEBUG_LOCK_ALLOC) \
@@ -125,7 +126,7 @@ index 99a7fa9ab0a3..3d4cb83a8828 100644
  # define __preempt_schedule() \
  	asm volatile ("call ___preempt_schedule" : ASM_CALL_CONSTRAINT)
 diff --git a/arch/x86/kernel/kprobes/core.c b/arch/x86/kernel/kprobes/core.c
-index 0e0b08008b5a..43fc13c831af 100644
+index bd17dbb15d6a..c88c1ec5938a 100644
 --- a/arch/x86/kernel/kprobes/core.c
 +++ b/arch/x86/kernel/kprobes/core.c
 @@ -580,7 +580,7 @@ static void setup_singlestep(struct kprobe *p, struct pt_regs *regs,

@@ -1,4 +1,4 @@
-From ed50e1600b4483c049ce76e6bd3b665a6a9300ed Mon Sep 17 00:00:00 2001
+From aeb22abfb9637fd397032335721e19ee296b1561 Mon Sep 17 00:00:00 2001
 From: Jouni Hogander <jouni.hogander@unikie.com>
 Date: Wed, 13 Nov 2019 12:08:01 +0200
 Subject: [PATCH] slcan: Fix memory leak in error path
@@ -32,12 +32,13 @@ Cc: Marc Kleine-Budde <mkl@pengutronix.de>
 Cc: Lukas Bulwahn <lukas.bulwahn@gmail.com>
 Signed-off-by: Jouni Hogander <jouni.hogander@unikie.com>
 Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/slcan.c b/drivers/net/can/slcan.c
-index bb6032211043..0a9f42e5fedf 100644
+index aa97dbc797b6..5d338b2ac39e 100644
 --- a/drivers/net/can/slcan.c
 +++ b/drivers/net/can/slcan.c
-@@ -617,6 +617,7 @@ static int slcan_open(struct tty_struct *tty)
+@@ -613,6 +613,7 @@ static int slcan_open(struct tty_struct *tty)
  	sl->tty = NULL;
  	tty->disc_data = NULL;
  	clear_bit(SLF_INUSE, &sl->flags);

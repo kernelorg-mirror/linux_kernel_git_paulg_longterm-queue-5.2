@@ -1,4 +1,4 @@
-From 3c88c692c28746473791276f8b42d2c989d6cbe6 Mon Sep 17 00:00:00 2001
+From 3b02ee4eaa8e204c2e1716b3b0110b865f088f71 Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Tue, 7 May 2019 23:25:54 +0200
 Subject: [PATCH] x86/stackframe/32: Provide consistent pt_regs
@@ -24,9 +24,10 @@ Cc: Linus Torvalds <torvalds@linux-foundation.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/entry_32.S b/arch/x86/entry/entry_32.S
-index ac2b3b4e09f7..ab54923c2bd2 100644
+index 87dbb751bf4a..90b473297299 100644
 --- a/arch/x86/entry/entry_32.S
 +++ b/arch/x86/entry/entry_32.S
 @@ -202,9 +202,102 @@
@@ -164,7 +165,7 @@ index ac2b3b4e09f7..ab54923c2bd2 100644
  	/*
  	 * ARCH_HAS_MEMBARRIER_SYNC_CORE rely on IRET core serialization
  	 * when returning from IPI handler and when returning from
-@@ -1340,6 +1424,7 @@ END(page_fault)
+@@ -1364,6 +1448,7 @@ END(page_fault)
  
  common_exception:
  	/* the function address is in %gs's slot on the stack */
@@ -432,7 +433,7 @@ index 6690c5652aeb..23297ea64f5f 100644
  	case GDB_FS:
  		*(unsigned long *)mem = 0xFFFF;
 diff --git a/arch/x86/kernel/kprobes/common.h b/arch/x86/kernel/kprobes/common.h
-index 2e25f5f3fa1f..7d3a2e2daf01 100644
+index 2b949f4fd4d8..f54660dc11b9 100644
 --- a/arch/x86/kernel/kprobes/common.h
 +++ b/arch/x86/kernel/kprobes/common.h
 @@ -72,8 +72,8 @@
@@ -607,10 +608,10 @@ index 2399e910d109..b8ceec4974fe 100644
  	if (mode != SHOW_REGS_ALL)
  		return;
 diff --git a/arch/x86/kernel/ptrace.c b/arch/x86/kernel/ptrace.c
-index a166c960bc9e..1f92958d8165 100644
+index 00fccf952d9b..b47dfeb3a02a 100644
 --- a/arch/x86/kernel/ptrace.c
 +++ b/arch/x86/kernel/ptrace.c
-@@ -154,35 +154,6 @@ static inline bool invalid_selector(u16 value)
+@@ -155,35 +155,6 @@ static inline bool invalid_selector(u16 value)
  
  #define FLAG_MASK		FLAG_MASK_32
  
@@ -740,10 +741,10 @@ index 6106760de716..a224b5ab103f 100644
  
  	/* Initialize stack info and make sure the frame data is accessible: */
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index 33b66b5c5aec..7f79aeebe3ee 100644
+index 72b997eaa1fc..332ae6530fa8 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -580,7 +580,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -598,7 +598,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  			goto done;
  
  		state->ip = regs->ip;

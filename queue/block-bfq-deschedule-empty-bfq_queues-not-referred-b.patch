@@ -1,4 +1,4 @@
-From 478de3380c1c7dbb0f65f545ee0185848413f3fe Mon Sep 17 00:00:00 2001
+From e6ea2c52cd5862d210f5aed55fbf2d611148c8e7 Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Thu, 14 Nov 2019 10:33:11 +0100
 Subject: [PATCH] block, bfq: deschedule empty bfq_queues not referred by any
@@ -33,12 +33,13 @@ Tested-by: Thorsten Schubert <tschubert@bafh.org>
 Tested-by: Oleksandr Natalenko <oleksandr@natalenko.name>
 Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-iosched.c b/block/bfq-iosched.c
-index 0319d6339822..0c6214497fcc 100644
+index b528710364e9..ed3b97dbcf63 100644
 --- a/block/bfq-iosched.c
 +++ b/block/bfq-iosched.c
-@@ -2713,6 +2713,28 @@ static void bfq_bfqq_save_state(struct bfq_queue *bfqq)
+@@ -2532,6 +2532,28 @@ static void bfq_bfqq_save_state(struct bfq_queue *bfqq)
  	}
  }
  
@@ -67,7 +68,7 @@ index 0319d6339822..0c6214497fcc 100644
  static void
  bfq_merge_bfqqs(struct bfq_data *bfqd, struct bfq_io_cq *bic,
  		struct bfq_queue *bfqq, struct bfq_queue *new_bfqq)
-@@ -2783,8 +2805,7 @@ bfq_merge_bfqqs(struct bfq_data *bfqd, struct bfq_io_cq *bic,
+@@ -2602,8 +2624,7 @@ bfq_merge_bfqqs(struct bfq_data *bfqd, struct bfq_io_cq *bic,
  	 */
  	new_bfqq->pid = -1;
  	bfqq->bic = NULL;
@@ -77,7 +78,7 @@ index 0319d6339822..0c6214497fcc 100644
  }
  
  static bool bfq_allow_bio_merge(struct request_queue *q, struct request *rq,
-@@ -4899,7 +4920,7 @@ static void bfq_exit_bfqq(struct bfq_data *bfqd, struct bfq_queue *bfqq)
+@@ -4577,7 +4598,7 @@ static void bfq_exit_bfqq(struct bfq_data *bfqd, struct bfq_queue *bfqq)
  
  	bfq_put_cooperator(bfqq);
  
@@ -86,7 +87,7 @@ index 0319d6339822..0c6214497fcc 100644
  }
  
  static void bfq_exit_icq_bfqq(struct bfq_io_cq *bic, bool is_sync)
-@@ -5001,8 +5022,7 @@ static void bfq_check_ioprio_change(struct bfq_io_cq *bic, struct bio *bio)
+@@ -4679,8 +4700,7 @@ static void bfq_check_ioprio_change(struct bfq_io_cq *bic, struct bio *bio)
  
  	bfqq = bic_to_bfqq(bic, false);
  	if (bfqq) {
@@ -96,7 +97,7 @@ index 0319d6339822..0c6214497fcc 100644
  		bfqq = bfq_get_queue(bfqd, bio, BLK_RW_ASYNC, bic);
  		bic_set_bfqq(bic, bfqq, false);
  	}
-@@ -5963,7 +5983,7 @@ bfq_split_bfqq(struct bfq_io_cq *bic, struct bfq_queue *bfqq)
+@@ -5541,7 +5561,7 @@ bfq_split_bfqq(struct bfq_io_cq *bic, struct bfq_queue *bfqq)
  
  	bfq_put_cooperator(bfqq);
  

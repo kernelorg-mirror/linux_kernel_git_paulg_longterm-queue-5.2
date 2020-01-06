@@ -1,4 +1,4 @@
-From 762c69685ff7ad5ad7fee0656671e20a0c9c864d Mon Sep 17 00:00:00 2001
+From e121345367bb94f6adf8c721b4c923dc3de7acb5 Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sun, 3 Nov 2019 13:55:43 -0500
 Subject: [PATCH] ecryptfs_lookup_interpose(): lower_dentry->d_parent is not
@@ -21,12 +21,13 @@ underlying dentry.
 
 Cc: stable@vger.kernel.org # since 2009 or so
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ecryptfs/inode.c b/fs/ecryptfs/inode.c
-index 3c2298721359..e23752d9a79f 100644
+index 21c1067f7897..9bf804cc7bf0 100644
 --- a/fs/ecryptfs/inode.c
 +++ b/fs/ecryptfs/inode.c
-@@ -319,9 +319,9 @@ static int ecryptfs_i_size_read(struct dentry *dentry, struct inode *inode)
+@@ -311,9 +311,9 @@ static int ecryptfs_i_size_read(struct dentry *dentry, struct inode *inode)
  static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
  				     struct dentry *lower_dentry)
  {
@@ -37,7 +38,7 @@ index 3c2298721359..e23752d9a79f 100644
  	int rc = 0;
  
  	dentry_info = kmem_cache_alloc(ecryptfs_dentry_info_cache, GFP_KERNEL);
-@@ -330,13 +330,12 @@ static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
+@@ -322,13 +322,12 @@ static struct dentry *ecryptfs_lookup_interpose(struct dentry *dentry,
  		return ERR_PTR(-ENOMEM);
  	}
  

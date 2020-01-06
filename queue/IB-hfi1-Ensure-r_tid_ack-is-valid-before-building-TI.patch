@@ -1,4 +1,4 @@
-From c1abd865bd125015783286b353abb8da51644f59 Mon Sep 17 00:00:00 2001
+From a8407013e39fc1e3baf2fad3ab4a25539a255eb1 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Fri, 25 Oct 2019 15:58:30 -0400
 Subject: [PATCH] IB/hfi1: Ensure r_tid_ack is valid before building TID RDMA
@@ -63,9 +63,10 @@ Reviewed-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/tid_rdma.c b/drivers/infiniband/hw/hfi1/tid_rdma.c
-index f21fca3617d5..73bc78ba288e 100644
+index 5b7905ce688f..82617c661839 100644
 --- a/drivers/infiniband/hw/hfi1/tid_rdma.c
 +++ b/drivers/infiniband/hw/hfi1/tid_rdma.c
 @@ -136,6 +136,26 @@ static void update_r_next_psn_fecn(struct hfi1_packet *packet,
@@ -95,7 +96,7 @@ index f21fca3617d5..73bc78ba288e 100644
  static u64 tid_rdma_opfn_encode(struct tid_rdma_params *p)
  {
  	return
-@@ -3005,10 +3025,7 @@ bool hfi1_handle_kdeth_eflags(struct hfi1_ctxtdata *rcd,
+@@ -2999,10 +3019,7 @@ bool hfi1_handle_kdeth_eflags(struct hfi1_ctxtdata *rcd,
  		qpriv->s_nak_state = IB_NAK_PSN_ERROR;
  		/* We are NAK'ing the next expected PSN */
  		qpriv->s_nak_psn = mask_psn(flow->flow_state.r_next_psn);
@@ -107,7 +108,7 @@ index f21fca3617d5..73bc78ba288e 100644
  	}
  	goto unlock;
  }
-@@ -3526,7 +3543,7 @@ static void hfi1_tid_write_alloc_resources(struct rvt_qp *qp, bool intr_ctx)
+@@ -3520,7 +3537,7 @@ static void hfi1_tid_write_alloc_resources(struct rvt_qp *qp, bool intr_ctx)
  		/*
  		 * If overtaking req->acked_tail, send an RNR NAK. Because the
  		 * QP is not queued in this case, and the issue can only be
@@ -116,7 +117,7 @@ index f21fca3617d5..73bc78ba288e 100644
  		 * cannot estimate, we use a rather arbitrary RNR timeout of
  		 * (MAX_FLOWS / 2) segments
  		 */
-@@ -3534,8 +3551,7 @@ static void hfi1_tid_write_alloc_resources(struct rvt_qp *qp, bool intr_ctx)
+@@ -3528,8 +3545,7 @@ static void hfi1_tid_write_alloc_resources(struct rvt_qp *qp, bool intr_ctx)
  				MAX_FLOWS)) {
  			ret = -EAGAIN;
  			to_seg = MAX_FLOWS >> 1;
@@ -126,7 +127,7 @@ index f21fca3617d5..73bc78ba288e 100644
  			break;
  		}
  
-@@ -4335,8 +4351,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
+@@ -4329,8 +4345,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
  	trace_hfi1_tid_req_rcv_write_data(qp, 0, e->opcode, e->psn, e->lpsn,
  					  req);
  	trace_hfi1_tid_write_rsp_rcv_data(qp);
@@ -136,7 +137,7 @@ index f21fca3617d5..73bc78ba288e 100644
  
  	if (opcode == TID_OP(WRITE_DATA_LAST)) {
  		release_rdma_sge_mr(e);
-@@ -4375,8 +4390,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
+@@ -4369,8 +4384,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
  	}
  
  done:
@@ -146,7 +147,7 @@ index f21fca3617d5..73bc78ba288e 100644
  exit:
  	priv->r_next_psn_kdeth = flow->flow_state.r_next_psn;
  	if (fecn)
-@@ -4388,10 +4402,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
+@@ -4382,10 +4396,7 @@ void hfi1_rc_rcv_tid_rdma_write_data(struct hfi1_packet *packet)
  	if (!priv->s_nak_state) {
  		priv->s_nak_state = IB_NAK_PSN_ERROR;
  		priv->s_nak_psn = flow->flow_state.r_next_psn;
@@ -158,7 +159,7 @@ index f21fca3617d5..73bc78ba288e 100644
  	}
  	goto done;
  }
-@@ -4939,8 +4950,7 @@ void hfi1_rc_rcv_tid_rdma_resync(struct hfi1_packet *packet)
+@@ -4933,8 +4944,7 @@ void hfi1_rc_rcv_tid_rdma_resync(struct hfi1_packet *packet)
  	qpriv->resync = true;
  	/* RESYNC request always gets a TID RDMA ACK. */
  	qpriv->s_nak_state = 0;

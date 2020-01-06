@@ -1,4 +1,4 @@
-From e43148645d18efc3072b1ba45afaa3f385299e55 Mon Sep 17 00:00:00 2001
+From f206ab90ef1a9cd98bcf83fd53cdfe4ba74917e1 Mon Sep 17 00:00:00 2001
 From: A Sun <as1033x@comcast.net>
 Date: Fri, 6 Sep 2019 09:17:20 -0300
 Subject: [PATCH] media: mceusb: fix out of bounds read in MCE receiver buffer
@@ -96,12 +96,13 @@ Move IR data tracing to execute before the truncation test.
 Signed-off-by: A Sun <as1033x@comcast.net>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/rc/mceusb.c b/drivers/media/rc/mceusb.c
-index 3fc9829a9233..f9616158bcf4 100644
+index a69e94092015..740effab57b6 100644
 --- a/drivers/media/rc/mceusb.c
 +++ b/drivers/media/rc/mceusb.c
-@@ -564,7 +564,7 @@ static int mceusb_cmd_datasize(u8 cmd, u8 subcmd)
+@@ -562,7 +562,7 @@ static int mceusb_cmd_datasize(u8 cmd, u8 subcmd)
  			datasize = 4;
  			break;
  		case MCE_CMD_G_REVISION:
@@ -110,7 +111,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  			break;
  		case MCE_RSP_EQWAKESUPPORT:
  		case MCE_RSP_GETWAKESOURCE:
-@@ -600,14 +600,9 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
+@@ -598,14 +598,9 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
  	char *inout;
  	u8 cmd, subcmd, *data;
  	struct device *dev = ir->dev;
@@ -126,7 +127,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  		return;
  
  	dev_dbg(dev, "%cx data[%d]: %*ph (len=%d sz=%d)",
-@@ -616,11 +611,32 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
+@@ -614,11 +609,32 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
  
  	inout = out ? "Request" : "Got";
  
@@ -163,7 +164,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  	switch (cmd) {
  	case MCE_CMD_NULL:
  		if (subcmd == MCE_CMD_NULL)
-@@ -644,7 +660,7 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
+@@ -642,7 +658,7 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
  				dev_dbg(dev, "Get hw/sw rev?");
  			else
  				dev_dbg(dev, "hw/sw rev %*ph",
@@ -172,7 +173,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  			break;
  		case MCE_CMD_RESUME:
  			dev_dbg(dev, "Device resume requested");
-@@ -746,13 +762,6 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
+@@ -744,13 +760,6 @@ static void mceusb_dev_printdata(struct mceusb_dev *ir, u8 *buf, int buf_len,
  	default:
  		break;
  	}
@@ -186,7 +187,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  #endif
  }
  
-@@ -1136,32 +1145,62 @@ static int mceusb_set_rx_carrier_report(struct rc_dev *dev, int enable)
+@@ -1127,32 +1136,62 @@ static int mceusb_set_rx_carrier_report(struct rc_dev *dev, int enable)
  }
  
  /*
@@ -261,7 +262,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  		break;
  	case MCE_RSP_EQIRRXCFCNT:
  		/*
-@@ -1174,7 +1213,7 @@ static void mceusb_handle_command(struct mceusb_dev *ir, int index)
+@@ -1165,7 +1204,7 @@ static void mceusb_handle_command(struct mceusb_dev *ir, int index)
  		 */
  		if (ir->carrier_report_enabled && ir->learning_active &&
  		    ir->pulse_tunit > 0) {
@@ -270,7 +271,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  			/*
  			 * Adjust carrier cycle count by adding
  			 * 1 missed count per pulse "on"
-@@ -1192,24 +1231,24 @@ static void mceusb_handle_command(struct mceusb_dev *ir, int index)
+@@ -1183,24 +1222,24 @@ static void mceusb_handle_command(struct mceusb_dev *ir, int index)
  		break;
  
  	/* 1-byte return value commands */
@@ -303,7 +304,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  	default:
  		break;
  	}
-@@ -1235,7 +1274,8 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
+@@ -1226,7 +1265,8 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
  			ir->rem = mceusb_cmd_datasize(ir->cmd, ir->buf_in[i]);
  			mceusb_dev_printdata(ir, ir->buf_in, buf_len, i - 1,
  					     ir->rem + 2, false);
@@ -313,7 +314,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  			ir->parser_state = CMD_DATA;
  			break;
  		case PARSE_IRDATA:
-@@ -1264,15 +1304,22 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
+@@ -1255,15 +1295,22 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
  			ir->rem--;
  			break;
  		case CMD_HEADER:
@@ -338,7 +339,7 @@ index 3fc9829a9233..f9616158bcf4 100644
  			ir->rem = (ir->cmd & MCE_PACKET_LENGTH_MASK);
  			mceusb_dev_printdata(ir, ir->buf_in, buf_len,
  					     i, ir->rem + 1, false);
-@@ -1296,6 +1343,14 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
+@@ -1287,6 +1334,14 @@ static void mceusb_process_ir_data(struct mceusb_dev *ir, int buf_len)
  		if (ir->parser_state != CMD_HEADER && !ir->rem)
  			ir->parser_state = CMD_HEADER;
  	}

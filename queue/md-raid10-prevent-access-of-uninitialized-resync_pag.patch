@@ -1,4 +1,4 @@
-From 45422b704db392a6d79d07ee3e3670b11048bd53 Mon Sep 17 00:00:00 2001
+From 1096884e8a19b194bb43724e9e7edde69b71addb Mon Sep 17 00:00:00 2001
 From: John Pittman <jpittman@redhat.com>
 Date: Mon, 11 Nov 2019 16:43:20 -0800
 Subject: [PATCH] md/raid10: prevent access of uninitialized resync_pages
@@ -20,12 +20,13 @@ Signed-off-by: John Pittman <jpittman@redhat.com>
 Suggested-by: David Jeffery <djeffery@redhat.com>
 Reviewed-by: Laurence Oberman <loberman@redhat.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/raid10.c b/drivers/md/raid10.c
-index 2eca0a81a8c9..ec136e44aef7 100644
+index aea11476fee6..57e2a4e8659a 100644
 --- a/drivers/md/raid10.c
 +++ b/drivers/md/raid10.c
-@@ -191,7 +191,7 @@ static void * r10buf_pool_alloc(gfp_t gfp_flags, void *data)
+@@ -221,7 +221,7 @@ static void * r10buf_pool_alloc(gfp_t gfp_flags, void *data)
  
  out_free_pages:
  	while (--j >= 0)

@@ -1,4 +1,4 @@
-From 9ebd796e24008f33f06ebea5a5e6aceb68b51794 Mon Sep 17 00:00:00 2001
+From 25a5ce3d52e67d3d272d766a507fc06184e5687d Mon Sep 17 00:00:00 2001
 From: Jouni Hogander <jouni.hogander@unikie.com>
 Date: Wed, 27 Nov 2019 08:40:26 +0200
 Subject: [PATCH] can: slcan: Fix use-after-free Read in slcan_open
@@ -45,12 +45,13 @@ Signed-off-by: Jouni Hogander <jouni.hogander@unikie.com>
 Cc: linux-stable <stable@vger.kernel.org> # >= v5.4
 Acked-by: Oliver Hartkopp <socketcan@hartkopp.net>
 Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/slcan.c b/drivers/net/can/slcan.c
-index 0a9f42e5fedf..2e57122f02fb 100644
+index 5d338b2ac39e..cf0769ad39cd 100644
 --- a/drivers/net/can/slcan.c
 +++ b/drivers/net/can/slcan.c
-@@ -617,6 +617,7 @@ static int slcan_open(struct tty_struct *tty)
+@@ -613,6 +613,7 @@ static int slcan_open(struct tty_struct *tty)
  	sl->tty = NULL;
  	tty->disc_data = NULL;
  	clear_bit(SLF_INUSE, &sl->flags);

@@ -1,9 +1,8 @@
-From 7ce700bf11b5e2cb84e4352bbdf2123a7a239c84 Mon Sep 17 00:00:00 2001
+From 0d1af12edd44bb55fd643dd95df779ad388ce328 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Thu, 21 Nov 2019 17:53:56 -0800
-Subject: mm/memory_hotplug: don't access uninitialized memmaps in shrink_zone_span()
-
-From: David Hildenbrand <david@redhat.com>
+Subject: [PATCH] mm/memory_hotplug: don't access uninitialized memmaps in
+ shrink_zone_span()
 
 commit 7ce700bf11b5e2cb84e4352bbdf2123a7a239c84 upstream.
 
@@ -127,14 +126,13 @@ Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 Signed-off-by: David Hildenbrand <david@redhat.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 [PG: Use 4.19.87-stable verstion of the backport for v5.2.x codebase.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
----
- mm/memory_hotplug.c |   26 +++++++++++++-------------
- 1 file changed, 13 insertions(+), 13 deletions(-)
-
+diff --git a/mm/memory_hotplug.c b/mm/memory_hotplug.c
+index 86925cc7a36f..dcda3199caeb 100644
 --- a/mm/memory_hotplug.c
 +++ b/mm/memory_hotplug.c
-@@ -321,12 +321,8 @@ static unsigned long find_smallest_secti
+@@ -324,12 +324,8 @@ static unsigned long find_smallest_section_pfn(int nid, struct zone *zone,
  				     unsigned long start_pfn,
  				     unsigned long end_pfn)
  {
@@ -148,7 +146,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  			continue;
  
  		if (unlikely(pfn_to_nid(start_pfn) != nid))
-@@ -346,15 +342,12 @@ static unsigned long find_biggest_sectio
+@@ -349,15 +345,12 @@ static unsigned long find_biggest_section_pfn(int nid, struct zone *zone,
  				    unsigned long start_pfn,
  				    unsigned long end_pfn)
  {
@@ -165,7 +163,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  			continue;
  
  		if (unlikely(pfn_to_nid(pfn) != nid))
-@@ -376,7 +369,6 @@ static void shrink_zone_span(struct zone
+@@ -379,7 +372,6 @@ static void shrink_zone_span(struct zone *zone, unsigned long start_pfn,
  	unsigned long z = zone_end_pfn(zone); /* zone_end_pfn namespace clash */
  	unsigned long zone_end_pfn = z;
  	unsigned long pfn;
@@ -173,7 +171,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	int nid = zone_to_nid(zone);
  
  	zone_span_writelock(zone);
-@@ -414,9 +406,7 @@ static void shrink_zone_span(struct zone
+@@ -417,9 +409,7 @@ static void shrink_zone_span(struct zone *zone, unsigned long start_pfn,
  	 */
  	pfn = zone_start_pfn;
  	for (; pfn < zone_end_pfn; pfn += PAGES_PER_SECTION) {
@@ -184,7 +182,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  			continue;
  
  		if (page_zone(pfn_to_page(pfn)) != zone)
-@@ -472,6 +462,16 @@ static void __remove_zone(struct zone *z
+@@ -475,6 +465,16 @@ static void __remove_zone(struct zone *zone, unsigned long start_pfn)
  	int nr_pages = PAGES_PER_SECTION;
  	unsigned long flags;
  
@@ -201,3 +199,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	pgdat_resize_lock(zone->zone_pgdat, &flags);
  	shrink_zone_span(zone, start_pfn, start_pfn + nr_pages);
  	update_pgdat_span(pgdat);
+-- 
+2.7.4
+

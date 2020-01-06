@@ -1,4 +1,4 @@
-From f3f5ba42c58d56d50f539854d8cc188944e96087 Mon Sep 17 00:00:00 2001
+From cf7e77ad0876d0f6a9a3fe504cd91364defb8138 Mon Sep 17 00:00:00 2001
 From: Sean Young <sean@mess.org>
 Date: Wed, 16 Oct 2019 14:19:15 -0300
 Subject: [PATCH] media: imon: invalid dereference in imon_touch_event
@@ -66,12 +66,13 @@ Modules linked in:
 Reported-by: syzbot+f49d12d34f2321cf4df2@syzkaller.appspotmail.com
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/rc/imon.c b/drivers/media/rc/imon.c
-index b8d96c50a804..ed95244da894 100644
+index 37a850421fbb..c683a244b9fa 100644
 --- a/drivers/media/rc/imon.c
 +++ b/drivers/media/rc/imon.c
-@@ -1627,8 +1627,7 @@ static void imon_incoming_packet(struct imon_context *ictx,
+@@ -1598,8 +1598,7 @@ static void imon_incoming_packet(struct imon_context *ictx,
  	spin_unlock_irqrestore(&ictx->kc_lock, flags);
  
  	/* send touchscreen events through input subsystem if touchpad data */

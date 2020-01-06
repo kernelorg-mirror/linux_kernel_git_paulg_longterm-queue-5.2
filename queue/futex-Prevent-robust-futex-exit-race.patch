@@ -1,4 +1,4 @@
-From ca16d5bee59807bf04deaab0a8eccecd5061528c Mon Sep 17 00:00:00 2001
+From d997147b69d0df6ef2fffe756385ef1e9b94db93 Mon Sep 17 00:00:00 2001
 From: Yang Tao <yang.tao172@zte.com.cn>
 Date: Wed, 6 Nov 2019 22:55:35 +0100
 Subject: [PATCH] futex: Prevent robust futex exit race
@@ -142,12 +142,13 @@ Acked-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/1573010582-35297-1-git-send-email-wang.yi59@zte.com.cn
 Link: https://lkml.kernel.org/r/20191106224555.943191378@linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/futex.c b/kernel/futex.c
-index 43229f8999fc..49eaf5be851a 100644
+index 4b5b468c58b6..0341a97155bd 100644
 --- a/kernel/futex.c
 +++ b/kernel/futex.c
-@@ -3452,11 +3452,16 @@ SYSCALL_DEFINE3(get_robust_list, int, pid,
+@@ -3445,11 +3445,16 @@ SYSCALL_DEFINE3(get_robust_list, int, pid,
  	return ret;
  }
  
@@ -165,7 +166,7 @@ index 43229f8999fc..49eaf5be851a 100644
  {
  	u32 uval, uninitialized_var(nval), mval;
  	int err;
-@@ -3469,6 +3474,42 @@ static int handle_futex_death(u32 __user *uaddr, struct task_struct *curr, int p
+@@ -3462,6 +3467,42 @@ static int handle_futex_death(u32 __user *uaddr, struct task_struct *curr, int p
  	if (get_user(uval, uaddr))
  		return -1;
  
@@ -208,7 +209,7 @@ index 43229f8999fc..49eaf5be851a 100644
  	if ((uval & FUTEX_TID_MASK) != task_pid_vnr(curr))
  		return 0;
  
-@@ -3588,10 +3629,11 @@ void exit_robust_list(struct task_struct *curr)
+@@ -3581,10 +3622,11 @@ void exit_robust_list(struct task_struct *curr)
  		 * A pending lock might already be on the list, so
  		 * don't process it twice:
  		 */
@@ -222,7 +223,7 @@ index 43229f8999fc..49eaf5be851a 100644
  		if (rc)
  			return;
  		entry = next_entry;
-@@ -3605,9 +3647,10 @@ void exit_robust_list(struct task_struct *curr)
+@@ -3598,9 +3640,10 @@ void exit_robust_list(struct task_struct *curr)
  		cond_resched();
  	}
  
@@ -235,7 +236,7 @@ index 43229f8999fc..49eaf5be851a 100644
  }
  
  long do_futex(u32 __user *uaddr, int op, u32 val, ktime_t *timeout,
-@@ -3784,7 +3827,8 @@ void compat_exit_robust_list(struct task_struct *curr)
+@@ -3777,7 +3820,8 @@ void compat_exit_robust_list(struct task_struct *curr)
  		if (entry != pending) {
  			void __user *uaddr = futex_uaddr(entry, futex_offset);
  
@@ -245,7 +246,7 @@ index 43229f8999fc..49eaf5be851a 100644
  				return;
  		}
  		if (rc)
-@@ -3803,7 +3847,7 @@ void compat_exit_robust_list(struct task_struct *curr)
+@@ -3796,7 +3840,7 @@ void compat_exit_robust_list(struct task_struct *curr)
  	if (pending) {
  		void __user *uaddr = futex_uaddr(pending, futex_offset);
  
