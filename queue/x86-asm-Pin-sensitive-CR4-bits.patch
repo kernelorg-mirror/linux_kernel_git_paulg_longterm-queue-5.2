@@ -1,4 +1,4 @@
-From 873d50d58f67ef15d2777b5e7f7a5268bb1fbae2 Mon Sep 17 00:00:00 2001
+From 7bdf9b7eea9c519989a58df3c2a38973a4287e32 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Mon, 17 Jun 2019 21:55:02 -0700
 Subject: [PATCH] x86/asm: Pin sensitive CR4 bits
@@ -106,7 +106,7 @@ index 0a3c4cab39db..c8c8143ab27b 100644
  
  #ifdef CONFIG_X86_64
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 2c57fffebf9b..c578addfcf8a 100644
+index 8253038fa85f..71a35503c4a9 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
 @@ -366,6 +366,25 @@ static __always_inline void setup_umip(struct cpuinfo_x86 *c)
@@ -135,10 +135,10 @@ index 2c57fffebf9b..c578addfcf8a 100644
  /*
   * Protection Keys are not available in 32-bit mode.
   */
-@@ -1464,6 +1483,7 @@ void __init identify_boot_cpu(void)
- 	enable_sep_cpu();
- #endif
+@@ -1505,6 +1524,7 @@ void __init identify_boot_cpu(void)
  	cpu_detect_tlb(&boot_cpu_data);
+ 
+ 	tsx_init();
 +	setup_cr_pinning();
  }
  
