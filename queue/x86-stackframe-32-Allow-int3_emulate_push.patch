@@ -1,4 +1,4 @@
-From faeedb0679bee39ebffc6d53111e86932dea189a Mon Sep 17 00:00:00 2001
+From 29b042bbfab84b8ac39d52ed0977762be0298eab Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Wed, 8 May 2019 09:40:54 +0200
 Subject: [PATCH] x86/stackframe/32: Allow int3_emulate_push()
@@ -13,6 +13,7 @@ Cc: Linus Torvalds <torvalds@linux-foundation.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/text-patching.h b/arch/x86/include/asm/text-patching.h
 index 880b5515b1d6..ebf185fa30bc 100644
@@ -35,10 +36,10 @@ index 880b5515b1d6..ebf185fa30bc 100644
  
  #endif /* _ASM_X86_TEXT_PATCHING_H */
 diff --git a/arch/x86/kernel/ftrace.c b/arch/x86/kernel/ftrace.c
-index 0927bb158ffc..a4eea7bad4a1 100644
+index 76228525acd0..4b73f5937f41 100644
 --- a/arch/x86/kernel/ftrace.c
 +++ b/arch/x86/kernel/ftrace.c
-@@ -300,7 +300,6 @@ int ftrace_int3_handler(struct pt_regs *regs)
+@@ -310,7 +310,6 @@ int ftrace_int3_handler(struct pt_regs *regs)
  
  	ip = regs->ip - INT3_INSN_SIZE;
  
@@ -46,7 +47,7 @@ index 0927bb158ffc..a4eea7bad4a1 100644
  	if (ftrace_location(ip)) {
  		int3_emulate_call(regs, (unsigned long)ftrace_regs_caller);
  		return 1;
-@@ -312,12 +311,6 @@ int ftrace_int3_handler(struct pt_regs *regs)
+@@ -322,12 +321,6 @@ int ftrace_int3_handler(struct pt_regs *regs)
  		int3_emulate_call(regs, ftrace_update_func_call);
  		return 1;
  	}

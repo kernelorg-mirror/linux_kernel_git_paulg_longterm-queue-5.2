@@ -1,4 +1,4 @@
-From 55aedddb6149ab71bec9f050846855113977b033 Mon Sep 17 00:00:00 2001
+From 216401f82bef982978a472666f715ca2f4acc329 Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Thu, 11 Jul 2019 13:40:55 +0200
 Subject: [PATCH] x86/paravirt: Make read_cr2() CALLEE_SAVE
@@ -24,12 +24,13 @@ Cc: zhe.he@windriver.com
 Cc: joel@joelfernandes.org
 Cc: devel@etsukata.com
 Link: https://lkml.kernel.org/r/20190711114335.887392493@infradead.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/calling.h b/arch/x86/entry/calling.h
-index 9f1f9e3b8230..830bd984182b 100644
+index 7ce7ac9d9d3f..515c0ceeb4a3 100644
 --- a/arch/x86/entry/calling.h
 +++ b/arch/x86/entry/calling.h
-@@ -343,3 +343,9 @@ For 32-bit we have the following conventions - kernel is built with
+@@ -360,3 +360,9 @@ For 32-bit we have the following conventions - kernel is built with
  .Lafter_call_\@:
  #endif
  .endm
@@ -40,7 +41,7 @@ index 9f1f9e3b8230..830bd984182b 100644
 +#define GET_CR2_INTO(reg) _ASM_MOV %cr2, reg
 +#endif
 diff --git a/arch/x86/include/asm/paravirt.h b/arch/x86/include/asm/paravirt.h
-index c25c38a05c1c..5135282683d4 100644
+index d6f5ae2c79ab..dce26f1d13e1 100644
 --- a/arch/x86/include/asm/paravirt.h
 +++ b/arch/x86/include/asm/paravirt.h
 @@ -116,7 +116,7 @@ static inline void write_cr0(unsigned long x)
@@ -52,7 +53,7 @@ index c25c38a05c1c..5135282683d4 100644
  }
  
  static inline void write_cr2(unsigned long x)
-@@ -909,13 +909,7 @@ extern void default_banner(void);
+@@ -910,13 +910,7 @@ extern void default_banner(void);
  		  ANNOTATE_RETPOLINE_SAFE;				\
  		  call PARA_INDIRECT(pv_ops+PV_CPU_swapgs);		\
  		 )
@@ -66,7 +67,7 @@ index c25c38a05c1c..5135282683d4 100644
  #define USERGS_SYSRET64							\
  	PARA_SITE(PARA_PATCH(PV_CPU_usergs_sysret64),			\
  		  ANNOTATE_RETPOLINE_SAFE;				\
-@@ -929,9 +923,19 @@ extern void default_banner(void);
+@@ -930,9 +924,19 @@ extern void default_banner(void);
  		  call PARA_INDIRECT(pv_ops+PV_IRQ_save_fl);	    \
  		  PV_RESTORE_REGS(clobbers | CLBR_CALLEE_SAVE);)
  #endif
@@ -89,7 +90,7 @@ index c25c38a05c1c..5135282683d4 100644
  #endif /* __ASSEMBLY__ */
  #else  /* CONFIG_PARAVIRT */
 diff --git a/arch/x86/include/asm/paravirt_types.h b/arch/x86/include/asm/paravirt_types.h
-index 946f8f1f1efc..639b2df445ee 100644
+index 2474e434a6f7..8e46f1b764a3 100644
 --- a/arch/x86/include/asm/paravirt_types.h
 +++ b/arch/x86/include/asm/paravirt_types.h
 @@ -220,7 +220,7 @@ struct pv_mmu_ops {
@@ -137,7 +138,7 @@ index bcd206c8ac90..0e2d72929a8c 100644
  	andl %eax,%eax
  	jz 20f			/* All good */
 diff --git a/arch/x86/kernel/paravirt.c b/arch/x86/kernel/paravirt.c
-index 98039d7fb998..0aa6256eedd8 100644
+index 06f6bb48d018..f8ea3a00bdd9 100644
 --- a/arch/x86/kernel/paravirt.c
 +++ b/arch/x86/kernel/paravirt.c
 @@ -370,7 +370,7 @@ struct paravirt_patch_template pv_ops = {
@@ -150,7 +151,7 @@ index 98039d7fb998..0aa6256eedd8 100644
  	.mmu.read_cr3		= __native_read_cr3,
  	.mmu.write_cr3		= native_write_cr3,
 diff --git a/arch/x86/xen/enlighten_pv.c b/arch/x86/xen/enlighten_pv.c
-index 4722ba2966ac..26b63d051bda 100644
+index 30c14cb343fc..896cfd22cfda 100644
 --- a/arch/x86/xen/enlighten_pv.c
 +++ b/arch/x86/xen/enlighten_pv.c
 @@ -998,7 +998,8 @@ void __init xen_setup_vcpu_info_placement(void)
@@ -164,7 +165,7 @@ index 4722ba2966ac..26b63d051bda 100644
  }
  
 diff --git a/arch/x86/xen/mmu_pv.c b/arch/x86/xen/mmu_pv.c
-index f6e5eeecfc69..26e8b326966d 100644
+index beb44e22afdf..bda8700cd8c6 100644
 --- a/arch/x86/xen/mmu_pv.c
 +++ b/arch/x86/xen/mmu_pv.c
 @@ -1307,16 +1307,6 @@ static void xen_write_cr2(unsigned long cr2)

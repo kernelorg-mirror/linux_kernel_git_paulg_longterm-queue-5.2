@@ -1,4 +1,4 @@
-From 7652ac92018536eb807b6c2130100c85f1ba7e3b Mon Sep 17 00:00:00 2001
+From bf8b9dd0d0bf8d1ccd5814cdfdf2aa856ab62e8f Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Wed, 10 Jul 2019 21:42:46 +0200
 Subject: [PATCH] x86/asm: Move native_write_cr0/4() out of line
@@ -33,12 +33,13 @@ Tested-by: Xi Ruoyao <xry111@mengyan1223.wang>
 Acked-by: Kees Cook <keescook@chromium.org>
 Acked-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/alpine.DEB.2.21.1907102140340.1758@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/processor.h b/arch/x86/include/asm/processor.h
-index 3eab6ece52b4..6e0a3b43d027 100644
+index 7781114574f0..5024aa0f82a7 100644
 --- a/arch/x86/include/asm/processor.h
 +++ b/arch/x86/include/asm/processor.h
-@@ -741,6 +741,7 @@ extern void load_direct_gdt(int);
+@@ -738,6 +738,7 @@ extern void load_direct_gdt(int);
  extern void load_fixmap_gdt(int);
  extern void load_percpu_segment(int);
  extern void cpu_init(void);
@@ -113,7 +114,7 @@ index b2e84d113f2a..219be88a59d2 100644
  #ifdef CONFIG_X86_64
  static inline unsigned long native_read_cr8(void)
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 309b6b9b49d4..11472178e17f 100644
+index 71a35503c4a9..f6bc5b879e51 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
 @@ -366,10 +366,62 @@ static __always_inline void setup_umip(struct cpuinfo_x86 *c)
@@ -183,7 +184,7 @@ index 309b6b9b49d4..11472178e17f 100644
  
  /*
   * Once CPU feature detection is finished (and boot params have been
-@@ -1723,12 +1775,6 @@ void cpu_init(void)
+@@ -1759,12 +1811,6 @@ void cpu_init(void)
  
  	wait_for_master_cpu(cpu);
  
@@ -196,7 +197,7 @@ index 309b6b9b49d4..11472178e17f 100644
  	if (cpu)
  		load_ucode_ap();
  
-@@ -1823,12 +1869,6 @@ void cpu_init(void)
+@@ -1859,12 +1905,6 @@ void cpu_init(void)
  
  	wait_for_master_cpu(cpu);
  
@@ -210,10 +211,10 @@ index 309b6b9b49d4..11472178e17f 100644
  
  	pr_info("Initializing CPU#%d\n", cpu);
 diff --git a/arch/x86/kernel/smpboot.c b/arch/x86/kernel/smpboot.c
-index f78801114ee1..259d1d2be076 100644
+index 1af7a2d89419..0bacaeaeeac4 100644
 --- a/arch/x86/kernel/smpboot.c
 +++ b/arch/x86/kernel/smpboot.c
-@@ -210,28 +210,16 @@ static int enable_start_cpu0;
+@@ -205,28 +205,16 @@ static int enable_start_cpu0;
   */
  static void notrace start_secondary(void *unused)
  {
@@ -244,7 +245,7 @@ index f78801114ee1..259d1d2be076 100644
  #endif
  	load_current_idt();
 diff --git a/arch/x86/xen/smp_pv.c b/arch/x86/xen/smp_pv.c
-index 77d81c1a63e9..802ee5bba66c 100644
+index 590fcf863006..72e658c0c7c6 100644
 --- a/arch/x86/xen/smp_pv.c
 +++ b/arch/x86/xen/smp_pv.c
 @@ -58,6 +58,7 @@ static void cpu_bringup(void)
