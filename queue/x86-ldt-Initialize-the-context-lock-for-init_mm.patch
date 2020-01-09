@@ -1,0 +1,38 @@
+From 39ca5fb4920a96eeab478be2cfa6a2369fef6b02 Mon Sep 17 00:00:00 2001
+From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
+Date: Mon, 1 Jul 2019 19:33:54 +0200
+Subject: [PATCH] x86/ldt: Initialize the context lock for init_mm
+
+commit 39ca5fb4920a96eeab478be2cfa6a2369fef6b02 upstream.
+
+The mutex mm->context->lock for init_mm is not initialized for init_mm.
+This wasn't a problem because it remained unused. This changed however
+since commit
+	4fc19708b165c ("x86/alternatives: Initialize temporary mm for patching")
+
+Initialize the mutex for init_mm.
+
+Fixes: 4fc19708b165c ("x86/alternatives: Initialize temporary mm for patching")
+Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
+Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
+Reviewed-by: Nadav Amit <namit@vmware.com>
+Cc: Peter Zijlstra <peterz@infradead.org>
+Cc: Andy Lutomirski <luto@kernel.org>
+Link: https://lkml.kernel.org/r/20190701173354.2pe62hhliok2afea@linutronix.de
+Signed-off-by: Ingo Molnar <mingo@kernel.org>
+
+diff --git a/arch/x86/include/asm/mmu.h b/arch/x86/include/asm/mmu.h
+index 5ff3e8af2c20..e78c7db87801 100644
+--- a/arch/x86/include/asm/mmu.h
++++ b/arch/x86/include/asm/mmu.h
+@@ -59,6 +59,7 @@ typedef struct {
+ #define INIT_MM_CONTEXT(mm)						\
+ 	.context = {							\
+ 		.ctx_id = 1,						\
++		.lock = __MUTEX_INITIALIZER(mm.context.lock),		\
+ 	}
+ 
+ void leave_mm(int cpu);
+-- 
+2.7.4
+
