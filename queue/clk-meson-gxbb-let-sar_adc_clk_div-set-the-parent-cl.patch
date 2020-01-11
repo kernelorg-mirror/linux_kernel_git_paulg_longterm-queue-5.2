@@ -1,4 +1,4 @@
-From 44b09b11b813b8550e6b976ea51593bc23bba8d1 Mon Sep 17 00:00:00 2001
+From 5f8598d52ddc0221849eb96dbc3f770a61e9dc87 Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Sat, 21 Sep 2019 17:04:11 +0200
 Subject: [PATCH] clk: meson: gxbb: let sar_adc_clk_div set the parent clock
@@ -20,12 +20,12 @@ Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 
 diff --git a/drivers/clk/meson/gxbb.c b/drivers/clk/meson/gxbb.c
-index 7cfb998eeb3e..1f9c056e684c 100644
+index 29ffb4fde714..f84feb8ec662 100644
 --- a/drivers/clk/meson/gxbb.c
 +++ b/drivers/clk/meson/gxbb.c
-@@ -935,6 +935,7 @@ static struct clk_regmap gxbb_sar_adc_clk_div = {
- 			&gxbb_sar_adc_clk_sel.hw
- 		},
+@@ -871,6 +871,7 @@ static struct clk_regmap gxbb_sar_adc_clk_div = {
+ 		.ops = &clk_regmap_divider_ops,
+ 		.parent_names = (const char *[]){ "sar_adc_clk_sel" },
  		.num_parents = 1,
 +		.flags = CLK_SET_RATE_PARENT,
  	},
