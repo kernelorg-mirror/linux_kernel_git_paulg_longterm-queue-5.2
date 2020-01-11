@@ -1,4 +1,4 @@
-From 1ed012f6fd83e7ee7efd22e2c32f23efff015b30 Mon Sep 17 00:00:00 2001
+From f079e65badc7baa36102a38afaeab3f4a80f77d7 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Mon, 4 Nov 2019 14:52:41 +0100
 Subject: [PATCH] netfilter: nf_tables: bogus EOPNOTSUPP on basechain update
@@ -13,15 +13,15 @@ EOPNOTSUPP in the basechain case if the offload flag is set on.
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index aa26841ad9a1..712a428509ad 100644
+index 4d8714d78192..507c814c5427 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -1922,6 +1922,7 @@ static int nf_tables_newchain(struct net *net, struct sock *nlsk,
+@@ -1911,6 +1911,7 @@ static int nf_tables_newchain(struct net *net, struct sock *nlsk,
  		if (nlh->nlmsg_flags & NLM_F_REPLACE)
  			return -EOPNOTSUPP;
  
 +		flags |= chain->flags & NFT_BASE_CHAIN;
- 		return nf_tables_updchain(&ctx, genmask, policy, flags);
+ 		return nf_tables_updchain(&ctx, genmask, policy);
  	}
  
 -- 
