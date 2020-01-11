@@ -1,4 +1,4 @@
-From b23c0742c2ce7e33ed79d10e451f70fdb5ca85d1 Mon Sep 17 00:00:00 2001
+From 5fd8c91fe3b1dfe05311fe36f498087e1340726d Mon Sep 17 00:00:00 2001
 From: Florian Westphal <fw@strlen.de>
 Date: Sun, 3 Nov 2019 20:54:28 +0100
 Subject: [PATCH] bridge: ebtables: don't crash when using dnat target in
@@ -19,7 +19,7 @@ Signed-off-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/net/bridge/netfilter/ebt_dnat.c b/net/bridge/netfilter/ebt_dnat.c
-index ed91ea31978a..12a4f4d93681 100644
+index eeae23a73c6a..d448846111e7 100644
 --- a/net/bridge/netfilter/ebt_dnat.c
 +++ b/net/bridge/netfilter/ebt_dnat.c
 @@ -20,7 +20,6 @@ static unsigned int
@@ -28,7 +28,7 @@ index ed91ea31978a..12a4f4d93681 100644
  	const struct ebt_nat_info *info = par->targinfo;
 -	struct net_device *dev;
  
- 	if (skb_ensure_writable(skb, ETH_ALEN))
+ 	if (!skb_make_writable(skb, 0))
  		return EBT_DROP;
 @@ -33,10 +32,22 @@ ebt_dnat_tg(struct sk_buff *skb, const struct xt_action_param *par)
  		else
