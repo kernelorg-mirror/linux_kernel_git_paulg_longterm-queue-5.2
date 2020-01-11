@@ -1,4 +1,4 @@
-From c9f7567aff31348a3dcf54845f7e389f5df0c0c1 Mon Sep 17 00:00:00 2001
+From c28c8b950ab1a90fdcf502063483209837f6b528 Mon Sep 17 00:00:00 2001
 From: Marek Szyprowski <m.szyprowski@samsung.com>
 Date: Wed, 23 Oct 2019 09:41:18 +0200
 Subject: [PATCH] clk: samsung: exynos542x: Move G3D subsystem clocks to its
@@ -24,19 +24,18 @@ Acked-by: Krzysztof Kozlowski <krzk@kernel.org>
 Signed-off-by: Sylwester Nawrocki <s.nawrocki@samsung.com>
 
 diff --git a/drivers/clk/samsung/clk-exynos5420.c b/drivers/clk/samsung/clk-exynos5420.c
-index 7670cc596c74..dfa862d55246 100644
+index 893697e00d2a..1e871e72b484 100644
 --- a/drivers/clk/samsung/clk-exynos5420.c
 +++ b/drivers/clk/samsung/clk-exynos5420.c
-@@ -1172,8 +1172,6 @@ static const struct samsung_gate_clock exynos5x_gate_clks[] __initconst = {
+@@ -1149,7 +1149,6 @@ static const struct samsung_gate_clock exynos5x_gate_clks[] __initconst = {
  	GATE(CLK_SCLK_ISP_SENSOR2, "sclk_isp_sensor2", "dout_isp_sensor2",
  			GATE_TOP_SCLK_ISP, 12, CLK_SET_RATE_PARENT, 0),
  
 -	GATE(CLK_G3D, "g3d", "mout_user_aclk_g3d", GATE_IP_G3D, 9, 0, 0),
--
- 	/* CDREX */
- 	GATE(CLK_CLKM_PHY0, "clkm_phy0", "dout_sclk_cdrex",
- 			GATE_BUS_CDREX0, 0, 0, 0),
-@@ -1248,6 +1246,15 @@ static struct exynos5_subcmu_reg_dump exynos5x_gsc_suspend_regs[] = {
+ };
+ 
+ static const struct samsung_div_clock exynos5x_disp_div_clks[] __initconst = {
+@@ -1199,6 +1198,15 @@ static struct exynos5_subcmu_reg_dump exynos5x_gsc_suspend_regs[] = {
  	{ DIV2_RATIO0, 0, 0x30 },	/* DIV dout_gscl_blk_300 */
  };
  
@@ -52,7 +51,7 @@ index 7670cc596c74..dfa862d55246 100644
  static const struct samsung_div_clock exynos5x_mfc_div_clks[] __initconst = {
  	DIV(0, "dout_mfc_blk", "mout_user_aclk333", DIV4_RATIO, 0, 2),
  };
-@@ -1320,6 +1327,14 @@ static const struct exynos5_subcmu_info exynos5x_gsc_subcmu = {
+@@ -1271,6 +1279,14 @@ static const struct exynos5_subcmu_info exynos5x_gsc_subcmu = {
  	.pd_name	= "GSC",
  };
  
@@ -67,7 +66,7 @@ index 7670cc596c74..dfa862d55246 100644
  static const struct exynos5_subcmu_info exynos5x_mfc_subcmu = {
  	.div_clks	= exynos5x_mfc_div_clks,
  	.nr_div_clks	= ARRAY_SIZE(exynos5x_mfc_div_clks),
-@@ -1351,6 +1366,7 @@ static const struct exynos5_subcmu_info exynos5800_mau_subcmu = {
+@@ -1302,6 +1318,7 @@ static const struct exynos5_subcmu_info exynos5800_mau_subcmu = {
  static const struct exynos5_subcmu_info *exynos5x_subcmus[] = {
  	&exynos5x_disp_subcmu,
  	&exynos5x_gsc_subcmu,
@@ -75,7 +74,7 @@ index 7670cc596c74..dfa862d55246 100644
  	&exynos5x_mfc_subcmu,
  	&exynos5x_mscl_subcmu,
  };
-@@ -1358,6 +1374,7 @@ static const struct exynos5_subcmu_info *exynos5x_subcmus[] = {
+@@ -1309,6 +1326,7 @@ static const struct exynos5_subcmu_info *exynos5x_subcmus[] = {
  static const struct exynos5_subcmu_info *exynos5800_subcmus[] = {
  	&exynos5x_disp_subcmu,
  	&exynos5x_gsc_subcmu,
