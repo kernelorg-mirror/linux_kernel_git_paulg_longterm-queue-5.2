@@ -1,4 +1,4 @@
-From 1289975643f4cdecb071dc641059a47679fd170f Mon Sep 17 00:00:00 2001
+From 64d03d42f51fc3e1cc93caf446c47f3845456881 Mon Sep 17 00:00:00 2001
 From: Jozsef Kadlecsik <kadlec@blackhole.kfki.hu>
 Date: Fri, 1 Nov 2019 17:13:18 +0100
 Subject: [PATCH] netfilter: ipset: Fix nla_policies to fully support
@@ -13,7 +13,7 @@ not support strict mode and convert from deprecated parsings to verified ones.
 Signed-off-by: Jozsef Kadlecsik <kadlec@netfilter.org>
 
 diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
-index e7288eab7512..d73d1828216a 100644
+index 7c7416e9b5de..e11e18d5b6fb 100644
 --- a/net/netfilter/ipset/ip_set_core.c
 +++ b/net/netfilter/ipset/ip_set_core.c
 @@ -296,7 +296,8 @@ ip_set_get_ipaddr4(struct nlattr *nla,  __be32 *ipaddr)
@@ -87,7 +87,7 @@ index e7288eab7512..d73d1828216a 100644
  
  		if (ret) {
  			nlmsg_free(skb2);
-@@ -1596,7 +1607,9 @@ static int ip_set_ad(struct net *net, struct sock *ctnl,
+@@ -1594,7 +1605,9 @@ static int ip_set_uadd(struct net *net, struct sock *ctnl, struct sk_buff *skb,
  
  	use_lineno = !!attr[IPSET_ATTR_LINENO];
  	if (attr[IPSET_ATTR_DATA]) {
@@ -96,19 +96,19 @@ index e7288eab7512..d73d1828216a 100644
 +				     attr[IPSET_ATTR_DATA],
 +				     set->type->adt_policy, NULL))
  			return -IPSET_ERR_PROTOCOL;
- 		ret = call_ad(ctnl, skb, set, tb, adt, flags,
+ 		ret = call_ad(ctnl, skb, set, tb, IPSET_ADD, flags,
  			      use_lineno);
-@@ -1606,7 +1619,8 @@ static int ip_set_ad(struct net *net, struct sock *ctnl,
- 		nla_for_each_nested(nla, attr[IPSET_ATTR_ADT], nla_rem) {
+@@ -1605,7 +1618,8 @@ static int ip_set_uadd(struct net *net, struct sock *ctnl, struct sk_buff *skb,
+ 			memset(tb, 0, sizeof(tb));
  			if (nla_type(nla) != IPSET_ATTR_DATA ||
  			    !flag_nested(nla) ||
 -			    nla_parse_nested_deprecated(tb, IPSET_ATTR_ADT_MAX, nla, set->type->adt_policy, NULL))
 +			    nla_parse_nested(tb, IPSET_ATTR_ADT_MAX, nla,
 +					     set->type->adt_policy, NULL))
  				return -IPSET_ERR_PROTOCOL;
- 			ret = call_ad(ctnl, skb, set, tb, adt,
+ 			ret = call_ad(ctnl, skb, set, tb, IPSET_ADD,
  				      flags, use_lineno);
-@@ -1655,7 +1669,8 @@ static int ip_set_utest(struct net *net, struct sock *ctnl, struct sk_buff *skb,
+@@ -1688,7 +1702,8 @@ static int ip_set_utest(struct net *net, struct sock *ctnl, struct sk_buff *skb,
  	if (!set)
  		return -ENOENT;
  
@@ -118,7 +118,7 @@ index e7288eab7512..d73d1828216a 100644
  		return -IPSET_ERR_PROTOCOL;
  
  	rcu_read_lock_bh();
-@@ -1961,7 +1976,7 @@ static const struct nfnl_callback ip_set_netlink_subsys_cb[IPSET_MSG_MAX] = {
+@@ -1994,7 +2009,7 @@ static const struct nfnl_callback ip_set_netlink_subsys_cb[IPSET_MSG_MAX] = {
  	[IPSET_CMD_LIST]	= {
  		.call		= ip_set_dump,
  		.attr_count	= IPSET_ATTR_CMD_MAX,
@@ -128,10 +128,10 @@ index e7288eab7512..d73d1828216a 100644
  	[IPSET_CMD_SAVE]	= {
  		.call		= ip_set_dump,
 diff --git a/net/netfilter/ipset/ip_set_hash_net.c b/net/netfilter/ipset/ip_set_hash_net.c
-index c259cbc3ef45..3d932de0ad29 100644
+index 06c91e49bf25..471e69928e8e 100644
 --- a/net/netfilter/ipset/ip_set_hash_net.c
 +++ b/net/netfilter/ipset/ip_set_hash_net.c
-@@ -368,6 +368,7 @@ static struct ip_set_type hash_net_type __read_mostly = {
+@@ -369,6 +369,7 @@ static struct ip_set_type hash_net_type __read_mostly = {
  		[IPSET_ATTR_IP_TO]	= { .type = NLA_NESTED },
  		[IPSET_ATTR_CIDR]	= { .type = NLA_U8 },
  		[IPSET_ATTR_TIMEOUT]	= { .type = NLA_U32 },
@@ -140,7 +140,7 @@ index c259cbc3ef45..3d932de0ad29 100644
  		[IPSET_ATTR_BYTES]	= { .type = NLA_U64 },
  		[IPSET_ATTR_PACKETS]	= { .type = NLA_U64 },
 diff --git a/net/netfilter/ipset/ip_set_hash_netnet.c b/net/netfilter/ipset/ip_set_hash_netnet.c
-index a3ae69bfee66..4398322fad59 100644
+index 832e4f5491cb..975ba1892ae4 100644
 --- a/net/netfilter/ipset/ip_set_hash_netnet.c
 +++ b/net/netfilter/ipset/ip_set_hash_netnet.c
 @@ -476,6 +476,7 @@ static struct ip_set_type hash_netnet_type __read_mostly = {
