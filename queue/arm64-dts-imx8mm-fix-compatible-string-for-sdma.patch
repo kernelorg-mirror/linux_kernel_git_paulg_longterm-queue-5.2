@@ -1,0 +1,48 @@
+From e346ff93f02b1ba81e976d4e67ec56582dbdf7f1 Mon Sep 17 00:00:00 2001
+From: Shengjiu Wang <shengjiu.wang@nxp.com>
+Date: Fri, 25 Oct 2019 16:39:23 +0800
+Subject: [PATCH] arm64: dts: imx8mm: fix compatible string for sdma
+
+commit e346ff93f02b1ba81e976d4e67ec56582dbdf7f1 upstream.
+
+SDMA in i.MX8MM should use same configuration as i.MX8MQ
+So need to change compatible string to be "fsl,imx8mq-sdma".
+
+Fixes: a05ea40eb384 ("arm64: dts: imx: Add i.mx8mm dtsi support")
+Signed-off-by: Shengjiu Wang <shengjiu.wang@nxp.com>
+Signed-off-by: Shawn Guo <shawnguo@kernel.org>
+
+diff --git a/arch/arm64/boot/dts/freescale/imx8mm.dtsi b/arch/arm64/boot/dts/freescale/imx8mm.dtsi
+index 58b8cd06cae7..23c8fad7932b 100644
+--- a/arch/arm64/boot/dts/freescale/imx8mm.dtsi
++++ b/arch/arm64/boot/dts/freescale/imx8mm.dtsi
+@@ -394,7 +394,7 @@
+ 			};
+ 
+ 			sdma2: dma-controller@302c0000 {
+-				compatible = "fsl,imx8mm-sdma", "fsl,imx7d-sdma";
++				compatible = "fsl,imx8mm-sdma", "fsl,imx8mq-sdma";
+ 				reg = <0x302c0000 0x10000>;
+ 				interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
+ 				clocks = <&clk IMX8MM_CLK_SDMA2_ROOT>,
+@@ -405,7 +405,7 @@
+ 			};
+ 
+ 			sdma3: dma-controller@302b0000 {
+-				compatible = "fsl,imx8mm-sdma", "fsl,imx7d-sdma";
++				compatible = "fsl,imx8mm-sdma", "fsl,imx8mq-sdma";
+ 				reg = <0x302b0000 0x10000>;
+ 				interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>;
+ 				clocks = <&clk IMX8MM_CLK_SDMA3_ROOT>,
+@@ -737,7 +737,7 @@
+ 			};
+ 
+ 			sdma1: dma-controller@30bd0000 {
+-				compatible = "fsl,imx8mm-sdma", "fsl,imx7d-sdma";
++				compatible = "fsl,imx8mm-sdma", "fsl,imx8mq-sdma";
+ 				reg = <0x30bd0000 0x10000>;
+ 				interrupts = <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>;
+ 				clocks = <&clk IMX8MM_CLK_SDMA1_ROOT>,
+-- 
+2.7.4
+
