@@ -1,4 +1,4 @@
-From 32085f25d7b68404055f3525c780142fc72e543f Mon Sep 17 00:00:00 2001
+From d498f499d9589dd9b825f55ffbde09b0e7fe7ce2 Mon Sep 17 00:00:00 2001
 From: David Bauer <mail@david-bauer.net>
 Date: Fri, 22 Nov 2019 22:44:51 +0100
 Subject: [PATCH] mdio_bus: don't use managed reset-controller
@@ -20,10 +20,10 @@ Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/phy/mdio_bus.c b/drivers/net/phy/mdio_bus.c
-index dbacb0031877..229e480179ff 100644
+index bd04fe762056..909b6add61a4 100644
 --- a/drivers/net/phy/mdio_bus.c
 +++ b/drivers/net/phy/mdio_bus.c
-@@ -62,8 +62,8 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
+@@ -66,8 +66,8 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
  	struct reset_control *reset = NULL;
  
  	if (mdiodev->dev.of_node)
@@ -31,10 +31,10 @@ index dbacb0031877..229e480179ff 100644
 -							 "phy");
 +		reset = of_reset_control_get_exclusive(mdiodev->dev.of_node,
 +						       "phy");
- 	if (IS_ERR(reset)) {
- 		if (PTR_ERR(reset) == -ENOENT || PTR_ERR(reset) == -ENOTSUPP)
- 			reset = NULL;
-@@ -107,6 +107,8 @@ int mdiobus_unregister_device(struct mdio_device *mdiodev)
+ 	if (PTR_ERR(reset) == -ENOENT ||
+ 	    PTR_ERR(reset) == -ENOTSUPP)
+ 		reset = NULL;
+@@ -110,6 +110,8 @@ int mdiobus_unregister_device(struct mdio_device *mdiodev)
  	if (mdiodev->bus->mdio_map[mdiodev->addr] != mdiodev)
  		return -EINVAL;
  
