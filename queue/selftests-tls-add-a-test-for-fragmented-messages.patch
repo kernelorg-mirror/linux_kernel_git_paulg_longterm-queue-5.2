@@ -1,4 +1,4 @@
-From 65190f77424d7b82c4aad7326c9cce6bd91a2fcc Mon Sep 17 00:00:00 2001
+From c1a5c78870d0410b9c3614b2dd0d167bc048cf93 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Wed, 27 Nov 2019 12:16:42 -0800
 Subject: [PATCH] selftests/tls: add a test for fragmented messages
@@ -13,10 +13,10 @@ Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/tools/testing/selftests/net/tls.c b/tools/testing/selftests/net/tls.c
-index 1c8f194d6556..46abcae47dee 100644
+index dbf9fb7eb5a8..42cfd3f6a492 100644
 --- a/tools/testing/selftests/net/tls.c
 +++ b/tools/testing/selftests/net/tls.c
-@@ -268,6 +268,38 @@ TEST_F(tls, sendmsg_single)
+@@ -184,6 +184,38 @@ TEST_F(tls, sendmsg_single)
  	EXPECT_EQ(memcmp(buf, test_str, send_len), 0);
  }
  
@@ -55,7 +55,7 @@ index 1c8f194d6556..46abcae47dee 100644
  TEST_F(tls, sendmsg_large)
  {
  	void *mem = malloc(16384);
-@@ -694,6 +726,34 @@ TEST_F(tls, recv_lowat)
+@@ -610,6 +642,34 @@ TEST_F(tls, recv_lowat)
  	EXPECT_EQ(memcmp(send_mem, recv_mem + 10, 5), 0);
  }
  
@@ -87,9 +87,9 @@ index 1c8f194d6556..46abcae47dee 100644
 +	EXPECT_EQ(errno, EMSGSIZE);
 +}
 +
- TEST_F(tls, bidir)
+ TEST_F(tls, pollin)
  {
- 	char const *test_str = "test_read";
+ 	char const *test_str = "test_poll";
 -- 
 2.7.4
 
