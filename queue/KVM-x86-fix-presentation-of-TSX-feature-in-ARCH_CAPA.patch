@@ -1,4 +1,4 @@
-From cbbaa2727aa3ae9e0a844803da7cef7fd3b94f2b Mon Sep 17 00:00:00 2001
+From 7d9e7e467a5cad175c125bed6f2d57f4039c9c8f Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Mon, 18 Nov 2019 18:58:26 +0100
 Subject: [PATCH] KVM: x86: fix presentation of TSX feature in
@@ -17,10 +17,10 @@ Tested-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 5d530521f11d..6ea735d632e9 100644
+index a58e2fe1103d..55dbffd738a6 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -1327,12 +1327,18 @@ static u64 kvm_get_arch_capabilities(void)
+@@ -1265,10 +1265,15 @@ u64 kvm_get_arch_capabilities(void)
  	 * If TSX is disabled on the system, guests are also mitigated against
  	 * TAA and clear CPU buffer mitigation is not required for guests.
  	 */
@@ -37,10 +37,7 @@ index 5d530521f11d..6ea735d632e9 100644
 +	data &= ~ARCH_CAP_TSX_CTRL_MSR;
  	return data;
  }
-+EXPORT_SYMBOL_GPL(kvm_get_arch_capabilities);
- 
- static int kvm_get_msr_feature(struct kvm_msr_entry *msr)
- {
+ EXPORT_SYMBOL_GPL(kvm_get_arch_capabilities);
 -- 
 2.7.4
 
