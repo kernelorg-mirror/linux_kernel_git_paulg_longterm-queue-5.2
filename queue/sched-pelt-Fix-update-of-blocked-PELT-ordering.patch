@@ -1,4 +1,4 @@
-From b90f7c9d2198d789709390280a43e0a46345682b Mon Sep 17 00:00:00 2001
+From 15cb3c1abcc271394ab73dcddd594b84e2a205d5 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Wed, 30 Oct 2019 12:18:29 +0100
 Subject: [PATCH] sched/pelt: Fix update of blocked PELT ordering
@@ -26,10 +26,10 @@ Link: https://lkml.kernel.org/r/1572434309-32512-1-git-send-email-vincent.guitto
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 22a2fed29054..69a81a5709ff 100644
+index 46ec31450b90..866dd0cbc920 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -7548,6 +7548,19 @@ static void update_blocked_averages(int cpu)
+@@ -7755,6 +7755,19 @@ static void update_blocked_averages(int cpu)
  	update_rq_clock(rq);
  
  	/*
@@ -49,7 +49,7 @@ index 22a2fed29054..69a81a5709ff 100644
  	 * Iterates the task_group tree in a bottom up fashion, see
  	 * list_add_leaf_cfs_rq() for details.
  	 */
-@@ -7574,14 +7587,6 @@ static void update_blocked_averages(int cpu)
+@@ -7781,14 +7794,6 @@ static void update_blocked_averages(int cpu)
  			done = false;
  	}
  
@@ -61,10 +61,10 @@ index 22a2fed29054..69a81a5709ff 100644
 -	if (others_have_blocked(rq))
 -		done = false;
 -
- 	update_blocked_load_status(rq, !done);
- 	rq_unlock_irqrestore(rq, &rf);
- }
-@@ -7642,12 +7647,18 @@ static inline void update_blocked_averages(int cpu)
+ #ifdef CONFIG_NO_HZ_COMMON
+ 	rq->last_blocked_load_update_tick = jiffies;
+ 	if (done)
+@@ -7853,12 +7858,18 @@ static inline void update_blocked_averages(int cpu)
  
  	rq_lock_irqsave(rq, &rf);
  	update_rq_clock(rq);
@@ -81,9 +81,9 @@ index 22a2fed29054..69a81a5709ff 100644
 +
 +	update_cfs_rq_load_avg(cfs_rq_clock_pelt(cfs_rq), cfs_rq);
 +
- 	update_blocked_load_status(rq, cfs_rq_has_blocked(cfs_rq) || others_have_blocked(rq));
- 	rq_unlock_irqrestore(rq, &rf);
- }
+ #ifdef CONFIG_NO_HZ_COMMON
+ 	rq->last_blocked_load_update_tick = jiffies;
+ 	if (!cfs_rq_has_blocked(cfs_rq) && !others_have_blocked(rq))
 -- 
 2.7.4
 
