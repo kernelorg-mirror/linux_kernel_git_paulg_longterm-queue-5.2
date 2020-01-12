@@ -1,4 +1,4 @@
-From aea8cfb35a82d6c2f3517c86694933ba766635e5 Mon Sep 17 00:00:00 2001
+From 6520c553c0b8551a2a5c61ae22037afa6021ecbe Mon Sep 17 00:00:00 2001
 From: Yunsheng Lin <linyunsheng@huawei.com>
 Date: Thu, 14 Nov 2019 10:32:40 +0800
 Subject: [PATCH] net: hns3: reallocate SSU' buffer size when pfc_en changes
@@ -18,20 +18,20 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_dcb.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_dcb.c
-index c063301d6060..8b42caed14fd 100644
+index 1161361a973b..39b1f2e6199e 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_dcb.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_dcb.c
-@@ -318,6 +318,7 @@ static int hclge_ieee_setpfc(struct hnae3_handle *h, struct ieee_pfc *pfc)
- 	struct net_device *netdev = h->kinfo.netdev;
+@@ -302,6 +302,7 @@ static int hclge_ieee_setpfc(struct hnae3_handle *h, struct ieee_pfc *pfc)
+ 	struct hclge_vport *vport = hclge_get_vport(h);
  	struct hclge_dev *hdev = vport->back;
  	u8 i, j, pfc_map, *prio_tc;
 +	int ret;
  
  	if (!(hdev->dcbx_cap & DCB_CAP_DCBX_VER_IEEE) ||
  	    hdev->flag & HCLGE_FLAG_MQPRIO_ENABLE)
-@@ -347,7 +348,21 @@ static int hclge_ieee_setpfc(struct hnae3_handle *h, struct ieee_pfc *pfc)
- 
- 	hclge_tm_pfc_info_update(hdev);
+@@ -325,7 +326,21 @@ static int hclge_ieee_setpfc(struct hnae3_handle *h, struct ieee_pfc *pfc)
+ 	hdev->tm_info.hw_pfc_map = pfc_map;
+ 	hdev->tm_info.pfc_en = pfc->pfc_en;
  
 -	return hclge_pause_setup_hw(hdev, false);
 +	ret = hclge_pause_setup_hw(hdev, false);
