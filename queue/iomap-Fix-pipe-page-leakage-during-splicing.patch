@@ -1,4 +1,4 @@
-From 419e9c38aa075ed0cd3c13d47e15954b686bcdb6 Mon Sep 17 00:00:00 2001
+From 5e7f1d478b35b7bfaed963d9043fd2b6083bf4db Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Thu, 21 Nov 2019 16:14:38 -0800
 Subject: [PATCH] iomap: Fix pipe page leakage during splicing
@@ -24,11 +24,11 @@ Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 
-diff --git a/fs/iomap/direct-io.c b/fs/iomap/direct-io.c
-index b77ec2acb066..420c0c82f0ac 100644
---- a/fs/iomap/direct-io.c
-+++ b/fs/iomap/direct-io.c
-@@ -502,8 +502,15 @@ iomap_dio_rw(struct kiocb *iocb, struct iov_iter *iter,
+diff --git a/fs/iomap.c b/fs/iomap.c
+index da961fca3180..d5b222867edf 100644
+--- a/fs/iomap.c
++++ b/fs/iomap.c
+@@ -1933,8 +1933,15 @@ iomap_dio_rw(struct kiocb *iocb, struct iov_iter *iter,
  		}
  		pos += ret;
  
