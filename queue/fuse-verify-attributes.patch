@@ -1,4 +1,4 @@
-From eb59bd17d2fa6e5e84fba61a5ebdea984222e6d5 Mon Sep 17 00:00:00 2001
+From d96e0bd67acad82684523828383edc27bc495444 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Tue, 12 Nov 2019 11:49:04 +0100
 Subject: [PATCH] fuse: verify attributes
@@ -19,10 +19,10 @@ Cc: <stable@vger.kernel.org> # v2.6.14
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
 
 diff --git a/fs/fuse/dir.c b/fs/fuse/dir.c
-index 54d638f9ba1c..ca4ddbe21ec0 100644
+index f57d2449b7a9..2d417bf778ef 100644
 --- a/fs/fuse/dir.c
 +++ b/fs/fuse/dir.c
-@@ -248,7 +248,8 @@ static int fuse_dentry_revalidate(struct dentry *entry, unsigned int flags)
+@@ -214,7 +214,8 @@ static int fuse_dentry_revalidate(struct dentry *entry, unsigned int flags)
  		kfree(forget);
  		if (ret == -ENOMEM)
  			goto out;
@@ -32,7 +32,7 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  			goto invalid;
  
  		forget_all_cached_acls(inode);
-@@ -319,6 +320,12 @@ int fuse_valid_type(int m)
+@@ -272,6 +273,12 @@ int fuse_valid_type(int m)
  		S_ISBLK(m) || S_ISFIFO(m) || S_ISSOCK(m);
  }
  
@@ -45,7 +45,7 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  int fuse_lookup_name(struct super_block *sb, u64 nodeid, const struct qstr *name,
  		     struct fuse_entry_out *outarg, struct inode **inode)
  {
-@@ -350,7 +357,7 @@ int fuse_lookup_name(struct super_block *sb, u64 nodeid, const struct qstr *name
+@@ -303,7 +310,7 @@ int fuse_lookup_name(struct super_block *sb, u64 nodeid, const struct qstr *name
  	err = -EIO;
  	if (!outarg->nodeid)
  		goto out_put_forget;
@@ -54,7 +54,7 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  		goto out_put_forget;
  
  	*inode = fuse_iget(sb, outarg->nodeid, outarg->generation,
-@@ -475,7 +482,8 @@ static int fuse_create_open(struct inode *dir, struct dentry *entry,
+@@ -427,7 +434,8 @@ static int fuse_create_open(struct inode *dir, struct dentry *entry,
  		goto out_free_ff;
  
  	err = -EIO;
@@ -64,7 +64,7 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  		goto out_free_ff;
  
  	ff->fh = outopen.fh;
-@@ -583,7 +591,7 @@ static int create_new_entry(struct fuse_conn *fc, struct fuse_args *args,
+@@ -535,7 +543,7 @@ static int create_new_entry(struct fuse_conn *fc, struct fuse_args *args,
  		goto out_put_forget_req;
  
  	err = -EIO;
@@ -73,8 +73,8 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  		goto out_put_forget_req;
  
  	if ((outarg.attr.mode ^ mode) & S_IFMT)
-@@ -942,7 +950,8 @@ static int fuse_do_getattr(struct inode *inode, struct kstat *stat,
- 	args.out_args[0].value = &outarg;
+@@ -895,7 +903,8 @@ static int fuse_do_getattr(struct inode *inode, struct kstat *stat,
+ 	args.out.args[0].value = &outarg;
  	err = fuse_simple_request(fc, &args);
  	if (!err) {
 -		if ((inode->i_mode ^ outarg.attr.mode) & S_IFMT) {
@@ -83,7 +83,7 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  			make_bad_inode(inode);
  			err = -EIO;
  		} else {
-@@ -1563,7 +1572,8 @@ int fuse_do_setattr(struct dentry *dentry, struct iattr *attr,
+@@ -1518,7 +1527,8 @@ int fuse_do_setattr(struct dentry *dentry, struct iattr *attr,
  		goto error;
  	}
  
@@ -94,10 +94,10 @@ index 54d638f9ba1c..ca4ddbe21ec0 100644
  		err = -EIO;
  		goto error;
 diff --git a/fs/fuse/fuse_i.h b/fs/fuse/fuse_i.h
-index d148188cfca4..aa75e2305b75 100644
+index 89bdc41e0d86..28ba17462325 100644
 --- a/fs/fuse/fuse_i.h
 +++ b/fs/fuse/fuse_i.h
-@@ -989,6 +989,8 @@ void fuse_ctl_remove_conn(struct fuse_conn *fc);
+@@ -1008,6 +1008,8 @@ void fuse_ctl_remove_conn(struct fuse_conn *fc);
   */
  int fuse_valid_type(int m);
  
@@ -107,7 +107,7 @@ index d148188cfca4..aa75e2305b75 100644
   * Is current process allowed to perform filesystem operation?
   */
 diff --git a/fs/fuse/readdir.c b/fs/fuse/readdir.c
-index 5c38b9d84c6e..6a40f75a0d25 100644
+index b2da3de6a78e..656afd035e21 100644
 --- a/fs/fuse/readdir.c
 +++ b/fs/fuse/readdir.c
 @@ -184,7 +184,7 @@ static int fuse_direntplus_link(struct file *file,
