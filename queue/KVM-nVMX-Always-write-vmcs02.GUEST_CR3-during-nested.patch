@@ -1,4 +1,4 @@
-From 04f11ef45810da5ae2542dd78cc353f3761bd2cb Mon Sep 17 00:00:00 2001
+From a69741a7090e71aba654112a4227bf6f0bbdd7fb Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 27 Sep 2019 14:45:16 -0700
 Subject: [PATCH] KVM: nVMX: Always write vmcs02.GUEST_CR3 during nested
@@ -34,10 +34,10 @@ Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index e76eb4f07f6c..d93ddc79a595 100644
+index 22437ad335b0..5e5104697fa3 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -2418,6 +2418,16 @@ static int prepare_vmcs02(struct kvm_vcpu *vcpu, struct vmcs12 *vmcs12,
+@@ -2384,6 +2384,16 @@ static int prepare_vmcs02(struct kvm_vcpu *vcpu, struct vmcs12 *vmcs12,
  				entry_failure_code))
  		return -EINVAL;
  
@@ -51,14 +51,14 @@ index e76eb4f07f6c..d93ddc79a595 100644
 +	if (enable_ept)
 +		vmcs_writel(GUEST_CR3, vmcs12->guest_cr3);
 +
- 	/* Late preparation of GUEST_PDPTRs now that EFER and CRs are set. */
- 	if (load_guest_pdptrs_vmcs12 && nested_cpu_has_ept(vmcs12) &&
- 	    is_pae_paging(vcpu)) {
+ 	if (!enable_ept)
+ 		vcpu->arch.walk_mmu->inject_page_fault = vmx_inject_page_fault_nested;
+ 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 8f01019295a1..04603f53ca36 100644
+index ea5040117fbb..e56451e20768 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -2989,6 +2989,7 @@ u64 construct_eptp(struct kvm_vcpu *vcpu, unsigned long root_hpa)
+@@ -2851,6 +2851,7 @@ u64 construct_eptp(struct kvm_vcpu *vcpu, unsigned long root_hpa)
  void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
  {
  	struct kvm *kvm = vcpu->kvm;
@@ -66,7 +66,7 @@ index 8f01019295a1..04603f53ca36 100644
  	unsigned long guest_cr3;
  	u64 eptp;
  
-@@ -3005,15 +3006,18 @@ void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
+@@ -2867,15 +2868,18 @@ void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
  			spin_unlock(&to_kvm_vmx(kvm)->ept_pointer_lock);
  		}
  
