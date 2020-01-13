@@ -1,4 +1,4 @@
-From b7e9728f3d7fc5c5c8508d99f1675212af5cfd49 Mon Sep 17 00:00:00 2001
+From bb94802f877b77feb4c9d03529cae5ffa90983e8 Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Sat, 2 Nov 2019 00:25:08 -0400
 Subject: [PATCH] idr: Fix idr_alloc_u32 on 32-bit systems
@@ -10,6 +10,7 @@ present would succeed in allocating one at 2^32, which would confuse
 everything.  Return -ENOSPC in this case, as expected.
 
 Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/radix-tree.c b/lib/radix-tree.c
 index 18c1dfbb1765..c8fa1d274530 100644

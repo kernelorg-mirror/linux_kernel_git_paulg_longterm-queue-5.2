@@ -1,4 +1,4 @@
-From 163b00cde7cf2206e248789d2780121ad5e6a70b Mon Sep 17 00:00:00 2001
+From 728b671ae589c496bbe21364b9db14df6e0ceca3 Mon Sep 17 00:00:00 2001
 From: Wei Wang <wvw@google.com>
 Date: Tue, 12 Nov 2019 12:42:23 -0800
 Subject: [PATCH] thermal: Fix deadlock in thermal thermal_zone_device_check
@@ -66,12 +66,13 @@ Fixes: 1851799e1d29 ("thermal: Fix use-after-free when unregistering thermal zon
 Cc: stable@vger.kernel.org
 Signed-off-by: Wei Wang <wvw@google.com>
 Signed-off-by: Zhang Rui <rui.zhang@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thermal/thermal_core.c b/drivers/thermal/thermal_core.c
-index 69fcd54f8a83..9a321dc548c8 100644
+index f87f462c60c1..cc8ee7c1b1aa 100644
 --- a/drivers/thermal/thermal_core.c
 +++ b/drivers/thermal/thermal_core.c
-@@ -302,7 +302,7 @@ static void thermal_zone_device_set_polling(struct thermal_zone_device *tz,
+@@ -298,7 +298,7 @@ static void thermal_zone_device_set_polling(struct thermal_zone_device *tz,
  				 &tz->poll_queue,
  				 msecs_to_jiffies(delay));
  	else
@@ -80,7 +81,7 @@ index 69fcd54f8a83..9a321dc548c8 100644
  }
  
  static void monitor_thermal_zone(struct thermal_zone_device *tz)
-@@ -1412,7 +1412,7 @@ void thermal_zone_device_unregister(struct thermal_zone_device *tz)
+@@ -1398,7 +1398,7 @@ void thermal_zone_device_unregister(struct thermal_zone_device *tz)
  
  	mutex_unlock(&thermal_list_lock);
  

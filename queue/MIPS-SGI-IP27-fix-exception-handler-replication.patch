@@ -1,4 +1,4 @@
-From 637346748245e94c877aa746e6fe0d7079b7736a Mon Sep 17 00:00:00 2001
+From db28bc64bed1b88b402834a3839459d07b340a03 Mon Sep 17 00:00:00 2001
 From: Thomas Bogendoerfer <tbogendoerfer@suse.de>
 Date: Thu, 31 Oct 2019 10:46:04 +0100
 Subject: [PATCH] MIPS: SGI-IP27: fix exception handler replication
@@ -20,6 +20,7 @@ Cc: Paul Burton <paul.burton@mips.com>
 Cc: James Hogan <jhogan@kernel.org>
 Cc: linux-mips@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/mips/sgi-ip27/Kconfig b/arch/mips/sgi-ip27/Kconfig
 index ef3847e7aee0..e5b6cadbec85 100644
@@ -37,7 +38,7 @@ index ef3847e7aee0..e5b6cadbec85 100644
 -	  across multiple nodes in a NUMA cluster. This trades memory for
 -	  speed.
 diff --git a/arch/mips/sgi-ip27/ip27-init.c b/arch/mips/sgi-ip27/ip27-init.c
-index 59d5375c9021..79a52c472782 100644
+index 066b33f50bcc..db58ebf02870 100644
 --- a/arch/mips/sgi-ip27/ip27-init.c
 +++ b/arch/mips/sgi-ip27/ip27-init.c
 @@ -69,23 +69,14 @@ static void per_hub_init(cnodeid_t cnode)

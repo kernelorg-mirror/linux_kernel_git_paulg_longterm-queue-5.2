@@ -1,4 +1,4 @@
-From ca58f55108fee41d87c9123f85ad4863e5de7f45 Mon Sep 17 00:00:00 2001
+From 96ac2ca8d1c9ec7e6afab517321a94a9d25d98d2 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Mon, 28 Oct 2019 11:58:03 +0100
 Subject: [PATCH] ALSA: hda - Fix pending unsol events at shutdown
@@ -17,6 +17,7 @@ Fixes: caa8422d01e9 ("ALSA: hda: Flush interrupts on disabling")
 Cc: Chris Wilson <chris@chris-wilson.co.uk>
 Link: https://lore.kernel.org/r/s5h1ruxt9cz.wl-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/hda_bind.c b/sound/pci/hda/hda_bind.c
 index 8272b50b8349..6a8564566375 100644
@@ -34,10 +35,10 @@ index 8272b50b8349..6a8564566375 100644
  		codec->patch_ops.unsol_event(codec, ev);
  }
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 2a9d87ff2e1c..121b20121dae 100644
+index ddb191570a16..15aecf433367 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
-@@ -1389,8 +1389,11 @@ static int azx_free(struct azx *chip)
+@@ -1383,8 +1383,11 @@ static int azx_free(struct azx *chip)
  static int azx_dev_disconnect(struct snd_device *device)
  {
  	struct azx *chip = device->device_data;

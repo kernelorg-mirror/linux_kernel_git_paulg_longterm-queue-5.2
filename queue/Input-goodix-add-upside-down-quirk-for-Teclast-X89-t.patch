@@ -1,4 +1,4 @@
-From df5b5e555b356662a5e4a23c6774fdfce8547d54 Mon Sep 17 00:00:00 2001
+From 3c9ac85135e533d1b7a4db978ff68a8fbce994f4 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Mon, 2 Dec 2019 09:36:15 -0800
 Subject: [PATCH] Input: goodix - add upside-down quirk for Teclast X89 tablet
@@ -15,12 +15,13 @@ Reviewed-by: Bastien Nocera <hadess@hadess.net>
 Link: https://lore.kernel.org/r/20191202085636.6650-1-hdegoede@redhat.com
 Cc: stable@vger.kernel.org
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/goodix.c b/drivers/input/touchscreen/goodix.c
-index fb43aa708660..0403102e807e 100644
+index 5178ea8b5f30..b99ace9b9a0e 100644
 --- a/drivers/input/touchscreen/goodix.c
 +++ b/drivers/input/touchscreen/goodix.c
-@@ -129,6 +129,15 @@ static const unsigned long goodix_irq_flags[] = {
+@@ -127,6 +127,15 @@ static const unsigned long goodix_irq_flags[] = {
  static const struct dmi_system_id rotated_screen[] = {
  #if defined(CONFIG_DMI) && defined(CONFIG_X86)
  	{

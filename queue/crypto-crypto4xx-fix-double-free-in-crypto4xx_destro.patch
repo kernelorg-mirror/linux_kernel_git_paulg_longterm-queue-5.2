@@ -1,4 +1,4 @@
-From 746c908c4d72e49068ab216c3926d2720d71a90d Mon Sep 17 00:00:00 2001
+From 87860c8fcc2fdf0b053491578e0088f5bbe0ec04 Mon Sep 17 00:00:00 2001
 From: Christian Lamparter <chunkeey@gmail.com>
 Date: Thu, 31 Oct 2019 17:14:38 +0100
 Subject: [PATCH] crypto: crypto4xx - fix double-free in crypto4xx_destroy_sdr
@@ -17,12 +17,13 @@ Fixes: 5d59ad6eea82 ("crypto: crypto4xx - fix crypto4xx_build_pdr, crypto4xx_bui
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Christian Lamparter <chunkeey@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/amcc/crypto4xx_core.c b/drivers/crypto/amcc/crypto4xx_core.c
-index de5e9352e920..7d6b695c4ab3 100644
+index 53e2ba9b0c02..6351606a5d7f 100644
 --- a/drivers/crypto/amcc/crypto4xx_core.c
 +++ b/drivers/crypto/amcc/crypto4xx_core.c
-@@ -365,12 +365,8 @@ static u32 crypto4xx_build_sdr(struct crypto4xx_device *dev)
+@@ -366,12 +366,8 @@ static u32 crypto4xx_build_sdr(struct crypto4xx_device *dev)
  		dma_alloc_coherent(dev->core_dev->device,
  			PPC4XX_SD_BUFFER_SIZE * PPC4XX_NUM_SD,
  			&dev->scatter_buffer_pa, GFP_ATOMIC);

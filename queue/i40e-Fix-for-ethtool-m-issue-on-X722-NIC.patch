@@ -1,4 +1,4 @@
-From 4c9da6f2b8a029052c75bd4a61ae229135831177 Mon Sep 17 00:00:00 2001
+From bd1f5f6ed75939c9b5047e53f718a1626850f548 Mon Sep 17 00:00:00 2001
 From: Arkadiusz Kubalewski <arkadiusz.kubalewski@intel.com>
 Date: Wed, 6 Nov 2019 06:24:04 -0800
 Subject: [PATCH] i40e: Fix for ethtool -m issue on X722 NIC
@@ -19,12 +19,13 @@ a root cause for incorrect output of 'ethtool <dev>' command
 Signed-off-by: Arkadiusz Kubalewski <arkadiusz.kubalewski@intel.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/i40e/i40e_common.c b/drivers/net/ethernet/intel/i40e/i40e_common.c
-index d37c6e0e5f08..7560f06768e0 100644
+index b4b503ba2c76..017ef48219e8 100644
 --- a/drivers/net/ethernet/intel/i40e/i40e_common.c
 +++ b/drivers/net/ethernet/intel/i40e/i40e_common.c
-@@ -1876,7 +1876,8 @@ i40e_status i40e_aq_get_link_info(struct i40e_hw *hw,
+@@ -1859,7 +1859,8 @@ i40e_status i40e_aq_get_link_info(struct i40e_hw *hw,
  	     hw->aq.fw_min_ver < 40)) && hw_link_info->phy_type == 0xE)
  		hw_link_info->phy_type = I40E_PHY_TYPE_10GBASE_SFPP_CU;
  

@@ -1,4 +1,4 @@
-From a2ece088882666e1dc7113744ac912eb161e3f87 Mon Sep 17 00:00:00 2001
+From 224c0fab1b51bc0a388b41259a50025ef70c866e Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Fri, 8 Nov 2019 22:08:29 -0500
 Subject: [PATCH] exportfs_decode_fh(): negative pinned may become positive
@@ -7,9 +7,10 @@ Subject: [PATCH] exportfs_decode_fh(): negative pinned may become positive
 commit a2ece088882666e1dc7113744ac912eb161e3f87 upstream.
 
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/exportfs/expfs.c b/fs/exportfs/expfs.c
-index 09bc68708d28..2dd55b172d57 100644
+index f0e549783caf..ba6de72a3e34 100644
 --- a/fs/exportfs/expfs.c
 +++ b/fs/exportfs/expfs.c
 @@ -519,26 +519,33 @@ struct dentry *exportfs_decode_fh(struct vfsmount *mnt, struct fid *fid,

@@ -1,4 +1,4 @@
-From d3645b055399538415586ebaacaedebc1e5899b0 Mon Sep 17 00:00:00 2001
+From 071d3170247dac092bcbd614d6fd850557aa2a0b Mon Sep 17 00:00:00 2001
 From: Xiaojun Sang <xsang@codeaurora.org>
 Date: Mon, 21 Oct 2019 10:54:32 +0100
 Subject: [PATCH] ASoC: compress: fix unsigned integer overflow check
@@ -13,9 +13,10 @@ Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Acked-by: Vinod Koul <vkoul@kernel.org>
 Link: https://lore.kernel.org/r/20191021095432.5639-1-srinivas.kandagatla@linaro.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/compress_offload.c b/sound/core/compress_offload.c
-index 99b882158705..942af8c29b79 100644
+index 41905afada63..f34ce564d92c 100644
 --- a/sound/core/compress_offload.c
 +++ b/sound/core/compress_offload.c
 @@ -528,7 +528,7 @@ static int snd_compress_check_input(struct snd_compr_params *params)

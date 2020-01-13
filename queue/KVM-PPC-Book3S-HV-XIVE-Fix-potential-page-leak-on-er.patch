@@ -1,4 +1,4 @@
-From 30486e72093ea2e594f44876b7a445c219449bce Mon Sep 17 00:00:00 2001
+From 4c1f4c7e2c61a76418dcc2eef51442f5695c0537 Mon Sep 17 00:00:00 2001
 From: Greg Kurz <groug@kaod.org>
 Date: Wed, 13 Nov 2019 17:46:19 +0100
 Subject: [PATCH] KVM: PPC: Book3S HV: XIVE: Fix potential page leak on error
@@ -18,12 +18,13 @@ Fixes: 13ce3297c576 ("KVM: PPC: Book3S HV: XIVE: Add controls for the EQ configu
 Signed-off-by: Greg Kurz <groug@kaod.org>
 Reviewed-by: Cédric Le Goater <clg@kaod.org>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_xive_native.c b/arch/powerpc/kvm/book3s_xive_native.c
-index 0e1fc5a16729..d83adb1e1490 100644
+index db6dc10cb456..5c8cd885c703 100644
 --- a/arch/powerpc/kvm/book3s_xive_native.c
 +++ b/arch/powerpc/kvm/book3s_xive_native.c
-@@ -630,12 +630,6 @@ static int kvmppc_xive_native_set_queue_config(struct kvmppc_xive *xive,
+@@ -637,12 +637,6 @@ static int kvmppc_xive_native_set_queue_config(struct kvmppc_xive *xive,
  
  	srcu_idx = srcu_read_lock(&kvm->srcu);
  	gfn = gpa_to_gfn(kvm_eq.qaddr);
@@ -36,7 +37,7 @@ index 0e1fc5a16729..d83adb1e1490 100644
  
  	page_size = kvm_host_page_size(kvm, gfn);
  	if (1ull << kvm_eq.qshift > page_size) {
-@@ -644,6 +638,13 @@ static int kvmppc_xive_native_set_queue_config(struct kvmppc_xive *xive,
+@@ -651,6 +645,13 @@ static int kvmppc_xive_native_set_queue_config(struct kvmppc_xive *xive,
  		return -EINVAL;
  	}
  

@@ -1,4 +1,4 @@
-From 9ad9e8d6ca29c1446d81c6518ae634a2141dfd22 Mon Sep 17 00:00:00 2001
+From d3daa6fa55efd3bd97be12d36735c7ed9db3b711 Mon Sep 17 00:00:00 2001
 From: Max Gurtovoy <maxg@mellanox.com>
 Date: Tue, 29 Oct 2019 16:42:27 +0200
 Subject: [PATCH] nvme-rdma: fix a segmentation fault during module unload
@@ -14,12 +14,13 @@ Fixes: 87fd125344d6 ("nvme-rdma: remove redundant reference between ib_device an
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Max Gurtovoy <maxg@mellanox.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index f19a28b4e997..cb4c3000a57e 100644
+index 59e1cedfca92..c51e55ce2545 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
-@@ -2133,8 +2133,16 @@ err_unreg_client:
+@@ -2111,8 +2111,16 @@ static int __init nvme_rdma_init_module(void)
  
  static void __exit nvme_rdma_cleanup_module(void)
  {

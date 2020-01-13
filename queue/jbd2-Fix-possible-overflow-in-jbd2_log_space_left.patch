@@ -1,4 +1,4 @@
-From add3efdd78b8a0478ce423bb9d4df6bd95e8b335 Mon Sep 17 00:00:00 2001
+From 1eb7e10ab172e0fc5ec653b1f8b9f580d44dfef7 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Tue, 5 Nov 2019 17:44:07 +0100
 Subject: [PATCH] jbd2: Fix possible overflow in jbd2_log_space_left()
@@ -19,12 +19,13 @@ Reviewed-by: Theodore Ts'o <tytso@mit.edu>
 Signed-off-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191105164437.32602-1-jack@suse.cz
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/jbd2.h b/include/linux/jbd2.h
-index 603fbc4e2f70..10e6049c0ba9 100644
+index 0e0393e7f41a..3fcb2fe739d0 100644
 --- a/include/linux/jbd2.h
 +++ b/include/linux/jbd2.h
-@@ -1582,7 +1582,7 @@ static inline int jbd2_space_needed(journal_t *journal)
+@@ -1585,7 +1585,7 @@ static inline int jbd2_space_needed(journal_t *journal)
  static inline unsigned long jbd2_log_space_left(journal_t *journal)
  {
  	/* Allow for rounding errors */
@@ -33,7 +34,7 @@ index 603fbc4e2f70..10e6049c0ba9 100644
  
  	if (journal->j_committing_transaction) {
  		unsigned long committing = atomic_read(&journal->
-@@ -1591,7 +1591,7 @@ static inline unsigned long jbd2_log_space_left(journal_t *journal)
+@@ -1594,7 +1594,7 @@ static inline unsigned long jbd2_log_space_left(journal_t *journal)
  		/* Transaction + control blocks */
  		free -= committing + (committing >> JBD2_CONTROL_BLOCKS_SHIFT);
  	}

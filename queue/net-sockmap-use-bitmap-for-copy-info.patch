@@ -1,4 +1,4 @@
-From 163ab96b52ae2bb2d8f188cd29f0b570610f9007 Mon Sep 17 00:00:00 2001
+From aba27224697962e2556da8e7d936b025be757954 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Sun, 6 Oct 2019 21:09:27 -0700
 Subject: [PATCH] net: sockmap: use bitmap for copy info
@@ -10,9 +10,10 @@ Don't use bool array in struct sk_msg_sg, save 12 bytes.
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Reviewed-by: Dirk van der Merwe <dirk.vandermerwe@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skmsg.h b/include/linux/skmsg.h
-index e4b3fb4bb77c..fe80d537945d 100644
+index 4afabf2d2a42..b19684869145 100644
 --- a/include/linux/skmsg.h
 +++ b/include/linux/skmsg.h
 @@ -28,13 +28,14 @@ struct sk_msg_sg {
@@ -31,7 +32,7 @@ index e4b3fb4bb77c..fe80d537945d 100644
  
  /* UAPI in filter.c depends on struct sk_msg_sg being first element. */
  struct sk_msg {
-@@ -227,7 +228,7 @@ static inline void sk_msg_compute_data_pointers(struct sk_msg *msg)
+@@ -230,7 +231,7 @@ static inline void sk_msg_compute_data_pointers(struct sk_msg *msg)
  {
  	struct scatterlist *sge = sk_msg_elem(msg, msg->sg.start);
  
@@ -40,7 +41,7 @@ index e4b3fb4bb77c..fe80d537945d 100644
  		msg->data = NULL;
  		msg->data_end = NULL;
  	} else {
-@@ -246,7 +247,7 @@ static inline void sk_msg_page_add(struct sk_msg *msg, struct page *page,
+@@ -249,7 +250,7 @@ static inline void sk_msg_page_add(struct sk_msg *msg, struct page *page,
  	sg_set_page(sge, page, len, offset);
  	sg_unmark_end(sge);
  
@@ -49,7 +50,7 @@ index e4b3fb4bb77c..fe80d537945d 100644
  	msg->sg.size += len;
  	sk_msg_iter_next(msg, end);
  }
-@@ -254,7 +255,10 @@ static inline void sk_msg_page_add(struct sk_msg *msg, struct page *page,
+@@ -257,7 +258,10 @@ static inline void sk_msg_page_add(struct sk_msg *msg, struct page *page,
  static inline void sk_msg_sg_copy(struct sk_msg *msg, u32 i, bool copy_state)
  {
  	do {
@@ -62,10 +63,10 @@ index e4b3fb4bb77c..fe80d537945d 100644
  		if (i == msg->sg.end)
  			break;
 diff --git a/net/core/filter.c b/net/core/filter.c
-index ed6563622ce3..46196e212413 100644
+index 7aee6f368754..d26bfec9c91d 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -2245,7 +2245,7 @@ BPF_CALL_4(bpf_msg_pull_data, struct sk_msg *, msg, u32, start,
+@@ -2244,7 +2244,7 @@ BPF_CALL_4(bpf_msg_pull_data, struct sk_msg *, msg, u32, start,
  	 * account for the headroom.
  	 */
  	bytes_sg_total = start - offset + bytes;
@@ -74,7 +75,7 @@ index ed6563622ce3..46196e212413 100644
  		goto out;
  
  	/* At this point we need to linearize multiple scatterlist
-@@ -2450,7 +2450,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
+@@ -2449,7 +2449,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
  	/* Place newly allocated data buffer */
  	sk_mem_charge(msg->sk, len);
  	msg->sg.size += len;

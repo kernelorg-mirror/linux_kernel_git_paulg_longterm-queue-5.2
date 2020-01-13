@@ -1,4 +1,4 @@
-From eaf072e512d54c95b0977eda06cbca3151ace1e5 Mon Sep 17 00:00:00 2001
+From 4a14ce747f4d94d20619c54b2113312cd8b268e0 Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Mon, 4 Nov 2019 14:36:54 +0100
 Subject: [PATCH] ASoC: stm32: sai: add restriction on mmap support
@@ -12,12 +12,13 @@ bits insertion.
 Signed-off-by: Olivier Moysan <olivier.moysan@st.com>
 Link: https://lore.kernel.org/r/20191104133654.28750-1-olivier.moysan@st.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/stm/stm32_sai_sub.c b/sound/soc/stm/stm32_sai_sub.c
-index a4060813bc74..48e629ac2d88 100644
+index 25c9cb67d6dd..49ee86d3dbec 100644
 --- a/sound/soc/stm/stm32_sai_sub.c
 +++ b/sound/soc/stm/stm32_sai_sub.c
-@@ -1218,6 +1218,16 @@ static int stm32_sai_pcm_process_spdif(struct snd_pcm_substream *substream,
+@@ -1215,6 +1215,16 @@ static int stm32_sai_pcm_process_spdif(struct snd_pcm_substream *substream,
  	return 0;
  }
  
@@ -34,7 +35,7 @@ index a4060813bc74..48e629ac2d88 100644
  static const struct snd_pcm_hardware stm32_sai_pcm_hw = {
  	.info = SNDRV_PCM_INFO_INTERLEAVED | SNDRV_PCM_INFO_MMAP,
  	.buffer_bytes_max = 8 * PAGE_SIZE,
-@@ -1270,7 +1280,7 @@ static const struct snd_dmaengine_pcm_config stm32_sai_pcm_config = {
+@@ -1267,7 +1277,7 @@ static const struct snd_dmaengine_pcm_config stm32_sai_pcm_config = {
  };
  
  static const struct snd_dmaengine_pcm_config stm32_sai_pcm_config_spdif = {

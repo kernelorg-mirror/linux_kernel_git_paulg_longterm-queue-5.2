@@ -1,4 +1,4 @@
-From fd5c46b754d4799afda8dcdd6851e0390aa4961a Mon Sep 17 00:00:00 2001
+From c750dbca3e9c359e793d3198b5926f71722e694f Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Thu, 19 Sep 2019 14:55:23 +0300
 Subject: [PATCH] thunderbolt: Read DP IN adapter first two dwords in one go
@@ -35,12 +35,13 @@ Link: https://lkml.org/lkml/2019/8/28/160
 Reported-by: Brad Campbell <lists2009@fnarfbargle.com>
 Tested-by: Brad Campbell <lists2009@fnarfbargle.com>
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thunderbolt/switch.c b/drivers/thunderbolt/switch.c
-index 410bf1bceeee..8e712fbf8233 100644
+index 10b56c66fec3..c1808574af6c 100644
 --- a/drivers/thunderbolt/switch.c
 +++ b/drivers/thunderbolt/switch.c
-@@ -896,12 +896,13 @@ int tb_dp_port_set_hops(struct tb_port *port, unsigned int video,
+@@ -887,12 +887,13 @@ int tb_dp_port_set_hops(struct tb_port *port, unsigned int video,
   */
  bool tb_dp_port_is_enabled(struct tb_port *port)
  {
@@ -57,7 +58,7 @@ index 410bf1bceeee..8e712fbf8233 100644
  }
  
  /**
-@@ -914,19 +915,21 @@ bool tb_dp_port_is_enabled(struct tb_port *port)
+@@ -905,19 +906,21 @@ bool tb_dp_port_is_enabled(struct tb_port *port)
   */
  int tb_dp_port_enable(struct tb_port *port, bool enable)
  {

@@ -1,4 +1,4 @@
-From 24906a41eecb73d51974ade0847c21e429beec60 Mon Sep 17 00:00:00 2001
+From 57457eb98e2c587b6672b4b8d22338dc0b6c5169 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Uwe=20Kleine-K=C3=B6nig?= <u.kleine-koenig@pengutronix.de>
 Date: Thu, 17 Oct 2019 21:22:18 +0200
 Subject: [PATCH] pwm: bcm-iproc: Prevent unloading the driver module while in
@@ -17,9 +17,10 @@ Fixes: daa5abc41c80 ("pwm: Add support for Broadcom iProc PWM controller")
 Signed-off-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Thierry Reding <thierry.reding@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pwm/pwm-bcm-iproc.c b/drivers/pwm/pwm-bcm-iproc.c
-index 56c38cfae92c..1f829edd8ee7 100644
+index d961a8207b1c..31b01035d0ab 100644
 --- a/drivers/pwm/pwm-bcm-iproc.c
 +++ b/drivers/pwm/pwm-bcm-iproc.c
 @@ -187,6 +187,7 @@ static int iproc_pwmc_apply(struct pwm_chip *chip, struct pwm_device *pwm,

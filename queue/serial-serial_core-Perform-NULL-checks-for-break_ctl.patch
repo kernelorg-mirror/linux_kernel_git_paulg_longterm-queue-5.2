@@ -1,4 +1,4 @@
-From 7d73170e1c282576419f8b50a771f1fcd2b81a94 Mon Sep 17 00:00:00 2001
+From 988319bf74d04614a85881e8141fe1e8baa60f36 Mon Sep 17 00:00:00 2001
 From: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Date: Wed, 20 Nov 2019 23:18:53 +0800
 Subject: [PATCH] serial: serial_core: Perform NULL checks for break_ctl ops
@@ -106,12 +106,13 @@ Signed-off-by: Jiangfeng Xiao <xiaojiangfeng@huawei.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1574263133-28259-1-git-send-email-xiaojiangfeng@huawei.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/serial_core.c b/drivers/tty/serial/serial_core.c
-index c4a414a46c7f..b0a6eb106edb 100644
+index 4223cb496764..efaf6f9ca17f 100644
 --- a/drivers/tty/serial/serial_core.c
 +++ b/drivers/tty/serial/serial_core.c
-@@ -1111,7 +1111,7 @@ static int uart_break_ctl(struct tty_struct *tty, int break_state)
+@@ -1106,7 +1106,7 @@ static int uart_break_ctl(struct tty_struct *tty, int break_state)
  	if (!uport)
  		goto out;
  

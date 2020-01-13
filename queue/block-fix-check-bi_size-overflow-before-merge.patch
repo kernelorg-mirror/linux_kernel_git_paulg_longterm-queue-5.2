@@ -1,4 +1,4 @@
-From cc90bc68422318eb8e75b15cd74bc8d538a7df29 Mon Sep 17 00:00:00 2001
+From 2536f77fd45d0346314dd7013c2045eb089b45a3 Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Mon, 9 Dec 2019 20:11:14 +0100
 Subject: [PATCH] block: fix "check bi_size overflow before merge"
@@ -17,12 +17,13 @@ Cc: stable@vger.kernel.org # v5.4+
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio.c b/block/bio.c
-index 9d54aa37ce6c..a5d75f6bf4c7 100644
+index 66b036b3fa62..8ef5fcaba6ad 100644
 --- a/block/bio.c
 +++ b/block/bio.c
-@@ -754,10 +754,12 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
+@@ -779,10 +779,12 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
  	if (WARN_ON_ONCE(bio_flagged(bio, BIO_CLONED)))
  		return false;
  

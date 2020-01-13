@@ -1,4 +1,4 @@
-From 411c1e6774e2e1f96b1ccce4f119376b94ade3e4 Mon Sep 17 00:00:00 2001
+From 77b68917cf1c3d23cc9c9448149aeaac68755b55 Mon Sep 17 00:00:00 2001
 From: Wenpeng Liang <liangwenpeng@huawei.com>
 Date: Fri, 1 Nov 2019 10:33:30 +0800
 Subject: [PATCH] RDMA/hns: Correct the value of srq_desc_size
@@ -13,12 +13,13 @@ Link: https://lore.kernel.org/r/1572575610-52530-3-git-send-email-liweihang@hisi
 Signed-off-by: Wenpeng Liang <liangwenpeng@huawei.com>
 Signed-off-by: Weihang Li <liweihang@hisilicon.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_srq.c b/drivers/infiniband/hw/hns/hns_roce_srq.c
-index 9591457eb768..43ea2c13b212 100644
+index b3421b1f21e0..1dfd3b649d3c 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_srq.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_srq.c
-@@ -376,7 +376,7 @@ int hns_roce_create_srq(struct ib_srq *ib_srq,
+@@ -231,7 +231,7 @@ int hns_roce_create_srq(struct ib_srq *ib_srq,
  	srq->max = roundup_pow_of_two(srq_init_attr->attr.max_wr + 1);
  	srq->max_gs = srq_init_attr->attr.max_sge;
  

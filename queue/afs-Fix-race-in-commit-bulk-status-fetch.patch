@@ -1,4 +1,4 @@
-From a28f239e296767ebf4ec4ae8a9ecb57d0d444b3f Mon Sep 17 00:00:00 2001
+From 081bb92b9c6508a16640466a0ba6f89ce90ca1d6 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 14 Nov 2019 18:41:03 +0000
 Subject: [PATCH] afs: Fix race in commit bulk status fetch
@@ -31,12 +31,13 @@ Fixes: 39db9815da48 ("afs: Fix application of the results of a inline bulk statu
 Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Marc Dionne <marc.dionne@auristor.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index cc12772d0a4d..497f979018c2 100644
+index 9bd5c067d55d..e26c901877ea 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -803,7 +803,12 @@ success:
+@@ -804,7 +804,12 @@ static struct inode *afs_do_lookup(struct inode *dir, struct dentry *dentry,
  			continue;
  
  		if (cookie->inodes[i]) {

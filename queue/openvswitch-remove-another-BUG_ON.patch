@@ -1,4 +1,4 @@
-From 8a574f86652a4540a2433946ba826ccb87f398cc Mon Sep 17 00:00:00 2001
+From 5531706bff7ffb5b611937634ae60c3fbf34e25f Mon Sep 17 00:00:00 2001
 From: Paolo Abeni <pabeni@redhat.com>
 Date: Sun, 1 Dec 2019 18:41:25 +0100
 Subject: [PATCH] openvswitch: remove another BUG_ON()
@@ -18,12 +18,13 @@ v1 -> v2:
 Fixes: aed067783e50 ("openvswitch: Minimize ovs_flow_cmd_del critical section.")
 Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/datapath.c b/net/openvswitch/datapath.c
-index 8cab3435d8da..1047e8043084 100644
+index 804279c70542..72f091f5c1b7 100644
 --- a/net/openvswitch/datapath.c
 +++ b/net/openvswitch/datapath.c
-@@ -1372,7 +1372,10 @@ static int ovs_flow_cmd_del(struct sk_buff *skb, struct genl_info *info)
+@@ -1349,7 +1349,10 @@ static int ovs_flow_cmd_del(struct sk_buff *skb, struct genl_info *info)
  						     OVS_FLOW_CMD_DEL,
  						     ufid_flags);
  			rcu_read_unlock();
@@ -35,7 +36,7 @@ index 8cab3435d8da..1047e8043084 100644
  
  			ovs_notify(&dp_flow_genl_family, reply, info);
  		} else {
-@@ -1380,6 +1383,7 @@ static int ovs_flow_cmd_del(struct sk_buff *skb, struct genl_info *info)
+@@ -1357,6 +1360,7 @@ static int ovs_flow_cmd_del(struct sk_buff *skb, struct genl_info *info)
  		}
  	}
  

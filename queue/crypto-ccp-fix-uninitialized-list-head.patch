@@ -1,4 +1,4 @@
-From 691505a803a7f223b2af621848d581259c61f77d Mon Sep 17 00:00:00 2001
+From 89148c1c83dee7261d4a3587e13f24ad18a4d32e Mon Sep 17 00:00:00 2001
 From: Mark Salter <msalter@redhat.com>
 Date: Mon, 21 Oct 2019 11:29:49 -0400
 Subject: [PATCH] crypto: ccp - fix uninitialized list head
@@ -67,12 +67,13 @@ Reported-by: Sahaj Sarup <sahajsarup@gmail.com>
 Signed-off-by: Mark Salter <msalter@redhat.com>
 Acked-by: Gary R Hook <gary.hook@amd.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccp/ccp-dmaengine.c b/drivers/crypto/ccp/ccp-dmaengine.c
-index a54f9367a580..0770a83bf1a5 100644
+index 7f22a45bbc11..03817df17728 100644
 --- a/drivers/crypto/ccp/ccp-dmaengine.c
 +++ b/drivers/crypto/ccp/ccp-dmaengine.c
-@@ -342,6 +342,7 @@ static struct ccp_dma_desc *ccp_alloc_dma_desc(struct ccp_dma_chan *chan,
+@@ -337,6 +337,7 @@ static struct ccp_dma_desc *ccp_alloc_dma_desc(struct ccp_dma_chan *chan,
  	desc->tx_desc.flags = flags;
  	desc->tx_desc.tx_submit = ccp_tx_submit;
  	desc->ccp = chan->ccp;

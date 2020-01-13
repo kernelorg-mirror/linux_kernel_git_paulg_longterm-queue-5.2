@@ -1,4 +1,4 @@
-From c8eafe1495303bfd0eedaa8156b1ee9082ee9642 Mon Sep 17 00:00:00 2001
+From 0ca7cb58fd30423f8bce444fee0b60878eeb5be7 Mon Sep 17 00:00:00 2001
 From: Xiaochen Shen <xiaochen.shen@intel.com>
 Date: Thu, 7 Nov 2019 06:36:36 +0800
 Subject: [PATCH] x86/resctrl: Fix potential lockdep warning
@@ -33,9 +33,10 @@ Cc: pei.p.jia@intel.com
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: x86-ml <x86@kernel.org>
 Link: https://lkml.kernel.org/r/1573079796-11713-1-git-send-email-xiaochen.shen@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index a46dee8e78db..2e3b06d6bbc6 100644
+index 2f4824793798..74f51676ca4e 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 @@ -461,10 +461,8 @@ static ssize_t rdtgroup_cpus_write(struct kernfs_open_file *of,
@@ -49,7 +50,7 @@ index a46dee8e78db..2e3b06d6bbc6 100644
  		goto unlock;
  	}
  
-@@ -2648,10 +2646,8 @@ static int mkdir_rdt_prepare(struct kernfs_node *parent_kn,
+@@ -2649,10 +2647,8 @@ static int mkdir_rdt_prepare(struct kernfs_node *parent_kn,
  	int ret;
  
  	prdtgrp = rdtgroup_kn_lock_live(prgrp_kn);

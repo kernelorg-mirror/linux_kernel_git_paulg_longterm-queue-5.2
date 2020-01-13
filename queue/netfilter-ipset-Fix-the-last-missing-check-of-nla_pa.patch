@@ -1,4 +1,4 @@
-From 13c6ba1f855415cf3b9c58ea926ae8858050ec1c Mon Sep 17 00:00:00 2001
+From 2396126e1b228f6f07c0e0cefaecb57f82ec59c0 Mon Sep 17 00:00:00 2001
 From: Jozsef Kadlecsik <kadlec@blackhole.kfki.hu>
 Date: Mon, 10 Jun 2019 12:50:00 +0200
 Subject: [PATCH] netfilter: ipset: Fix the last missing check of
@@ -10,12 +10,13 @@ In dump_init() the outdated comment was incorrect and we had a missing
 validation check of nla_parse_deprecated().
 
 Signed-off-by: Jozsef Kadlecsik <kadlec@blackhole.kfki.hu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
-index d0f4c627ff91..039892cd2b7d 100644
+index 528c94986ae6..7c7416e9b5de 100644
 --- a/net/netfilter/ipset/ip_set_core.c
 +++ b/net/netfilter/ipset/ip_set_core.c
-@@ -1293,11 +1293,13 @@ dump_init(struct netlink_callback *cb, struct ip_set_net *inst)
+@@ -1290,11 +1290,13 @@ dump_init(struct netlink_callback *cb, struct ip_set_net *inst)
  	struct nlattr *attr = (void *)nlh + min_len;
  	u32 dump_type;
  	ip_set_id_t index;

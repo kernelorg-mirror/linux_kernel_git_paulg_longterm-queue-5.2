@@ -1,4 +1,4 @@
-From a71a29f50de1ef97ab55c151a1598eb12dde379d Mon Sep 17 00:00:00 2001
+From 6a11463d96988a58bc8b0984291e6053f32dedc9 Mon Sep 17 00:00:00 2001
 From: Stephan Gerhold <stephan@gerhold.net>
 Date: Sun, 10 Nov 2019 17:19:15 +0100
 Subject: [PATCH] NFC: nxp-nci: Fix NULL pointer dereference after I2C
@@ -44,12 +44,13 @@ Fixes: 6be88670fc59 ("NFC: nxp-nci_i2c: Add I2C support to NXP NCI driver")
 Signed-off-by: Stephan Gerhold <stephan@gerhold.net>
 Reviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nfc/nxp-nci/i2c.c b/drivers/nfc/nxp-nci/i2c.c
-index 307bd2afbe05..4d1909aecd6c 100644
+index 4aeb3861b409..6c468899f2ff 100644
 --- a/drivers/nfc/nxp-nci/i2c.c
 +++ b/drivers/nfc/nxp-nci/i2c.c
-@@ -220,8 +220,10 @@ static irqreturn_t nxp_nci_i2c_irq_thread_fn(int irq, void *phy_id)
+@@ -225,8 +225,10 @@ static irqreturn_t nxp_nci_i2c_irq_thread_fn(int irq, void *phy_id)
  
  	if (r == -EREMOTEIO) {
  		phy->hard_fault = r;

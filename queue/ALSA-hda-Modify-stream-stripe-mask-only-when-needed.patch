@@ -1,4 +1,4 @@
-From e38e486d66e2a3b902768fd71c32dbf10f77e1cb Mon Sep 17 00:00:00 2001
+From 55e488069257a6e3e0a7f88870a3c4e67c401467 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Mon, 2 Dec 2019 08:49:47 +0100
 Subject: [PATCH] ALSA: hda: Modify stream stripe mask only when needed
@@ -21,12 +21,13 @@ Tested-by: Michael Pobega <mpobega@neverware.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191202074947.1617-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/sound/hdaudio.h b/include/sound/hdaudio.h
-index b260c5fd2337..e05b95e83d5a 100644
+index e8346784cf3f..d0ed491dd7bf 100644
 --- a/include/sound/hdaudio.h
 +++ b/include/sound/hdaudio.h
-@@ -493,6 +493,7 @@ struct hdac_stream {
+@@ -501,6 +501,7 @@ struct hdac_stream {
  	bool prepared:1;
  	bool no_period_wakeup:1;
  	bool locked:1;
@@ -35,7 +36,7 @@ index b260c5fd2337..e05b95e83d5a 100644
  	/* timestamp */
  	unsigned long start_wallclk;	/* start + minimum wallclk */
 diff --git a/sound/hda/hdac_stream.c b/sound/hda/hdac_stream.c
-index d8fe7ff0cd58..f9707fb05efe 100644
+index 55d53b89ac21..581706acf486 100644
 --- a/sound/hda/hdac_stream.c
 +++ b/sound/hda/hdac_stream.c
 @@ -96,12 +96,14 @@ void snd_hdac_stream_start(struct hdac_stream *azx_dev, bool fresh_start)
@@ -72,10 +73,10 @@ index d8fe7ff0cd58..f9707fb05efe 100644
  }
  EXPORT_SYMBOL_GPL(snd_hdac_stream_clear);
 diff --git a/sound/pci/hda/patch_hdmi.c b/sound/pci/hda/patch_hdmi.c
-index 0032bba8cc9d..ed4e98a1057a 100644
+index 03b98bf4ce38..a6bd3aa43e78 100644
 --- a/sound/pci/hda/patch_hdmi.c
 +++ b/sound/pci/hda/patch_hdmi.c
-@@ -32,6 +32,7 @@
+@@ -31,6 +31,7 @@
  #include <sound/hda_codec.h>
  #include "hda_local.h"
  #include "hda_jack.h"
@@ -83,7 +84,7 @@ index 0032bba8cc9d..ed4e98a1057a 100644
  
  static bool static_hdmi_pcm;
  module_param(static_hdmi_pcm, bool, 0644);
-@@ -1249,6 +1250,10 @@ static int hdmi_pcm_open(struct hda_pcm_stream *hinfo,
+@@ -1226,6 +1227,10 @@ static int hdmi_pcm_open(struct hda_pcm_stream *hinfo,
  	per_pin->cvt_nid = per_cvt->cvt_nid;
  	hinfo->nid = per_cvt->cvt_nid;
  

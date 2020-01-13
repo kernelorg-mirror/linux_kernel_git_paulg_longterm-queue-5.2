@@ -1,4 +1,4 @@
-From 2a9edd056ed4fbf9d2e797c3fc06335af35bccc4 Mon Sep 17 00:00:00 2001
+From 23278953624c0d23056fab894c7df13445639659 Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Fri, 18 Oct 2019 22:56:31 +0200
 Subject: [PATCH] binder: Handle start==NULL in binder_update_page_range()
@@ -25,12 +25,13 @@ Signed-off-by: Jann Horn <jannh@google.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Link: https://lore.kernel.org/r/20191018205631.248274-3-jannh@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
-index 1f73d12409e3..2d8b9b91dee0 100644
+index e22a22471d21..bb0a732cd98a 100644
 --- a/drivers/android/binder_alloc.c
 +++ b/drivers/android/binder_alloc.c
-@@ -276,8 +276,7 @@ static int binder_update_page_range(struct binder_alloc *alloc, int allocate,
+@@ -277,8 +277,7 @@ static int binder_update_page_range(struct binder_alloc *alloc, int allocate,
  	return 0;
  
  free_range:
@@ -40,7 +41,7 @@ index 1f73d12409e3..2d8b9b91dee0 100644
  		bool ret;
  		size_t index;
  
-@@ -290,6 +289,8 @@ free_range:
+@@ -291,6 +290,8 @@ static int binder_update_page_range(struct binder_alloc *alloc, int allocate,
  		WARN_ON(!ret);
  
  		trace_binder_free_lru_end(alloc, index);
@@ -49,7 +50,7 @@ index 1f73d12409e3..2d8b9b91dee0 100644
  		continue;
  
  err_vm_insert_page_failed:
-@@ -297,7 +298,8 @@ err_vm_insert_page_failed:
+@@ -298,7 +299,8 @@ static int binder_update_page_range(struct binder_alloc *alloc, int allocate,
  		page->page_ptr = NULL;
  err_alloc_page_failed:
  err_page_ptr_cleared:

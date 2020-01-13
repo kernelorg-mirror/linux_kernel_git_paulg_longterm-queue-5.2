@@ -1,4 +1,4 @@
-From 4396393fb96449c56423fb4b351f76e45a6bcaf6 Mon Sep 17 00:00:00 2001
+From b9f0bcd630e4359c25a33beb92c04a9a4926f7b8 Mon Sep 17 00:00:00 2001
 From: Chen-Yu Tsai <wens@csie.org>
 Date: Tue, 7 Jan 2020 15:01:13 +0800
 Subject: [PATCH] drm/sun4i: tcon: Set RGB DCLK min. divider based on hardware
@@ -27,12 +27,13 @@ Cc: <stable@vger.kernel.org> # 5.4.x
 Signed-off-by: Chen-Yu Tsai <wens@csie.org>
 Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200107070113.28951-1-wens@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/sun4i/sun4i_tcon.c b/drivers/gpu/drm/sun4i/sun4i_tcon.c
-index 42651d737c55..c81cdce6ed55 100644
+index b597b3076c1d..7774824bf04c 100644
 --- a/drivers/gpu/drm/sun4i/sun4i_tcon.c
 +++ b/drivers/gpu/drm/sun4i/sun4i_tcon.c
-@@ -489,7 +489,7 @@ static void sun4i_tcon0_mode_set_rgb(struct sun4i_tcon *tcon,
+@@ -485,7 +485,7 @@ static void sun4i_tcon0_mode_set_rgb(struct sun4i_tcon *tcon,
  
  	WARN_ON(!tcon->quirks->has_channel_0);
  
@@ -41,7 +42,7 @@ index 42651d737c55..c81cdce6ed55 100644
  	tcon->dclk_max_div = 127;
  	sun4i_tcon0_mode_set_common(tcon, mode);
  
-@@ -1426,12 +1426,14 @@ static int sun8i_r40_tcon_tv_set_mux(struct sun4i_tcon *tcon,
+@@ -1422,12 +1422,14 @@ static int sun8i_r40_tcon_tv_set_mux(struct sun4i_tcon *tcon,
  static const struct sun4i_tcon_quirks sun4i_a10_quirks = {
  	.has_channel_0		= true,
  	.has_channel_1		= true,
@@ -56,7 +57,7 @@ index 42651d737c55..c81cdce6ed55 100644
  	.set_mux		= sun5i_a13_tcon_set_mux,
  };
  
-@@ -1440,6 +1442,7 @@ static const struct sun4i_tcon_quirks sun6i_a31_quirks = {
+@@ -1436,6 +1438,7 @@ static const struct sun4i_tcon_quirks sun6i_a31_quirks = {
  	.has_channel_1		= true,
  	.has_lvds_alt		= true,
  	.needs_de_be_mux	= true,
@@ -64,7 +65,7 @@ index 42651d737c55..c81cdce6ed55 100644
  	.set_mux		= sun6i_tcon_set_mux,
  };
  
-@@ -1447,11 +1450,13 @@ static const struct sun4i_tcon_quirks sun6i_a31s_quirks = {
+@@ -1443,11 +1446,13 @@ static const struct sun4i_tcon_quirks sun6i_a31s_quirks = {
  	.has_channel_0		= true,
  	.has_channel_1		= true,
  	.needs_de_be_mux	= true,
@@ -78,7 +79,7 @@ index 42651d737c55..c81cdce6ed55 100644
  	/* Same display pipeline structure as A10 */
  	.set_mux		= sun4i_a10_tcon_set_mux,
  };
-@@ -1459,11 +1464,13 @@ static const struct sun4i_tcon_quirks sun7i_a20_quirks = {
+@@ -1455,11 +1460,13 @@ static const struct sun4i_tcon_quirks sun7i_a20_quirks = {
  static const struct sun4i_tcon_quirks sun8i_a33_quirks = {
  	.has_channel_0		= true,
  	.has_lvds_alt		= true,
@@ -92,7 +93,7 @@ index 42651d737c55..c81cdce6ed55 100644
  };
  
  static const struct sun4i_tcon_quirks sun8i_a83t_tv_quirks = {
-@@ -1477,11 +1484,13 @@ static const struct sun4i_tcon_quirks sun8i_r40_tv_quirks = {
+@@ -1473,11 +1480,13 @@ static const struct sun4i_tcon_quirks sun8i_r40_tv_quirks = {
  
  static const struct sun4i_tcon_quirks sun8i_v3s_quirks = {
  	.has_channel_0		= true,

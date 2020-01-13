@@ -1,4 +1,4 @@
-From a7a74d7ff55a0c657bc46238b050460b9eacea95 Mon Sep 17 00:00:00 2001
+From bde0756923ff1029e12352f80326613f167b1009 Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Fri, 18 Oct 2019 22:56:30 +0200
 Subject: [PATCH] binder: Prevent repeated use of ->mmap() via NULL mapping
@@ -28,12 +28,13 @@ Signed-off-by: Jann Horn <jannh@google.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Link: https://lore.kernel.org/r/20191018205631.248274-2-jannh@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
-index d718ed0537be..1f73d12409e3 100644
+index b39894fe80ef..e22a22471d21 100644
 --- a/drivers/android/binder_alloc.c
 +++ b/drivers/android/binder_alloc.c
-@@ -680,17 +680,17 @@ int binder_alloc_mmap_handler(struct binder_alloc *alloc,
+@@ -681,17 +681,17 @@ int binder_alloc_mmap_handler(struct binder_alloc *alloc,
  	struct binder_buffer *buffer;
  
  	mutex_lock(&binder_alloc_mmap_lock);
@@ -55,7 +56,7 @@ index d718ed0537be..1f73d12409e3 100644
  	alloc->pages = kcalloc(alloc->buffer_size / PAGE_SIZE,
  			       sizeof(alloc->pages[0]),
  			       GFP_KERNEL);
-@@ -721,8 +721,9 @@ err_alloc_buf_struct_failed:
+@@ -722,8 +722,9 @@ int binder_alloc_mmap_handler(struct binder_alloc *alloc,
  	kfree(alloc->pages);
  	alloc->pages = NULL;
  err_alloc_pages_failed:

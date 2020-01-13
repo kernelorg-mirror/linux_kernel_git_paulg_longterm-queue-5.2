@@ -1,4 +1,4 @@
-From a64fc11b9a520c55ca34d82e5ca32274f49b6b15 Mon Sep 17 00:00:00 2001
+From f89cc13d66db8dc12608983fe88ff523ffe3a1e0 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 10 Oct 2019 15:13:30 +0200
 Subject: [PATCH] drm/msm: fix memleak on release
@@ -19,12 +19,13 @@ Reviewed-by: Rob Clark <robdclark@gmail.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: Sean Paul <seanpaul@chromium.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191010131333.23635-2-johan@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/msm_debugfs.c b/drivers/gpu/drm/msm/msm_debugfs.c
-index 6be879578140..1c74381a4fc9 100644
+index a0a8df591e93..dd43681b8662 100644
 --- a/drivers/gpu/drm/msm/msm_debugfs.c
 +++ b/drivers/gpu/drm/msm/msm_debugfs.c
-@@ -47,12 +47,8 @@ static int msm_gpu_release(struct inode *inode, struct file *file)
+@@ -42,12 +42,8 @@ static int msm_gpu_release(struct inode *inode, struct file *file)
  	struct msm_gpu_show_priv *show_priv = m->private;
  	struct msm_drm_private *priv = show_priv->dev->dev_private;
  	struct msm_gpu *gpu = priv->gpu;

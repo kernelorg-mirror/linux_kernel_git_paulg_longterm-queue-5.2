@@ -1,4 +1,4 @@
-From 1d7ea55668878bb350979c377fc72509dd6f5b21 Mon Sep 17 00:00:00 2001
+From 681a1f202815cedd7bc61657376d936df0e691f5 Mon Sep 17 00:00:00 2001
 From: Menglong Dong <dong.menglong@zte.com.cn>
 Date: Mon, 25 Nov 2019 16:58:09 +0800
 Subject: [PATCH] macvlan: schedule bc_work even if error
@@ -28,9 +28,10 @@ port->bc_work is full in macvlan_broadcast_enqueue().
 Fixes: 412ca1550cbe ("macvlan: Move broadcasts into a work queue")
 Signed-off-by: Menglong Dong <dong.menglong@zte.com.cn>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macvlan.c b/drivers/net/macvlan.c
-index 34fc59bd1e20..05631d97eeb4 100644
+index 681a882c32cd..6d21c747a2b0 100644
 --- a/drivers/net/macvlan.c
 +++ b/drivers/net/macvlan.c
 @@ -359,10 +359,11 @@ static void macvlan_broadcast_enqueue(struct macvlan_port *port,

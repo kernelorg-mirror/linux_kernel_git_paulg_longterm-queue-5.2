@@ -1,4 +1,4 @@
-From bcf0d9d4b76976f892154efdfc509b256fd898e8 Mon Sep 17 00:00:00 2001
+From 28f86c337b2430a855490699542c6e875691cce3 Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sun, 3 Nov 2019 12:07:15 -0500
 Subject: [PATCH] ecryptfs: fix unlink and rmdir in face of underlying fs
@@ -37,9 +37,10 @@ dget_parent()" approach.
 
 Fixes: 74dd7c97ea2 "ecryptfs_rename(): verify that lower dentries are still OK after lock_rename()"
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ecryptfs/inode.c b/fs/ecryptfs/inode.c
-index 18426f4855f1..a905d5f4f3b0 100644
+index 9bf804cc7bf0..8d27fd208f67 100644
 --- a/fs/ecryptfs/inode.c
 +++ b/fs/ecryptfs/inode.c
 @@ -128,13 +128,20 @@ static int ecryptfs_do_unlink(struct inode *dir, struct dentry *dentry,
@@ -81,7 +82,7 @@ index 18426f4855f1..a905d5f4f3b0 100644
  	return rc;
  }
  
-@@ -512,22 +520,30 @@ static int ecryptfs_rmdir(struct inode *dir, struct dentry *dentry)
+@@ -519,22 +527,30 @@ static int ecryptfs_rmdir(struct inode *dir, struct dentry *dentry)
  {
  	struct dentry *lower_dentry;
  	struct dentry *lower_dir_dentry;
@@ -122,7 +123,7 @@ index 18426f4855f1..a905d5f4f3b0 100644
  	return rc;
  }
  
-@@ -565,20 +581,22 @@ ecryptfs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -572,20 +588,22 @@ ecryptfs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	struct dentry *lower_new_dentry;
  	struct dentry *lower_old_dir_dentry;
  	struct dentry *lower_new_dir_dentry;
@@ -150,7 +151,7 @@ index 18426f4855f1..a905d5f4f3b0 100644
  	rc = -EINVAL;
  	if (lower_old_dentry->d_parent != lower_old_dir_dentry)
  		goto out_lock;
-@@ -606,11 +624,8 @@ ecryptfs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -613,11 +631,8 @@ ecryptfs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	if (new_dir != old_dir)
  		fsstack_copy_attr_all(old_dir, d_inode(lower_old_dir_dentry));
  out_lock:

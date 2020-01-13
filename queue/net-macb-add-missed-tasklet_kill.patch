@@ -1,4 +1,4 @@
-From 61183b056b49e2937ff92a1424291ba36a6f6d05 Mon Sep 17 00:00:00 2001
+From f7e02fd905d8f024c8dd99b5f4eebdf3230f7092 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Thu, 28 Nov 2019 10:00:21 +0800
 Subject: [PATCH] net: macb: add missed tasklet_kill
@@ -11,12 +11,13 @@ Add the call to fix it.
 Fixes: 032dc41ba6e2 ("net: macb: Handle HRESP error")
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index d5ae2e1e0b0e..9c767ee252ac 100644
+index 262a28ff81fc..a947050c4443 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -4422,6 +4422,7 @@ static int macb_remove(struct platform_device *pdev)
+@@ -4269,6 +4269,7 @@ static int macb_remove(struct platform_device *pdev)
  		mdiobus_free(bp->mii_bus);
  
  		unregister_netdev(dev);

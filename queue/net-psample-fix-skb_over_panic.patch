@@ -1,4 +1,4 @@
-From 7eb9d7675c08937cd11d32b0b40442d4d731c5ee Mon Sep 17 00:00:00 2001
+From 9d7c047cd9e156ef61b3480e89474ac56af3fb7a Mon Sep 17 00:00:00 2001
 From: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Date: Wed, 27 Nov 2019 00:16:44 +0200
 Subject: [PATCH] net: psample: fix skb_over_panic
@@ -75,12 +75,13 @@ CC: Roopa Prabhu <roopa@cumulusnetworks.com>
 Fixes: 6ae0a6286171 ("net: Introduce psample, a new genetlink channel for packet sampling")
 Signed-off-by: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/psample/psample.c b/net/psample/psample.c
-index a6ceb0533b5b..6f2fbc6b9eb2 100644
+index 66e4b61a350d..a3f7e35dccac 100644
 --- a/net/psample/psample.c
 +++ b/net/psample/psample.c
-@@ -229,7 +229,7 @@ void psample_sample_packet(struct psample_group *group, struct sk_buff *skb,
+@@ -221,7 +221,7 @@ void psample_sample_packet(struct psample_group *group, struct sk_buff *skb,
  		data_len = PSAMPLE_MAX_PACKET_SIZE - meta_len - NLA_HDRLEN
  			    - NLA_ALIGNTO;
  

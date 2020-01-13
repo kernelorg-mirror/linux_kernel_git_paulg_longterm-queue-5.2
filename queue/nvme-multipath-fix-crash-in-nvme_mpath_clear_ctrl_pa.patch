@@ -1,4 +1,4 @@
-From 763303a83a095a88c3a8a0d1abf97165db2e8bf5 Mon Sep 17 00:00:00 2001
+From 1f63aa96ad6ba2a8362c096dc244326c0b06ecc9 Mon Sep 17 00:00:00 2001
 From: Anton Eidelman <anton@lightbitslabs.com>
 Date: Fri, 1 Nov 2019 17:27:55 -0700
 Subject: [PATCH] nvme-multipath: fix crash in nvme_mpath_clear_ctrl_paths
@@ -53,9 +53,10 @@ Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Anton Eidelman <anton@lightbitslabs.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index fc99a40c1ec4..e0f064dcbd02 100644
+index 0a2cda48721a..526fe68692ca 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
 @@ -158,9 +158,11 @@ void nvme_mpath_clear_ctrl_paths(struct nvme_ctrl *ctrl)

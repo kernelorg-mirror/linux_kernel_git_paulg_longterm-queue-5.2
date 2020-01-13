@@ -1,4 +1,4 @@
-From 9bca3a0a923fc3f0fb9e41391be1d0f291e86858 Mon Sep 17 00:00:00 2001
+From d37dda114da86765dd003bcd261a546af546a843 Mon Sep 17 00:00:00 2001
 From: Oleksij Rempel <o.rempel@pengutronix.de>
 Date: Mon, 25 Nov 2019 12:43:51 +0100
 Subject: [PATCH] net: dsa: sja1105: fix sja1105_parse_rgmii_delays()
@@ -13,12 +13,13 @@ Fixes: f5b8631c293b ("net: dsa: sja1105: Error out if RGMII delays are requested
 Signed-off-by: Oleksij Rempel <o.rempel@pengutronix.de>
 Reviewed-by: Vladimir Oltean <olteanv@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/sja1105/sja1105_main.c b/drivers/net/dsa/sja1105/sja1105_main.c
-index 7687ddcae159..aa140662c7c2 100644
+index 844e038f3dc6..de4e19875fba 100644
 --- a/drivers/net/dsa/sja1105/sja1105_main.c
 +++ b/drivers/net/dsa/sja1105/sja1105_main.c
-@@ -594,15 +594,15 @@ static int sja1105_parse_rgmii_delays(struct sja1105_private *priv,
+@@ -550,15 +550,15 @@ static int sja1105_parse_rgmii_delays(struct sja1105_private *priv,
  	int i;
  
  	for (i = 0; i < SJA1105_NUM_PORTS; i++) {

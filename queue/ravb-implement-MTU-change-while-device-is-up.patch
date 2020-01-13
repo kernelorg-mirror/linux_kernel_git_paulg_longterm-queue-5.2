@@ -1,4 +1,4 @@
-From 15fb35fa9ff456b81159033eba6397fcee85e671 Mon Sep 17 00:00:00 2001
+From ac54f950cc177c49041a24f9a41d6e82a83e11d5 Mon Sep 17 00:00:00 2001
 From: Ulrich Hecht <uli+renesas@fpond.eu>
 Date: Thu, 14 Nov 2019 02:49:49 +0100
 Subject: [PATCH] ravb: implement MTU change while device is up
@@ -12,12 +12,13 @@ MTU while the device is up.
 Signed-off-by: Ulrich Hecht <uli+renesas@fpond.eu>
 Reviewed-by: Sergei Shtylyov <sergei.shtylyov@cogentembedded.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/renesas/ravb.h b/drivers/net/ethernet/renesas/ravb.h
-index a9c89d5d8898..9f88b5db4f89 100644
+index ac9195add811..709022939822 100644
 --- a/drivers/net/ethernet/renesas/ravb.h
 +++ b/drivers/net/ethernet/renesas/ravb.h
-@@ -955,6 +955,8 @@ enum RAVB_QUEUE {
+@@ -960,6 +960,8 @@ enum RAVB_QUEUE {
  #define NUM_RX_QUEUE	2
  #define NUM_TX_QUEUE	2
  
@@ -26,7 +27,7 @@ index a9c89d5d8898..9f88b5db4f89 100644
  /* TX descriptors per packet */
  #define NUM_TX_DESC_GEN2	2
  #define NUM_TX_DESC_GEN3	1
-@@ -1018,7 +1020,6 @@ struct ravb_private {
+@@ -1023,7 +1025,6 @@ struct ravb_private {
  	u32 dirty_rx[NUM_RX_QUEUE];	/* Producer ring indices */
  	u32 cur_tx[NUM_TX_QUEUE];
  	u32 dirty_tx[NUM_TX_QUEUE];
@@ -35,7 +36,7 @@ index a9c89d5d8898..9f88b5db4f89 100644
  	struct work_struct work;
  	/* MII transceiver section. */
 diff --git a/drivers/net/ethernet/renesas/ravb_main.c b/drivers/net/ethernet/renesas/ravb_main.c
-index de9aa8c47f1c..3f165c137236 100644
+index 6cacd5e893ac..393644833cd5 100644
 --- a/drivers/net/ethernet/renesas/ravb_main.c
 +++ b/drivers/net/ethernet/renesas/ravb_main.c
 @@ -230,7 +230,7 @@ static void ravb_ring_free(struct net_device *ndev, int q)
@@ -78,7 +79,7 @@ index de9aa8c47f1c..3f165c137236 100644
  		if (!skb)
  			goto error;
  		ravb_set_buffer_align(skb);
-@@ -584,7 +581,7 @@ static bool ravb_rx(struct net_device *ndev, int *quota, int q)
+@@ -590,7 +587,7 @@ static bool ravb_rx(struct net_device *ndev, int *quota, int q)
  			skb = priv->rx_skb[q][entry];
  			priv->rx_skb[q][entry] = NULL;
  			dma_unmap_single(ndev->dev.parent, le32_to_cpu(desc->dptr),
@@ -87,7 +88,7 @@ index de9aa8c47f1c..3f165c137236 100644
  					 DMA_FROM_DEVICE);
  			get_ts &= (q == RAVB_NC) ?
  					RAVB_RXTSTAMP_TYPE_V2_L2_EVENT :
-@@ -617,11 +614,11 @@ static bool ravb_rx(struct net_device *ndev, int *quota, int q)
+@@ -623,11 +620,11 @@ static bool ravb_rx(struct net_device *ndev, int *quota, int q)
  	for (; priv->cur_rx[q] - priv->dirty_rx[q] > 0; priv->dirty_rx[q]++) {
  		entry = priv->dirty_rx[q] % priv->num_rx_ring[q];
  		desc = &priv->rx_ring[q][entry];
@@ -101,7 +102,7 @@ index de9aa8c47f1c..3f165c137236 100644
  					       RAVB_ALIGN - 1);
  			if (!skb)
  				break;	/* Better luck next round. */
-@@ -1801,10 +1798,15 @@ static int ravb_do_ioctl(struct net_device *ndev, struct ifreq *req, int cmd)
+@@ -1814,10 +1811,15 @@ static int ravb_do_ioctl(struct net_device *ndev, struct ifreq *req, int cmd)
  
  static int ravb_change_mtu(struct net_device *ndev, int new_mtu)
  {

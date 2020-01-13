@@ -1,4 +1,4 @@
-From 312434617cb16be5166316cf9d08ba760b1042a1 Mon Sep 17 00:00:00 2001
+From 7c0da5c3a2075ce135b6b23a72b36ae86238bc13 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Sat, 23 Nov 2019 11:56:49 +0800
 Subject: [PATCH] sctp: cache netns in sctp_ep_common
@@ -46,12 +46,13 @@ Reported-by: syzbot+e3b35fe7918ff0ee474e@syzkaller.appspotmail.com
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Acked-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sctp/structs.h b/include/net/sctp/structs.h
-index 503fbc3cd819..2b6f3f13d5bc 100644
+index 0767701ef362..f128b09aa822 100644
 --- a/include/net/sctp/structs.h
 +++ b/include/net/sctp/structs.h
-@@ -1239,6 +1239,9 @@ struct sctp_ep_common {
+@@ -1240,6 +1240,9 @@ struct sctp_ep_common {
  	/* What socket does this endpoint belong to?  */
  	struct sock *sk;
  
@@ -62,10 +63,10 @@ index 503fbc3cd819..2b6f3f13d5bc 100644
  	struct sctp_inq	  inqueue;
  
 diff --git a/net/sctp/associola.c b/net/sctp/associola.c
-index d2ffc9a0ba3a..41839b85c268 100644
+index 1999237ce481..bce6221bd083 100644
 --- a/net/sctp/associola.c
 +++ b/net/sctp/associola.c
-@@ -64,6 +64,7 @@ static struct sctp_association *sctp_association_init(
+@@ -65,6 +65,7 @@ static struct sctp_association *sctp_association_init(
  	/* Discarding const is appropriate here.  */
  	asoc->ep = (struct sctp_endpoint *)ep;
  	asoc->base.sk = (struct sock *)sk;
@@ -74,10 +75,10 @@ index d2ffc9a0ba3a..41839b85c268 100644
  	sctp_endpoint_hold(asoc->ep);
  	sock_hold(asoc->base.sk);
 diff --git a/net/sctp/endpointola.c b/net/sctp/endpointola.c
-index ea53049d1db6..3067deb0fbec 100644
+index 69cebb2c998b..046da0bdc539 100644
 --- a/net/sctp/endpointola.c
 +++ b/net/sctp/endpointola.c
-@@ -110,6 +110,7 @@ static struct sctp_endpoint *sctp_endpoint_init(struct sctp_endpoint *ep,
+@@ -152,6 +152,7 @@ static struct sctp_endpoint *sctp_endpoint_init(struct sctp_endpoint *ep,
  
  	/* Remember who we are attached to.  */
  	ep->base.sk = sk;
@@ -86,10 +87,10 @@ index ea53049d1db6..3067deb0fbec 100644
  
  	return ep;
 diff --git a/net/sctp/input.c b/net/sctp/input.c
-index 2277981559d0..4d2bcfc9d7f8 100644
+index 1008cdc44dd6..2b43b5ed3241 100644
 --- a/net/sctp/input.c
 +++ b/net/sctp/input.c
-@@ -882,7 +882,7 @@ static inline int sctp_hash_cmp(struct rhashtable_compare_arg *arg,
+@@ -876,7 +876,7 @@ static inline int sctp_hash_cmp(struct rhashtable_compare_arg *arg,
  	if (!sctp_transport_hold(t))
  		return err;
  
@@ -98,7 +99,7 @@ index 2277981559d0..4d2bcfc9d7f8 100644
  		goto out;
  	if (x->lport != htons(t->asoc->base.bind_addr.port))
  		goto out;
-@@ -897,7 +897,7 @@ static inline __u32 sctp_hash_obj(const void *data, u32 len, u32 seed)
+@@ -891,7 +891,7 @@ static inline __u32 sctp_hash_obj(const void *data, u32 len, u32 seed)
  {
  	const struct sctp_transport *t = data;
  

@@ -1,4 +1,4 @@
-From 7de086909365cd60a5619a45af3f4152516fd75c Mon Sep 17 00:00:00 2001
+From 28989d06e55c1be6e2dc2f87f018ec238bf6c228 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 31 Oct 2019 20:34:44 -0700
 Subject: [PATCH] powerpc/bpf: Fix tail call implementation
@@ -42,12 +42,13 @@ Cc: Martin KaFai Lau <kafai@fb.com>
 Cc: Song Liu <songliubraving@fb.com>
 Cc: Yonghong Song <yhs@fb.com>
 Link: https://lore.kernel.org/bpf/20191101033444.143741-1-edumazet@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/net/bpf_jit_comp64.c b/arch/powerpc/net/bpf_jit_comp64.c
-index 02a59946a78a..be3517ef0574 100644
+index c2ee6041f02c..4d09d0a6e899 100644
 --- a/arch/powerpc/net/bpf_jit_comp64.c
 +++ b/arch/powerpc/net/bpf_jit_comp64.c
-@@ -1142,6 +1142,19 @@ struct bpf_prog *bpf_int_jit_compile(struct bpf_prog *fp)
+@@ -1112,6 +1112,19 @@ struct bpf_prog *bpf_int_jit_compile(struct bpf_prog *fp)
  	}
  
  	/*

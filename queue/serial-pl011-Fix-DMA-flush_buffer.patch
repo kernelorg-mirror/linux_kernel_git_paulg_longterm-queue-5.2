@@ -1,4 +1,4 @@
-From f6a196477184b99a31d16366a8e826558aa11f6d Mon Sep 17 00:00:00 2001
+From a7ddac804252a8b7260b0cebd4f23ce44ba0b91f Mon Sep 17 00:00:00 2001
 From: Vincent Whitchurch <vincent.whitchurch@axis.com>
 Date: Mon, 18 Nov 2019 10:25:47 +0100
 Subject: [PATCH] serial: pl011: Fix DMA ->flush_buffer()
@@ -49,9 +49,10 @@ Signed-off-by: Vincent Whitchurch <vincent.whitchurch@axis.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191118092547.32135-1-vincent.whitchurch@axis.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/amba-pl011.c b/drivers/tty/serial/amba-pl011.c
-index 38e2d25f7e23..4b28134d596a 100644
+index 89ade213a1a9..af21122dfade 100644
 --- a/drivers/tty/serial/amba-pl011.c
 +++ b/drivers/tty/serial/amba-pl011.c
 @@ -813,10 +813,8 @@ __acquires(&uap->port.lock)

@@ -1,4 +1,4 @@
-From 7541c87c9b7a7e07c84481f37f2c19063b44469b Mon Sep 17 00:00:00 2001
+From 5ad1f78153c5eee7d2f7b4a1edf26f78c3d34efc Mon Sep 17 00:00:00 2001
 From: Ilya Leoshkevich <iii@linux.ibm.com>
 Date: Mon, 28 Oct 2019 13:29:02 +0100
 Subject: [PATCH] bpf: Allow narrow loads of bpf_sysctl fields with offset > 0
@@ -35,12 +35,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Andrey Ignatov <rdna@fb.com>
 Acked-by: Andrii Nakryiko <andriin@fb.com>
 Link: https://lore.kernel.org/bpf/20191028122902.9763-1-iii@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/cgroup.c b/kernel/bpf/cgroup.c
-index ddd8addcdb5c..a3eaf08e7dd3 100644
+index 92a7d0cf8d13..9c073a88374f 100644
 --- a/kernel/bpf/cgroup.c
 +++ b/kernel/bpf/cgroup.c
-@@ -1311,12 +1311,12 @@ static bool sysctl_is_valid_access(int off, int size, enum bpf_access_type type,
+@@ -1046,12 +1046,12 @@ static bool sysctl_is_valid_access(int off, int size, enum bpf_access_type type,
  		return false;
  
  	switch (off) {
@@ -56,10 +57,10 @@ index ddd8addcdb5c..a3eaf08e7dd3 100644
  			bpf_ctx_record_field_size(info, size_default);
  			return bpf_ctx_narrow_access_ok(off, size, size_default);
 diff --git a/tools/testing/selftests/bpf/test_sysctl.c b/tools/testing/selftests/bpf/test_sysctl.c
-index a320e3844b17..7c6e5b173f33 100644
+index a3bebd7c68dd..c938f1767ca7 100644
 --- a/tools/testing/selftests/bpf/test_sysctl.c
 +++ b/tools/testing/selftests/bpf/test_sysctl.c
-@@ -161,9 +161,14 @@ static struct sysctl_test tests[] = {
+@@ -158,9 +158,14 @@ static struct sysctl_test tests[] = {
  		.descr = "ctx:file_pos sysctl:read read ok narrow",
  		.insns = {
  			/* If (file_pos == X) */
@@ -75,7 +76,7 @@ index a320e3844b17..7c6e5b173f33 100644
  
  			/* return ALLOW; */
  			BPF_MOV64_IMM(BPF_REG_0, 1),
-@@ -176,6 +181,7 @@ static struct sysctl_test tests[] = {
+@@ -173,6 +178,7 @@ static struct sysctl_test tests[] = {
  		.attach_type = BPF_CGROUP_SYSCTL,
  		.sysctl = "kernel/ostype",
  		.open_flags = O_RDONLY,

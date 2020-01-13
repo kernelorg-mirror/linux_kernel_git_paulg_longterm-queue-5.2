@@ -1,4 +1,4 @@
-From 263eaf8f172d9f44e15d6aca85fe40ec18d2c477 Mon Sep 17 00:00:00 2001
+From 0a19ecca6baf5a8ce1da828e91f0b23e92bacb8a Mon Sep 17 00:00:00 2001
 From: Eugen Hristev <eugen.hristev@microchip.com>
 Date: Mon, 9 Sep 2019 15:30:31 +0000
 Subject: [PATCH] clk: at91: fix update bit maps on CFG_MOR write
@@ -16,12 +16,13 @@ Link: https://lkml.kernel.org/r/1568042692-11784-1-git-send-email-eugen.hristev@
 Acked-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Reviewed-by: Claudiu Beznea <claudiu.beznea@microchip.com>
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/at91/clk-main.c b/drivers/clk/at91/clk-main.c
-index f607ee702c83..ebe9b9998b40 100644
+index 54b2b2dd2bb5..37c22667e831 100644
 --- a/drivers/clk/at91/clk-main.c
 +++ b/drivers/clk/at91/clk-main.c
-@@ -152,7 +152,7 @@ at91_clk_register_main_osc(struct regmap *regmap,
+@@ -156,7 +156,7 @@ at91_clk_register_main_osc(struct regmap *regmap,
  	if (bypass)
  		regmap_update_bits(regmap,
  				   AT91_CKGR_MOR, MOR_KEY_MASK |

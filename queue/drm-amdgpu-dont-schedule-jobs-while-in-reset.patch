@@ -1,4 +1,4 @@
-From f2efc6e60089c99c342a6b7da47f1037e06c4296 Mon Sep 17 00:00:00 2001
+From 65e490f1b1adc19e2be9481feda07fbe2f6dc8ab Mon Sep 17 00:00:00 2001
 From: Shirish S <shirish.s@amd.com>
 Date: Wed, 30 Oct 2019 14:20:46 +0530
 Subject: [PATCH] drm/amdgpu: dont schedule jobs while in reset
@@ -27,12 +27,13 @@ Suggested-by: Christian König <christian.koenig@amd.com>
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Reviewed-by: Andrey Grodzovsky <andrey.grodzovsky@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_ctx.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_ctx.c
-index 6614d8a6f4c8..2cdaf3b2a721 100644
+index 62298ae5c81c..18089208582a 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_ctx.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_ctx.c
-@@ -604,8 +604,11 @@ void amdgpu_ctx_mgr_entity_fini(struct amdgpu_ctx_mgr *mgr)
+@@ -598,8 +598,11 @@ void amdgpu_ctx_mgr_entity_fini(struct amdgpu_ctx_mgr *mgr)
  			continue;
  		}
  

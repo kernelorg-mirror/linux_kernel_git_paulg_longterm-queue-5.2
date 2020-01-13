@@ -1,4 +1,4 @@
-From 8eb52a1ee37aafd9b796713aa0b3ab9cbc455be3 Mon Sep 17 00:00:00 2001
+From 21c7feb6e3e3c12e46d1718259f3737862232206 Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Fri, 18 Oct 2019 22:56:29 +0200
 Subject: [PATCH] binder: Fix race between mmap() and
@@ -24,12 +24,13 @@ Signed-off-by: Jann Horn <jannh@google.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Link: https://lore.kernel.org/r/20191018205631.248274-1-jannh@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
-index 1cbe37823de2..d718ed0537be 100644
+index 8fe99b20ca02..b39894fe80ef 100644
 --- a/drivers/android/binder_alloc.c
 +++ b/drivers/android/binder_alloc.c
-@@ -840,14 +840,20 @@ void binder_alloc_print_pages(struct seq_file *m,
+@@ -841,14 +841,20 @@ void binder_alloc_print_pages(struct seq_file *m,
  	int free = 0;
  
  	mutex_lock(&alloc->mutex);

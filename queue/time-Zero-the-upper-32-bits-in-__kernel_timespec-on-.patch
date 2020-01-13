@@ -1,4 +1,4 @@
-From 7b8474466ed97be458c825f34a85f2c2b84c3f95 Mon Sep 17 00:00:00 2001
+From f25700b92969687d595eeb036fe2b336a0a08939 Mon Sep 17 00:00:00 2001
 From: Dmitry Safonov <dima@arista.com>
 Date: Thu, 21 Nov 2019 00:03:03 +0000
 Subject: [PATCH] time: Zero the upper 32-bits in __kernel_timespec on 32-bit
@@ -19,12 +19,13 @@ Signed-off-by: Dmitry Safonov <dima@arista.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191121000303.126523-1-dima@arista.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/time.c b/kernel/time/time.c
-index 5c54ca632d08..83f403e7a15c 100644
+index 7f7d6914ddd5..f5a6814c6743 100644
 --- a/kernel/time/time.c
 +++ b/kernel/time/time.c
-@@ -881,7 +881,8 @@ int get_timespec64(struct timespec64 *ts,
+@@ -877,7 +877,8 @@ int get_timespec64(struct timespec64 *ts,
  	ts->tv_sec = kts.tv_sec;
  
  	/* Zero out the padding for 32 bit systems or in compat mode */

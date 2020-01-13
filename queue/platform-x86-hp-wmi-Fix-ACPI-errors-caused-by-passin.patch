@@ -1,4 +1,4 @@
-From f3e4f3fc8ee9729c4b1b27a478c68b713df53c0c Mon Sep 17 00:00:00 2001
+From 19be81dc3111356a9a9b9ad37ed8efed7b092d4f Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Fri, 22 Nov 2019 19:56:41 +0100
 Subject: [PATCH] platform/x86: hp-wmi: Fix ACPI errors caused by passing 0 as
@@ -34,9 +34,10 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=201981
 BugLink: https://bugzilla.redhat.com/show_bug.cgi?id=1520703
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/hp-wmi.c b/drivers/platform/x86/hp-wmi.c
-index e64ae58ec22b..9579a706fc08 100644
+index 6145a18a3f5e..2daad1430945 100644
 --- a/drivers/platform/x86/hp-wmi.c
 +++ b/drivers/platform/x86/hp-wmi.c
 @@ -380,7 +380,7 @@ static int hp_wmi_rfkill2_refresh(void)
@@ -48,7 +49,7 @@ index e64ae58ec22b..9579a706fc08 100644
  	if (err)
  		return err;
  
-@@ -778,7 +778,7 @@ static int __init hp_wmi_rfkill2_setup(struct platform_device *device)
+@@ -777,7 +777,7 @@ static int __init hp_wmi_rfkill2_setup(struct platform_device *device)
  	int err, i;
  
  	err = hp_wmi_perform_query(HPWMI_WIRELESS2_QUERY, HPWMI_READ, &state,

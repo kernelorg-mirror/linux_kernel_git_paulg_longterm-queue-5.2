@@ -1,4 +1,4 @@
-From 14e54ab9143fa60794d13ea0a66c792a2046a8f3 Mon Sep 17 00:00:00 2001
+From 4a9c4224cbe6abb956291dacb1a5de3c418e301b Mon Sep 17 00:00:00 2001
 From: Dust Li <dust.li@linux.alibaba.com>
 Date: Thu, 28 Nov 2019 14:29:09 +0800
 Subject: [PATCH] net: sched: fix `tc -s class show` no bstats on class with
@@ -25,6 +25,7 @@ Signed-off-by: Dust Li <dust.li@linux.alibaba.com>
 Signed-off-by: Tony Lu <tonylu@linux.alibaba.com>
 Acked-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_mq.c b/net/sched/sch_mq.c
 index 0d578333e967..278c0b2dc523 100644
@@ -56,10 +57,10 @@ index 46980b8d66c5..0d0113a24962 100644
  			return -1;
  	}
 diff --git a/net/sched/sch_multiq.c b/net/sched/sch_multiq.c
-index b2b7fdb06fc6..1330ad224931 100644
+index e1087746f6a2..5cdf3b6abae6 100644
 --- a/net/sched/sch_multiq.c
 +++ b/net/sched/sch_multiq.c
-@@ -339,7 +339,7 @@ static int multiq_dump_class_stats(struct Qdisc *sch, unsigned long cl,
+@@ -330,7 +330,7 @@ static int multiq_dump_class_stats(struct Qdisc *sch, unsigned long cl,
  
  	cl_q = q->queues[cl - 1];
  	if (gnet_stats_copy_basic(qdisc_root_sleeping_running(sch),

@@ -1,4 +1,4 @@
-From 697d877849d4b34ab58d7078d6930bad0ef6fc66 Mon Sep 17 00:00:00 2001
+From aef7c213a359595117d65b6c4b7a0c2c35aec5fc Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Tue, 5 Nov 2019 09:57:02 +0200
 Subject: [PATCH] perf/core: Consistently fail fork on allocation failures
@@ -30,12 +30,13 @@ Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: Vince Weaver <vincent.weaver@maine.edu>
 Link: https://lkml.kernel.org/r/20191105075702.60319-1-alexander.shishkin@linux.intel.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 7655441065a9..466e333db1f3 100644
+index 1624c5a926ab..3a8550af689d 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -11802,7 +11802,7 @@ inherit_event(struct perf_event *parent_event,
+@@ -11713,7 +11713,7 @@ inherit_event(struct perf_event *parent_event,
  						   GFP_KERNEL);
  		if (!child_ctx->task_ctx_data) {
  			free_event(child_event);

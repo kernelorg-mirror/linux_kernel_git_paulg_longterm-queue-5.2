@@ -1,4 +1,4 @@
-From 9a62d20027da3164a22244d9f022c0c987261687 Mon Sep 17 00:00:00 2001
+From db42a5e323f258c0f1c2054c013bbb408e3f6fde Mon Sep 17 00:00:00 2001
 From: Joerg Roedel <jroedel@suse.de>
 Date: Tue, 26 Nov 2019 11:09:42 +0100
 Subject: [PATCH] x86/mm/32: Sync only to VMALLOC_END in vmalloc_sync_all()
@@ -72,12 +72,13 @@ Cc: hpa@zytor.com
 Fixes: 7757d607c6b3: ("x86/pti: Allow CONFIG_PAGE_TABLE_ISOLATION for x86_32")
 Link: https://lkml.kernel.org/r/20191126111119.GA110513@gmail.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/mm/fault.c b/arch/x86/mm/fault.c
-index 9ceacd1156db..304d31d8cbbc 100644
+index da9684e95595..3589db475280 100644
 --- a/arch/x86/mm/fault.c
 +++ b/arch/x86/mm/fault.c
-@@ -197,7 +197,7 @@ void vmalloc_sync_all(void)
+@@ -214,7 +214,7 @@ void vmalloc_sync_all(void)
  		return;
  
  	for (address = VMALLOC_START & PMD_MASK;

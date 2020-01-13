@@ -1,4 +1,4 @@
-From 7cbb16b2122c09f2ae393a1542fed628505b9da6 Mon Sep 17 00:00:00 2001
+From 80df4b7c27a1b26d31ddb7987bb92ee2b5fdb1e0 Mon Sep 17 00:00:00 2001
 From: Gregory CLEMENT <gregory.clement@bootlin.com>
 Date: Thu, 17 Oct 2019 16:18:41 +0200
 Subject: [PATCH] spi: atmel: Fix CS high support
@@ -25,12 +25,13 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Gregory CLEMENT <gregory.clement@bootlin.com>
 Link: https://lore.kernel.org/r/20191017141846.7523-3-gregory.clement@bootlin.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-atmel.c b/drivers/spi/spi-atmel.c
-index 7a17c3e2a8ee..6e08ae539bc0 100644
+index f00b367523cd..6a4540ba65ba 100644
 --- a/drivers/spi/spi-atmel.c
 +++ b/drivers/spi/spi-atmel.c
-@@ -1176,10 +1176,8 @@ static int atmel_spi_setup(struct spi_device *spi)
+@@ -1182,10 +1182,8 @@ static int atmel_spi_setup(struct spi_device *spi)
  	as = spi_master_get_devdata(spi->master);
  
  	/* see notes above re chipselect */

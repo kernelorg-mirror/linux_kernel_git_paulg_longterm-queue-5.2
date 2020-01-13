@@ -1,4 +1,4 @@
-From fd567ac20cb0377ff466d3337e6e9ac5d0cb15e4 Mon Sep 17 00:00:00 2001
+From 1c1fc27261ea1a6f3d189eb444422a1176131f93 Mon Sep 17 00:00:00 2001
 From: John Rutherford <john.rutherford@dektech.com.au>
 Date: Tue, 26 Nov 2019 13:52:55 +1100
 Subject: [PATCH] tipc: fix link name length check
@@ -16,12 +16,13 @@ Fixes: 4f07b80c9733 ("tipc: check msg->reg data len in tipc_nl_compat_bearer_dis
 Signed-off-by: John Rutherford <john.rutherford@dektech.com.au>
 Acked-by: Jon Maloy <jon.maloy@ericsson.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tipc/netlink_compat.c b/net/tipc/netlink_compat.c
-index 17a529739f8d..0254bb7e418b 100644
+index acd8a72169c1..f0ffe4407d79 100644
 --- a/net/tipc/netlink_compat.c
 +++ b/net/tipc/netlink_compat.c
-@@ -570,7 +570,7 @@ static int tipc_nl_compat_link_stat_dump(struct tipc_nl_compat_msg *msg,
+@@ -550,7 +550,7 @@ static int tipc_nl_compat_link_stat_dump(struct tipc_nl_compat_msg *msg,
  	if (len <= 0)
  		return -EINVAL;
  
@@ -30,7 +31,7 @@ index 17a529739f8d..0254bb7e418b 100644
  	if (!string_is_valid(name, len))
  		return -EINVAL;
  
-@@ -842,7 +842,7 @@ static int tipc_nl_compat_link_reset_stats(struct tipc_nl_compat_cmd_doit *cmd,
+@@ -832,7 +832,7 @@ static int tipc_nl_compat_link_reset_stats(struct tipc_nl_compat_cmd_doit *cmd,
  	if (len <= 0)
  		return -EINVAL;
  

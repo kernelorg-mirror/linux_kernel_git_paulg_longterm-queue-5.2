@@ -1,4 +1,4 @@
-From 532f9cd6ee994ed10403e856ca27501428048597 Mon Sep 17 00:00:00 2001
+From 55566bb37270ff905ec9d47fea82f8df870bf0cb Mon Sep 17 00:00:00 2001
 From: Kishon Vijay Abraham I <kishon@ti.com>
 Date: Tue, 22 Oct 2019 14:06:23 +0530
 Subject: [PATCH] reset: Fix memory leak in reset_control_array_put()
@@ -31,12 +31,13 @@ the following backtrace.
 Fixes: 17c82e206d2a ("reset: Add APIs to manage array of resets")
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
 Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/reset/core.c b/drivers/reset/core.c
-index 213ff40dda11..36b1ff69b1e2 100644
+index 21b9bd5692e1..8b1e79d90e91 100644
 --- a/drivers/reset/core.c
 +++ b/drivers/reset/core.c
-@@ -748,6 +748,7 @@ static void reset_control_array_put(struct reset_control_array *resets)
+@@ -751,6 +751,7 @@ static void reset_control_array_put(struct reset_control_array *resets)
  	for (i = 0; i < resets->num_rstcs; i++)
  		__reset_control_put_internal(resets->rstc[i]);
  	mutex_unlock(&reset_list_mutex);

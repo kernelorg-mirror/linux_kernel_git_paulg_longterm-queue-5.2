@@ -1,4 +1,4 @@
-From 6f6709734274aef75058356e029d5e8f86d0d53b Mon Sep 17 00:00:00 2001
+From d5a1fef254b1f6b58bebc843df92b84ceaa0fc7b Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Thu, 19 Sep 2019 15:28:58 +0300
 Subject: [PATCH] thunderbolt: Fix lockdep circular locking depedency warning
@@ -94,12 +94,13 @@ Link: https://lkml.org/lkml/2019/8/30/513
 Fixes: a03e828915c0 ("thunderbolt: Serialize PCIe tunnel creation with PCI rescan")
 Reported-by: Dominik Brodowski <linux@dominikbrodowski.net>
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thunderbolt/switch.c b/drivers/thunderbolt/switch.c
-index 8e712fbf8233..5ea8db667e83 100644
+index c1808574af6c..2eeca0b03cbe 100644
 --- a/drivers/thunderbolt/switch.c
 +++ b/drivers/thunderbolt/switch.c
-@@ -1034,13 +1034,6 @@ static int tb_switch_set_authorized(struct tb_switch *sw, unsigned int val)
+@@ -1025,13 +1025,6 @@ static int tb_switch_set_authorized(struct tb_switch *sw, unsigned int val)
  	if (sw->authorized)
  		goto unlock;
  
@@ -113,7 +114,7 @@ index 8e712fbf8233..5ea8db667e83 100644
  	switch (val) {
  	/* Approve switch */
  	case 1:
-@@ -1060,8 +1053,6 @@ static int tb_switch_set_authorized(struct tb_switch *sw, unsigned int val)
+@@ -1051,8 +1044,6 @@ static int tb_switch_set_authorized(struct tb_switch *sw, unsigned int val)
  		break;
  	}
  

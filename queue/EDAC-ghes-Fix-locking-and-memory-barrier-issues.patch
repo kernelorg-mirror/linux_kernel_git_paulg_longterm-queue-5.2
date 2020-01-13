@@ -1,4 +1,4 @@
-From 23f61b9fc5cc10d87f66e50518707eec2a0fbda1 Mon Sep 17 00:00:00 2001
+From 8301d33a4140d54fd5cb64cbc20b441178323357 Mon Sep 17 00:00:00 2001
 From: Robert Richter <rrichter@marvell.com>
 Date: Tue, 5 Nov 2019 20:07:51 +0000
 Subject: [PATCH] EDAC/ghes: Fix locking and memory barrier issues
@@ -66,9 +66,10 @@ Cc: "linux-edac@vger.kernel.org" <linux-edac@vger.kernel.org>
 Cc: Mauro Carvalho Chehab <mchehab@kernel.org>
 Cc: Tony Luck <tony.luck@intel.com>
 Link: https://lkml.kernel.org/r/20191105200732.3053-1-rrichter@marvell.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/edac/ghes_edac.c b/drivers/edac/ghes_edac.c
-index 0bb62857ffb2..f6f6a688c009 100644
+index 2059e43ccc01..1163c382d4a5 100644
 --- a/drivers/edac/ghes_edac.c
 +++ b/drivers/edac/ghes_edac.c
 @@ -26,9 +26,18 @@ struct ghes_edac_pvt {

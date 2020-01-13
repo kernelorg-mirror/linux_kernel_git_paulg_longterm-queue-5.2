@@ -1,4 +1,4 @@
-From ff51ff84d82aea5a889b85f2b9fb3aa2b8691668 Mon Sep 17 00:00:00 2001
+From 571b00adb44e531a9db6d86f49f329eb37ecdf87 Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Tue, 1 Oct 2019 11:18:37 +0200
 Subject: [PATCH] sched/core: Avoid spurious lock dependencies
@@ -38,12 +38,13 @@ Cc: will@kernel.org
 Fixes: b7d5dc21072c ("random: add a spinlock_t to struct batched_entropy")
 Link: https://lkml.kernel.org/r/20191001091837.GK4536@hirez.programming.kicks-ass.net
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 0f2eb3629070..33cd25051f3a 100644
+index be7c380c07e6..c36452443381 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -6019,10 +6019,11 @@ void init_idle(struct task_struct *idle, int cpu)
+@@ -5405,10 +5405,11 @@ void init_idle(struct task_struct *idle, int cpu)
  	struct rq *rq = cpu_rq(cpu);
  	unsigned long flags;
  

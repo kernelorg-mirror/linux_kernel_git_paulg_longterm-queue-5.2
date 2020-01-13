@@ -1,4 +1,4 @@
-From b772434be0891ed1081a08ae7cfd4666728f8e82 Mon Sep 17 00:00:00 2001
+From c47f918850e0301c8ce9bae8123c6796a10d8a14 Mon Sep 17 00:00:00 2001
 From: Oleg Nesterov <oleg@redhat.com>
 Date: Tue, 16 Jul 2019 16:29:53 -0700
 Subject: [PATCH] signal: simplify set_user_sigmask/restore_user_sigmask
@@ -28,12 +28,13 @@ Cc: Eric W. Biederman <ebiederm@xmission.com>
 Cc: David Laight <David.Laight@aculab.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/aio.c b/fs/aio.c
-index 2d405733a8c6..8327db0c8e08 100644
+index c1e581dd32f5..8200f970a748 100644
 --- a/fs/aio.c
 +++ b/fs/aio.c
-@@ -2094,7 +2094,6 @@ SYSCALL_DEFINE6(io_pgetevents,
+@@ -2093,7 +2093,6 @@ SYSCALL_DEFINE6(io_pgetevents,
  		const struct __aio_sigset __user *, usig)
  {
  	struct __aio_sigset	ksig = { NULL, };
@@ -41,7 +42,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	struct timespec64	ts;
  	bool interrupted;
  	int ret;
-@@ -2105,14 +2104,14 @@ SYSCALL_DEFINE6(io_pgetevents,
+@@ -2104,14 +2103,14 @@ SYSCALL_DEFINE6(io_pgetevents,
  	if (usig && copy_from_user(&ksig, usig, sizeof(ksig)))
  		return -EFAULT;
  
@@ -58,7 +59,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	if (interrupted && !ret)
  		ret = -ERESTARTNOHAND;
  
-@@ -2130,7 +2129,6 @@ SYSCALL_DEFINE6(io_pgetevents_time32,
+@@ -2129,7 +2128,6 @@ SYSCALL_DEFINE6(io_pgetevents_time32,
  		const struct __aio_sigset __user *, usig)
  {
  	struct __aio_sigset	ksig = { NULL, };
@@ -66,7 +67,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	struct timespec64	ts;
  	bool interrupted;
  	int ret;
-@@ -2142,14 +2140,14 @@ SYSCALL_DEFINE6(io_pgetevents_time32,
+@@ -2141,14 +2139,14 @@ SYSCALL_DEFINE6(io_pgetevents_time32,
  		return -EFAULT;
  
  
@@ -83,7 +84,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	if (interrupted && !ret)
  		ret = -ERESTARTNOHAND;
  
-@@ -2198,7 +2196,6 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
+@@ -2197,7 +2195,6 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
  		const struct __compat_aio_sigset __user *, usig)
  {
  	struct __compat_aio_sigset ksig = { NULL, };
@@ -91,7 +92,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	struct timespec64 t;
  	bool interrupted;
  	int ret;
-@@ -2209,14 +2206,14 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
+@@ -2208,14 +2205,14 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
  	if (usig && copy_from_user(&ksig, usig, sizeof(ksig)))
  		return -EFAULT;
  
@@ -108,7 +109,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	if (interrupted && !ret)
  		ret = -ERESTARTNOHAND;
  
-@@ -2234,7 +2231,6 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
+@@ -2233,7 +2230,6 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
  		const struct __compat_aio_sigset __user *, usig)
  {
  	struct __compat_aio_sigset ksig = { NULL, };
@@ -116,7 +117,7 @@ index 2d405733a8c6..8327db0c8e08 100644
  	struct timespec64 t;
  	bool interrupted;
  	int ret;
-@@ -2245,14 +2241,14 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
+@@ -2244,14 +2240,14 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
  	if (usig && copy_from_user(&ksig, usig, sizeof(ksig)))
  		return -EFAULT;
  
@@ -182,10 +183,10 @@ index 4c74c768ae43..0f9c073d78d5 100644
  	return err;
  }
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index d682049c07b2..e2a66e12fbc6 100644
+index 50e9cde0288a..f9104032ff2f 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -2400,7 +2400,6 @@ static int io_cqring_wait(struct io_ring_ctx *ctx, int min_events,
+@@ -2296,7 +2296,6 @@ static int io_cqring_wait(struct io_ring_ctx *ctx, int min_events,
  			  const sigset_t __user *sig, size_t sigsz)
  {
  	struct io_cq_ring *ring = ctx->cq_ring;
@@ -193,7 +194,7 @@ index d682049c07b2..e2a66e12fbc6 100644
  	int ret;
  
  	if (io_cqring_events(ring) >= min_events)
-@@ -2410,21 +2409,17 @@ static int io_cqring_wait(struct io_ring_ctx *ctx, int min_events,
+@@ -2306,21 +2305,17 @@ static int io_cqring_wait(struct io_ring_ctx *ctx, int min_events,
  #ifdef CONFIG_COMPAT
  		if (in_compat_syscall())
  			ret = set_compat_user_sigmask((const compat_sigset_t __user *)sig,
@@ -395,10 +396,10 @@ index ebddcb6cfcf8..16dafd9f4b86 100644
  
  struct compat_sigaction {
 diff --git a/include/linux/sched/signal.h b/include/linux/sched/signal.h
-index 01add55a609b..efd8ce7675ed 100644
+index c68ca81db0a1..9cceadff725d 100644
 --- a/include/linux/sched/signal.h
 +++ b/include/linux/sched/signal.h
-@@ -420,7 +420,6 @@ void task_join_group_stop(struct task_struct *task);
+@@ -417,7 +417,6 @@ void task_join_group_stop(struct task_struct *task);
  static inline void set_restore_sigmask(void)
  {
  	set_thread_flag(TIF_RESTORE_SIGMASK);
@@ -406,7 +407,7 @@ index 01add55a609b..efd8ce7675ed 100644
  }
  
  static inline void clear_tsk_restore_sigmask(struct task_struct *task)
-@@ -451,7 +450,6 @@ static inline bool test_and_clear_restore_sigmask(void)
+@@ -448,7 +447,6 @@ static inline bool test_and_clear_restore_sigmask(void)
  static inline void set_restore_sigmask(void)
  {
  	current->restore_sigmask = true;
@@ -414,7 +415,7 @@ index 01add55a609b..efd8ce7675ed 100644
  }
  static inline void clear_tsk_restore_sigmask(struct task_struct *task)
  {
-@@ -484,6 +482,16 @@ static inline void restore_saved_sigmask(void)
+@@ -481,6 +479,16 @@ static inline void restore_saved_sigmask(void)
  		__set_current_blocked(&current->saved_sigmask);
  }
  
@@ -447,10 +448,10 @@ index 78c2bb376954..b5d99482d3fe 100644
  extern void __set_current_blocked(const sigset_t *);
  extern int show_unhandled_signals;
 diff --git a/kernel/signal.c b/kernel/signal.c
-index dabe100d2091..91b789dd6e72 100644
+index 07da8def4329..adb0d3b460f5 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
-@@ -2951,80 +2951,49 @@ EXPORT_SYMBOL(sigprocmask);
+@@ -2907,80 +2907,49 @@ EXPORT_SYMBOL(sigprocmask);
   *
   * This is useful for syscalls such as ppoll, pselect, io_pgetevents and
   * epoll_pwait where a new sigmask is passed from userland for the syscalls.

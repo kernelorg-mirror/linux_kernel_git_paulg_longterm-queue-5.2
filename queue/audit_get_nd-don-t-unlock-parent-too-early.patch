@@ -1,4 +1,4 @@
-From 69924b89687a2923e88cc42144aea27868913d0e Mon Sep 17 00:00:00 2001
+From 2f8782b3f14e2eda7a1df442494bcb42ee9abe7a Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sat, 2 Nov 2019 13:11:41 -0400
 Subject: [PATCH] audit_get_nd(): don't unlock parent too early
@@ -10,6 +10,7 @@ under us, we want coherent d_is_positive() and ->d_inode.
 Don't unlock the parent until we'd done that work...
 
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/audit_watch.c b/kernel/audit_watch.c
 index 1f31c2f1e6fc..4508d5e0cf69 100644

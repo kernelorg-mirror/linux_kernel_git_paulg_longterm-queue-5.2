@@ -1,4 +1,4 @@
-From e23f568aa63f64cd6b355094224cc9356c0f696b Mon Sep 17 00:00:00 2001
+From 28235dd3e8170633e5d125cab717d962973c6c68 Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Mon, 4 Nov 2019 15:54:29 -0800
 Subject: [PATCH] kernfs: fix ino wrap-around detection
@@ -18,12 +18,13 @@ Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Fixes: 4a3ef68acacf ("kernfs: implement i_generation")
 Cc: Namhyung Kim <namhyung@kernel.org>
 Cc: stable@vger.kernel.org # v4.14+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/kernfs/dir.c b/fs/kernfs/dir.c
-index 6ebae6bbe6a5..7d4af6cea2a6 100644
+index a387534c9577..a5a65de50318 100644
 --- a/fs/kernfs/dir.c
 +++ b/fs/kernfs/dir.c
-@@ -622,7 +622,6 @@ static struct kernfs_node *__kernfs_new_node(struct kernfs_root *root,
+@@ -621,7 +621,6 @@ static struct kernfs_node *__kernfs_new_node(struct kernfs_root *root,
  {
  	struct kernfs_node *kn;
  	u32 gen;
@@ -31,7 +32,7 @@ index 6ebae6bbe6a5..7d4af6cea2a6 100644
  	int ret;
  
  	name = kstrdup_const(name, GFP_KERNEL);
-@@ -635,11 +634,11 @@ static struct kernfs_node *__kernfs_new_node(struct kernfs_root *root,
+@@ -634,11 +633,11 @@ static struct kernfs_node *__kernfs_new_node(struct kernfs_root *root,
  
  	idr_preload(GFP_KERNEL);
  	spin_lock(&kernfs_idr_lock);

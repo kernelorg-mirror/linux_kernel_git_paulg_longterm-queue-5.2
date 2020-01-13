@@ -1,4 +1,4 @@
-From 3c0af1dd2fe78adc02fe21f6cfe7d6cb8602573e Mon Sep 17 00:00:00 2001
+From c3ce6b8315445a35b8e686e0a6571469dd25dcb9 Mon Sep 17 00:00:00 2001
 From: Patrice Chotard <patrice.chotard@st.com>
 Date: Fri, 4 Oct 2019 14:36:06 +0200
 Subject: [PATCH] spi: stm32-qspi: Fix kernel oops when unbinding driver
@@ -115,12 +115,13 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Patrice Chotard <patrice.chotard@st.com>
 Link: https://lore.kernel.org/r/20191004123606.17241-1-patrice.chotard@st.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-stm32-qspi.c b/drivers/spi/spi-stm32-qspi.c
-index 9ac6f9fe13cf..4e726929bb4f 100644
+index 42f8e3c6aa1f..4d68613e18ca 100644
 --- a/drivers/spi/spi-stm32-qspi.c
 +++ b/drivers/spi/spi-stm32-qspi.c
-@@ -528,7 +528,6 @@ static void stm32_qspi_release(struct stm32_qspi *qspi)
+@@ -532,7 +532,6 @@ static void stm32_qspi_release(struct stm32_qspi *qspi)
  	stm32_qspi_dma_free(qspi);
  	mutex_destroy(&qspi->lock);
  	clk_disable_unprepare(qspi->clk);
@@ -128,7 +129,7 @@ index 9ac6f9fe13cf..4e726929bb4f 100644
  }
  
  static int stm32_qspi_probe(struct platform_device *pdev)
-@@ -626,6 +625,8 @@ static int stm32_qspi_probe(struct platform_device *pdev)
+@@ -633,6 +632,8 @@ static int stm32_qspi_probe(struct platform_device *pdev)
  
  err:
  	stm32_qspi_release(qspi);

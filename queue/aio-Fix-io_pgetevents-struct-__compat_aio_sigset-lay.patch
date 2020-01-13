@@ -1,4 +1,4 @@
-From 97eba80fcca754856d09e048f469db22773bec68 Mon Sep 17 00:00:00 2001
+From 2f8c9c17959f82c53aba255d47dcb9e1c23b6ed3 Mon Sep 17 00:00:00 2001
 From: Guillem Jover <guillem@hadrons.org>
 Date: Wed, 21 Aug 2019 05:38:20 +0200
 Subject: [PATCH] aio: Fix io_pgetevents() struct __compat_aio_sigset layout
@@ -30,12 +30,13 @@ We use a proper compat_uptr_t instead of a compat_sigset_t pointer.
 Fixes: 7a074e96dee6 ("aio: implement io_pgetevents")
 Signed-off-by: Guillem Jover <guillem@hadrons.org>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/aio.c b/fs/aio.c
-index 01e0fb9ae45a..0d9a559d488c 100644
+index 8200f970a748..53ce4bffc289 100644
 --- a/fs/aio.c
 +++ b/fs/aio.c
-@@ -2179,7 +2179,7 @@ SYSCALL_DEFINE5(io_getevents_time32, __u32, ctx_id,
+@@ -2180,7 +2180,7 @@ SYSCALL_DEFINE5(io_getevents_time32, __u32, ctx_id,
  #ifdef CONFIG_COMPAT
  
  struct __compat_aio_sigset {
@@ -44,7 +45,7 @@ index 01e0fb9ae45a..0d9a559d488c 100644
  	compat_size_t		sigsetsize;
  };
  
-@@ -2193,7 +2193,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
+@@ -2194,7 +2194,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
  		struct old_timespec32 __user *, timeout,
  		const struct __compat_aio_sigset __user *, usig)
  {
@@ -53,7 +54,7 @@ index 01e0fb9ae45a..0d9a559d488c 100644
  	struct timespec64 t;
  	bool interrupted;
  	int ret;
-@@ -2204,7 +2204,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
+@@ -2205,7 +2205,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents,
  	if (usig && copy_from_user(&ksig, usig, sizeof(ksig)))
  		return -EFAULT;
  
@@ -62,7 +63,7 @@ index 01e0fb9ae45a..0d9a559d488c 100644
  	if (ret)
  		return ret;
  
-@@ -2228,7 +2228,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
+@@ -2229,7 +2229,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
  		struct __kernel_timespec __user *, timeout,
  		const struct __compat_aio_sigset __user *, usig)
  {
@@ -71,7 +72,7 @@ index 01e0fb9ae45a..0d9a559d488c 100644
  	struct timespec64 t;
  	bool interrupted;
  	int ret;
-@@ -2239,7 +2239,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
+@@ -2240,7 +2240,7 @@ COMPAT_SYSCALL_DEFINE6(io_pgetevents_time64,
  	if (usig && copy_from_user(&ksig, usig, sizeof(ksig)))
  		return -EFAULT;
  

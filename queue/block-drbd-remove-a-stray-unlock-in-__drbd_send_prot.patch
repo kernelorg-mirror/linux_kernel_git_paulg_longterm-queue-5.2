@@ -1,4 +1,4 @@
-From 8e9c523016cf9983b295e4bc659183d1fa6ef8e0 Mon Sep 17 00:00:00 2001
+From dfd625401671a802f3d28a664f6438b56af39111 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Thu, 7 Nov 2019 10:48:47 +0300
 Subject: [PATCH] block: drbd: remove a stray unlock in __drbd_send_protocol()
@@ -11,12 +11,13 @@ this ends up being a double unlock.
 Fixes: 44ed167da748 ("drbd: rcu_read_lock() and rcu_dereference() for tconn->net_conf")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/drbd/drbd_main.c b/drivers/block/drbd/drbd_main.c
-index 5b248763a672..a18155cdce41 100644
+index 541b31fa42b3..6c0085016346 100644
 --- a/drivers/block/drbd/drbd_main.c
 +++ b/drivers/block/drbd/drbd_main.c
-@@ -786,7 +786,6 @@ int __drbd_send_protocol(struct drbd_connection *connection, enum drbd_packet cm
+@@ -784,7 +784,6 @@ int __drbd_send_protocol(struct drbd_connection *connection, enum drbd_packet cm
  
  	if (nc->tentative && connection->agreed_pro_version < 92) {
  		rcu_read_unlock();

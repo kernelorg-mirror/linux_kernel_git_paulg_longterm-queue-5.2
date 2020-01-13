@@ -1,4 +1,4 @@
-From e3a5d8e386c3fb973fa75f2403622a8f3640ec06 Mon Sep 17 00:00:00 2001
+From eea462ce321860a2a82d30894040bb3cb32079d9 Mon Sep 17 00:00:00 2001
 From: Junichi Nomura <j-nomura@ce.jp.nec.com>
 Date: Tue, 12 Nov 2019 07:19:58 +0000
 Subject: [PATCH] block: check bi_size overflow before merge
@@ -55,12 +55,13 @@ Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Reviewed-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Jun'ichi Nomura <j-nomura@ce.jp.nec.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio.c b/block/bio.c
-index 8f0ed6228fc5..b1170ec18464 100644
+index 121caeea3e00..66b036b3fa62 100644
 --- a/block/bio.c
 +++ b/block/bio.c
-@@ -751,7 +751,7 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
+@@ -779,7 +779,7 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
  	if (WARN_ON_ONCE(bio_flagged(bio, BIO_CLONED)))
  		return false;
  

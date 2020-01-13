@@ -1,4 +1,4 @@
-From 0686bd9d5e6863f60e4bb1e78e6fe7bb217a0890 Mon Sep 17 00:00:00 2001
+From 56b0a5ad9eb4f2c63124f4a2671ef19816500a6b Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Tue, 5 Nov 2019 11:07:26 -0800
 Subject: [PATCH] net: bcmgenet: reapply manual settings to the PHY
@@ -22,12 +22,13 @@ Fixes: 1c1008c793fa ("net: bcmgenet: add main driver file")
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index b5255dd08265..1de51811fcb4 100644
+index 711a7a36f2dd..f64f3984e5cf 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-@@ -2612,8 +2612,10 @@ static void bcmgenet_irq_task(struct work_struct *work)
+@@ -2616,8 +2616,10 @@ static void bcmgenet_irq_task(struct work_struct *work)
  	spin_unlock_irq(&priv->lock);
  
  	if (status & UMAC_IRQ_PHY_DET_R &&
@@ -39,7 +40,7 @@ index b5255dd08265..1de51811fcb4 100644
  
  	/* Link UP/DOWN event */
  	if (status & UMAC_IRQ_LINK_EVENT)
-@@ -3634,6 +3636,7 @@ static int bcmgenet_resume(struct device *d)
+@@ -3640,6 +3642,7 @@ static int bcmgenet_resume(struct device *d)
  	phy_init_hw(dev->phydev);
  
  	/* Speed settings must be restored */

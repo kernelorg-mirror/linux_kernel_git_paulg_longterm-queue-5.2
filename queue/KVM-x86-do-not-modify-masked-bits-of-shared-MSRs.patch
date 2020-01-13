@@ -1,4 +1,4 @@
-From de1fca5d6e0105c9d33924e1247e2f386efc3ece Mon Sep 17 00:00:00 2001
+From 0f7666c6b58ac7e64bce3d3856160f13c3225c7c Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Mon, 18 Nov 2019 12:23:00 -0500
 Subject: [PATCH] KVM: x86: do not modify masked bits of shared MSRs
@@ -22,12 +22,13 @@ Cc: stable@vger.kernel.org
 Reviewed-by: Jim Mattson <jmattson@google.com>
 Tested-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 6ea735d632e9..02863998af91 100644
+index cfd880ab841d..a58e2fe1103d 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -300,13 +300,14 @@ int kvm_set_shared_msr(unsigned slot, u64 value, u64 mask)
+@@ -295,13 +295,14 @@ int kvm_set_shared_msr(unsigned slot, u64 value, u64 mask)
  	struct kvm_shared_msrs *smsr = per_cpu_ptr(shared_msrs, cpu);
  	int err;
  

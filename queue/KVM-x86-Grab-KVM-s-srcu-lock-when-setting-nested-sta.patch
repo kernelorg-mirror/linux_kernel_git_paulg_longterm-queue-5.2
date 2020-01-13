@@ -1,4 +1,4 @@
-From ad5996d9a0e8019c3ae5151e687939369acfe044 Mon Sep 17 00:00:00 2001
+From 74b2f61bbec6c3920631294e2c2fac1f0134057a Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 22 Nov 2019 08:58:18 -0800
 Subject: [PATCH] KVM: x86: Grab KVM's srcu lock when setting nested state
@@ -58,12 +58,13 @@ Fixes: 8fcc4b5923af5 ("kvm: nVMX: Introduce KVM_CAP_NESTED_STATE")
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index f5db520f2ac3..3ed167e039e5 100644
+index cfdbfe33469d..1241b67137b1 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -4442,6 +4442,7 @@ long kvm_arch_vcpu_ioctl(struct file *filp,
+@@ -4290,6 +4290,7 @@ long kvm_arch_vcpu_ioctl(struct file *filp,
  	case KVM_SET_NESTED_STATE: {
  		struct kvm_nested_state __user *user_kvm_nested_state = argp;
  		struct kvm_nested_state kvm_state;
@@ -71,7 +72,7 @@ index f5db520f2ac3..3ed167e039e5 100644
  
  		r = -EINVAL;
  		if (!kvm_x86_ops->set_nested_state)
-@@ -4465,7 +4466,9 @@ long kvm_arch_vcpu_ioctl(struct file *filp,
+@@ -4313,7 +4314,9 @@ long kvm_arch_vcpu_ioctl(struct file *filp,
  		    && !(kvm_state.flags & KVM_STATE_NESTED_GUEST_MODE))
  			break;
  

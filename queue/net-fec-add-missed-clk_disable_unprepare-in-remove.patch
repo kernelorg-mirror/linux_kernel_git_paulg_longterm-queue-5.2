@@ -1,4 +1,4 @@
-From c43eab3eddb4c6742ac20138659a9b701822b274 Mon Sep 17 00:00:00 2001
+From ae05975e24ace3ad709f10a515fc6e044906552c Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Mon, 4 Nov 2019 23:50:00 +0800
 Subject: [PATCH] net: fec: add missed clk_disable_unprepare in remove
@@ -10,12 +10,13 @@ Add calls to clk_disable_unprepare to fix it.
 
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fec_main.c b/drivers/net/ethernet/freescale/fec_main.c
-index 22c01b224baa..a9c386b63581 100644
+index 831bb709e783..50e309812bc8 100644
 --- a/drivers/net/ethernet/freescale/fec_main.c
 +++ b/drivers/net/ethernet/freescale/fec_main.c
-@@ -3645,6 +3645,8 @@ fec_drv_remove(struct platform_device *pdev)
+@@ -3591,6 +3591,8 @@ fec_drv_remove(struct platform_device *pdev)
  		regulator_disable(fep->reg_phy);
  	pm_runtime_put(&pdev->dev);
  	pm_runtime_disable(&pdev->dev);

@@ -1,4 +1,4 @@
-From ca185b260951d3b55108c0b95e188682d8a507b7 Mon Sep 17 00:00:00 2001
+From 614ba216c1371b99b7b681619baae1b18bddfc34 Mon Sep 17 00:00:00 2001
 From: Zenghui Yu <yuzenghui@huawei.com>
 Date: Tue, 29 Oct 2019 15:19:19 +0800
 Subject: [PATCH] KVM: arm/arm64: vgic: Don't rely on the wrong pending table
@@ -18,12 +18,13 @@ Signed-off-by: Zenghui Yu <yuzenghui@huawei.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Acked-by: Eric Auger <eric.auger@redhat.com>
 Link: https://lore.kernel.org/r/20191029071919.177-4-yuzenghui@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/vgic/vgic-v3.c b/virt/kvm/arm/vgic/vgic-v3.c
-index e69c538a24ca..f45635a6f0ec 100644
+index a4ad431c92a9..e821fe242dbc 100644
 --- a/virt/kvm/arm/vgic/vgic-v3.c
 +++ b/virt/kvm/arm/vgic/vgic-v3.c
-@@ -363,8 +363,8 @@ retry:
+@@ -363,8 +363,8 @@ int vgic_v3_lpi_sync_pending_status(struct kvm *kvm, struct vgic_irq *irq)
  int vgic_v3_save_pending_tables(struct kvm *kvm)
  {
  	struct vgic_dist *dist = &kvm->arch.vgic;

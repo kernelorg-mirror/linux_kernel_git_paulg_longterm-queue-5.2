@@ -1,4 +1,4 @@
-From 6f582b273ec23332074d970a7fb25bef835df71f Mon Sep 17 00:00:00 2001
+From 523394298c889e0406a8dcc820117d83b4ea52c6 Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Wed, 27 Nov 2019 16:18:39 -0800
 Subject: [PATCH] CIFS: Fix NULL-pointer dereference in
@@ -40,12 +40,13 @@ Cc: Stable <stable@vger.kernel.org>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/file.c b/fs/cifs/file.c
-index f1fe9c44d298..9ae41042fa3d 100644
+index facb52d37d19..c9abc789c6b5 100644
 --- a/fs/cifs/file.c
 +++ b/fs/cifs/file.c
-@@ -315,9 +315,6 @@ cifs_new_fileinfo(struct cifs_fid *fid, struct file *file,
+@@ -313,9 +313,6 @@ cifs_new_fileinfo(struct cifs_fid *fid, struct file *file,
  	INIT_LIST_HEAD(&fdlocks->locks);
  	fdlocks->cfile = cfile;
  	cfile->llist = fdlocks;
@@ -55,7 +56,7 @@ index f1fe9c44d298..9ae41042fa3d 100644
  
  	cfile->count = 1;
  	cfile->pid = current->tgid;
-@@ -342,6 +339,10 @@ cifs_new_fileinfo(struct cifs_fid *fid, struct file *file,
+@@ -339,6 +336,10 @@ cifs_new_fileinfo(struct cifs_fid *fid, struct file *file,
  		oplock = 0;
  	}
  

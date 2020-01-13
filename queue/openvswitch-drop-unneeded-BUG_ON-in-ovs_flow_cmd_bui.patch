@@ -1,4 +1,4 @@
-From 8ffeb03fbba3b599690b361467bfd2373e8c450f Mon Sep 17 00:00:00 2001
+From 3816aeb22d9819046f094aec0d2d3c796a4fad5a Mon Sep 17 00:00:00 2001
 From: Paolo Abeni <pabeni@redhat.com>
 Date: Sun, 1 Dec 2019 18:41:24 +0100
 Subject: [PATCH] openvswitch: drop unneeded BUG_ON() in
@@ -18,12 +18,13 @@ v1 -> v2:
 Fixes: ccb1352e76cf ("net: Add Open vSwitch kernel components.")
 Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/datapath.c b/net/openvswitch/datapath.c
-index 293d5289c4a1..8cab3435d8da 100644
+index 8d6d2f132d46..804279c70542 100644
 --- a/net/openvswitch/datapath.c
 +++ b/net/openvswitch/datapath.c
-@@ -905,7 +905,10 @@ static struct sk_buff *ovs_flow_cmd_build_info(const struct sw_flow *flow,
+@@ -883,7 +883,10 @@ static struct sk_buff *ovs_flow_cmd_build_info(const struct sw_flow *flow,
  	retval = ovs_flow_cmd_fill_info(flow, dp_ifindex, skb,
  					info->snd_portid, info->snd_seq, 0,
  					cmd, ufid_flags);

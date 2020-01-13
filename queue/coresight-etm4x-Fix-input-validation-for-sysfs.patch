@@ -1,4 +1,4 @@
-From 2fe6899e36aa174abefd017887f9cfe0cb60c43a Mon Sep 17 00:00:00 2001
+From c927b41fea5ce7e3a98aefb989c08399d7553d47 Mon Sep 17 00:00:00 2001
 From: Mike Leach <mike.leach@linaro.org>
 Date: Mon, 4 Nov 2019 11:12:42 -0700
 Subject: [PATCH] coresight: etm4x: Fix input validation for sysfs.
@@ -23,12 +23,13 @@ Cc: stable <stable@vger.kernel.org> # 4.9+
 Signed-off-by: Mathieu Poirier <mathieu.poirier@linaro.org>
 Link: https://lore.kernel.org/r/20191104181251.26732-6-mathieu.poirier@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwtracing/coresight/coresight-etm4x-sysfs.c b/drivers/hwtracing/coresight/coresight-etm4x-sysfs.c
-index b6984be0c515..cc8156318018 100644
+index a0365e23678e..f5fb1e7a9c17 100644
 --- a/drivers/hwtracing/coresight/coresight-etm4x-sysfs.c
 +++ b/drivers/hwtracing/coresight/coresight-etm4x-sysfs.c
-@@ -652,10 +652,13 @@ static ssize_t cyc_threshold_store(struct device *dev,
+@@ -655,10 +655,13 @@ static ssize_t cyc_threshold_store(struct device *dev,
  
  	if (kstrtoul(buf, 16, &val))
  		return -EINVAL;
@@ -43,7 +44,7 @@ index b6984be0c515..cc8156318018 100644
  	return size;
  }
  static DEVICE_ATTR_RW(cyc_threshold);
-@@ -686,14 +689,16 @@ static ssize_t bb_ctrl_store(struct device *dev,
+@@ -689,14 +692,16 @@ static ssize_t bb_ctrl_store(struct device *dev,
  		return -EINVAL;
  	if (!drvdata->nr_addr_cmp)
  		return -EINVAL;
@@ -64,7 +65,7 @@ index b6984be0c515..cc8156318018 100644
  	return size;
  }
  static DEVICE_ATTR_RW(bb_ctrl);
-@@ -1324,8 +1329,8 @@ static ssize_t seq_event_store(struct device *dev,
+@@ -1329,8 +1334,8 @@ static ssize_t seq_event_store(struct device *dev,
  
  	spin_lock(&drvdata->spinlock);
  	idx = config->seq_idx;
@@ -75,7 +76,7 @@ index b6984be0c515..cc8156318018 100644
  	spin_unlock(&drvdata->spinlock);
  	return size;
  }
-@@ -1580,7 +1585,7 @@ static ssize_t res_ctrl_store(struct device *dev,
+@@ -1585,7 +1590,7 @@ static ssize_t res_ctrl_store(struct device *dev,
  	if (idx % 2 != 0)
  		/* PAIRINV, bit[21] */
  		val &= ~BIT(21);

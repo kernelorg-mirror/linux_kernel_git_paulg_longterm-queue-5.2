@@ -1,4 +1,4 @@
-From dc39596a906d5b604f4e64597b6e904fc14625e8 Mon Sep 17 00:00:00 2001
+From 77cd84ae007098af212d0d9755ad65fec45569de Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Wed, 23 Oct 2019 14:46:49 +0100
 Subject: [PATCH] ASoC: kirkwood: fix device remove ordering
@@ -28,12 +28,13 @@ Fixes: f98fc0f8154e ("ASoC: kirkwood: replace platform to component")
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Link: https://lore.kernel.org/r/E1iNGyP-0004oN-BA@rmk-PC.armlinux.org.uk
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/kirkwood/kirkwood-i2s.c b/sound/soc/kirkwood/kirkwood-i2s.c
-index 9575a636d016..2a4ffe945177 100644
+index c323ae314b55..eb38cdb37f0e 100644
 --- a/sound/soc/kirkwood/kirkwood-i2s.c
 +++ b/sound/soc/kirkwood/kirkwood-i2s.c
-@@ -587,7 +587,7 @@ static int kirkwood_i2s_dev_probe(struct platform_device *pdev)
+@@ -591,7 +591,7 @@ static int kirkwood_i2s_dev_probe(struct platform_device *pdev)
  		priv->ctl_rec |= KIRKWOOD_RECCTL_BURST_128;
  	}
  
@@ -42,7 +43,7 @@ index 9575a636d016..2a4ffe945177 100644
  					 soc_dai, 2);
  	if (err) {
  		dev_err(&pdev->dev, "snd_soc_register_component failed\n");
-@@ -610,6 +610,7 @@ static int kirkwood_i2s_dev_remove(struct platform_device *pdev)
+@@ -614,6 +614,7 @@ static int kirkwood_i2s_dev_remove(struct platform_device *pdev)
  {
  	struct kirkwood_dma_data *priv = dev_get_drvdata(&pdev->dev);
  

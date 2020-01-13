@@ -1,4 +1,4 @@
-From 443b0636ea7386d01dc460b4a4264e125f710b53 Mon Sep 17 00:00:00 2001
+From 7e6898d390941299b9add67d714d764cd0417b39 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Thu, 17 Oct 2019 17:05:22 -0400
 Subject: [PATCH] perf scripting engines: Iterate on tep event arrays directly
@@ -36,9 +36,10 @@ Cc: linux-trace-devel@vger.kernel.org
 Link: http://lkml.kernel.org/r/20191017153733.630cd5eb@gandalf.local.home
 Link: http://lore.kernel.org/lkml/20191017210636.061448713@goodmis.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/scripting-engines/trace-event-perl.c b/tools/perf/util/scripting-engines/trace-event-perl.c
-index 15961854ba67..741f040648b5 100644
+index 61aa7f3df915..6a0dcaee3f3e 100644
 --- a/tools/perf/util/scripting-engines/trace-event-perl.c
 +++ b/tools/perf/util/scripting-engines/trace-event-perl.c
 @@ -539,10 +539,11 @@ static int perl_stop_script(void)
@@ -68,10 +69,10 @@ index 15961854ba67..741f040648b5 100644
  		fprintf(ofp, "\tmy (");
  
 diff --git a/tools/perf/util/scripting-engines/trace-event-python.c b/tools/perf/util/scripting-engines/trace-event-python.c
-index 5d341efc3237..93c03b39cd9c 100644
+index 22f52b669871..d3b472cc88dc 100644
 --- a/tools/perf/util/scripting-engines/trace-event-python.c
 +++ b/tools/perf/util/scripting-engines/trace-event-python.c
-@@ -1687,10 +1687,11 @@ static int python_stop_script(void)
+@@ -1599,10 +1599,11 @@ static int python_stop_script(void)
  
  static int python_generate_script(struct tep_handle *pevent, const char *outfile)
  {
@@ -84,7 +85,7 @@ index 5d341efc3237..93c03b39cd9c 100644
  	FILE *ofp;
  
  	sprintf(fname, "%s.py", outfile);
-@@ -1735,7 +1736,11 @@ static int python_generate_script(struct tep_handle *pevent, const char *outfile
+@@ -1647,7 +1648,11 @@ static int python_generate_script(struct tep_handle *pevent, const char *outfile
  	fprintf(ofp, "def trace_end():\n");
  	fprintf(ofp, "\tprint(\"in trace_end\")\n\n");
  

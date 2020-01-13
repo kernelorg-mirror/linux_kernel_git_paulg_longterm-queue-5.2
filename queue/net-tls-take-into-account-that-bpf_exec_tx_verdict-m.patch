@@ -1,4 +1,4 @@
-From c329ef9684de9517d82af5b4758c9e1b64a8a11a Mon Sep 17 00:00:00 2001
+From b2163b5599605690c018896c4d849fafa76496a8 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Wed, 27 Nov 2019 12:16:39 -0800
 Subject: [PATCH] net/tls: take into account that bpf_exec_tx_verdict() may
@@ -15,12 +15,13 @@ Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index da9f9ce51e7b..70e3c0c1af50 100644
+index 7554a917acfe..9c56f67541b9 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -984,7 +984,7 @@ alloc_encrypted:
+@@ -979,7 +979,7 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  					num_async++;
  				else if (ret == -ENOMEM)
  					goto wait_for_memory;
@@ -29,7 +30,7 @@ index da9f9ce51e7b..70e3c0c1af50 100644
  					goto rollback_iter;
  				else if (ret != -EAGAIN)
  					goto send_end;
-@@ -1053,11 +1053,12 @@ wait_for_memory:
+@@ -1048,11 +1048,12 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  		ret = sk_stream_wait_memory(sk, &timeo);
  		if (ret) {
  trim_sgl:
@@ -44,7 +45,7 @@ index da9f9ce51e7b..70e3c0c1af50 100644
  			goto alloc_encrypted;
  	}
  
-@@ -1190,11 +1191,13 @@ wait_for_sndbuf:
+@@ -1185,11 +1186,13 @@ static int tls_sw_do_sendpage(struct sock *sk, struct page *page,
  wait_for_memory:
  		ret = sk_stream_wait_memory(sk, &timeo);
  		if (ret) {

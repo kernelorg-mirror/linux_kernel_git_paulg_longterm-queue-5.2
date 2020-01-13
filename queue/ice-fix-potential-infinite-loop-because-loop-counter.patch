@@ -1,4 +1,4 @@
-From 615457a226f042bffc3a1532afb244cab37460d4 Mon Sep 17 00:00:00 2001
+From 5da39283d82cc5b9e015c4e3fc9de92837e979b7 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Fri, 1 Nov 2019 14:00:17 +0000
 Subject: [PATCH] ice: fix potential infinite loop because loop counter being
@@ -17,12 +17,13 @@ Fixes: b36c598c999c ("ice: Updates to Tx scheduler code")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ice/ice_sched.c b/drivers/net/ethernet/intel/ice/ice_sched.c
-index fc624b73d05d..2fde9653a608 100644
+index 8d49f83be7a5..88aeb8f6913a 100644
 --- a/drivers/net/ethernet/intel/ice/ice_sched.c
 +++ b/drivers/net/ethernet/intel/ice/ice_sched.c
-@@ -1036,7 +1036,7 @@ enum ice_status ice_sched_query_res_alloc(struct ice_hw *hw)
+@@ -1052,7 +1052,7 @@ enum ice_status ice_sched_query_res_alloc(struct ice_hw *hw)
  	struct ice_aqc_query_txsched_res_resp *buf;
  	enum ice_status status = 0;
  	__le16 max_sibl;

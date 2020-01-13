@@ -1,4 +1,4 @@
-From f6341c5af4e6e15041be39976d16deca789555fa Mon Sep 17 00:00:00 2001
+From 29d2c0290b71f68cacd101d58b26fd1cf24797e6 Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Sun, 3 Nov 2019 06:36:43 -0500
 Subject: [PATCH] idr: Fix integer overflow in idr_for_each_entry
@@ -13,6 +13,7 @@ Since there is never an entry stored at INT_MIN, idr_get_next() will
 return NULL, ending the loop as expected.
 
 Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/idr.h b/include/linux/idr.h
 index ee7abae143d3..dc09bd646bcb 100644

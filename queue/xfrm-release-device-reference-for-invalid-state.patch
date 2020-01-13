@@ -1,4 +1,4 @@
-From 4944a4b1077f74d89073624bd286219d2fcbfce3 Mon Sep 17 00:00:00 2001
+From 52e400d5310f655ca353a06ef415cdf992201f6e Mon Sep 17 00:00:00 2001
 From: Xiaodong Xu <stid.smth@gmail.com>
 Date: Mon, 11 Nov 2019 15:05:46 -0800
 Subject: [PATCH] xfrm: release device reference for invalid state
@@ -36,12 +36,13 @@ Signed-off-by: Xiaodong Xu <stid.smth@gmail.com>
 Reported-by: Bo Chen <chenborfc@163.com>
 Tested-by: Bo Chen <chenborfc@163.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_input.c b/net/xfrm/xfrm_input.c
-index 9b599ed66d97..2c86a2fc3915 100644
+index 314973aaa414..526fff80b84d 100644
 --- a/net/xfrm/xfrm_input.c
 +++ b/net/xfrm/xfrm_input.c
-@@ -480,6 +480,9 @@ int xfrm_input(struct sk_buff *skb, int nexthdr, __be32 spi, int encap_type)
+@@ -479,6 +479,9 @@ int xfrm_input(struct sk_buff *skb, int nexthdr, __be32 spi, int encap_type)
  			else
  				XFRM_INC_STATS(net,
  					       LINUX_MIB_XFRMINSTATEINVALID);

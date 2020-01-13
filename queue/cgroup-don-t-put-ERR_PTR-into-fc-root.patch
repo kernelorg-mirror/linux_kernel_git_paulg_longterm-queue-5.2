@@ -1,4 +1,4 @@
-From 630faf81b3e61bcc90dc6d8b497800657d2752a5 Mon Sep 17 00:00:00 2001
+From a64ee72ac01d401d9cb94e47c0b065076295d55f Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sun, 10 Nov 2019 11:53:27 -0500
 Subject: [PATCH] cgroup: don't put ERR_PTR() into fc->root
@@ -9,9 +9,10 @@ the caller of ->get_tree() expects NULL left there on error...
 
 Reported-by: Thibaut Sautereau <thibaut@sautereau.fr>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/cgroup.c b/kernel/cgroup/cgroup.c
-index 080561bb8a4b..ef4242e5d4bc 100644
+index d2cba714d3ee..acc899797fef 100644
 --- a/kernel/cgroup/cgroup.c
 +++ b/kernel/cgroup/cgroup.c
 @@ -2119,11 +2119,12 @@ int cgroup_do_get_tree(struct fs_context *fc)

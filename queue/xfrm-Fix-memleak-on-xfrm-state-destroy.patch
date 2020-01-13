@@ -1,4 +1,4 @@
-From 86c6739eda7d2a03f2db30cbee67a5fb81afa8ba Mon Sep 17 00:00:00 2001
+From 15672fcc77a150d12a93552263fd683503dfc11a Mon Sep 17 00:00:00 2001
 From: Steffen Klassert <steffen.klassert@secunet.com>
 Date: Wed, 6 Nov 2019 08:13:49 +0100
 Subject: [PATCH] xfrm: Fix memleak on xfrm state destroy
@@ -13,12 +13,13 @@ Fixes: cac2661c53f3 ("esp4: Avoid skb_cow_data whenever possible")
 Reported-by: JD <jdtxs00@gmail.com>
 Reported-by: Paul Wouters <paul@nohats.ca>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_state.c b/net/xfrm/xfrm_state.c
-index c6f3c4a1bd99..f3423562d933 100644
+index 50621d982970..eac463c6bcb0 100644
 --- a/net/xfrm/xfrm_state.c
 +++ b/net/xfrm/xfrm_state.c
-@@ -495,6 +495,8 @@ static void ___xfrm_state_destroy(struct xfrm_state *x)
+@@ -418,6 +418,8 @@ static void ___xfrm_state_destroy(struct xfrm_state *x)
  		x->type->destructor(x);
  		xfrm_put_type(x->type);
  	}
