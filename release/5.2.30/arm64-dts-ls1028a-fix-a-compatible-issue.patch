@@ -1,0 +1,33 @@
+From d67c324cd6ae971a1d6910a40df03db80fc27023 Mon Sep 17 00:00:00 2001
+From: Yuantian Tang <andy.tang@nxp.com>
+Date: Thu, 10 Oct 2019 16:33:34 +0800
+Subject: [PATCH] arm64: dts: ls1028a: fix a compatible issue
+
+commit 7eb3894b2fac978f811684e3ccb3cb0ad7820bef upstream.
+
+The I2C multiplexer used on ls1028aqds is PCA9547, not PCA9847.
+If the wrong compatible was used, this chip will not be able to
+be probed correctly and hence fail to work.
+
+Signed-off-by: Yuantian Tang <andy.tang@nxp.com>
+Acked-by: Li Yang <leoyang.li@nxp.com>
+Fixes: 8897f3255c9c ("arm64: dts: Add support for NXP LS1028A SoC")
+Signed-off-by: Shawn Guo <shawnguo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
+
+diff --git a/arch/arm64/boot/dts/freescale/fsl-ls1028a-qds.dts b/arch/arm64/boot/dts/freescale/fsl-ls1028a-qds.dts
+index b359068d9605..d8be59911c45 100644
+--- a/arch/arm64/boot/dts/freescale/fsl-ls1028a-qds.dts
++++ b/arch/arm64/boot/dts/freescale/fsl-ls1028a-qds.dts
+@@ -89,7 +89,7 @@
+ 	status = "okay";
+ 
+ 	i2c-mux@77 {
+-		compatible = "nxp,pca9847";
++		compatible = "nxp,pca9547";
+ 		reg = <0x77>;
+ 		#address-cells = <1>;
+ 		#size-cells = <0>;
+-- 
+2.7.4
+
