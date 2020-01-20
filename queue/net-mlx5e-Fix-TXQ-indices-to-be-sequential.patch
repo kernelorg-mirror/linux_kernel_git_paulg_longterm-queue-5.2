@@ -1,9 +1,9 @@
-From c55d8b108caa2ec1ae8dddd02cb9d3a740f7c838 Mon Sep 17 00:00:00 2001
+From 013d18005235a4637c8593daa352a1ffccd9e88f Mon Sep 17 00:00:00 2001
 From: Eran Ben Elisha <eranbe@mellanox.com>
 Date: Mon, 25 Nov 2019 12:11:49 +0200
 Subject: [PATCH] net/mlx5e: Fix TXQ indices to be sequential
 
-commit c55d8b108caa2ec1ae8dddd02cb9d3a740f7c838 upstream.
+[ Upstream commit c55d8b108caa2ec1ae8dddd02cb9d3a740f7c838 ]
 
 Cited patch changed (channel index, tc) => (TXQ index) mapping to be a
 static one, in order to keep indices consistent when changing number of
@@ -36,12 +36,14 @@ Delete its definintion and updates.
 Fixes: 8bfaf07f7806 ("net/mlx5e: Present SW stats when state is not opened")
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.3.18-stable version instead of mainline version.]
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en.h b/drivers/net/ethernet/mellanox/mlx5/core/en.h
-index f1a7bc46f1c0..2c16add0b642 100644
+index cc227a7aa79f..a2800abb6889 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en.h
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en.h
-@@ -816,7 +816,7 @@ struct mlx5e_xsk {
+@@ -698,7 +698,7 @@ struct mlx5e_modify_sq_param {
  struct mlx5e_priv {
  	/* priv data path fields - start */
  	struct mlx5e_txqsq *txq2sq[MLX5E_MAX_NUM_CHANNELS * MLX5E_MAX_NUM_TC];
@@ -51,37 +53,38 @@ index f1a7bc46f1c0..2c16add0b642 100644
  	struct mlx5e_dcbx_dp       dcbx_dp;
  #endif
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-index 09ed7f5f688b..4980e80a5e85 100644
+index 813baf5e6aa2..f7f0e1aeab52 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-@@ -1691,11 +1691,10 @@ static int mlx5e_open_sqs(struct mlx5e_channel *c,
+@@ -1641,11 +1641,10 @@ static int mlx5e_open_sqs(struct mlx5e_channel *c,
  			  struct mlx5e_params *params,
  			  struct mlx5e_channel_param *cparam)
  {
 -	struct mlx5e_priv *priv = c->priv;
- 	int err, tc;
+ 	int err, tc, max_nch = mlx5e_get_netdev_max_channels(priv->netdev);
  
  	for (tc = 0; tc < params->num_tc; tc++) {
--		int txq_ix = c->ix + tc * priv->max_nch;
+-		int txq_ix = c->ix + tc * max_nch;
 +		int txq_ix = c->ix + tc * params->num_channels;
  
- 		err = mlx5e_open_txqsq(c, c->priv->tisn[c->lag_port][tc], txq_ix,
+ 		err = mlx5e_open_txqsq(c, c->priv->tisn[tc], txq_ix,
  				       params, &cparam->sq, &c->sq[tc], tc);
-@@ -2876,26 +2875,21 @@ static void mlx5e_netdev_set_tcs(struct net_device *netdev)
+@@ -2765,27 +2764,22 @@ static void mlx5e_netdev_set_tcs(struct net_device *netdev)
  		netdev_set_tc_queue(netdev, tc, nch, 0);
  }
  
 -static void mlx5e_build_tc2txq_maps(struct mlx5e_priv *priv)
 +static void mlx5e_build_txq_maps(struct mlx5e_priv *priv)
  {
+ 	int max_nch = mlx5e_get_netdev_max_channels(priv->netdev);
 -	int i, tc;
 +	int i, ch;
  
--	for (i = 0; i < priv->max_nch; i++)
+-	for (i = 0; i < max_nch; i++)
 -		for (tc = 0; tc < priv->profile->max_tc; tc++)
--			priv->channel_tc2txq[i][tc] = i + tc * priv->max_nch;
+-			priv->channel_tc2txq[i][tc] = i + tc * max_nch;
 -}
-+	ch = priv->channels.num;
++	ch = channels.num;
  
 -static void mlx5e_build_tx2sq_maps(struct mlx5e_priv *priv)
 -{
@@ -104,41 +107,41 @@ index 09ed7f5f688b..4980e80a5e85 100644
  		}
  	}
  }
-@@ -2910,7 +2904,7 @@ void mlx5e_activate_priv_channels(struct mlx5e_priv *priv)
+@@ -2799,7 +2793,7 @@ void mlx5e_activate_priv_channels(struct mlx5e_priv *priv)
  	netif_set_real_num_tx_queues(netdev, num_txqs);
- 	netif_set_real_num_rx_queues(netdev, num_rxqs);
+ 	netif_set_real_num_rx_queues(netdev, priv->channels.num);
  
 -	mlx5e_build_tx2sq_maps(priv);
 +	mlx5e_build_txq_maps(priv);
  	mlx5e_activate_channels(&priv->channels);
  	mlx5e_xdp_tx_enable(priv);
  	netif_tx_start_all_queues(priv->netdev);
-@@ -5021,7 +5015,6 @@ static int mlx5e_nic_init(struct mlx5_core_dev *mdev,
+@@ -4783,7 +4777,6 @@ static int mlx5e_nic_init(struct mlx5_core_dev *mdev,
  	if (err)
  		mlx5_core_err(mdev, "TLS initialization failed, %d\n", err);
  	mlx5e_build_nic_netdev(netdev);
 -	mlx5e_build_tc2txq_maps(priv);
- 	mlx5e_health_create_reporters(priv);
  
  	return 0;
+ }
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c b/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
-index 7e6ebd0505cc..9f09253f9f46 100644
+index 483d321d2151..92b10675f367 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
-@@ -1601,7 +1601,7 @@ static int mlx5e_grp_channels_fill_strings(struct mlx5e_priv *priv, u8 *data,
+@@ -1316,7 +1316,7 @@ static int mlx5e_grp_channels_fill_strings(struct mlx5e_priv *priv, u8 *data,
  			for (j = 0; j < NUM_SQ_STATS; j++)
  				sprintf(data + (idx++) * ETH_GSTRING_LEN,
  					sq_stats_desc[j].format,
 -					priv->channel_tc2txq[i][tc]);
 +					i + tc * max_nch);
  
- 	for (i = 0; i < max_nch; i++) {
- 		for (j = 0; j < NUM_XSKSQ_STATS * is_xsk; j++)
+ 	for (i = 0; i < max_nch; i++)
+ 		for (j = 0; j < NUM_XDPSQ_STATS; j++)
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-index 66951ff975f4..2565ba8692d9 100644
+index 47826a35b8b6..819d8ffcef7b 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-@@ -93,7 +93,7 @@ u16 mlx5e_select_queue(struct net_device *dev, struct sk_buff *skb,
+@@ -136,7 +136,7 @@ u16 mlx5e_select_queue(struct net_device *dev, struct sk_buff *skb,
  	if (txq_ix >= num_channels)
  		txq_ix = priv->txq2sq[txq_ix]->ch_ix;
  
