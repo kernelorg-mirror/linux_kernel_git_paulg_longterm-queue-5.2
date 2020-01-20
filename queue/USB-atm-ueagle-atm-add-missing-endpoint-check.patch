@@ -1,4 +1,4 @@
-From 09068c1ad53fb077bdac288869dec2435420bdc4 Mon Sep 17 00:00:00 2001
+From 6b1b882bec9551f544f1520e35926a42030c49a7 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 10 Dec 2019 12:25:58 +0100
 Subject: [PATCH] USB: atm: ueagle-atm: add missing endpoint check
@@ -19,10 +19,10 @@ Link: https://lore.kernel.org/r/20191210112601.3561-2-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/usb/atm/ueagle-atm.c b/drivers/usb/atm/ueagle-atm.c
-index 8b0ea8c70d73..635cf0466b59 100644
+index 2754b4ce7136..60e292ce04f7 100644
 --- a/drivers/usb/atm/ueagle-atm.c
 +++ b/drivers/usb/atm/ueagle-atm.c
-@@ -2124,10 +2124,11 @@ resubmit:
+@@ -2168,10 +2168,11 @@ static void uea_intr(struct urb *urb)
  /*
   * Start the modem : init the data and start kernel thread
   */
@@ -36,7 +36,7 @@ index 8b0ea8c70d73..635cf0466b59 100644
  
  	uea_enters(INS_TO_USBDEV(sc));
  
-@@ -2152,6 +2153,11 @@ static int uea_boot(struct uea_softc *sc)
+@@ -2196,6 +2197,11 @@ static int uea_boot(struct uea_softc *sc)
  	if (UEA_CHIP_VERSION(sc) == ADI930)
  		load_XILINX_firmware(sc);
  
@@ -48,7 +48,7 @@ index 8b0ea8c70d73..635cf0466b59 100644
  	intr = kmalloc(size, GFP_KERNEL);
  	if (!intr)
  		goto err0;
-@@ -2163,8 +2169,7 @@ static int uea_boot(struct uea_softc *sc)
+@@ -2207,8 +2213,7 @@ static int uea_boot(struct uea_softc *sc)
  	usb_fill_int_urb(sc->urb_int, sc->usb_dev,
  			 usb_rcvintpipe(sc->usb_dev, UEA_INTR_PIPE),
  			 intr, size, uea_intr, sc,
@@ -58,7 +58,7 @@ index 8b0ea8c70d73..635cf0466b59 100644
  
  	ret = usb_submit_urb(sc->urb_int, GFP_KERNEL);
  	if (ret < 0) {
-@@ -2179,6 +2184,7 @@ static int uea_boot(struct uea_softc *sc)
+@@ -2223,6 +2228,7 @@ static int uea_boot(struct uea_softc *sc)
  	sc->kthread = kthread_create(uea_kthread, sc, "ueagle-atm");
  	if (IS_ERR(sc->kthread)) {
  		uea_err(INS_TO_USBDEV(sc), "failed to create thread\n");
@@ -66,7 +66,7 @@ index 8b0ea8c70d73..635cf0466b59 100644
  		goto err2;
  	}
  
-@@ -2193,7 +2199,7 @@ err1:
+@@ -2237,7 +2243,7 @@ static int uea_boot(struct uea_softc *sc)
  	kfree(intr);
  err0:
  	uea_leaves(INS_TO_USBDEV(sc));
@@ -75,14 +75,14 @@ index 8b0ea8c70d73..635cf0466b59 100644
  }
  
  /*
-@@ -2548,7 +2554,7 @@ static int uea_bind(struct usbatm_data *usbatm, struct usb_interface *intf,
- 		}
- 	}
+@@ -2598,7 +2604,7 @@ static int uea_bind(struct usbatm_data *usbatm, struct usb_interface *intf,
+ 	if (ret < 0)
+ 		goto error;
  
 -	ret = uea_boot(sc);
 +	ret = uea_boot(sc, intf);
  	if (ret < 0)
- 		goto error;
+ 		goto error_rm_grp;
  
 -- 
 2.7.4
