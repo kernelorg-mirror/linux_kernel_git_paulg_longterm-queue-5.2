@@ -1,4 +1,4 @@
-From c724f776f048538ecfdf53a52b7a522309f5c504 Mon Sep 17 00:00:00 2001
+From b3659af7796b02225c6c1075799de8830e0a6237 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 10 Dec 2019 12:47:51 +0100
 Subject: [PATCH] staging: rtl8712: fix interface sanity check
@@ -18,13 +18,13 @@ Link: https://lore.kernel.org/r/20191210114751.5119-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/staging/rtl8712/usb_intf.c b/drivers/staging/rtl8712/usb_intf.c
-index ba1288297ee4..a87562f632a7 100644
+index 7478bbd3de78..d6fd4b9a9105 100644
 --- a/drivers/staging/rtl8712/usb_intf.c
 +++ b/drivers/staging/rtl8712/usb_intf.c
 @@ -247,7 +247,7 @@ static uint r8712_usb_dvobj_init(struct _adapter *padapter)
  
  	pdvobjpriv->padapter = padapter;
- 	padapter->eeprom_address_size = 6;
+ 	padapter->EepromAddressSize = 6;
 -	phost_iface = &pintf->altsetting[0];
 +	phost_iface = pintf->cur_altsetting;
  	piface_desc = &phost_iface->desc;
