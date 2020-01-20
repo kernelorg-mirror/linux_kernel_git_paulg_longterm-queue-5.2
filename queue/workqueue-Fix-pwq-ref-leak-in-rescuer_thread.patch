@@ -1,4 +1,4 @@
-From e66b39af00f426b3356b96433d620cb3367ba1ff Mon Sep 17 00:00:00 2001
+From c1c75711285775e4f6659c13f8d7ab93fa02f3af Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Wed, 25 Sep 2019 06:59:15 -0700
 Subject: [PATCH] workqueue: Fix pwq ref leak in rescuer_thread()
@@ -21,12 +21,14 @@ Signed-off-by: Tejun Heo <tj@kernel.org>
 Cc: "Williams, Gerald S" <gerald.s.williams@intel.com>
 Cc: NeilBrown <neilb@suse.de>
 Cc: stable@vger.kernel.org # v3.19+
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use 5.3.17-stable version instead of mainline version.]
 
 diff --git a/kernel/workqueue.c b/kernel/workqueue.c
-index 4a3c30177b94..4dc8270326d7 100644
+index 73e3ea9e31d3..77d6c203e094 100644
 --- a/kernel/workqueue.c
 +++ b/kernel/workqueue.c
-@@ -2533,8 +2533,14 @@ repeat:
+@@ -2532,8 +2532,14 @@ static int rescuer_thread(void *__rescuer)
  			 */
  			if (need_to_create_worker(pool)) {
  				spin_lock(&wq_mayday_lock);
@@ -43,18 +45,7 @@ index 4a3c30177b94..4dc8270326d7 100644
  				spin_unlock(&wq_mayday_lock);
  			}
  		}
-@@ -4374,8 +4380,8 @@ void destroy_workqueue(struct workqueue_struct *wq)
- 	for_each_pwq(pwq, wq) {
- 		spin_lock_irq(&pwq->pool->lock);
- 		if (WARN_ON(pwq_busy(pwq))) {
--			pr_warning("%s: %s has the following busy pwq (refcnt=%d)\n",
--				   __func__, wq->name, pwq->refcnt);
-+			pr_warning("%s: %s has the following busy pwq\n",
-+				   __func__, wq->name);
- 			show_pwq(pwq);
- 			spin_unlock_irq(&pwq->pool->lock);
- 			mutex_unlock(&wq->mutex);
-@@ -4670,7 +4676,8 @@ static void show_pwq(struct pool_workqueue *pwq)
+@@ -4645,7 +4651,8 @@ static void show_pwq(struct pool_workqueue *pwq)
  	pr_info("  pwq %d:", pool->id);
  	pr_cont_pool_info(pool);
  
