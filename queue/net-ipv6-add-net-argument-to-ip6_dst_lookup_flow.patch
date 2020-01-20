@@ -1,4 +1,4 @@
-From c4e85f73afb6384123e5ef1bba3315b2e3ad031e Mon Sep 17 00:00:00 2001
+From f9eb367dcc57386c2d88ac55b1e3d5a9f2179c2e Mon Sep 17 00:00:00 2001
 From: Sabrina Dubroca <sd@queasysnail.net>
 Date: Wed, 4 Dec 2019 15:35:52 +0100
 Subject: [PATCH] net: ipv6: add net argument to ip6_dst_lookup_flow
@@ -14,10 +14,10 @@ Signed-off-by: Sabrina Dubroca <sd@queasysnail.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/ipv6.h b/include/net/ipv6.h
-index d04b7abe2a4c..4e95f6df508c 100644
+index 60d9480bc4d1..e3ec0e4c6d0e 100644
 --- a/include/net/ipv6.h
 +++ b/include/net/ipv6.h
-@@ -1022,7 +1022,7 @@ static inline struct sk_buff *ip6_finish_skb(struct sock *sk)
+@@ -955,7 +955,7 @@ static inline struct sk_buff *ip6_finish_skb(struct sock *sk)
  
  int ip6_dst_lookup(struct net *net, struct sock *sk, struct dst_entry **dst,
  		   struct flowi6 *fl6);
@@ -27,7 +27,7 @@ index d04b7abe2a4c..4e95f6df508c 100644
  struct dst_entry *ip6_sk_dst_lookup_flow(struct sock *sk, struct flowi6 *fl6,
  					 const struct in6_addr *final_dst,
 diff --git a/net/dccp/ipv6.c b/net/dccp/ipv6.c
-index 25aab672fc99..1e5e08cc0bfc 100644
+index 85c10c8f50bd..65d5354f3e4f 100644
 --- a/net/dccp/ipv6.c
 +++ b/net/dccp/ipv6.c
 @@ -210,7 +210,7 @@ static int dccp_v6_send_response(const struct sock *sk, struct request_sock *req
@@ -39,7 +39,7 @@ index 25aab672fc99..1e5e08cc0bfc 100644
  	if (IS_ERR(dst)) {
  		err = PTR_ERR(dst);
  		dst = NULL;
-@@ -282,7 +282,7 @@ static void dccp_v6_ctl_send_reset(const struct sock *sk, struct sk_buff *rxskb)
+@@ -281,7 +281,7 @@ static void dccp_v6_ctl_send_reset(const struct sock *sk, struct sk_buff *rxskb)
  	security_skb_classify_flow(rxskb, flowi6_to_flowi(&fl6));
  
  	/* sk = NULL, but it is safe for now. RST socket required. */
@@ -47,8 +47,8 @@ index 25aab672fc99..1e5e08cc0bfc 100644
 +	dst = ip6_dst_lookup_flow(sock_net(ctl_sk), ctl_sk, &fl6, NULL);
  	if (!IS_ERR(dst)) {
  		skb_dst_set(skb, dst);
- 		ip6_xmit(ctl_sk, skb, &fl6, 0, NULL, 0, 0);
-@@ -912,7 +912,7 @@ static int dccp_v6_connect(struct sock *sk, struct sockaddr *uaddr,
+ 		ip6_xmit(ctl_sk, skb, &fl6, 0, NULL, 0);
+@@ -911,7 +911,7 @@ static int dccp_v6_connect(struct sock *sk, struct sockaddr *uaddr,
  	opt = rcu_dereference_protected(np->opt, lockdep_sock_is_held(sk));
  	final_p = fl6_update_dst(&fl6, opt, &final);
  
@@ -58,10 +58,10 @@ index 25aab672fc99..1e5e08cc0bfc 100644
  		err = PTR_ERR(dst);
  		goto failure;
 diff --git a/net/ipv6/af_inet6.c b/net/ipv6/af_inet6.c
-index 60e2ff91a5b3..e84e8b1ffbc7 100644
+index 5352708b7b2d..d4b22c56aa8b 100644
 --- a/net/ipv6/af_inet6.c
 +++ b/net/ipv6/af_inet6.c
-@@ -765,7 +765,7 @@ int inet6_sk_rebuild_header(struct sock *sk)
+@@ -732,7 +732,7 @@ int inet6_sk_rebuild_header(struct sock *sk)
  					 &final);
  		rcu_read_unlock();
  
@@ -71,7 +71,7 @@ index 60e2ff91a5b3..e84e8b1ffbc7 100644
  			sk->sk_route_caps = 0;
  			sk->sk_err_soft = -PTR_ERR(dst);
 diff --git a/net/ipv6/datagram.c b/net/ipv6/datagram.c
-index 96f939248d2f..390bedde21a5 100644
+index 694168e2302e..655500d88dd4 100644
 --- a/net/ipv6/datagram.c
 +++ b/net/ipv6/datagram.c
 @@ -85,7 +85,7 @@ int ip6_datagram_dst_update(struct sock *sk, bool fix_sk_saddr)
@@ -84,7 +84,7 @@ index 96f939248d2f..390bedde21a5 100644
  		err = PTR_ERR(dst);
  		goto out;
 diff --git a/net/ipv6/inet6_connection_sock.c b/net/ipv6/inet6_connection_sock.c
-index 0a0945a5b30d..fe9cb8d1adca 100644
+index 4da24aa6c696..9f3ef6e02568 100644
 --- a/net/ipv6/inet6_connection_sock.c
 +++ b/net/ipv6/inet6_connection_sock.c
 @@ -48,7 +48,7 @@ struct dst_entry *inet6_csk_route_req(const struct sock *sk,
@@ -106,10 +106,10 @@ index 0a0945a5b30d..fe9cb8d1adca 100644
  		if (!IS_ERR(dst))
  			ip6_dst_store(sk, dst, NULL, NULL);
 diff --git a/net/ipv6/ip6_output.c b/net/ipv6/ip6_output.c
-index 945508a7cb0f..087304427bbb 100644
+index 21efcd02f337..d3a0f577d9ec 100644
 --- a/net/ipv6/ip6_output.c
 +++ b/net/ipv6/ip6_output.c
-@@ -1144,19 +1144,19 @@ EXPORT_SYMBOL_GPL(ip6_dst_lookup);
+@@ -1081,19 +1081,19 @@ EXPORT_SYMBOL_GPL(ip6_dst_lookup);
   *	It returns a valid dst pointer on success, or a pointer encoded
   *	error code.
   */
@@ -132,7 +132,7 @@ index 945508a7cb0f..087304427bbb 100644
  }
  EXPORT_SYMBOL_GPL(ip6_dst_lookup_flow);
  
-@@ -1188,7 +1188,7 @@ struct dst_entry *ip6_sk_dst_lookup_flow(struct sock *sk, struct flowi6 *fl6,
+@@ -1125,7 +1125,7 @@ struct dst_entry *ip6_sk_dst_lookup_flow(struct sock *sk, struct flowi6 *fl6,
  	if (dst)
  		return dst;
  
@@ -142,10 +142,10 @@ index 945508a7cb0f..087304427bbb 100644
  		ip6_sk_dst_store_flow(sk, dst_clone(dst), fl6);
  
 diff --git a/net/ipv6/raw.c b/net/ipv6/raw.c
-index a77f6b7d3a7c..dfe5e603ffe1 100644
+index 70693bc7ad9d..f3cf6ef5ce9e 100644
 --- a/net/ipv6/raw.c
 +++ b/net/ipv6/raw.c
-@@ -925,7 +925,7 @@ static int rawv6_sendmsg(struct sock *sk, struct msghdr *msg, size_t len)
+@@ -923,7 +923,7 @@ static int rawv6_sendmsg(struct sock *sk, struct msghdr *msg, size_t len)
  
  	fl6.flowlabel = ip6_make_flowinfo(ipc6.tclass, fl6.flowlabel);
  
@@ -168,7 +168,7 @@ index 16632e02e9b0..30915f6f31e3 100644
  			goto out_free;
  	}
 diff --git a/net/ipv6/tcp_ipv6.c b/net/ipv6/tcp_ipv6.c
-index 81f51335e326..df5fd9109696 100644
+index 7a14ea37d2df..86fbb8b85d5a 100644
 --- a/net/ipv6/tcp_ipv6.c
 +++ b/net/ipv6/tcp_ipv6.c
 @@ -275,7 +275,7 @@ static int tcp_v6_connect(struct sock *sk, struct sockaddr *uaddr,
@@ -180,7 +180,7 @@ index 81f51335e326..df5fd9109696 100644
  	if (IS_ERR(dst)) {
  		err = PTR_ERR(dst);
  		goto failure;
-@@ -906,7 +906,7 @@ static void tcp_v6_send_response(const struct sock *sk, struct sk_buff *skb, u32
+@@ -896,7 +896,7 @@ static void tcp_v6_send_response(const struct sock *sk, struct sk_buff *skb, u32
  	 * Underlying function will use this to retrieve the network
  	 * namespace
  	 */
@@ -188,9 +188,9 @@ index 81f51335e326..df5fd9109696 100644
 +	dst = ip6_dst_lookup_flow(sock_net(ctl_sk), ctl_sk, &fl6, NULL);
  	if (!IS_ERR(dst)) {
  		skb_dst_set(buff, dst);
- 		ip6_xmit(ctl_sk, buff, &fl6, fl6.flowi6_mark, NULL, tclass,
+ 		ip6_xmit(ctl_sk, buff, &fl6, fl6.flowi6_mark, NULL, tclass);
 diff --git a/net/l2tp/l2tp_ip6.c b/net/l2tp/l2tp_ip6.c
-index 802f19aba7e3..d148766f40d1 100644
+index 1a76a0a4e3ab..a504c6a418d3 100644
 --- a/net/l2tp/l2tp_ip6.c
 +++ b/net/l2tp/l2tp_ip6.c
 @@ -615,7 +615,7 @@ static int l2tp_ip6_sendmsg(struct sock *sk, struct msghdr *msg, size_t len)
@@ -203,7 +203,7 @@ index 802f19aba7e3..d148766f40d1 100644
  		err = PTR_ERR(dst);
  		goto out;
 diff --git a/net/sctp/ipv6.c b/net/sctp/ipv6.c
-index dd860fea0148..bc734cfaa29e 100644
+index 64e0a594a651..9cc55a3e6d48 100644
 --- a/net/sctp/ipv6.c
 +++ b/net/sctp/ipv6.c
 @@ -275,7 +275,7 @@ static void sctp_v6_get_dst(struct sctp_transport *t, union sctp_addr *saddr,
