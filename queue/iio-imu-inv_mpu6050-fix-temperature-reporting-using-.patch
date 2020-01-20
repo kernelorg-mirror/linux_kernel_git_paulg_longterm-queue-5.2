@@ -1,4 +1,4 @@
-From 53eaa9c27fdc01b4f4d885223e29f97393409e7e Mon Sep 17 00:00:00 2001
+From 4804326d97eefee33418deaf0470fea4cd0816c8 Mon Sep 17 00:00:00 2001
 From: Jean-Baptiste Maneyrol <jmaneyrol@invensense.com>
 Date: Tue, 26 Nov 2019 17:19:12 +0100
 Subject: [PATCH] iio: imu: inv_mpu6050: fix temperature reporting using bad
@@ -20,10 +20,10 @@ Signed-off-by: Jean-Baptiste Maneyrol <jmaneyrol@invensense.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/iio/imu/inv_mpu6050/inv_mpu_core.c b/drivers/iio/imu/inv_mpu6050/inv_mpu_core.c
-index 45e77b308238..0686e41bb8a1 100644
+index 3cb41ac357fa..f6bd4f19273c 100644
 --- a/drivers/iio/imu/inv_mpu6050/inv_mpu_core.c
 +++ b/drivers/iio/imu/inv_mpu6050/inv_mpu_core.c
-@@ -117,6 +117,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -115,6 +115,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6050,
  		.config = &chip_config_6050,
  		.fifo_size = 1024,
@@ -31,7 +31,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU6500_WHOAMI_VALUE,
-@@ -124,6 +125,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -122,6 +123,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6500,
  		.config = &chip_config_6050,
  		.fifo_size = 512,
@@ -39,7 +39,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU6515_WHOAMI_VALUE,
-@@ -131,6 +133,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -129,6 +131,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6500,
  		.config = &chip_config_6050,
  		.fifo_size = 512,
@@ -47,7 +47,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU6000_WHOAMI_VALUE,
-@@ -138,6 +141,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -136,6 +139,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6050,
  		.config = &chip_config_6050,
  		.fifo_size = 1024,
@@ -55,7 +55,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU9150_WHOAMI_VALUE,
-@@ -145,6 +149,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -143,6 +147,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6050,
  		.config = &chip_config_6050,
  		.fifo_size = 1024,
@@ -63,7 +63,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU9250_WHOAMI_VALUE,
-@@ -152,6 +157,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -150,6 +155,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6500,
  		.config = &chip_config_6050,
  		.fifo_size = 512,
@@ -71,7 +71,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_MPU9255_WHOAMI_VALUE,
-@@ -159,6 +165,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -157,6 +163,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6500,
  		.config = &chip_config_6050,
  		.fifo_size = 512,
@@ -79,7 +79,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_ICM20608_WHOAMI_VALUE,
-@@ -166,6 +173,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -164,6 +171,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_6500,
  		.config = &chip_config_6050,
  		.fifo_size = 512,
@@ -87,7 +87,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  	{
  		.whoami = INV_ICM20602_WHOAMI_VALUE,
-@@ -173,6 +181,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
+@@ -171,6 +179,7 @@ static const struct inv_mpu6050_hw hw_info[] = {
  		.reg = &reg_set_icm20602,
  		.config = &chip_config_6050,
  		.fifo_size = 1008,
@@ -95,7 +95,7 @@ index 45e77b308238..0686e41bb8a1 100644
  	},
  };
  
-@@ -481,12 +490,8 @@ inv_mpu6050_read_raw(struct iio_dev *indio_dev,
+@@ -471,12 +480,8 @@ inv_mpu6050_read_raw(struct iio_dev *indio_dev,
  
  			return IIO_VAL_INT_PLUS_MICRO;
  		case IIO_TEMP:
@@ -108,9 +108,9 @@ index 45e77b308238..0686e41bb8a1 100644
 +			*val = st->hw->temp.scale / 1000000;
 +			*val2 = st->hw->temp.scale % 1000000;
  			return IIO_VAL_INT_PLUS_MICRO;
- 		case IIO_MAGN:
- 			return inv_mpu_magn_get_scale(st, chan, val, val2);
-@@ -496,11 +501,7 @@ inv_mpu6050_read_raw(struct iio_dev *indio_dev,
+ 		default:
+ 			return -EINVAL;
+@@ -484,11 +489,7 @@ inv_mpu6050_read_raw(struct iio_dev *indio_dev,
  	case IIO_CHAN_INFO_OFFSET:
  		switch (chan->type) {
  		case IIO_TEMP:
@@ -124,10 +124,10 @@ index 45e77b308238..0686e41bb8a1 100644
  		default:
  			return -EINVAL;
 diff --git a/drivers/iio/imu/inv_mpu6050/inv_mpu_iio.h b/drivers/iio/imu/inv_mpu6050/inv_mpu_iio.h
-index f1fb7b6bdab1..b096e010d4ee 100644
+index 51235677c534..c32bd0c012b5 100644
 --- a/drivers/iio/imu/inv_mpu6050/inv_mpu_iio.h
 +++ b/drivers/iio/imu/inv_mpu6050/inv_mpu_iio.h
-@@ -107,6 +107,7 @@ struct inv_mpu6050_chip_config {
+@@ -101,6 +101,7 @@ struct inv_mpu6050_chip_config {
   *  @reg:   register map of the chip.
   *  @config:    configuration of the chip.
   *  @fifo_size:	size of the FIFO in bytes.
@@ -135,7 +135,7 @@ index f1fb7b6bdab1..b096e010d4ee 100644
   */
  struct inv_mpu6050_hw {
  	u8 whoami;
-@@ -114,6 +115,10 @@ struct inv_mpu6050_hw {
+@@ -108,6 +109,10 @@ struct inv_mpu6050_hw {
  	const struct inv_mpu6050_reg_map *reg;
  	const struct inv_mpu6050_chip_config *config;
  	size_t fifo_size;
@@ -146,7 +146,7 @@ index f1fb7b6bdab1..b096e010d4ee 100644
  };
  
  /*
-@@ -279,16 +284,19 @@ struct inv_mpu6050_state {
+@@ -218,16 +223,19 @@ struct inv_mpu6050_state {
  #define INV_MPU6050_REG_UP_TIME_MIN          5000
  #define INV_MPU6050_REG_UP_TIME_MAX          10000
  
@@ -168,8 +168,8 @@ index f1fb7b6bdab1..b096e010d4ee 100644
 +#define INV_ICM20608_TEMP_OFFSET	     8170
 +#define INV_ICM20608_TEMP_SCALE		     3059976
  
- /* 6 + 6 + 7 (for MPU9x50) = 19 round up to 24 and plus 8 */
- #define INV_MPU6050_OUTPUT_DATA_SIZE         32
+ /* 6 + 6 round up and plus 8 */
+ #define INV_MPU6050_OUTPUT_DATA_SIZE         24
 -- 
 2.7.4
 
