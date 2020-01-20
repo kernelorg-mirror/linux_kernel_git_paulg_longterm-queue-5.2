@@ -1,4 +1,4 @@
-From c9029ef9c95765e7b63c4d9aa780674447db1ec0 Mon Sep 17 00:00:00 2001
+From 019eaa26468a9f0b0defe30ee03b3cde1d7abe23 Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Mon, 18 Nov 2019 21:57:11 -0700
 Subject: [PATCH] powerpc: Avoid clang warnings around setjmp and longjmp
@@ -38,21 +38,21 @@ Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191119045712.39633-3-natechancellor@gmail.com
 
-diff --git a/arch/powerpc/kexec/Makefile b/arch/powerpc/kexec/Makefile
-index 16c1c5a19519..378f6108a414 100644
---- a/arch/powerpc/kexec/Makefile
-+++ b/arch/powerpc/kexec/Makefile
-@@ -3,8 +3,8 @@
- # Makefile for the linux kernel.
- #
+diff --git a/arch/powerpc/kernel/Makefile b/arch/powerpc/kernel/Makefile
+index 21dfff2b25a1..320f0ac641ed 100644
+--- a/arch/powerpc/kernel/Makefile
++++ b/arch/powerpc/kernel/Makefile
+@@ -5,8 +5,8 @@
+ 
+ CFLAGS_ptrace.o		+= -DUTS_MACHINE='"$(UTS_MACHINE)"'
  
 -# Disable clang warning for using setjmp without setjmp.h header
 -CFLAGS_crash.o		+= $(call cc-disable-warning, builtin-requires-header)
 +# Avoid clang warnings around longjmp/setjmp declarations
 +CFLAGS_crash.o += -ffreestanding
  
- obj-y				+= core.o crash.o core_$(BITS).o
- 
+ ifdef CONFIG_PPC64
+ CFLAGS_prom_init.o	+= $(NO_MINIMAL_TOC)
 diff --git a/arch/powerpc/xmon/Makefile b/arch/powerpc/xmon/Makefile
 index f142570ad860..c3842dbeb1b7 100644
 --- a/arch/powerpc/xmon/Makefile
