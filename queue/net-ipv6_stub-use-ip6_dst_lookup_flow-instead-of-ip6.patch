@@ -1,4 +1,4 @@
-From 6c8991f41546c3c472503dff1ea9daaddf9331c2 Mon Sep 17 00:00:00 2001
+From 759fa125ab6d5d05761f48175fa330d9228cf213 Mon Sep 17 00:00:00 2001
 From: Sabrina Dubroca <sd@queasysnail.net>
 Date: Wed, 4 Dec 2019 15:35:53 +0100
 Subject: [PATCH] net: ipv6_stub: use ip6_dst_lookup_flow instead of
@@ -25,7 +25,7 @@ Signed-off-by: Sabrina Dubroca <sd@queasysnail.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/infiniband/core/addr.c b/drivers/infiniband/core/addr.c
-index 6d7ec371e7b2..606fa6d86685 100644
+index bf539c34ccd3..fca5025d5a1a 100644
 --- a/drivers/infiniband/core/addr.c
 +++ b/drivers/infiniband/core/addr.c
 @@ -421,16 +421,15 @@ static int addr6_resolve(struct sockaddr *src_sock,
@@ -69,11 +69,11 @@ index 5a3474f9351b..312c2fc961c0 100644
  
  	if (unlikely(ndst->error)) {
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en/tc_tun.c b/drivers/net/ethernet/mellanox/mlx5/core/en/tc_tun.c
-index 6ed87534d314..c754987278a9 100644
+index e24ed34093fc..0b6d2b49c644 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en/tc_tun.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en/tc_tun.c
-@@ -297,10 +297,10 @@ static int mlx5e_route_lookup_ipv6(struct mlx5e_priv *priv,
- 
+@@ -122,10 +122,10 @@ static int mlx5e_route_lookup_ipv6(struct mlx5e_priv *priv,
+ #if IS_ENABLED(CONFIG_INET) && IS_ENABLED(CONFIG_IPV6)
  	int ret;
  
 -	ret = ipv6_stub->ipv6_dst_lookup(dev_net(mirred_dev), NULL, &dst,
@@ -88,7 +88,7 @@ index 6ed87534d314..c754987278a9 100644
  	if (!(*out_ttl))
  		*out_ttl = ip6_dst_hoplimit(dst);
 diff --git a/drivers/net/geneve.c b/drivers/net/geneve.c
-index 3ab24fdccd3b..5c6b7fc04ea6 100644
+index cb2ea8facd8d..ac1470a6c64f 100644
 --- a/drivers/net/geneve.c
 +++ b/drivers/net/geneve.c
 @@ -853,7 +853,9 @@ static struct dst_entry *geneve_get_v6_dst(struct sk_buff *skb,
@@ -103,10 +103,10 @@ index 3ab24fdccd3b..5c6b7fc04ea6 100644
  		return ERR_PTR(-ENETUNREACH);
  	}
 diff --git a/drivers/net/vxlan.c b/drivers/net/vxlan.c
-index bf04bc2e68c2..4c34375c2e22 100644
+index 48d3002e2775..ef55df321129 100644
 --- a/drivers/net/vxlan.c
 +++ b/drivers/net/vxlan.c
-@@ -2275,7 +2275,6 @@ static struct dst_entry *vxlan6_get_route(struct vxlan_dev *vxlan,
+@@ -2262,7 +2262,6 @@ static struct dst_entry *vxlan6_get_route(struct vxlan_dev *vxlan,
  	bool use_cache = ip_tunnel_dst_cache_usable(skb, info);
  	struct dst_entry *ndst;
  	struct flowi6 fl6;
@@ -114,7 +114,7 @@ index bf04bc2e68c2..4c34375c2e22 100644
  
  	if (!sock6)
  		return ERR_PTR(-EIO);
-@@ -2298,10 +2297,9 @@ static struct dst_entry *vxlan6_get_route(struct vxlan_dev *vxlan,
+@@ -2285,10 +2284,9 @@ static struct dst_entry *vxlan6_get_route(struct vxlan_dev *vxlan,
  	fl6.fl6_dport = dport;
  	fl6.fl6_sport = sport;
  
@@ -129,7 +129,7 @@ index bf04bc2e68c2..4c34375c2e22 100644
  		return ERR_PTR(-ENETUNREACH);
  	}
 diff --git a/include/net/ipv6_stubs.h b/include/net/ipv6_stubs.h
-index 5c93e942c50b..3e7d2c0e79ca 100644
+index 6c0c4fde16f8..174a5ae48889 100644
 --- a/include/net/ipv6_stubs.h
 +++ b/include/net/ipv6_stubs.h
 @@ -24,8 +24,10 @@ struct ipv6_stub {
@@ -161,10 +161,10 @@ index 74cfb8b5ab33..99a6de52b21d 100644
  			err = PTR_ERR(dst);
  			goto err;
 diff --git a/net/ipv6/addrconf_core.c b/net/ipv6/addrconf_core.c
-index 2fc079284ca4..ea00ce3d4117 100644
+index 5b1246635e02..0ceb8943d648 100644
 --- a/net/ipv6/addrconf_core.c
 +++ b/net/ipv6/addrconf_core.c
-@@ -129,11 +129,12 @@ int inet6addr_validator_notifier_call_chain(unsigned long val, void *v)
+@@ -128,11 +128,12 @@ int inet6addr_validator_notifier_call_chain(unsigned long val, void *v)
  }
  EXPORT_SYMBOL(inet6addr_validator_notifier_call_chain);
  
@@ -181,7 +181,7 @@ index 2fc079284ca4..ea00ce3d4117 100644
  }
  
  static int eafnosupport_ipv6_route_input(struct sk_buff *skb)
-@@ -190,7 +191,7 @@ static int eafnosupport_ip6_del_rt(struct net *net, struct fib6_info *rt)
+@@ -184,7 +185,7 @@ static int eafnosupport_fib6_nh_init(struct net *net, struct fib6_nh *fib6_nh,
  }
  
  const struct ipv6_stub *ipv6_stub __read_mostly = &(struct ipv6_stub) {
@@ -191,10 +191,10 @@ index 2fc079284ca4..ea00ce3d4117 100644
  	.fib6_get_table    = eafnosupport_fib6_get_table,
  	.fib6_table_lookup = eafnosupport_fib6_table_lookup,
 diff --git a/net/ipv6/af_inet6.c b/net/ipv6/af_inet6.c
-index e84e8b1ffbc7..d727c3b41495 100644
+index d4b22c56aa8b..1c4bb0c73307 100644
 --- a/net/ipv6/af_inet6.c
 +++ b/net/ipv6/af_inet6.c
-@@ -946,7 +946,7 @@ static int ipv6_route_input(struct sk_buff *skb)
+@@ -913,7 +913,7 @@ static int ipv6_route_input(struct sk_buff *skb)
  static const struct ipv6_stub ipv6_stub_impl = {
  	.ipv6_sock_mc_join = ipv6_sock_mc_join,
  	.ipv6_sock_mc_drop = ipv6_sock_mc_drop,
@@ -204,10 +204,10 @@ index e84e8b1ffbc7..d727c3b41495 100644
  	.fib6_get_table	   = fib6_get_table,
  	.fib6_table_lookup = fib6_table_lookup,
 diff --git a/net/mpls/af_mpls.c b/net/mpls/af_mpls.c
-index c312741df2ce..4701edffb1f7 100644
+index 198ec4fe4148..8ff1c6120b1e 100644
 --- a/net/mpls/af_mpls.c
 +++ b/net/mpls/af_mpls.c
-@@ -617,16 +617,15 @@ static struct net_device *inet6_fib_lookup_dev(struct net *net,
+@@ -619,16 +619,15 @@ static struct net_device *inet6_fib_lookup_dev(struct net *net,
  	struct net_device *dev;
  	struct dst_entry *dst;
  	struct flowi6 fl6;
@@ -228,26 +228,25 @@ index c312741df2ce..4701edffb1f7 100644
  	dev = dst->dev;
  	dev_hold(dev);
 diff --git a/net/tipc/udp_media.c b/net/tipc/udp_media.c
-index 86aaa4d3e781..ed113735c019 100644
+index 1405ccc9101c..c879bb1ca01a 100644
 --- a/net/tipc/udp_media.c
 +++ b/net/tipc/udp_media.c
-@@ -195,10 +195,13 @@ static int tipc_udp_xmit(struct net *net, struct sk_buff *skb,
- 				.saddr = src->ipv6,
- 				.flowi6_proto = IPPROTO_UDP
- 			};
--			err = ipv6_stub->ipv6_dst_lookup(net, ub->ubsock->sk,
--							 &ndst, &fl6);
--			if (err)
-+			ndst = ipv6_stub->ipv6_dst_lookup_flow(net,
-+							       ub->ubsock->sk,
-+							       &fl6, NULL);
-+			if (IS_ERR(ndst)) {
-+				err = PTR_ERR(ndst);
- 				goto tx_error;
-+			}
- 			dst_cache_set_ip6(cache, ndst, &fl6.saddr);
- 		}
+@@ -189,10 +189,12 @@ static int tipc_udp_xmit(struct net *net, struct sk_buff *skb,
+ 			.saddr = src->ipv6,
+ 			.flowi6_proto = IPPROTO_UDP
+ 		};
+-		err = ipv6_stub->ipv6_dst_lookup(net, ub->ubsock->sk, &ndst,
+-						 &fl6);
+-		if (err)
++		ndst = ipv6_stub->ipv6_dst_lookup_flow(net, ub->ubsock->sk,
++						       &fl6, NULL);
++		if (IS_ERR(ndst)) {
++			err = PTR_ERR(ndst);
+ 			goto tx_error;
++		}
  		ttl = ip6_dst_hoplimit(ndst);
+ 		err = udp_tunnel6_xmit_skb(ndst, ub->ubsock->sk, skb, NULL,
+ 					   &src->ipv6, &dst->ipv6, 0, ttl, 0,
 -- 
 2.7.4
 
