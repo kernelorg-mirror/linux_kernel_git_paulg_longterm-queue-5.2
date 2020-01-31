@@ -1,4 +1,4 @@
-From 6039f37dd6b76641198e290f26b31c475248f567 Mon Sep 17 00:00:00 2001
+From 2ac350f157f9dd6cf2877777a96d3c34aaf863aa Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Ville=20Syrj=C3=A4l=C3=A4?= <ville.syrjala@linux.intel.com>
 Date: Thu, 19 Sep 2019 16:28:53 +0300
 Subject: [PATCH] video/hdmi: Fix AVI bar unpack
@@ -21,12 +21,13 @@ Fixes: 2c676f378edb ("[media] hdmi: added unpack and logging functions for InfoF
 Signed-off-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190919132853.30954-1-ville.syrjala@linux.intel.com
 Reviewed-by: Thierry Reding <treding@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/hdmi.c b/drivers/video/hdmi.c
-index b939bc28d886..9c82e2a0a411 100644
+index 799ae49774f5..5109fcb9405f 100644
 --- a/drivers/video/hdmi.c
 +++ b/drivers/video/hdmi.c
-@@ -1576,12 +1576,12 @@ static int hdmi_avi_infoframe_unpack(struct hdmi_avi_infoframe *frame,
+@@ -1416,12 +1416,12 @@ static int hdmi_avi_infoframe_unpack(struct hdmi_avi_infoframe *frame,
  	if (ptr[0] & 0x10)
  		frame->active_aspect = ptr[1] & 0xf;
  	if (ptr[0] & 0x8) {

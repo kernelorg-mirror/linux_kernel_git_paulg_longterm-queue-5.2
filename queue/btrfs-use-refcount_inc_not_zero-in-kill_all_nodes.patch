@@ -1,4 +1,4 @@
-From baf320b9d531f1cfbf64c60dd155ff80a58b3796 Mon Sep 17 00:00:00 2001
+From d40d395439824bf802183b4a569c5d3a4c7f7617 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Thu, 26 Sep 2019 08:29:32 -0400
 Subject: [PATCH] btrfs: use refcount_inc_not_zero in kill_all_nodes
@@ -32,12 +32,13 @@ Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ add comment ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/delayed-inode.c b/fs/btrfs/delayed-inode.c
-index 942cc2a59164..d3e15e1d4a91 100644
+index 6858a05606dd..8235ac0db4b1 100644
 --- a/fs/btrfs/delayed-inode.c
 +++ b/fs/btrfs/delayed-inode.c
-@@ -1950,12 +1950,19 @@ void btrfs_kill_all_delayed_nodes(struct btrfs_root *root)
+@@ -1948,12 +1948,19 @@ void btrfs_kill_all_delayed_nodes(struct btrfs_root *root)
  		}
  
  		inode_id = delayed_nodes[n - 1]->inode_id + 1;

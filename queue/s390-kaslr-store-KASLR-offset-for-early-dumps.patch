@@ -1,4 +1,4 @@
-From a9f2f6865d784477e1c7b59269d3a384abafd9ca Mon Sep 17 00:00:00 2001
+From d7cb0eaa7bb2b88cda7df73e2b52a2dfb4fd6afc Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Tue, 19 Nov 2019 12:30:53 +0100
 Subject: [PATCH] s390/kaslr: store KASLR offset for early dumps
@@ -26,12 +26,13 @@ Fixes: b2d24b97b2a9 ("s390/kernel: add support for kernel address space layout r
 Cc: <stable@vger.kernel.org> # v5.2+
 Signed-off-by: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/boot/startup.c b/arch/s390/boot/startup.c
-index fbd341ea03b8..3b3a11f95269 100644
+index ceeacbeff600..437ddec24723 100644
 --- a/arch/s390/boot/startup.c
 +++ b/arch/s390/boot/startup.c
-@@ -170,6 +170,11 @@ void startup_kernel(void)
+@@ -164,6 +164,11 @@ void startup_kernel(void)
  		handle_relocs(__kaslr_offset);
  
  	if (__kaslr_offset) {
@@ -44,10 +45,10 @@ index fbd341ea03b8..3b3a11f95269 100644
  		if (IS_ENABLED(CONFIG_KERNEL_UNCOMPRESSED))
  			memset(img, 0, vmlinux.image_size);
 diff --git a/arch/s390/kernel/machine_kexec.c b/arch/s390/kernel/machine_kexec.c
-index dcaadceaf6ef..cb8b1cc285c9 100644
+index 8a1ae140c5e2..2b0cc6d5cff0 100644
 --- a/arch/s390/kernel/machine_kexec.c
 +++ b/arch/s390/kernel/machine_kexec.c
-@@ -256,10 +256,10 @@ void arch_crash_save_vmcoreinfo(void)
+@@ -253,10 +253,10 @@ void arch_crash_save_vmcoreinfo(void)
  	VMCOREINFO_SYMBOL(lowcore_ptr);
  	VMCOREINFO_SYMBOL(high_memory);
  	VMCOREINFO_LENGTH(lowcore_ptr, NR_CPUS);

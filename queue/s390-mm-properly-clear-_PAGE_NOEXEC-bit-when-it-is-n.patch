@@ -1,4 +1,4 @@
-From ab874f22d35a8058d8fdee5f13eb69d8867efeae Mon Sep 17 00:00:00 2001
+From bd6daa6c458fedcfd30d46b32c7dfb67cfb5461f Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Wed, 11 Sep 2019 19:42:23 +0200
 Subject: [PATCH] s390/mm: properly clear _PAGE_NOEXEC bit when it is not
@@ -36,12 +36,13 @@ Cc: <stable@vger.kernel.org> # 4.11+
 Fixes: 57d7f939e7bd ("s390: add no-execute support")
 Signed-off-by: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/include/asm/pgtable.h b/arch/s390/include/asm/pgtable.h
-index cf19c0060816..7b03037a8475 100644
+index 3c17771fe43e..6251bfa11d5c 100644
 --- a/arch/s390/include/asm/pgtable.h
 +++ b/arch/s390/include/asm/pgtable.h
-@@ -1161,8 +1161,6 @@ void gmap_pmdp_idte_global(struct mm_struct *mm, unsigned long vmaddr);
+@@ -1172,8 +1172,6 @@ void gmap_pmdp_idte_global(struct mm_struct *mm, unsigned long vmaddr);
  static inline void set_pte_at(struct mm_struct *mm, unsigned long addr,
  			      pte_t *ptep, pte_t entry)
  {
@@ -50,7 +51,7 @@ index cf19c0060816..7b03037a8475 100644
  	if (pte_present(entry))
  		pte_val(entry) &= ~_PAGE_UNUSED;
  	if (mm_has_pgste(mm))
-@@ -1179,6 +1177,8 @@ static inline pte_t mk_pte_phys(unsigned long physpage, pgprot_t pgprot)
+@@ -1190,6 +1188,8 @@ static inline pte_t mk_pte_phys(unsigned long physpage, pgprot_t pgprot)
  {
  	pte_t __pte;
  	pte_val(__pte) = physpage + pgprot_val(pgprot);

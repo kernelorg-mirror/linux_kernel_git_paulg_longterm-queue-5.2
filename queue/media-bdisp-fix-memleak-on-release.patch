@@ -1,4 +1,4 @@
-From 11609a7e21f8cea42630350aa57662928fa4dc63 Mon Sep 17 00:00:00 2001
+From 5d0eb339f989ce806d4b1435aa872d38574ae498 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 10 Oct 2019 10:13:31 -0300
 Subject: [PATCH] media: bdisp: fix memleak on release
@@ -18,9 +18,10 @@ Signed-off-by: Johan Hovold <johan@kernel.org>
 Reviewed-by: Fabien Dessenne <fabien.dessenne@st.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/sti/bdisp/bdisp-v4l2.c b/drivers/media/platform/sti/bdisp/bdisp-v4l2.c
-index e90f1ba30574..675b5f2b4c2e 100644
+index 79f7db1a9d18..908e7a144c5b 100644
 --- a/drivers/media/platform/sti/bdisp/bdisp-v4l2.c
 +++ b/drivers/media/platform/sti/bdisp/bdisp-v4l2.c
 @@ -651,8 +651,7 @@ static int bdisp_release(struct file *file)

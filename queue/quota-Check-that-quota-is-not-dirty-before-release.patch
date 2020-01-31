@@ -1,4 +1,4 @@
-From df4bb5d128e2c44848aeb36b7ceceba3ac85080d Mon Sep 17 00:00:00 2001
+From c8c0e05715deaf41c08877768a14976e2cdddbc7 Mon Sep 17 00:00:00 2001
 From: Dmitry Monakhov <dmtrmonakhov@yandex-team.ru>
 Date: Thu, 31 Oct 2019 10:39:20 +0000
 Subject: [PATCH] quota: Check that quota is not dirty before release
@@ -32,6 +32,7 @@ Link: https://lore.kernel.org/r/20191031103920.3919-2-dmonakhov@openvz.org
 CC: stable@vger.kernel.org
 Signed-off-by: Dmitry Monakhov <dmtrmonakhov@yandex-team.ru>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/quota_global.c b/fs/ocfs2/quota_global.c
 index 7a922190a8c7..eda83487c9ec 100644
@@ -47,10 +48,10 @@ index 7a922190a8c7..eda83487c9ec 100644
  	/* Running from downconvert thread? Postpone quota processing to wq */
  	if (current == osb->dc_task) {
 diff --git a/fs/quota/dquot.c b/fs/quota/dquot.c
-index b492b9ea829a..72d24a5451bb 100644
+index 58f15a083dd1..bc9aa5f2497d 100644
 --- a/fs/quota/dquot.c
 +++ b/fs/quota/dquot.c
-@@ -497,7 +497,7 @@ int dquot_release(struct dquot *dquot)
+@@ -492,7 +492,7 @@ int dquot_release(struct dquot *dquot)
  
  	mutex_lock(&dquot->dq_lock);
  	/* Check whether we are not racing with some other dqget() */

@@ -1,4 +1,4 @@
-From fe965096c9495ddcf78ec163348105e2baf8d185 Mon Sep 17 00:00:00 2001
+From 8dbaf8ae19cccce86c589ceea8108d27c4c1fe94 Mon Sep 17 00:00:00 2001
 From: Shengjiu Wang <shengjiu.wang@nxp.com>
 Date: Mon, 11 Nov 2019 15:50:48 +0800
 Subject: [PATCH] ASoC: fsl_audmix: Add spin lock to protect tdms
@@ -19,9 +19,10 @@ Reviewed-by: Daniel Baluta <daniel.baluta@nxp.com>
 Link: https://lore.kernel.org/r/1e706afe53fdd1fbbbc79277c48a98f8416ba873.1573458378.git.shengjiu.wang@nxp.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/fsl/fsl_audmix.c b/sound/soc/fsl/fsl_audmix.c
-index c7e4e9757dce..a1db1bce330f 100644
+index 3897a54a11fe..3f69ce98bc4b 100644
 --- a/sound/soc/fsl/fsl_audmix.c
 +++ b/sound/soc/fsl/fsl_audmix.c
 @@ -286,6 +286,7 @@ static int fsl_audmix_dai_trigger(struct snd_pcm_substream *substream, int cmd,
@@ -49,7 +50,7 @@ index c7e4e9757dce..a1db1bce330f 100644
  		break;
  	default:
  		return -EINVAL;
-@@ -491,6 +496,7 @@ static int fsl_audmix_probe(struct platform_device *pdev)
+@@ -493,6 +498,7 @@ static int fsl_audmix_probe(struct platform_device *pdev)
  		return PTR_ERR(priv->ipg_clk);
  	}
  

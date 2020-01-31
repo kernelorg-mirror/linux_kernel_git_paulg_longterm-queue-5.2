@@ -1,4 +1,4 @@
-From 56d9e7bd3fa0f105b6670021d167744bc50ae4fe Mon Sep 17 00:00:00 2001
+From b7588faf83e1b9284234ec36143ad19222ed1b2f Mon Sep 17 00:00:00 2001
 From: Meng Li <Meng.Li@windriver.com>
 Date: Thu, 21 Nov 2019 12:30:46 -0600
 Subject: [PATCH] EDAC/altera: Use fast register IO for S10 IRQs
@@ -40,12 +40,13 @@ Cc: Robert Richter <rrichter@marvell.com>
 Cc: stable <stable@vger.kernel.org>
 Cc: Tony Luck <tony.luck@intel.com>
 Link: https://lkml.kernel.org/r/1574361048-17572-2-git-send-email-thor.thayer@linux.intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/edac/altera_edac.c b/drivers/edac/altera_edac.c
-index fbda4b876afd..0be3d1b17f03 100644
+index 2d12b94eccda..9e9d15f36be0 100644
 --- a/drivers/edac/altera_edac.c
 +++ b/drivers/edac/altera_edac.c
-@@ -560,6 +560,7 @@ static const struct regmap_config s10_sdram_regmap_cfg = {
+@@ -561,6 +561,7 @@ static const struct regmap_config s10_sdram_regmap_cfg = {
  	.reg_write = s10_protected_reg_write,
  	.use_single_read = true,
  	.use_single_write = true,

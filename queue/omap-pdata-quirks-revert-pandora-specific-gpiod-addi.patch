@@ -1,4 +1,4 @@
-From 4e8fad98171babe019db51c15055ec74697e9525 Mon Sep 17 00:00:00 2001
+From e55be1f201975c279f13984560a9adebf74f4068 Mon Sep 17 00:00:00 2001
 From: "H. Nikolaus Schaller" <hns@goldelico.com>
 Date: Thu, 7 Nov 2019 11:30:38 +0100
 Subject: [PATCH] omap: pdata-quirks: revert pandora specific gpiod additions
@@ -19,9 +19,10 @@ and more), there will be no matching revert-of-the-revert.
 Signed-off-by: H. Nikolaus Schaller <hns@goldelico.com>
 Acked-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mach-omap2/pdata-quirks.c b/arch/arm/mach-omap2/pdata-quirks.c
-index 2efd18e8824c..800a602c06ec 100644
+index b0f8c9a70c68..d9fe5eaf5c82 100644
 --- a/arch/arm/mach-omap2/pdata-quirks.c
 +++ b/arch/arm/mach-omap2/pdata-quirks.c
 @@ -7,7 +7,6 @@
@@ -32,7 +33,7 @@ index 2efd18e8824c..800a602c06ec 100644
  #include <linux/init.h>
  #include <linux/kernel.h>
  #include <linux/of_platform.h>
-@@ -334,7 +333,9 @@ static struct regulator_init_data pandora_vmmc3 = {
+@@ -326,7 +325,9 @@ static struct regulator_init_data pandora_vmmc3 = {
  static struct fixed_voltage_config pandora_vwlan = {
  	.supply_name		= "vwlan",
  	.microvolts		= 1800000, /* 1.8V */
@@ -42,7 +43,7 @@ index 2efd18e8824c..800a602c06ec 100644
  	.init_data		= &pandora_vmmc3,
  };
  
-@@ -346,19 +347,6 @@ static struct platform_device pandora_vwlan_device = {
+@@ -338,19 +339,6 @@ static struct platform_device pandora_vwlan_device = {
  	},
  };
  
@@ -62,7 +63,7 @@ index 2efd18e8824c..800a602c06ec 100644
  static void pandora_wl1251_init_card(struct mmc_card *card)
  {
  	/*
-@@ -380,6 +368,8 @@ static struct omap2_hsmmc_info pandora_mmc3[] = {
+@@ -372,6 +360,8 @@ static struct omap2_hsmmc_info pandora_mmc3[] = {
  	{
  		.mmc		= 3,
  		.caps		= MMC_CAP_4_BIT_DATA | MMC_CAP_POWER_OFF_CARD,
@@ -71,7 +72,7 @@ index 2efd18e8824c..800a602c06ec 100644
  		.init_card	= pandora_wl1251_init_card,
  	},
  	{}	/* Terminator */
-@@ -418,7 +408,6 @@ fail:
+@@ -410,7 +400,6 @@ static void __init pandora_wl1251_init(void)
  static void __init omap3_pandora_legacy_init(void)
  {
  	platform_device_register(&pandora_backlight);

@@ -1,4 +1,4 @@
-From 4adc0423de92cf850d1ef5c0e7cb28fd7a38219e Mon Sep 17 00:00:00 2001
+From 769429b83bbc73c6fccb7d95a300976de1ca672d Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Wed, 6 Nov 2019 10:06:54 +0100
 Subject: [PATCH] media: venus: remove invalid compat_ioctl32 handler
@@ -19,12 +19,13 @@ Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Acked-by: Stanimir Varbanov <stanimir.varbanov@linaro.org>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/qcom/venus/vdec.c b/drivers/media/platform/qcom/venus/vdec.c
-index 3bd6d5030598..8feaf5daece9 100644
+index 6205ad8b3201..59368252d0b7 100644
 --- a/drivers/media/platform/qcom/venus/vdec.c
 +++ b/drivers/media/platform/qcom/venus/vdec.c
-@@ -1416,9 +1416,6 @@ static const struct v4l2_file_operations vdec_fops = {
+@@ -1104,9 +1104,6 @@ static const struct v4l2_file_operations vdec_fops = {
  	.unlocked_ioctl = video_ioctl2,
  	.poll = v4l2_m2m_fop_poll,
  	.mmap = v4l2_m2m_fop_mmap,
@@ -35,10 +36,10 @@ index 3bd6d5030598..8feaf5daece9 100644
  
  static int vdec_probe(struct platform_device *pdev)
 diff --git a/drivers/media/platform/qcom/venus/venc.c b/drivers/media/platform/qcom/venus/venc.c
-index 501fb8ca55fb..453edf966d4f 100644
+index 7a4815d52c12..ba5a76f3ca38 100644
 --- a/drivers/media/platform/qcom/venus/venc.c
 +++ b/drivers/media/platform/qcom/venus/venc.c
-@@ -1239,9 +1239,6 @@ static const struct v4l2_file_operations venc_fops = {
+@@ -1230,9 +1230,6 @@ static const struct v4l2_file_operations venc_fops = {
  	.unlocked_ioctl = video_ioctl2,
  	.poll = v4l2_m2m_fop_poll,
  	.mmap = v4l2_m2m_fop_mmap,

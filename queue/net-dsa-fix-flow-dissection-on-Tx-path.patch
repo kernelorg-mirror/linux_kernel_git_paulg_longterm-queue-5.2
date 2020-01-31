@@ -1,4 +1,4 @@
-From 8bef0af09a5415df761b04fa487a6c34acae74bc Mon Sep 17 00:00:00 2001
+From bce3ee07d785c79bb223f55de01444f98bd653f6 Mon Sep 17 00:00:00 2001
 From: Alexander Lobakin <alobakin@dlink.ru>
 Date: Thu, 5 Dec 2019 13:02:35 +0300
 Subject: [PATCH] net: dsa: fix flow dissection on Tx path
@@ -90,12 +90,13 @@ Fixes: 43e665287f93 ("net-next: dsa: fix flow dissection")
 Signed-off-by: Alexander Lobakin <alobakin@dlink.ru>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/flow_dissector.c b/net/core/flow_dissector.c
-index 69395b804709..d524a693e00f 100644
+index 3be7be28746a..5e0f2ea25909 100644
 --- a/net/core/flow_dissector.c
 +++ b/net/core/flow_dissector.c
-@@ -969,9 +969,10 @@ bool __skb_flow_dissect(const struct net *net,
+@@ -793,9 +793,10 @@ bool __skb_flow_dissect(const struct net *net,
  		nhoff = skb_network_offset(skb);
  		hlen = skb_headlen(skb);
  #if IS_ENABLED(CONFIG_NET_DSA)

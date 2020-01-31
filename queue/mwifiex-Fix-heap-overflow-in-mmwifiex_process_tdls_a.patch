@@ -1,4 +1,4 @@
-From 1e58252e334dc3f3756f424a157d1b7484464c40 Mon Sep 17 00:00:00 2001
+From adcab5923955f549129c55bfd89bb21460dcbb69 Mon Sep 17 00:00:00 2001
 From: qize wang <wangqize888888888@gmail.com>
 Date: Fri, 29 Nov 2019 18:10:54 +0800
 Subject: [PATCH] mwifiex: Fix heap overflow in
@@ -26,12 +26,13 @@ pos+2 ( the address of IE value ).
 
 Signed-off-by: qize wang <wangqize888888888@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/tdls.c b/drivers/net/wireless/marvell/mwifiex/tdls.c
-index 09313047beed..7caf1d26124a 100644
+index 27779d7317fd..6058c48d56dc 100644
 --- a/drivers/net/wireless/marvell/mwifiex/tdls.c
 +++ b/drivers/net/wireless/marvell/mwifiex/tdls.c
-@@ -953,59 +953,117 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -956,59 +956,117 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  
  		switch (*pos) {
  		case WLAN_EID_SUPP_RATES:

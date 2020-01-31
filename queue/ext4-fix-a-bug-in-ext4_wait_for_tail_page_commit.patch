@@ -1,4 +1,4 @@
-From 565333a1554d704789e74205989305c811fd9c7a Mon Sep 17 00:00:00 2001
+From 7897e1635c2d330e6501b6befa92721b2a09672c Mon Sep 17 00:00:00 2001
 From: yangerkun <yangerkun@huawei.com>
 Date: Thu, 19 Sep 2019 14:35:08 +0800
 Subject: [PATCH] ext4: fix a bug in ext4_wait_for_tail_page_commit
@@ -88,12 +88,13 @@ Signed-off-by: yangerkun <yangerkun@huawei.com>
 Link: https://lore.kernel.org/r/20190919063508.1045-1-yangerkun@huawei.com
 Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index de70f19bfa7e..8c37626e4c01 100644
+index 0c9c473e348b..c5deee21c3fd 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -5114,11 +5114,15 @@ static void ext4_wait_for_tail_page_commit(struct inode *inode)
+@@ -5484,11 +5484,15 @@ static void ext4_wait_for_tail_page_commit(struct inode *inode)
  
  	offset = inode->i_size & (PAGE_SIZE - 1);
  	/*

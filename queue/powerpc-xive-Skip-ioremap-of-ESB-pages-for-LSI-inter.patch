@@ -1,4 +1,4 @@
-From b67a95f2abff0c34e5667c15ab8900de73d8d087 Mon Sep 17 00:00:00 2001
+From cc9d59c4d655ad8b6eae413f861ac5db32583675 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=A9dric=20Le=20Goater?= <clg@kaod.org>
 Date: Tue, 3 Dec 2019 17:36:42 +0100
 Subject: [PATCH] powerpc/xive: Skip ioremap() of ESB pages for LSI interrupts
@@ -57,12 +57,13 @@ Signed-off-by: Cédric Le Goater <clg@kaod.org>
 Tested-by: Daniel Axtens <dja@axtens.net>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191203163642.2428-1-clg@kaod.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/sysdev/xive/spapr.c b/arch/powerpc/sysdev/xive/spapr.c
-index 33c10749edec..55dc61cb4867 100644
+index 8ef9cf4ebb1c..238207cd6bc3 100644
 --- a/arch/powerpc/sysdev/xive/spapr.c
 +++ b/arch/powerpc/sysdev/xive/spapr.c
-@@ -392,20 +392,28 @@ static int xive_spapr_populate_irq_data(u32 hw_irq, struct xive_irq_data *data)
+@@ -356,20 +356,28 @@ static int xive_spapr_populate_irq_data(u32 hw_irq, struct xive_irq_data *data)
  	data->esb_shift = esb_shift;
  	data->trig_page = trig_page;
  

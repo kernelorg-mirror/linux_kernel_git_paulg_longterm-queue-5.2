@@ -1,4 +1,4 @@
-From def98c84b6cdf2eeea19ec5736e90e316df5206b Mon Sep 17 00:00:00 2001
+From e7a73bd2862676a735551a51d444dab012aa2928 Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Wed, 18 Sep 2019 18:43:40 -0700
 Subject: [PATCH] workqueue: Fix spurious sanity check failures in
@@ -31,12 +31,13 @@ Signed-off-by: Tejun Heo <tj@kernel.org>
 Reported-by: Marcin Pawlowski <mpawlowski@fb.com>
 Reported-by: "Williams, Gerald S" <gerald.s.williams@intel.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/workqueue.c b/kernel/workqueue.c
-index bc2e09a8ea61..93e20f5330fc 100644
+index 95aea04ff722..73e3ea9e31d3 100644
 --- a/kernel/workqueue.c
 +++ b/kernel/workqueue.c
-@@ -4325,9 +4325,28 @@ void destroy_workqueue(struct workqueue_struct *wq)
+@@ -4318,9 +4318,28 @@ void destroy_workqueue(struct workqueue_struct *wq)
  	struct pool_workqueue *pwq;
  	int node;
  
@@ -65,7 +66,7 @@ index bc2e09a8ea61..93e20f5330fc 100644
  	/* sanity checks */
  	mutex_lock(&wq->mutex);
  	for_each_pwq(pwq, wq) {
-@@ -4359,11 +4378,6 @@ void destroy_workqueue(struct workqueue_struct *wq)
+@@ -4352,11 +4371,6 @@ void destroy_workqueue(struct workqueue_struct *wq)
  	list_del_rcu(&wq->list);
  	mutex_unlock(&wq_pool_mutex);
  

@@ -1,4 +1,4 @@
-From a0e248bb502d5165b3314ac3819e888fdcdf7d9f Mon Sep 17 00:00:00 2001
+From 6f9e60e524db23374d86366166eb3a779c07cd38 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 11 Oct 2019 16:41:20 +0100
 Subject: [PATCH] Btrfs: fix negative subv_writers counter and data space leak
@@ -59,12 +59,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index f9434fa3e387..91c98a6d1408 100644
+index 16e5f83307e9..f77c4f0aaf3e 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -1636,6 +1636,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
+@@ -1645,6 +1645,7 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  			break;
  		}
  
@@ -72,7 +73,7 @@ index f9434fa3e387..91c98a6d1408 100644
  		sector_offset = pos & (fs_info->sectorsize - 1);
  		reserve_bytes = round_up(write_bytes + sector_offset,
  				fs_info->sectorsize);
-@@ -1791,7 +1792,6 @@ again:
+@@ -1800,7 +1801,6 @@ static noinline ssize_t btrfs_buffered_write(struct kiocb *iocb,
  			set_extent_bit(&BTRFS_I(inode)->io_tree, lockstart,
  				       lockend, EXTENT_NORESERVE, NULL,
  				       NULL, GFP_NOFS);

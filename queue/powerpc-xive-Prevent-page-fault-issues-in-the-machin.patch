@@ -1,4 +1,4 @@
-From 1ca3dec2b2dff9d286ce6cd64108bda0e98f9710 Mon Sep 17 00:00:00 2001
+From 5a434db2fd14d6811d32c9d3421bd117f586bd88 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?C=C3=A9dric=20Le=20Goater?= <clg@kaod.org>
 Date: Thu, 31 Oct 2019 07:31:00 +0100
 Subject: [PATCH] powerpc/xive: Prevent page fault issues in the machine crash
@@ -25,12 +25,13 @@ Signed-off-by: Cédric Le Goater <clg@kaod.org>
 Reviewed-by: Greg Kurz <groug@kaod.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191031063100.3864-1-clg@kaod.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/sysdev/xive/common.c b/arch/powerpc/sysdev/xive/common.c
-index df832b09e3e9..f5fadbd2533a 100644
+index be86fce1a84e..723db3ceeaa8 100644
 --- a/arch/powerpc/sysdev/xive/common.c
 +++ b/arch/powerpc/sysdev/xive/common.c
-@@ -1035,6 +1035,15 @@ static int xive_irq_alloc_data(unsigned int virq, irq_hw_number_t hw)
+@@ -1000,6 +1000,15 @@ static int xive_irq_alloc_data(unsigned int virq, irq_hw_number_t hw)
  	xd->target = XIVE_INVALID_TARGET;
  	irq_set_handler_data(virq, xd);
  

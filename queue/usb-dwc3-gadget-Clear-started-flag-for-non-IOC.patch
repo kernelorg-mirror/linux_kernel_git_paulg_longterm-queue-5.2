@@ -1,4 +1,4 @@
-From d3abda5a98a18e524e17fd4085c9f4bd53e9ef53 Mon Sep 17 00:00:00 2001
+From b8db64b06208020f79f5eead59f6b7e5a25d937a Mon Sep 17 00:00:00 2001
 From: Thinh Nguyen <Thinh.Nguyen@synopsys.com>
 Date: Wed, 27 Nov 2019 13:10:47 -0800
 Subject: [PATCH] usb: dwc3: gadget: Clear started flag for non-IOC
@@ -13,12 +13,13 @@ clear the flag in this case.
 Cc: stable@vger.kernel.org
 Signed-off-by: Thinh Nguyen <thinhn@synopsys.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index 6ff6ee4fe5aa..0c960a97ea02 100644
+index f86d1ebd85cb..9239b117751d 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -2719,6 +2719,9 @@ static void dwc3_stop_active_transfer(struct dwc3_ep *dep, bool force,
+@@ -2681,6 +2681,9 @@ static void dwc3_stop_active_transfer(struct dwc3_ep *dep, bool force,
  	WARN_ON_ONCE(ret);
  	dep->resource_index = 0;
  

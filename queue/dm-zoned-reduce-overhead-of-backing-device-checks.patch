@@ -1,4 +1,4 @@
-From e7fad909b68aa37470d9f2d2731b5bec355ee5d6 Mon Sep 17 00:00:00 2001
+From 5acfdcbe5acb6b22ebe6f6e052811700de20fb7c Mon Sep 17 00:00:00 2001
 From: Dmitry Fomichev <dmitry.fomichev@wdc.com>
 Date: Wed, 6 Nov 2019 14:34:35 -0800
 Subject: [PATCH] dm zoned: reduce overhead of backing device checks
@@ -24,12 +24,13 @@ Fixes: 75d66ffb48efb3 ("dm zoned: properly handle backing device failure")
 Cc: stable@vger.kernel.org
 Signed-off-by: Dmitry Fomichev <dmitry.fomichev@wdc.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-zoned-metadata.c b/drivers/md/dm-zoned-metadata.c
-index 595a73110e17..ac1179ca80d9 100644
+index 7e8d7fc99410..c2c17149d968 100644
 --- a/drivers/md/dm-zoned-metadata.c
 +++ b/drivers/md/dm-zoned-metadata.c
-@@ -554,6 +554,7 @@ static struct dmz_mblock *dmz_get_mblock(struct dmz_metadata *zmd,
+@@ -552,6 +552,7 @@ static struct dmz_mblock *dmz_get_mblock(struct dmz_metadata *zmd,
  		       TASK_UNINTERRUPTIBLE);
  	if (test_bit(DMZ_META_ERROR, &mblk->state)) {
  		dmz_release_mblock(zmd, mblk);
@@ -37,7 +38,7 @@ index 595a73110e17..ac1179ca80d9 100644
  		return ERR_PTR(-EIO);
  	}
  
-@@ -625,6 +626,8 @@ static int dmz_rdwr_block(struct dmz_metadata *zmd, int op, sector_t block,
+@@ -623,6 +624,8 @@ static int dmz_rdwr_block(struct dmz_metadata *zmd, int op, sector_t block,
  	ret = submit_bio_wait(bio);
  	bio_put(bio);
  
@@ -46,7 +47,7 @@ index 595a73110e17..ac1179ca80d9 100644
  	return ret;
  }
  
-@@ -691,6 +694,7 @@ static int dmz_write_dirty_mblocks(struct dmz_metadata *zmd,
+@@ -689,6 +692,7 @@ static int dmz_write_dirty_mblocks(struct dmz_metadata *zmd,
  			       TASK_UNINTERRUPTIBLE);
  		if (test_bit(DMZ_META_ERROR, &mblk->state)) {
  			clear_bit(DMZ_META_ERROR, &mblk->state);
@@ -54,7 +55,7 @@ index 595a73110e17..ac1179ca80d9 100644
  			ret = -EIO;
  		}
  		nr_mblks_submitted--;
-@@ -768,7 +772,7 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
+@@ -766,7 +770,7 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
  	/* If there are no dirty metadata blocks, just flush the device cache */
  	if (list_empty(&write_list)) {
  		ret = blkdev_issue_flush(zmd->dev->bdev, GFP_NOIO, NULL);
@@ -63,7 +64,7 @@ index 595a73110e17..ac1179ca80d9 100644
  	}
  
  	/*
-@@ -778,7 +782,7 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
+@@ -776,7 +780,7 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
  	 */
  	ret = dmz_log_dirty_mblocks(zmd, &write_list);
  	if (ret)
@@ -72,7 +73,7 @@ index 595a73110e17..ac1179ca80d9 100644
  
  	/*
  	 * The log is on disk. It is now safe to update in place
-@@ -786,11 +790,11 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
+@@ -784,11 +788,11 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
  	 */
  	ret = dmz_write_dirty_mblocks(zmd, &write_list, zmd->mblk_primary);
  	if (ret)
@@ -86,7 +87,7 @@ index 595a73110e17..ac1179ca80d9 100644
  
  	while (!list_empty(&write_list)) {
  		mblk = list_first_entry(&write_list, struct dmz_mblock, link);
-@@ -805,16 +809,20 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
+@@ -803,16 +807,20 @@ int dmz_flush_metadata(struct dmz_metadata *zmd)
  
  	zmd->sb_gen++;
  out:
@@ -113,7 +114,7 @@ index 595a73110e17..ac1179ca80d9 100644
  }
  
  /*
-@@ -1244,6 +1252,7 @@ static int dmz_update_zone(struct dmz_metadata *zmd, struct dm_zone *zone)
+@@ -1235,6 +1243,7 @@ static int dmz_update_zone(struct dmz_metadata *zmd, struct dm_zone *zone)
  	if (ret) {
  		dmz_dev_err(zmd->dev, "Get zone %u report failed",
  			    dmz_id(zmd, zone));
@@ -122,10 +123,10 @@ index 595a73110e17..ac1179ca80d9 100644
  	}
  
 diff --git a/drivers/md/dm-zoned-reclaim.c b/drivers/md/dm-zoned-reclaim.c
-index d240d7ca8a8a..e7ace908a9b7 100644
+index 9470b8f77a33..84ac671acd2e 100644
 --- a/drivers/md/dm-zoned-reclaim.c
 +++ b/drivers/md/dm-zoned-reclaim.c
-@@ -82,6 +82,7 @@ static int dmz_reclaim_align_wp(struct dmz_reclaim *zrc, struct dm_zone *zone,
+@@ -81,6 +81,7 @@ static int dmz_reclaim_align_wp(struct dmz_reclaim *zrc, struct dm_zone *zone,
  			    "Align zone %u wp %llu to %llu (wp+%u) blocks failed %d",
  			    dmz_id(zmd, zone), (unsigned long long)wp_block,
  			    (unsigned long long)block, nr_blocks, ret);
@@ -133,7 +134,7 @@ index d240d7ca8a8a..e7ace908a9b7 100644
  		return ret;
  	}
  
-@@ -489,12 +490,7 @@ static void dmz_reclaim_work(struct work_struct *work)
+@@ -488,12 +489,7 @@ static void dmz_reclaim_work(struct work_struct *work)
  	ret = dmz_do_reclaim(zrc);
  	if (ret) {
  		dmz_dev_debug(zrc->dev, "Reclaim error %d\n", ret);
@@ -148,10 +149,10 @@ index d240d7ca8a8a..e7ace908a9b7 100644
  	}
  
 diff --git a/drivers/md/dm-zoned-target.c b/drivers/md/dm-zoned-target.c
-index d3bcc4197f5d..4574e0dedbd6 100644
+index 3334f5865de7..775b890bd736 100644
 --- a/drivers/md/dm-zoned-target.c
 +++ b/drivers/md/dm-zoned-target.c
-@@ -80,6 +80,8 @@ static inline void dmz_bio_endio(struct bio *bio, blk_status_t status)
+@@ -79,6 +79,8 @@ static inline void dmz_bio_endio(struct bio *bio, blk_status_t status)
  
  	if (status != BLK_STS_OK && bio->bi_status == BLK_STS_OK)
  		bio->bi_status = status;
@@ -160,7 +161,7 @@ index d3bcc4197f5d..4574e0dedbd6 100644
  
  	if (refcount_dec_and_test(&bioctx->ref)) {
  		struct dm_zone *zone = bioctx->zone;
-@@ -565,32 +567,52 @@ out:
+@@ -564,32 +566,52 @@ static int dmz_queue_chunk_work(struct dmz_target *dmz, struct bio *bio)
  }
  
  /*
@@ -227,7 +228,7 @@ index d3bcc4197f5d..4574e0dedbd6 100644
   * Process a new BIO.
   */
  static int dmz_map(struct dm_target *ti, struct bio *bio)
-@@ -902,8 +924,8 @@ static int dmz_prepare_ioctl(struct dm_target *ti, struct block_device **bdev)
+@@ -901,8 +923,8 @@ static int dmz_prepare_ioctl(struct dm_target *ti, struct block_device **bdev)
  {
  	struct dmz_target *dmz = ti->private;
  
@@ -239,10 +240,10 @@ index d3bcc4197f5d..4574e0dedbd6 100644
  	*bdev = dmz->dev->bdev;
  
 diff --git a/drivers/md/dm-zoned.h b/drivers/md/dm-zoned.h
-index d8e70b0ade35..5b5e493d479c 100644
+index 93a64529f219..2662746ba8b9 100644
 --- a/drivers/md/dm-zoned.h
 +++ b/drivers/md/dm-zoned.h
-@@ -72,6 +72,7 @@ struct dmz_dev {
+@@ -71,6 +71,7 @@ struct dmz_dev {
  
  /* Device flags. */
  #define DMZ_BDEV_DYING		(1 << 0)
@@ -250,7 +251,7 @@ index d8e70b0ade35..5b5e493d479c 100644
  
  /*
   * Zone descriptor.
-@@ -255,5 +256,6 @@ void dmz_schedule_reclaim(struct dmz_reclaim *zrc);
+@@ -254,5 +255,6 @@ void dmz_schedule_reclaim(struct dmz_reclaim *zrc);
   * Functions defined in dm-zoned-target.c
   */
  bool dmz_bdev_is_dying(struct dmz_dev *dmz_dev);

@@ -1,4 +1,4 @@
-From 16981742717b04644a41052570fb502682a315d2 Mon Sep 17 00:00:00 2001
+From 308f2a4ed6791f1a2e9dc42111e7f250827ab897 Mon Sep 17 00:00:00 2001
 From: Todd Kjos <tkjos@android.com>
 Date: Fri, 13 Dec 2019 12:25:31 -0800
 Subject: [PATCH] binder: fix incorrect calculation for num_valid
@@ -15,12 +15,13 @@ Signed-off-by: Todd Kjos <tkjos@google.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191213202531.55010-1-tkjos@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index e9bc9fcc7ea5..b2dad43dbf82 100644
+index 1c5278207153..dbc6aacd07a3 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -3310,7 +3310,7 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -3332,7 +3332,7 @@ static void binder_transaction(struct binder_proc *proc,
  			binder_size_t parent_offset;
  			struct binder_fd_array_object *fda =
  				to_binder_fd_array_object(hdr);
@@ -29,7 +30,7 @@ index e9bc9fcc7ea5..b2dad43dbf82 100644
  						sizeof(binder_size_t);
  			struct binder_buffer_object *parent =
  				binder_validate_ptr(target_proc, t->buffer,
-@@ -3384,7 +3384,7 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -3406,7 +3406,7 @@ static void binder_transaction(struct binder_proc *proc,
  				t->buffer->user_data + sg_buf_offset;
  			sg_buf_offset += ALIGN(bp->length, sizeof(u64));
  

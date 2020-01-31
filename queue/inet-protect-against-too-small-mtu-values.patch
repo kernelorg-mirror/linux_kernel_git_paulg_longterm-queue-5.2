@@ -1,4 +1,4 @@
-From 501a90c945103e8627406763dac418f20f3837b2 Mon Sep 17 00:00:00 2001
+From ba18cad97ba7225388ad40c6d8187e0938797d4c Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 5 Dec 2019 20:43:46 -0800
 Subject: [PATCH] inet: protect against too small mtu values.
@@ -86,12 +86,13 @@ Fixes: 1470ddf7f8ce ("inet: Remove explicit write references to sk/inet in ip_ap
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/netdevice.h b/include/linux/netdevice.h
-index cf0923579af4..9ef20389622d 100644
+index eeacebd7debb..de025c0585ca 100644
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -1881,6 +1881,11 @@ struct net_device {
+@@ -1848,6 +1848,11 @@ struct net_device {
  	unsigned char		if_port;
  	unsigned char		dma;
  
@@ -104,10 +105,10 @@ index cf0923579af4..9ef20389622d 100644
  	unsigned int		min_mtu;
  	unsigned int		max_mtu;
 diff --git a/include/net/ip.h b/include/net/ip.h
-index 02d68e346f67..5b317c9f4470 100644
+index 49c672c8cdae..561ab1755f73 100644
 --- a/include/net/ip.h
 +++ b/include/net/ip.h
-@@ -760,4 +760,9 @@ int ip_misc_proc_init(void);
+@@ -721,4 +721,9 @@ int ip_misc_proc_init(void);
  int rtm_getroute_parse_ip_proto(struct nlattr *attr, u8 *ip_proto, u8 family,
  				struct netlink_ext_ack *extack);
  
@@ -118,10 +119,10 @@ index 02d68e346f67..5b317c9f4470 100644
 +
  #endif	/* _IP_H */
 diff --git a/net/core/dev.c b/net/core/dev.c
-index e7c027fb4808..2c277b8aba38 100644
+index 002d5d460495..f9cd0705a392 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -8188,7 +8188,8 @@ int __dev_set_mtu(struct net_device *dev, int new_mtu)
+@@ -7672,7 +7672,8 @@ int __dev_set_mtu(struct net_device *dev, int new_mtu)
  	if (ops->ndo_change_mtu)
  		return ops->ndo_change_mtu(dev, new_mtu);
  
@@ -132,10 +133,10 @@ index e7c027fb4808..2c277b8aba38 100644
  }
  EXPORT_SYMBOL(__dev_set_mtu);
 diff --git a/net/ipv4/devinet.c b/net/ipv4/devinet.c
-index a4b5bd4d2c89..e4632bd2026d 100644
+index c5ebfa199794..af0c3ea78c45 100644
 --- a/net/ipv4/devinet.c
 +++ b/net/ipv4/devinet.c
-@@ -1496,11 +1496,6 @@ skip:
+@@ -1449,11 +1449,6 @@ static void inetdev_changename(struct net_device *dev, struct in_device *in_dev)
  	}
  }
  
@@ -148,10 +149,10 @@ index a4b5bd4d2c89..e4632bd2026d 100644
  					struct in_device *in_dev)
  
 diff --git a/net/ipv4/ip_output.c b/net/ipv4/ip_output.c
-index 9d83cb320dcb..14db1e0b8a6e 100644
+index b6f3a9f0b8be..c6c761617cce 100644
 --- a/net/ipv4/ip_output.c
 +++ b/net/ipv4/ip_output.c
-@@ -1258,15 +1258,18 @@ static int ip_setup_cork(struct sock *sk, struct inet_cork *cork,
+@@ -1173,15 +1173,18 @@ static int ip_setup_cork(struct sock *sk, struct inet_cork *cork,
  		cork->addr = ipc->addr;
  	}
  

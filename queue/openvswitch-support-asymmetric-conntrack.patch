@@ -1,4 +1,4 @@
-From 5d50aa83e2c8e91ced2cca77c198b468ca9210f4 Mon Sep 17 00:00:00 2001
+From 03de1cd77e365cb5d30e6942b7627017aae1e723 Mon Sep 17 00:00:00 2001
 From: Aaron Conole <aconole@redhat.com>
 Date: Tue, 3 Dec 2019 16:34:13 -0500
 Subject: [PATCH] openvswitch: support asymmetric conntrack
@@ -17,12 +17,13 @@ keep the symmetry.
 Fixes: 05752523e565 ("openvswitch: Interface with NAT.")
 Signed-off-by: Aaron Conole <aconole@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/conntrack.c b/net/openvswitch/conntrack.c
-index df9c80bf621d..e726159cfcfa 100644
+index 4d7896135e73..f38466b7050d 100644
 --- a/net/openvswitch/conntrack.c
 +++ b/net/openvswitch/conntrack.c
-@@ -903,6 +903,17 @@ static int ovs_ct_nat(struct net *net, struct sw_flow_key *key,
+@@ -898,6 +898,17 @@ static int ovs_ct_nat(struct net *net, struct sw_flow_key *key,
  	}
  	err = ovs_ct_nat_execute(skb, ct, ctinfo, &info->range, maniptype);
  

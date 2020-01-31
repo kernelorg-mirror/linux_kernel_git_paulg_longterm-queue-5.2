@@ -1,4 +1,4 @@
-From 9424e2e7ad93ffffa88f882c9bc5023570904b55 Mon Sep 17 00:00:00 2001
+From e1c619e02fc9caa1e8e3d8df620a6188c05d1940 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 5 Dec 2019 10:10:15 -0800
 Subject: [PATCH] tcp: md5: fix potential overestimation of TCP option space
@@ -23,9 +23,10 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index be6d22b8190f..b184f03d7437 100644
+index 37c2f1204c1a..74aa691fd0ae 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
 @@ -755,8 +755,9 @@ static unsigned int tcp_established_options(struct sock *sk, struct sk_buff *skb

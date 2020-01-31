@@ -1,4 +1,4 @@
-From 057d476fff778f1d3b9f861fdb5437ea1a3cfc99 Mon Sep 17 00:00:00 2001
+From 3dd064d3eeed8ce5feaf1b41c1f882018298cb82 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Wed, 11 Dec 2019 16:20:03 +0200
 Subject: [PATCH] xhci: fix USB3 device initiated resume race with roothub
@@ -49,9 +49,10 @@ Reported-by: Lee, Chiasheng <chiasheng.lee@intel.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20191211142007.8847-3-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index b7d23c438756..4b870cd6c575 100644
+index 3abe70ff1b1e..341aab492ef9 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
 @@ -920,11 +920,13 @@ static void xhci_get_usb3_port_status(struct xhci_port *port, u32 *status,
@@ -84,10 +85,10 @@ index b7d23c438756..4b870cd6c575 100644
  	xhci_del_comp_mod_timer(xhci, portsc, portnum);
  }
 diff --git a/drivers/usb/host/xhci-ring.c b/drivers/usb/host/xhci-ring.c
-index 6475c3d3b43b..9ebaa8e132a9 100644
+index 19c6656265d9..4873e85a20ff 100644
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
-@@ -1628,7 +1628,6 @@ static void handle_port_status(struct xhci_hcd *xhci,
+@@ -1617,7 +1617,6 @@ static void handle_port_status(struct xhci_hcd *xhci,
  		slot_id = xhci_find_slot_id_by_port(hcd, xhci, hcd_portnum + 1);
  		if (slot_id && xhci->devs[slot_id])
  			xhci->devs[slot_id]->flags |= VDEV_PORT_ERROR;
@@ -95,7 +96,7 @@ index 6475c3d3b43b..9ebaa8e132a9 100644
  	}
  
  	if ((portsc & PORT_PLC) && (portsc & PORT_PLS_MASK) == XDEV_RESUME) {
-@@ -1648,6 +1647,7 @@ static void handle_port_status(struct xhci_hcd *xhci,
+@@ -1637,6 +1636,7 @@ static void handle_port_status(struct xhci_hcd *xhci,
  			 */
  			bus_state->port_remote_wakeup |= 1 << hcd_portnum;
  			xhci_test_and_clear_bit(xhci, port, PORT_PLC);
@@ -103,7 +104,7 @@ index 6475c3d3b43b..9ebaa8e132a9 100644
  			xhci_set_link_state(xhci, port, XDEV_U0);
  			/* Need to wait until the next link state change
  			 * indicates the device is actually in U0.
-@@ -1688,7 +1688,6 @@ static void handle_port_status(struct xhci_hcd *xhci,
+@@ -1677,7 +1677,6 @@ static void handle_port_status(struct xhci_hcd *xhci,
  		if (slot_id && xhci->devs[slot_id])
  			xhci_ring_device(xhci, slot_id);
  		if (bus_state->port_remote_wakeup & (1 << hcd_portnum)) {

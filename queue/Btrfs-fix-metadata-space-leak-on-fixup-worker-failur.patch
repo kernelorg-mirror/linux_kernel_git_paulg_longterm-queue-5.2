@@ -1,4 +1,4 @@
-From 536870071dbc4278264f59c9a2f5f447e584d139 Mon Sep 17 00:00:00 2001
+From bdf83cfd779d4ce9cf7f3af54fdff7124aa8c63e Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 9 Oct 2019 17:43:59 +0100
 Subject: [PATCH] Btrfs: fix metadata space leak on fixup worker failure to set
@@ -26,12 +26,13 @@ Reviewed-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 3315a6eb09a3..b943c9770533 100644
+index 7fd127aa06a5..b46d876b46fc 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -2254,12 +2254,16 @@ again:
+@@ -2172,12 +2172,16 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  		mapping_set_error(page->mapping, ret);
  		end_extent_writepage(page, ret, page_start, page_end);
  		ClearPageChecked(page);

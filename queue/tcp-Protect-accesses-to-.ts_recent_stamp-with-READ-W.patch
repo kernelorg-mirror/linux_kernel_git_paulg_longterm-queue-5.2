@@ -1,4 +1,4 @@
-From 721c8dafad26ccfa90ff659ee19755e3377b829d Mon Sep 17 00:00:00 2001
+From c3b0fae99944106d299b52ac1e3b1c65a6196562 Mon Sep 17 00:00:00 2001
 From: Guillaume Nault <gnault@redhat.com>
 Date: Fri, 6 Dec 2019 12:38:49 +0100
 Subject: [PATCH] tcp: Protect accesses to .ts_recent_stamp with
@@ -19,12 +19,13 @@ Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Signed-off-by: Guillaume Nault <gnault@redhat.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 43e04e14c41e..86b9a8766648 100644
+index a720a2a7cb1c..b6e69e6c81fd 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -501,9 +501,9 @@ static inline void tcp_synq_overflow(const struct sock *sk)
+@@ -490,9 +490,9 @@ static inline void tcp_synq_overflow(const struct sock *sk)
  		}
  	}
  
@@ -36,7 +37,7 @@ index 43e04e14c41e..86b9a8766648 100644
  }
  
  /* syncookies: no recent synqueue overflow on this listening socket? */
-@@ -524,7 +524,7 @@ static inline bool tcp_synq_no_recent_overflow(const struct sock *sk)
+@@ -513,7 +513,7 @@ static inline bool tcp_synq_no_recent_overflow(const struct sock *sk)
  		}
  	}
  

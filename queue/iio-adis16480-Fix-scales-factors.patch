@@ -1,4 +1,4 @@
-From 49549cb23a2926eba70bb634e361daea0f319794 Mon Sep 17 00:00:00 2001
+From c63b810181fa7810ddb0f84cb537cae52e373be3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Nuno=20S=C3=A1?= <nuno.sa@analog.com>
 Date: Mon, 28 Oct 2019 17:33:48 +0100
 Subject: [PATCH] iio: adis16480: Fix scales factors
@@ -18,12 +18,13 @@ Fixes: 82e7a1b25017 ("iio: imu: adis16480: Add support for ADIS1649x family of d
 Signed-off-by: Nuno Sá <nuno.sa@analog.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/imu/adis16480.c b/drivers/iio/imu/adis16480.c
-index c0e7e768be41..f1d52563951c 100644
+index 900cad7abf25..7b966a41d623 100644
 --- a/drivers/iio/imu/adis16480.c
 +++ b/drivers/iio/imu/adis16480.c
-@@ -622,9 +622,13 @@ static int adis16480_read_raw(struct iio_dev *indio_dev,
+@@ -623,9 +623,13 @@ static int adis16480_read_raw(struct iio_dev *indio_dev,
  			*val2 = (st->chip_info->temp_scale % 1000) * 1000;
  			return IIO_VAL_INT_PLUS_MICRO;
  		case IIO_PRESSURE:
@@ -40,7 +41,7 @@ index c0e7e768be41..f1d52563951c 100644
  		default:
  			return -EINVAL;
  		}
-@@ -785,13 +789,14 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -786,13 +790,14 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
  		/*
@@ -61,7 +62,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 18,
  		.temp_scale = 5650, /* 5.65 milli degree Celsius */
  		.int_clk = 2460000,
-@@ -801,9 +806,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -802,9 +807,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16480] = {
  		.channels = adis16480_channels,
  		.num_channels = ARRAY_SIZE(adis16480_channels),
@@ -74,7 +75,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 10,
  		.temp_scale = 5650, /* 5.65 milli degree Celsius */
  		.int_clk = 2460000,
-@@ -813,9 +818,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -814,9 +819,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16485] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -87,7 +88,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 5,
  		.temp_scale = 5650, /* 5.65 milli degree Celsius */
  		.int_clk = 2460000,
-@@ -825,9 +830,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -826,9 +831,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16488] = {
  		.channels = adis16480_channels,
  		.num_channels = ARRAY_SIZE(adis16480_channels),
@@ -100,7 +101,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 18,
  		.temp_scale = 5650, /* 5.65 milli degree Celsius */
  		.int_clk = 2460000,
-@@ -837,9 +842,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -838,9 +843,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16495_1] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -113,7 +114,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 8,
  		.temp_scale = 12500, /* 12.5 milli degree Celsius */
  		.int_clk = 4250000,
-@@ -850,9 +855,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -851,9 +856,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16495_2] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -126,7 +127,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 8,
  		.temp_scale = 12500, /* 12.5 milli degree Celsius */
  		.int_clk = 4250000,
-@@ -863,9 +868,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -864,9 +869,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16495_3] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -139,7 +140,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 8,
  		.temp_scale = 12500, /* 12.5 milli degree Celsius */
  		.int_clk = 4250000,
-@@ -876,9 +881,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -877,9 +882,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16497_1] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -152,7 +153,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 40,
  		.temp_scale = 12500, /* 12.5 milli degree Celsius */
  		.int_clk = 4250000,
-@@ -889,9 +894,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -890,9 +895,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16497_2] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),
@@ -165,7 +166,7 @@ index c0e7e768be41..f1d52563951c 100644
  		.accel_max_scale = 40,
  		.temp_scale = 12500, /* 12.5 milli degree Celsius */
  		.int_clk = 4250000,
-@@ -902,9 +907,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
+@@ -903,9 +908,9 @@ static const struct adis16480_chip_info adis16480_chip_info[] = {
  	[ADIS16497_3] = {
  		.channels = adis16485_channels,
  		.num_channels = ARRAY_SIZE(adis16485_channels),

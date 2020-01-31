@@ -1,4 +1,4 @@
-From 2dd5616ecdcebdf5a8d007af64e040d4e9214efe Mon Sep 17 00:00:00 2001
+From 75ced24b5e4c8f97ecdb05090ce495b8474f99de Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 7 Dec 2019 11:34:45 -0800
 Subject: [PATCH] net_sched: validate TCA_KIND attribute in
@@ -78,12 +78,13 @@ Cc: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/cls_api.c b/net/sched/cls_api.c
-index 3c335fd9bcb0..6a0eacafdb19 100644
+index 052f891bab16..545d283b157f 100644
 --- a/net/sched/cls_api.c
 +++ b/net/sched/cls_api.c
-@@ -2735,13 +2735,19 @@ static int tc_chain_tmplt_add(struct tcf_chain *chain, struct net *net,
+@@ -2858,13 +2858,19 @@ static int tc_chain_tmplt_add(struct tcf_chain *chain, struct net *net,
  			      struct netlink_ext_ack *extack)
  {
  	const struct tcf_proto_ops *ops;

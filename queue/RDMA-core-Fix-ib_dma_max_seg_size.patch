@@ -1,4 +1,4 @@
-From ecdfdfdbe4d4c74029f2b416b7ee6d0aeb56364a Mon Sep 17 00:00:00 2001
+From 9e83cdba1a7795ddd30aec7baebff3a0fb22a758 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Fri, 25 Oct 2019 15:58:27 -0700
 Subject: [PATCH] RDMA/core: Fix ib_dma_max_seg_size()
@@ -44,12 +44,13 @@ Fixes: 0b5cb3300ae5 ("RDMA/srp: Increase max_segment_size")
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/rdma/ib_verbs.h b/include/rdma/ib_verbs.h
-index cca9985b4cbc..0626b62ed107 100644
+index 4a9fdc4e2d73..d655e10791aa 100644
 --- a/include/rdma/ib_verbs.h
 +++ b/include/rdma/ib_verbs.h
-@@ -4057,9 +4057,7 @@ static inline void ib_dma_unmap_sg_attrs(struct ib_device *dev,
+@@ -4054,9 +4054,7 @@ static inline void ib_dma_unmap_sg_attrs(struct ib_device *dev,
   */
  static inline unsigned int ib_dma_max_seg_size(struct ib_device *dev)
  {

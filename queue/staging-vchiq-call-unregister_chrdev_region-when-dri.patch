@@ -1,4 +1,4 @@
-From d2cdb20507fe2079a146459f9718b45d78cbbe61 Mon Sep 17 00:00:00 2001
+From 7bd32114dfaf4593e931413b1c1a4bafd16d1a5f Mon Sep 17 00:00:00 2001
 From: Marcelo Diop-Gonzalez <marcgonzalez@google.com>
 Date: Tue, 3 Dec 2019 10:39:21 -0500
 Subject: [PATCH] staging: vchiq: call unregister_chrdev_region() when driver
@@ -16,12 +16,13 @@ Reviewed-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: Nicolas Saenz Julienne <nsaenzjulienne@suse.de>
 Link: https://lore.kernel.org/r/20191203153921.70540-1-marcgonzalez@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
-index 02148a24818a..4458c1e60fa3 100644
+index 62d8f599e765..6f6388c96bf6 100644
 --- a/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
 +++ b/drivers/staging/vc04_services/interface/vchiq_arm/vchiq_arm.c
-@@ -3309,7 +3309,7 @@ static int __init vchiq_driver_init(void)
+@@ -3587,7 +3587,7 @@ static int __init vchiq_driver_init(void)
  	return 0;
  
  region_unregister:

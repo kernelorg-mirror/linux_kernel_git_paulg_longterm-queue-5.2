@@ -1,4 +1,4 @@
-From c4b4c421857dc7b1cf0dccbd738472360ff2cd70 Mon Sep 17 00:00:00 2001
+From d11d3950960173724199467fc222f3660c039b8b Mon Sep 17 00:00:00 2001
 From: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Date: Tue, 3 Dec 2019 16:48:06 +0200
 Subject: [PATCH] net: bridge: deny dev_set_mac_address() when unregistering
@@ -52,12 +52,13 @@ Fixes: 43598813386f ("bridge: add local MAC address to forwarding table (v2)")
 Reported-by: syzbot+2add91c08eb181fea1bf@syzkaller.appspotmail.com
 Signed-off-by: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bridge/br_device.c b/net/bridge/br_device.c
-index 434effde02c3..fb38add21b37 100644
+index c05def8fd9cd..82f9400a4d69 100644
 --- a/net/bridge/br_device.c
 +++ b/net/bridge/br_device.c
-@@ -245,6 +245,12 @@ static int br_set_mac_address(struct net_device *dev, void *p)
+@@ -252,6 +252,12 @@ static int br_set_mac_address(struct net_device *dev, void *p)
  	if (!is_valid_ether_addr(addr->sa_data))
  		return -EADDRNOTAVAIL;
  

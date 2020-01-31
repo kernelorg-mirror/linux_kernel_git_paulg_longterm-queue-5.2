@@ -1,4 +1,4 @@
-From 0e531cc575c4e9e3dd52ad287b49d3c2dc74c810 Mon Sep 17 00:00:00 2001
+From 81e90941242312ffc30a8cb9a2083e852ead8bb0 Mon Sep 17 00:00:00 2001
 From: Larry Finger <Larry.Finger@lwfinger.net>
 Date: Mon, 11 Nov 2019 13:40:44 -0600
 Subject: [PATCH] rtlwifi: rtl8192de: Fix missing code to retrieve RX buffer
@@ -16,12 +16,13 @@ Fixes: 38506ecefab9 ("rtlwifi: rtl_pci: Start modification for new drivers")
 Cc: Stable <stable@vger.kernel.org> # 3.18+
 Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c b/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
-index 2494e1f118f8..b4561923a70a 100644
+index d162884a9e00..2e07882d559f 100644
 --- a/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
 +++ b/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
-@@ -804,13 +804,15 @@ u64 rtl92de_get_desc(struct ieee80211_hw *hw,
+@@ -818,13 +818,15 @@ u64 rtl92de_get_desc(struct ieee80211_hw *hw,
  			break;
  		}
  	} else {

@@ -1,4 +1,4 @@
-From cb44a08f8647fd2e8db5cc9ac27cd8355fa392d8 Mon Sep 17 00:00:00 2001
+From 5acf205bfbe5cc7d957834fd46fb567bc62954d0 Mon Sep 17 00:00:00 2001
 From: Guillaume Nault <gnault@redhat.com>
 Date: Fri, 6 Dec 2019 12:38:43 +0100
 Subject: [PATCH] tcp: tighten acceptance of ACKs not matching a child socket
@@ -48,12 +48,13 @@ potential timestamp growth instead and extend the interval using
 Signed-off-by: Guillaume Nault <gnault@redhat.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 7d734ba391fc..43e04e14c41e 100644
+index 57dd8b982efd..a720a2a7cb1c 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -518,13 +518,23 @@ static inline bool tcp_synq_no_recent_overflow(const struct sock *sk)
+@@ -507,13 +507,23 @@ static inline bool tcp_synq_no_recent_overflow(const struct sock *sk)
  		reuse = rcu_dereference(sk->sk_reuseport_cb);
  		if (likely(reuse)) {
  			last_overflow = READ_ONCE(reuse->synq_overflow_ts);

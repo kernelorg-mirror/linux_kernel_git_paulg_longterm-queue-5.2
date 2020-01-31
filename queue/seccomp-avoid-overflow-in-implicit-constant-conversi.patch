@@ -1,4 +1,4 @@
-From 223e660bc7638d126a0e4fbace4f33f2895788c4 Mon Sep 17 00:00:00 2001
+From 5d409fa95294943b7d5d18fcbe27acffd61568fd Mon Sep 17 00:00:00 2001
 From: Christian Brauner <christian.brauner@ubuntu.com>
 Date: Fri, 20 Sep 2019 10:30:06 +0200
 Subject: [PATCH] seccomp: avoid overflow in implicit constant conversion
@@ -38,9 +38,10 @@ Cc: bpf@vger.kernel.org
 Reviewed-by: Tycho Andersen <tycho@tycho.ws>
 Link: https://lore.kernel.org/r/20190920083007.11475-3-christian.brauner@ubuntu.com
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/seccomp/seccomp_bpf.c b/tools/testing/selftests/seccomp/seccomp_bpf.c
-index 7f8b5c8982e3..b505bb062d07 100644
+index 277c43ac7862..f29d50097625 100644
 --- a/tools/testing/selftests/seccomp/seccomp_bpf.c
 +++ b/tools/testing/selftests/seccomp/seccomp_bpf.c
 @@ -35,6 +35,7 @@
@@ -51,7 +52,7 @@ index 7f8b5c8982e3..b505bb062d07 100644
  #include <linux/elf.h>
  #include <sys/uio.h>
  #include <sys/utsname.h>
-@@ -3077,7 +3078,7 @@ static int user_trap_syscall(int nr, unsigned int flags)
+@@ -3072,7 +3073,7 @@ static int user_trap_syscall(int nr, unsigned int flags)
  	return seccomp(SECCOMP_SET_MODE_FILTER, flags, &prog);
  }
  

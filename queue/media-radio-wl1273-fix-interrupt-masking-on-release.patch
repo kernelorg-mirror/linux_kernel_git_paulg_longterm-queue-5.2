@@ -1,4 +1,4 @@
-From 1091eb830627625dcf79958d99353c2391f41708 Mon Sep 17 00:00:00 2001
+From d791b569078c210eff87e39ee1e5d875a7e4acc3 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 10 Oct 2019 10:13:32 -0300
 Subject: [PATCH] media: radio: wl1273: fix interrupt masking on release
@@ -18,9 +18,10 @@ Cc: Matti Aaltonen <matti.j.aaltonen@nokia.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/radio/radio-wl1273.c b/drivers/media/radio/radio-wl1273.c
-index 104ac41c6f96..112376873167 100644
+index 330de50f8920..01656fb7889a 100644
 --- a/drivers/media/radio/radio-wl1273.c
 +++ b/drivers/media/radio/radio-wl1273.c
 @@ -1148,8 +1148,7 @@ static int wl1273_fm_fops_release(struct file *file)

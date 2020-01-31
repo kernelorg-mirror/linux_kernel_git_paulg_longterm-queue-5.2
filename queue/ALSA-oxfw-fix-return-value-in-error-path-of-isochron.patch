@@ -1,4 +1,4 @@
-From 59a126aa3113fc23f03fedcafe3705f1de5aff50 Mon Sep 17 00:00:00 2001
+From d785d51103edfa4b1c5ec7c54e917a7b09c1401f Mon Sep 17 00:00:00 2001
 From: Takashi Sakamoto <o-takashi@sakamocchi.jp>
 Date: Tue, 10 Dec 2019 00:03:04 +0900
 Subject: [PATCH] ALSA: oxfw: fix return value in error path of isochronous
@@ -14,12 +14,13 @@ Fixes: 4f380d007052 ("ALSA: oxfw: configure packet format in pcm.hw_params callb
 Signed-off-by: Takashi Sakamoto <o-takashi@sakamocchi.jp>
 Link: https://lore.kernel.org/r/20191209151655.GA8090@workstation
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/firewire/oxfw/oxfw-pcm.c b/sound/firewire/oxfw/oxfw-pcm.c
-index 9124603edabe..67fd3e844dd6 100644
+index 94f367cdfdf3..df6d5e58d3c2 100644
 --- a/sound/firewire/oxfw/oxfw-pcm.c
 +++ b/sound/firewire/oxfw/oxfw-pcm.c
-@@ -285,7 +285,7 @@ static int pcm_playback_hw_params(struct snd_pcm_substream *substream,
+@@ -243,7 +243,7 @@ static int pcm_playback_hw_params(struct snd_pcm_substream *substream,
  		mutex_unlock(&oxfw->mutex);
  	}
  

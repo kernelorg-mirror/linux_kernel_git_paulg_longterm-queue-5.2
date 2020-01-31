@@ -1,4 +1,4 @@
-From 29430fae82073d39b1b881a3cd507416a56a363f Mon Sep 17 00:00:00 2001
+From c261f2c4d57b3140246d4332fd952ef8675830e3 Mon Sep 17 00:00:00 2001
 From: Alastair D'Silva <alastair@d-silva.org>
 Date: Mon, 4 Nov 2019 13:32:53 +1100
 Subject: [PATCH] powerpc: Allow flush_icache_range to work across ranges >4GB
@@ -16,9 +16,10 @@ Signed-off-by: Alastair D'Silva <alastair@d-silva.org>
 Cc: stable@vger.kernel.org
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191104023305.9581-2-alastair@au1.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/misc_64.S b/arch/powerpc/kernel/misc_64.S
-index b55a7b4cb543..9bc0aa9aeb65 100644
+index d4d096f80f4b..19b5c4bb7d01 100644
 --- a/arch/powerpc/kernel/misc_64.S
 +++ b/arch/powerpc/kernel/misc_64.S
 @@ -82,7 +82,7 @@ END_FTR_SECTION_IFSET(CPU_FTR_COHERENT_ICACHE)

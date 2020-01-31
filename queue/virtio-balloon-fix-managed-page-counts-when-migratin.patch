@@ -1,4 +1,4 @@
-From 63341ab03706e11a31e3dd8ccc0fbc9beaf723f0 Mon Sep 17 00:00:00 2001
+From 5850ea7471259b587492cadf5125d314a8466595 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Wed, 11 Dec 2019 12:11:52 +0100
 Subject: [PATCH] virtio-balloon: fix managed page counts when migrating pages
@@ -130,12 +130,13 @@ Cc: Igor Mammedov <imammedo@redhat.com>
 Cc: virtualization@lists.linux-foundation.org
 Signed-off-by: David Hildenbrand <david@redhat.com>
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index e05679c478e2..9f4117766bb1 100644
+index dbccf97adf34..848383ebe19f 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -721,6 +721,17 @@ static int virtballoon_migratepage(struct balloon_dev_info *vb_dev_info,
+@@ -720,6 +720,17 @@ static int virtballoon_migratepage(struct balloon_dev_info *vb_dev_info,
  
  	get_page(newpage); /* balloon reference */
  

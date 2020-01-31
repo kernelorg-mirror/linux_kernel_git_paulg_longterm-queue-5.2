@@ -1,4 +1,4 @@
-From b9ea0bae260f6aae546db224daa6ac1bd9d94b91 Mon Sep 17 00:00:00 2001
+From 04361c2232c78c0b2acd0115f3f7b63273bbaf99 Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Wed, 4 Dec 2019 02:54:27 +0100
 Subject: [PATCH] ACPI: PM: Avoid attaching ACPI PM domain to certain devices
@@ -20,12 +20,13 @@ Reported-by: Zhang Rui <rui.zhang@intel.com>
 Tested-by: Todd Brandt <todd.e.brandt@linux.intel.com>
 Cc: 3.10+ <stable@vger.kernel.org> # 3.10+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/device_pm.c b/drivers/acpi/device_pm.c
-index 08bb9f2f2d23..5e4a8860a9c0 100644
+index e54956ae93d3..018e6baf758f 100644
 --- a/drivers/acpi/device_pm.c
 +++ b/drivers/acpi/device_pm.c
-@@ -1314,9 +1314,19 @@ static void acpi_dev_pm_detach(struct device *dev, bool power_off)
+@@ -1250,9 +1250,19 @@ static void acpi_dev_pm_detach(struct device *dev, bool power_off)
   */
  int acpi_dev_pm_attach(struct device *dev, bool power_on)
  {

@@ -1,4 +1,4 @@
-From a713af394cf382a30dd28a1015cbe572f1b9ca75 Mon Sep 17 00:00:00 2001
+From 749758decd78a721bc18f97c487222f573573a74 Mon Sep 17 00:00:00 2001
 From: Aleksa Sarai <cyphar@cyphar.com>
 Date: Thu, 17 Oct 2019 02:50:01 +1100
 Subject: [PATCH] cgroup: pids: use atomic64_t for pids->limit
@@ -13,6 +13,7 @@ Fixes: commit 49b786ea146f ("cgroup: implement the PIDs subsystem")
 Cc: stable@vger.kernel.org # v4.3+
 Signed-off-by: Aleksa Sarai <cyphar@cyphar.com>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/pids.c b/kernel/cgroup/pids.c
 index 8e513a573fe9..138059eb730d 100644
@@ -53,7 +54,7 @@ index 8e513a573fe9..138059eb730d 100644
  			goto revert;
  	}
  
-@@ -277,7 +278,7 @@ set_limit:
+@@ -277,7 +278,7 @@ static ssize_t pids_max_write(struct kernfs_open_file *of, char *buf,
  	 * Limit updates don't need to be mutex'd, since it isn't
  	 * critical that any racing fork()s follow the new limit.
  	 */

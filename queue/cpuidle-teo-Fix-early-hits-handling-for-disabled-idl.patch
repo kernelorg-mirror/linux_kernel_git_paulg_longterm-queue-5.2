@@ -1,4 +1,4 @@
-From 159e48560f51d9c2aa02d762a18cd24f7868ab27 Mon Sep 17 00:00:00 2001
+From 4d272cf72c48f36f63bc0576824fd0ff0b331e89 Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Thu, 10 Oct 2019 23:37:39 +0200
 Subject: [PATCH] cpuidle: teo: Fix "early hits" handling for disabled idle
@@ -46,12 +46,13 @@ Fixes: b26bf6ab716f ("cpuidle: New timer events oriented governor for tickless s
 Reported-by: Doug Smythies <dsmythies@telus.net>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Cc: 5.1+ <stable@vger.kernel.org> # 5.1+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpuidle/governors/teo.c b/drivers/cpuidle/governors/teo.c
-index 5a0f60ea4ab9..b9b9156618e6 100644
+index f5da790437dc..9722afd1179b 100644
 --- a/drivers/cpuidle/governors/teo.c
 +++ b/drivers/cpuidle/governors/teo.c
-@@ -277,18 +277,35 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -285,18 +285,35 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  			hits = cpu_data->states[i].hits;
  			misses = cpu_data->states[i].misses;
  

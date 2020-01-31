@@ -1,4 +1,4 @@
-From 73e6551699a32fac703ceea09214d6580edcf2d5 Mon Sep 17 00:00:00 2001
+From 7ae8c4f46f4b8fe0967d8fc71816a1cc6d055e89 Mon Sep 17 00:00:00 2001
 From: Huy Nguyen <huyn@mellanox.com>
 Date: Fri, 6 Sep 2019 09:28:46 -0500
 Subject: [PATCH] net/mlx5e: Query global pause state before setting
@@ -19,9 +19,10 @@ xoff threshold.
 Fixes: 0696d60853d5 ("net/mlx5e: Receive buffer configuration")
 Signed-off-by: Huy Nguyen <huyn@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en/port_buffer.c b/drivers/net/ethernet/mellanox/mlx5/core/en/port_buffer.c
-index 7b672ada63a3..ae99fac08b53 100644
+index 633b117eb13e..99c7cdd0404a 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en/port_buffer.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en/port_buffer.c
 @@ -155,8 +155,11 @@ static int update_xoff_threshold(struct mlx5e_port_buffer *port_buffer,

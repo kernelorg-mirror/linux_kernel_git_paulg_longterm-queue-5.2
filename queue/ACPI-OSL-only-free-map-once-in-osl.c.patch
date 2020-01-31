@@ -1,4 +1,4 @@
-From 833a426cc471b6088011b3d67f1dc4e147614647 Mon Sep 17 00:00:00 2001
+From cee6035f2d9c5d8edd7b1ef2f272aa1077abd8f3 Mon Sep 17 00:00:00 2001
 From: Francesco Ruggeri <fruggeri@arista.com>
 Date: Tue, 19 Nov 2019 21:47:27 -0800
 Subject: [PATCH] ACPI: OSL: only free map once in osl.c
@@ -26,12 +26,13 @@ Signed-off-by: Francesco Ruggeri <fruggeri@arista.com>
 Reviewed-by: Dmitry Safonov <0x7f454c46@gmail.com>
 Cc: All applicable <stable@vger.kernel.org>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/osl.c b/drivers/acpi/osl.c
-index a2e844a8e9ed..41168c027a5a 100644
+index cc7507091dec..620b88ef05ee 100644
 --- a/drivers/acpi/osl.c
 +++ b/drivers/acpi/osl.c
-@@ -374,19 +374,21 @@ void *__ref acpi_os_map_memory(acpi_physical_address phys, acpi_size size)
+@@ -360,19 +360,21 @@ void *__ref acpi_os_map_memory(acpi_physical_address phys, acpi_size size)
  }
  EXPORT_SYMBOL_GPL(acpi_os_map_memory);
  
@@ -60,7 +61,7 @@ index a2e844a8e9ed..41168c027a5a 100644
  }
  
  /**
-@@ -406,6 +408,7 @@ static void acpi_os_map_cleanup(struct acpi_ioremap *map)
+@@ -392,6 +394,7 @@ static void acpi_os_map_cleanup(struct acpi_ioremap *map)
  void __ref acpi_os_unmap_iomem(void __iomem *virt, acpi_size size)
  {
  	struct acpi_ioremap *map;
@@ -68,7 +69,7 @@ index a2e844a8e9ed..41168c027a5a 100644
  
  	if (!acpi_permanent_mmap) {
  		__acpi_unmap_table(virt, size);
-@@ -419,10 +422,11 @@ void __ref acpi_os_unmap_iomem(void __iomem *virt, acpi_size size)
+@@ -405,10 +408,11 @@ void __ref acpi_os_unmap_iomem(void __iomem *virt, acpi_size size)
  		WARN(true, PREFIX "%s: bad address %p\n", __func__, virt);
  		return;
  	}
@@ -82,7 +83,7 @@ index a2e844a8e9ed..41168c027a5a 100644
  }
  EXPORT_SYMBOL_GPL(acpi_os_unmap_iomem);
  
-@@ -457,6 +461,7 @@ void acpi_os_unmap_generic_address(struct acpi_generic_address *gas)
+@@ -443,6 +447,7 @@ void acpi_os_unmap_generic_address(struct acpi_generic_address *gas)
  {
  	u64 addr;
  	struct acpi_ioremap *map;
@@ -90,7 +91,7 @@ index a2e844a8e9ed..41168c027a5a 100644
  
  	if (gas->space_id != ACPI_ADR_SPACE_SYSTEM_MEMORY)
  		return;
-@@ -472,10 +477,11 @@ void acpi_os_unmap_generic_address(struct acpi_generic_address *gas)
+@@ -458,10 +463,11 @@ void acpi_os_unmap_generic_address(struct acpi_generic_address *gas)
  		mutex_unlock(&acpi_ioremap_lock);
  		return;
  	}

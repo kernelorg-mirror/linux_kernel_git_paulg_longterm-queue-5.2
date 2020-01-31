@@ -1,4 +1,4 @@
-From 512592779a337feb5905d8fcf9498dbf33672d4a Mon Sep 17 00:00:00 2001
+From 45a90974d6c6669f4b9aa914e16312dbea2e68f7 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Wed, 20 Nov 2019 15:08:04 +0200
 Subject: [PATCH] intel_th: Fix a double put_device() in error path
@@ -19,9 +19,10 @@ Reviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Cc: stable@vger.kernel.org # v4.14+
 Link: https://lore.kernel.org/r/20191120130806.44028-2-alexander.shishkin@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwtracing/intel_th/core.c b/drivers/hwtracing/intel_th/core.c
-index d5c1821b31c6..0dfd97bbde9e 100644
+index 033dce563c99..5cab5194c9b9 100644
 --- a/drivers/hwtracing/intel_th/core.c
 +++ b/drivers/hwtracing/intel_th/core.c
 @@ -649,10 +649,8 @@ intel_th_subdevice_alloc(struct intel_th *th,

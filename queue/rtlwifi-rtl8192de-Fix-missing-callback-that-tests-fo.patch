@@ -1,4 +1,4 @@
-From 3155db7613edea8fb943624062baf1e4f9cfbfd6 Mon Sep 17 00:00:00 2001
+From dc108d6ccc5a48b10e064197364916d8bf5c23a7 Mon Sep 17 00:00:00 2001
 From: Larry Finger <Larry.Finger@lwfinger.net>
 Date: Mon, 11 Nov 2019 13:40:45 -0600
 Subject: [PATCH] rtlwifi: rtl8192de: Fix missing callback that tests for hw
@@ -14,6 +14,7 @@ Fixes: 38506ecefab9 ("rtlwifi: rtl_pci: Start modification for new drivers")
 Cc: Stable <stable@vger.kernel.org>	# v3.18+
 Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtlwifi/rtl8192de/sw.c b/drivers/net/wireless/realtek/rtlwifi/rtl8192de/sw.c
 index 99e5cd9a5c86..1dbdddce0823 100644
@@ -28,10 +29,10 @@ index 99e5cd9a5c86..1dbdddce0823 100644
  	.enable_hw_sec = rtl92de_enable_hw_security_config,
  	.set_key = rtl92de_set_key,
 diff --git a/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c b/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
-index b4561923a70a..92c9fb45f800 100644
+index 2e07882d559f..26092bb08f1d 100644
 --- a/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
 +++ b/drivers/net/wireless/realtek/rtlwifi/rtl8192de/trx.c
-@@ -823,6 +823,23 @@ u64 rtl92de_get_desc(struct ieee80211_hw *hw,
+@@ -837,6 +837,23 @@ u64 rtl92de_get_desc(struct ieee80211_hw *hw,
  	return ret;
  }
  

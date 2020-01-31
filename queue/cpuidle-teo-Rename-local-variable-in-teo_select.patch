@@ -1,4 +1,4 @@
-From 4f690bb8ce4cc5d3fabe3a8e9c2401de1554cdc1 Mon Sep 17 00:00:00 2001
+From 82ed0ba61a634a42f63a819cc6360b98cc4103ef Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Thu, 10 Oct 2019 23:32:59 +0200
 Subject: [PATCH] cpuidle: teo: Rename local variable in teo_select()
@@ -10,12 +10,13 @@ code modifications, no intentional impact.
 
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Cc: 5.1+ <stable@vger.kernel.org> # 5.1+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpuidle/governors/teo.c b/drivers/cpuidle/governors/teo.c
-index 8806db95a913..de3139b17a50 100644
+index c679a75d9893..391643b5b28a 100644
 --- a/drivers/cpuidle/governors/teo.c
 +++ b/drivers/cpuidle/governors/teo.c
-@@ -233,7 +233,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -241,7 +241,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  {
  	struct teo_cpu *cpu_data = per_cpu_ptr(&teo_cpus, dev->cpu);
  	int latency_req = cpuidle_governor_latency_req(dev->cpu);
@@ -24,7 +25,7 @@ index 8806db95a913..de3139b17a50 100644
  	int max_early_idx, constraint_idx, idx, i;
  	ktime_t delta_tick;
  
-@@ -247,7 +247,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -255,7 +255,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  	cpu_data->sleep_length_ns = tick_nohz_get_sleep_length(&delta_tick);
  	duration_us = ktime_to_us(cpu_data->sleep_length_ns);
  
@@ -33,7 +34,7 @@ index 8806db95a913..de3139b17a50 100644
  	max_early_idx = -1;
  	constraint_idx = drv->state_count;
  	idx = -1;
-@@ -270,12 +270,12 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -278,12 +278,12 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  			 * into account, because it would be a mistake to select
  			 * a deeper state with lower "early hits" metric.  The
  			 * index cannot be changed to point to it, however, so
@@ -50,7 +51,7 @@ index 8806db95a913..de3139b17a50 100644
  
  			continue;
  		}
-@@ -291,10 +291,10 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -299,10 +299,10 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  
  		idx = i;
  
@@ -63,7 +64,7 @@ index 8806db95a913..de3139b17a50 100644
  			max_early_idx = i;
  		}
  	}
-@@ -323,10 +323,9 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -331,10 +331,9 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  	if (idx < 0) {
  		idx = 0; /* No states enabled. Must use 0. */
  	} else if (idx > 0) {

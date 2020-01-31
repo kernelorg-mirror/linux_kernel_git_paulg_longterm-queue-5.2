@@ -1,4 +1,4 @@
-From a350d2e7adbb57181d33e3aa6f0565632747feaa Mon Sep 17 00:00:00 2001
+From 0817015b083265f743a756eaca6896b30f524dff Mon Sep 17 00:00:00 2001
 From: Mian Yousaf Kaukab <ykaukab@suse.de>
 Date: Thu, 5 Dec 2019 10:41:16 +0100
 Subject: [PATCH] net: thunderx: start phy before starting autonegotiation
@@ -19,9 +19,10 @@ Fixes: 2b3e88ea6528 ("net: phy: improve phy state checking")
 Signed-off-by: Mian Yousaf Kaukab <ykaukab@suse.de>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cavium/thunder/thunder_bgx.c b/drivers/net/ethernet/cavium/thunder/thunder_bgx.c
-index 1e09fdb63c4f..c4f6ec0cd183 100644
+index ad22554857bf..106420f496c6 100644
 --- a/drivers/net/ethernet/cavium/thunder/thunder_bgx.c
 +++ b/drivers/net/ethernet/cavium/thunder/thunder_bgx.c
 @@ -1115,7 +1115,7 @@ static int bgx_lmac_enable(struct bgx *bgx, u8 lmacid)

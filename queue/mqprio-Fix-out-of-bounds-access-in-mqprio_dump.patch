@@ -1,4 +1,4 @@
-From 9f104c7736904ac72385bbb48669e0c923ca879b Mon Sep 17 00:00:00 2001
+From d9e44ba6ebb0b66aa61908f3e5c98d90dc27fcf9 Mon Sep 17 00:00:00 2001
 From: Vladyslav Tarasiuk <vladyslavt@mellanox.com>
 Date: Fri, 6 Dec 2019 13:51:05 +0000
 Subject: [PATCH] mqprio: Fix out-of-bounds access in mqprio_dump
@@ -22,12 +22,13 @@ Otherwise it will lead to out-of-bounds memory access in memcpy.
 Fixes: 4e8b86c06269 ("mqprio: Introduce new hardware offload mode and shaper in mqprio")
 Signed-off-by: Vladyslav Tarasiuk <vladyslavt@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_mqprio.c b/net/sched/sch_mqprio.c
-index de4e00a58bc6..8766ab5b8788 100644
+index 0d0113a24962..7b67e4d8e448 100644
 --- a/net/sched/sch_mqprio.c
 +++ b/net/sched/sch_mqprio.c
-@@ -434,7 +434,7 @@ static int mqprio_dump(struct Qdisc *sch, struct sk_buff *skb)
+@@ -433,7 +433,7 @@ static int mqprio_dump(struct Qdisc *sch, struct sk_buff *skb)
  		opt.offset[tc] = dev->tc_to_txq[tc].offset;
  	}
  

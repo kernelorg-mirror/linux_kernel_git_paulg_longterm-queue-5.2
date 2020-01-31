@@ -1,4 +1,4 @@
-From 8f157d4ff039e03e2ed4cb602eeed2fd4687a58f Mon Sep 17 00:00:00 2001
+From 5ce5a96ef8aa9b9f7c9d0136a140e23fa094a279 Mon Sep 17 00:00:00 2001
 From: Pawel Harlozinski <pawel.harlozinski@linux.intel.com>
 Date: Tue, 12 Nov 2019 14:02:36 +0100
 Subject: [PATCH] ASoC: Jack: Fix NULL pointer dereference in
@@ -14,12 +14,13 @@ Signed-off-by: Pawel Harlozinski <pawel.harlozinski@linux.intel.com>
 Link: https://lore.kernel.org/r/20191112130237.10141-1-pawel.harlozinski@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-jack.c b/sound/soc/soc-jack.c
-index a71d2340eb05..b5748dcd490f 100644
+index c7b990abdbaa..2a528e73bad2 100644
 --- a/sound/soc/soc-jack.c
 +++ b/sound/soc/soc-jack.c
-@@ -82,10 +82,9 @@ void snd_soc_jack_report(struct snd_soc_jack *jack, int status, int mask)
+@@ -100,10 +100,9 @@ void snd_soc_jack_report(struct snd_soc_jack *jack, int status, int mask)
  	unsigned int sync = 0;
  	int enable;
  

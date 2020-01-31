@@ -1,4 +1,4 @@
-From 3c11c4bed02b202e278c0f5c319ae435d7fb9815 Mon Sep 17 00:00:00 2001
+From afc1145108b94f842677f0b168d0885c16062bd6 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 10 Dec 2019 12:25:59 +0100
 Subject: [PATCH] USB: adutux: fix interface sanity check
@@ -16,12 +16,13 @@ Cc: stable <stable@vger.kernel.org>     # 2.6.19
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191210112601.3561-3-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/adutux.c b/drivers/usb/misc/adutux.c
-index 6f5edb9fc61e..d8d157c4c271 100644
+index 9a51760df026..b8073f36ffdc 100644
 --- a/drivers/usb/misc/adutux.c
 +++ b/drivers/usb/misc/adutux.c
-@@ -669,7 +669,7 @@ static int adu_probe(struct usb_interface *interface,
+@@ -671,7 +671,7 @@ static int adu_probe(struct usb_interface *interface,
  	init_waitqueue_head(&dev->read_wait);
  	init_waitqueue_head(&dev->write_wait);
  

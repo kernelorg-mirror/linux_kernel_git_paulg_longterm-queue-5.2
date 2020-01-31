@@ -1,4 +1,4 @@
-From 998174042da229e2cf5841f574aba4a743e69650 Mon Sep 17 00:00:00 2001
+From dcfd773709143cd7f10ed99df0e48ef51912a046 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Fri, 8 Nov 2019 21:34:30 +0100
 Subject: [PATCH] ppdev: fix PPGETTIME/PPSETTIME ioctls
@@ -22,9 +22,10 @@ Fixes: 3b9ab374a1e6 ("ppdev: convert to y2038 safe")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Link: https://lore.kernel.org/r/20191108203435.112759-8-arnd@arndb.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/ppdev.c b/drivers/char/ppdev.c
-index c86f18aa8985..34bb88fe0b0a 100644
+index f0a8adca1eee..61f9ae2805c7 100644
 --- a/drivers/char/ppdev.c
 +++ b/drivers/char/ppdev.c
 @@ -619,20 +619,27 @@ static int pp_do_ioctl(struct file *file, unsigned int cmd, unsigned long arg)

@@ -1,4 +1,4 @@
-From f2c710f7dca8457e88b4ac9de2060f011254f9dd Mon Sep 17 00:00:00 2001
+From 036dae27f55403cf8ce25170f22e8e1dc7d05051 Mon Sep 17 00:00:00 2001
 From: Henry Lin <henryl@nvidia.com>
 Date: Wed, 11 Dec 2019 16:20:04 +0200
 Subject: [PATCH] usb: xhci: only set D3hot for pci device
@@ -16,12 +16,13 @@ Signed-off-by: Henry Lin <henryl@nvidia.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20191211142007.8847-4-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-pci.c b/drivers/usb/host/xhci-pci.c
-index a0025d23b257..2907fe4d78dd 100644
+index c2fe218e051f..e9cc90d16620 100644
 --- a/drivers/usb/host/xhci-pci.c
 +++ b/drivers/usb/host/xhci-pci.c
-@@ -521,6 +521,18 @@ static int xhci_pci_resume(struct usb_hcd *hcd, bool hibernated)
+@@ -519,6 +519,18 @@ static int xhci_pci_resume(struct usb_hcd *hcd, bool hibernated)
  }
  #endif /* CONFIG_PM */
  
@@ -40,7 +41,7 @@ index a0025d23b257..2907fe4d78dd 100644
  /*-------------------------------------------------------------------------*/
  
  /* PCI driver selection metadata; PCI hotplugging uses this */
-@@ -556,6 +568,7 @@ static int __init xhci_pci_init(void)
+@@ -554,6 +566,7 @@ static int __init xhci_pci_init(void)
  #ifdef CONFIG_PM
  	xhci_pci_hc_driver.pci_suspend = xhci_pci_suspend;
  	xhci_pci_hc_driver.pci_resume = xhci_pci_resume;
@@ -49,7 +50,7 @@ index a0025d23b257..2907fe4d78dd 100644
  	return pci_register_driver(&xhci_pci_driver);
  }
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index 6721d059f58a..c5ee562c4c74 100644
+index 74d56b6776e5..9d6d18ce990c 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
 @@ -770,7 +770,7 @@ static void xhci_stop(struct usb_hcd *hcd)
@@ -75,10 +76,10 @@ index 6721d059f58a..c5ee562c4c74 100644
  #ifdef CONFIG_PM
  static void xhci_save_registers(struct xhci_hcd *xhci)
 diff --git a/drivers/usb/host/xhci.h b/drivers/usb/host/xhci.h
-index dc6f62a4b197..13d8838cd552 100644
+index fabbce1c542a..08be89398126 100644
 --- a/drivers/usb/host/xhci.h
 +++ b/drivers/usb/host/xhci.h
-@@ -2050,6 +2050,7 @@ int xhci_start(struct xhci_hcd *xhci);
+@@ -2048,6 +2048,7 @@ int xhci_start(struct xhci_hcd *xhci);
  int xhci_reset(struct xhci_hcd *xhci);
  int xhci_run(struct usb_hcd *hcd);
  int xhci_gen_setup(struct usb_hcd *hcd, xhci_get_quirks_t get_quirks);

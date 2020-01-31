@@ -1,4 +1,4 @@
-From bd82873f23c9a6ad834348f8b83f3b6a5bca2c65 Mon Sep 17 00:00:00 2001
+From 63e5c1b0ea36a461f047bc961ca457ceb16e0f42 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Wed, 11 Dec 2019 16:20:07 +0200
 Subject: [PATCH] xhci: make sure interrupts are restored to correct state
@@ -20,9 +20,10 @@ Fixes: 8b3d45705e54 ("usb: Fix xHCI host issues on remote wakeup.")
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20191211142007.8847-7-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index 4b870cd6c575..7a3a29e5e9d2 100644
+index 341aab492ef9..1711113d1eb8 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
 @@ -806,7 +806,7 @@ static void xhci_del_comp_mod_timer(struct xhci_hcd *xhci, u32 status,

@@ -1,4 +1,4 @@
-From c7df4a1ecb8579838ec8c56b2bb6a6716e974f37 Mon Sep 17 00:00:00 2001
+From 40fe250711932996815f7b67fa6acee10a1ebb70 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Mon, 11 Nov 2019 22:18:13 -0500
 Subject: [PATCH] ext4: work around deleting a file with i_nlink == 0 safely
@@ -25,12 +25,13 @@ Link: https://lore.kernel.org/r/20191112032903.8828-1-tytso@mit.edu
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
 Reviewed-by: Andreas Dilger <adilger@dilger.ca>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index a67cae3c8ff5..a856997d87b5 100644
+index 771fe02f317d..447974a4fe66 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -3196,18 +3196,17 @@ static int ext4_unlink(struct inode *dir, struct dentry *dentry)
+@@ -3158,18 +3158,17 @@ static int ext4_unlink(struct inode *dir, struct dentry *dentry)
  	if (IS_DIRSYNC(dir))
  		ext4_handle_sync(handle);
  

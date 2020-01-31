@@ -1,4 +1,4 @@
-From a2308c11ecbc3471ebb7435ee8075815b1502ef0 Mon Sep 17 00:00:00 2001
+From 784edf6bc8b9169450287c033592f1748c512e3a Mon Sep 17 00:00:00 2001
 From: Heiko Carstens <heiko.carstens@de.ibm.com>
 Date: Mon, 18 Nov 2019 13:09:52 +0100
 Subject: [PATCH] s390/smp,vdso: fix ASCE handling
@@ -46,12 +46,13 @@ Fixes: 0aaba41b58bc ("s390: remove all code using the access register mode")
 Cc: stable@vger.kernel.org # v4.15+
 Signed-off-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/smp.c b/arch/s390/kernel/smp.c
-index 6acdcf1d4074..06dddd7c4290 100644
+index 35fafa2b91a8..fd742511985a 100644
 --- a/arch/s390/kernel/smp.c
 +++ b/arch/s390/kernel/smp.c
-@@ -262,10 +262,13 @@ static void pcpu_prepare_secondary(struct pcpu *pcpu, int cpu)
+@@ -266,10 +266,13 @@ static void pcpu_prepare_secondary(struct pcpu *pcpu, int cpu)
  	lc->spinlock_index = 0;
  	lc->percpu_offset = __per_cpu_offset[cpu];
  	lc->kernel_asce = S390_lowcore.kernel_asce;
@@ -65,7 +66,7 @@ index 6acdcf1d4074..06dddd7c4290 100644
  	save_access_regs((unsigned int *) lc->access_regs_save_area);
  	memcpy(lc->stfle_fac_list, S390_lowcore.stfle_fac_list,
  	       sizeof(lc->stfle_fac_list));
-@@ -844,6 +847,8 @@ static void smp_init_secondary(void)
+@@ -820,6 +823,8 @@ static void smp_init_secondary(void)
  
  	S390_lowcore.last_update_clock = get_tod_clock();
  	restore_access_regs(S390_lowcore.access_regs_save_area);

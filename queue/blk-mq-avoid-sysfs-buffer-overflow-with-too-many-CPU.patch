@@ -1,4 +1,4 @@
-From 8962842ca5abdcf98e22ab3b2b45a103f0408b95 Mon Sep 17 00:00:00 2001
+From e0cd1630650733d939dab67e1682b64087cdc5e9 Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Sat, 2 Nov 2019 16:02:15 +0800
 Subject: [PATCH] blk-mq: avoid sysfs buffer overflow with too many CPU cores
@@ -18,12 +18,13 @@ Cc: stable@vger.kernel.org
 Fixes: 676141e48af7("blk-mq: don't dump CPU -> hw queue map on driver load")
 Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq-sysfs.c b/block/blk-mq-sysfs.c
-index 81a273b43329..4caa56d1bc85 100644
+index d6e1a9bd7131..7389311e28f8 100644
 --- a/block/blk-mq-sysfs.c
 +++ b/block/blk-mq-sysfs.c
-@@ -158,20 +158,25 @@ static ssize_t blk_mq_hw_sysfs_nr_reserved_tags_show(struct blk_mq_hw_ctx *hctx,
+@@ -166,20 +166,25 @@ static ssize_t blk_mq_hw_sysfs_nr_reserved_tags_show(struct blk_mq_hw_ctx *hctx,
  
  static ssize_t blk_mq_hw_sysfs_cpus_show(struct blk_mq_hw_ctx *hctx, char *page)
  {

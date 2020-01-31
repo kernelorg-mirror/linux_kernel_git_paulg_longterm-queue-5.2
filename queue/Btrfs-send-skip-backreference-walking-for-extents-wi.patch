@@ -1,4 +1,4 @@
-From fd0ddbe2509568b00df364156f47561e9f469f15 Mon Sep 17 00:00:00 2001
+From 08d76ed42ae33c91de9d5ba01a68f3c971d229f0 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 30 Oct 2019 12:23:01 +0000
 Subject: [PATCH] Btrfs: send, skip backreference walking for extents with many
@@ -25,9 +25,10 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/send.c b/fs/btrfs/send.c
-index cbf4909f5cd9..ae2db5eb1549 100644
+index a6ae83b5426f..00efc71624ff 100644
 --- a/fs/btrfs/send.c
 +++ b/fs/btrfs/send.c
 @@ -25,6 +25,14 @@
@@ -45,7 +46,7 @@ index cbf4909f5cd9..ae2db5eb1549 100644
   * A fs_path is a helper to dynamically build path names with unknown size.
   * It reallocates the internal buffer on demand.
   * It allows fast adding of path elements on the right side (normal path) and
-@@ -1310,6 +1318,7 @@ static int find_extent_clone(struct send_ctx *sctx,
+@@ -1287,6 +1295,7 @@ static int find_extent_clone(struct send_ctx *sctx,
  	struct clone_root *cur_clone_root;
  	struct btrfs_key found_key;
  	struct btrfs_path *tmp_path;
@@ -53,7 +54,7 @@ index cbf4909f5cd9..ae2db5eb1549 100644
  	int compressed;
  	u32 i;
  
-@@ -1357,7 +1366,6 @@ static int find_extent_clone(struct send_ctx *sctx,
+@@ -1334,7 +1343,6 @@ static int find_extent_clone(struct send_ctx *sctx,
  	ret = extent_from_logical(fs_info, disk_byte, tmp_path,
  				  &found_key, &flags);
  	up_read(&fs_info->commit_root_sem);
@@ -61,7 +62,7 @@ index cbf4909f5cd9..ae2db5eb1549 100644
  
  	if (ret < 0)
  		goto out;
-@@ -1366,6 +1374,21 @@ static int find_extent_clone(struct send_ctx *sctx,
+@@ -1343,6 +1351,21 @@ static int find_extent_clone(struct send_ctx *sctx,
  		goto out;
  	}
  

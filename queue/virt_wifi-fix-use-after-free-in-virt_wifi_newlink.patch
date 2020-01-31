@@ -1,4 +1,4 @@
-From bc71d8b580ba81b55b6e15b1c0320632515b4bac Mon Sep 17 00:00:00 2001
+From 150b05729bb9c40af80a58606bf8b3b8226476ba Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Thu, 21 Nov 2019 12:26:45 +0000
 Subject: [PATCH] virt_wifi: fix use-after-free in virt_wifi_newlink()
@@ -39,9 +39,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Link: https://lore.kernel.org/r/20191121122645.9355-1-ap420073@gmail.com
 [trim stack dump a bit]
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/virt_wifi.c b/drivers/net/wireless/virt_wifi.c
-index 7997cc6de334..01305ba2d3aa 100644
+index f0e5225e2ee9..5b3f9acc0f43 100644
 --- a/drivers/net/wireless/virt_wifi.c
 +++ b/drivers/net/wireless/virt_wifi.c
 @@ -450,7 +450,6 @@ static void virt_wifi_net_device_destructor(struct net_device *dev)

@@ -1,4 +1,4 @@
-From 7ff11162808cc2ec66353fc012c58bb449c892c3 Mon Sep 17 00:00:00 2001
+From e2e2b2f6b772486ccc0351c6d0e664caf8dd41e1 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Wed, 11 Dec 2019 16:20:06 +0200
 Subject: [PATCH] xhci: handle some XHCI_TRUST_TX_LENGTH quirks cases as
@@ -32,12 +32,13 @@ Tested-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20191211142007.8847-6-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-ring.c b/drivers/usb/host/xhci-ring.c
-index 9ebaa8e132a9..d23f7408c81f 100644
+index 4873e85a20ff..2de4b2d16dd1 100644
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
-@@ -2381,7 +2381,8 @@ static int handle_tx_event(struct xhci_hcd *xhci,
+@@ -2352,7 +2352,8 @@ static int handle_tx_event(struct xhci_hcd *xhci,
  	case COMP_SUCCESS:
  		if (EVENT_TRB_LEN(le32_to_cpu(event->transfer_len)) == 0)
  			break;

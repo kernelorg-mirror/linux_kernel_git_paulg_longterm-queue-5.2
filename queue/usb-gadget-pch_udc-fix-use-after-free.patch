@@ -1,4 +1,4 @@
-From 66d1b0c0580b7f1b1850ee4423f32ac42afa2e92 Mon Sep 17 00:00:00 2001
+From 73e794e28c68a361778541f318a2f01777ac3619 Mon Sep 17 00:00:00 2001
 From: "Gustavo A. R. Silva" <gustavo@embeddedor.com>
 Date: Wed, 6 Nov 2019 14:28:21 -0600
 Subject: [PATCH] usb: gadget: pch_udc: fix use after free
@@ -16,9 +16,10 @@ Acked-by: Michal Nazarewicz <mina86@mina86.com>
 Signed-off-by: Gustavo A. R. Silva <gustavo@embeddedor.com>
 Link: https://lore.kernel.org/r/20191106202821.GA20347@embeddedor
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/pch_udc.c b/drivers/usb/gadget/udc/pch_udc.c
-index 265dab2bbfac..3344fb8c4181 100644
+index cded51f36fc1..11a31cf2a8c4 100644
 --- a/drivers/usb/gadget/udc/pch_udc.c
 +++ b/drivers/usb/gadget/udc/pch_udc.c
 @@ -1519,7 +1519,6 @@ static void pch_udc_free_dma_chain(struct pch_udc_dev *dev,

@@ -1,4 +1,4 @@
-From 59920635b89d74b9207ea803d5e91498d39e8b69 Mon Sep 17 00:00:00 2001
+From dbfc5d6ee2534e63cd675c4539605498997dde23 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 10 Dec 2019 12:26:00 +0100
 Subject: [PATCH] USB: idmouse: fix interface sanity checks
@@ -16,12 +16,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20191210112601.3561-4-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/idmouse.c b/drivers/usb/misc/idmouse.c
-index 4afb5ddfd361..e9437a176518 100644
+index 20b0f91a5d9b..bb24527f3c70 100644
 --- a/drivers/usb/misc/idmouse.c
 +++ b/drivers/usb/misc/idmouse.c
-@@ -322,7 +322,7 @@ static int idmouse_probe(struct usb_interface *interface,
+@@ -337,7 +337,7 @@ static int idmouse_probe(struct usb_interface *interface,
  	int result;
  
  	/* check if we have gotten the data or the hid interface */

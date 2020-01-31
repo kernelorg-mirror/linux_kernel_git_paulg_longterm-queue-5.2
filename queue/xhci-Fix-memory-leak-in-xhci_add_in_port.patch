@@ -1,4 +1,4 @@
-From ce91f1a43b37463f517155bdfbd525eb43adbd1a Mon Sep 17 00:00:00 2001
+From 8718e1f5828ffd33f4f050af03ce40f673e24473 Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Wed, 11 Dec 2019 16:20:02 +0200
 Subject: [PATCH] xhci: Fix memory leak in xhci_add_in_port()
@@ -62,12 +62,13 @@ Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20191211142007.8847-2-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-mem.c b/drivers/usb/host/xhci-mem.c
-index e16eda6e2b8b..3b1388fa2f36 100644
+index cf5e17962179..cd18c1ce0f71 100644
 --- a/drivers/usb/host/xhci-mem.c
 +++ b/drivers/usb/host/xhci-mem.c
-@@ -1909,13 +1909,17 @@ no_bw:
+@@ -1909,13 +1909,17 @@ void xhci_mem_cleanup(struct xhci_hcd *xhci)
  	xhci->usb3_rhub.num_ports = 0;
  	xhci->num_active_eps = 0;
  	kfree(xhci->usb2_rhub.ports);

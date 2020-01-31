@@ -1,4 +1,4 @@
-From f7bddf1e27d18fbc7d3e3056ba449cfbe4e20b0a Mon Sep 17 00:00:00 2001
+From 63660bff439adc4f212c58af84485e108bcaa84f Mon Sep 17 00:00:00 2001
 From: Tejun Heo <tj@kernel.org>
 Date: Thu, 3 Oct 2019 07:27:13 -0700
 Subject: [PATCH] btrfs: Avoid getting stuck during cyclic writebacks
@@ -61,12 +61,13 @@ CC: stable@vger.kernel.org # 4.19+
 Signed-off-by: Tejun Heo <tj@kernel.org>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index e88625beb2c0..a2f919087fa1 100644
+index 0d16ed19e84b..6b70bb3ef862 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -4131,7 +4131,7 @@ retry:
+@@ -4080,7 +4080,7 @@ static int extent_write_cache_pages(struct address_space *mapping,
  		for (i = 0; i < nr_pages; i++) {
  			struct page *page = pvec.pages[i];
  
@@ -75,7 +76,7 @@ index e88625beb2c0..a2f919087fa1 100644
  			/*
  			 * At this point we hold neither the i_pages lock nor
  			 * the page lock: the page may be truncated or
-@@ -4166,16 +4166,6 @@ retry:
+@@ -4115,16 +4115,6 @@ static int extent_write_cache_pages(struct address_space *mapping,
  
  			ret = __extent_writepage(page, wbc, epd);
  			if (ret < 0) {

@@ -1,4 +1,4 @@
-From 0e4940928c26527ce8f97237fef4c8a91cd34207 Mon Sep 17 00:00:00 2001
+From 62d517807013781742ba0ef8c4702e74e14998ac Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Thu, 5 Dec 2019 19:39:02 -0800
 Subject: [PATCH] gre: refetch erspan header from skb->data after
@@ -22,9 +22,10 @@ Acked-by: Lorenzo Bianconi <lorenzo.bianconi@redhat.com>
 Acked-by: William Tu <u9012063@gmail.com>
 Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/gre_demux.c b/net/ipv4/gre_demux.c
-index 44bfeecac33e..5fd6e8ed02b5 100644
+index 293acfb36376..2d9fd83a408f 100644
 --- a/net/ipv4/gre_demux.c
 +++ b/net/ipv4/gre_demux.c
 @@ -127,7 +127,7 @@ int gre_parse_header(struct sk_buff *skb, struct tnl_ptk_info *tpi,

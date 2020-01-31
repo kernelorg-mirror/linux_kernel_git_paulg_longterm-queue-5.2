@@ -1,4 +1,4 @@
-From 3253d9d093376d62b4a56e609f15d2ec5085ac73 Mon Sep 17 00:00:00 2001
+From 765ac75b0e9602e913dc477bcb4934f346d7f581 Mon Sep 17 00:00:00 2001
 From: "Darrick J. Wong" <darrick.wong@oracle.com>
 Date: Tue, 15 Oct 2019 08:44:32 -0700
 Subject: [PATCH] splice: only read in as much information as there is pipe
@@ -22,9 +22,10 @@ Reported-by: syzbot+3c01db6025f26530cf8d@syzkaller.appspotmail.com
 Reported-by: Andreas Grünbacher <andreas.gruenbacher@gmail.com>
 Reviewed-by: Andreas Grünbacher <andreas.gruenbacher@gmail.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/splice.c b/fs/splice.c
-index 98412721f056..e509239d7e06 100644
+index 14cb602d9a2f..81980805de2b 100644
 --- a/fs/splice.c
 +++ b/fs/splice.c
 @@ -945,12 +945,13 @@ ssize_t splice_direct_to_actor(struct file *in, struct splice_desc *sd,

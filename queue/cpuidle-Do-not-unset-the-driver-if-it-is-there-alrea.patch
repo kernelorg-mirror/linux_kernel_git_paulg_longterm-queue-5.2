@@ -1,4 +1,4 @@
-From 918c1fe9fbbe46fcf56837ff21f0ef96424e8b29 Mon Sep 17 00:00:00 2001
+From 30922a5850fc98d2bb77b852f83041ebebf12cf3 Mon Sep 17 00:00:00 2001
 From: Zhenzhong Duan <zhenzhong.duan@oracle.com>
 Date: Wed, 23 Oct 2019 09:57:14 +0800
 Subject: [PATCH] cpuidle: Do not unset the driver if it is there already
@@ -14,9 +14,10 @@ Cc: 3.11+ <stable@vger.kernel.org> # 3.11+
 Signed-off-by: Zhenzhong Duan <zhenzhong.duan@oracle.com>
 [ rjw: Subject & changelog ]
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpuidle/driver.c b/drivers/cpuidle/driver.c
-index 80c1a830d991..9db154224999 100644
+index dc32f34e68d9..01acd88c4193 100644
 --- a/drivers/cpuidle/driver.c
 +++ b/drivers/cpuidle/driver.c
 @@ -62,24 +62,23 @@ static inline void __cpuidle_unset_driver(struct cpuidle_driver *drv)

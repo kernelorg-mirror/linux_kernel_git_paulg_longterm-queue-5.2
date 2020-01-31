@@ -1,4 +1,4 @@
-From e76b3bf7654c3c94554c24ba15a3d105f4006c80 Mon Sep 17 00:00:00 2001
+From 01f725eac60a00da3b961f90983b65d64d36702f Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Wed, 6 Nov 2019 14:27:10 +0800
 Subject: [PATCH] usb: Allow USB device to be warm reset in suspended state
@@ -74,12 +74,13 @@ Acked-by: Alan Stern <stern@rowland.harvard.edu>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191106062710.29880-1-kai.heng.feng@canonical.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index fdcfa85b5b12..1709895387b9 100644
+index 2844366dc173..0e7f98a32aad 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -5840,7 +5840,7 @@ re_enumerate_no_bos:
+@@ -5812,7 +5812,7 @@ static int usb_reset_and_verify_device(struct usb_device *udev)
  
  /**
   * usb_reset_device - warn interface drivers and perform a USB port reset
@@ -88,7 +89,7 @@ index fdcfa85b5b12..1709895387b9 100644
   *
   * Warns all drivers bound to registered interfaces (using their pre_reset
   * method), performs the port reset, and then lets the drivers know that
-@@ -5868,8 +5868,7 @@ int usb_reset_device(struct usb_device *udev)
+@@ -5840,8 +5840,7 @@ int usb_reset_device(struct usb_device *udev)
  	struct usb_host_config *config = udev->actconfig;
  	struct usb_hub *hub = usb_hub_to_struct_hub(udev->parent);
  

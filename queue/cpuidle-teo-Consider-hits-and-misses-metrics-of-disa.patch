@@ -1,4 +1,4 @@
-From e43dcf20215f0287ea113102617ca04daa76b70e Mon Sep 17 00:00:00 2001
+From d019d5a92af794fbea295d3ce73cd0d2f32cb61c Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Thu, 10 Oct 2019 23:36:15 +0200
 Subject: [PATCH] cpuidle: teo: Consider hits and misses metrics of disabled
@@ -39,12 +39,13 @@ closest enabled shallower idle state in that case.
 Fixes: b26bf6ab716f ("cpuidle: New timer events oriented governor for tickless systems")
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Cc: 5.1+ <stable@vger.kernel.org> # 5.1+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpuidle/governors/teo.c b/drivers/cpuidle/governors/teo.c
-index de3139b17a50..5a0f60ea4ab9 100644
+index 391643b5b28a..f5da790437dc 100644
 --- a/drivers/cpuidle/governors/teo.c
 +++ b/drivers/cpuidle/governors/teo.c
-@@ -233,7 +233,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -241,7 +241,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  {
  	struct teo_cpu *cpu_data = per_cpu_ptr(&teo_cpus, dev->cpu);
  	int latency_req = cpuidle_governor_latency_req(dev->cpu);
@@ -53,7 +54,7 @@ index de3139b17a50..5a0f60ea4ab9 100644
  	int max_early_idx, constraint_idx, idx, i;
  	ktime_t delta_tick;
  
-@@ -247,6 +247,8 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -255,6 +255,8 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  	cpu_data->sleep_length_ns = tick_nohz_get_sleep_length(&delta_tick);
  	duration_us = ktime_to_us(cpu_data->sleep_length_ns);
  
@@ -62,7 +63,7 @@ index de3139b17a50..5a0f60ea4ab9 100644
  	early_hits = 0;
  	max_early_idx = -1;
  	constraint_idx = drv->state_count;
-@@ -265,6 +267,17 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -273,6 +275,17 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  				continue;
  
  			/*
@@ -80,7 +81,7 @@ index de3139b17a50..5a0f60ea4ab9 100644
  			 * If the "early hits" metric of a disabled state is
  			 * greater than the current maximum, it should be taken
  			 * into account, because it would be a mistake to select
-@@ -280,8 +293,11 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -288,8 +301,11 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  			continue;
  		}
  
@@ -93,7 +94,7 @@ index de3139b17a50..5a0f60ea4ab9 100644
  
  		if (s->target_residency > duration_us)
  			break;
-@@ -290,6 +306,8 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -298,6 +314,8 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  			constraint_idx = i;
  
  		idx = i;
@@ -102,7 +103,7 @@ index de3139b17a50..5a0f60ea4ab9 100644
  
  		if (early_hits < cpu_data->states[i].early_hits &&
  		    !(tick_nohz_tick_stopped() &&
-@@ -307,8 +325,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
+@@ -315,8 +333,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
  	 * "early hits" metric, but if that cannot be determined, just use the
  	 * state selected so far.
  	 */

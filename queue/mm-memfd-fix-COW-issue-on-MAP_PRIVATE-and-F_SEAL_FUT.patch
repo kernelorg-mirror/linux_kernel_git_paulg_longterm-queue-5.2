@@ -1,4 +1,4 @@
-From 05d351102dbe4e103d6bdac18b1122cd3cd04925 Mon Sep 17 00:00:00 2001
+From c0bc6382cd2395099dff4b10181098f4e4f5af37 Mon Sep 17 00:00:00 2001
 From: Nicolas Geoffray <ngeoffray@google.com>
 Date: Sat, 30 Nov 2019 17:53:28 -0800
 Subject: [PATCH] mm, memfd: fix COW issue on MAP_PRIVATE and
@@ -60,12 +60,13 @@ Cc: Shuah Khan <shuah@kernel.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/shmem.c b/mm/shmem.c
-index 9ec9dd1946d6..60de3d9e26a7 100644
+index f4dce9c8670d..b093b429d325 100644
 --- a/mm/shmem.c
 +++ b/mm/shmem.c
-@@ -2214,11 +2214,14 @@ static int shmem_mmap(struct file *file, struct vm_area_struct *vma)
+@@ -2196,11 +2196,14 @@ static int shmem_mmap(struct file *file, struct vm_area_struct *vma)
  			return -EPERM;
  
  		/*

@@ -1,4 +1,4 @@
-From 60e4cf67a582d64f07713eda5fcc8ccdaf7833e6 Mon Sep 17 00:00:00 2001
+From e6753b0ae1c0609ad21c976d7a8fddf72944a412 Mon Sep 17 00:00:00 2001
 From: Jeff Mahoney <jeffm@suse.com>
 Date: Thu, 24 Oct 2019 10:31:27 -0400
 Subject: [PATCH] reiserfs: fix extended attributes on the root directory
@@ -24,6 +24,7 @@ CC: stable@vger.kernel.org
 Fixes: d0a5b995a308 ("vfs: Add IOP_XATTR inode operations flag")
 Signed-off-by: Jeff Mahoney <jeffm@suse.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/reiserfs/inode.c b/fs/reiserfs/inode.c
 index 132ec4406ed0..6419e6dacc39 100644
@@ -89,10 +90,10 @@ index e5ca9ed79e54..726580114d55 100644
   * this says about version of key of all items (but stat data) the
   * object consists of
 diff --git a/fs/reiserfs/super.c b/fs/reiserfs/super.c
-index d69b4ac0ae2f..3244037b1286 100644
+index ab028ea0e561..c00a34b801b4 100644
 --- a/fs/reiserfs/super.c
 +++ b/fs/reiserfs/super.c
-@@ -2049,6 +2049,8 @@ static int reiserfs_fill_super(struct super_block *s, void *data, int silent)
+@@ -2046,6 +2046,8 @@ static int reiserfs_fill_super(struct super_block *s, void *data, int silent)
  	if (replay_only(s))
  		goto error_unlocked;
  
