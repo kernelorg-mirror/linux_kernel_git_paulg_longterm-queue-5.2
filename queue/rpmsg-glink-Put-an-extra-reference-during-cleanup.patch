@@ -1,4 +1,4 @@
-From b646293e272816dd0719529dcebbd659de0722f7 Mon Sep 17 00:00:00 2001
+From 0b7740cb49425107b7b86e4b8a53192b426b3c01 Mon Sep 17 00:00:00 2001
 From: Chris Lew <clew@codeaurora.org>
 Date: Fri, 4 Oct 2019 15:26:59 -0700
 Subject: [PATCH] rpmsg: glink: Put an extra reference during cleanup
@@ -16,9 +16,10 @@ Tested-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Signed-off-by: Chris Lew <clew@codeaurora.org>
 Reported-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/rpmsg/qcom_glink_native.c b/drivers/rpmsg/qcom_glink_native.c
-index 72ed671f5dcd..21fd2ae5f7f1 100644
+index 7aeca5fe29be..56880d6c0dc0 100644
 --- a/drivers/rpmsg/qcom_glink_native.c
 +++ b/drivers/rpmsg/qcom_glink_native.c
 @@ -1641,6 +1641,10 @@ void qcom_glink_native_remove(struct qcom_glink *glink)

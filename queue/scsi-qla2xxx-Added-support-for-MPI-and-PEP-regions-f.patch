@@ -1,4 +1,4 @@
-From a530bf691f0e4691214562c165e6c8889dc51e57 Mon Sep 17 00:00:00 2001
+From 849e76c503a79d79278b3a4634e8087e9816f0fb Mon Sep 17 00:00:00 2001
 From: Michael Hernandez <mhernandez@marvell.com>
 Date: Tue, 3 Dec 2019 14:36:56 -0800
 Subject: [PATCH] scsi: qla2xxx: Added support for MPI and PEP regions for
@@ -15,9 +15,10 @@ Link: https://lore.kernel.org/r/20191203223657.22109-3-hmadhani@marvell.com
 Signed-off-by: Michael Hernandez <mhernandez@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_fw.h b/drivers/scsi/qla2xxx/qla_fw.h
-index 59f6903e5abe..9dc09c117416 100644
+index df079a8c2b33..070b847937fb 100644
 --- a/drivers/scsi/qla2xxx/qla_fw.h
 +++ b/drivers/scsi/qla2xxx/qla_fw.h
 @@ -1523,6 +1523,10 @@ struct qla_flt_header {
@@ -32,10 +33,10 @@ index 59f6903e5abe..9dc09c117416 100644
  struct qla_flt_region {
  	uint16_t code;
 diff --git a/drivers/scsi/qla2xxx/qla_sup.c b/drivers/scsi/qla2xxx/qla_sup.c
-index b93a0d99e573..ae9d7422e78b 100644
+index 1eb82384d933..176a9d594196 100644
 --- a/drivers/scsi/qla2xxx/qla_sup.c
 +++ b/drivers/scsi/qla2xxx/qla_sup.c
-@@ -2725,8 +2725,11 @@ qla28xx_write_flash_data(scsi_qla_host_t *vha, uint32_t *dwptr, uint32_t faddr,
+@@ -2723,8 +2723,11 @@ qla28xx_write_flash_data(scsi_qla_host_t *vha, uint32_t *dwptr, uint32_t faddr,
  		ql_log(ql_log_warn + ql_dbg_verbose, vha, 0xffff,
  		    "Region %x is secure\n", region.code);
  
@@ -49,7 +50,7 @@ index b93a0d99e573..ae9d7422e78b 100644
  			fw_array = dwptr;
  
  			/* 1st fw array */
-@@ -2757,9 +2760,23 @@ qla28xx_write_flash_data(scsi_qla_host_t *vha, uint32_t *dwptr, uint32_t faddr,
+@@ -2755,9 +2758,23 @@ qla28xx_write_flash_data(scsi_qla_host_t *vha, uint32_t *dwptr, uint32_t faddr,
  				buf_size_without_sfub += risc_size;
  				fw_array += risc_size;
  			}

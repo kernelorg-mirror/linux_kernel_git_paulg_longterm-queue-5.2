@@ -1,4 +1,4 @@
-From e64681b487c897ec871465083bf0874087d47b66 Mon Sep 17 00:00:00 2001
+From dd2796674160844136b98ae4110a8c4102e19630 Mon Sep 17 00:00:00 2001
 From: Max Filippov <jcmvbkbc@gmail.com>
 Date: Wed, 13 Nov 2019 16:06:42 -0800
 Subject: [PATCH] xtensa: use MEMBLOCK_ALLOC_ANYWHERE for KASAN shadow map
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org # v5.1+
 Fixes: f240ec09bb8a ("memblock: replace memblock_alloc_base(ANYWHERE) with memblock_phys_alloc")
 Reviewed-by: Mike Rapoport <rppt@linux.ibm.com>
 Signed-off-by: Max Filippov <jcmvbkbc@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/xtensa/mm/kasan_init.c b/arch/xtensa/mm/kasan_init.c
-index 9c957791bb33..e3baa21ff24c 100644
+index af7152560bc3..b771459778fe 100644
 --- a/arch/xtensa/mm/kasan_init.c
 +++ b/arch/xtensa/mm/kasan_init.c
-@@ -60,7 +60,9 @@ static void __init populate(void *start, void *end)
+@@ -56,7 +56,9 @@ static void __init populate(void *start, void *end)
  
  		for (k = 0; k < PTRS_PER_PTE; ++k, ++j) {
  			phys_addr_t phys =

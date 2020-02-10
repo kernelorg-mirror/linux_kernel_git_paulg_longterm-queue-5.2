@@ -1,4 +1,4 @@
-From 6acdf7e19b37cb3a9258603d0eab315079c19c5e Mon Sep 17 00:00:00 2001
+From 8806671d2dfea6e2d3beb32f8c52d6c6bfb31d34 Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Tue, 10 Sep 2019 13:58:33 -0600
 Subject: [PATCH] PCI/switchtec: Read all 64 bits of part_event_bitmap
@@ -15,12 +15,13 @@ Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Cc: stable@vger.kernel.org	# v4.12+
 Cc: Kelvin Cao <Kelvin.Cao@microchip.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/switch/switchtec.c b/drivers/pci/switch/switchtec.c
-index 8c94cd3fd1f2..465d6afd826e 100644
+index bebbde4ebec0..5ed9a92a9c9a 100644
 --- a/drivers/pci/switch/switchtec.c
 +++ b/drivers/pci/switch/switchtec.c
-@@ -675,7 +675,7 @@ static int ioctl_event_summary(struct switchtec_dev *stdev,
+@@ -671,7 +671,7 @@ static int ioctl_event_summary(struct switchtec_dev *stdev,
  		return -ENOMEM;
  
  	s->global = ioread32(&stdev->mmio_sw_event->global_summary);

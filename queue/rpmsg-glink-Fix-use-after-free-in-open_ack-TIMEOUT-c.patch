@@ -1,4 +1,4 @@
-From ac74ea01860170699fb3b6ea80c0476774c8e94f Mon Sep 17 00:00:00 2001
+From 0094c1b44d6a103099a1dd1d0fa8a30959a400ab Mon Sep 17 00:00:00 2001
 From: Arun Kumar Neelakantam <aneela@codeaurora.org>
 Date: Fri, 4 Oct 2019 15:26:58 -0700
 Subject: [PATCH] rpmsg: glink: Fix use after free in open_ack TIMEOUT case
@@ -15,9 +15,10 @@ Cc: stable@vger.kernel.org
 Tested-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Signed-off-by: Arun Kumar Neelakantam <aneela@codeaurora.org>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/rpmsg/qcom_glink_native.c b/drivers/rpmsg/qcom_glink_native.c
-index 9355ce26fd98..72ed671f5dcd 100644
+index 7ea782b74de0..7aeca5fe29be 100644
 --- a/drivers/rpmsg/qcom_glink_native.c
 +++ b/drivers/rpmsg/qcom_glink_native.c
 @@ -1103,13 +1103,12 @@ static int qcom_glink_create_remote(struct qcom_glink *glink,

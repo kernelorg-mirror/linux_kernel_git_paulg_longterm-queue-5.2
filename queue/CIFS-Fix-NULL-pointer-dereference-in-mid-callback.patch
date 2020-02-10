@@ -1,4 +1,4 @@
-From 86a7964be7afaf3df6b64faaa10a7032d2444e51 Mon Sep 17 00:00:00 2001
+From 364b799b15fd0a686507105885c01c54fcbf6f76 Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Thu, 21 Nov 2019 11:35:13 -0800
 Subject: [PATCH] CIFS: Fix NULL pointer dereference in mid callback
@@ -23,12 +23,13 @@ Tested-by: Frank Sorenson <sorenson@redhat.com>
 Reviewed-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/cifsglob.h b/fs/cifs/cifsglob.h
-index d78bfcc19156..5d2dd04b55a6 100644
+index 7b98889d4308..507c5e6a6ffd 100644
 --- a/fs/cifs/cifsglob.h
 +++ b/fs/cifs/cifsglob.h
-@@ -1524,6 +1524,7 @@ struct mid_q_entry {
+@@ -1509,6 +1509,7 @@ struct mid_q_entry {
  	struct TCP_Server_Info *server;	/* server corresponding to this mid */
  	__u64 mid;		/* multiplex id */
  	__u16 credits;		/* number of credits consumed by this mid */
@@ -37,10 +38,10 @@ index d78bfcc19156..5d2dd04b55a6 100644
  	__u32 sequence_number;  /* for CIFS signing */
  	unsigned long when_alloc;  /* when mid was created */
 diff --git a/fs/cifs/connect.c b/fs/cifs/connect.c
-index ccaa8bad336f..40b2a173ba0d 100644
+index 9a5a09a7cccd..8ed44f388d9d 100644
 --- a/fs/cifs/connect.c
 +++ b/fs/cifs/connect.c
-@@ -905,6 +905,20 @@ dequeue_mid(struct mid_q_entry *mid, bool malformed)
+@@ -894,6 +894,20 @@ dequeue_mid(struct mid_q_entry *mid, bool malformed)
  	spin_unlock(&GlobalMid_Lock);
  }
  
@@ -61,7 +62,7 @@ index ccaa8bad336f..40b2a173ba0d 100644
  static void
  handle_mid(struct mid_q_entry *mid, struct TCP_Server_Info *server,
  	   char *buf, int malformed)
-@@ -912,6 +926,7 @@ handle_mid(struct mid_q_entry *mid, struct TCP_Server_Info *server,
+@@ -901,6 +915,7 @@ handle_mid(struct mid_q_entry *mid, struct TCP_Server_Info *server,
  	if (server->ops->check_trans2 &&
  	    server->ops->check_trans2(mid, server, buf, malformed))
  		return;
@@ -70,7 +71,7 @@ index ccaa8bad336f..40b2a173ba0d 100644
  	mid->large_buf = server->large_buf;
  	/* Was previous buf put in mpx struct for multi-rsp? */
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index f28d4207bbda..eb92cd4502cc 100644
+index 0011e6bdaa9a..24a7618470ec 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
 @@ -151,13 +151,7 @@ smb2_get_credits_field(struct TCP_Server_Info *server, const int optype)

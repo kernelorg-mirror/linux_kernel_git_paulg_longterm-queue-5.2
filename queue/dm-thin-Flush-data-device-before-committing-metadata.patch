@@ -1,4 +1,4 @@
-From 694cfe7f31db36912725e63a38a5179c8628a496 Mon Sep 17 00:00:00 2001
+From 6027428822157e36fdcb770676f97b2cdcec4460 Mon Sep 17 00:00:00 2001
 From: Nikos Tsironis <ntsironis@arrikto.com>
 Date: Wed, 4 Dec 2019 16:07:42 +0200
 Subject: [PATCH] dm thin: Flush data device before committing metadata
@@ -74,9 +74,10 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Nikos Tsironis <ntsironis@arrikto.com>
 Acked-by: Joe Thornber <ejt@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-thin.c b/drivers/md/dm-thin.c
-index 5a2c494cb552..57626c27a54b 100644
+index fcd887703f95..1696bfd23ad1 100644
 --- a/drivers/md/dm-thin.c
 +++ b/drivers/md/dm-thin.c
 @@ -328,6 +328,7 @@ struct pool_c {
@@ -87,7 +88,7 @@ index 5a2c494cb552..57626c27a54b 100644
  };
  
  /*
-@@ -2383,8 +2384,16 @@ static void process_deferred_bios(struct pool *pool)
+@@ -2392,8 +2393,16 @@ static void process_deferred_bios(struct pool *pool)
  	while ((bio = bio_list_pop(&bio_completions)))
  		bio_endio(bio);
  
@@ -106,7 +107,7 @@ index 5a2c494cb552..57626c27a54b 100644
  }
  
  static void do_worker(struct work_struct *ws)
-@@ -3115,6 +3124,7 @@ static void pool_dtr(struct dm_target *ti)
+@@ -3127,6 +3136,7 @@ static void pool_dtr(struct dm_target *ti)
  	__pool_dec(pt->pool);
  	dm_put_device(ti, pt->metadata_dev);
  	dm_put_device(ti, pt->data_dev);
@@ -114,7 +115,7 @@ index 5a2c494cb552..57626c27a54b 100644
  	kfree(pt);
  
  	mutex_unlock(&dm_thin_pool_table.mutex);
-@@ -3180,6 +3190,29 @@ static void metadata_low_callback(void *context)
+@@ -3192,6 +3202,29 @@ static void metadata_low_callback(void *context)
  	dm_table_event(pool->ti->table);
  }
  
@@ -144,7 +145,7 @@ index 5a2c494cb552..57626c27a54b 100644
  static sector_t get_dev_size(struct block_device *bdev)
  {
  	return i_size_read(bdev->bd_inode) >> SECTOR_SHIFT;
-@@ -3348,6 +3381,7 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -3360,6 +3393,7 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
  	pt->data_dev = data_dev;
  	pt->low_water_blocks = low_water_blocks;
  	pt->adjusted_pf = pt->requested_pf = pf;
@@ -152,7 +153,7 @@ index 5a2c494cb552..57626c27a54b 100644
  	ti->num_flush_bios = 1;
  
  	/*
-@@ -3374,6 +3408,10 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -3386,6 +3420,10 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
  	if (r)
  		goto out_flags_changed;
  

@@ -1,4 +1,4 @@
-From f2c33ccacb2d4bbeae2a255a7ca0cbfd03017b7c Mon Sep 17 00:00:00 2001
+From 1a9e3fa45107252aab03742b2148ab4b997c5858 Mon Sep 17 00:00:00 2001
 From: Dexuan Cui <decui@microsoft.com>
 Date: Wed, 14 Aug 2019 01:06:55 +0000
 Subject: [PATCH] PCI/PM: Always return devices to D0 when thawing
@@ -46,12 +46,13 @@ Signed-off-by: Dexuan Cui <decui@microsoft.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Cc: stable@vger.kernel.org	# v4.13+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci-driver.c b/drivers/pci/pci-driver.c
-index a8124e47bf6e..d4ac8ce8c1f9 100644
+index 9c8d619d5979..8d912deb92f0 100644
 --- a/drivers/pci/pci-driver.c
 +++ b/drivers/pci/pci-driver.c
-@@ -1076,17 +1076,22 @@ static int pci_pm_thaw_noirq(struct device *dev)
+@@ -1079,17 +1079,22 @@ static int pci_pm_thaw_noirq(struct device *dev)
  			return error;
  	}
  

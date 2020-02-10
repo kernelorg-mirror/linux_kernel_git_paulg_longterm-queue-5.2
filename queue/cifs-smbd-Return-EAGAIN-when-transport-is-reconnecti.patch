@@ -1,4 +1,4 @@
-From 4357d45f50e58672e1d17648d792f27df01dfccd Mon Sep 17 00:00:00 2001
+From 45c13137055b1d76b8d9df4d1e55500b7046eea9 Mon Sep 17 00:00:00 2001
 From: Long Li <longli@microsoft.com>
 Date: Wed, 16 Oct 2019 13:51:56 -0700
 Subject: [PATCH] cifs: smbd: Return -EAGAIN when transport is reconnecting
@@ -12,12 +12,13 @@ to retry this I/O.
 Signed-off-by: Long Li <longli@microsoft.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/transport.c b/fs/cifs/transport.c
-index 19300e0cf1d6..4104f59e5bd6 100644
+index 9c3ef19e42da..b5ee35f0bc5c 100644
 --- a/fs/cifs/transport.c
 +++ b/fs/cifs/transport.c
-@@ -325,8 +325,11 @@ __smb_send_rqst(struct TCP_Server_Info *server, int num_rqst,
+@@ -319,8 +319,11 @@ __smb_send_rqst(struct TCP_Server_Info *server, int num_rqst,
  	int val = 1;
  	__be32 rfc1002_marker;
  

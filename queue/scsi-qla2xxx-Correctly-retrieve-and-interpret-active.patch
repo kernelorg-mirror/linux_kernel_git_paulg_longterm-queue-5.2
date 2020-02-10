@@ -1,4 +1,4 @@
-From 4e71dcae0c4cd1e9d19b8b3d80214a4bcdca5a42 Mon Sep 17 00:00:00 2001
+From e9f38a22dba889a19f1c6e4e4ae597fc3f206174 Mon Sep 17 00:00:00 2001
 From: Himanshu Madhani <hmadhani@marvell.com>
 Date: Tue, 3 Dec 2019 14:36:55 -0800
 Subject: [PATCH] scsi: qla2xxx: Correctly retrieve and interpret active flash
@@ -18,12 +18,13 @@ Link: https://lore.kernel.org/r/20191203223657.22109-2-hmadhani@marvell.com
 Signed-off-by: Michael Hernandez <mhernandez@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_attr.c b/drivers/scsi/qla2xxx/qla_attr.c
-index ae97e2f310a3..d7e7043f9eab 100644
+index 9584c5a48397..96aa024ef621 100644
 --- a/drivers/scsi/qla2xxx/qla_attr.c
 +++ b/drivers/scsi/qla2xxx/qla_attr.c
-@@ -178,6 +178,7 @@ qla2x00_sysfs_read_nvram(struct file *filp, struct kobject *kobj,
+@@ -176,6 +176,7 @@ qla2x00_sysfs_read_nvram(struct file *filp, struct kobject *kobj,
  
  	faddr = ha->flt_region_nvram;
  	if (IS_QLA28XX(ha)) {
@@ -32,10 +33,10 @@ index ae97e2f310a3..d7e7043f9eab 100644
  			faddr = ha->flt_region_nvram_sec;
  	}
 diff --git a/drivers/scsi/qla2xxx/qla_bsg.c b/drivers/scsi/qla2xxx/qla_bsg.c
-index 99f0a1a08143..cbaf178fc979 100644
+index 3084c2cff7bd..89cd77068c76 100644
 --- a/drivers/scsi/qla2xxx/qla_bsg.c
 +++ b/drivers/scsi/qla2xxx/qla_bsg.c
-@@ -2399,7 +2399,7 @@ qla2x00_get_flash_image_status(struct bsg_job *bsg_job)
+@@ -2400,7 +2400,7 @@ qla2x00_get_flash_image_status(struct bsg_job *bsg_job)
  	struct qla_active_regions regions = { };
  	struct active_regions active_regions = { };
  
@@ -45,10 +46,10 @@ index 99f0a1a08143..cbaf178fc979 100644
  
  	if (IS_QLA28XX(ha)) {
 diff --git a/drivers/scsi/qla2xxx/qla_sup.c b/drivers/scsi/qla2xxx/qla_sup.c
-index f2d5115b2d8d..b93a0d99e573 100644
+index 176a9d594196..7aac207b5015 100644
 --- a/drivers/scsi/qla2xxx/qla_sup.c
 +++ b/drivers/scsi/qla2xxx/qla_sup.c
-@@ -847,15 +847,15 @@ qla2xxx_get_flt_info(scsi_qla_host_t *vha, uint32_t flt_addr)
+@@ -845,15 +845,15 @@ qla2xxx_get_flt_info(scsi_qla_host_t *vha, uint32_t flt_addr)
  				ha->flt_region_img_status_pri = start;
  			break;
  		case FLT_REG_IMG_SEC_27XX:

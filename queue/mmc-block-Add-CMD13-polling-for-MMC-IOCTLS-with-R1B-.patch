@@ -1,4 +1,4 @@
-From a0d4c7eb71dd08a89ad631177bb0cbbabd598f84 Mon Sep 17 00:00:00 2001
+From fa146cf7974738fb377de1d7bfe57096cc3bf829 Mon Sep 17 00:00:00 2001
 From: Chaotian Jing <chaotian.jing@mediatek.com>
 Date: Thu, 5 Sep 2019 15:53:18 +0800
 Subject: [PATCH] mmc: block: Add CMD13 polling for MMC IOCTLS with R1B
@@ -15,6 +15,7 @@ Signed-off-by: Chaotian Jing <chaotian.jing@mediatek.com>
 Reviewed-by: Avri Altman <avri.altman@wdc.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
 index aa7c19f7e298..95b41c0891d0 100644
@@ -59,7 +60,7 @@ index aa7c19f7e298..95b41c0891d0 100644
  static int ioctl_do_sanitize(struct mmc_card *card)
  {
  	int err;
-@@ -468,6 +436,58 @@ out:
+@@ -468,6 +436,58 @@ static int ioctl_do_sanitize(struct mmc_card *card)
  	return err;
  }
  

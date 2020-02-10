@@ -1,4 +1,4 @@
-From c3dadc19b7564c732598b30d637c6f275c3b77b6 Mon Sep 17 00:00:00 2001
+From 63e7b536c132dba105343ad65a6b7a90d84d602b Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Fri, 4 Oct 2019 15:27:01 -0700
 Subject: [PATCH] rpmsg: glink: Don't send pending rx_done during remove
@@ -19,9 +19,10 @@ Cc: stable@vger.kernel.org
 Acked-by: Chris Lew <clew@codeaurora.org>
 Tested-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/rpmsg/qcom_glink_native.c b/drivers/rpmsg/qcom_glink_native.c
-index 89e02baea2d0..38599ff2b0a2 100644
+index fc10dbb8dcb0..890495722f99 100644
 --- a/drivers/rpmsg/qcom_glink_native.c
 +++ b/drivers/rpmsg/qcom_glink_native.c
 @@ -241,11 +241,23 @@ static void qcom_glink_channel_release(struct kref *ref)

@@ -1,4 +1,4 @@
-From c21ce58eab1eda4c66507897207e20c82e62a5ac Mon Sep 17 00:00:00 2001
+From 549acb0b8ca32f80d8b95375687624a013dada61 Mon Sep 17 00:00:00 2001
 From: Long Li <longli@microsoft.com>
 Date: Wed, 16 Oct 2019 13:51:55 -0700
 Subject: [PATCH] cifs: smbd: Only queue work for error recovery on memory
@@ -14,12 +14,13 @@ normally only happens during reconnection.
 Signed-off-by: Long Li <longli@microsoft.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smbdirect.c b/fs/cifs/smbdirect.c
-index d91f2f60e2df..5b1b97e9e0c9 100644
+index cd07e5301d42..7b8fb8106c5a 100644
 --- a/fs/cifs/smbdirect.c
 +++ b/fs/cifs/smbdirect.c
-@@ -2271,12 +2271,7 @@ static void smbd_mr_recovery_work(struct work_struct *work)
+@@ -2267,12 +2267,7 @@ static void smbd_mr_recovery_work(struct work_struct *work)
  	int rc;
  
  	list_for_each_entry(smbdirect_mr, &info->mr_list, list) {
@@ -33,7 +34,7 @@ index d91f2f60e2df..5b1b97e9e0c9 100644
  
  			/* recover this MR entry */
  			rc = ib_dereg_mr(smbdirect_mr->mr);
-@@ -2604,11 +2599,20 @@ int smbd_deregister_mr(struct smbd_mr *smbdirect_mr)
+@@ -2600,11 +2595,20 @@ int smbd_deregister_mr(struct smbd_mr *smbdirect_mr)
  		 */
  		smbdirect_mr->state = MR_INVALIDATED;
  

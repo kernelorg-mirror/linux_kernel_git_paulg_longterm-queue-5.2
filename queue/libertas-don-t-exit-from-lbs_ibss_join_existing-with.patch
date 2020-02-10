@@ -1,4 +1,4 @@
-From c7bf1fb7ddca331780b9a733ae308737b39f1ad4 Mon Sep 17 00:00:00 2001
+From a92b0560d9b4a965356faf10f4655343ac07a618 Mon Sep 17 00:00:00 2001
 From: Nicolai Stange <nstange@suse.de>
 Date: Tue, 14 Jan 2020 11:39:02 +0100
 Subject: [PATCH] libertas: don't exit from lbs_ibss_join_existing() with RCU
@@ -16,6 +16,7 @@ critical section without a corresponding rcu_read_unlock(). Fix this.
 Fixes: e5e884b42639 ("libertas: Fix two buffer overflows at parsing bss descriptor")
 Signed-off-by: Nicolai Stange <nstange@suse.de>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/libertas/cfg.c b/drivers/net/wireless/marvell/libertas/cfg.c
 index c9401c121a14..68985d766349 100644

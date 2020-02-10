@@ -1,4 +1,4 @@
-From a4a8d286586d4b28c8517a51db8d86954aadc74b Mon Sep 17 00:00:00 2001
+From 443fd103a4c9fa0acff7f7d6a5395a7ffdbcd2dd Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Mon, 13 Jan 2020 12:29:04 -0500
 Subject: [PATCH] dm thin: fix use-after-free in metadata_pre_commit_callback
@@ -33,12 +33,13 @@ Cc: stable@vger.kernel.org
 Reported-by: Zdenek Kabelac <zkabelac@redhat.com>
 Reported-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-thin.c b/drivers/md/dm-thin.c
-index 57626c27a54b..a2bb2622cdbd 100644
+index 1696bfd23ad1..69201bdf7f4c 100644
 --- a/drivers/md/dm-thin.c
 +++ b/drivers/md/dm-thin.c
-@@ -3408,10 +3408,6 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -3420,10 +3420,6 @@ static int pool_ctr(struct dm_target *ti, unsigned argc, char **argv)
  	if (r)
  		goto out_flags_changed;
  
@@ -49,7 +50,7 @@ index 57626c27a54b..a2bb2622cdbd 100644
  	pt->callbacks.congested_fn = pool_is_congested;
  	dm_table_add_target_callbacks(ti->table, &pt->callbacks);
  
-@@ -3574,6 +3570,9 @@ static int pool_preresume(struct dm_target *ti)
+@@ -3587,6 +3583,9 @@ static int pool_preresume(struct dm_target *ti)
  	if (r)
  		return r;
  

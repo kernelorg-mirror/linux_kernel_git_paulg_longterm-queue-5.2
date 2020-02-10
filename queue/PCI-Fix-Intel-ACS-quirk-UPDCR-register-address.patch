@@ -1,4 +1,4 @@
-From d8558ac8c93d429d65d7490b512a3a67e559d0d4 Mon Sep 17 00:00:00 2001
+From 0ef4d4108fc278e91f03143e3050f2fcd23b306d Mon Sep 17 00:00:00 2001
 From: Steffen Liebergeld <steffen.liebergeld@kernkonzept.com>
 Date: Wed, 18 Sep 2019 15:16:52 +0200
 Subject: [PATCH] PCI: Fix Intel ACS quirk UPDCR register address
@@ -25,12 +25,13 @@ Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Andrew Murray <andrew.murray@arm.com>
 Acked-by: Ashok Raj <ashok.raj@intel.com>
 Cc: stable@vger.kernel.org	# v3.15+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 320255e5e8f8..cd3e84ae742e 100644
+index 0f16acc323c6..fced47d722de 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4706,7 +4706,7 @@ int pci_dev_specific_acs_enabled(struct pci_dev *dev, u16 acs_flags)
+@@ -4602,7 +4602,7 @@ int pci_dev_specific_acs_enabled(struct pci_dev *dev, u16 acs_flags)
  #define INTEL_BSPR_REG_BPPD  (1 << 9)
  
  /* Upstream Peer Decode Configuration Register */

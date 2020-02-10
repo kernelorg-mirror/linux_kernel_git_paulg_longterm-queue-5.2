@@ -1,4 +1,4 @@
-From f338bb9f0179cb959977b74e8331b312264d720b Mon Sep 17 00:00:00 2001
+From 7a2541b1b39bdcd1b8b987177440dc26bbd2332e Mon Sep 17 00:00:00 2001
 From: George Cherian <george.cherian@marvell.com>
 Date: Mon, 11 Nov 2019 02:43:03 +0000
 Subject: [PATCH] PCI: Apply Cavium ACS quirk to ThunderX2 and ThunderX3
@@ -15,12 +15,13 @@ Signed-off-by: George Cherian <george.cherian@marvell.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Robert Richter <rrichter@marvell.com>
 Cc: stable@vger.kernel.org	# v4.12+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index d5d57cd91a5e..2544e210b984 100644
+index fced47d722de..b44ceda8c53c 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4347,15 +4347,21 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4243,15 +4243,21 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
  
  static bool pci_quirk_cavium_acs_match(struct pci_dev *dev)
  {

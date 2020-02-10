@@ -1,4 +1,4 @@
-From acd4680e2bef2405a0e1ef2149fbb01cce7e116c Mon Sep 17 00:00:00 2001
+From b9e7bb73ae7e4f9fbd556f124d44770fb94bed01 Mon Sep 17 00:00:00 2001
 From: Long Li <longli@microsoft.com>
 Date: Wed, 16 Oct 2019 13:51:54 -0700
 Subject: [PATCH] cifs: smbd: Return -ECONNABORTED when trasnport is not in
@@ -11,12 +11,13 @@ The transport should return this error so the upper layer will reconnect.
 Signed-off-by: Long Li <longli@microsoft.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smbdirect.c b/fs/cifs/smbdirect.c
-index 5462cf752432..d91f2f60e2df 100644
+index bc3207150bda..8d1dcf842f28 100644
 --- a/fs/cifs/smbdirect.c
 +++ b/fs/cifs/smbdirect.c
-@@ -1972,7 +1972,7 @@ read_rfc1002_done:
+@@ -1970,7 +1970,7 @@ static int smbd_recv_buf(struct smbd_connection *info, char *buf,
  
  	if (info->transport_status != SMBD_CONNECTED) {
  		log_read(ERR, "disconnected\n");

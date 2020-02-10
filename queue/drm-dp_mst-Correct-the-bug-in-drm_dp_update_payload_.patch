@@ -1,4 +1,4 @@
-From e5a6ca27eb72c67533ddfc11c06df84beaa167fa Mon Sep 17 00:00:00 2001
+From 60c064f2083e8adb054a15dd4a8ee813a25787b8 Mon Sep 17 00:00:00 2001
 From: Wayne Lin <Wayne.Lin@amd.com>
 Date: Tue, 3 Dec 2019 12:24:23 +0800
 Subject: [PATCH] drm/dp_mst: Correct the bug in drm_dp_update_payload_part1()
@@ -34,12 +34,13 @@ Cc: <stable@vger.kernel.org> # v5.1+
 [Added cc for stable]
 Signed-off-by: Lyude Paul <lyude@redhat.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191203042423.5961-1-Wayne.Lin@amd.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_dp_mst_topology.c b/drivers/gpu/drm/drm_dp_mst_topology.c
-index ae5809a1f19a..273dd80fabf3 100644
+index c630ed157994..fbfb685e4d2b 100644
 --- a/drivers/gpu/drm/drm_dp_mst_topology.c
 +++ b/drivers/gpu/drm/drm_dp_mst_topology.c
-@@ -3176,9 +3176,11 @@ int drm_dp_update_payload_part1(struct drm_dp_mst_topology_mgr *mgr)
+@@ -2370,9 +2370,11 @@ int drm_dp_update_payload_part1(struct drm_dp_mst_topology_mgr *mgr)
  			drm_dp_mst_topology_put_port(port);
  	}
  

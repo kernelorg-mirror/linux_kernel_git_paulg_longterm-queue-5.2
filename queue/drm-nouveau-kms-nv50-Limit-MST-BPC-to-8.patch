@@ -1,4 +1,4 @@
-From ae5769d4670982bc483885b120b557a9ffd57527 Mon Sep 17 00:00:00 2001
+From 41f0b2deca42f69708301382bbdbe71502501482 Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Fri, 15 Nov 2019 16:07:20 -0500
 Subject: [PATCH] drm/nouveau/kms/nv50-: Limit MST BPC to 8
@@ -35,12 +35,13 @@ Cc: Sam Ravnborg <sam@ravnborg.org>
 Cc: Sean Paul <seanpaul@chromium.org>
 Cc: <stable@vger.kernel.org> # v5.1+
 Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/dispnv50/disp.c b/drivers/gpu/drm/nouveau/dispnv50/disp.c
-index 93665aecce57..9ac47fe519f8 100644
+index 71da5727c7be..fe05c494ce9f 100644
 --- a/drivers/gpu/drm/nouveau/dispnv50/disp.c
 +++ b/drivers/gpu/drm/nouveau/dispnv50/disp.c
-@@ -798,7 +798,14 @@ nv50_msto_atomic_check(struct drm_encoder *encoder,
+@@ -793,7 +793,14 @@ nv50_msto_atomic_check(struct drm_encoder *encoder,
  	if (!state->duplicated) {
  		const int clock = crtc_state->adjusted_mode.clock;
  

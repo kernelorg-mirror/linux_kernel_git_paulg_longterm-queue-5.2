@@ -1,4 +1,4 @@
-From 44805b0e62f15e90d233485420e1847133716bdc Mon Sep 17 00:00:00 2001
+From 0d369acda1792c79ab932f894e9ce91591b4931e Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Tue, 12 Nov 2019 17:16:35 -0800
 Subject: [PATCH] CIFS: Respect O_SYNC and O_DIRECT flags during reconnect
@@ -20,12 +20,13 @@ Fixes: 1013e760d10e6: ("SMB3: Don't ignore O_SYNC/O_DSYNC and O_DIRECT flags")
 Cc: Stable <stable@vger.kernel.org>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/file.c b/fs/cifs/file.c
-index 67e7d0ffe385..7713177e08f9 100644
+index c9abc789c6b5..b971f7a79481 100644
 --- a/fs/cifs/file.c
 +++ b/fs/cifs/file.c
-@@ -728,6 +728,13 @@ cifs_reopen_file(struct cifsFileInfo *cfile, bool can_flush)
+@@ -729,6 +729,13 @@ cifs_reopen_file(struct cifsFileInfo *cfile, bool can_flush)
  	if (backup_cred(cifs_sb))
  		create_options |= CREATE_OPEN_BACKUP_INTENT;
  

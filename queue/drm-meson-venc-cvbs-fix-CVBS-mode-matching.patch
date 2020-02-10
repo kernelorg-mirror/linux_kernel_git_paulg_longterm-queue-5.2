@@ -1,4 +1,4 @@
-From 43cb86799ff03e9819c07f37f72f80f8246ad7ed Mon Sep 17 00:00:00 2001
+From db2f7285000b63b7147de072dba407b6da308fdb Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Sun, 8 Dec 2019 18:18:31 +0100
 Subject: [PATCH] drm: meson: venc: cvbs: fix CVBS mode matching
@@ -35,12 +35,13 @@ Acked-by: Neil Armstrong <narmstrong@baylibre.com>
 [narmstrong: squashed with drm: meson: venc: cvbs: deduplicate the meson_cvbs_mode lookup code]
 Signed-off-by: Neil Armstrong <narmstrong@baylibre.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191208171832.1064772-3-martin.blumenstingl@googlemail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/meson/meson_venc_cvbs.c b/drivers/gpu/drm/meson/meson_venc_cvbs.c
-index 9ab27aecfcf3..1bd6b6d15ffb 100644
+index 6313a519f257..d2afdf5fdfb5 100644
 --- a/drivers/gpu/drm/meson/meson_venc_cvbs.c
 +++ b/drivers/gpu/drm/meson/meson_venc_cvbs.c
-@@ -64,6 +64,25 @@ struct meson_cvbs_mode meson_cvbs_modes[MESON_CVBS_MODES_COUNT] = {
+@@ -65,6 +65,25 @@ struct meson_cvbs_mode meson_cvbs_modes[MESON_CVBS_MODES_COUNT] = {
  	},
  };
  
@@ -66,7 +67,7 @@ index 9ab27aecfcf3..1bd6b6d15ffb 100644
  /* Connector */
  
  static void meson_cvbs_connector_destroy(struct drm_connector *connector)
-@@ -136,14 +155,8 @@ static int meson_venc_cvbs_encoder_atomic_check(struct drm_encoder *encoder,
+@@ -137,14 +156,8 @@ static int meson_venc_cvbs_encoder_atomic_check(struct drm_encoder *encoder,
  					struct drm_crtc_state *crtc_state,
  					struct drm_connector_state *conn_state)
  {

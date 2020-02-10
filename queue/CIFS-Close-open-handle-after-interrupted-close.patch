@@ -1,4 +1,4 @@
-From 9150c3adbf24d77cfba37f03639d4a908ca4ac25 Mon Sep 17 00:00:00 2001
+From be3ab23fa001a4b6e8e7325a35d357fa075c941a Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Thu, 21 Nov 2019 11:35:12 -0800
 Subject: [PATCH] CIFS: Close open handle after interrupted close
@@ -19,12 +19,13 @@ Tested-by: Frank Sorenson <sorenson@redhat.com>
 Reviewed-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2misc.c b/fs/cifs/smb2misc.c
-index 713fecffc90f..5668fb7d94e5 100644
+index 449d1584ff72..766974fe637a 100644
 --- a/fs/cifs/smb2misc.c
 +++ b/fs/cifs/smb2misc.c
-@@ -738,36 +738,67 @@ smb2_cancelled_close_fid(struct work_struct *work)
+@@ -743,36 +743,67 @@ smb2_cancelled_close_fid(struct work_struct *work)
  	kfree(cancelled);
  }
  
@@ -107,10 +108,10 @@ index 713fecffc90f..5668fb7d94e5 100644
  
  /**
 diff --git a/fs/cifs/smb2pdu.c b/fs/cifs/smb2pdu.c
-index acb70f67efc9..20f81e381a5b 100644
+index a221536db0de..f63ec88cc292 100644
 --- a/fs/cifs/smb2pdu.c
 +++ b/fs/cifs/smb2pdu.c
-@@ -2974,7 +2974,21 @@ int
+@@ -2852,7 +2852,21 @@ int
  SMB2_close(const unsigned int xid, struct cifs_tcon *tcon,
  	   u64 persistent_fid, u64 volatile_fid)
  {
@@ -134,10 +135,10 @@ index acb70f67efc9..20f81e381a5b 100644
  
  int
 diff --git a/fs/cifs/smb2proto.h b/fs/cifs/smb2proto.h
-index 71b2930b8e0b..2a12a2fa38a2 100644
+index 52df125e9189..2e07c2917947 100644
 --- a/fs/cifs/smb2proto.h
 +++ b/fs/cifs/smb2proto.h
-@@ -212,6 +212,9 @@ extern int SMB2_set_compression(const unsigned int xid, struct cifs_tcon *tcon,
+@@ -203,6 +203,9 @@ extern int SMB2_set_compression(const unsigned int xid, struct cifs_tcon *tcon,
  extern int SMB2_oplock_break(const unsigned int xid, struct cifs_tcon *tcon,
  			     const u64 persistent_fid, const u64 volatile_fid,
  			     const __u8 oplock_level);

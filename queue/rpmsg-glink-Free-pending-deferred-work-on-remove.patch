@@ -1,4 +1,4 @@
-From 278bcb7300f61785dba63840bd2a8cf79f14554c Mon Sep 17 00:00:00 2001
+From a3026c81e99caf222e7d7e8e23d950e53b379fc1 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Fri, 4 Oct 2019 15:27:02 -0700
 Subject: [PATCH] rpmsg: glink: Free pending deferred work on remove
@@ -13,9 +13,10 @@ Cc: stable@vger.kernel.org
 Acked-by: Chris Lew <clew@codeaurora.org>
 Tested-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/rpmsg/qcom_glink_native.c b/drivers/rpmsg/qcom_glink_native.c
-index 38599ff2b0a2..1995f5b3ea67 100644
+index 890495722f99..facc577ab0ac 100644
 --- a/drivers/rpmsg/qcom_glink_native.c
 +++ b/drivers/rpmsg/qcom_glink_native.c
 @@ -1562,6 +1562,18 @@ static void qcom_glink_work(struct work_struct *work)
