@@ -1,4 +1,4 @@
-From 4c86b037a6db3ad2922ef3ba8a8989eb7794e040 Mon Sep 17 00:00:00 2001
+From e9c43d543b3be211c8c962b6484efe3fb1c6dd15 Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:56:52 +0300
 Subject: [PATCH] scsi: qla2xxx: Initialize free_work before flushing it
@@ -53,10 +53,10 @@ Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_init.c b/drivers/scsi/qla2xxx/qla_init.c
-index 6c28f38f8021..b42be42ff1a6 100644
+index 11b2f2281eed..b07833b5d3b3 100644
 --- a/drivers/scsi/qla2xxx/qla_init.c
 +++ b/drivers/scsi/qla2xxx/qla_init.c
-@@ -4852,6 +4852,7 @@ qla2x00_alloc_fcport(scsi_qla_host_t *vha, gfp_t flags)
+@@ -4894,6 +4894,7 @@ qla2x00_alloc_fcport(scsi_qla_host_t *vha, gfp_t flags)
  	}
  
  	INIT_WORK(&fcport->del_work, qla24xx_delete_sess_fn);
@@ -65,17 +65,17 @@ index 6c28f38f8021..b42be42ff1a6 100644
  	INIT_LIST_HEAD(&fcport->gnl_entry);
  	INIT_LIST_HEAD(&fcport->list);
 diff --git a/drivers/scsi/qla2xxx/qla_target.c b/drivers/scsi/qla2xxx/qla_target.c
-index f94afb3fe448..74cfcb13fe8a 100644
+index b511af33832c..bb4f3d51a305 100644
 --- a/drivers/scsi/qla2xxx/qla_target.c
 +++ b/drivers/scsi/qla2xxx/qla_target.c
-@@ -1161,7 +1161,6 @@ void qlt_unreg_sess(struct fc_port *sess)
- 	sess->last_rscn_gen = sess->rscn_gen;
- 	sess->last_login_gen = sess->login_gen;
- 
--	INIT_WORK(&sess->free_work, qlt_free_session_done);
- 	queue_work(sess->vha->hw->wq, &sess->free_work);
+@@ -1164,7 +1164,6 @@ void qlt_unreg_sess(struct fc_port *sess)
+ 		sess->nvme_flag |= NVME_FLAG_DELETING;
+ 		schedule_work(&sess->nvme_del_work);
+ 	} else {
+-		INIT_WORK(&sess->free_work, qlt_free_session_done);
+ 		schedule_work(&sess->free_work);
+ 	}
  }
- EXPORT_SYMBOL(qlt_unreg_sess);
 -- 
 2.7.4
 
