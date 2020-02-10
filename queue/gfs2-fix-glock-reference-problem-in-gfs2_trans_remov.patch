@@ -1,4 +1,4 @@
-From fe5e7ba11fcf1d75af8173836309e8562aefedef Mon Sep 17 00:00:00 2001
+From 4f9005146738d090815216c37206437376454a83 Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Thu, 14 Nov 2019 09:49:11 -0500
 Subject: [PATCH] gfs2: fix glock reference problem in gfs2_trans_remove_revoke
@@ -20,10 +20,10 @@ Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 
 diff --git a/fs/gfs2/log.c b/fs/gfs2/log.c
-index 4a7713c62f04..68af71eb28c6 100644
+index c4c9700c366e..d2a3bfdd350f 100644
 --- a/fs/gfs2/log.c
 +++ b/fs/gfs2/log.c
-@@ -611,6 +611,14 @@ void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd)
+@@ -609,6 +609,14 @@ void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd)
  	list_add(&bd->bd_list, &sdp->sd_log_revokes);
  }
  
@@ -39,11 +39,11 @@ index 4a7713c62f04..68af71eb28c6 100644
  {
  	struct gfs2_trans *tr;
 diff --git a/fs/gfs2/log.h b/fs/gfs2/log.h
-index 2421181dbfb9..2ff163a8dce1 100644
+index 2315fca47a2b..c762da494546 100644
 --- a/fs/gfs2/log.h
 +++ b/fs/gfs2/log.h
-@@ -76,6 +76,7 @@ extern void gfs2_ail1_flush(struct gfs2_sbd *sdp, struct writeback_control *wbc)
- 
+@@ -77,6 +77,7 @@ extern void gfs2_ail1_flush(struct gfs2_sbd *sdp, struct writeback_control *wbc)
+ extern void gfs2_log_shutdown(struct gfs2_sbd *sdp);
  extern int gfs2_logd(void *data);
  extern void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd);
 +extern void gfs2_glock_remove_revoke(struct gfs2_glock *gl);
@@ -51,10 +51,10 @@ index 2421181dbfb9..2ff163a8dce1 100644
  
  #endif /* __LOG_DOT_H__ */
 diff --git a/fs/gfs2/lops.c b/fs/gfs2/lops.c
-index 313b83ef6657..55fed7daf2b1 100644
+index 1921cda034fd..3434294c9556 100644
 --- a/fs/gfs2/lops.c
 +++ b/fs/gfs2/lops.c
-@@ -883,10 +883,7 @@ static void revoke_lo_after_commit(struct gfs2_sbd *sdp, struct gfs2_trans *tr)
+@@ -864,10 +864,7 @@ static void revoke_lo_after_commit(struct gfs2_sbd *sdp, struct gfs2_trans *tr)
  		bd = list_entry(head->next, struct gfs2_bufdata, bd_list);
  		list_del_init(&bd->bd_list);
  		gl = bd->bd_gl;
@@ -67,7 +67,7 @@ index 313b83ef6657..55fed7daf2b1 100644
  	}
  }
 diff --git a/fs/gfs2/trans.c b/fs/gfs2/trans.c
-index 35e3059255fe..9d4227330de4 100644
+index 6f67ef7aa412..16bebcbfc716 100644
 --- a/fs/gfs2/trans.c
 +++ b/fs/gfs2/trans.c
 @@ -262,6 +262,8 @@ void gfs2_trans_remove_revoke(struct gfs2_sbd *sdp, u64 blkno, unsigned int len)
@@ -77,7 +77,7 @@ index 35e3059255fe..9d4227330de4 100644
 +			if (bd->bd_gl)
 +				gfs2_glock_remove_revoke(bd->bd_gl);
  			kmem_cache_free(gfs2_bufdata_cachep, bd);
- 			tr->tr_num_revoke--;
+ 			tr->tr_num_revoke_rm++;
  			if (--n == 0)
 -- 
 2.7.4
