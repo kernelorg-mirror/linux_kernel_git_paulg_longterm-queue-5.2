@@ -1,4 +1,4 @@
-From 7b71843fa7028475b052107664cbe120156a2cfc Mon Sep 17 00:00:00 2001
+From 283ab8813a21d772d23602bf6c8b44d36cd5418b Mon Sep 17 00:00:00 2001
 From: Pavel Shilovsky <pshilov@microsoft.com>
 Date: Thu, 21 Nov 2019 11:35:14 -0800
 Subject: [PATCH] CIFS: Do not miss cancelled OPEN responses
@@ -24,10 +24,10 @@ Signed-off-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 
 diff --git a/fs/cifs/connect.c b/fs/cifs/connect.c
-index 40b2a173ba0d..a7a026795bc2 100644
+index 1008e0fc308b..9a5a09a7cccd 100644
 --- a/fs/cifs/connect.c
 +++ b/fs/cifs/connect.c
-@@ -1237,12 +1237,6 @@ next_pdu:
+@@ -1210,12 +1210,6 @@ cifs_demultiplex_thread(void *p)
  		for (i = 0; i < num_mids; i++) {
  			if (mids[i] != NULL) {
  				mids[i]->resp_buf_size = server->pdu_size;
@@ -41,7 +41,7 @@ index 40b2a173ba0d..a7a026795bc2 100644
  				if (!mids[i]->multiRsp || mids[i]->multiEnd)
  					mids[i]->callback(mids[i]);
 diff --git a/fs/cifs/transport.c b/fs/cifs/transport.c
-index f27842fb9f75..19300e0cf1d6 100644
+index b5ee35f0bc5c..ff2dcb6663cf 100644
 --- a/fs/cifs/transport.c
 +++ b/fs/cifs/transport.c
 @@ -93,8 +93,14 @@ static void _cifs_mid_q_entry_release(struct kref *refcount)
@@ -60,9 +60,9 @@ index f27842fb9f75..19300e0cf1d6 100644
  	midEntry->mid_state = MID_FREE;
  	atomic_dec(&midCount);
  	if (midEntry->large_buf)
-@@ -1119,8 +1125,8 @@ compound_send_recv(const unsigned int xid, struct cifs_ses *ses,
+@@ -1116,8 +1122,8 @@ compound_send_recv(const unsigned int xid, struct cifs_ses *ses,
  				 midQ[i]->mid, le16_to_cpu(midQ[i]->command));
- 			send_cancel(server, &rqst[i], midQ[i]);
+ 			send_cancel(ses->server, &rqst[i], midQ[i]);
  			spin_lock(&GlobalMid_Lock);
 +			midQ[i]->mid_flags |= MID_WAIT_CANCELLED;
  			if (midQ[i]->mid_state == MID_REQUEST_SUBMITTED) {
