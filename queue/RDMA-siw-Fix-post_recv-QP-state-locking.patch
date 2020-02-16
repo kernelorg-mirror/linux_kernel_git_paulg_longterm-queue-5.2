@@ -1,0 +1,31 @@
+From 0edefddbae396e50eb7887d279d0c4bb4d7a6384 Mon Sep 17 00:00:00 2001
+From: Bernard Metzler <bmt@zurich.ibm.com>
+Date: Fri, 25 Oct 2019 16:29:03 +0200
+Subject: [PATCH] RDMA/siw: Fix post_recv QP state locking
+
+commit 0edefddbae396e50eb7887d279d0c4bb4d7a6384 upstream.
+
+Do not release qp state lock if not previously acquired.
+
+Fixes: cf049bb31f71 ("RDMA/siw: Fix SQ/RQ drain logic")
+Link: https://lore.kernel.org/r/20191025142903.20625-1-bmt@zurich.ibm.com
+Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
+Signed-off-by: Bernard Metzler <bmt@zurich.ibm.com>
+Reviewed-by: Leon Romanovsky <leonro@mellanox.com>
+Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+
+diff --git a/drivers/infiniband/sw/siw/siw_verbs.c b/drivers/infiniband/sw/siw/siw_verbs.c
+index c0574ddc98fa..726a5924ea13 100644
+--- a/drivers/infiniband/sw/siw/siw_verbs.c
++++ b/drivers/infiniband/sw/siw/siw_verbs.c
+@@ -990,7 +990,6 @@ int siw_post_receive(struct ib_qp *base_qp, const struct ib_recv_wr *wr,
+ 	}
+ 	if (!qp->kernel_verbs) {
+ 		siw_dbg_qp(qp, "no kernel post_recv for user mapped sq\n");
+-		up_read(&qp->state_lock);
+ 		*bad_wr = wr;
+ 		return -EINVAL;
+ 	}
+-- 
+2.7.4
+
