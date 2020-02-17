@@ -1,4 +1,4 @@
-From 05785adf6e570a068adf0502b61fe2b521d7f0ca Mon Sep 17 00:00:00 2001
+From a45ad463c51d4aa88f4aef44f66f1029057b5b38 Mon Sep 17 00:00:00 2001
 From: Arthur Kiyanovski <akiyano@amazon.com>
 Date: Thu, 19 Dec 2019 17:40:55 +0200
 Subject: [PATCH] net: ena: fix default tx interrupt moderation interval
@@ -22,18 +22,18 @@ Signed-off-by: Arthur Kiyanovski <akiyano@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.h b/drivers/net/ethernet/amazon/ena/ena_com.h
-index 7c941eba0bc9..0ce37d54ed10 100644
+index 078d6f2b4f39..25e160b3889d 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.h
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.h
-@@ -72,7 +72,7 @@
- /*****************************************************************************/
- /* ENA adaptive interrupt moderation settings */
+@@ -92,7 +92,7 @@
+ #define ENA_INTR_HIGHEST_PKTS           (128)
+ #define ENA_INTR_HIGHEST_BYTES          (192 * 1024)
  
 -#define ENA_INTR_INITIAL_TX_INTERVAL_USECS		196
 +#define ENA_INTR_INITIAL_TX_INTERVAL_USECS		64
- #define ENA_INTR_INITIAL_RX_INTERVAL_USECS		0
- #define ENA_DEFAULT_INTR_DELAY_RESOLUTION		1
- 
+ #define ENA_INTR_INITIAL_RX_INTERVAL_USECS		4
+ #define ENA_INTR_DELAY_OLD_VALUE_WEIGHT			6
+ #define ENA_INTR_DELAY_NEW_VALUE_WEIGHT			4
 -- 
 2.7.4
 
