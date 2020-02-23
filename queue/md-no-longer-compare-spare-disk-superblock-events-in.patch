@@ -1,4 +1,4 @@
-From 6a5cb53aaa4ef515ddeffa04ce18b771121127b4 Mon Sep 17 00:00:00 2001
+From 3a60c2c74de5d16e2c49e613457b6d81e5796fa9 Mon Sep 17 00:00:00 2001
 From: Yufen Yu <yuyufen@huawei.com>
 Date: Wed, 16 Oct 2019 16:00:03 +0800
 Subject: [PATCH] md: no longer compare spare disk superblock events in
@@ -57,10 +57,10 @@ Signed-off-by: Yufen Yu <yuyufen@huawei.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
 
 diff --git a/drivers/md/md.c b/drivers/md/md.c
-index b8dd56b746da..6f0ecfe8eab2 100644
+index f011fa955e82..91c67595c091 100644
 --- a/drivers/md/md.c
 +++ b/drivers/md/md.c
-@@ -1156,7 +1156,15 @@ static int super_90_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor
+@@ -1079,7 +1079,15 @@ static int super_90_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor
  		rdev->desc_nr = sb->this_disk.number;
  
  	if (!refdev) {
@@ -77,7 +77,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  	} else {
  		__u64 ev1, ev2;
  		mdp_super_t *refsb = page_address(refdev->sb_page);
-@@ -1172,7 +1180,14 @@ static int super_90_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor
+@@ -1095,7 +1103,14 @@ static int super_90_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor
  		}
  		ev1 = md_event(sb);
  		ev2 = md_event(refsb);
@@ -93,7 +93,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  			ret = 1;
  		else
  			ret = 0;
-@@ -1532,6 +1547,7 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
+@@ -1453,6 +1468,7 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
  	sector_t sectors;
  	char b[BDEVNAME_SIZE], b2[BDEVNAME_SIZE];
  	int bmask;
@@ -101,9 +101,9 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  
  	/*
  	 * Calculate the position of the superblock in 512byte sectors.
-@@ -1665,8 +1681,20 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
- 	    sb->level != 0)
- 		return -EINVAL;
+@@ -1582,8 +1598,20 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
+ 		rdev->ppl.sector = rdev->sb_start + rdev->ppl.offset;
+ 	}
  
 +	role = le16_to_cpu(sb->dev_roles[rdev->desc_nr]);
 +
@@ -123,7 +123,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  	} else {
  		__u64 ev1, ev2;
  		struct mdp_superblock_1 *refsb = page_address(refdev->sb_page);
-@@ -1683,7 +1711,14 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
+@@ -1600,7 +1628,14 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
  		ev1 = le64_to_cpu(sb->events);
  		ev2 = le64_to_cpu(refsb->events);
  
@@ -139,7 +139,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  			ret = 1;
  		else
  			ret = 0;
-@@ -3604,7 +3639,7 @@ static struct md_rdev *md_import_device(dev_t newdev, int super_format, int supe
+@@ -3511,7 +3546,7 @@ static struct md_rdev *md_import_device(dev_t newdev, int super_format, int supe
   * Check a full RAID array for plausibility
   */
  
@@ -148,7 +148,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  {
  	int i;
  	struct md_rdev *rdev, *freshest, *tmp;
-@@ -3625,6 +3660,12 @@ static void analyze_sbs(struct mddev *mddev)
+@@ -3532,6 +3567,12 @@ static void analyze_sbs(struct mddev *mddev)
  			md_kick_rdev_from_array(rdev);
  		}
  
@@ -161,7 +161,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  	super_types[mddev->major_version].
  		validate_super(mddev, freshest);
  
-@@ -3659,6 +3700,8 @@ static void analyze_sbs(struct mddev *mddev)
+@@ -3566,6 +3607,8 @@ static void analyze_sbs(struct mddev *mddev)
  			clear_bit(In_sync, &rdev->flags);
  		}
  	}
@@ -170,7 +170,7 @@ index b8dd56b746da..6f0ecfe8eab2 100644
  }
  
  /* Read a fixed-point number.
-@@ -5577,7 +5620,9 @@ int md_run(struct mddev *mddev)
+@@ -5449,7 +5492,9 @@ int md_run(struct mddev *mddev)
  	if (!mddev->raid_disks) {
  		if (!mddev->persistent)
  			return -EINVAL;
