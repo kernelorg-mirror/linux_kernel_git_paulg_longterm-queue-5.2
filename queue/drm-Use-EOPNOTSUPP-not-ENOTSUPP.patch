@@ -1,4 +1,4 @@
-From c7581a414d28413c1dd6d116d44859b5a52e0950 Mon Sep 17 00:00:00 2001
+From e4ef928d4f6764e25281e19d1ddd4399dff1831c Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Wed, 4 Sep 2019 16:39:42 +0200
 Subject: [PATCH] drm: Use EOPNOTSUPP, not ENOTSUPP
@@ -68,10 +68,10 @@ Signed-off-by: Daniel Vetter <daniel.vetter@intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190904143942.31756-1-daniel.vetter@ffwll.ch
 
 diff --git a/drivers/gpu/drm/drm_edid.c b/drivers/gpu/drm/drm_edid.c
-index 82a4ceed3fcf..12c783f4d956 100644
+index c442fa859cc2..10ad140f1916 100644
 --- a/drivers/gpu/drm/drm_edid.c
 +++ b/drivers/gpu/drm/drm_edid.c
-@@ -3719,7 +3719,7 @@ cea_db_offsets(const u8 *cea, int *start, int *end)
+@@ -3718,7 +3718,7 @@ cea_db_offsets(const u8 *cea, int *start, int *end)
  		if (*end < 4 || *end > 127)
  			return -ERANGE;
  	} else {
@@ -80,7 +80,7 @@ index 82a4ceed3fcf..12c783f4d956 100644
  	}
  
  	return 0;
-@@ -4188,7 +4188,7 @@ int drm_edid_to_sad(struct edid *edid, struct cea_sad **sads)
+@@ -4138,7 +4138,7 @@ int drm_edid_to_sad(struct edid *edid, struct cea_sad **sads)
  
  	if (cea_revision(cea) < 3) {
  		DRM_DEBUG_KMS("SAD: wrong CEA revision\n");
@@ -89,7 +89,7 @@ index 82a4ceed3fcf..12c783f4d956 100644
  	}
  
  	if (cea_db_offsets(cea, &start, &end)) {
-@@ -4249,7 +4249,7 @@ int drm_edid_to_speaker_allocation(struct edid *edid, u8 **sadb)
+@@ -4199,7 +4199,7 @@ int drm_edid_to_speaker_allocation(struct edid *edid, u8 **sadb)
  
  	if (cea_revision(cea) < 3) {
  		DRM_DEBUG_KMS("SAD: wrong CEA revision\n");
@@ -98,14 +98,14 @@ index 82a4ceed3fcf..12c783f4d956 100644
  	}
  
  	if (cea_db_offsets(cea, &start, &end)) {
-diff --git a/drivers/gpu/drm/drm_mipi_dbi.c b/drivers/gpu/drm/drm_mipi_dbi.c
-index c4ee2709a6f3..f8154316a3b0 100644
---- a/drivers/gpu/drm/drm_mipi_dbi.c
-+++ b/drivers/gpu/drm/drm_mipi_dbi.c
-@@ -955,7 +955,7 @@ static int mipi_dbi_typec1_command(struct mipi_dbi *dbi, u8 *cmd,
+diff --git a/drivers/gpu/drm/tinydrm/mipi-dbi.c b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+index d6b7c706c674..e33b309ba016 100644
+--- a/drivers/gpu/drm/tinydrm/mipi-dbi.c
++++ b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+@@ -839,7 +839,7 @@ static int mipi_dbi_typec1_command(struct mipi_dbi *mipi, u8 *cmd,
  	int ret;
  
- 	if (mipi_dbi_command_is_read(dbi, *cmd))
+ 	if (mipi_dbi_command_is_read(mipi, *cmd))
 -		return -ENOTSUPP;
 +		return -EOPNOTSUPP;
  
