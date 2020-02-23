@@ -1,4 +1,4 @@
-From db033831b4f5589f9fcbadb837614a7c4eac0308 Mon Sep 17 00:00:00 2001
+From bc6d83735aa946b780502b85f07b0b86faaf2019 Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Fri, 11 Oct 2019 16:43:42 +0200
 Subject: [PATCH] iio: adc: max1027: Reset the device at probe time
@@ -13,11 +13,11 @@ Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/iio/adc/max1027.c b/drivers/iio/adc/max1027.c
-index 823223b77a70..f9b473ee6711 100644
+index da84adfdb819..2ce3dd95204f 100644
 --- a/drivers/iio/adc/max1027.c
 +++ b/drivers/iio/adc/max1027.c
-@@ -466,6 +466,14 @@ static int max1027_probe(struct spi_device *spi)
- 		}
+@@ -457,6 +457,14 @@ static int max1027_probe(struct spi_device *spi)
+ 		goto fail_dev_register;
  	}
  
 +	/* Internal reset */
