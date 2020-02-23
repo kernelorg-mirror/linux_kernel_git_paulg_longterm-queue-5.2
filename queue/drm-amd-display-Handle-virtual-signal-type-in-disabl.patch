@@ -1,4 +1,4 @@
-From 616f5b65f1c02d3d6ae370644670d14c57de2fd8 Mon Sep 17 00:00:00 2001
+From 3b1a48115b36c34977714579c07ccd10c9505788 Mon Sep 17 00:00:00 2001
 From: Martin Tsai <martin.tsai@amd.com>
 Date: Thu, 22 Aug 2019 10:02:13 +0800
 Subject: [PATCH] drm/amd/display: Handle virtual signal type in disable_link()
@@ -22,13 +22,13 @@ Acked-by: Leo Li <sunpeng.li@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc_link.c b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-index 40fe54c60879..15b149878d3e 100644
+index adf39e3b8d29..92a8cb2975c2 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc_link.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-@@ -2168,8 +2168,10 @@ static void disable_link(struct dc_link *link, enum signal_type signal)
- 			dp_set_fec_ready(link, false);
- 		}
- #endif
+@@ -2113,8 +2113,10 @@ static void disable_link(struct dc_link *link, enum signal_type signal)
+ 			dp_disable_link_phy(link, signal);
+ 		else
+ 			dp_disable_link_phy_mst(link, signal);
 -	} else
 -		link->link_enc->funcs->disable_output(link->link_enc, signal);
 +	} else {
