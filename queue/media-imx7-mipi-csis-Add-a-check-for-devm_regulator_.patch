@@ -1,4 +1,4 @@
-From a0219deefe9ee5006a28d48522f76b217d198c51 Mon Sep 17 00:00:00 2001
+From 8dbf51e01763cd3ec05cd08f1b3b08f5d9dc1a32 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Tue, 15 Oct 2019 10:59:15 -0300
 Subject: [PATCH] media: imx7-mipi-csis: Add a check for devm_regulator_get
@@ -17,7 +17,7 @@ Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/staging/media/imx/imx7-mipi-csis.c b/drivers/staging/media/imx/imx7-mipi-csis.c
-index 7477e58054b2..70b830de0ea5 100644
+index 7d7bdfdd852a..44dc140fcfbe 100644
 --- a/drivers/staging/media/imx/imx7-mipi-csis.c
 +++ b/drivers/staging/media/imx/imx7-mipi-csis.c
 @@ -350,6 +350,8 @@ static void mipi_csis_sw_reset(struct csi_state *state)
@@ -29,7 +29,7 @@ index 7477e58054b2..70b830de0ea5 100644
  
  	return regulator_set_voltage(state->mipi_phy_regulator, 1000000,
  				     1000000);
-@@ -956,7 +958,10 @@ static int mipi_csis_probe(struct platform_device *pdev)
+@@ -951,7 +953,10 @@ static int mipi_csis_probe(struct platform_device *pdev)
  		return ret;
  	}
  
@@ -40,7 +40,7 @@ index 7477e58054b2..70b830de0ea5 100644
 +
  	mipi_csis_phy_reset(state);
  
- 	state->regs = devm_platform_ioremap_resource(pdev, 0);
+ 	mem_res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
 -- 
 2.7.4
 
