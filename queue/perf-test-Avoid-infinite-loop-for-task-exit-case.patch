@@ -1,4 +1,4 @@
-From 791ce9c48c79210d2ffcdbe69421e7783b32921f Mon Sep 17 00:00:00 2001
+From a444684e1785e25af9930eeed8866241d26c9851 Mon Sep 17 00:00:00 2001
 From: Leo Yan <leo.yan@linaro.org>
 Date: Fri, 11 Oct 2019 17:19:42 +0800
 Subject: [PATCH] perf test: Avoid infinite loop for task exit case
@@ -31,21 +31,21 @@ Link: http://lore.kernel.org/lkml/20191011091942.29841-2-leo.yan@linaro.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/tests/task-exit.c b/tools/perf/tests/task-exit.c
-index 19fa7cb429fd..adaff9044331 100644
+index 788b0805d2f1..3986fd162a7e 100644
 --- a/tools/perf/tests/task-exit.c
 +++ b/tools/perf/tests/task-exit.c
-@@ -54,6 +54,7 @@ int test__task_exit(struct test *test __maybe_unused, int subtest __maybe_unused
- 	struct perf_cpu_map *cpus;
- 	struct perf_thread_map *threads;
- 	struct mmap *md;
+@@ -48,6 +48,7 @@ int test__task_exit(struct test *test __maybe_unused, int subtest __maybe_unused
+ 	struct cpu_map *cpus;
+ 	struct thread_map *threads;
+ 	struct perf_mmap *md;
 +	int retry_count = 0;
  
  	signal(SIGCHLD, sig_handler);
  
-@@ -133,6 +134,13 @@ int test__task_exit(struct test *test __maybe_unused, int subtest __maybe_unused
+@@ -127,6 +128,13 @@ int test__task_exit(struct test *test __maybe_unused, int subtest __maybe_unused
  out_init:
  	if (!exited || !nr_exit) {
- 		evlist__poll(evlist, -1);
+ 		perf_evlist__poll(evlist, -1);
 +
 +		if (retry_count++ > 1000) {
 +			pr_debug("Failed after retrying 1000 times\n");
