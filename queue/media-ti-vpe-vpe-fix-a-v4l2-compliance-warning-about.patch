@@ -1,4 +1,4 @@
-From 06bec72b250b2cb3ba96fa45c2b8e0fb83745517 Mon Sep 17 00:00:00 2001
+From 8a5abdc289d81ef5b0d56285eafa08647a3a16b2 Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Mon, 7 Oct 2019 12:09:57 -0300
 Subject: [PATCH] media: ti-vpe: vpe: fix a v4l2-compliance warning about
@@ -28,10 +28,10 @@ Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/media/platform/ti-vpe/vpe.c b/drivers/media/platform/ti-vpe/vpe.c
-index 1278d457f753..d3f1ae8b72fa 100644
+index b34c5d423cb6..2851b77f32d3 100644
 --- a/drivers/media/platform/ti-vpe/vpe.c
 +++ b/drivers/media/platform/ti-vpe/vpe.c
-@@ -351,20 +351,25 @@ enum {
+@@ -349,20 +349,25 @@ enum {
  };
  
  /* find our format description corresponding to the passed v4l2_format */
@@ -59,7 +59,7 @@ index 1278d457f753..d3f1ae8b72fa 100644
  /*
   * there is one vpe_dev structure in the driver, it is shared by
   * all instances.
-@@ -1599,9 +1604,9 @@ static int __vpe_try_fmt(struct vpe_ctx *ctx, struct v4l2_format *f,
+@@ -1588,9 +1593,9 @@ static int __vpe_try_fmt(struct vpe_ctx *ctx, struct v4l2_format *f,
  	unsigned int stride = 0;
  
  	if (!fmt || !(fmt->types & type)) {
@@ -70,7 +70,7 @@ index 1278d457f753..d3f1ae8b72fa 100644
 +		fmt = __find_format(V4L2_PIX_FMT_YUYV);
  	}
  
- 	if (pix->field != V4L2_FIELD_NONE &&
+ 	if (pix->field != V4L2_FIELD_NONE && pix->field != V4L2_FIELD_ALTERNATE
 -- 
 2.7.4
 
