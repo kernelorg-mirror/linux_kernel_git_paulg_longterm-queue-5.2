@@ -1,4 +1,4 @@
-From 3143b459de4cdcce67b36827476c966e93c1cf01 Mon Sep 17 00:00:00 2001
+From fd5a5b2a63bac6c97f1fac1bcfec4ee360672e85 Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Tue, 3 Sep 2019 17:11:43 -0300
 Subject: [PATCH] media: ov6650: Fix stored frame format not in sync with
@@ -27,10 +27,10 @@ Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/media/i2c/ov6650.c b/drivers/media/i2c/ov6650.c
-index 4fd8ac8e3994..126a662be301 100644
+index b9db88903f77..974ab37b95eb 100644
 --- a/drivers/media/i2c/ov6650.c
 +++ b/drivers/media/i2c/ov6650.c
-@@ -627,7 +627,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
+@@ -609,7 +609,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
  		dev_err(&client->dev, "Pixel format not handled: 0x%x\n", code);
  		return -EINVAL;
  	}
@@ -38,7 +38,7 @@ index 4fd8ac8e3994..126a662be301 100644
  
  	if (code == MEDIA_BUS_FMT_Y8_1X8 ||
  			code == MEDIA_BUS_FMT_SBGGR8_1X8) {
-@@ -648,7 +647,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
+@@ -635,7 +634,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
  		dev_dbg(&client->dev, "max resolution: CIF\n");
  		coma_mask |= COMA_QCIF;
  	}
@@ -46,7 +46,7 @@ index 4fd8ac8e3994..126a662be301 100644
  
  	clkrc = CLKRC_12MHz;
  	mclk = 12000000;
-@@ -666,8 +664,13 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
+@@ -653,8 +651,13 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
  		ret = ov6650_reg_rmw(client, REG_COMA, coma_set, coma_mask);
  	if (!ret)
  		ret = ov6650_reg_write(client, REG_CLKRC, clkrc);
@@ -59,8 +59,8 @@ index 4fd8ac8e3994..126a662be301 100644
 +	if (!ret)
 +		priv->code = code;
  
- 	return ret;
- }
+ 	if (!ret) {
+ 		mf->colorspace	= priv->colorspace;
 -- 
 2.7.4
 
