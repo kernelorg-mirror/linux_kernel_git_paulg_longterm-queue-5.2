@@ -1,4 +1,4 @@
-From b131932215c993ea5adf8192d1de2e8d6b23048d Mon Sep 17 00:00:00 2001
+From 9f9f0e5f4d92f397c80a431af8c7ab2af9c9f90f Mon Sep 17 00:00:00 2001
 From: Jing Zhou <Jing.Zhou@amd.com>
 Date: Thu, 22 Aug 2019 14:26:33 +0800
 Subject: [PATCH] drm/amd/display: verify stream link before link test
@@ -18,12 +18,12 @@ Acked-by: Bhawanpreet Lakha <Bhawanpreet.Lakha@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc_link_hwss.c b/drivers/gpu/drm/amd/display/dc/core/dc_link_hwss.c
-index 79438c4f1e20..a519dbc5ecb6 100644
+index 8aecf044e2ae..80ba3efde2f2 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc_link_hwss.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc_link_hwss.c
-@@ -277,7 +277,8 @@ void dp_retrain_link_dp_test(struct dc_link *link,
+@@ -306,7 +306,8 @@ void dp_retrain_link_dp_test(struct dc_link *link,
  		if (pipes[i].stream != NULL &&
- 			!pipes[i].top_pipe && !pipes[i].prev_odm_pipe &&
+ 			!pipes[i].top_pipe &&
  			pipes[i].stream->link != NULL &&
 -			pipes[i].stream_res.stream_enc != NULL) {
 +			pipes[i].stream_res.stream_enc != NULL &&
