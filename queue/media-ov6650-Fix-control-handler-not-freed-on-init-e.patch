@@ -1,4 +1,4 @@
-From c404af950d14b71bfbf574a752b6c29d726baaba Mon Sep 17 00:00:00 2001
+From 26d35dd1ecc848ab2adb9b32d4ec6d695c33c738 Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Tue, 3 Sep 2019 17:11:37 -0300
 Subject: [PATCH] media: ov6650: Fix control handler not freed on init error
@@ -16,7 +16,7 @@ Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/media/i2c/ov6650.c b/drivers/media/i2c/ov6650.c
-index 53550cae2353..cb2aa76cd6cc 100644
+index 7f7c933b5cf4..97e5f11a4c34 100644
 --- a/drivers/media/i2c/ov6650.c
 +++ b/drivers/media/i2c/ov6650.c
 @@ -989,8 +989,10 @@ static int ov6650_probe(struct i2c_client *client,
@@ -32,8 +32,8 @@ index 53550cae2353..cb2aa76cd6cc 100644
  
  	v4l2_ctrl_auto_cluster(2, &priv->autogain, 0, true);
  	v4l2_ctrl_auto_cluster(3, &priv->autowb, 0, true);
-@@ -1008,8 +1010,10 @@ static int ov6650_probe(struct i2c_client *client,
- 	priv->subdev.internal_ops = &ov6650_internal_ops;
+@@ -1009,8 +1011,10 @@ static int ov6650_probe(struct i2c_client *client,
+ 	priv->subdev.flags |= V4L2_SUBDEV_FL_HAS_DEVNODE;
  
  	ret = v4l2_async_register_subdev(&priv->subdev);
 -	if (ret)
