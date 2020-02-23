@@ -1,4 +1,4 @@
-From 994195e1537074f56df216a9309f6e366cb35b67 Mon Sep 17 00:00:00 2001
+From f4574766c81d5741ea3ba81f616811195d5da910 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 24 Oct 2019 14:10:34 +0100
 Subject: [PATCH] RDMA/hns: Fix memory leak on 'context' on error return path
@@ -18,17 +18,14 @@ Fixes: e1c9a0dc2939 ("RDMA/hns: Dump detailed driver-specific CQ")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+[PG: one less return value to worry about in v5.2.x codebase.]
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_restrack.c b/drivers/infiniband/hw/hns/hns_roce_restrack.c
-index a0d608ec81c1..06871731ac43 100644
+index 0a31d0a3d657..06871731ac43 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_restrack.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_restrack.c
-@@ -95,14 +95,18 @@ static int hns_roce_fill_res_cq_entry(struct sk_buff *msg,
- 
- 	ret = hr_dev->dfx->query_cqc_info(hr_dev, hr_cq->cqn, (int *)context);
- 	if (ret)
--		return -EINVAL;
-+		goto err;
+@@ -98,11 +98,15 @@ static int hns_roce_fill_res_cq_entry(struct sk_buff *msg,
+ 		goto err;
  
  	table_attr = nla_nest_start(msg, RDMA_NLDEV_ATTR_DRIVER);
 -	if (!table_attr)
