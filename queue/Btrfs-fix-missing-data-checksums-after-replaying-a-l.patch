@@ -1,4 +1,4 @@
-From 40e046acbd2f369cfbf93c3413639c66514cec2d Mon Sep 17 00:00:00 2001
+From dfaf022a04c5eea974dcf1ad6824a60ac6f66740 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Thu, 5 Dec 2019 16:58:30 +0000
 Subject: [PATCH] Btrfs: fix missing data checksums after replaying a log tree
@@ -138,23 +138,23 @@ Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/ctree.h b/fs/btrfs/ctree.h
-index b2e8fd8a8e59..54efb21c2727 100644
+index c340f904bfa3..9804bcc5ae52 100644
 --- a/fs/btrfs/ctree.h
 +++ b/fs/btrfs/ctree.h
-@@ -2787,7 +2787,7 @@ struct btrfs_inode_extref *btrfs_find_name_in_ext_backref(
+@@ -3183,7 +3183,7 @@ int btrfs_find_name_in_ext_backref(struct extent_buffer *leaf, int slot,
  /* file-item.c */
  struct btrfs_dio_private;
  int btrfs_del_csums(struct btrfs_trans_handle *trans,
 -		    struct btrfs_fs_info *fs_info, u64 bytenr, u64 len);
 +		    struct btrfs_root *root, u64 bytenr, u64 len);
- blk_status_t btrfs_lookup_bio_sums(struct inode *inode, struct bio *bio,
- 				   u8 *dst);
+ blk_status_t btrfs_lookup_bio_sums(struct inode *inode, struct bio *bio, u32 *dst);
  blk_status_t btrfs_lookup_bio_sums_dio(struct inode *inode, struct bio *bio,
+ 			      u64 logical_offset);
 diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
-index 18df434bfe52..274318e9114e 100644
+index 747861b7029d..bb0c1eb292b6 100644
 --- a/fs/btrfs/extent-tree.c
 +++ b/fs/btrfs/extent-tree.c
-@@ -1869,8 +1869,8 @@ static int cleanup_ref_head(struct btrfs_trans_handle *trans,
+@@ -2524,8 +2524,8 @@ static int cleanup_ref_head(struct btrfs_trans_handle *trans,
  		btrfs_pin_extent(fs_info, head->bytenr,
  				 head->num_bytes, 1);
  		if (head->is_data) {
@@ -165,7 +165,7 @@ index 18df434bfe52..274318e9114e 100644
  		}
  	}
  
-@@ -3175,7 +3175,8 @@ static int __btrfs_free_extent(struct btrfs_trans_handle *trans,
+@@ -7055,7 +7055,8 @@ static int __btrfs_free_extent(struct btrfs_trans_handle *trans,
  		btrfs_release_path(path);
  
  		if (is_data) {
@@ -176,10 +176,10 @@ index 18df434bfe52..274318e9114e 100644
  				btrfs_abort_transaction(trans, ret);
  				goto out;
 diff --git a/fs/btrfs/file-item.c b/fs/btrfs/file-item.c
-index 3270a40b0777..b1bfdc5c1387 100644
+index d431ea8198e4..cee1cd7d2ae5 100644
 --- a/fs/btrfs/file-item.c
 +++ b/fs/btrfs/file-item.c
-@@ -590,9 +590,9 @@ static noinline void truncate_one_csum(struct btrfs_fs_info *fs_info,
+@@ -583,9 +583,9 @@ static noinline void truncate_one_csum(struct btrfs_fs_info *fs_info,
   * range of bytes.
   */
  int btrfs_del_csums(struct btrfs_trans_handle *trans,
@@ -191,7 +191,7 @@ index 3270a40b0777..b1bfdc5c1387 100644
  	struct btrfs_path *path;
  	struct btrfs_key key;
  	u64 end_byte = bytenr + len;
-@@ -602,6 +602,9 @@ int btrfs_del_csums(struct btrfs_trans_handle *trans,
+@@ -595,6 +595,9 @@ int btrfs_del_csums(struct btrfs_trans_handle *trans,
  	u16 csum_size = btrfs_super_csum_size(fs_info->super_copy);
  	int blocksize_bits = fs_info->sb->s_blocksize_bits;
  
@@ -202,10 +202,10 @@ index 3270a40b0777..b1bfdc5c1387 100644
  	if (!path)
  		return -ENOMEM;
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index 6f757361db53..79866f1b33d6 100644
+index c6bafb8b5f42..16895fed02af 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -808,7 +808,8 @@ static noinline int replay_one_extent(struct btrfs_trans_handle *trans,
+@@ -807,7 +807,8 @@ static noinline int replay_one_extent(struct btrfs_trans_handle *trans,
  						struct btrfs_ordered_sum,
  						list);
  				if (!ret)
@@ -215,7 +215,7 @@ index 6f757361db53..79866f1b33d6 100644
  							      sums->bytenr,
  							      sums->len);
  				if (!ret)
-@@ -3909,6 +3910,28 @@ static int log_inode_item(struct btrfs_trans_handle *trans,
+@@ -3927,6 +3928,28 @@ static int log_inode_item(struct btrfs_trans_handle *trans,
  	return 0;
  }
  
@@ -244,7 +244,7 @@ index 6f757361db53..79866f1b33d6 100644
  static noinline int copy_items(struct btrfs_trans_handle *trans,
  			       struct btrfs_inode *inode,
  			       struct btrfs_path *dst_path,
-@@ -4054,7 +4077,7 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4072,7 +4095,7 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  						   struct btrfs_ordered_sum,
  						   list);
  		if (!ret)
@@ -253,7 +253,7 @@ index 6f757361db53..79866f1b33d6 100644
  		list_del(&sums->list);
  		kfree(sums);
  	}
-@@ -4274,7 +4297,7 @@ static int log_extent_csums(struct btrfs_trans_handle *trans,
+@@ -4292,7 +4315,7 @@ static int log_extent_csums(struct btrfs_trans_handle *trans,
  						   struct btrfs_ordered_sum,
  						   list);
  		if (!ret)
