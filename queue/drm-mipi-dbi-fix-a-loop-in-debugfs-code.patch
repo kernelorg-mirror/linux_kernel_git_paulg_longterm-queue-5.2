@@ -1,4 +1,4 @@
-From d72cf01f410aa09868d98b672f3f92328c96b32d Mon Sep 17 00:00:00 2001
+From 47882295bccd702d800d113c498ab25ac3200178 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 21 Aug 2019 10:24:56 +0300
 Subject: [PATCH] drm/mipi-dbi: fix a loop in debugfs code
@@ -31,19 +31,19 @@ Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190821072456.GJ26957@mwanda
 
-diff --git a/drivers/gpu/drm/drm_mipi_dbi.c b/drivers/gpu/drm/drm_mipi_dbi.c
-index 1961f713aaab..c4ee2709a6f3 100644
---- a/drivers/gpu/drm/drm_mipi_dbi.c
-+++ b/drivers/gpu/drm/drm_mipi_dbi.c
-@@ -1187,8 +1187,7 @@ static ssize_t mipi_dbi_debugfs_command_write(struct file *file,
- 	struct mipi_dbi_dev *dbidev = m->private;
+diff --git a/drivers/gpu/drm/tinydrm/mipi-dbi.c b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+index ca9da654fc6f..d6b7c706c674 100644
+--- a/drivers/gpu/drm/tinydrm/mipi-dbi.c
++++ b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+@@ -1033,8 +1033,7 @@ static ssize_t mipi_dbi_debugfs_command_write(struct file *file,
+ 	struct mipi_dbi *mipi = m->private;
  	u8 val, cmd = 0, parameters[64];
  	char *buf, *pos, *token;
 -	unsigned int i;
 -	int ret, idx;
 +	int i, ret, idx;
  
- 	if (!drm_dev_enter(&dbidev->drm, &idx))
+ 	if (!drm_dev_enter(&mipi->drm, &idx))
  		return -ENODEV;
 -- 
 2.7.4
