@@ -1,4 +1,4 @@
-From 4fdd0bca6152aa201898454e63cbb255a18ae6e9 Mon Sep 17 00:00:00 2001
+From 493c67720c88c333cd0802741adb7a72cb303f19 Mon Sep 17 00:00:00 2001
 From: Jian Shen <shenjian15@huawei.com>
 Date: Sat, 19 Oct 2019 16:03:56 +0800
 Subject: [PATCH] net: hns3: log and clear hardware error after reset complete
@@ -15,10 +15,10 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-index ad8e1797eb04..bf6bca26c337 100644
+index 8d0123f79ffe..008448a561aa 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-@@ -9800,6 +9800,9 @@ static int hclge_reset_ae_dev(struct hnae3_ae_dev *ae_dev)
+@@ -8434,6 +8434,9 @@ static int hclge_reset_ae_dev(struct hnae3_ae_dev *ae_dev)
  		return ret;
  	}
  
@@ -26,7 +26,7 @@ index ad8e1797eb04..bf6bca26c337 100644
 +	hclge_handle_all_hns_hw_errors(ae_dev);
 +
  	/* Re-enable the hw error interrupts because
- 	 * the interrupts get disabled on global reset.
+ 	 * the interrupts get disabled on core/global reset.
  	 */
 -- 
 2.7.4
