@@ -1,4 +1,4 @@
-From 06eff2150d4db991ca236f3d05a9dc0101475aea Mon Sep 17 00:00:00 2001
+From 0fa086136da9b7a1f929baaac553cc1ede0dc621 Mon Sep 17 00:00:00 2001
 From: Paul Kocialkowski <paul.kocialkowski@bootlin.com>
 Date: Tue, 22 Oct 2019 12:26:50 -0300
 Subject: [PATCH] media: cedrus: Fix undefined shift with a SHIFT_AND_MASK_BITS
@@ -21,7 +21,7 @@ Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/staging/media/sunxi/cedrus/cedrus_regs.h b/drivers/staging/media/sunxi/cedrus/cedrus_regs.h
-index ddd29788d685..f9dd8cbf3458 100644
+index de2d6b6f64bf..257ce88013d8 100644
 --- a/drivers/staging/media/sunxi/cedrus/cedrus_regs.h
 +++ b/drivers/staging/media/sunxi/cedrus/cedrus_regs.h
 @@ -10,6 +10,9 @@
@@ -94,9 +94,9 @@ index ddd29788d685..f9dd8cbf3458 100644
  #define VE_DEC_MPEG_MBADDR			(VE_ENGINE_DEC_MPEG + 0x10)
  
 -#define VE_DEC_MPEG_MBADDR_X(w)			(((w) << 8) & GENMASK(15, 8))
--#define VE_DEC_MPEG_MBADDR_Y(h)			(((h) << 0) & GENMASK(7, 0))
+-#define VE_DEC_MPEG_MBADDR_Y(h)			(((h) << 0) & GENMASK(0, 7))
 +#define VE_DEC_MPEG_MBADDR_X(w)			SHIFT_AND_MASK_BITS(w, 15, 8)
-+#define VE_DEC_MPEG_MBADDR_Y(h)			SHIFT_AND_MASK_BITS(h, 7, 0)
++#define VE_DEC_MPEG_MBADDR_Y(h)			SHIFT_AND_MASK_BITS(h, 0, 7)
  
  #define VE_DEC_MPEG_CTRL			(VE_ENGINE_DEC_MPEG + 0x14)
  
