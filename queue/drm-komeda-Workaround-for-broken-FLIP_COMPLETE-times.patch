@@ -1,4 +1,4 @@
-From f59769c52cd7d158df53487ec2936f5592073340 Mon Sep 17 00:00:00 2001
+From fe5e1f6aca04561d29591ec507bc9121c3ec0c8a Mon Sep 17 00:00:00 2001
 From: Mihail Atanassov <Mihail.Atanassov@arm.com>
 Date: Tue, 1 Oct 2019 14:21:40 +0000
 Subject: [PATCH] drm/komeda: Workaround for broken FLIP_COMPLETE timestamps
@@ -33,10 +33,10 @@ Signed-off-by: Ayan kumar halder <ayan.halder@arm.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191001142121.13939-1-mihail.atanassov@arm.com
 
 diff --git a/drivers/gpu/drm/arm/display/komeda/komeda_crtc.c b/drivers/gpu/drm/arm/display/komeda/komeda_crtc.c
-index 9ca5dbfd0723..75263d8cd0bd 100644
+index 284ce079d8c4..77f309a85699 100644
 --- a/drivers/gpu/drm/arm/display/komeda/komeda_crtc.c
 +++ b/drivers/gpu/drm/arm/display/komeda/komeda_crtc.c
-@@ -249,6 +249,7 @@ komeda_crtc_atomic_enable(struct drm_crtc *crtc,
+@@ -220,6 +220,7 @@ komeda_crtc_atomic_enable(struct drm_crtc *crtc,
  {
  	komeda_crtc_prepare(to_kcrtc(crtc));
  	drm_crtc_vblank_on(crtc);
@@ -44,8 +44,8 @@ index 9ca5dbfd0723..75263d8cd0bd 100644
  	komeda_crtc_do_flush(crtc, old);
  }
  
-@@ -341,6 +342,7 @@ komeda_crtc_atomic_disable(struct drm_crtc *crtc,
- 		komeda_crtc_flush_and_wait_for_flip_done(kcrtc, disable_done);
+@@ -285,6 +286,7 @@ komeda_crtc_atomic_disable(struct drm_crtc *crtc,
+ 		}
  	}
  
 +	drm_crtc_vblank_put(crtc);
