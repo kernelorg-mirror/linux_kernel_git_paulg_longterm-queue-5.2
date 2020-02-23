@@ -1,4 +1,4 @@
-From 24e412c1e00ebfe73619e6b88cbc26c2c7d41b85 Mon Sep 17 00:00:00 2001
+From 1f03380bf1b1857e59d24b326a9d8a1d89eec73d Mon Sep 17 00:00:00 2001
 From: Michal Kalderon <michal.kalderon@marvell.com>
 Date: Sun, 27 Oct 2019 22:04:51 +0200
 Subject: [PATCH] RDMA/qedr: Fix memory leak in user qp and mr
@@ -15,12 +15,12 @@ Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/qedr/verbs.c b/drivers/infiniband/hw/qedr/verbs.c
-index a17b388ee3b3..8b4240c1cc76 100644
+index 3d7bde19838e..84301beb13b9 100644
 --- a/drivers/infiniband/hw/qedr/verbs.c
 +++ b/drivers/infiniband/hw/qedr/verbs.c
-@@ -1581,6 +1581,14 @@ static void qedr_cleanup_user(struct qedr_dev *dev, struct qedr_qp *qp)
- 
- 	ib_umem_release(qp->urq.umem);
+@@ -1612,6 +1612,14 @@ static void qedr_cleanup_user(struct qedr_dev *dev, struct qedr_qp *qp)
+ 	if (qp->urq.umem)
+ 		ib_umem_release(qp->urq.umem);
  	qp->urq.umem = NULL;
 +
 +	if (rdma_protocol_roce(&dev->ibdev, 1)) {
@@ -33,7 +33,7 @@ index a17b388ee3b3..8b4240c1cc76 100644
  }
  
  static int qedr_create_user_qp(struct qedr_dev *dev,
-@@ -2689,8 +2697,8 @@ int qedr_dereg_mr(struct ib_mr *ib_mr, struct ib_udata *udata)
+@@ -2709,8 +2717,8 @@ int qedr_dereg_mr(struct ib_mr *ib_mr, struct ib_udata *udata)
  
  	dev->ops->rdma_free_tid(dev->rdma_ctx, mr->hw_mr.itid);
  
@@ -43,7 +43,7 @@ index a17b388ee3b3..8b4240c1cc76 100644
 +		free_mr_info(dev, &mr->info);
  
  	/* it could be user registered memory. */
- 	ib_umem_release(mr->umem);
+ 	if (mr->umem)
 -- 
 2.7.4
 
