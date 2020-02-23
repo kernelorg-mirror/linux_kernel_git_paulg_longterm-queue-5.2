@@ -1,4 +1,4 @@
-From 7718cf03c3ce4b6ebd90107643ccd01c952a1fce Mon Sep 17 00:00:00 2001
+From 880c9d9b7bb9fe0fad14fd8a79ae1b5ab0380ff4 Mon Sep 17 00:00:00 2001
 From: Max Gurtovoy <maxg@mellanox.com>
 Date: Wed, 25 Sep 2019 00:03:47 +0300
 Subject: [PATCH] IB/iser: bound protection_sg size by data_sg size
@@ -18,12 +18,12 @@ Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/ulp/iser/iscsi_iser.c b/drivers/infiniband/ulp/iser/iscsi_iser.c
-index 2e72fc5af157..c4c015c60446 100644
+index 9c185a8dabd3..695df55d1b2f 100644
 --- a/drivers/infiniband/ulp/iser/iscsi_iser.c
 +++ b/drivers/infiniband/ulp/iser/iscsi_iser.c
 @@ -646,6 +646,7 @@ iscsi_iser_session_create(struct iscsi_endpoint *ep,
  		if (ib_conn->pi_support) {
- 			u32 sig_caps = ib_dev->attrs.sig_prot_cap;
+ 			u32 sig_caps = ib_conn->device->ib_device->attrs.sig_prot_cap;
  
 +			shost->sg_prot_tablesize = shost->sg_tablesize;
  			scsi_host_set_prot(shost, iser_dif_prot_caps(sig_caps));
