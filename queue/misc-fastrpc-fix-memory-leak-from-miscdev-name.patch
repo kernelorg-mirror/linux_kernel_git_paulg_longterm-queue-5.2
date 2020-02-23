@@ -1,4 +1,4 @@
-From 2d10d2d170723e9278282458a6704552dcb77eac Mon Sep 17 00:00:00 2001
+From 81d896a7069b0a1d7109c2f1f43d9d721f53b22d Mon Sep 17 00:00:00 2001
 From: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Date: Wed, 9 Oct 2019 15:41:20 +0100
 Subject: [PATCH] misc: fastrpc: fix memory leak from miscdev->name
@@ -30,11 +30,11 @@ Link: https://lore.kernel.org/r/20191009144123.24583-3-srinivas.kandagatla@linar
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/misc/fastrpc.c b/drivers/misc/fastrpc.c
-index aa1249bb581a..c0fe3419c685 100644
+index a76b6c6fd660..90c7e59e461d 100644
 --- a/drivers/misc/fastrpc.c
 +++ b/drivers/misc/fastrpc.c
-@@ -1610,8 +1610,8 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
- 		return -ENOMEM;
+@@ -1419,8 +1419,8 @@ static int fastrpc_rpmsg_probe(struct rpmsg_device *rpdev)
+ 	}
  
  	data->miscdev.minor = MISC_DYNAMIC_MINOR;
 -	data->miscdev.name = kasprintf(GFP_KERNEL, "fastrpc-%s",
