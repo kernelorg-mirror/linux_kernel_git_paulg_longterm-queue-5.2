@@ -1,4 +1,4 @@
-From e732fe95e4cad35fc1df278c23a32903341b08b3 Mon Sep 17 00:00:00 2001
+From b4118ecba41bd677dbf58131767eaeb8ee163387 Mon Sep 17 00:00:00 2001
 From: Omar Sandoval <osandov@fb.com>
 Date: Mon, 16 Sep 2019 11:30:55 -0700
 Subject: [PATCH] btrfs: don't prematurely free work in
@@ -25,12 +25,13 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Omar Sandoval <osandov@fb.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/reada.c b/fs/btrfs/reada.c
-index ee6f60547a8d..dd4f9c2b7107 100644
+index bb5bd49573b4..c0ff034b5e4d 100644
 --- a/fs/btrfs/reada.c
 +++ b/fs/btrfs/reada.c
-@@ -752,21 +752,19 @@ static int reada_start_machine_dev(struct btrfs_device *dev)
+@@ -722,21 +722,19 @@ static int reada_start_machine_dev(struct btrfs_device *dev)
  static void reada_start_machine_worker(struct btrfs_work *work)
  {
  	struct reada_machine_work *rmw;

@@ -1,4 +1,4 @@
-From 6feeee8efc53035c3195b02068b58ae947538aa4 Mon Sep 17 00:00:00 2001
+From c69adc6c6b226ad005f985d7b80352775840232e Mon Sep 17 00:00:00 2001
 From: Sven Schnelle <svens@linux.ibm.com>
 Date: Mon, 9 Dec 2019 09:03:12 +0100
 Subject: [PATCH] s390/ftrace: fix endless recursion in function_graph tracer
@@ -27,12 +27,13 @@ Fixes: 011620688a71 ("s390/time: ensure get_clock_monotonic() returns monotonic 
 Signed-off-by: Sven Schnelle <svens@linux.ibm.com>
 Reviewed-by: Vasily Gorbik <gor@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/include/asm/timex.h b/arch/s390/include/asm/timex.h
-index 6da8885251d6..670f14a228e5 100644
+index 0f12a3f91282..2dc9eb4e1acc 100644
 --- a/arch/s390/include/asm/timex.h
 +++ b/arch/s390/include/asm/timex.h
-@@ -194,9 +194,9 @@ static inline unsigned long long get_tod_clock_monotonic(void)
+@@ -195,9 +195,9 @@ static inline unsigned long long get_tod_clock_monotonic(void)
  {
  	unsigned long long tod;
  

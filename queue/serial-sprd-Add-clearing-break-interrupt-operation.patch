@@ -1,4 +1,4 @@
-From abeb2e9414d7e3a0d8417bc3b13d7172513ea8a0 Mon Sep 17 00:00:00 2001
+From e00f405f2775876c20bf89af5f2bbdef08e8403b Mon Sep 17 00:00:00 2001
 From: Yonghan Ye <yonghan.ye@unisoc.com>
 Date: Wed, 4 Dec 2019 20:00:07 +0800
 Subject: [PATCH] serial: sprd: Add clearing break interrupt operation
@@ -16,12 +16,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Baolin Wang <baolin.wang7@gmail.com>
 Link: https://lore.kernel.org/r/925e51b73099c90158e080b8f5bed9b3b38c4548.1575460601.git.baolin.wang7@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/sprd_serial.c b/drivers/tty/serial/sprd_serial.c
-index 31df23502562..f60a59d9bf27 100644
+index f49b7d6fbc88..6f267662bd83 100644
 --- a/drivers/tty/serial/sprd_serial.c
 +++ b/drivers/tty/serial/sprd_serial.c
-@@ -679,6 +679,9 @@ static irqreturn_t sprd_handle_irq(int irq, void *dev_id)
+@@ -671,6 +671,9 @@ static irqreturn_t sprd_handle_irq(int irq, void *dev_id)
  	if (ims & SPRD_IMSR_TIMEOUT)
  		serial_out(port, SPRD_ICLR, SPRD_ICLR_TIMEOUT);
  

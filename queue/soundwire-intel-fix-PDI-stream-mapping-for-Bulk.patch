@@ -1,4 +1,4 @@
-From c134f914e9f55b7817e2bae625ec0e5f1379f7cd Mon Sep 17 00:00:00 2001
+From 2d6cf5a23e77140429b137be81dc6d00544f8f42 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Tue, 22 Oct 2019 18:29:48 -0500
 Subject: [PATCH] soundwire: intel: fix PDI/stream mapping for Bulk
@@ -13,12 +13,13 @@ This change has no effect on PCM PDIs (same mapping).
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20191022232948.17156-1-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soundwire/intel.c b/drivers/soundwire/intel.c
-index 3a6bbf0ff04e..96f75bc32386 100644
+index 655a60e67339..f83f3b4ed6b1 100644
 --- a/drivers/soundwire/intel.c
 +++ b/drivers/soundwire/intel.c
-@@ -480,7 +480,10 @@ intel_pdi_shim_configure(struct sdw_intel *sdw, struct sdw_cdns_pdi *pdi)
+@@ -353,7 +353,10 @@ intel_pdi_shim_configure(struct sdw_intel *sdw, struct sdw_cdns_pdi *pdi)
  	unsigned int link_id = sdw->instance;
  	int pdi_conf = 0;
  
@@ -30,7 +31,7 @@ index 3a6bbf0ff04e..96f75bc32386 100644
  
  	/*
  	 * Program stream parameters to stream SHIM register
-@@ -509,7 +512,10 @@ intel_pdi_alh_configure(struct sdw_intel *sdw, struct sdw_cdns_pdi *pdi)
+@@ -382,7 +385,10 @@ intel_pdi_alh_configure(struct sdw_intel *sdw, struct sdw_cdns_pdi *pdi)
  	unsigned int link_id = sdw->instance;
  	unsigned int conf;
  

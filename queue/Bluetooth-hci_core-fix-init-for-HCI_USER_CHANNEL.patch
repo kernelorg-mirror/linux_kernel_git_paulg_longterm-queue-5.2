@@ -1,4 +1,4 @@
-From eb8c101e28496888a0dcfe16ab86a1bee369e820 Mon Sep 17 00:00:00 2001
+From 39b319d6475905965c1aaf18aaff684aa02523e2 Mon Sep 17 00:00:00 2001
 From: Mattijs Korpershoek <mkorpershoek@baylibre.com>
 Date: Wed, 16 Oct 2019 20:20:39 -0700
 Subject: [PATCH] Bluetooth: hci_core: fix init for HCI_USER_CHANNEL
@@ -20,12 +20,13 @@ frames if the HCI device is is HCI_INIT state.
 Fixes: 23500189d7e0 ("Bluetooth: Introduce new HCI socket channel for user operation")
 Signed-off-by: Mattijs Korpershoek <mkorpershoek@baylibre.com>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_core.c b/net/bluetooth/hci_core.c
-index b2559d4bed81..0cc9ce917222 100644
+index d0c12010f332..d7a58a5a5d6b 100644
 --- a/net/bluetooth/hci_core.c
 +++ b/net/bluetooth/hci_core.c
-@@ -4440,7 +4440,14 @@ static void hci_rx_work(struct work_struct *work)
+@@ -4437,7 +4437,14 @@ static void hci_rx_work(struct work_struct *work)
  			hci_send_to_sock(hdev, skb);
  		}
  

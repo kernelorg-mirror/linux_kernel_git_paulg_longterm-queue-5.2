@@ -1,4 +1,4 @@
-From d7fb5c361c2a2666d20e044206e1756bc8e87df2 Mon Sep 17 00:00:00 2001
+From 3a4e21c9e0697b148fd678d169b16fc7c8c859c8 Mon Sep 17 00:00:00 2001
 From: Shuah Khan <skhan@linuxfoundation.org>
 Date: Tue, 17 Sep 2019 13:35:09 -0300
 Subject: [PATCH] media: vimc: Fix gpf in rmmod path when stream is active
@@ -58,12 +58,13 @@ Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
 Acked-by: Helen Koike <helen.koike@collabora.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/vimc/vimc-common.c b/drivers/media/platform/vimc/vimc-common.c
-index 7e1ae0b12f1e..a3120f4f7a90 100644
+index f4d2073076ed..af964ea4eb06 100644
 --- a/drivers/media/platform/vimc/vimc-common.c
 +++ b/drivers/media/platform/vimc/vimc-common.c
-@@ -375,7 +375,7 @@ int vimc_ent_sd_register(struct vimc_ent_device *ved,
+@@ -324,7 +324,7 @@ int vimc_ent_sd_register(struct vimc_ent_device *ved,
  {
  	int ret;
  
@@ -72,7 +73,7 @@ index 7e1ae0b12f1e..a3120f4f7a90 100644
  	ved->pads = vimc_pads_init(num_pads, pads_flag);
  	if (IS_ERR(ved->pads))
  		return PTR_ERR(ved->pads);
-@@ -424,7 +424,6 @@ EXPORT_SYMBOL_GPL(vimc_ent_sd_register);
+@@ -373,7 +373,6 @@ EXPORT_SYMBOL_GPL(vimc_ent_sd_register);
  void vimc_ent_sd_unregister(struct vimc_ent_device *ved, struct v4l2_subdev *sd)
  {
  	media_entity_cleanup(ved->ent);
@@ -81,10 +82,10 @@ index 7e1ae0b12f1e..a3120f4f7a90 100644
  }
  EXPORT_SYMBOL_GPL(vimc_ent_sd_unregister);
 diff --git a/drivers/media/platform/vimc/vimc-debayer.c b/drivers/media/platform/vimc/vimc-debayer.c
-index 2c291447807e..4125159e8f31 100644
+index 3ae8c12f5fa3..6aa8487b195d 100644
 --- a/drivers/media/platform/vimc/vimc-debayer.c
 +++ b/drivers/media/platform/vimc/vimc-debayer.c
-@@ -480,6 +480,7 @@ static void vimc_deb_release(struct v4l2_subdev *sd)
+@@ -507,6 +507,7 @@ static void vimc_deb_release(struct v4l2_subdev *sd)
  	struct vimc_deb_device *vdeb =
  				container_of(sd, struct vimc_deb_device, sd);
  
@@ -93,10 +94,10 @@ index 2c291447807e..4125159e8f31 100644
  }
  
 diff --git a/drivers/media/platform/vimc/vimc-scaler.c b/drivers/media/platform/vimc/vimc-scaler.c
-index f72200de2535..1a593d81ea7c 100644
+index 5f31c1e351a3..03629084d19e 100644
 --- a/drivers/media/platform/vimc/vimc-scaler.c
 +++ b/drivers/media/platform/vimc/vimc-scaler.c
-@@ -338,6 +338,7 @@ static void vimc_sca_release(struct v4l2_subdev *sd)
+@@ -340,6 +340,7 @@ static void vimc_sca_release(struct v4l2_subdev *sd)
  	struct vimc_sca_device *vsca =
  				container_of(sd, struct vimc_sca_device, sd);
  
@@ -105,10 +106,10 @@ index f72200de2535..1a593d81ea7c 100644
  }
  
 diff --git a/drivers/media/platform/vimc/vimc-sensor.c b/drivers/media/platform/vimc/vimc-sensor.c
-index 1f15637ca8bb..46dc6a535abe 100644
+index 46a25f705456..6f16cb0ac336 100644
 --- a/drivers/media/platform/vimc/vimc-sensor.c
 +++ b/drivers/media/platform/vimc/vimc-sensor.c
-@@ -291,6 +291,7 @@ static void vimc_sen_release(struct v4l2_subdev *sd)
+@@ -277,6 +277,7 @@ static void vimc_sen_release(struct v4l2_subdev *sd)
  
  	v4l2_ctrl_handler_free(&vsen->hdl);
  	tpg_free(&vsen->tpg);

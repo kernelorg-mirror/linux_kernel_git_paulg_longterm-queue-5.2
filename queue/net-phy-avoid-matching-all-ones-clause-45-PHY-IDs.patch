@@ -1,4 +1,4 @@
-From b95e86d846b63b02ecdc94802ddbeaf9005fb6d9 Mon Sep 17 00:00:00 2001
+From 9904d383c5498d1e124cb116e6c73a3ccc1803be Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Fri, 15 Nov 2019 20:08:37 +0000
 Subject: [PATCH] net: phy: avoid matching all-ones clause 45 PHY IDs
@@ -34,12 +34,13 @@ This avoids the generic drivers incorrectly matching on a PHY ID of
 
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 40f1942f1606..990f22eb6ce7 100644
+index d16840443c11..ddb4ba3bd70e 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -489,7 +489,7 @@ static int phy_bus_match(struct device *dev, struct device_driver *drv)
+@@ -488,7 +488,7 @@ static int phy_bus_match(struct device *dev, struct device_driver *drv)
  
  	if (phydev->is_c45) {
  		for (i = 1; i < num_ids; i++) {
@@ -48,7 +49,7 @@ index 40f1942f1606..990f22eb6ce7 100644
  				continue;
  
  			if ((phydrv->phy_id & phydrv->phy_id_mask) ==
-@@ -633,7 +633,7 @@ struct phy_device *phy_device_create(struct mii_bus *bus, int addr, int phy_id,
+@@ -632,7 +632,7 @@ struct phy_device *phy_device_create(struct mii_bus *bus, int addr, u32 phy_id,
  		int i;
  
  		for (i = 1; i < num_ids; i++) {
@@ -57,7 +58,7 @@ index 40f1942f1606..990f22eb6ce7 100644
  				continue;
  
  			ret = phy_request_driver_module(dev,
-@@ -813,10 +813,13 @@ static int get_phy_id(struct mii_bus *bus, int addr, u32 *phy_id,
+@@ -812,10 +812,13 @@ static int get_phy_id(struct mii_bus *bus, int addr, u32 *phy_id,
   */
  struct phy_device *get_phy_device(struct mii_bus *bus, int addr, bool is_c45)
  {

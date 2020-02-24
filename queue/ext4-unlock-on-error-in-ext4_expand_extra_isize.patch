@@ -1,4 +1,4 @@
-From 7f420d64a08c1dcd65b27be82a27cf2bdb2e7847 Mon Sep 17 00:00:00 2001
+From 7d026e961d9b44e7c546c0de3543e27bdee61663 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Fri, 13 Dec 2019 21:50:11 +0300
 Subject: [PATCH] ext4: unlock on error in ext4_expand_extra_isize()
@@ -12,12 +12,13 @@ Fixes: c03b45b853f5 ("ext4, project: expand inode extra size if possible")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Link: https://lore.kernel.org/r/20191213185010.6k7yl2tck3wlsdkt@kili.mountain
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index 310e4abd9aca..16e72621e995 100644
+index c5deee21c3fd..0ee59a59e225 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -5689,7 +5689,7 @@ int ext4_expand_extra_isize(struct inode *inode,
+@@ -6052,7 +6052,7 @@ int ext4_expand_extra_isize(struct inode *inode,
  	error = ext4_journal_get_write_access(handle, iloc->bh);
  	if (error) {
  		brelse(iloc->bh);
@@ -26,7 +27,7 @@ index 310e4abd9aca..16e72621e995 100644
  	}
  
  	error = __ext4_expand_extra_isize(inode, new_extra_isize, iloc,
-@@ -5699,8 +5699,8 @@ int ext4_expand_extra_isize(struct inode *inode,
+@@ -6062,8 +6062,8 @@ int ext4_expand_extra_isize(struct inode *inode,
  	if (!error)
  		error = rc;
  

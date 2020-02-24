@@ -1,4 +1,4 @@
-From 29cf12394c0565d7eb1685bf0c1b4749aa6a8b66 Mon Sep 17 00:00:00 2001
+From 4be2fb7846d332749dc99ed67413921dc056ebb1 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Thu, 29 Aug 2019 12:32:45 +0200
 Subject: [PATCH] drm/virtio: switch virtio_gpu_wait_ioctl() to gem helper.
@@ -16,9 +16,10 @@ Signed-off-by: Gerd Hoffmann <kraxel@redhat.com>
 Reviewed-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Reviewed-by: Chia-I Wu <olvaffe@gmail.com>
 Link: http://patchwork.freedesktop.org/patch/msgid/20190829103301.3539-3-kraxel@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/virtio/virtgpu_ioctl.c b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
-index 0a88ef11b9d3..a662394f6892 100644
+index 19fbffd0f7a3..4d5fbfd21a62 100644
 --- a/drivers/gpu/drm/virtio/virtgpu_ioctl.c
 +++ b/drivers/gpu/drm/virtio/virtgpu_ioctl.c
 @@ -463,25 +463,29 @@ static int virtio_gpu_transfer_to_host_ioctl(struct drm_device *dev, void *data,

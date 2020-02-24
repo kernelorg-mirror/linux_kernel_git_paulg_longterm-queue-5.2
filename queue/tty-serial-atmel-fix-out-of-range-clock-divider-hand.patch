@@ -1,4 +1,4 @@
-From cb47b9f8630ae3fa3f5fbd0c7003faba7abdf711 Mon Sep 17 00:00:00 2001
+From 7cfc90e991f37d403f25e7cd01ae11b4aa0f5d18 Mon Sep 17 00:00:00 2001
 From: David Engraf <david.engraf@sysgo.com>
 Date: Mon, 16 Dec 2019 09:54:03 +0100
 Subject: [PATCH] tty/serial: atmel: fix out of range clock divider handling
@@ -17,12 +17,13 @@ Acked-by: Richard Genoud <richard.genoud@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191216085403.17050-1-david.engraf@sysgo.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/atmel_serial.c b/drivers/tty/serial/atmel_serial.c
-index a8dc8af83f39..1ba9bc667e13 100644
+index 8e667967928a..d21754a1afde 100644
 --- a/drivers/tty/serial/atmel_serial.c
 +++ b/drivers/tty/serial/atmel_serial.c
-@@ -2270,27 +2270,6 @@ static void atmel_set_termios(struct uart_port *port, struct ktermios *termios,
+@@ -2314,27 +2314,6 @@ static void atmel_set_termios(struct uart_port *port, struct ktermios *termios,
  		mode |= ATMEL_US_USMODE_NORMAL;
  	}
  
@@ -50,7 +51,7 @@ index a8dc8af83f39..1ba9bc667e13 100644
  	/*
  	 * Set the baud rate:
  	 * Fractional baudrate allows to setup output frequency more
-@@ -2317,6 +2296,28 @@ static void atmel_set_termios(struct uart_port *port, struct ktermios *termios,
+@@ -2361,6 +2340,28 @@ static void atmel_set_termios(struct uart_port *port, struct ktermios *termios,
  
  	if (!(port->iso7816.flags & SER_ISO7816_ENABLED))
  		atmel_uart_writel(port, ATMEL_US_BRGR, quot);

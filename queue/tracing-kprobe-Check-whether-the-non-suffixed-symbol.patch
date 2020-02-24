@@ -1,4 +1,4 @@
-From c7411a1a126f649be71526a36d4afac9e5aefa13 Mon Sep 17 00:00:00 2001
+From e4943542703ae20df4bb74e5dfac05d5a282ccb4 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 29 Oct 2019 17:31:44 +0900
 Subject: [PATCH] tracing/kprobe: Check whether the non-suffixed symbol is
@@ -37,12 +37,13 @@ Link: http://lkml.kernel.org/r/157233790394.6706.18243942030937189679.stgit@devn
 Fixes: 45408c4f9250 ("tracing: kprobes: Prohibit probing on notrace function")
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_kprobe.c b/kernel/trace/trace_kprobe.c
-index 1552a95c743b..7f890262c8a3 100644
+index 7d736248a070..b8fbf1d11e10 100644
 --- a/kernel/trace/trace_kprobe.c
 +++ b/kernel/trace/trace_kprobe.c
-@@ -435,11 +435,10 @@ static int disable_trace_kprobe(struct trace_event_call *call,
+@@ -389,11 +389,10 @@ disable_trace_kprobe(struct trace_kprobe *tk, struct trace_event_file *file)
  
  #if defined(CONFIG_KPROBES_ON_FTRACE) && \
  	!defined(CONFIG_KPROBE_EVENTS_ON_NOTRACE)
@@ -56,7 +57,7 @@ index 1552a95c743b..7f890262c8a3 100644
  	if (!addr || !kallsyms_lookup_size_offset(addr, &size, &offset))
  		return false;
  
-@@ -452,6 +451,28 @@ static bool within_notrace_func(struct trace_kprobe *tk)
+@@ -406,6 +405,28 @@ static bool within_notrace_func(struct trace_kprobe *tk)
  	 */
  	return !ftrace_location_range(addr, addr + size - 1);
  }

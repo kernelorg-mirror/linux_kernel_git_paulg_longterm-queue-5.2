@@ -1,4 +1,4 @@
-From b6293c821ea8fa2a631a2112cd86cd435effeb8b Mon Sep 17 00:00:00 2001
+From 42624d6ecc9e97c870901390a84de91bdfa7d1a3 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 3 Dec 2019 14:24:58 +0300
 Subject: [PATCH] btrfs: return error pointer from alloc_test_extent_buffer
@@ -16,12 +16,13 @@ CC: stable@vger.kernel.org # 4.4+
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index eb8bd0258360..2f4802f405a2 100644
+index 6b70bb3ef862..927bb4ce3fa1 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -5074,12 +5074,14 @@ struct extent_buffer *alloc_test_extent_buffer(struct btrfs_fs_info *fs_info,
+@@ -5015,12 +5015,14 @@ struct extent_buffer *alloc_test_extent_buffer(struct btrfs_fs_info *fs_info,
  		return eb;
  	eb = alloc_dummy_extent_buffer(fs_info, start);
  	if (!eb)
@@ -39,10 +40,10 @@ index eb8bd0258360..2f4802f405a2 100644
  	ret = radix_tree_insert(&fs_info->buffer_radix,
  				start >> PAGE_SHIFT, eb);
 diff --git a/fs/btrfs/tests/free-space-tree-tests.c b/fs/btrfs/tests/free-space-tree-tests.c
-index 1a846bf6e197..914eea5ba6a7 100644
+index a90dad166971..4a22cb981a61 100644
 --- a/fs/btrfs/tests/free-space-tree-tests.c
 +++ b/fs/btrfs/tests/free-space-tree-tests.c
-@@ -452,9 +452,9 @@ static int run_test(test_func_t test_func, int bitmaps, u32 sectorsize,
+@@ -462,9 +462,9 @@ static int run_test(test_func_t test_func, int bitmaps, u32 sectorsize,
  	root->fs_info->tree_root = root;
  
  	root->node = alloc_test_extent_buffer(root->fs_info, nodesize);

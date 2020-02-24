@@ -1,4 +1,4 @@
-From 102af9b9922f658f705a4b0deaccabac409131bf Mon Sep 17 00:00:00 2001
+From 808dfdbc0d8d99d9997ae5aed89a512640ec0a5f Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Mon, 7 Oct 2019 12:09:50 -0300
 Subject: [PATCH] media: ti-vpe: vpe: Fix Motion Vector vpdma stride
@@ -20,12 +20,13 @@ Signed-off-by: Benoit Parrot <bparrot@ti.com>
 Acked-by: Nikhil Devshatwar <nikhil.nd@ti.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/ti-vpe/vpe.c b/drivers/media/platform/ti-vpe/vpe.c
-index 60b575bb44c4..5ba72445584d 100644
+index 4867d0ee803a..b34c5d423cb6 100644
 --- a/drivers/media/platform/ti-vpe/vpe.c
 +++ b/drivers/media/platform/ti-vpe/vpe.c
-@@ -1013,11 +1013,14 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
+@@ -1024,11 +1024,14 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
  	dma_addr_t dma_addr;
  	u32 flags = 0;
  	u32 offset = 0;
@@ -40,7 +41,7 @@ index 60b575bb44c4..5ba72445584d 100644
  	} else {
  		/* to incorporate interleaved formats */
  		int plane = fmt->coplanar ? p_data->vb_part : 0;
-@@ -1044,6 +1047,7 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
+@@ -1055,6 +1058,7 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
  		}
  		/* Apply the offset */
  		dma_addr += offset;
@@ -48,7 +49,7 @@ index 60b575bb44c4..5ba72445584d 100644
  	}
  
  	if (q_data->flags & Q_DATA_FRAME_1D)
-@@ -1055,7 +1059,7 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
+@@ -1066,7 +1070,7 @@ static void add_out_dtd(struct vpe_ctx *ctx, int port)
  			   MAX_W, MAX_H);
  
  	vpdma_add_out_dtd(&ctx->desc_list, q_data->width,
@@ -57,7 +58,7 @@ index 60b575bb44c4..5ba72445584d 100644
  			  vpdma_fmt, dma_addr, MAX_OUT_WIDTH_REG1,
  			  MAX_OUT_HEIGHT_REG1, p_data->channel, flags);
  }
-@@ -1074,10 +1078,13 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
+@@ -1085,10 +1089,13 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
  	dma_addr_t dma_addr;
  	u32 flags = 0;
  	u32 offset = 0;
@@ -71,7 +72,7 @@ index 60b575bb44c4..5ba72445584d 100644
  	} else {
  		/* to incorporate interleaved formats */
  		int plane = fmt->coplanar ? p_data->vb_part : 0;
-@@ -1104,6 +1111,7 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
+@@ -1115,6 +1122,7 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
  		}
  		/* Apply the offset */
  		dma_addr += offset;
@@ -79,7 +80,7 @@ index 60b575bb44c4..5ba72445584d 100644
  
  		if (q_data->flags & Q_DATA_INTERLACED_SEQ_TB) {
  			/*
-@@ -1139,10 +1147,10 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
+@@ -1150,10 +1158,10 @@ static void add_in_dtd(struct vpe_ctx *ctx, int port)
  	if (p_data->vb_part && fmt->fourcc == V4L2_PIX_FMT_NV12)
  		frame_height /= 2;
  

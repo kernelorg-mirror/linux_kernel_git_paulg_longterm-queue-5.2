@@ -1,4 +1,4 @@
-From 231ec2f24dad18d021b361045bbd618ba62a274e Mon Sep 17 00:00:00 2001
+From b94b4fe7ad9f13b4a441ae9fb9b7b1e31672f815 Mon Sep 17 00:00:00 2001
 From: Sudip Mukherjee <sudipm.mukherjee@gmail.com>
 Date: Wed, 16 Oct 2019 15:45:39 +0100
 Subject: [PATCH] parport: load lowlevel driver if ports not found
@@ -21,9 +21,10 @@ manually.
 Signed-off-by: Sudip Mukherjee <sudipm.mukherjee@gmail.com>
 Link: https://lore.kernel.org/r/20191016144540.18810-3-sudipm.mukherjee@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/parport/share.c b/drivers/parport/share.c
-index 96538b7975e5..d6920ebeabcd 100644
+index 7b4ee33c1935..15c81cffd2de 100644
 --- a/drivers/parport/share.c
 +++ b/drivers/parport/share.c
 @@ -230,6 +230,18 @@ static int port_check(struct device *dev, void *dev_drv)
@@ -45,7 +46,7 @@ index 96538b7975e5..d6920ebeabcd 100644
  /**
   *	parport_register_driver - register a parallel port device driver
   *	@drv: structure describing the driver
-@@ -279,6 +291,15 @@ int __parport_register_driver(struct parport_driver *drv, struct module *owner,
+@@ -282,6 +294,15 @@ int __parport_register_driver(struct parport_driver *drv, struct module *owner,
  		if (ret)
  			return ret;
  

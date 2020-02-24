@@ -1,4 +1,4 @@
-From 727ea61a5028f8ac96f75ab34cb1b56e63fd9227 Mon Sep 17 00:00:00 2001
+From 3b04cc64ffe9c42ab1dc28ad92bfefb07d236303 Mon Sep 17 00:00:00 2001
 From: "Ben Dooks (Codethink)" <ben.dooks@codethink.co.uk>
 Date: Wed, 16 Oct 2019 12:39:43 +0100
 Subject: [PATCH] Bluetooth: missed cpu_to_le16 conversion in hci_init4_req
@@ -21,9 +21,10 @@ net/bluetooth/hci_core.c:846:28:    got unsigned short [usertype] le_max_tx_time
 
 Signed-off-by: Ben Dooks <ben.dooks@codethink.co.uk>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_core.c b/net/bluetooth/hci_core.c
-index 04bc79359a17..b2559d4bed81 100644
+index b81bf53c5ac4..d0c12010f332 100644
 --- a/net/bluetooth/hci_core.c
 +++ b/net/bluetooth/hci_core.c
 @@ -842,8 +842,8 @@ static int hci_init4_req(struct hci_request *req, unsigned long opt)

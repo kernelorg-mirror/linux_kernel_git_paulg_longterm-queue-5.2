@@ -1,4 +1,4 @@
-From eac9153f2b584c702cea02c1f1a57d85aa9aea42 Mon Sep 17 00:00:00 2001
+From 114755bb0dafb59b4b5f9f5ed5df7615f55f55b2 Mon Sep 17 00:00:00 2001
 From: Song Liu <songliubraving@fb.com>
 Date: Mon, 14 Oct 2019 10:12:23 -0700
 Subject: [PATCH] bpf/stackmap: Fix deadlock with rq_lock in bpf_get_stack()
@@ -113,12 +113,13 @@ int main(int argc, char *argv[])
         return 0;
 }
 ============================ 8< ============================
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/stackmap.c b/kernel/bpf/stackmap.c
-index 052580c33d26..173e983619d7 100644
+index d38e49f943a1..d41d4af5e3f3 100644
 --- a/kernel/bpf/stackmap.c
 +++ b/kernel/bpf/stackmap.c
-@@ -287,7 +287,7 @@ static void stack_map_get_build_id_offset(struct bpf_stack_build_id *id_offs,
+@@ -289,7 +289,7 @@ static void stack_map_get_build_id_offset(struct bpf_stack_build_id *id_offs,
  	bool irq_work_busy = false;
  	struct stack_map_irq_work *work = NULL;
  
@@ -127,7 +128,7 @@ index 052580c33d26..173e983619d7 100644
  		work = this_cpu_ptr(&up_read_work);
  		if (work->irq_work.flags & IRQ_WORK_BUSY)
  			/* cannot queue more up_read, fallback */
-@@ -295,8 +295,9 @@ static void stack_map_get_build_id_offset(struct bpf_stack_build_id *id_offs,
+@@ -297,8 +297,9 @@ static void stack_map_get_build_id_offset(struct bpf_stack_build_id *id_offs,
  	}
  
  	/*

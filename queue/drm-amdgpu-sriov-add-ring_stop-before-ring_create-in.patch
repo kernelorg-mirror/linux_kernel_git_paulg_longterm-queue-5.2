@@ -1,4 +1,4 @@
-From 51c0f58e9f6af3a387d14608033e6796a7ad90ee Mon Sep 17 00:00:00 2001
+From 9f56987b5ef24ed07b0f2425b1b3a18bc5b634b8 Mon Sep 17 00:00:00 2001
 From: Jack Zhang <Jack.Zhang1@amd.com>
 Date: Tue, 10 Sep 2019 12:29:14 +0800
 Subject: [PATCH] drm/amdgpu/sriov: add ring_stop before ring_create in psp v11
@@ -16,12 +16,13 @@ function.
 Signed-off-by: Jack Zhang <Jack.Zhang1@amd.com>
 Reviewed-by: Feifei Xu <Feifei.Xu@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/psp_v11_0.c b/drivers/gpu/drm/amd/amdgpu/psp_v11_0.c
-index 9193f3f87615..64802e88a9a2 100644
+index b91df7bd1d98..d677c4bd6725 100644
 --- a/drivers/gpu/drm/amd/amdgpu/psp_v11_0.c
 +++ b/drivers/gpu/drm/amd/amdgpu/psp_v11_0.c
-@@ -399,6 +399,34 @@ static bool psp_v11_0_support_vmr_ring(struct psp_context *psp)
+@@ -293,6 +293,34 @@ static bool psp_v11_0_support_vmr_ring(struct psp_context *psp)
  	return false;
  }
  
@@ -56,7 +57,7 @@ index 9193f3f87615..64802e88a9a2 100644
  static int psp_v11_0_ring_create(struct psp_context *psp,
  				enum psp_ring_type ring_type)
  {
-@@ -408,6 +436,12 @@ static int psp_v11_0_ring_create(struct psp_context *psp,
+@@ -302,6 +330,12 @@ static int psp_v11_0_ring_create(struct psp_context *psp,
  	struct amdgpu_device *adev = psp->adev;
  
  	if (psp_v11_0_support_vmr_ring(psp)) {
@@ -69,7 +70,7 @@ index 9193f3f87615..64802e88a9a2 100644
  		/* Write low address of the ring to C2PMSG_102 */
  		psp_ring_reg = lower_32_bits(ring->ring_mem_mc_addr);
  		WREG32_SOC15(MP0, 0, mmMP0_SMN_C2PMSG_102, psp_ring_reg);
-@@ -452,33 +486,6 @@ static int psp_v11_0_ring_create(struct psp_context *psp,
+@@ -346,33 +380,6 @@ static int psp_v11_0_ring_create(struct psp_context *psp,
  	return ret;
  }
  

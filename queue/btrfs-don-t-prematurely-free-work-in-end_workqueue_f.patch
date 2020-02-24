@@ -1,4 +1,4 @@
-From 9be490f1e15c34193b1aae17da58e14dd9f55a95 Mon Sep 17 00:00:00 2001
+From 0e9c4510c2731526320023274eddda7853f31ada Mon Sep 17 00:00:00 2001
 From: Omar Sandoval <osandov@fb.com>
 Date: Mon, 16 Sep 2019 11:30:54 -0700
 Subject: [PATCH] btrfs: don't prematurely free work in end_workqueue_fn()
@@ -28,12 +28,13 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Omar Sandoval <osandov@fb.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 402b61bf345c..3895c21853cc 100644
+index 340f5fdb1bc3..c30d6169287e 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -1657,8 +1657,8 @@ static void end_workqueue_fn(struct btrfs_work *work)
+@@ -1693,8 +1693,8 @@ static void end_workqueue_fn(struct btrfs_work *work)
  	bio->bi_status = end_io_wq->status;
  	bio->bi_private = end_io_wq->private;
  	bio->bi_end_io = end_io_wq->end_io;

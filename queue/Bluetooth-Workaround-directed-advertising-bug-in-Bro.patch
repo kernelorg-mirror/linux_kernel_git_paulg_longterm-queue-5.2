@@ -1,4 +1,4 @@
-From 4c371bb95cf06ded80df0e6139fdd77cee1d9a94 Mon Sep 17 00:00:00 2001
+From 9f315b65285a2e4dab2dfba712c4bafb9710b7a0 Mon Sep 17 00:00:00 2001
 From: Szymon Janc <szymon.janc@codecoup.pl>
 Date: Wed, 2 Oct 2019 14:22:43 +0200
 Subject: [PATCH] Bluetooth: Workaround directed advertising bug in Broadcom
@@ -32,12 +32,13 @@ values.
 Signed-off-by: Szymon Janc <szymon.janc@codecoup.pl>
 Tested-by: Sören Beye <linux@hypfer.de>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_conn.c b/net/bluetooth/hci_conn.c
-index ad5b0ac1f9ce..7ff92dd4c53c 100644
+index 15d1cb5aee18..f5c27065ad44 100644
 --- a/net/bluetooth/hci_conn.c
 +++ b/net/bluetooth/hci_conn.c
-@@ -934,6 +934,14 @@ static void hci_req_directed_advertising(struct hci_request *req,
+@@ -931,6 +931,14 @@ static void hci_req_directed_advertising(struct hci_request *req,
  			return;
  
  		memset(&cp, 0, sizeof(cp));

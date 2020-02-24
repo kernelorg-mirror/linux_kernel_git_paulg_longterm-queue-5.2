@@ -1,4 +1,4 @@
-From 91e2f539eeda26ab00bd03fae8dc434c128c85ed Mon Sep 17 00:00:00 2001
+From bf1cfe2d93b6506433e21d30800d6ed0996663e6 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Thu, 24 Oct 2019 18:12:54 +0900
 Subject: [PATCH] perf probe: Fix to show function entry line as probe-able
@@ -21,12 +21,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157190837419.1859.4619125803596816752.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index 929b7c0567f4..063f71da6b63 100644
+index 66f8697cd7a8..41b0650e0d86 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -308,6 +308,28 @@ bool die_is_func_def(Dwarf_Die *dw_die)
+@@ -307,6 +307,28 @@ bool die_is_func_def(Dwarf_Die *dw_die)
  }
  
  /**
@@ -55,7 +56,7 @@ index 929b7c0567f4..063f71da6b63 100644
   * die_is_func_instance - Ensure that this DIE is an instance of a subprogram
   * @dw_die: a DIE
   *
-@@ -713,7 +735,7 @@ static int __die_walk_funclines(Dwarf_Die *sp_die, bool recursive,
+@@ -719,7 +741,7 @@ static int __die_walk_funclines(Dwarf_Die *sp_die, bool recursive,
  	/* Handle function declaration line */
  	fname = dwarf_decl_file(sp_die);
  	if (fname && dwarf_decl_line(sp_die, &lineno) == 0 &&
@@ -65,10 +66,10 @@ index 929b7c0567f4..063f71da6b63 100644
  		if (lw.retval != 0)
  			goto done;
 diff --git a/tools/perf/util/dwarf-aux.h b/tools/perf/util/dwarf-aux.h
-index f204e5892403..506006e0cf66 100644
+index 0489b0cf8e2c..fb6ca502c18e 100644
 --- a/tools/perf/util/dwarf-aux.h
 +++ b/tools/perf/util/dwarf-aux.h
-@@ -29,6 +29,9 @@ int cu_walk_functions_at(Dwarf_Die *cu_die, Dwarf_Addr addr,
+@@ -27,6 +27,9 @@ int cu_walk_functions_at(Dwarf_Die *cu_die, Dwarf_Addr addr,
  /* Get DW_AT_linkage_name (should be NULL for C binary) */
  const char *die_get_linkage_name(Dwarf_Die *dw_die);
  

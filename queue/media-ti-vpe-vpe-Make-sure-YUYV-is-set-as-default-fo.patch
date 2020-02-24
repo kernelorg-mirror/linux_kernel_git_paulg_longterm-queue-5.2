@@ -1,4 +1,4 @@
-From e20b248051ca0f90d84b4d9378e4780bc31f16c6 Mon Sep 17 00:00:00 2001
+From 553d05b51c777ba4858aa9a12348f5c8d0c16f62 Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Mon, 7 Oct 2019 12:09:58 -0300
 Subject: [PATCH] media: ti-vpe: vpe: Make sure YUYV is set as default format
@@ -28,12 +28,13 @@ Fixes: 40cc823f7005 ("media: ti-vpe: Add support for NV21 format")
 Reviewed-by: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/ti-vpe/vpe.c b/drivers/media/platform/ti-vpe/vpe.c
-index d3f1ae8b72fa..7aa83026fb6c 100644
+index e6e7f29b7238..82121ad42c90 100644
 --- a/drivers/media/platform/ti-vpe/vpe.c
 +++ b/drivers/media/platform/ti-vpe/vpe.c
-@@ -2321,7 +2321,7 @@ static int vpe_open(struct file *file)
+@@ -2302,7 +2302,7 @@ static int vpe_open(struct file *file)
  	v4l2_ctrl_handler_setup(hdl);
  
  	s_q_data = &ctx->q_data[Q_DATA_SRC];

@@ -1,4 +1,4 @@
-From 800d3f561659b5436f8c57e7c26dd1f6928b5615 Mon Sep 17 00:00:00 2001
+From 5ea9fd21afbe6eea9c736b4e03e6b81cd1f9ba98 Mon Sep 17 00:00:00 2001
 From: Jin Yao <yao.jin@linux.intel.com>
 Date: Fri, 11 Oct 2019 10:21:22 +0800
 Subject: [PATCH] perf report: Add warning when libunwind not compiled in
@@ -28,12 +28,13 @@ Cc: Kan Liang <kan.liang@linux.intel.com>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/20191011022122.26369-1-yao.jin@linux.intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-report.c b/tools/perf/builtin-report.c
-index aae0e57c60fb..7accaf8ef689 100644
+index 1ca533f06a4c..2642e4190912 100644
 --- a/tools/perf/builtin-report.c
 +++ b/tools/perf/builtin-report.c
-@@ -399,6 +399,13 @@ static int report__setup_sample_type(struct report *rep)
+@@ -385,6 +385,13 @@ static int report__setup_sample_type(struct report *rep)
  				PERF_SAMPLE_BRANCH_ANY))
  		rep->nonany_branch_mode = true;
  

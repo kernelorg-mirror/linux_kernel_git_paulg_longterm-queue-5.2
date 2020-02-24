@@ -1,4 +1,4 @@
-From efcfec579f6139528c9e6925eca2bc4a36da65c6 Mon Sep 17 00:00:00 2001
+From dd8598085ca3ef5096a841db8ad81a6804638e57 Mon Sep 17 00:00:00 2001
 From: "Darrick J. Wong" <darrick.wong@oracle.com>
 Date: Wed, 30 Oct 2019 20:29:48 -0700
 Subject: [PATCH] loop: fix no-unmap write-zeroes request behavior
@@ -20,12 +20,13 @@ Fixes: 19372e2769179dd ("loop: implement REQ_OP_WRITE_ZEROES")
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/loop.c b/drivers/block/loop.c
-index f6f77eaa7217..ef6e251857c8 100644
+index 2f191194d719..76ce623c6326 100644
 --- a/drivers/block/loop.c
 +++ b/drivers/block/loop.c
-@@ -417,18 +417,20 @@ static int lo_read_transfer(struct loop_device *lo, struct request *rq,
+@@ -425,18 +425,20 @@ static int lo_read_transfer(struct loop_device *lo, struct request *rq,
  	return ret;
  }
  
@@ -52,7 +53,7 @@ index f6f77eaa7217..ef6e251857c8 100644
  	if ((!file->f_op->fallocate) || lo->lo_encrypt_key_size) {
  		ret = -EOPNOTSUPP;
  		goto out;
-@@ -596,9 +598,17 @@ static int do_req_filebacked(struct loop_device *lo, struct request *rq)
+@@ -604,9 +606,17 @@ static int do_req_filebacked(struct loop_device *lo, struct request *rq)
  	switch (req_op(rq)) {
  	case REQ_OP_FLUSH:
  		return lo_req_flush(lo, rq);

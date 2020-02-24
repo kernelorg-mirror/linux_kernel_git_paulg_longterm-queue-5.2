@@ -1,4 +1,4 @@
-From f4d99bdfd124823a81878b44b5e8750b97f73902 Mon Sep 17 00:00:00 2001
+From f7abc0dd377de96e6af197499857637884445bbb Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 30 Oct 2019 16:09:21 +0900
 Subject: [PATCH] perf probe: Skip end-of-sequence and non statement lines
@@ -108,12 +108,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157241936090.32002.12156347518596111660.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index ac82fd937e4b..f31001d13bfb 100644
+index 46825deaff57..363371d6823e 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -782,6 +782,7 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
+@@ -759,6 +759,7 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
  	int decl = 0, inl;
  	Dwarf_Die die_mem, *cu_die;
  	size_t nlines, i;
@@ -121,7 +122,7 @@ index ac82fd937e4b..f31001d13bfb 100644
  
  	/* Get the CU die */
  	if (dwarf_tag(rt_die) != DW_TAG_compile_unit) {
-@@ -812,6 +813,12 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
+@@ -789,6 +790,12 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
  				  "Possible error in debuginfo.\n");
  			continue;
  		}

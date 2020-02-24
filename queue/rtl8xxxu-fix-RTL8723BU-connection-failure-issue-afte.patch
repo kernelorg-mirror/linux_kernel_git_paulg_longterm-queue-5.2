@@ -1,4 +1,4 @@
-From 0eeb91ade90ce06d2fa1e2fcb55e3316b64c203c Mon Sep 17 00:00:00 2001
+From 28f761995d8139ea1eb4c2bf1cfa2279054f91da Mon Sep 17 00:00:00 2001
 From: Chris Chiu <chiu@endlessm.com>
 Date: Wed, 16 Oct 2019 09:54:08 +0800
 Subject: [PATCH] rtl8xxxu: fix RTL8723BU connection failure issue after warm
@@ -22,12 +22,13 @@ RTL8723BU to do full initialization without checking MAC status.
 Signed-off-by: Chris Chiu <chiu@endlessm.com>
 Signed-off-by: Jes Sorensen <Jes.Sorensen@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu.h b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu.h
-index 22e95b11bfbb..6598c8d786ea 100644
+index ade057d868f7..5e9ce03067de 100644
 --- a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu.h
 +++ b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu.h
-@@ -1425,6 +1425,7 @@ struct rtl8xxxu_fileops {
+@@ -1341,6 +1341,7 @@ struct rtl8xxxu_fileops {
  	u8 has_s0s1:1;
  	u8 has_tx_report:1;
  	u8 gen2_thermal_meter:1;
@@ -36,10 +37,10 @@ index 22e95b11bfbb..6598c8d786ea 100644
  	u32 adda_1t_path_on;
  	u32 adda_2t_path_on_a;
 diff --git a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_8723b.c b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_8723b.c
-index d15dde388435..a71e1816e632 100644
+index 3adb1d3d47ac..730d6d48b3d2 100644
 --- a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_8723b.c
 +++ b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_8723b.c
-@@ -1668,6 +1668,7 @@ struct rtl8xxxu_fileops rtl8723bu_fops = {
+@@ -1665,6 +1665,7 @@ struct rtl8xxxu_fileops rtl8723bu_fops = {
  	.has_s0s1 = 1,
  	.has_tx_report = 1,
  	.gen2_thermal_meter = 1,
@@ -48,10 +49,10 @@ index d15dde388435..a71e1816e632 100644
  	.adda_1t_path_on = 0x01c00014,
  	.adda_2t_path_on_a = 0x01c00014,
 diff --git a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_core.c b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_core.c
-index 1e3b71626f1b..f982f91b8bb6 100644
+index 4a559c37e208..0791192579cb 100644
 --- a/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_core.c
 +++ b/drivers/net/wireless/realtek/rtl8xxxu/rtl8xxxu_core.c
-@@ -3900,6 +3900,9 @@ static int rtl8xxxu_init_device(struct ieee80211_hw *hw)
+@@ -3901,6 +3901,9 @@ static int rtl8xxxu_init_device(struct ieee80211_hw *hw)
  	else
  		macpower = true;
  

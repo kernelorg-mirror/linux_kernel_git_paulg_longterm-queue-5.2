@@ -1,4 +1,4 @@
-From bedf9fc01ff1f40cfd1a79ccacedd9f3cd8e652a Mon Sep 17 00:00:00 2001
+From 7a807dd8ef023e3d9ad624aa1440d55a3856e6cf Mon Sep 17 00:00:00 2001
 From: Adrian Hunter <adrian.hunter@intel.com>
 Date: Tue, 17 Dec 2019 11:53:48 +0200
 Subject: [PATCH] mmc: sdhci: Workaround broken command queuing on Intel GLK
@@ -14,12 +14,13 @@ Signed-off-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191217095349.14592-1-adrian.hunter@intel.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci-pci-core.c b/drivers/mmc/host/sdhci-pci-core.c
-index acefb76b4e15..5091e2c1c0e5 100644
+index 267b90374fa4..8542158f67d0 100644
 --- a/drivers/mmc/host/sdhci-pci-core.c
 +++ b/drivers/mmc/host/sdhci-pci-core.c
-@@ -27,6 +27,7 @@
+@@ -26,6 +26,7 @@
  #include <linux/mmc/slot-gpio.h>
  #include <linux/mmc/sdhci-pci-data.h>
  #include <linux/acpi.h>
@@ -27,7 +28,7 @@ index acefb76b4e15..5091e2c1c0e5 100644
  
  #ifdef CONFIG_X86
  #include <asm/iosf_mbi.h>
-@@ -783,11 +784,18 @@ static int byt_emmc_probe_slot(struct sdhci_pci_slot *slot)
+@@ -782,11 +783,18 @@ static int byt_emmc_probe_slot(struct sdhci_pci_slot *slot)
  	return 0;
  }
  

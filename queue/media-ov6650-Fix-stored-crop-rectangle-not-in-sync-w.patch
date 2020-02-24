@@ -1,4 +1,4 @@
-From 1463b371aff0682c70141f7521db13cc4bbf3016 Mon Sep 17 00:00:00 2001
+From bc4ecc553f1f0001572b8a1ee2402c04f36c6b9f Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Tue, 3 Sep 2019 17:11:44 -0300
 Subject: [PATCH] media: ov6650: Fix stored crop rectangle not in sync with
@@ -27,12 +27,13 @@ Fixes: 2f6e2404799a ("[media] SoC Camera: add driver for OV6650 sensor")
 Signed-off-by: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/ov6650.c b/drivers/media/i2c/ov6650.c
-index 126a662be301..16887049f0cd 100644
+index 974ab37b95eb..48fc948e33ad 100644
 --- a/drivers/media/i2c/ov6650.c
 +++ b/drivers/media/i2c/ov6650.c
-@@ -491,6 +491,7 @@ static int ov6650_set_selection(struct v4l2_subdev *sd,
+@@ -481,6 +481,7 @@ static int ov6650_set_selection(struct v4l2_subdev *sd,
  
  	ret = ov6650_reg_write(client, REG_HSTRT, sel->r.left >> 1);
  	if (!ret) {
@@ -40,7 +41,7 @@ index 126a662be301..16887049f0cd 100644
  		priv->rect.left = sel->r.left;
  		ret = ov6650_reg_write(client, REG_HSTOP,
  				       (sel->r.left + sel->r.width) >> 1);
-@@ -500,6 +501,7 @@ static int ov6650_set_selection(struct v4l2_subdev *sd,
+@@ -490,6 +491,7 @@ static int ov6650_set_selection(struct v4l2_subdev *sd,
  		ret = ov6650_reg_write(client, REG_VSTRT, sel->r.top >> 1);
  	}
  	if (!ret) {

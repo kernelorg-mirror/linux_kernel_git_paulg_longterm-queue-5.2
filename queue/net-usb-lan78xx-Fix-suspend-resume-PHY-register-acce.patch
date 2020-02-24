@@ -1,4 +1,4 @@
-From 20032b63586ac6c28c936dff696981159913a13f Mon Sep 17 00:00:00 2001
+From 83945b6e8888fe8f6ee73df41e37a6cc692793bd Mon Sep 17 00:00:00 2001
 From: Cristian Birsan <cristian.birsan@microchip.com>
 Date: Thu, 12 Dec 2019 13:52:47 +0200
 Subject: [PATCH] net: usb: lan78xx: Fix suspend/resume PHY register access
@@ -16,12 +16,13 @@ allow correct handling of suspend/resume.
 Fixes: ce85e13ad6ef ("lan78xx: Update to use phylib instead of mii_if_info.")
 Signed-off-by: Cristian Birsan <cristian.birsan@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index cf1f3f0a4b9b..d7bf1918ca62 100644
+index 7dd6289b1ffc..5195747d7135 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -1808,6 +1808,7 @@ static int lan78xx_mdio_init(struct lan78xx_net *dev)
+@@ -1809,6 +1809,7 @@ static int lan78xx_mdio_init(struct lan78xx_net *dev)
  	dev->mdiobus->read = lan78xx_mdiobus_read;
  	dev->mdiobus->write = lan78xx_mdiobus_write;
  	dev->mdiobus->name = "lan78xx-mdiobus";

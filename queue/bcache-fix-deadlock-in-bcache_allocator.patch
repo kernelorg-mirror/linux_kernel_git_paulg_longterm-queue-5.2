@@ -1,4 +1,4 @@
-From 84c529aea182939e68f618ed9813740c9165c7eb Mon Sep 17 00:00:00 2001
+From d0176a0399a7bf0f2b9eacd54a84c859781910c9 Mon Sep 17 00:00:00 2001
 From: Andrea Righi <andrea.righi@canonical.com>
 Date: Wed, 13 Nov 2019 16:03:21 +0800
 Subject: [PATCH] bcache: fix deadlock in bcache_allocator
@@ -42,6 +42,7 @@ BugLink: https://bugs.launchpad.net/bugs/1796292
 Signed-off-by: Andrea Righi <andrea.righi@canonical.com>
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/alloc.c b/drivers/md/bcache/alloc.c
 index 6f776823b9ba..a1df0d95151c 100644
@@ -60,10 +61,10 @@ index 6f776823b9ba..a1df0d95151c 100644
  	}
  out:
 diff --git a/drivers/md/bcache/bcache.h b/drivers/md/bcache/bcache.h
-index 3653faf3bf48..50241e045c70 100644
+index e30a983a68cd..a45c2f91ec2b 100644
 --- a/drivers/md/bcache/bcache.h
 +++ b/drivers/md/bcache/bcache.h
-@@ -978,7 +978,7 @@ bool bch_cached_dev_error(struct cached_dev *dc);
+@@ -977,7 +977,7 @@ bool bch_cached_dev_error(struct cached_dev *dc);
  __printf(2, 3)
  bool bch_cache_set_error(struct cache_set *c, const char *fmt, ...);
  
@@ -73,10 +74,10 @@ index 3653faf3bf48..50241e045c70 100644
  
  extern struct workqueue_struct *bcache_wq;
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index 623fdaf10c4c..d1352fcc6ff2 100644
+index 966eec851f95..7415ce647479 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -530,12 +530,29 @@ static void prio_io(struct cache *ca, uint64_t bucket, int op,
+@@ -527,12 +527,29 @@ static void prio_io(struct cache *ca, uint64_t bucket, int op,
  	closure_sync(cl);
  }
  
@@ -107,7 +108,7 @@ index 623fdaf10c4c..d1352fcc6ff2 100644
  	closure_init_stack(&cl);
  
  	lockdep_assert_held(&ca->set->bucket_lock);
-@@ -545,9 +562,6 @@ void bch_prio_write(struct cache *ca)
+@@ -542,9 +559,6 @@ void bch_prio_write(struct cache *ca)
  	atomic_long_add(ca->sb.bucket_size * prio_buckets(ca),
  			&ca->meta_sectors_written);
  
@@ -117,7 +118,7 @@ index 623fdaf10c4c..d1352fcc6ff2 100644
  	for (i = prio_buckets(ca) - 1; i >= 0; --i) {
  		long bucket;
  		struct prio_set *p = ca->disk_buckets;
-@@ -565,7 +579,7 @@ void bch_prio_write(struct cache *ca)
+@@ -562,7 +576,7 @@ void bch_prio_write(struct cache *ca)
  		p->magic	= pset_magic(&ca->sb);
  		p->csum		= bch_crc64(&p->magic, bucket_bytes(ca) - 8);
  
@@ -126,7 +127,7 @@ index 623fdaf10c4c..d1352fcc6ff2 100644
  		BUG_ON(bucket == -1);
  
  		mutex_unlock(&ca->set->bucket_lock);
-@@ -594,6 +608,7 @@ void bch_prio_write(struct cache *ca)
+@@ -591,6 +605,7 @@ void bch_prio_write(struct cache *ca)
  
  		ca->prio_last_buckets[i] = ca->prio_buckets[i];
  	}
@@ -134,7 +135,7 @@ index 623fdaf10c4c..d1352fcc6ff2 100644
  }
  
  static void prio_read(struct cache *ca, uint64_t bucket)
-@@ -1964,7 +1979,7 @@ static int run_cache_set(struct cache_set *c)
+@@ -1894,7 +1909,7 @@ static int run_cache_set(struct cache_set *c)
  
  		mutex_lock(&c->bucket_lock);
  		for_each_cache(ca, c, i)

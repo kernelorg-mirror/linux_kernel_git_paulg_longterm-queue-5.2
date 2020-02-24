@@ -1,4 +1,4 @@
-From c3314a74f86dc00827e0945c8e5039fc3aebaa3c Mon Sep 17 00:00:00 2001
+From ef9db3b03d2c30c23325772d322836d7a2fc4a1a Mon Sep 17 00:00:00 2001
 From: Jin Yao <yao.jin@linux.intel.com>
 Date: Wed, 8 Jan 2020 03:17:45 +0800
 Subject: [PATCH] perf report: Fix no libunwind compiled warning break s390
@@ -29,12 +29,13 @@ Cc: Kan Liang <kan.liang@linux.intel.com>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/20200107191745.18415-1-yao.jin@linux.intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-report.c b/tools/perf/builtin-report.c
-index 627bb6570988..9483b3f0cae3 100644
+index 2642e4190912..abd6779435d8 100644
 --- a/tools/perf/builtin-report.c
 +++ b/tools/perf/builtin-report.c
-@@ -412,10 +412,10 @@ static int report__setup_sample_type(struct report *rep)
+@@ -385,10 +385,10 @@ static int report__setup_sample_type(struct report *rep)
  				PERF_SAMPLE_BRANCH_ANY))
  		rep->nonany_branch_mode = true;
  

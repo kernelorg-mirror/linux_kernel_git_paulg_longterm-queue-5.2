@@ -1,4 +1,4 @@
-From 61c03b631b74a38ab53753f3ee971a55886d4843 Mon Sep 17 00:00:00 2001
+From c3043c4ca35b31fd1d6c5db8d81e745d943f1dbd Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Thu, 17 Oct 2019 22:46:56 -0300
 Subject: [PATCH] media: st-mipid02: add a check for devm_gpiod_get_optional
@@ -12,12 +12,13 @@ Add a check to fix the problem.
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/st-mipid02.c b/drivers/media/i2c/st-mipid02.c
-index 81285b8d5cfb..003ba22334cd 100644
+index 9369f38dbf3d..26c368a4ac8a 100644
 --- a/drivers/media/i2c/st-mipid02.c
 +++ b/drivers/media/i2c/st-mipid02.c
-@@ -971,6 +971,11 @@ static int mipid02_probe(struct i2c_client *client)
+@@ -929,6 +929,11 @@ static int mipid02_probe(struct i2c_client *client)
  	bridge->reset_gpio = devm_gpiod_get_optional(dev, "reset",
  						     GPIOD_OUT_HIGH);
  

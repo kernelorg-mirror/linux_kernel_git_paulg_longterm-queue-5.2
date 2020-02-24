@@ -1,4 +1,4 @@
-From df4a3e7f88e3b0d7ae46d70b9ff8e3c0ea730785 Mon Sep 17 00:00:00 2001
+From 986a4089b6b15dded997f37687d8f011d9bf873d Mon Sep 17 00:00:00 2001
 From: Pi-Hsun Shih <pihsun@chromium.org>
 Date: Sun, 10 Nov 2019 07:29:10 +0100
 Subject: [PATCH] media: v4l2-ctrl: Lock main_hdl on operations of
@@ -21,12 +21,13 @@ requests_queued list) when doing list operations on the
 Signed-off-by: Pi-Hsun Shih <pihsun@chromium.org>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/v4l2-core/v4l2-ctrls.c b/drivers/media/v4l2-core/v4l2-ctrls.c
-index a565ae3ba7e4..2928c5e0a73d 100644
+index 4d385489be6d..11bd94a3e38d 100644
 --- a/drivers/media/v4l2-core/v4l2-ctrls.c
 +++ b/drivers/media/v4l2-core/v4l2-ctrls.c
-@@ -3302,6 +3302,7 @@ static void v4l2_ctrl_request_queue(struct media_request_object *obj)
+@@ -2976,6 +2976,7 @@ static void v4l2_ctrl_request_queue(struct media_request_object *obj)
  	struct v4l2_ctrl_handler *prev_hdl = NULL;
  	struct v4l2_ctrl_ref *ref_ctrl, *ref_ctrl_prev = NULL;
  
@@ -34,7 +35,7 @@ index a565ae3ba7e4..2928c5e0a73d 100644
  	if (list_empty(&main_hdl->requests_queued))
  		goto queue;
  
-@@ -3333,18 +3334,22 @@ static void v4l2_ctrl_request_queue(struct media_request_object *obj)
+@@ -3007,18 +3008,22 @@ static void v4l2_ctrl_request_queue(struct media_request_object *obj)
  queue:
  	list_add_tail(&hdl->requests_queued, &main_hdl->requests_queued);
  	hdl->request_is_queued = true;
@@ -57,7 +58,7 @@ index a565ae3ba7e4..2928c5e0a73d 100644
  }
  
  static void v4l2_ctrl_request_release(struct media_request_object *obj)
-@@ -4298,9 +4303,11 @@ void v4l2_ctrl_request_complete(struct media_request *req,
+@@ -3894,9 +3899,11 @@ void v4l2_ctrl_request_complete(struct media_request *req,
  		v4l2_ctrl_unlock(ctrl);
  	}
  

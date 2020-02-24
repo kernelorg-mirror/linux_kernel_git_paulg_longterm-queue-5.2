@@ -1,4 +1,4 @@
-From c5aaa8be29b25dfe1731e9a8b19fd91b7b789ee3 Mon Sep 17 00:00:00 2001
+From 60b59713cc9527723080443bc8ba37b48bd3ca68 Mon Sep 17 00:00:00 2001
 From: Wang Xuerui <wangxuerui@qiniu.com>
 Date: Fri, 15 Nov 2019 09:28:02 +0200
 Subject: [PATCH] iwlwifi: mvm: fix unaligned read of rx_pkt_status
@@ -17,12 +17,13 @@ problem. No other unaligned accesses are spotted yet.
 Signed-off-by: Wang Xuerui <wangxuerui@qiniu.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/rx.c b/drivers/net/wireless/intel/iwlwifi/mvm/rx.c
-index 0ad8ed23a455..5ee33c8ae9d2 100644
+index fbd3014e8b82..a231c5a82b60 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/rx.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/rx.c
-@@ -60,6 +60,7 @@
+@@ -57,6 +57,7 @@
   * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
   * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   *****************************************************************************/
@@ -30,7 +31,7 @@ index 0ad8ed23a455..5ee33c8ae9d2 100644
  #include <linux/etherdevice.h>
  #include <linux/skbuff.h>
  #include "iwl-trans.h"
-@@ -357,7 +358,7 @@ void iwl_mvm_rx_rx_mpdu(struct iwl_mvm *mvm, struct napi_struct *napi,
+@@ -355,7 +356,7 @@ void iwl_mvm_rx_rx_mpdu(struct iwl_mvm *mvm, struct napi_struct *napi,
  	rx_res = (struct iwl_rx_mpdu_res_start *)pkt->data;
  	hdr = (struct ieee80211_hdr *)(pkt->data + sizeof(*rx_res));
  	len = le16_to_cpu(rx_res->byte_count);

@@ -1,4 +1,4 @@
-From ca1aa2818a53875cfdd175fb5e9a2984e997cce9 Mon Sep 17 00:00:00 2001
+From d7ad73e2cc700aaab5a0329aa48b01bad473b232 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 6 Dec 2019 09:37:18 -0500
 Subject: [PATCH] btrfs: do not leak reloc root if we fail to read the fs root
@@ -17,12 +17,13 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index d897a8e5e430..c58245797f30 100644
+index eee169bf828d..2a2426e0e765 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -4552,6 +4552,7 @@ int btrfs_recover_relocation(struct btrfs_root *root)
+@@ -4553,6 +4553,7 @@ int btrfs_recover_relocation(struct btrfs_root *root)
  		fs_root = read_fs_root(fs_info, reloc_root->root_key.offset);
  		if (IS_ERR(fs_root)) {
  			err = PTR_ERR(fs_root);

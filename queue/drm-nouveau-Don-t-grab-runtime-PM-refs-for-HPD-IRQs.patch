@@ -1,4 +1,4 @@
-From 09e530657e1c982d3dbc5e4302bf9207950c3d0a Mon Sep 17 00:00:00 2001
+From 55c306f44bd83446d44d98442b2edb05427270d8 Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Wed, 3 Jul 2019 18:35:37 -0400
 Subject: [PATCH] drm/nouveau: Don't grab runtime PM refs for HPD IRQs
@@ -30,12 +30,13 @@ Reviewed-by: Ben Skeggs <bskeggs@redhat.com>
 Reviewed-by: Sean Paul <sean@poorly.run>
 Signed-off-by: Lyude Paul <lyude@redhat.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191022023641.8026-10-lyude@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/nouveau_connector.c b/drivers/gpu/drm/nouveau/nouveau_connector.c
-index 3a5db17bc5c7..5b413588b823 100644
+index f69ff22beee0..3a14365e3d23 100644
 --- a/drivers/gpu/drm/nouveau/nouveau_connector.c
 +++ b/drivers/gpu/drm/nouveau/nouveau_connector.c
-@@ -1130,6 +1130,16 @@ nouveau_connector_hotplug(struct nvif_notify *notify)
+@@ -1129,6 +1129,16 @@ nouveau_connector_hotplug(struct nvif_notify *notify)
  	const char *name = connector->name;
  	struct nouveau_encoder *nv_encoder;
  	int ret;
@@ -52,7 +53,7 @@ index 3a5db17bc5c7..5b413588b823 100644
  
  	ret = pm_runtime_get(drm->dev->dev);
  	if (ret == 0) {
-@@ -1150,25 +1160,16 @@ nouveau_connector_hotplug(struct nvif_notify *notify)
+@@ -1149,25 +1159,16 @@ nouveau_connector_hotplug(struct nvif_notify *notify)
  		return NVIF_NOTIFY_DROP;
  	}
  

@@ -1,4 +1,4 @@
-From 089b3f61ecfc43ca4ea26d595e1d31ead6de3f7b Mon Sep 17 00:00:00 2001
+From 8acd24c81118805374431d77917c58ae89873dcb Mon Sep 17 00:00:00 2001
 From: Pascal Paillet <p.paillet@st.com>
 Date: Wed, 13 Nov 2019 11:27:37 +0100
 Subject: [PATCH] regulator: core: Let boot-on regulators be powered off
@@ -16,12 +16,13 @@ Fixes: 05f224ca6693 ("regulator: core: Clean enabling always-on regulators + the
 Signed-off-by: Pascal Paillet <p.paillet@st.com>
 Link: https://lore.kernel.org/r/20191113102737.27831-1-p.paillet@st.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index a5b2a9b02108..5e6c629806e4 100644
+index fe1d8618fc7e..40abd7746f51 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -1403,7 +1403,9 @@ static int set_machine_constraints(struct regulator_dev *rdev,
+@@ -1400,7 +1400,9 @@ static int set_machine_constraints(struct regulator_dev *rdev,
  			rdev_err(rdev, "failed to enable\n");
  			return ret;
  		}

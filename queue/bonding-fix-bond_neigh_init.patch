@@ -1,4 +1,4 @@
-From 9e99bfefdbce2e23ef37487a3bcb4adf90a791d1 Mon Sep 17 00:00:00 2001
+From 0f4e4aaf0040b04f480c842ae8aef8ca8490e7e9 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 7 Dec 2019 14:10:34 -0800
 Subject: [PATCH] bonding: fix bond_neigh_init()
@@ -114,12 +114,13 @@ Cc: Jay Vosburgh <j.vosburgh@gmail.com>
 Cc: Veaceslav Falico <vfalico@gmail.com>
 Cc: Andy Gospodarek <andy@greyhouse.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index 6c72623e48e5..041aa9649dfc 100644
+index 567f05f864b6..965c46073860 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -3702,24 +3702,35 @@ static int bond_neigh_init(struct neighbour *n)
+@@ -3629,24 +3629,35 @@ static int bond_neigh_init(struct neighbour *n)
  	const struct net_device_ops *slave_ops;
  	struct neigh_parms parms;
  	struct slave *slave;

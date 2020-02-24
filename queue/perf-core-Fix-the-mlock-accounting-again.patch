@@ -1,4 +1,4 @@
-From 36b3db03b4741b8935b68fffc7e69951d8d70a89 Mon Sep 17 00:00:00 2001
+From 0ce3eb5dd5ff68b63ef99ec1f9ece7082ef362a0 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Fri, 15 Nov 2019 18:08:18 +0200
 Subject: [PATCH] perf/core: Fix the mlock accounting, again
@@ -40,12 +40,13 @@ Cc: Stephane Eranian <eranian@google.com>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: Vince Weaver <vincent.weaver@maine.edu>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 00a014670ed0..8f66a4833ded 100644
+index 3a8550af689d..b077b6b3af97 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -5607,10 +5607,8 @@ static void perf_mmap_close(struct vm_area_struct *vma)
+@@ -5522,10 +5522,8 @@ static void perf_mmap_close(struct vm_area_struct *vma)
  		perf_pmu_output_stop(event);
  
  		/* now it's safe to free the pages */

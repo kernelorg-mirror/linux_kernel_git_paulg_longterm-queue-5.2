@@ -1,4 +1,4 @@
-From f394722fb0d0f701119368959d7cd0ecbc46363a Mon Sep 17 00:00:00 2001
+From f101718b3900dbdcc6f11a5efd2f1d3a4c624c97 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 7 Dec 2019 12:23:21 -0800
 Subject: [PATCH] neighbour: remove neigh_cleanup() method
@@ -15,12 +15,13 @@ It is time to remove this stuff.
 Fixes: b63b70d87741 ("IPoIB: Use a private hash table for path lookup in xmit path")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index fcb7c2f7f001..6c72623e48e5 100644
+index b7ea57a7f260..567f05f864b6 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -3712,18 +3712,10 @@ static int bond_neigh_init(struct neighbour *n)
+@@ -3639,18 +3639,10 @@ static int bond_neigh_init(struct neighbour *n)
  		return 0;
  
  	parms.neigh_setup = NULL;
@@ -40,7 +41,7 @@ index fcb7c2f7f001..6c72623e48e5 100644
  		return 0;
  
 diff --git a/include/net/neighbour.h b/include/net/neighbour.h
-index 6ad9ad47a9c5..8ec77bfdc1a4 100644
+index b8452cc0e059..5e679c8dae0b 100644
 --- a/include/net/neighbour.h
 +++ b/include/net/neighbour.h
 @@ -72,7 +72,6 @@ struct neigh_parms {
@@ -52,7 +53,7 @@ index 6ad9ad47a9c5..8ec77bfdc1a4 100644
  
  	void	*sysctl_table;
 diff --git a/net/core/neighbour.c b/net/core/neighbour.c
-index 652da6369037..920784a9b7ff 100644
+index 5bb0a1aee50e..134c51ce1cb7 100644
 --- a/net/core/neighbour.c
 +++ b/net/core/neighbour.c
 @@ -98,9 +98,6 @@ static int neigh_blackhole(struct neighbour *neigh, struct sk_buff *skb)

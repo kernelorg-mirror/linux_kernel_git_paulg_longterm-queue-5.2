@@ -1,4 +1,4 @@
-From b6f3320b1d5267e7b583a6d0c88dda518101740c Mon Sep 17 00:00:00 2001
+From a18f72899fd7f27757fc77366f8aee871af08144 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Mon, 9 Dec 2019 13:45:54 +0800
 Subject: [PATCH] sctp: fully initialize v4 addr in some functions
@@ -56,9 +56,10 @@ Reported-by: syzbot+6dcbfea81cd3d4dd0b02@syzkaller.appspotmail.com
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Acked-by: Neil Horman <nhorman@tuxdriver.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/protocol.c b/net/sctp/protocol.c
-index fbbf19128c2d..78af2fcf90cc 100644
+index e2b4a440416b..015c81ac6fe5 100644
 --- a/net/sctp/protocol.c
 +++ b/net/sctp/protocol.c
 @@ -227,6 +227,7 @@ static void sctp_v4_from_skb(union sctp_addr *addr, struct sk_buff *skb,

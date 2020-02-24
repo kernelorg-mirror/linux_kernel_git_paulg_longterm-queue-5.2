@@ -1,4 +1,4 @@
-From e1444e9b0424c70def6352580762d660af50e03f Mon Sep 17 00:00:00 2001
+From b69708cf45070e761d5b200fd81840bced3b541e Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 22 Sep 2019 04:41:23 -0300
 Subject: [PATCH] media: cx88: Fix some error handling path in
@@ -18,12 +18,13 @@ This way, the error handling path in more in line with 'cx8800_finidev()'
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/pci/cx88/cx88-video.c b/drivers/media/pci/cx88/cx88-video.c
-index dcc0f02aeb70..b8abcd550604 100644
+index 3b49ebb21b13..ee614eb4aa46 100644
 --- a/drivers/media/pci/cx88/cx88-video.c
 +++ b/drivers/media/pci/cx88/cx88-video.c
-@@ -1277,7 +1277,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
+@@ -1303,7 +1303,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
  	core = cx88_core_get(dev->pci);
  	if (!core) {
  		err = -EINVAL;
@@ -32,7 +33,7 @@ index dcc0f02aeb70..b8abcd550604 100644
  	}
  	dev->core = core;
  
-@@ -1323,7 +1323,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
+@@ -1349,7 +1349,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
  				       cc->step, cc->default_value);
  		if (!vc) {
  			err = core->audio_hdl.error;
@@ -41,7 +42,7 @@ index dcc0f02aeb70..b8abcd550604 100644
  		}
  		vc->priv = (void *)cc;
  	}
-@@ -1337,7 +1337,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
+@@ -1363,7 +1363,7 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
  				       cc->step, cc->default_value);
  		if (!vc) {
  			err = core->video_hdl.error;
@@ -50,7 +51,7 @@ index dcc0f02aeb70..b8abcd550604 100644
  		}
  		vc->priv = (void *)cc;
  		if (vc->id == V4L2_CID_CHROMA_AGC)
-@@ -1509,11 +1509,14 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
+@@ -1526,11 +1526,14 @@ static int cx8800_initdev(struct pci_dev *pci_dev,
  
  fail_unreg:
  	cx8800_unregister_video(dev);

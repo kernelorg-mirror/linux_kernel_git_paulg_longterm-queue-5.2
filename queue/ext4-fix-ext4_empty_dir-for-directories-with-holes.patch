@@ -1,4 +1,4 @@
-From 64d4ce892383b2ad6d782e080d25502f91bf2a38 Mon Sep 17 00:00:00 2001
+From 0eb21f9828dbd55ae6af91db9d13f5bcef487c40 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Mon, 2 Dec 2019 18:02:12 +0100
 Subject: [PATCH] ext4: fix ext4_empty_dir() for directories with holes
@@ -18,12 +18,13 @@ Fixes: 4e19d6b65fb4 ("ext4: allow directory holes")
 Signed-off-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191202170213.4761-2-jack@suse.cz
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index a856997d87b5..9e6d14748b5a 100644
+index 447974a4fe66..0146ceb40631 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -2822,7 +2822,7 @@ bool ext4_empty_dir(struct inode *inode)
+@@ -2784,7 +2784,7 @@ bool ext4_empty_dir(struct inode *inode)
  {
  	unsigned int offset;
  	struct buffer_head *bh;
@@ -32,7 +33,7 @@ index a856997d87b5..9e6d14748b5a 100644
  	struct super_block *sb;
  
  	if (ext4_has_inline_data(inode)) {
-@@ -2847,19 +2847,25 @@ bool ext4_empty_dir(struct inode *inode)
+@@ -2809,19 +2809,25 @@ bool ext4_empty_dir(struct inode *inode)
  		return true;
  
  	de = (struct ext4_dir_entry_2 *) bh->b_data;
@@ -67,7 +68,7 @@ index a856997d87b5..9e6d14748b5a 100644
  			unsigned int lblock;
  			brelse(bh);
  			lblock = offset >> EXT4_BLOCK_SIZE_BITS(sb);
-@@ -2870,12 +2876,11 @@ bool ext4_empty_dir(struct inode *inode)
+@@ -2832,12 +2838,11 @@ bool ext4_empty_dir(struct inode *inode)
  			}
  			if (IS_ERR(bh))
  				return true;
@@ -82,7 +83,7 @@ index a856997d87b5..9e6d14748b5a 100644
  			offset = (offset | (sb->s_blocksize - 1)) + 1;
  			continue;
  		}
-@@ -2884,7 +2889,6 @@ bool ext4_empty_dir(struct inode *inode)
+@@ -2846,7 +2851,6 @@ bool ext4_empty_dir(struct inode *inode)
  			return false;
  		}
  		offset += ext4_rec_len_from_disk(de->rec_len, sb->s_blocksize);

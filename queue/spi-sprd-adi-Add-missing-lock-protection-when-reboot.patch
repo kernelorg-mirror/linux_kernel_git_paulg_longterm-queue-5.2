@@ -1,4 +1,4 @@
-From 91ea1d70607e374b014b4b9bea771ce661f9f64b Mon Sep 17 00:00:00 2001
+From 8ce00797e5cf6a14caf631c76a4983002c3b434a Mon Sep 17 00:00:00 2001
 From: Lingling Xu <ling_ling.xu@unisoc.com>
 Date: Mon, 28 Oct 2019 18:10:30 +0800
 Subject: [PATCH] spi: sprd: adi: Add missing lock protection when rebooting
@@ -13,12 +13,13 @@ Signed-off-by: Lingling Xu <ling_ling.xu@unisoc.com>
 Signed-off-by: Baolin Wang <baolin.wang@linaro.org>
 Link: https://lore.kernel.org/r/7b04711127434555e3a1a86bc6be99860cd86668.1572257085.git.baolin.wang@linaro.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-sprd-adi.c b/drivers/spi/spi-sprd-adi.c
-index 9a051286f120..9613cfe3c0a2 100644
+index df5960bddfe6..f1fc2bde6ef3 100644
 --- a/drivers/spi/spi-sprd-adi.c
 +++ b/drivers/spi/spi-sprd-adi.c
-@@ -393,6 +393,9 @@ static int sprd_adi_restart_handler(struct notifier_block *this,
+@@ -367,6 +367,9 @@ static int sprd_adi_restart_handler(struct notifier_block *this,
  	val |= BIT_WDG_RUN | BIT_WDG_RST;
  	sprd_adi_write(sadi, sadi->slave_pbase + REG_WDG_CTRL, val);
  

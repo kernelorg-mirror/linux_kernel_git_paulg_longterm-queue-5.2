@@ -1,4 +1,4 @@
-From dee36a2abb67c175265d49b9a8c7dfa564463d9a Mon Sep 17 00:00:00 2001
+From 682236c4f1ce265a37ca605284662317bfc9eb09 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 30 Oct 2019 16:09:49 +0900
 Subject: [PATCH] perf probe: Skip overlapped location on searching variables
@@ -54,12 +54,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157241938927.32002.4026859017790562751.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 582f8c34d93a..9ecea45da4ca 100644
+index 4379e473df92..d52f39603b0e 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -1428,6 +1428,18 @@ static int collect_variables_cb(Dwarf_Die *die_mem, void *data)
+@@ -1400,6 +1400,18 @@ static int collect_variables_cb(Dwarf_Die *die_mem, void *data)
  	return DIE_FIND_CB_END;
  }
  
@@ -78,7 +79,7 @@ index 582f8c34d93a..9ecea45da4ca 100644
  /* Add a found vars into available variables list */
  static int add_available_vars(Dwarf_Die *sc_die, struct probe_finder *pf)
  {
-@@ -1438,6 +1450,14 @@ static int add_available_vars(Dwarf_Die *sc_die, struct probe_finder *pf)
+@@ -1410,6 +1422,14 @@ static int add_available_vars(Dwarf_Die *sc_die, struct probe_finder *pf)
  	Dwarf_Die die_mem;
  	int ret;
  

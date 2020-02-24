@@ -1,4 +1,4 @@
-From 90c9e4a4dba9f4de331372e745fb1991c1faa598 Mon Sep 17 00:00:00 2001
+From 7ae0ed0cd48fb48234c720008e33d49985298473 Mon Sep 17 00:00:00 2001
 From: Sakari Ailus <sakari.ailus@linux.intel.com>
 Date: Fri, 11 Oct 2019 08:16:02 -0300
 Subject: [PATCH] media: smiapp: Register sensor after enabling runtime PM on
@@ -13,12 +13,13 @@ sub-device.
 
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/smiapp/smiapp-core.c b/drivers/media/i2c/smiapp/smiapp-core.c
-index 19d722aa1e9b..6d4b749b48b4 100644
+index 2d78e846d822..b7889bc2390f 100644
 --- a/drivers/media/i2c/smiapp/smiapp-core.c
 +++ b/drivers/media/i2c/smiapp/smiapp-core.c
-@@ -3059,19 +3059,23 @@ static int smiapp_probe(struct i2c_client *client)
+@@ -3102,19 +3102,23 @@ static int smiapp_probe(struct i2c_client *client,
  	if (rval < 0)
  		goto out_media_entity_cleanup;
  

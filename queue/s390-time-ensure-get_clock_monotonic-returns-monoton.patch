@@ -1,4 +1,4 @@
-From 011620688a71f2f1fe9901dbc2479a7c01053196 Mon Sep 17 00:00:00 2001
+From 2337b162031ccf2d83ed0d6b625266d57feacc90 Mon Sep 17 00:00:00 2001
 From: Heiko Carstens <heiko.carstens@de.ibm.com>
 Date: Tue, 29 Oct 2019 14:09:47 +0100
 Subject: [PATCH] s390/time: ensure get_clock_monotonic() returns monotonic
@@ -15,9 +15,10 @@ values handle disabling preemption within the function itself.
 
 Signed-off-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/include/asm/timex.h b/arch/s390/include/asm/timex.h
-index 0f5320617cc4..6da8885251d6 100644
+index 64539c221672..0f12a3f91282 100644
 --- a/arch/s390/include/asm/timex.h
 +++ b/arch/s390/include/asm/timex.h
 @@ -10,8 +10,9 @@
@@ -31,7 +32,7 @@ index 0f5320617cc4..6da8885251d6 100644
  
  /* The value of the TOD clock for 1.1.1970. */
  #define TOD_UNIX_EPOCH 0x7d91048bca000000ULL
-@@ -185,15 +186,18 @@ extern unsigned char tod_clock_base[16] __aligned(8);
+@@ -186,15 +187,18 @@ extern unsigned char tod_clock_base[16] __aligned(8);
  /**
   * get_clock_monotonic - returns current time in clock rate units
   *

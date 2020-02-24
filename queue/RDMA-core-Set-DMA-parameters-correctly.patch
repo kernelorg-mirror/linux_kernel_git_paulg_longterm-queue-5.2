@@ -1,4 +1,4 @@
-From c9121262d57b8a3be4f08073546436ba0128ca6a Mon Sep 17 00:00:00 2001
+From 709927a3fa104f1cb739095c2163a04cb05b738a Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Fri, 25 Oct 2019 15:58:30 -0700
 Subject: [PATCH] RDMA/core: Set DMA parameters correctly
@@ -14,12 +14,13 @@ Fixes: d10bcf947a3e ("RDMA/umem: Combine contiguous PAGE_SIZE regions in SGEs")
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/device.c b/drivers/infiniband/core/device.c
-index eb35b663a742..a93c23867fb5 100644
+index 156d210de195..ee12ba03b17b 100644
 --- a/drivers/infiniband/core/device.c
 +++ b/drivers/infiniband/core/device.c
-@@ -1196,9 +1196,21 @@ static void setup_dma_device(struct ib_device *device)
+@@ -1190,9 +1190,21 @@ static void setup_dma_device(struct ib_device *device)
  		WARN_ON_ONCE(!parent);
  		device->dma_device = parent;
  	}

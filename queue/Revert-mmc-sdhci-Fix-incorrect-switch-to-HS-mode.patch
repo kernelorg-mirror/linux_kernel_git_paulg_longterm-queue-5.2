@@ -1,4 +1,4 @@
-From 07bcc411567cb96f9d1fc84fff8d387118a2920d Mon Sep 17 00:00:00 2001
+From a61e35dfd77b628440093f94fadc1b04feada9c3 Mon Sep 17 00:00:00 2001
 From: Faiz Abbas <faiz_abbas@ti.com>
 Date: Thu, 28 Nov 2019 16:34:22 +0530
 Subject: [PATCH] Revert "mmc: sdhci: Fix incorrect switch to HS mode"
@@ -19,12 +19,13 @@ Signed-off-by: Faiz Abbas <faiz_abbas@ti.com>
 Acked-by: Adrian Hunter <adrian.hunter@intel.com>
 Link: https://lore.kernel.org/r/20191128110422.25917-1-faiz_abbas@ti.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci.c b/drivers/mmc/host/sdhci.c
-index 3140fe2e5dba..296d955ede59 100644
+index e41ccb836538..a76c29988667 100644
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
-@@ -1882,9 +1882,7 @@ void sdhci_set_uhs_signaling(struct sdhci_host *host, unsigned timing)
+@@ -1849,9 +1849,7 @@ void sdhci_set_uhs_signaling(struct sdhci_host *host, unsigned timing)
  		ctrl_2 |= SDHCI_CTRL_UHS_SDR104;
  	else if (timing == MMC_TIMING_UHS_SDR12)
  		ctrl_2 |= SDHCI_CTRL_UHS_SDR12;

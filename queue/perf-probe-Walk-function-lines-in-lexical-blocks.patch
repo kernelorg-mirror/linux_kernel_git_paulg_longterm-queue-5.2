@@ -1,4 +1,4 @@
-From acb6a7047ac2146b723fef69ee1ab6b7143546bf Mon Sep 17 00:00:00 2001
+From 6b5a76d7a7b45cab0b114151f5fee492111084e7 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Thu, 24 Oct 2019 18:12:45 +0900
 Subject: [PATCH] perf probe: Walk function lines in lexical blocks
@@ -24,12 +24,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157190836514.1859.15996864849678136353.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index 2ec24c3bed44..929b7c0567f4 100644
+index 4ddb772a9bab..cee04e2ac8a9 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -678,10 +678,9 @@ static int __die_walk_funclines_cb(Dwarf_Die *in_die, void *data)
+@@ -677,10 +677,9 @@ static int __die_walk_funclines_cb(Dwarf_Die *in_die, void *data)
  			if (lw->retval != 0)
  				return DIE_FIND_CB_END;
  		}
@@ -42,7 +43,7 @@ index 2ec24c3bed44..929b7c0567f4 100644
  
  	if (addr) {
  		fname = dwarf_decl_file(in_die);
-@@ -728,6 +727,10 @@ static int __die_walk_culines_cb(Dwarf_Die *sp_die, void *data)
+@@ -727,6 +726,10 @@ static int __die_walk_culines_cb(Dwarf_Die *sp_die, void *data)
  {
  	struct __line_walk_param *lw = data;
  
@@ -53,7 +54,7 @@ index 2ec24c3bed44..929b7c0567f4 100644
  	lw->retval = __die_walk_funclines(sp_die, true, lw->callback, lw->data);
  	if (lw->retval != 0)
  		return DWARF_CB_ABORT;
-@@ -817,8 +820,9 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
+@@ -816,8 +819,9 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
  	 */
  	if (rt_die != cu_die)
  		/*

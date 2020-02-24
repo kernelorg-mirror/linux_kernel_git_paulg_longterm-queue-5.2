@@ -1,4 +1,4 @@
-From 581738a681b6faae5725c2555439189ca81c0f1f Mon Sep 17 00:00:00 2001
+From 985ecfb8939b88bb403a4f518e6f305e8e6a8408 Mon Sep 17 00:00:00 2001
 From: Yonghong Song <yhs@fb.com>
 Date: Thu, 21 Nov 2019 09:06:50 -0800
 Subject: [PATCH] bpf: Provide better register bounds after jmp32 instructions
@@ -78,12 +78,13 @@ Suggested-by: Alexei Starovoitov <ast@kernel.org>
 Signed-off-by: Yonghong Song <yhs@fb.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/20191121170650.449030-1-yhs@fb.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/verifier.c b/kernel/bpf/verifier.c
-index 9f59f7a19dd0..fc85714428c7 100644
+index 11528bdaa9dc..438614c503c7 100644
 --- a/kernel/bpf/verifier.c
 +++ b/kernel/bpf/verifier.c
-@@ -1007,6 +1007,17 @@ static void __reg_bound_offset(struct bpf_reg_state *reg)
+@@ -918,6 +918,17 @@ static void __reg_bound_offset(struct bpf_reg_state *reg)
  						 reg->umax_value));
  }
  
@@ -101,7 +102,7 @@ index 9f59f7a19dd0..fc85714428c7 100644
  /* Reset the min/max bounds of a register */
  static void __mark_reg_unbounded(struct bpf_reg_state *reg)
  {
-@@ -5589,6 +5600,10 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
+@@ -4696,6 +4707,10 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
  	/* We might have learned some bits from the bounds. */
  	__reg_bound_offset(false_reg);
  	__reg_bound_offset(true_reg);
@@ -112,7 +113,7 @@ index 9f59f7a19dd0..fc85714428c7 100644
  	/* Intersecting with the old var_off might have improved our bounds
  	 * slightly.  e.g. if umax was 0x7f...f and var_off was (0; 0xf...fc),
  	 * then new var_off is (0; 0x7f...fc) which improves our umax.
-@@ -5698,6 +5713,10 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
+@@ -4805,6 +4820,10 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
  	/* We might have learned some bits from the bounds. */
  	__reg_bound_offset(false_reg);
  	__reg_bound_offset(true_reg);

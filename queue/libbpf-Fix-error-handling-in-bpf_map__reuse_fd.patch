@@ -1,4 +1,4 @@
-From d1b4574a4b86565325ef2e545eda8dfc9aa07c60 Mon Sep 17 00:00:00 2001
+From 96e54c1ac5b8cfc86511826c6827f718d7f9a043 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Sat, 2 Nov 2019 12:09:37 +0100
 Subject: [PATCH] libbpf: Fix error handling in bpf_map__reuse_fd()
@@ -17,12 +17,13 @@ Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Andrii Nakryiko <andriin@fb.com>
 Link: https://lore.kernel.org/bpf/157269297769.394725.12634985106772698611.stgit@toke.dk
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/bpf/libbpf.c b/tools/lib/bpf/libbpf.c
-index c80f316f1320..36152c8729ea 100644
+index 0ccf6aa533ae..88d506951b07 100644
 --- a/tools/lib/bpf/libbpf.c
 +++ b/tools/lib/bpf/libbpf.c
-@@ -1917,16 +1917,22 @@ int bpf_map__reuse_fd(struct bpf_map *map, int fd)
+@@ -1503,16 +1503,22 @@ int bpf_map__reuse_fd(struct bpf_map *map, int fd)
  		return -errno;
  
  	new_fd = open("/", O_RDONLY | O_CLOEXEC);
@@ -48,7 +49,7 @@ index c80f316f1320..36152c8729ea 100644
  	free(map->name);
  
  	map->fd = new_fd;
-@@ -1945,7 +1951,7 @@ int bpf_map__reuse_fd(struct bpf_map *map, int fd)
+@@ -1531,7 +1537,7 @@ int bpf_map__reuse_fd(struct bpf_map *map, int fd)
  	close(new_fd);
  err_free_new_name:
  	free(new_name);

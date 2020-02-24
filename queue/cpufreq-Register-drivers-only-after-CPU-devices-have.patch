@@ -1,4 +1,4 @@
-From 46770be0cf94149ca48be87719bda1d951066644 Mon Sep 17 00:00:00 2001
+From 64737b4bb33c9197e9fc0f41332e75743aa3d27b Mon Sep 17 00:00:00 2001
 From: Viresh Kumar <viresh.kumar@linaro.org>
 Date: Thu, 14 Nov 2019 09:06:17 +0530
 Subject: [PATCH] cpufreq: Register drivers only after CPU devices have been
@@ -40,12 +40,13 @@ Co-developed-by: Amit Kucheria <amit.kucheria@linaro.org>
 Signed-off-by: Viresh Kumar <viresh.kumar@linaro.org>
 Tested-by: Amit Kucheria <amit.kucheria@linaro.org>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
-index 0a10cf9d0b1a..7fc1a686f2f6 100644
+index 21f3b861fb8c..0c888531474f 100644
 --- a/drivers/cpufreq/cpufreq.c
 +++ b/drivers/cpufreq/cpufreq.c
-@@ -2637,6 +2637,13 @@ int cpufreq_register_driver(struct cpufreq_driver *driver_data)
+@@ -2574,6 +2574,13 @@ int cpufreq_register_driver(struct cpufreq_driver *driver_data)
  	if (cpufreq_disabled())
  		return -ENODEV;
  

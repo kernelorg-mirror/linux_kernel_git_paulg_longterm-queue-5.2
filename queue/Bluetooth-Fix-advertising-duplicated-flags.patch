@@ -1,4 +1,4 @@
-From 6012b9346d8959194c239fd60a62dfec98d43048 Mon Sep 17 00:00:00 2001
+From 4d54c0e82fcae2046177d4f3384a8e7fc440f698 Mon Sep 17 00:00:00 2001
 From: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
 Date: Sun, 3 Nov 2019 23:58:15 +0200
 Subject: [PATCH] Bluetooth: Fix advertising duplicated flags
@@ -21,12 +21,13 @@ should not attempt to add it again otherwise it can cause duplication:
 
 Signed-off-by: Luiz Augusto von Dentz <luiz.von.dentz@intel.com>
 Signed-off-by: Johan Hedberg <johan.hedberg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_request.c b/net/bluetooth/hci_request.c
-index ba99c292cf04..2a1b64dbf76e 100644
+index e9a95ed65491..367be6f02166 100644
 --- a/net/bluetooth/hci_request.c
 +++ b/net/bluetooth/hci_request.c
-@@ -1273,6 +1273,14 @@ static u8 create_instance_adv_data(struct hci_dev *hdev, u8 instance, u8 *ptr)
+@@ -1258,6 +1258,14 @@ static u8 create_instance_adv_data(struct hci_dev *hdev, u8 instance, u8 *ptr)
  
  	instance_flags = get_adv_instance_flags(hdev, instance);
  
@@ -41,7 +42,7 @@ index ba99c292cf04..2a1b64dbf76e 100644
  	/* The Add Advertising command allows userspace to set both the general
  	 * and limited discoverable flags.
  	 */
-@@ -1305,6 +1313,7 @@ static u8 create_instance_adv_data(struct hci_dev *hdev, u8 instance, u8 *ptr)
+@@ -1290,6 +1298,7 @@ static u8 create_instance_adv_data(struct hci_dev *hdev, u8 instance, u8 *ptr)
  		}
  	}
  

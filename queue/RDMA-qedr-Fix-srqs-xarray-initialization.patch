@@ -1,4 +1,4 @@
-From 73ab512f720298aabe23b34110e3f6a8545b0ba5 Mon Sep 17 00:00:00 2001
+From af6a99c02758f2f1c1935d18333a51416d84fd78 Mon Sep 17 00:00:00 2001
 From: Michal Kalderon <michal.kalderon@marvell.com>
 Date: Sun, 27 Oct 2019 22:04:48 +0200
 Subject: [PATCH] RDMA/qedr: Fix srqs xarray initialization
@@ -15,12 +15,13 @@ Link: https://lore.kernel.org/r/20191027200451.28187-2-michal.kalderon@marvell.c
 Signed-off-by: Ariel Elior <ariel.elior@marvell.com>
 Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/qedr/main.c b/drivers/infiniband/hw/qedr/main.c
-index 5136b835e1ba..aa0bda428690 100644
+index 586c0bd7aa4a..51173d9046a8 100644
 --- a/drivers/infiniband/hw/qedr/main.c
 +++ b/drivers/infiniband/hw/qedr/main.c
-@@ -357,6 +357,7 @@ static int qedr_alloc_resources(struct qedr_dev *dev)
+@@ -354,6 +354,7 @@ static int qedr_alloc_resources(struct qedr_dev *dev)
  		return -ENOMEM;
  
  	spin_lock_init(&dev->sgid_lock);

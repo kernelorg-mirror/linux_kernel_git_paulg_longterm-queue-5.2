@@ -1,4 +1,4 @@
-From 2708e876272d89bbbff811d12834adbeef85f022 Mon Sep 17 00:00:00 2001
+From 4568a97495f3795689d852293828a09011928119 Mon Sep 17 00:00:00 2001
 From: Brian Masney <masneyb@onstation.org>
 Date: Wed, 14 Aug 2019 20:48:46 -0400
 Subject: [PATCH] drm/bridge: analogix-anx78xx: silence -EPROBE_DEFER warnings
@@ -12,9 +12,10 @@ Signed-off-by: Brian Masney <masneyb@onstation.org>
 Reviewed-by: Linus Walleij <linus.walleij@linaro.org>
 Signed-off-by: Andrzej Hajda <a.hajda@samsung.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190815004854.19860-4-masneyb@onstation.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/bridge/analogix-anx78xx.c b/drivers/gpu/drm/bridge/analogix-anx78xx.c
-index 898204b67d21..5efadb82bdc4 100644
+index 6bcc36e77c65..6545548d22d2 100644
 --- a/drivers/gpu/drm/bridge/analogix-anx78xx.c
 +++ b/drivers/gpu/drm/bridge/analogix-anx78xx.c
 @@ -716,7 +716,9 @@ static int anx78xx_init_pdata(struct anx78xx *anx78xx)
@@ -28,7 +29,7 @@ index 898204b67d21..5efadb82bdc4 100644
  		return PTR_ERR(pdata->dvdd10);
  	}
  
-@@ -1334,7 +1336,9 @@ static int anx78xx_i2c_probe(struct i2c_client *client,
+@@ -1333,7 +1335,9 @@ static int anx78xx_i2c_probe(struct i2c_client *client,
  
  	err = anx78xx_init_pdata(anx78xx);
  	if (err) {

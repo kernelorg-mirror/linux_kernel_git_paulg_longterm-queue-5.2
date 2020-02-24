@@ -1,4 +1,4 @@
-From 75d27ea1abf7af3cc2cdec3513e74f52191605c8 Mon Sep 17 00:00:00 2001
+From 548c9a833019db5a4098b3e4343f00fd544a26a7 Mon Sep 17 00:00:00 2001
 From: Adrian Hunter <adrian.hunter@intel.com>
 Date: Tue, 17 Dec 2019 11:53:49 +0200
 Subject: [PATCH] mmc: sdhci: Add a quirk for broken command queuing
@@ -17,12 +17,13 @@ Signed-off-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191217095349.14592-2-adrian.hunter@intel.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci.c b/drivers/mmc/host/sdhci.c
-index 42a9c8179da7..1b1c26da3fe0 100644
+index c5a9f4e62440..ee7bbd475ccc 100644
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
-@@ -3767,6 +3767,9 @@ int sdhci_setup_host(struct sdhci_host *host)
+@@ -3738,6 +3738,9 @@ int sdhci_setup_host(struct sdhci_host *host)
  		       mmc_hostname(mmc), host->version);
  	}
  
@@ -33,10 +34,10 @@ index 42a9c8179da7..1b1c26da3fe0 100644
  		host->flags |= SDHCI_USE_SDMA;
  	else if (!(host->caps & SDHCI_CAN_DO_SDMA))
 diff --git a/drivers/mmc/host/sdhci.h b/drivers/mmc/host/sdhci.h
-index 0ed3e0eaef5f..fe83ece6965b 100644
+index b258748e97de..1a506672bea8 100644
 --- a/drivers/mmc/host/sdhci.h
 +++ b/drivers/mmc/host/sdhci.h
-@@ -409,6 +409,8 @@ struct sdhci_host {
+@@ -408,6 +408,8 @@ struct sdhci_host {
  #define SDHCI_QUIRK_BROKEN_CARD_DETECTION		(1<<15)
  /* Controller reports inverted write-protect state */
  #define SDHCI_QUIRK_INVERTED_WRITE_PROTECT		(1<<16)

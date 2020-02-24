@@ -1,4 +1,4 @@
-From 86c0bf8539e7f46d91bd105e55eda96e0064caef Mon Sep 17 00:00:00 2001
+From 9d17d1d282619bdc4caaa99d57818d3532843653 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 30 Oct 2019 16:09:40 +0900
 Subject: [PATCH] perf probe: Fix to show calling lines of inlined functions
@@ -75,12 +75,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157241937995.32002.17899884017011512577.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index ac1289043204..5544bfbd0f6c 100644
+index 2c95c2b6bbe7..46825deaff57 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -784,7 +784,7 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
+@@ -754,7 +754,7 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
  	Dwarf_Lines *lines;
  	Dwarf_Line *line;
  	Dwarf_Addr addr;
@@ -89,7 +90,7 @@ index ac1289043204..5544bfbd0f6c 100644
  	int lineno, ret = 0;
  	int decl = 0, inl;
  	Dwarf_Die die_mem, *cu_die;
-@@ -835,13 +835,21 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
+@@ -798,13 +798,21 @@ int die_walk_lines(Dwarf_Die *rt_die, line_walk_callback_t callback, void *data)
  			 */
  			if (!dwarf_haspc(rt_die, addr))
  				continue;

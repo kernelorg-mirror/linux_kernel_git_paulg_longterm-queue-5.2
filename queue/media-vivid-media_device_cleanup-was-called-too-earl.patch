@@ -1,4 +1,4 @@
-From 8ffd573c25e5fac1daeeffc592e2ed6bc6a3d947 Mon Sep 17 00:00:00 2001
+From 630ff80a029d46edc561aabf4e14866e4402c744 Mon Sep 17 00:00:00 2001
 From: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Date: Sat, 2 Nov 2019 14:35:41 -0300
 Subject: [PATCH] media: vivid: media_device_cleanup was called too early
@@ -73,12 +73,13 @@ guaranteed that the mutex is valid whenever v4l2_release is called.
 
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/vivid/vivid-core.c b/drivers/media/platform/vivid/vivid-core.c
-index dadfc59c92c5..b204c636dba6 100644
+index 7047df6f0e0e..9ffb2645c3d4 100644
 --- a/drivers/media/platform/vivid/vivid-core.c
 +++ b/drivers/media/platform/vivid/vivid-core.c
-@@ -648,6 +648,9 @@ static void vivid_dev_release(struct v4l2_device *v4l2_dev)
+@@ -618,6 +618,9 @@ static void vivid_dev_release(struct v4l2_device *v4l2_dev)
  
  	vivid_free_controls(dev);
  	v4l2_device_unregister(&dev->v4l2_dev);
@@ -88,7 +89,7 @@ index dadfc59c92c5..b204c636dba6 100644
  	vfree(dev->scaled_line);
  	vfree(dev->blended_line);
  	vfree(dev->edid);
-@@ -1755,7 +1758,6 @@ static int vivid_remove(struct platform_device *pdev)
+@@ -1550,7 +1553,6 @@ static int vivid_remove(struct platform_device *pdev)
  
  #ifdef CONFIG_MEDIA_CONTROLLER
  		media_device_unregister(&dev->mdev);

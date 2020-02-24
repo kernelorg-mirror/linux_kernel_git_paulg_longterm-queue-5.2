@@ -1,4 +1,4 @@
-From 07066d9dc3d2326fbad8f7b0cb0120cff7b7dedb Mon Sep 17 00:00:00 2001
+From d8bb81f87ad5140c9dd83b731697de3f83cdfe1f Mon Sep 17 00:00:00 2001
 From: Manjunath Patil <manjunath.b.patil@oracle.com>
 Date: Sat, 5 Oct 2019 08:20:03 -0700
 Subject: [PATCH] ixgbe: protect TX timestamping from API misuse
@@ -20,12 +20,13 @@ Similar-to:
 Signed-off-by: Manjunath Patil <manjunath.b.patil@oracle.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c b/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
-index b22baea9d39b..1129ae70d5fb 100644
+index f9f473ae4abe..7fce21bf9fbb 100644
 --- a/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
 +++ b/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
-@@ -8649,7 +8649,8 @@ netdev_tx_t ixgbe_xmit_frame_ring(struct sk_buff *skb,
+@@ -8633,7 +8633,8 @@ netdev_tx_t ixgbe_xmit_frame_ring(struct sk_buff *skb,
  
  	if (unlikely(skb_shinfo(skb)->tx_flags & SKBTX_HW_TSTAMP) &&
  	    adapter->ptp_clock) {

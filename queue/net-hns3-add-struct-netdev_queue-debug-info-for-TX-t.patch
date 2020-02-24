@@ -1,4 +1,4 @@
-From 647522a5ef6401dcdb8ec417421e43fb21910167 Mon Sep 17 00:00:00 2001
+From 7fd58971b48a23181b1231e69f35b5b2a2e7f276 Mon Sep 17 00:00:00 2001
 From: Yunsheng Lin <linyunsheng@huawei.com>
 Date: Thu, 31 Oct 2019 19:23:17 +0800
 Subject: [PATCH] net: hns3: add struct netdev_queue debug info for TX timeout
@@ -15,12 +15,13 @@ hns3_get_tx_timeo_queue_info().
 Signed-off-by: Yunsheng Lin <linyunsheng@huawei.com>
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-index 0fdd684a8524..23bdfe8583da 100644
+index f1e0c16263a4..7f8a2d66f821 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-@@ -1792,6 +1792,9 @@ static bool hns3_get_tx_timeo_queue_info(struct net_device *ndev)
+@@ -1676,6 +1676,9 @@ static bool hns3_get_tx_timeo_queue_info(struct net_device *ndev)
  		    time_after(jiffies,
  			       (trans_start + ndev->watchdog_timeo))) {
  			timeout_queue = i;

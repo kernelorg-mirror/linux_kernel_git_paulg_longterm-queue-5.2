@@ -1,4 +1,4 @@
-From b167191e2a851cb2e4c6ef8b91c83ff73ef41872 Mon Sep 17 00:00:00 2001
+From fb638ff5b69396d0bf1e4df7b4b452eb8e519013 Mon Sep 17 00:00:00 2001
 From: Alexander Lobakin <alobakin@dlink.ru>
 Date: Wed, 27 Nov 2019 12:41:23 +0300
 Subject: [PATCH] net: wireless: intel: iwlwifi: fix GRO_NORMAL packet stalling
@@ -38,12 +38,13 @@ Reported-by: Nicholas Johnson <nicholas.johnson-opensource@outlook.com.au>
 Tested-by: Nicholas Johnson <nicholas.johnson-opensource@outlook.com.au>
 Reviewed-by: Edward Cree <ecree@solarflare.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/pcie/rx.c b/drivers/net/wireless/intel/iwlwifi/pcie/rx.c
-index a4d325fcf94a..452da44a21e0 100644
+index e5220905dff1..af18b435e564 100644
 --- a/drivers/net/wireless/intel/iwlwifi/pcie/rx.c
 +++ b/drivers/net/wireless/intel/iwlwifi/pcie/rx.c
-@@ -1421,6 +1421,7 @@ static struct iwl_rx_mem_buffer *iwl_pcie_get_rxb(struct iwl_trans *trans,
+@@ -1429,6 +1429,7 @@ static struct iwl_rx_mem_buffer *iwl_pcie_get_rxb(struct iwl_trans *trans,
  static void iwl_pcie_rx_handle(struct iwl_trans *trans, int queue)
  {
  	struct iwl_trans_pcie *trans_pcie = IWL_TRANS_GET_PCIE_TRANS(trans);
@@ -51,7 +52,7 @@ index a4d325fcf94a..452da44a21e0 100644
  	struct iwl_rxq *rxq;
  	u32 r, i, count = 0;
  	bool emergency = false;
-@@ -1526,8 +1527,16 @@ static void iwl_pcie_rx_handle(struct iwl_trans *trans, int queue)
+@@ -1534,8 +1535,16 @@ static void iwl_pcie_rx_handle(struct iwl_trans *trans, int queue)
  	if (unlikely(emergency && count))
  		iwl_pcie_rxq_alloc_rbs(trans, GFP_ATOMIC, rxq);
  

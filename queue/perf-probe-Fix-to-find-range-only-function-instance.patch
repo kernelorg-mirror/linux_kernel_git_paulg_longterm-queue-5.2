@@ -1,4 +1,4 @@
-From b77afa1f810f37bd8a36cb1318178dfe2d7af6b6 Mon Sep 17 00:00:00 2001
+From 2698db083dbec99ba6568e4df0456240cda83214 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Thu, 24 Oct 2019 18:12:36 +0900
 Subject: [PATCH] perf probe: Fix to find range-only function instance
@@ -18,12 +18,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157190835669.1859.8368628035930950596.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index df6cee5c071f..2ec24c3bed44 100644
+index 218bfea8f8a8..4ddb772a9bab 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -318,10 +318,14 @@ bool die_is_func_def(Dwarf_Die *dw_die)
+@@ -317,10 +317,14 @@ bool die_is_func_def(Dwarf_Die *dw_die)
  bool die_is_func_instance(Dwarf_Die *dw_die)
  {
  	Dwarf_Addr tmp;

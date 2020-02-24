@@ -1,4 +1,4 @@
-From 9f918a728cf86b2757b6a7025e1f46824bfe3155 Mon Sep 17 00:00:00 2001
+From 29f53d9c2b1f718bab244666f97454a84cb3ac62 Mon Sep 17 00:00:00 2001
 From: Lukasz Majewski <lukma@denx.de>
 Date: Wed, 25 Sep 2019 11:11:42 +0200
 Subject: [PATCH] spi: Add call to spi_slave_abort() function when spidev
@@ -24,9 +24,10 @@ Signed-off-by: Mark Brown <broonie@kernel.org>
 Reported-by: kbuild test robot <lkp@intel.com>
 Link: https://lore.kernel.org/r/20190925091143.15468-2-lukma@denx.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
-index 255786f2e844..3ea9d8a3e6e8 100644
+index 422bac8cc3e0..8368a30413a2 100644
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c
 @@ -627,6 +627,9 @@ static int spidev_release(struct inode *inode, struct file *filp)

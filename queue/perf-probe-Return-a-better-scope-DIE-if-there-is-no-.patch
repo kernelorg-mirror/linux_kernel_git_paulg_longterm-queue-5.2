@@ -1,4 +1,4 @@
-From c701636aeec4c173208697d68da6e4271125564b Mon Sep 17 00:00:00 2001
+From c7bb62909c43dd3a8c0aacb8c1a46185ad7ff14b Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 5 Nov 2019 09:16:49 +0900
 Subject: [PATCH] perf probe: Return a better scope DIE if there is no best
@@ -37,12 +37,13 @@ Cc: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Cc: Tom Zanussi <tom.zanussi@linux.intel.com>
 Link: http://lore.kernel.org/lkml/157291300887.19771.14936015360963292236.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 88e17a4f5ac3..582f8c34d93a 100644
+index d52f39603b0e..6ef738baed4e 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -744,6 +744,16 @@ static int find_best_scope_cb(Dwarf_Die *fn_die, void *data)
+@@ -750,6 +750,16 @@ static int find_best_scope_cb(Dwarf_Die *fn_die, void *data)
  	return 0;
  }
  
@@ -59,7 +60,7 @@ index 88e17a4f5ac3..582f8c34d93a 100644
  /* Find an appropriate scope fits to given conditions */
  static Dwarf_Die *find_best_scope(struct probe_finder *pf, Dwarf_Die *die_mem)
  {
-@@ -755,8 +765,13 @@ static Dwarf_Die *find_best_scope(struct probe_finder *pf, Dwarf_Die *die_mem)
+@@ -761,8 +771,13 @@ static Dwarf_Die *find_best_scope(struct probe_finder *pf, Dwarf_Die *die_mem)
  		.die_mem = die_mem,
  		.found = false,
  	};

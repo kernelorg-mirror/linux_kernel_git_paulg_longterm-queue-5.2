@@ -1,4 +1,4 @@
-From 649cd16c438f51d4cd777e71ca1f47f6e0c5e65d Mon Sep 17 00:00:00 2001
+From a3c109618826dd06c16f4198c25ee4d007bc4efa Mon Sep 17 00:00:00 2001
 From: Yang Yingliang <yangyingliang@huawei.com>
 Date: Tue, 24 Sep 2019 06:49:04 -0300
 Subject: [PATCH] media: flexcop-usb: fix NULL-ptr deref in
@@ -16,9 +16,10 @@ and return failed to avoid using this NULL pointer.
 Signed-off-by: Yang Yingliang <yangyingliang@huawei.com>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/usb/b2c2/flexcop-usb.c b/drivers/media/usb/b2c2/flexcop-usb.c
-index 1826ff825c2e..4bf85e9b78b8 100644
+index 1a801dc286f8..d1331f828108 100644
 --- a/drivers/media/usb/b2c2/flexcop-usb.c
 +++ b/drivers/media/usb/b2c2/flexcop-usb.c
 @@ -504,7 +504,13 @@ static int flexcop_usb_transfer_init(struct flexcop_usb *fc_usb)

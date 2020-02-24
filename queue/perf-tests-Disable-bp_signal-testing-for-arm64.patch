@@ -1,4 +1,4 @@
-From 6a5f3d94cb69a185b921cb92c39888dc31009acb Mon Sep 17 00:00:00 2001
+From 01c0ccd5806e37b0adb948a61960e32253895bb3 Mon Sep 17 00:00:00 2001
 From: Leo Yan <leo.yan@linaro.org>
 Date: Fri, 18 Oct 2019 16:55:31 +0800
 Subject: [PATCH] perf tests: Disable bp_signal testing for arm64
@@ -65,12 +65,13 @@ Cc: Souptick Joarder <jrdr.linux@gmail.com>
 Cc: Will Deacon <will@kernel.org>
 Link: http://lore.kernel.org/lkml/20191018085531.6348-3-leo.yan@linaro.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/tests/bp_signal.c b/tools/perf/tests/bp_signal.c
-index c1c2c13de254..166f411568a5 100644
+index 910e25e64188..6cf00650602e 100644
 --- a/tools/perf/tests/bp_signal.c
 +++ b/tools/perf/tests/bp_signal.c
-@@ -49,14 +49,6 @@ asm (
+@@ -48,14 +48,6 @@ asm (
  	"__test_function:\n"
  	"incq (%rdi)\n"
  	"ret\n");
@@ -85,7 +86,7 @@ index c1c2c13de254..166f411568a5 100644
  #else
  static void __test_function(volatile long *ptr)
  {
-@@ -302,10 +294,15 @@ bool test__bp_signal_is_supported(void)
+@@ -301,10 +293,15 @@ bool test__bp_signal_is_supported(void)
  	 * stepping into the SIGIO handler and getting stuck on the
  	 * breakpointed instruction.
  	 *

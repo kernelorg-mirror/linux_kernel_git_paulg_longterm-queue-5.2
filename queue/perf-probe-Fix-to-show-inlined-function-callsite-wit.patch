@@ -1,4 +1,4 @@
-From 18e21eb671dc87a4f0546ba505a89ea93598a634 Mon Sep 17 00:00:00 2001
+From 24e2c3260d791636c9b2a6a3c9c2dccf41a0b0a7 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 25 Oct 2019 17:47:01 +0900
 Subject: [PATCH] perf probe: Fix to show inlined function callsite without
@@ -88,12 +88,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157199322107.8075.12659099000567865708.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index 063f71da6b63..e0c507d6b3b4 100644
+index 2bad0e368149..2c95c2b6bbe7 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -695,7 +695,7 @@ static int __die_walk_funclines_cb(Dwarf_Die *in_die, void *data)
+@@ -672,7 +672,7 @@ static int __die_walk_funclines_cb(Dwarf_Die *in_die, void *data)
  	if (dwarf_tag(in_die) == DW_TAG_inlined_subroutine) {
  		fname = die_get_call_file(in_die);
  		lineno = die_get_call_lineno(in_die);

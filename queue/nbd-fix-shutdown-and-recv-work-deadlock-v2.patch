@@ -1,4 +1,4 @@
-From 1c05839aa973cfae8c3db964a21f9c0eef8fcc21 Mon Sep 17 00:00:00 2001
+From 17b097fdaa2886bf74993fdf59e2e687505154ab Mon Sep 17 00:00:00 2001
 From: Mike Christie <mchristi@redhat.com>
 Date: Sun, 8 Dec 2019 16:51:50 -0600
 Subject: [PATCH] nbd: fix shutdown and recv work deadlock v2
@@ -29,12 +29,13 @@ Cc: stable@vger.kernel.org
 Fixes: e9e006f5fcf2 ("nbd: fix max number of supported devs")
 Signed-off-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index 57532465fb83..b4607dd96185 100644
+index 41e62c9407e2..72f4df37f625 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -1296,10 +1296,10 @@ static int nbd_start_device_ioctl(struct nbd_device *nbd, struct block_device *b
+@@ -1256,10 +1256,10 @@ static int nbd_start_device_ioctl(struct nbd_device *nbd, struct block_device *b
  	mutex_unlock(&nbd->config_lock);
  	ret = wait_event_interruptible(config->recv_wq,
  					 atomic_read(&config->recv_threads) == 0);

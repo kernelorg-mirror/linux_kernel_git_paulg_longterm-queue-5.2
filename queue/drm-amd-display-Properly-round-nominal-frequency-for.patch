@@ -1,4 +1,4 @@
-From c59802313e84bede954235b3a5dd0dd5325f49c5 Mon Sep 17 00:00:00 2001
+From f96c8e89400809167cbaa2936c240a3233ac27e3 Mon Sep 17 00:00:00 2001
 From: Aric Cyr <aric.cyr@amd.com>
 Date: Wed, 11 Sep 2019 16:17:08 -0400
 Subject: [PATCH] drm/amd/display: Properly round nominal frequency for SPD
@@ -17,12 +17,13 @@ Signed-off-by: Aric Cyr <aric.cyr@amd.com>
 Reviewed-by: Anthony Koo <Anthony.Koo@amd.com>
 Acked-by: Bhawanpreet Lakha <Bhawanpreet.Lakha@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/modules/freesync/freesync.c b/drivers/gpu/drm/amd/display/modules/freesync/freesync.c
-index 237dda751380..ee89bd2f7fe4 100644
+index 000a9db9dad8..471135a5439d 100644
 --- a/drivers/gpu/drm/amd/display/modules/freesync/freesync.c
 +++ b/drivers/gpu/drm/amd/display/modules/freesync/freesync.c
-@@ -743,6 +743,10 @@ void mod_freesync_build_vrr_params(struct mod_freesync *mod_freesync,
+@@ -903,6 +903,10 @@ void mod_freesync_build_vrr_params(struct mod_freesync *mod_freesync,
  	nominal_field_rate_in_uhz =
  			mod_freesync_calc_nominal_field_rate(stream);
  
@@ -33,7 +34,7 @@ index 237dda751380..ee89bd2f7fe4 100644
  	min_refresh_in_uhz = in_config->min_refresh_in_uhz;
  	max_refresh_in_uhz = in_config->max_refresh_in_uhz;
  
-@@ -998,14 +1002,13 @@ unsigned long long mod_freesync_calc_nominal_field_rate(
+@@ -1156,14 +1160,13 @@ unsigned long long mod_freesync_calc_nominal_field_rate(
  			const struct dc_stream_state *stream)
  {
  	unsigned long long nominal_field_rate_in_uhz = 0;

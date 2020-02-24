@@ -1,4 +1,4 @@
-From 130f4caf145c3562108b245a576db30b916199d2 Mon Sep 17 00:00:00 2001
+From 6c4d204b46546dcbe5bbc9cb8e005bb15daa67ab Mon Sep 17 00:00:00 2001
 From: John Garry <john.garry@huawei.com>
 Date: Wed, 16 Oct 2019 18:19:52 +0800
 Subject: [PATCH] libata: Ensure ata_port probe has completed before detach
@@ -69,12 +69,13 @@ complicated.
 
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libata-core.c b/drivers/ata/libata-core.c
-index 28c492be0a57..74c9b3032d46 100644
+index 4a2dff303865..119ab0fd3f82 100644
 --- a/drivers/ata/libata-core.c
 +++ b/drivers/ata/libata-core.c
-@@ -6708,6 +6708,9 @@ void ata_host_detach(struct ata_host *host)
+@@ -6710,6 +6710,9 @@ void ata_host_detach(struct ata_host *host)
  {
  	int i;
  

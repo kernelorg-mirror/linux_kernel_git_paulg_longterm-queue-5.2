@@ -1,4 +1,4 @@
-From aed6105b28b10613f16c0bfe97525fe5a23338df Mon Sep 17 00:00:00 2001
+From 6ac48c5e9c4eac4fce8760e3208e58e44a34e267 Mon Sep 17 00:00:00 2001
 From: Rodrigo Siqueira <rodrigosiqueiramelo@gmail.com>
 Date: Wed, 2 Oct 2019 11:05:16 -0300
 Subject: [PATCH] drm/drm_vblank: Change EINVAL by the correct errno
@@ -72,12 +72,13 @@ Signed-off-by: Rodrigo Siqueira <rodrigosiqueiramelo@gmail.com>
 Reviewed-by: Daniel Vetter <daniel@ffwll.ch>
 Acked-by: Pekka Paalanen <pekka.paalanen@collabora.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191002140516.adeyj3htylimmlmg@smtp.gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_vblank.c b/drivers/gpu/drm/drm_vblank.c
-index 4f7962b6427b..1659b13b178c 100644
+index a1b65d26d761..0d4d4cf190b7 100644
 --- a/drivers/gpu/drm/drm_vblank.c
 +++ b/drivers/gpu/drm/drm_vblank.c
-@@ -1610,7 +1610,7 @@ int drm_wait_vblank_ioctl(struct drm_device *dev, void *data,
+@@ -1572,7 +1572,7 @@ int drm_wait_vblank_ioctl(struct drm_device *dev, void *data,
  	unsigned int flags, pipe, high_pipe;
  
  	if (!dev->irq_enabled)
@@ -86,7 +87,7 @@ index 4f7962b6427b..1659b13b178c 100644
  
  	if (vblwait->request.type & _DRM_VBLANK_SIGNAL)
  		return -EINVAL;
-@@ -1876,7 +1876,7 @@ int drm_crtc_get_sequence_ioctl(struct drm_device *dev, void *data,
+@@ -1813,7 +1813,7 @@ int drm_crtc_get_sequence_ioctl(struct drm_device *dev, void *data,
  		return -EOPNOTSUPP;
  
  	if (!dev->irq_enabled)
@@ -95,7 +96,7 @@ index 4f7962b6427b..1659b13b178c 100644
  
  	crtc = drm_crtc_find(dev, file_priv, get_seq->crtc_id);
  	if (!crtc)
-@@ -1934,7 +1934,7 @@ int drm_crtc_queue_sequence_ioctl(struct drm_device *dev, void *data,
+@@ -1871,7 +1871,7 @@ int drm_crtc_queue_sequence_ioctl(struct drm_device *dev, void *data,
  		return -EOPNOTSUPP;
  
  	if (!dev->irq_enabled)

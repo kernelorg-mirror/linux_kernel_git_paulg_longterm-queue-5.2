@@ -1,4 +1,4 @@
-From 4d741cbd58bf889c8a68cf6e592a7892b5c2802e Mon Sep 17 00:00:00 2001
+From 2d1cf8211ba543d89361ab5be95ea83f224d6082 Mon Sep 17 00:00:00 2001
 From: Seung-Woo Kim <sw0312.kim@samsung.com>
 Date: Mon, 4 Nov 2019 10:46:32 +0100
 Subject: [PATCH] media: exynos4-is: fix wrong mdev and v4l2 dev order in error
@@ -37,12 +37,13 @@ Reviewed-by: Sylwester Nawrocki <s.nawrocki@samsung.com>
 Fixes: 9832e155f1ed ("[media] media-device: split media initialization and registration")
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/exynos4-is/media-dev.c b/drivers/media/platform/exynos4-is/media-dev.c
-index a838189d4490..9aaf3b8060d5 100644
+index 3cece7cd73e2..594e4807e45b 100644
 --- a/drivers/media/platform/exynos4-is/media-dev.c
 +++ b/drivers/media/platform/exynos4-is/media-dev.c
-@@ -1457,12 +1457,12 @@ static int fimc_md_probe(struct platform_device *pdev)
+@@ -1453,12 +1453,12 @@ static int fimc_md_probe(struct platform_device *pdev)
  	ret = v4l2_device_register(dev, &fmd->v4l2_dev);
  	if (ret < 0) {
  		v4l2_err(v4l2_dev, "Failed to register v4l2_device: %d\n", ret);
@@ -57,7 +58,7 @@ index a838189d4490..9aaf3b8060d5 100644
  
  	ret = fimc_md_get_pinctrl(fmd);
  	if (ret < 0) {
-@@ -1519,9 +1519,10 @@ static int fimc_md_probe(struct platform_device *pdev)
+@@ -1515,9 +1515,10 @@ static int fimc_md_probe(struct platform_device *pdev)
  	fimc_md_unregister_entities(fmd);
  err_clk:
  	fimc_md_put_clocks(fmd);

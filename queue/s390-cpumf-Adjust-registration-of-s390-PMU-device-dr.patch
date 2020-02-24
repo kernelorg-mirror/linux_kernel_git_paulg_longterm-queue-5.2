@@ -1,4 +1,4 @@
-From 6a82e23f45fe0aa821e7a935e39d0acb20c275c0 Mon Sep 17 00:00:00 2001
+From aa7cba05bfd8e9932be09a6ae52726adb525a037 Mon Sep 17 00:00:00 2001
 From: Thomas Richter <tmricht@linux.ibm.com>
 Date: Fri, 15 Nov 2019 12:50:46 +0100
 Subject: [PATCH] s390/cpumf: Adjust registration of s390 PMU device drivers
@@ -35,6 +35,7 @@ semantics required by perf_pmu_register().
 
 Signed-off-by: Thomas Richter <tmricht@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/perf_cpum_cf.c b/arch/s390/kernel/perf_cpum_cf.c
 index 48d48b6187c0..0eb1d1cc53a8 100644
@@ -93,7 +94,7 @@ index 48d48b6187c0..0eb1d1cc53a8 100644
  		pr_err("Registering the cpum_cf PMU failed with rc=%i\n", rc);
  	return rc;
 diff --git a/arch/s390/kernel/perf_cpum_cf_diag.c b/arch/s390/kernel/perf_cpum_cf_diag.c
-index 2654e348801a..e949ab832ed7 100644
+index d4e031f7b9c8..be66511302ff 100644
 --- a/arch/s390/kernel/perf_cpum_cf_diag.c
 +++ b/arch/s390/kernel/perf_cpum_cf_diag.c
 @@ -243,13 +243,13 @@ static int cf_diag_event_init(struct perf_event *event)

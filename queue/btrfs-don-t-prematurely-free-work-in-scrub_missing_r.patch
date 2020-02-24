@@ -1,4 +1,4 @@
-From 57d4f0b863272ba04ba85f86bfdc0f976f0af91c Mon Sep 17 00:00:00 2001
+From af12c80a9b32a7cdca5b97e37bd778fd57c894b7 Mon Sep 17 00:00:00 2001
 From: Omar Sandoval <osandov@fb.com>
 Date: Mon, 16 Sep 2019 11:30:56 -0700
 Subject: [PATCH] btrfs: don't prematurely free work in
@@ -16,12 +16,13 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Omar Sandoval <osandov@fb.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/scrub.c b/fs/btrfs/scrub.c
-index f7d4e03f4c5d..a0770a6aee00 100644
+index f7b29f9db5e2..b9a953356e8d 100644
 --- a/fs/btrfs/scrub.c
 +++ b/fs/btrfs/scrub.c
-@@ -2149,14 +2149,13 @@ static void scrub_missing_raid56_worker(struct btrfs_work *work)
+@@ -2136,14 +2136,13 @@ static void scrub_missing_raid56_worker(struct btrfs_work *work)
  		scrub_write_block_to_dev_replace(sblock);
  	}
  

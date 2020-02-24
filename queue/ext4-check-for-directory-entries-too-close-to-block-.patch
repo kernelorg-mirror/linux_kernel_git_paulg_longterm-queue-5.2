@@ -1,4 +1,4 @@
-From 109ba779d6cca2d519c5dd624a3276d03e21948e Mon Sep 17 00:00:00 2001
+From f8a5e12fefb6a9dcd0a0cfa79f3cbffba953b720 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Mon, 2 Dec 2019 18:02:13 +0100
 Subject: [PATCH] ext4: check for directory entries too close to block end
@@ -15,12 +15,13 @@ CC: stable@vger.kernel.org
 Signed-off-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191202170213.4761-3-jack@suse.cz
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/dir.c b/fs/ext4/dir.c
-index 9fdd2b269d61..6305d5ec25af 100644
+index 92042f073d58..83899b890e61 100644
 --- a/fs/ext4/dir.c
 +++ b/fs/ext4/dir.c
-@@ -81,6 +81,11 @@ int __ext4_check_dir_entry(const char *function, unsigned int line,
+@@ -78,6 +78,11 @@ int __ext4_check_dir_entry(const char *function, unsigned int line,
  		error_msg = "rec_len is too small for name_len";
  	else if (unlikely(((char *) de - buf) + rlen > size))
  		error_msg = "directory entry overrun";

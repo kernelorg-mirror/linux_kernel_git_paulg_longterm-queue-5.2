@@ -1,4 +1,4 @@
-From ca312438cf176a16d4b89350cade8789ba8d7133 Mon Sep 17 00:00:00 2001
+From c76edcf8d0cf46bcff1d3d7f7e9fb60d92faaafc Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Thu, 19 Sep 2019 21:51:33 -0500
 Subject: [PATCH] staging: rtl8192u: fix multiple memory leaks on error path
@@ -11,12 +11,13 @@ be released.
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Link: https://lore.kernel.org/r/20190920025137.29407-1-navid.emamdoost@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/rtl8192u/r8192U_core.c b/drivers/staging/rtl8192u/r8192U_core.c
-index d4510920b0e6..48f1591ed5b4 100644
+index 4065a4710142..309f06439a23 100644
 --- a/drivers/staging/rtl8192u/r8192U_core.c
 +++ b/drivers/staging/rtl8192u/r8192U_core.c
-@@ -1402,7 +1402,7 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
+@@ -1430,7 +1430,7 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
  		(struct tx_fwinfo_819x_usb *)(skb->data + USB_HWDESC_HEADER_LEN);
  	struct usb_device *udev = priv->udev;
  	int pend;
@@ -25,7 +26,7 @@ index d4510920b0e6..48f1591ed5b4 100644
  	struct urb *tx_urb = NULL, *tx_urb_zero = NULL;
  	unsigned int idx_pipe;
  
-@@ -1546,8 +1546,10 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
+@@ -1574,8 +1574,10 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
  		}
  		if (bSend0Byte) {
  			tx_urb_zero = usb_alloc_urb(0, GFP_ATOMIC);
@@ -38,7 +39,7 @@ index d4510920b0e6..48f1591ed5b4 100644
  			usb_fill_bulk_urb(tx_urb_zero, udev,
  					  usb_sndbulkpipe(udev, idx_pipe),
  					  &zero, 0, tx_zero_isr, dev);
-@@ -1557,7 +1559,7 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
+@@ -1585,7 +1587,7 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
  					 "Error TX URB for zero byte %d, error %d",
  					 atomic_read(&priv->tx_pending[tcb_desc->queue_index]),
  					 status);
@@ -47,7 +48,7 @@ index d4510920b0e6..48f1591ed5b4 100644
  			}
  		}
  		netif_trans_update(dev);
-@@ -1568,7 +1570,12 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
+@@ -1596,7 +1598,12 @@ short rtl8192_tx(struct net_device *dev, struct sk_buff *skb)
  	RT_TRACE(COMP_ERR, "Error TX URB %d, error %d",
  		 atomic_read(&priv->tx_pending[tcb_desc->queue_index]),
  		 status);

@@ -1,4 +1,4 @@
-From eaecce12f5f0d2c35d278e41e1bc4522393861ab Mon Sep 17 00:00:00 2001
+From 9df867cb57fa60b7f2e11c53323e2ce2e2012441 Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Sat, 14 Sep 2019 14:02:56 -0700
 Subject: [PATCH] hwrng: omap3-rom - Call clk_disable_unprepare() on exit only
@@ -24,12 +24,13 @@ Cc: Tero Kristo <t-kristo@ti.com>
 Fixes: 1c6b7c2108bd ("hwrng: OMAP3 ROM Random Number Generator support")
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/hw_random/omap3-rom-rng.c b/drivers/char/hw_random/omap3-rom-rng.c
-index 34e10f05545a..8df3cad7c97a 100644
+index 38b719017186..648e39ce6bd9 100644
 --- a/drivers/char/hw_random/omap3-rom-rng.c
 +++ b/drivers/char/hw_random/omap3-rom-rng.c
-@@ -127,7 +127,8 @@ static int omap3_rom_rng_remove(struct platform_device *pdev)
+@@ -121,7 +121,8 @@ static int omap3_rom_rng_remove(struct platform_device *pdev)
  {
  	cancel_delayed_work_sync(&idle_work);
  	hwrng_unregister(&omap3_rom_rng_ops);

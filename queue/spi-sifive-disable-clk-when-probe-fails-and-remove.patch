@@ -1,4 +1,4 @@
-From a725272bda77e61c1b4de85c7b0c875b2ea639b6 Mon Sep 17 00:00:00 2001
+From badab2b2bd1d957b2f866f185033825ded01e8d4 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Fri, 1 Nov 2019 20:17:45 +0800
 Subject: [PATCH] spi: sifive: disable clk when probe fails and remove
@@ -13,12 +13,13 @@ Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Reviewed-by: Palmer Dabbelt <palmer@dabbelt.com>
 Link: https://lore.kernel.org/r/20191101121745.13413-1-hslester96@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-sifive.c b/drivers/spi/spi-sifive.c
-index 35254bdc42c4..f7c1e20432e0 100644
+index 93ec2c6cdbfd..1373a1d58352 100644
 --- a/drivers/spi/spi-sifive.c
 +++ b/drivers/spi/spi-sifive.c
-@@ -357,14 +357,14 @@ static int sifive_spi_probe(struct platform_device *pdev)
+@@ -360,14 +360,14 @@ static int sifive_spi_probe(struct platform_device *pdev)
  	if (!cs_bits) {
  		dev_err(&pdev->dev, "Could not auto probe CS lines\n");
  		ret = -EINVAL;
@@ -35,7 +36,7 @@ index 35254bdc42c4..f7c1e20432e0 100644
  	}
  
  	/* Define our master */
-@@ -393,7 +393,7 @@ static int sifive_spi_probe(struct platform_device *pdev)
+@@ -396,7 +396,7 @@ static int sifive_spi_probe(struct platform_device *pdev)
  			       dev_name(&pdev->dev), spi);
  	if (ret) {
  		dev_err(&pdev->dev, "Unable to bind to interrupt\n");
@@ -44,7 +45,7 @@ index 35254bdc42c4..f7c1e20432e0 100644
  	}
  
  	dev_info(&pdev->dev, "mapped; irq=%d, cs=%d\n",
-@@ -402,11 +402,13 @@ static int sifive_spi_probe(struct platform_device *pdev)
+@@ -405,11 +405,13 @@ static int sifive_spi_probe(struct platform_device *pdev)
  	ret = devm_spi_register_master(&pdev->dev, master);
  	if (ret < 0) {
  		dev_err(&pdev->dev, "spi_register_master failed\n");
@@ -59,7 +60,7 @@ index 35254bdc42c4..f7c1e20432e0 100644
  put_master:
  	spi_master_put(master);
  
-@@ -420,6 +422,7 @@ static int sifive_spi_remove(struct platform_device *pdev)
+@@ -423,6 +425,7 @@ static int sifive_spi_remove(struct platform_device *pdev)
  
  	/* Disable all the interrupts just in case */
  	sifive_spi_write(spi, SIFIVE_SPI_REG_IE, 0);

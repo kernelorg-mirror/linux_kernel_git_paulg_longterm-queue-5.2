@@ -1,4 +1,4 @@
-From 08a5bdde3812993cb8eb7aa9124703df0de28e4b Mon Sep 17 00:00:00 2001
+From b5e6cfe5bb25f85f2eeeb05553acebf859c6084c Mon Sep 17 00:00:00 2001
 From: Thomas Pedersen <thomas@adapt-ip.com>
 Date: Mon, 18 Nov 2019 21:35:38 -0800
 Subject: [PATCH] mac80211: consider QoS Null frames for STA_NULLFUNC_ACKED
@@ -24,12 +24,13 @@ Fixes: 7b6ddeaf27ec ("mac80211: use QoS NDP for AP probing")
 Signed-off-by: Thomas Pedersen <thomas@adapt-ip.com>
 Link: https://lore.kernel.org/r/20191119053538.25979-4-thomas@adapt-ip.com
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/status.c b/net/mac80211/status.c
-index 0e51def35b8a..7b39ed86a8ad 100644
+index a88e3bf17e9d..17ed4d915707 100644
 --- a/net/mac80211/status.c
 +++ b/net/mac80211/status.c
-@@ -1030,7 +1030,8 @@ static void __ieee80211_tx_status(struct ieee80211_hw *hw,
+@@ -870,7 +870,8 @@ static void __ieee80211_tx_status(struct ieee80211_hw *hw,
  			I802_DEBUG_INC(local->dot11FailedCount);
  	}
  

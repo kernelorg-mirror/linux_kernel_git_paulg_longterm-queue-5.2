@@ -1,4 +1,4 @@
-From b78e70c04c149299bd210759d7c7af7c86b89ca8 Mon Sep 17 00:00:00 2001
+From 589fbe85ad3df32c41dcd63a6f0d3a48ac76c373 Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Mon, 28 Oct 2019 13:37:12 +0100
 Subject: [PATCH] gpu: host1x: Allocate gather copy for host1x
@@ -16,12 +16,13 @@ which makes sure that it will be mapped into the host1x's IOVA space if
 the DMA API is backed by an IOMMU.
 
 Signed-off-by: Thierry Reding <treding@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/host1x/job.c b/drivers/gpu/host1x/job.c
-index 90dd592fdfca..2e0c3e0ca1fa 100644
+index eaa5c3352c13..22559670faee 100644
 --- a/drivers/gpu/host1x/job.c
 +++ b/drivers/gpu/host1x/job.c
-@@ -445,7 +445,8 @@ static int validate(struct host1x_firewall *fw, struct host1x_job_gather *g)
+@@ -436,7 +436,8 @@ static int validate(struct host1x_firewall *fw, struct host1x_job_gather *g)
  	return err;
  }
  
@@ -31,7 +32,7 @@ index 90dd592fdfca..2e0c3e0ca1fa 100644
  {
  	struct host1x_firewall fw;
  	size_t size = 0;
-@@ -468,12 +469,12 @@ static inline int copy_gathers(struct host1x_job *job, struct device *dev)
+@@ -459,12 +460,12 @@ static inline int copy_gathers(struct host1x_job *job, struct device *dev)
  	 * Try a non-blocking allocation from a higher priority pools first,
  	 * as awaiting for the allocation here is a major performance hit.
  	 */
@@ -46,7 +47,7 @@ index 90dd592fdfca..2e0c3e0ca1fa 100644
  						       &job->gather_copy,
  						       GFP_KERNEL);
  	if (!job->gather_copy_mapped)
-@@ -521,7 +522,7 @@ int host1x_job_pin(struct host1x_job *job, struct device *dev)
+@@ -512,7 +513,7 @@ int host1x_job_pin(struct host1x_job *job, struct device *dev)
  		goto out;
  
  	if (IS_ENABLED(CONFIG_TEGRA_HOST1X_FIREWALL)) {
@@ -55,7 +56,7 @@ index 90dd592fdfca..2e0c3e0ca1fa 100644
  		if (err)
  			goto out;
  	}
-@@ -582,7 +583,7 @@ void host1x_job_unpin(struct host1x_job *job)
+@@ -573,7 +574,7 @@ void host1x_job_unpin(struct host1x_job *job)
  	job->num_unpins = 0;
  
  	if (job->gather_copy_size)

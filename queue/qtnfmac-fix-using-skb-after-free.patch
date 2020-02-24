@@ -1,4 +1,4 @@
-From 4a33f21cef84b1b933958c99ed5dac1726214b35 Mon Sep 17 00:00:00 2001
+From a163b122728cc285bf8d2002033e26f61feb3d11 Mon Sep 17 00:00:00 2001
 From: Sergey Matyukevich <sergey.matyukevich.os@quantenna.com>
 Date: Wed, 13 Nov 2019 11:06:47 +0000
 Subject: [PATCH] qtnfmac: fix using skb after free
@@ -17,9 +17,10 @@ skb is accessed.
 
 Signed-off-by: Sergey Matyukevich <sergey.matyukevich.os@quantenna.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/quantenna/qtnfmac/commands.c b/drivers/net/wireless/quantenna/qtnfmac/commands.c
-index dc0c7244b60e..c0c32805fb8d 100644
+index 459f6b81d2eb..59051004f970 100644
 --- a/drivers/net/wireless/quantenna/qtnfmac/commands.c
 +++ b/drivers/net/wireless/quantenna/qtnfmac/commands.c
 @@ -83,6 +83,7 @@ static int qtnf_cmd_send_with_reply(struct qtnf_bus *bus,

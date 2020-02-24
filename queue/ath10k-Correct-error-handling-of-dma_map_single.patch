@@ -1,4 +1,4 @@
-From d43810b2c1808ac865aa1a2a2c291644bf95345c Mon Sep 17 00:00:00 2001
+From 380ff237923a0218b79a298cb90d8818e323339c Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Fri, 11 Oct 2019 11:28:17 -0700
 Subject: [PATCH] ath10k: Correct error handling of dma_map_single()
@@ -16,12 +16,13 @@ Fixes: 1807da49733e ("ath10k: wmi: add management tx by reference support over w
 Reported-by: Niklas Cassel <niklas.cassel@linaro.org>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/mac.c b/drivers/net/wireless/ath/ath10k/mac.c
-index 3d2c8fcba952..e8bdb2ba9b18 100644
+index f083dcfd8007..acd14ec1b7f7 100644
 --- a/drivers/net/wireless/ath/ath10k/mac.c
 +++ b/drivers/net/wireless/ath/ath10k/mac.c
-@@ -3904,8 +3904,10 @@ void ath10k_mgmt_over_wmi_tx_work(struct work_struct *work)
+@@ -3867,8 +3867,10 @@ void ath10k_mgmt_over_wmi_tx_work(struct work_struct *work)
  			     ar->running_fw->fw_file.fw_features)) {
  			paddr = dma_map_single(ar->dev, skb->data,
  					       skb->len, DMA_TO_DEVICE);

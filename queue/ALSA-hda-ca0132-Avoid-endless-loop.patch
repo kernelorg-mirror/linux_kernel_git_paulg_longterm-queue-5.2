@@ -1,4 +1,4 @@
-From cb04fc3b6b076f67d228a0b7d096c69ad486c09c Mon Sep 17 00:00:00 2001
+From 11abf6889256c5b58fd3e4f8443fd1e06ff0bbfb Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Fri, 13 Dec 2019 09:51:10 +0100
 Subject: [PATCH] ALSA: hda/ca0132 - Avoid endless loop
@@ -13,9 +13,10 @@ Fixes: a73d511c4867 ("ALSA: hda/ca0132: Add unsol handler for DSP and jack detec
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191213085111.22855-3-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_ca0132.c b/sound/pci/hda/patch_ca0132.c
-index c3d34ff3d9ec..8d0209fff8f5 100644
+index 63d025a43cfc..43e4c837e829 100644
 --- a/sound/pci/hda/patch_ca0132.c
 +++ b/sound/pci/hda/patch_ca0132.c
 @@ -1809,13 +1809,14 @@ struct scp_msg {

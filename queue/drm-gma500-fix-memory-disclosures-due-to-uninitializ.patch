@@ -1,4 +1,4 @@
-From ec3b7b6eb8c90b52f61adff11b6db7a8db34de19 Mon Sep 17 00:00:00 2001
+From 7a5bbf4b244e718c0465346c75cd6de36eccca0f Mon Sep 17 00:00:00 2001
 From: Kangjie Lu <kjlu@umn.edu>
 Date: Thu, 17 Oct 2019 23:41:50 -0500
 Subject: [PATCH] drm/gma500: fix memory disclosures due to uninitialized bytes
@@ -12,12 +12,13 @@ memory disclosures and informaiton leaks.
 Signed-off-by: Kangjie Lu <kjlu@umn.edu>
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191018044150.1899-1-kjlu@umn.edu
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/gma500/oaktrail_crtc.c b/drivers/gpu/drm/gma500/oaktrail_crtc.c
-index 167c10767dd4..900e5499249d 100644
+index cb4dafd113b3..e6aef8d01c13 100644
 --- a/drivers/gpu/drm/gma500/oaktrail_crtc.c
 +++ b/drivers/gpu/drm/gma500/oaktrail_crtc.c
-@@ -129,6 +129,7 @@ static bool mrst_sdvo_find_best_pll(const struct gma_limit_t *limit,
+@@ -127,6 +127,7 @@ static bool mrst_sdvo_find_best_pll(const struct gma_limit_t *limit,
  	s32 freq_error, min_error = 100000;
  
  	memset(best_clock, 0, sizeof(*best_clock));
@@ -25,7 +26,7 @@ index 167c10767dd4..900e5499249d 100644
  
  	for (clock.m = limit->m.min; clock.m <= limit->m.max; clock.m++) {
  		for (clock.n = limit->n.min; clock.n <= limit->n.max;
-@@ -185,6 +186,7 @@ static bool mrst_lvds_find_best_pll(const struct gma_limit_t *limit,
+@@ -183,6 +184,7 @@ static bool mrst_lvds_find_best_pll(const struct gma_limit_t *limit,
  	int err = target;
  
  	memset(best_clock, 0, sizeof(*best_clock));

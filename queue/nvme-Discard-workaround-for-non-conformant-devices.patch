@@ -1,4 +1,4 @@
-From 530436c45ef2e446c12538a400e465929a0b3ade Mon Sep 17 00:00:00 2001
+From 31f42502b45927176da028172ef7c871b5d1ded0 Mon Sep 17 00:00:00 2001
 From: Eduard Hasenleithner <eduard@hasenleithner.at>
 Date: Tue, 12 Nov 2019 21:55:01 +0100
 Subject: [PATCH] nvme: Discard workaround for non-conformant devices
@@ -21,12 +21,13 @@ Link: https://bugzilla.kernel.org/show_bug.cgi?id=202665 many
 Signed-off-by: Eduard Hasenleithner <eduard@hasenleithner.at>
 [changelog, use existing define, kernel coding style]
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 4be64703aa47..9696404a6182 100644
+index 2bdac578ee51..9c114b58d722 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -574,8 +574,14 @@ static blk_status_t nvme_setup_discard(struct nvme_ns *ns, struct request *req,
+@@ -565,8 +565,14 @@ static blk_status_t nvme_setup_discard(struct nvme_ns *ns, struct request *req,
  	struct nvme_dsm_range *range;
  	struct bio *bio;
  
@@ -43,7 +44,7 @@ index 4be64703aa47..9696404a6182 100644
  	if (!range) {
  		/*
  		 * If we fail allocation our range, fallback to the controller
-@@ -615,7 +621,7 @@ static blk_status_t nvme_setup_discard(struct nvme_ns *ns, struct request *req,
+@@ -606,7 +612,7 @@ static blk_status_t nvme_setup_discard(struct nvme_ns *ns, struct request *req,
  
  	req->special_vec.bv_page = virt_to_page(range);
  	req->special_vec.bv_offset = offset_in_page(range);

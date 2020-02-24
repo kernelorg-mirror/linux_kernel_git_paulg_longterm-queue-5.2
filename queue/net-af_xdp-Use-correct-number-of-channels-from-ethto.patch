@@ -1,4 +1,4 @@
-From 3de88c9113f88c04abda339f1aa629397bf89e02 Mon Sep 17 00:00:00 2001
+From 4b191a05b46548e6b4e289f43b760b919f7a55ae Mon Sep 17 00:00:00 2001
 From: Luigi Rizzo <lrizzo@google.com>
 Date: Mon, 18 Nov 2019 16:19:51 -0800
 Subject: [PATCH] net-af_xdp: Use correct number of channels from ethtool
@@ -17,12 +17,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Reviewed-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Acked-by: Magnus Karlsson <magnus.karlsson@intel.com>
 Link: https://lore.kernel.org/bpf/20191119001951.92930-1-lrizzo@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/bpf/xsk.c b/tools/lib/bpf/xsk.c
-index 303ed633417b..8e0ffa800a71 100644
+index 2be62f0ff31a..3d6e1e5cc3fc 100644
 --- a/tools/lib/bpf/xsk.c
 +++ b/tools/lib/bpf/xsk.c
-@@ -431,13 +431,18 @@ static int xsk_get_max_queues(struct xsk_socket *xsk)
+@@ -345,13 +345,18 @@ static int xsk_get_max_queues(struct xsk_socket *xsk)
  		goto out;
  	}
  

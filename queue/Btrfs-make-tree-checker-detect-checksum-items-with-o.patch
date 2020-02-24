@@ -1,4 +1,4 @@
-From ad1d8c439978ede77cbf73cbdd11bafe810421a5 Mon Sep 17 00:00:00 2001
+From 902fde84fab0c36f53b5da3f44351fdee60800f2 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 2 Dec 2019 11:01:03 +0000
 Subject: [PATCH] Btrfs: make tree checker detect checksum items with
@@ -23,12 +23,13 @@ outdated checksums").
 CC: stable@vger.kernel.org # 4.4+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-checker.c b/fs/btrfs/tree-checker.c
-index 092b8ece36d7..97f3520b8d98 100644
+index 24f36e2dac06..d41a566594cf 100644
 --- a/fs/btrfs/tree-checker.c
 +++ b/fs/btrfs/tree-checker.c
-@@ -332,7 +332,7 @@ static int check_extent_data_item(struct extent_buffer *leaf,
+@@ -243,7 +243,7 @@ static int check_extent_data_item(struct extent_buffer *leaf,
  }
  
  static int check_csum_item(struct extent_buffer *leaf, struct btrfs_key *key,
@@ -37,7 +38,7 @@ index 092b8ece36d7..97f3520b8d98 100644
  {
  	struct btrfs_fs_info *fs_info = leaf->fs_info;
  	u32 sectorsize = fs_info->sectorsize;
-@@ -356,6 +356,20 @@ static int check_csum_item(struct extent_buffer *leaf, struct btrfs_key *key,
+@@ -267,6 +267,20 @@ static int check_csum_item(struct extent_buffer *leaf, struct btrfs_key *key,
  			btrfs_item_size_nr(leaf, slot), csumsize);
  		return -EUCLEAN;
  	}
@@ -58,7 +59,7 @@ index 092b8ece36d7..97f3520b8d98 100644
  	return 0;
  }
  
-@@ -1355,7 +1369,7 @@ static int check_leaf_item(struct extent_buffer *leaf,
+@@ -917,7 +931,7 @@ static int check_leaf_item(struct extent_buffer *leaf,
  		ret = check_extent_data_item(leaf, key, slot, prev_key);
  		break;
  	case BTRFS_EXTENT_CSUM_KEY:

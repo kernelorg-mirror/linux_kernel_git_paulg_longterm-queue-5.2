@@ -1,4 +1,4 @@
-From 6ee40511cb838f9ced002dff7131bca87e3ccbdd Mon Sep 17 00:00:00 2001
+From 9b89f28171d3a2db40d54d0770d04bb104725ed0 Mon Sep 17 00:00:00 2001
 From: Yuming Han <yuming.han@unisoc.com>
 Date: Thu, 24 Oct 2019 11:34:30 +0800
 Subject: [PATCH] tracing: use kvcalloc for tgid_map array allocation
@@ -34,12 +34,13 @@ Link: http://lkml.kernel.org/r/1571888070-24425-1-git-send-email-chunyan.zhang@u
 Signed-off-by: Yuming Han <yuming.han@unisoc.com>
 Signed-off-by: Chunyan Zhang <chunyan.zhang@unisoc.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 79fe4d6ecbd8..42659ce6ac0c 100644
+index 44206f7d0394..51a64fbd8bd0 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -4686,7 +4686,7 @@ int set_tracer_flag(struct trace_array *tr, unsigned int mask, int enabled)
+@@ -4588,7 +4588,7 @@ int set_tracer_flag(struct trace_array *tr, unsigned int mask, int enabled)
  
  	if (mask == TRACE_ITER_RECORD_TGID) {
  		if (!tgid_map)

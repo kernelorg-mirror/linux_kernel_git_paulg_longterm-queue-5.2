@@ -1,4 +1,4 @@
-From fadcbd2901a0f7c8721f3bdb69eac95c272dc8ed Mon Sep 17 00:00:00 2001
+From a9883141722423003b926a1cec572f479b667d18 Mon Sep 17 00:00:00 2001
 From: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Date: Thu, 26 Sep 2019 13:53:50 +0200
 Subject: [PATCH] md/bitmap: avoid race window between md_bitmap_resize and
@@ -69,12 +69,13 @@ Cc: Jack Wang <jinpu.wang@cloud.ionos.com>
 Cc: NeilBrown <neilb@suse.com>
 Signed-off-by: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/md-bitmap.c b/drivers/md/md-bitmap.c
-index b092c7b5282f..3ad18246fcb3 100644
+index c01d41198f5e..ddaccaa15329 100644
 --- a/drivers/md/md-bitmap.c
 +++ b/drivers/md/md-bitmap.c
-@@ -2139,6 +2139,7 @@ int md_bitmap_resize(struct bitmap *bitmap, sector_t blocks,
+@@ -2133,6 +2133,7 @@ int md_bitmap_resize(struct bitmap *bitmap, sector_t blocks,
  		memcpy(page_address(store.sb_page),
  		       page_address(bitmap->storage.sb_page),
  		       sizeof(bitmap_super_t));
@@ -82,7 +83,7 @@ index b092c7b5282f..3ad18246fcb3 100644
  	md_bitmap_file_unmap(&bitmap->storage);
  	bitmap->storage = store;
  
-@@ -2154,7 +2155,6 @@ int md_bitmap_resize(struct bitmap *bitmap, sector_t blocks,
+@@ -2148,7 +2149,6 @@ int md_bitmap_resize(struct bitmap *bitmap, sector_t blocks,
  	blocks = min(old_counts.chunks << old_counts.chunkshift,
  		     chunks << chunkshift);
  

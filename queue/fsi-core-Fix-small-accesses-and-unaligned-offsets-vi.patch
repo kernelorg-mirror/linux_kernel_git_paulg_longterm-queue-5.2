@@ -1,4 +1,4 @@
-From 9f4c2b516b4f031e3cd0e45957f4150b3c1a083d Mon Sep 17 00:00:00 2001
+From da588d4f497426230b0f1beb8b1a83a49067f791 Mon Sep 17 00:00:00 2001
 From: Andrew Jeffery <andrew@aj.id.au>
 Date: Fri, 8 Nov 2019 15:49:39 +1030
 Subject: [PATCH] fsi: core: Fix small accesses and unaligned offsets via sysfs
@@ -42,9 +42,10 @@ Signed-off-by: Andrew Jeffery <andrew@aj.id.au>
 Signed-off-by: Joel Stanley <joel@jms.id.au>
 Link: https://lore.kernel.org/r/20191108051945.7109-6-joel@jms.id.au
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/fsi/fsi-core.c b/drivers/fsi/fsi-core.c
-index c773c65a5058..e02ebcb0c9e6 100644
+index 1d83f3ba478b..6064048113a6 100644
 --- a/drivers/fsi/fsi-core.c
 +++ b/drivers/fsi/fsi-core.c
 @@ -544,6 +544,31 @@ static int fsi_slave_scan(struct fsi_slave *slave)

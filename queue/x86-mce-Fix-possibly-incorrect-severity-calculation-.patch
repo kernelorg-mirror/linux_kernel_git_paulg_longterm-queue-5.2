@@ -1,4 +1,4 @@
-From a3a57ddad061acc90bef39635caf2b2330ce8f21 Mon Sep 17 00:00:00 2001
+From abc09f174c29feae2a111290b1cff092f0c2e4e6 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Jan=20H=2E=20Sch=C3=B6nherr?= <jschoenh@amazon.de>
 Date: Tue, 10 Dec 2019 01:07:30 +0100
 Subject: [PATCH] x86/mce: Fix possibly incorrect severity calculation on AMD
@@ -25,12 +25,13 @@ Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: x86-ml <x86@kernel.org>
 Cc: Yazen Ghannam <Yazen.Ghannam@amd.com>
 Link: https://lkml.kernel.org/r/20191210000733.17979-4-jschoenh@amazon.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/mce/core.c b/arch/x86/kernel/cpu/mce/core.c
-index 5f42f25bac8f..2e2a421c8528 100644
+index 282916f3b8d8..b259ba60ec36 100644
 --- a/arch/x86/kernel/cpu/mce/core.c
 +++ b/arch/x86/kernel/cpu/mce/core.c
-@@ -819,8 +819,8 @@ static int mce_no_way_out(struct mce *m, char **msg, unsigned long *validp,
+@@ -797,8 +797,8 @@ static int mce_no_way_out(struct mce *m, char **msg, unsigned long *validp,
  		if (quirk_no_way_out)
  			quirk_no_way_out(i, m, regs);
  

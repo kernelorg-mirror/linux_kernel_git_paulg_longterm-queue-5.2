@@ -1,4 +1,4 @@
-From 2c2fdb8bca290c439e383cfb6857b0c65e528964 Mon Sep 17 00:00:00 2001
+From 7e070c16d40571eefaecbacc62e1595129899038 Mon Sep 17 00:00:00 2001
 From: Kevin Wang <kevin1.wang@amd.com>
 Date: Wed, 16 Oct 2019 10:51:32 +0800
 Subject: [PATCH] drm/amdgpu: fix amdgpu trace event print string format error
@@ -29,12 +29,13 @@ change trace event list:
 Signed-off-by: Kevin Wang <kevin1.wang@amd.com>
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_trace.h b/drivers/gpu/drm/amd/amdgpu/amdgpu_trace.h
-index 8227ebd0f511..f940526c5889 100644
+index d3ca2424b5fe..aa5dbd2656bd 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_trace.h
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_trace.h
-@@ -170,7 +170,7 @@ TRACE_EVENT(amdgpu_cs_ioctl,
+@@ -172,7 +172,7 @@ TRACE_EVENT(amdgpu_cs_ioctl,
  			     __field(unsigned int, context)
  			     __field(unsigned int, seqno)
  			     __field(struct dma_fence *, fence)
@@ -43,7 +44,7 @@ index 8227ebd0f511..f940526c5889 100644
  			     __field(u32, num_ibs)
  			     ),
  
-@@ -179,12 +179,12 @@ TRACE_EVENT(amdgpu_cs_ioctl,
+@@ -181,12 +181,12 @@ TRACE_EVENT(amdgpu_cs_ioctl,
  			   __assign_str(timeline, AMDGPU_JOB_GET_TIMELINE_NAME(job))
  			   __entry->context = job->base.s_fence->finished.context;
  			   __entry->seqno = job->base.s_fence->finished.seqno;
@@ -58,7 +59,7 @@ index 8227ebd0f511..f940526c5889 100644
  );
  
  TRACE_EVENT(amdgpu_sched_run_job,
-@@ -195,7 +195,7 @@ TRACE_EVENT(amdgpu_sched_run_job,
+@@ -197,7 +197,7 @@ TRACE_EVENT(amdgpu_sched_run_job,
  			     __string(timeline, AMDGPU_JOB_GET_TIMELINE_NAME(job))
  			     __field(unsigned int, context)
  			     __field(unsigned int, seqno)
@@ -67,7 +68,7 @@ index 8227ebd0f511..f940526c5889 100644
  			     __field(u32, num_ibs)
  			     ),
  
-@@ -204,12 +204,12 @@ TRACE_EVENT(amdgpu_sched_run_job,
+@@ -206,12 +206,12 @@ TRACE_EVENT(amdgpu_sched_run_job,
  			   __assign_str(timeline, AMDGPU_JOB_GET_TIMELINE_NAME(job))
  			   __entry->context = job->base.s_fence->finished.context;
  			   __entry->seqno = job->base.s_fence->finished.seqno;
@@ -82,7 +83,7 @@ index 8227ebd0f511..f940526c5889 100644
  );
  
  
-@@ -473,7 +473,7 @@ TRACE_EVENT(amdgpu_ib_pipe_sync,
+@@ -470,7 +470,7 @@ TRACE_EVENT(amdgpu_ib_pipe_sync,
  	    TP_PROTO(struct amdgpu_job *sched_job, struct dma_fence *fence),
  	    TP_ARGS(sched_job, fence),
  	    TP_STRUCT__entry(
@@ -91,7 +92,7 @@ index 8227ebd0f511..f940526c5889 100644
  			     __field(uint64_t, id)
  			     __field(struct dma_fence *, fence)
  			     __field(uint64_t, ctx)
-@@ -481,14 +481,14 @@ TRACE_EVENT(amdgpu_ib_pipe_sync,
+@@ -478,14 +478,14 @@ TRACE_EVENT(amdgpu_ib_pipe_sync,
  			     ),
  
  	    TP_fast_assign(

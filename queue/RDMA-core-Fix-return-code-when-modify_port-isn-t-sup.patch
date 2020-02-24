@@ -1,4 +1,4 @@
-From 55bfe905fa97633438c13fb029aed85371d85480 Mon Sep 17 00:00:00 2001
+From 50e35955dc772e2bc03fc9118a53550a8a9346b4 Mon Sep 17 00:00:00 2001
 From: Kamal Heib <kamalheib1@gmail.com>
 Date: Mon, 28 Oct 2019 17:59:28 +0200
 Subject: [PATCH] RDMA/core: Fix return code when modify_port isn't supported
@@ -17,12 +17,13 @@ Link: https://lore.kernel.org/r/20191028155931.1114-2-kamalheib1@gmail.com
 Signed-off-by: Kamal Heib <kamalheib1@gmail.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/device.c b/drivers/infiniband/core/device.c
-index e785bebaf16e..1ad39b209252 100644
+index ee12ba03b17b..862cda8d4f46 100644
 --- a/drivers/infiniband/core/device.c
 +++ b/drivers/infiniband/core/device.c
-@@ -2408,8 +2408,12 @@ int ib_modify_port(struct ib_device *device,
+@@ -2241,8 +2241,12 @@ int ib_modify_port(struct ib_device *device,
  		rc = device->ops.modify_port(device, port_num,
  					     port_modify_mask,
  					     port_modify);

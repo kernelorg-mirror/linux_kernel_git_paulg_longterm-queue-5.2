@@ -1,4 +1,4 @@
-From 2d8869518a525c9bce5f5268419df9dfbe3dfdeb Mon Sep 17 00:00:00 2001
+From cfdd90cc882bd7d25bc7d3f3969c669d94661d00 Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Wed, 13 Nov 2019 16:03:17 +0800
 Subject: [PATCH] bcache: fix static checker warning in bcache_device_free()
@@ -46,12 +46,13 @@ d->disk to avoid NULL pointer deferences.
 Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index ebb854ed05a4..7beccede5360 100644
+index 6daf777105fb..966eec851f95 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -761,20 +761,28 @@ static inline int idx_to_first_minor(int idx)
+@@ -754,20 +754,28 @@ static inline int idx_to_first_minor(int idx)
  
  static void bcache_device_free(struct bcache_device *d)
  {

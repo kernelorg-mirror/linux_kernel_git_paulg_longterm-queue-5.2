@@ -1,4 +1,4 @@
-From c495dcd6fbe1dce51811a76bb85b4675f6494938 Mon Sep 17 00:00:00 2001
+From 0d36fe8c4ba700c9cf5ac2c22a7431b9fd9295a5 Mon Sep 17 00:00:00 2001
 From: Omar Sandoval <osandov@fb.com>
 Date: Mon, 16 Sep 2019 11:30:53 -0700
 Subject: [PATCH] btrfs: don't prematurely free work in run_ordered_work()
@@ -52,12 +52,13 @@ Reviewed-by: Johannes Thumshirn <jthumshirn@suse.de>
 Signed-off-by: Omar Sandoval <osandov@fb.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/async-thread.c b/fs/btrfs/async-thread.c
-index 2e9e13ffbd08..10a04b99798a 100644
+index 122cb97c7909..f6435c0f01cf 100644
 --- a/fs/btrfs/async-thread.c
 +++ b/fs/btrfs/async-thread.c
-@@ -252,16 +252,17 @@ static inline void thresh_exec_hook(struct __btrfs_workqueue *wq)
+@@ -250,16 +250,17 @@ static inline void thresh_exec_hook(struct __btrfs_workqueue *wq)
  	}
  }
  
@@ -78,7 +79,7 @@ index 2e9e13ffbd08..10a04b99798a 100644
  		spin_lock_irqsave(lock, flags);
  		if (list_empty(list))
  			break;
-@@ -287,16 +288,47 @@ static void run_ordered_work(struct __btrfs_workqueue *wq)
+@@ -285,16 +286,47 @@ static void run_ordered_work(struct __btrfs_workqueue *wq)
  		list_del(&work->ordered_list);
  		spin_unlock_irqrestore(lock, flags);
  
@@ -134,7 +135,7 @@ index 2e9e13ffbd08..10a04b99798a 100644
  }
  
  static void normal_work_helper(struct btrfs_work *work)
-@@ -324,7 +356,7 @@ static void normal_work_helper(struct btrfs_work *work)
+@@ -322,7 +354,7 @@ static void normal_work_helper(struct btrfs_work *work)
  	work->func(work);
  	if (need_order) {
  		set_bit(WORK_DONE_BIT, &work->flags);

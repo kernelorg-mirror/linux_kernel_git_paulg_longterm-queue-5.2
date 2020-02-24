@@ -1,4 +1,4 @@
-From 5d16dbcc311d91267ddb45c6da4f187be320ecee Mon Sep 17 00:00:00 2001
+From 67ad5c90e6c38352cf14a1962714f2fb3dcc3d79 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 25 Oct 2019 17:46:34 +0900
 Subject: [PATCH] perf probe: Fix to probe a function which has no entry pc
@@ -71,12 +71,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157199319438.8075.4695576954550638618.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 2b6513e5725c..71633f55f045 100644
+index 0914f4c20914..4379e473df92 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -982,7 +982,7 @@ static int probe_point_search_cb(Dwarf_Die *sp_die, void *data)
+@@ -988,7 +988,7 @@ static int probe_point_search_cb(Dwarf_Die *sp_die, void *data)
  		param->retval = find_probe_point_by_line(pf);
  	} else if (die_is_func_instance(sp_die)) {
  		/* Instances always have the entry address */

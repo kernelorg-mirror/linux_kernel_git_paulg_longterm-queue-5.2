@@ -1,4 +1,4 @@
-From c39e342a050a4425348e6fe7f75827c0a1a7ebc5 Mon Sep 17 00:00:00 2001
+From b0b4f2326a9d188e8d613cf35f5d8336d70d1ac2 Mon Sep 17 00:00:00 2001
 From: Petar Penkov <ppenkov@google.com>
 Date: Thu, 14 Nov 2019 09:52:09 -0800
 Subject: [PATCH] tun: fix data-race in gro_normal_list()
@@ -65,12 +65,13 @@ Signed-off-by: Petar Penkov <ppenkov@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/tun.c b/drivers/net/tun.c
-index dcb63f1f9110..683d371e6e82 100644
+index 3f42cd433605..34b0e1416525 100644
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -313,8 +313,8 @@ static void tun_napi_init(struct tun_struct *tun, struct tun_file *tfile,
+@@ -314,8 +314,8 @@ static void tun_napi_init(struct tun_struct *tun, struct tun_file *tfile,
  	tfile->napi_enabled = napi_en;
  	tfile->napi_frags_enabled = napi_en && napi_frags;
  	if (napi_en) {

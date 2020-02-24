@@ -1,4 +1,4 @@
-From 6d674e28f642e3ff676fbae2d8d1b872814d32b6 Mon Sep 17 00:00:00 2001
+From b99cff1cd2221a71ee32c9668617876436e24417 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 11 Dec 2019 16:56:48 +0000
 Subject: [PATCH] KVM: arm/arm64: Properly handle faulting of device mappings
@@ -24,9 +24,10 @@ Tested-by: Alexandru Elisei <alexandru.elisei@arm.com>
 Reviewed-by: James Morse <james.morse@arm.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191211165651.7889-2-maz@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/mmu.c b/virt/kvm/arm/mmu.c
-index a48994af70b8..0b32a904a1bb 100644
+index 198e5171e1f7..0569ae328294 100644
 --- a/virt/kvm/arm/mmu.c
 +++ b/virt/kvm/arm/mmu.c
 @@ -38,6 +38,11 @@ static unsigned long io_map_base;

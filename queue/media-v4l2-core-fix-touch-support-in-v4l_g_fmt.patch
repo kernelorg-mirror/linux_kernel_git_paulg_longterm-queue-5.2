@@ -1,4 +1,4 @@
-From 545b618cfb5cadacd00c25066b9a36540e5ca9e9 Mon Sep 17 00:00:00 2001
+From 6018f75e82de034625f91b6b15ec13dd7da2317e Mon Sep 17 00:00:00 2001
 From: Vandana BN <bnvandana@gmail.com>
 Date: Tue, 22 Oct 2019 04:51:40 -0300
 Subject: [PATCH] media: v4l2-core: fix touch support in v4l_g_fmt
@@ -13,12 +13,13 @@ v4l2-compliance tests.
 Signed-off-by: Vandana BN <bnvandana@gmail.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/v4l2-core/v4l2-ioctl.c b/drivers/media/v4l2-core/v4l2-ioctl.c
-index d26c83d4c255..315ac12c3e0a 100644
+index 6859bdac86fe..85bf87d20908 100644
 --- a/drivers/media/v4l2-core/v4l2-ioctl.c
 +++ b/drivers/media/v4l2-core/v4l2-ioctl.c
-@@ -1478,10 +1478,26 @@ static int v4l_enum_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1436,10 +1436,26 @@ static int v4l_enum_fmt(const struct v4l2_ioctl_ops *ops,
  	return ret;
  }
  
@@ -45,7 +46,7 @@ index d26c83d4c255..315ac12c3e0a 100644
  	int ret = check_fmt(file, p->type);
  
  	if (ret)
-@@ -1519,6 +1535,8 @@ static int v4l_g_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1477,6 +1493,8 @@ static int v4l_g_fmt(const struct v4l2_ioctl_ops *ops,
  		ret = ops->vidioc_g_fmt_vid_cap(file, fh, arg);
  		/* just in case the driver zeroed it again */
  		p->fmt.pix.priv = V4L2_PIX_FMT_PRIV_MAGIC;
@@ -54,7 +55,7 @@ index d26c83d4c255..315ac12c3e0a 100644
  		return ret;
  	case V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE:
  		return ops->vidioc_g_fmt_vid_cap_mplane(file, fh, arg);
-@@ -1556,21 +1574,6 @@ static int v4l_g_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1514,21 +1532,6 @@ static int v4l_g_fmt(const struct v4l2_ioctl_ops *ops,
  	return -EINVAL;
  }
  

@@ -1,4 +1,4 @@
-From 6609fee8897ac475378388238456c84298bff802 Mon Sep 17 00:00:00 2001
+From cfd3733b7a484a6e5e1bbb8f7ae5685067c640c7 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 6 Dec 2019 12:27:39 +0000
 Subject: [PATCH] Btrfs: fix removal logic of the tree mod log that leads to
@@ -92,12 +92,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/ctree.c b/fs/btrfs/ctree.c
-index 5b6e86aaf2e1..24658b5a5787 100644
+index 322ec4b839ed..966d379c45bd 100644
 --- a/fs/btrfs/ctree.c
 +++ b/fs/btrfs/ctree.c
-@@ -379,7 +379,7 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
+@@ -361,7 +361,7 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
  	for (node = rb_first(tm_root); node; node = next) {
  		next = rb_next(node);
  		tm = rb_entry(node, struct tree_mod_elem, node);

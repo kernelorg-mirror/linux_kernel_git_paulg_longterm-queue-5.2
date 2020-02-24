@@ -1,4 +1,4 @@
-From 258a980d1ec23e2c786e9536a7dd260bea74bae6 Mon Sep 17 00:00:00 2001
+From 88e90b812b945d4721798b49feba074633b583e5 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert@linux-m68k.org>
 Date: Fri, 20 Dec 2019 14:31:40 +0100
 Subject: [PATCH] net: dst: Force 4-byte alignment of dst_metrics
@@ -40,9 +40,10 @@ Fix this by forcing 4-byte alignment of all dst_metrics structures.
 Fixes: e5fd387ad5b30ca3 ("ipv6: do not overwrite inetpeer metrics prematurely")
 Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/dst.h b/include/net/dst.h
-index fe62fe2eb781..8224dad2ae94 100644
+index f8206d3fed2f..e3129af8aa05 100644
 --- a/include/net/dst.h
 +++ b/include/net/dst.h
 @@ -82,7 +82,7 @@ struct dst_entry {

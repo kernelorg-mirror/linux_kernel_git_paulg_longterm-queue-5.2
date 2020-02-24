@@ -1,4 +1,4 @@
-From 4f97a68192bd33b9963b400759cef0ca5963af00 Mon Sep 17 00:00:00 2001
+From be1ca7ef449ff7d14c3cd642f453ab96da48a990 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Thu, 6 Feb 2020 17:35:01 -0500
 Subject: [PATCH] ext4: fix support for inode sizes > 1024 bytes
@@ -21,12 +21,13 @@ Link: https://lore.kernel.org/r/20200206225252.GA3673@mit.edu
 Reported-by: Herbert Poetzl <herbert@13thfloor.at>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index f23367a779e8..b0b9150c9773 100644
+index 79dd78645525..5cbd566444bc 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -3814,6 +3814,15 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -3754,6 +3754,15 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	 */
  	sbi->s_li_wait_mult = EXT4_DEF_LI_WAIT_MULT;
  
@@ -42,7 +43,7 @@ index f23367a779e8..b0b9150c9773 100644
  	if (le32_to_cpu(es->s_rev_level) == EXT4_GOOD_OLD_REV) {
  		sbi->s_inode_size = EXT4_GOOD_OLD_INODE_SIZE;
  		sbi->s_first_ino = EXT4_GOOD_OLD_FIRST_INO;
-@@ -3831,6 +3840,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -3771,6 +3780,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  			ext4_msg(sb, KERN_ERR,
  			       "unsupported inode size: %d",
  			       sbi->s_inode_size);
@@ -50,7 +51,7 @@ index f23367a779e8..b0b9150c9773 100644
  			goto failed_mount;
  		}
  		/*
-@@ -4033,14 +4043,6 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -3971,14 +3981,6 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	if (!ext4_feature_set_ok(sb, (sb_rdonly(sb))))
  		goto failed_mount;
  

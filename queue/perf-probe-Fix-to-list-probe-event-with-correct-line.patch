@@ -1,4 +1,4 @@
-From 3895534dd78f0fd4d3f9e05ee52b9cdd444a743e Mon Sep 17 00:00:00 2001
+From 48fcad7c9976326e4f192d0e1b84cec87387a997 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 25 Oct 2019 17:46:52 +0900
 Subject: [PATCH] perf probe: Fix to list probe event with correct line number
@@ -44,12 +44,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157199321227.8075.14655572419136993015.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 2fa932bcf960..88e17a4f5ac3 100644
+index 6b40cc691a2d..930241bddbb3 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -1566,7 +1566,7 @@ int debuginfo__find_probe_point(struct debuginfo *dbg, unsigned long addr,
+@@ -1553,7 +1553,7 @@ int debuginfo__find_probe_point(struct debuginfo *dbg, unsigned long addr,
  		/* Get function entry information */
  		func = basefunc = dwarf_diename(&spdie);
  		if (!func ||
@@ -58,7 +59,7 @@ index 2fa932bcf960..88e17a4f5ac3 100644
  		    dwarf_decl_line(&spdie, &baseline) != 0) {
  			lineno = 0;
  			goto post;
-@@ -1583,7 +1583,7 @@ int debuginfo__find_probe_point(struct debuginfo *dbg, unsigned long addr,
+@@ -1570,7 +1570,7 @@ int debuginfo__find_probe_point(struct debuginfo *dbg, unsigned long addr,
  		while (die_find_top_inlinefunc(&spdie, (Dwarf_Addr)addr,
  						&indie)) {
  			/* There is an inline function */

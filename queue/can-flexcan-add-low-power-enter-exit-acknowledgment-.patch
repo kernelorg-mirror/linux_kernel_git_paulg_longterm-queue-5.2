@@ -1,4 +1,4 @@
-From b7603d080ffcf8689ec91ca300caf84d8dbed317 Mon Sep 17 00:00:00 2001
+From 0b78c4a9c50b4a387e2df647daacdfb20c7e30e4 Mon Sep 17 00:00:00 2001
 From: Joakim Zhang <qiangqing.zhang@nxp.com>
 Date: Wed, 4 Dec 2019 11:36:11 +0000
 Subject: [PATCH] can: flexcan: add low power enter/exit acknowledgment helper
@@ -15,12 +15,13 @@ code duplication for disabled mode, doze mode and stop mode.
 Tested-by: Sean Nyekjaer <sean@geanix.com>
 Signed-off-by: Joakim Zhang <qiangqing.zhang@nxp.com>
 Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/flexcan.c b/drivers/net/can/flexcan.c
-index b6f675a5e2d9..9f3a5e56fc37 100644
+index 551718a41547..f2b2eaf32020 100644
 --- a/drivers/net/can/flexcan.c
 +++ b/drivers/net/can/flexcan.c
-@@ -389,6 +389,34 @@ static struct flexcan_mb __iomem *flexcan_get_mb(const struct flexcan_priv *priv
+@@ -385,6 +385,34 @@ static struct flexcan_mb __iomem *flexcan_get_mb(const struct flexcan_priv *priv
  		(&priv->regs->mb[bank][priv->mb_size * mb_index]);
  }
  
@@ -55,7 +56,7 @@ index b6f675a5e2d9..9f3a5e56fc37 100644
  static void flexcan_enable_wakeup_irq(struct flexcan_priv *priv, bool enable)
  {
  	struct flexcan_regs __iomem *regs = priv->regs;
-@@ -506,39 +534,25 @@ static inline int flexcan_transceiver_disable(const struct flexcan_priv *priv)
+@@ -468,39 +496,25 @@ static inline int flexcan_transceiver_disable(const struct flexcan_priv *priv)
  static int flexcan_chip_enable(struct flexcan_priv *priv)
  {
  	struct flexcan_regs __iomem *regs = priv->regs;

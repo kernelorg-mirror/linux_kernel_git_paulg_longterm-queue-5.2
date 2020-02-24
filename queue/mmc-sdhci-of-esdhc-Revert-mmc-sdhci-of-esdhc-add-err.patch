@@ -1,4 +1,4 @@
-From 8b6dc6b2d60221e90703babbc141f063b8a07e72 Mon Sep 17 00:00:00 2001
+From 9c6b13311be262c9fcc933c75631b0b4737da466 Mon Sep 17 00:00:00 2001
 From: Rasmus Villemoes <linux@rasmusvillemoes.dk>
 Date: Wed, 4 Dec 2019 09:54:46 +0100
 Subject: [PATCH] mmc: sdhci-of-esdhc: Revert "mmc: sdhci-of-esdhc: add erratum
@@ -29,12 +29,13 @@ Signed-off-by: Rasmus Villemoes <linux@rasmusvillemoes.dk>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191204085447.27491-1-linux@rasmusvillemoes.dk
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci-of-esdhc.c b/drivers/mmc/host/sdhci-of-esdhc.c
-index 5cca3fa4610b..7f87a90bf56a 100644
+index d25c70e861f5..b23307d6a1f3 100644
 --- a/drivers/mmc/host/sdhci-of-esdhc.c
 +++ b/drivers/mmc/host/sdhci-of-esdhc.c
-@@ -764,9 +764,6 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
+@@ -710,9 +710,6 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
  	sdhci_writel(host, host->ier, SDHCI_INT_ENABLE);
  	sdhci_writel(host, host->ier, SDHCI_SIGNAL_ENABLE);
  

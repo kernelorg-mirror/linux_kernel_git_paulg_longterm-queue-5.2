@@ -1,4 +1,4 @@
-From cf6acb73b050e98b5cc435fae0e8ae0157520410 Mon Sep 17 00:00:00 2001
+From 1c3d4a2fb8c60eff32016ab7f476a9b359a0bac4 Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Mon, 7 Oct 2019 12:10:01 -0300
 Subject: [PATCH] media: ti-vpe: vpe: ensure buffers are cleaned up properly in
@@ -78,12 +78,13 @@ Signed-off-by: Benoit Parrot <bparrot@ti.com>
 Reviewed-by: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/ti-vpe/vpe.c b/drivers/media/platform/ti-vpe/vpe.c
-index 8ab1c3241b74..ad9d8b559cad 100644
+index 3ecb958658f2..2aa23ec35e26 100644
 --- a/drivers/media/platform/ti-vpe/vpe.c
 +++ b/drivers/media/platform/ti-vpe/vpe.c
-@@ -1427,9 +1427,6 @@ static irqreturn_t vpe_irq(int irq_vpe, void *data)
+@@ -1415,9 +1415,6 @@ static irqreturn_t vpe_irq(int irq_vpe, void *data)
  	 /* the previous dst mv buffer becomes the next src mv buffer */
  	ctx->src_mv_buf_selector = !ctx->src_mv_buf_selector;
  
@@ -93,7 +94,7 @@ index 8ab1c3241b74..ad9d8b559cad 100644
  	s_vb = ctx->src_vbs[0];
  	d_vb = ctx->dst_vb;
  
-@@ -1494,6 +1491,9 @@ static irqreturn_t vpe_irq(int irq_vpe, void *data)
+@@ -1482,6 +1479,9 @@ static irqreturn_t vpe_irq(int irq_vpe, void *data)
  	ctx->src_vbs[0] = NULL;
  	ctx->dst_vb = NULL;
  
@@ -103,7 +104,7 @@ index 8ab1c3241b74..ad9d8b559cad 100644
  	ctx->bufs_completed++;
  	if (ctx->bufs_completed < ctx->bufs_per_job && job_ready(ctx)) {
  		device_run(ctx);
-@@ -2404,6 +2404,12 @@ static int vpe_release(struct file *file)
+@@ -2380,6 +2380,12 @@ static int vpe_release(struct file *file)
  
  	mutex_lock(&dev->dev_mutex);
  	free_mv_buffers(ctx);

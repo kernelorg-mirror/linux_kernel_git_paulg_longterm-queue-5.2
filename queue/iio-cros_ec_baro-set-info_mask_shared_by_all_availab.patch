@@ -1,4 +1,4 @@
-From e9a4cbcaaa391ef44d623d548ee715e77265030c Mon Sep 17 00:00:00 2001
+From d043c0beea49ba3ad5cb5431063ba8370645acca Mon Sep 17 00:00:00 2001
 From: Gwendal Grignou <gwendal@chromium.org>
 Date: Wed, 6 Nov 2019 09:55:33 -0800
 Subject: [PATCH] iio: cros_ec_baro: set info_mask_shared_by_all_available
@@ -12,12 +12,13 @@ accelerometer/gyroscope/magnetometer sensors.
 Fixes: ae7b02ad2f32 ("iio: common: cros_ec_sensors: Expose cros_ec_sensors frequency range via iio sysfs")
 Signed-off-by: Gwendal Grignou <gwendal@chromium.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/pressure/cros_ec_baro.c b/drivers/iio/pressure/cros_ec_baro.c
-index 2354302375de..52f53f3123b1 100644
+index 034ce98d6e97..47cc49051a59 100644
 --- a/drivers/iio/pressure/cros_ec_baro.c
 +++ b/drivers/iio/pressure/cros_ec_baro.c
-@@ -114,6 +114,7 @@ static int cros_ec_baro_write(struct iio_dev *indio_dev,
+@@ -110,6 +110,7 @@ static int cros_ec_baro_write(struct iio_dev *indio_dev,
  static const struct iio_info cros_ec_baro_info = {
  	.read_raw = &cros_ec_baro_read,
  	.write_raw = &cros_ec_baro_write,
@@ -25,7 +26,7 @@ index 2354302375de..52f53f3123b1 100644
  };
  
  static int cros_ec_baro_probe(struct platform_device *pdev)
-@@ -149,6 +150,8 @@ static int cros_ec_baro_probe(struct platform_device *pdev)
+@@ -145,6 +146,8 @@ static int cros_ec_baro_probe(struct platform_device *pdev)
  		BIT(IIO_CHAN_INFO_SCALE) |
  		BIT(IIO_CHAN_INFO_SAMP_FREQ) |
  		BIT(IIO_CHAN_INFO_FREQUENCY);

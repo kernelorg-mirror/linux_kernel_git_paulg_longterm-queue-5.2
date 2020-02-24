@@ -1,4 +1,4 @@
-From 19c5da7d4a2662e85ea67d2d81df57e038fde3ab Mon Sep 17 00:00:00 2001
+From a7b159afea6982a5d4d9bd244a3f7fdc4f076e3d Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Sat, 9 Nov 2019 18:09:27 +0100
 Subject: [PATCH] crypto: virtio - deal with unsupported input sizes
@@ -18,9 +18,10 @@ Cc: Gonglei <arei.gonglei@huawei.com>
 Cc: virtualization@lists.linux-foundation.org
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/virtio/virtio_crypto_algs.c b/drivers/crypto/virtio/virtio_crypto_algs.c
-index 65ec10800137..82b316b2f537 100644
+index 10f266d462d6..963f16a6f9cf 100644
 --- a/drivers/crypto/virtio/virtio_crypto_algs.c
 +++ b/drivers/crypto/virtio/virtio_crypto_algs.c
 @@ -105,8 +105,6 @@ virtio_crypto_alg_validate_key(int key_len, uint32_t *alg)
@@ -32,7 +33,7 @@ index 65ec10800137..82b316b2f537 100644
  		return -EINVAL;
  	}
  	return 0;
-@@ -489,6 +487,11 @@ static int virtio_crypto_ablkcipher_encrypt(struct ablkcipher_request *req)
+@@ -486,6 +484,11 @@ static int virtio_crypto_ablkcipher_encrypt(struct ablkcipher_request *req)
  	/* Use the first data virtqueue as default */
  	struct data_queue *data_vq = &vcrypto->data_vq[0];
  
@@ -44,7 +45,7 @@ index 65ec10800137..82b316b2f537 100644
  	vc_req->dataq = data_vq;
  	vc_req->alg_cb = virtio_crypto_dataq_sym_callback;
  	vc_sym_req->ablkcipher_ctx = ctx;
-@@ -509,6 +512,11 @@ static int virtio_crypto_ablkcipher_decrypt(struct ablkcipher_request *req)
+@@ -506,6 +509,11 @@ static int virtio_crypto_ablkcipher_decrypt(struct ablkcipher_request *req)
  	/* Use the first data virtqueue as default */
  	struct data_queue *data_vq = &vcrypto->data_vq[0];
  

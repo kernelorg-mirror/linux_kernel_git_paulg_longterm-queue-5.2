@@ -1,4 +1,4 @@
-From bea37414453eb08d4ceffeb60a9d490dbc930cea Mon Sep 17 00:00:00 2001
+From 0ad590afc9e3529a17db947694145861c9adde78 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Wed, 9 Oct 2019 16:03:49 -0700
 Subject: [PATCH] KEYS: asymmetric: return ENOMEM if akcipher_request_alloc()
@@ -15,12 +15,13 @@ Reviewed-by: James Morris <jamorris@linux.microsoft.com>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reviewed-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
 Signed-off-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/asymmetric_keys/asym_tpm.c b/crypto/asymmetric_keys/asym_tpm.c
-index d16d893bd195..378b18b9bc34 100644
+index 76d2ce3a1b5b..5154e280ada2 100644
 --- a/crypto/asymmetric_keys/asym_tpm.c
 +++ b/crypto/asymmetric_keys/asym_tpm.c
-@@ -470,6 +470,7 @@ static int tpm_key_encrypt(struct tpm_key *tk,
+@@ -486,6 +486,7 @@ static int tpm_key_encrypt(struct tpm_key *tk,
  	if (ret < 0)
  		goto error_free_tfm;
  

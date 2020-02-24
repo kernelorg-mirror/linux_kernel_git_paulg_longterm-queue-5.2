@@ -1,4 +1,4 @@
-From da6cb952a89efe24bb76c4971370d485737a2d85 Mon Sep 17 00:00:00 2001
+From 80230553af0452b2154ad7bac22fedec5c0153cd Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 30 Oct 2019 16:09:30 +0900
 Subject: [PATCH] perf probe: Filter out instances except for inlined
@@ -67,12 +67,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157241937063.32002.11024544873990816590.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dwarf-aux.c b/tools/perf/util/dwarf-aux.c
-index f31001d13bfb..ac1289043204 100644
+index 363371d6823e..66f8697cd7a8 100644
 --- a/tools/perf/util/dwarf-aux.c
 +++ b/tools/perf/util/dwarf-aux.c
-@@ -334,18 +334,22 @@ int die_entrypc(Dwarf_Die *dw_die, Dwarf_Addr *addr)
+@@ -311,18 +311,22 @@ bool die_is_func_def(Dwarf_Die *dw_die)
   * @dw_die: a DIE
   *
   * Ensure that this DIE is an instance (which has an entry address).
@@ -101,7 +102,7 @@ index f31001d13bfb..ac1289043204 100644
  }
  
  /**
-@@ -624,6 +628,9 @@ static int __die_walk_instances_cb(Dwarf_Die *inst, void *data)
+@@ -601,6 +605,9 @@ static int __die_walk_instances_cb(Dwarf_Die *inst, void *data)
  	Dwarf_Die *origin;
  	int tmp;
  

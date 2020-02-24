@@ -1,4 +1,4 @@
-From df4393424af3fbdcd5c404077176082a8ce459c4 Mon Sep 17 00:00:00 2001
+From 763ccd436facc80bd0535eae5cdb709e19dab602 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Thu, 17 Oct 2019 12:19:01 +0200
 Subject: [PATCH] x86/ioapic: Prevent inconsistent state when moving an
@@ -42,12 +42,13 @@ Cc: Sebastian Siewior <bigeasy@linutronix.de>
 Fixes: 3aa551c9b4c4 ("genirq: add threaded interrupt handler support")
 Link: https://lkml.kernel.org/r/20191017101938.321393687@linutronix.de
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/apic/io_apic.c b/arch/x86/kernel/apic/io_apic.c
-index d6af97fd170a..f0262cb5657a 100644
+index e8c6466ef65e..70718977ce7a 100644
 --- a/arch/x86/kernel/apic/io_apic.c
 +++ b/arch/x86/kernel/apic/io_apic.c
-@@ -1727,9 +1727,10 @@ static bool io_apic_level_ack_pending(struct mp_chip_data *data)
+@@ -1726,9 +1726,10 @@ static bool io_apic_level_ack_pending(struct mp_chip_data *data)
  
  static inline bool ioapic_irqd_mask(struct irq_data *data)
  {
@@ -60,7 +61,7 @@ index d6af97fd170a..f0262cb5657a 100644
  		return true;
  	}
  	return false;
-@@ -1766,7 +1767,9 @@ static inline void ioapic_irqd_unmask(struct irq_data *data, bool masked)
+@@ -1765,7 +1766,9 @@ static inline void ioapic_irqd_unmask(struct irq_data *data, bool masked)
  		 */
  		if (!io_apic_level_ack_pending(data->chip_data))
  			irq_move_masked_irq(data);

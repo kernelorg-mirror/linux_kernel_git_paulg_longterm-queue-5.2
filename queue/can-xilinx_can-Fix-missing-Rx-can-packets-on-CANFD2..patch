@@ -1,4 +1,4 @@
-From 9ab79b06ddf3cdf6484d60b3e5fe113e733145c8 Mon Sep 17 00:00:00 2001
+From 241d39a560e347d433a20c81fbe94e7c53ad0e96 Mon Sep 17 00:00:00 2001
 From: Srinivas Neeli <srinivas.neeli@xilinx.com>
 Date: Tue, 3 Dec 2019 17:46:36 +0530
 Subject: [PATCH] can: xilinx_can: Fix missing Rx can packets on CANFD2.0
@@ -18,12 +18,13 @@ Signed-off-by: Srinivas Neeli <srinivas.neeli@xilinx.com>
 Reviewed-by: Naga Sureshkumar Relli <naga.sureshkumar.relli@xilinx.com>
 Cc: linux-stable <stable@vger.kernel.org> # >= v5.0
 Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/xilinx_can.c b/drivers/net/can/xilinx_can.c
-index 464af939cd8a..c1dbab8c896d 100644
+index 63203ff452b5..7bce1ae7abeb 100644
 --- a/drivers/net/can/xilinx_can.c
 +++ b/drivers/net/can/xilinx_can.c
-@@ -60,6 +60,8 @@ enum xcan_reg {
+@@ -56,6 +56,8 @@ enum xcan_reg {
  	XCAN_TXMSG_BASE_OFFSET	= 0x0100, /* TX Message Space */
  	XCAN_RXMSG_BASE_OFFSET	= 0x1100, /* RX Message Space */
  	XCAN_RXMSG_2_BASE_OFFSET	= 0x2100, /* RX Message Space */
@@ -32,7 +33,7 @@ index 464af939cd8a..c1dbab8c896d 100644
  };
  
  #define XCAN_FRAME_ID_OFFSET(frame_base)	((frame_base) + 0x00)
-@@ -1809,6 +1811,11 @@ static int xcan_probe(struct platform_device *pdev)
+@@ -1612,6 +1614,11 @@ static int xcan_probe(struct platform_device *pdev)
  
  	pm_runtime_put(&pdev->dev);
  

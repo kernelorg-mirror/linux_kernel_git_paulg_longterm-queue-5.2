@@ -1,4 +1,4 @@
-From b10f32672946ad638a430cc4289029b7acf8e979 Mon Sep 17 00:00:00 2001
+From f5500b9a4ef786ef8ba556bd2631da37ae155382 Mon Sep 17 00:00:00 2001
 From: Hauke Mehrtens <hauke@hauke-m.de>
 Date: Sun, 18 Aug 2019 21:09:20 +0200
 Subject: [PATCH] ath10k: Check if station exists before forwarding tx airtime
@@ -69,12 +69,13 @@ This commit should fix this crash:
 Fixes: bb31b7cb106c ("ath10k: report tx airtime provided by fw")
 Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/htt_rx.c b/drivers/net/wireless/ath/ath10k/htt_rx.c
-index 53f1095de8ff..9f0e7b4943ec 100644
+index f22840bbc389..8e4e8e71da57 100644
 --- a/drivers/net/wireless/ath/ath10k/htt_rx.c
 +++ b/drivers/net/wireless/ath/ath10k/htt_rx.c
-@@ -2726,7 +2726,7 @@ static void ath10k_htt_rx_tx_compl_ind(struct ath10k *ar,
+@@ -2315,7 +2315,7 @@ static void ath10k_htt_rx_tx_compl_ind(struct ath10k *ar,
  		spin_lock_bh(&ar->data_lock);
  
  		peer = ath10k_peer_find_by_id(ar, peer_id);

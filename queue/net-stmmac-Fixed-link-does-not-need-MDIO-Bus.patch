@@ -1,4 +1,4 @@
-From da29f2d84bd10234df570b7f07cbd0166e738230 Mon Sep 17 00:00:00 2001
+From 31d378873544bf855c02f72ddbeceb97c8f86dff Mon Sep 17 00:00:00 2001
 From: Jose Abreu <Jose.Abreu@synopsys.com>
 Date: Tue, 7 Jan 2020 13:35:42 +0100
 Subject: [PATCH] net: stmmac: Fixed link does not need MDIO Bus
@@ -18,12 +18,13 @@ Acked-by: Neil Armstrong <narmstrong@baylibre.com>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Tested-by: Florian Fainelli <f.fainelli@gmail> # Lamobo R1 (fixed-link + MDIO sub node for roboswitch).
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
-index cc8d7e7bf9ac..4775f49d7f3b 100644
+index 930a5b12e4bb..fb8f6e2fe989 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
-@@ -320,7 +320,7 @@ static int stmmac_mtl_setup(struct platform_device *pdev,
+@@ -317,7 +317,7 @@ static int stmmac_mtl_setup(struct platform_device *pdev,
  static int stmmac_dt_phy(struct plat_stmmacenet_data *plat,
  			 struct device_node *np, struct device *dev)
  {

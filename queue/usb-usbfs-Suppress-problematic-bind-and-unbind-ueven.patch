@@ -1,4 +1,4 @@
-From abb0b3d96a1f9407dd66831ae33985a386d4200d Mon Sep 17 00:00:00 2001
+From ec50bde09b8ded5313e3f785fb772dba0a0326e8 Mon Sep 17 00:00:00 2001
 From: Ingo Rohloff <ingo.rohloff@lauterbach.com>
 Date: Fri, 11 Oct 2019 13:55:18 +0200
 Subject: [PATCH] usb: usbfs: Suppress problematic bind and unbind uevents.
@@ -35,12 +35,13 @@ USBDEVFS_RELEASEINTERFACE.
 Signed-off-by: Ingo Rohloff <ingo.rohloff@lauterbach.com>
 Link: https://lore.kernel.org/r/20191011115518.2801-1-ingo.rohloff@lauterbach.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/devio.c b/drivers/usb/core/devio.c
-index 786580901f30..879d03f5127c 100644
+index 86130e8d35f9..19940c2aaaa9 100644
 --- a/drivers/usb/core/devio.c
 +++ b/drivers/usb/core/devio.c
-@@ -764,8 +764,15 @@ static int claimintf(struct usb_dev_state *ps, unsigned int ifnum)
+@@ -737,8 +737,15 @@ static int claimintf(struct usb_dev_state *ps, unsigned int ifnum)
  	intf = usb_ifnum_to_if(dev, ifnum);
  	if (!intf)
  		err = -ENOENT;
@@ -57,7 +58,7 @@ index 786580901f30..879d03f5127c 100644
  	if (err == 0)
  		set_bit(ifnum, &ps->ifclaimed);
  	return err;
-@@ -785,7 +792,13 @@ static int releaseintf(struct usb_dev_state *ps, unsigned int ifnum)
+@@ -758,7 +765,13 @@ static int releaseintf(struct usb_dev_state *ps, unsigned int ifnum)
  	if (!intf)
  		err = -ENOENT;
  	else if (test_and_clear_bit(ifnum, &ps->ifclaimed)) {

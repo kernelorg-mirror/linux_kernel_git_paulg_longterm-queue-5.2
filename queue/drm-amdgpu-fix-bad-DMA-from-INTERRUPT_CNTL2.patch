@@ -1,4 +1,4 @@
-From 3d0e3ce52ce3eb4b9de3caf9c38dbb5a4d3e13c3 Mon Sep 17 00:00:00 2001
+From d983c24b23c4648f0c0eb2adc9e0c553efe0b528 Mon Sep 17 00:00:00 2001
 From: Sam Bobroff <sbobroff@linux.ibm.com>
 Date: Mon, 18 Nov 2019 10:53:54 +1100
 Subject: [PATCH] drm/amdgpu: fix bad DMA from INTERRUPT_CNTL2
@@ -16,12 +16,13 @@ be safe.
 Fixes: 27ae10641e9c ("drm/amdgpu: add interupt handler implementation for si v3")
 Signed-off-by: Sam Bobroff <sbobroff@linux.ibm.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/si_ih.c b/drivers/gpu/drm/amd/amdgpu/si_ih.c
-index 57bb5f9e08b2..88ae27a5a03d 100644
+index 8c50c9cab455..28e04fe0ed33 100644
 --- a/drivers/gpu/drm/amd/amdgpu/si_ih.c
 +++ b/drivers/gpu/drm/amd/amdgpu/si_ih.c
-@@ -64,7 +64,8 @@ static int si_ih_irq_init(struct amdgpu_device *adev)
+@@ -62,7 +62,8 @@ static int si_ih_irq_init(struct amdgpu_device *adev)
  	u32 interrupt_cntl, ih_cntl, ih_rb_cntl;
  
  	si_ih_disable_interrupts(adev);

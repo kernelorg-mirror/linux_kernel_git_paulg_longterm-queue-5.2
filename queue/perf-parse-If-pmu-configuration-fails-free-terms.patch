@@ -1,4 +1,4 @@
-From 38f2c4226e6bc3e8c41c318242821ba5dc825aba Mon Sep 17 00:00:00 2001
+From 99fded5d391ba1bc889eeb7a524cbc12db12eff4 Mon Sep 17 00:00:00 2001
 From: Ian Rogers <irogers@google.com>
 Date: Wed, 30 Oct 2019 15:34:46 -0700
 Subject: [PATCH] perf parse: If pmu configuration fails free terms
@@ -29,12 +29,13 @@ Cc: clang-built-linux@googlegroups.com
 Cc: netdev@vger.kernel.org
 Link: http://lore.kernel.org/lkml/20191030223448.12930-9-irogers@google.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/parse-events.c b/tools/perf/util/parse-events.c
-index 578288c94d2a..a0a80f4e7038 100644
+index cf0b9b81c5aa..717422c4193c 100644
 --- a/tools/perf/util/parse-events.c
 +++ b/tools/perf/util/parse-events.c
-@@ -1388,8 +1388,15 @@ int parse_events_add_pmu(struct parse_events_state *parse_state,
+@@ -1344,8 +1344,15 @@ int parse_events_add_pmu(struct parse_events_state *parse_state,
  	if (get_config_terms(head_config, &config_terms))
  		return -ENOMEM;
  

@@ -1,4 +1,4 @@
-From 5974fbb5e10b018fdbe3c3b81cb4cc54e1105ab9 Mon Sep 17 00:00:00 2001
+From 2f3ef487dc01f2da5390557764396d5a98d895a5 Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Tue, 5 Nov 2019 14:50:32 +0100
 Subject: [PATCH] iwlwifi: check kasprintf() return value
@@ -11,12 +11,13 @@ Fixes: 5ed540aecc2a ("iwlwifi: use mac80211 throughput trigger")
 Fixes: 8ca151b568b6 ("iwlwifi: add the MVM driver")
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/dvm/led.c b/drivers/net/wireless/intel/iwlwifi/dvm/led.c
-index dd387aba3317..e8a4d604b910 100644
+index 38fd41fba661..4d661a6db829 100644
 --- a/drivers/net/wireless/intel/iwlwifi/dvm/led.c
 +++ b/drivers/net/wireless/intel/iwlwifi/dvm/led.c
-@@ -171,6 +171,9 @@ void iwl_leds_init(struct iwl_priv *priv)
+@@ -170,6 +170,9 @@ void iwl_leds_init(struct iwl_priv *priv)
  
  	priv->led.name = kasprintf(GFP_KERNEL, "%s-led",
  				   wiphy_name(priv->hw->wiphy));
@@ -27,7 +28,7 @@ index dd387aba3317..e8a4d604b910 100644
  	priv->led.blink_set = iwl_led_blink_set;
  	priv->led.max_brightness = 1;
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/led.c b/drivers/net/wireless/intel/iwlwifi/mvm/led.c
-index d104da9170ca..72c4b2b8399d 100644
+index 4348bb00e761..c439e9d7be49 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/led.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/led.c
 @@ -129,6 +129,9 @@ int iwl_mvm_leds_init(struct iwl_mvm *mvm)

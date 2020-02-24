@@ -1,4 +1,4 @@
-From a5d66f810061e2dd70fb7a108dcd14e535bc639f Mon Sep 17 00:00:00 2001
+From d05b41c478e19dcc3b1383a325e31b1589489925 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Fri, 22 Nov 2019 15:23:23 +0000
 Subject: [PATCH] net: phy: initialise phydev speed and duplex sanely
@@ -19,12 +19,13 @@ when the speed and duplex settings are printed.
 
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 990f22eb6ce7..0887ed2bb050 100644
+index ddb4ba3bd70e..9cf8284baf7e 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -597,8 +597,8 @@ struct phy_device *phy_device_create(struct mii_bus *bus, int addr, int phy_id,
+@@ -596,8 +596,8 @@ struct phy_device *phy_device_create(struct mii_bus *bus, int addr, u32 phy_id,
  	mdiodev->device_free = phy_mdio_device_free;
  	mdiodev->device_remove = phy_mdio_device_remove;
  

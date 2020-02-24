@@ -1,4 +1,4 @@
-From eb0ee8abfeb9ff4b98e8e40217b8667bfb08587a Mon Sep 17 00:00:00 2001
+From 0155edaeea593f36d50facca3def5e614e53e21a Mon Sep 17 00:00:00 2001
 From: Michal Swiatkowski <michal.swiatkowski@intel.com>
 Date: Wed, 9 Oct 2019 07:09:47 -0700
 Subject: [PATCH] ice: Check for null pointer dereference when setting rings
@@ -10,12 +10,13 @@ Without this check rebuild vsi can lead to kernel panic.
 Signed-off-by: Michal Swiatkowski <michal.swiatkowski@intel.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ice/ice_main.c b/drivers/net/ethernet/intel/ice/ice_main.c
-index 76c5324268c5..d061e9fd6f2c 100644
+index 1c803106e301..f312b2f92cd5 100644
 --- a/drivers/net/ethernet/intel/ice/ice_main.c
 +++ b/drivers/net/ethernet/intel/ice/ice_main.c
-@@ -4303,8 +4303,13 @@ int ice_vsi_setup_tx_rings(struct ice_vsi *vsi)
+@@ -3466,8 +3466,13 @@ static int ice_vsi_setup_tx_rings(struct ice_vsi *vsi)
  	}
  
  	ice_for_each_txq(vsi, i) {
@@ -31,7 +32,7 @@ index 76c5324268c5..d061e9fd6f2c 100644
  		if (err)
  			break;
  	}
-@@ -4329,8 +4334,13 @@ int ice_vsi_setup_rx_rings(struct ice_vsi *vsi)
+@@ -3492,8 +3497,13 @@ static int ice_vsi_setup_rx_rings(struct ice_vsi *vsi)
  	}
  
  	ice_for_each_rxq(vsi, i) {

@@ -1,4 +1,4 @@
-From 17cf678a33c6196a3df4531fe5aec91384c9eeb5 Mon Sep 17 00:00:00 2001
+From c7c41b93bd070aa42f9e0609defadce268fe125a Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 3 Oct 2019 22:52:27 +0100
 Subject: [PATCH] drm/amdgpu: fix uninitialized variable pasid_mapping_needed
@@ -18,12 +18,13 @@ Fixes: 6817bf283b2b ("drm/amdgpu: grab the id mgr lock while accessing passid_ma
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c
-index a2c797e34a29..be10e4b9a94d 100644
+index 7ff2afec477e..6df8aaa17be9 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_vm.c
-@@ -1055,7 +1055,7 @@ int amdgpu_vm_flush(struct amdgpu_ring *ring, struct amdgpu_job *job,
+@@ -1037,7 +1037,7 @@ int amdgpu_vm_flush(struct amdgpu_ring *ring, struct amdgpu_job *job, bool need_
  		id->oa_size != job->oa_size);
  	bool vm_flush_needed = job->vm_needs_flush;
  	struct dma_fence *fence = NULL;

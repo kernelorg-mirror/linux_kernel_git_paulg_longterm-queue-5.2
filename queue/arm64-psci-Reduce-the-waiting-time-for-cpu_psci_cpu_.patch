@@ -1,4 +1,4 @@
-From bfcef4ab1d7ee8921bc322109b1692036cc6cbe0 Mon Sep 17 00:00:00 2001
+From b28755e93a3d8cbc969976335613e33ab8ac01da Mon Sep 17 00:00:00 2001
 From: Yunfeng Ye <yeyunfeng@huawei.com>
 Date: Mon, 21 Oct 2019 19:31:21 +0800
 Subject: [PATCH] arm64: psci: Reduce the waiting time for cpu_psci_cpu_kill()
@@ -23,12 +23,13 @@ output to the the sucessful message.
 Signed-off-by: Yunfeng Ye <yeyunfeng@huawei.com>
 Reviewed-by: Sudeep Holla <sudeep.holla@arm.com>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/psci.c b/arch/arm64/kernel/psci.c
-index c9f72b2665f1..43ae4e0c968f 100644
+index 85ee7d07889e..ea2d82bd93d8 100644
 --- a/arch/arm64/kernel/psci.c
 +++ b/arch/arm64/kernel/psci.c
-@@ -81,7 +81,8 @@ static void cpu_psci_cpu_die(unsigned int cpu)
+@@ -76,7 +76,8 @@ static void cpu_psci_cpu_die(unsigned int cpu)
  
  static int cpu_psci_cpu_kill(unsigned int cpu)
  {
@@ -38,7 +39,7 @@ index c9f72b2665f1..43ae4e0c968f 100644
  
  	if (!psci_ops.affinity_info)
  		return 0;
-@@ -91,16 +92,18 @@ static int cpu_psci_cpu_kill(unsigned int cpu)
+@@ -86,16 +87,18 @@ static int cpu_psci_cpu_kill(unsigned int cpu)
  	 * while it is dying. So, try again a few times.
  	 */
  
