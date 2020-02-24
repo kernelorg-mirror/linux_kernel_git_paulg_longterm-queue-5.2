@@ -1,4 +1,4 @@
-From 64c264872b8879e2ab9017eefe9514d4c045c60e Mon Sep 17 00:00:00 2001
+From b6585d13d3ce0b7c3b5465f5b3fa5c679e58aafc Mon Sep 17 00:00:00 2001
 From: Gal Pressman <galpress@amazon.com>
 Date: Tue, 12 Nov 2019 11:26:08 +0200
 Subject: [PATCH] RDMA/efa: Clear the admin command buffer prior to its
@@ -22,18 +22,18 @@ Signed-off-by: Gal Pressman <galpress@amazon.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/efa/efa_com.c b/drivers/infiniband/hw/efa/efa_com.c
-index 3c412bc5b94f..0778f4f7dccd 100644
+index a5c788741a04..294733ebf754 100644
 --- a/drivers/infiniband/hw/efa/efa_com.c
 +++ b/drivers/infiniband/hw/efa/efa_com.c
-@@ -317,6 +317,7 @@ static struct efa_comp_ctx *__efa_com_submit_admin_cmd(struct efa_com_admin_queu
+@@ -318,6 +318,7 @@ static struct efa_comp_ctx *__efa_com_submit_admin_cmd(struct efa_com_admin_queu
  						       struct efa_admin_acq_entry *comp,
  						       size_t comp_size_in_bytes)
  {
 +	struct efa_admin_aq_entry *aqe;
  	struct efa_comp_ctx *comp_ctx;
  	u16 queue_size_mask;
- 	u16 cmd_id;
-@@ -350,7 +351,9 @@ static struct efa_comp_ctx *__efa_com_submit_admin_cmd(struct efa_com_admin_queu
+ 	u16 ctx_id;
+@@ -347,7 +348,9 @@ static struct efa_comp_ctx *__efa_com_submit_admin_cmd(struct efa_com_admin_queu
  
  	reinit_completion(&comp_ctx->wait_event);
  
