@@ -1,4 +1,4 @@
-From 070eca955c4af1248cb78a216463ff757a5dc511 Mon Sep 17 00:00:00 2001
+From 48f61f9cf628d5601cd4785f360982c57a3d5ede Mon Sep 17 00:00:00 2001
 From: Thomas Falcon <tlfalcon@linux.ibm.com>
 Date: Mon, 25 Nov 2019 17:12:53 -0600
 Subject: [PATCH] ibmvnic: Fix completion structure initialization
@@ -13,7 +13,7 @@ Signed-off-by: Thomas Falcon <tlfalcon@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 0686ded7ad3a..e1ab2feeae53 100644
+index 5ef7704cd98d..60dc39035336 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
 @@ -176,7 +176,7 @@ static int alloc_long_term_buff(struct ibmvnic_adapter *adapter,
@@ -52,7 +52,7 @@ index 0686ded7ad3a..e1ab2feeae53 100644
  	rc = ibmvnic_send_crq(adapter, &crq);
  	if (rc) {
  		rc = -EIO;
-@@ -2316,7 +2316,7 @@ static int wait_for_reset(struct ibmvnic_adapter *adapter)
+@@ -2298,7 +2298,7 @@ static int wait_for_reset(struct ibmvnic_adapter *adapter)
  	adapter->fallback.rx_entries = adapter->req_rx_add_entries_per_subcrq;
  	adapter->fallback.tx_entries = adapter->req_tx_entries_per_subcrq;
  
@@ -61,7 +61,7 @@ index 0686ded7ad3a..e1ab2feeae53 100644
  	adapter->wait_for_reset = true;
  	rc = ibmvnic_reset(adapter, VNIC_RESET_CHANGE_PARAM);
  	if (rc)
-@@ -2332,7 +2332,7 @@ static int wait_for_reset(struct ibmvnic_adapter *adapter)
+@@ -2314,7 +2314,7 @@ static int wait_for_reset(struct ibmvnic_adapter *adapter)
  		adapter->desired.rx_entries = adapter->fallback.rx_entries;
  		adapter->desired.tx_entries = adapter->fallback.tx_entries;
  
@@ -70,7 +70,7 @@ index 0686ded7ad3a..e1ab2feeae53 100644
  		adapter->wait_for_reset = true;
  		rc = ibmvnic_reset(adapter, VNIC_RESET_CHANGE_PARAM);
  		if (rc)
-@@ -2603,7 +2603,7 @@ static void ibmvnic_get_ethtool_stats(struct net_device *dev,
+@@ -2585,7 +2585,7 @@ static void ibmvnic_get_ethtool_stats(struct net_device *dev,
  	    cpu_to_be32(sizeof(struct ibmvnic_statistics));
  
  	/* Wait for data to be written */
@@ -79,7 +79,7 @@ index 0686ded7ad3a..e1ab2feeae53 100644
  	rc = ibmvnic_send_crq(adapter, &crq);
  	if (rc)
  		return;
-@@ -4408,7 +4408,7 @@ static int send_query_phys_parms(struct ibmvnic_adapter *adapter)
+@@ -4385,7 +4385,7 @@ static int send_query_phys_parms(struct ibmvnic_adapter *adapter)
  	memset(&crq, 0, sizeof(crq));
  	crq.query_phys_parms.first = IBMVNIC_CRQ_CMD;
  	crq.query_phys_parms.cmd = QUERY_PHYS_PARMS;
@@ -88,14 +88,14 @@ index 0686ded7ad3a..e1ab2feeae53 100644
  	rc = ibmvnic_send_crq(adapter, &crq);
  	if (rc)
  		return rc;
-@@ -4960,6 +4960,9 @@ static int ibmvnic_probe(struct vio_dev *dev, const struct vio_device_id *id)
+@@ -4934,6 +4934,9 @@ static int ibmvnic_probe(struct vio_dev *dev, const struct vio_device_id *id)
  	INIT_LIST_HEAD(&adapter->rwi_list);
  	spin_lock_init(&adapter->rwi_lock);
  	init_completion(&adapter->init_done);
 +	init_completion(&adapter->fw_done);
 +	init_completion(&adapter->reset_done);
 +	init_completion(&adapter->stats_done);
- 	clear_bit(0, &adapter->resetting);
+ 	adapter->resetting = false;
  
  	do {
 -- 
