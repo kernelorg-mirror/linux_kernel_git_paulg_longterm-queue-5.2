@@ -1,4 +1,4 @@
-From 13f9bae579c6bd051e58f326913dd09af1291208 Mon Sep 17 00:00:00 2001
+From 361a08e8c6de2a287a46acd4e6909fc2cd7f9712 Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Tue, 5 Nov 2019 17:33:20 +0100
 Subject: [PATCH] s390/kasan: support memcpy_real with TRACE_IRQFLAGS
@@ -26,11 +26,11 @@ Reviewed-by: Philipp Rudo <prudo@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/mm/maccess.c b/arch/s390/mm/maccess.c
-index 1864a8bb9622..59ad7997fed1 100644
+index 818deeb1ebc3..fb530e463136 100644
 --- a/arch/s390/mm/maccess.c
 +++ b/arch/s390/mm/maccess.c
-@@ -70,7 +70,7 @@ void notrace s390_kernel_write(void *dst, const void *src, size_t size)
- 	spin_unlock_irqrestore(&s390_kernel_write_lock, flags);
+@@ -69,7 +69,7 @@ void notrace s390_kernel_write(void *dst, const void *src, size_t size)
+ 	}
  }
  
 -static int __memcpy_real(void *dest, void *src, size_t count)
@@ -38,7 +38,7 @@ index 1864a8bb9622..59ad7997fed1 100644
  {
  	register unsigned long _dest asm("2") = (unsigned long) dest;
  	register unsigned long _len1 asm("3") = (unsigned long) count;
-@@ -91,19 +91,23 @@ static int __memcpy_real(void *dest, void *src, size_t count)
+@@ -90,19 +90,23 @@ static int __memcpy_real(void *dest, void *src, size_t count)
  	return rc;
  }
  
