@@ -1,4 +1,4 @@
-From e25f9152bc07de534b2b590ce6c052ea25dd8900 Mon Sep 17 00:00:00 2001
+From a8f87151b152c806fd2229f7d61f8843c9d198f9 Mon Sep 17 00:00:00 2001
 From: Brett Creeley <brett.creeley@intel.com>
 Date: Fri, 8 Nov 2019 06:23:23 -0800
 Subject: [PATCH] ice: Fix setting coalesce to handle DCB configuration
@@ -16,10 +16,10 @@ Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
 
 diff --git a/drivers/net/ethernet/intel/ice/ice_ethtool.c b/drivers/net/ethernet/intel/ice/ice_ethtool.c
-index 1f00091f7906..6c796c5c8edf 100644
+index 1341fde8d53f..3f13dc552bb5 100644
 --- a/drivers/net/ethernet/intel/ice/ice_ethtool.c
 +++ b/drivers/net/ethernet/intel/ice/ice_ethtool.c
-@@ -3420,10 +3420,17 @@ __ice_set_coalesce(struct net_device *netdev, struct ethtool_coalesce *ec,
+@@ -2491,10 +2491,17 @@ __ice_set_coalesce(struct net_device *netdev, struct ethtool_coalesce *ec,
  	struct ice_vsi *vsi = np->vsi;
  
  	if (q_num < 0) {
@@ -39,7 +39,7 @@ index 1f00091f7906..6c796c5c8edf 100644
 +			if (ice_set_q_coalesce(vsi, ec, v_idx))
  				return -EINVAL;
  		}
- 		goto set_complete;
+ 		goto set_work_lmt;
 -- 
 2.7.4
 
