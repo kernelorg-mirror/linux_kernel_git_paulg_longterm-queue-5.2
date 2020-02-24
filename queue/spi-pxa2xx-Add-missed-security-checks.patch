@@ -1,4 +1,4 @@
-From 5eb263ef08b5014cfc2539a838f39d2fd3531423 Mon Sep 17 00:00:00 2001
+From fc8d2a0ea16b6cc7bf99a9eec7929630e8c9025d Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Sat, 9 Nov 2019 16:09:43 +0800
 Subject: [PATCH] spi: pxa2xx: Add missed security checks
@@ -17,10 +17,10 @@ Link: https://lore.kernel.org/r/20191109080943.30428-1-hslester96@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index 6eb6805ee51d..9bc710c1b9e5 100644
+index 1f32c9e3ca65..cf459b79d81c 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -1557,7 +1557,13 @@ pxa2xx_spi_init_pdata(struct platform_device *pdev)
+@@ -1561,7 +1561,13 @@ pxa2xx_spi_init_pdata(struct platform_device *pdev)
  #endif
  
  	ssp->clk = devm_clk_get(&pdev->dev, NULL);
@@ -32,8 +32,8 @@ index 6eb6805ee51d..9bc710c1b9e5 100644
 +		return NULL;
 +
  	ssp->type = type;
- 	ssp->dev = &pdev->dev;
- 	ssp->port_id = pxa2xx_spi_get_port_id(&pdev->dev);
+ 	ssp->pdev = pdev;
+ 	ssp->port_id = pxa2xx_spi_get_port_id(adev);
 -- 
 2.7.4
 
