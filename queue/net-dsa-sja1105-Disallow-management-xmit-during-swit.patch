@@ -1,4 +1,4 @@
-From af580ae2dcb250719857b4b7024bd4bb0c2e05fb Mon Sep 17 00:00:00 2001
+From d72262bd513388fcdd1179a60e3ec0ab7b05c565 Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <olteanv@gmail.com>
 Date: Sat, 9 Nov 2019 13:32:24 +0200
 Subject: [PATCH] net: dsa: sja1105: Disallow management xmit during switch
@@ -31,19 +31,19 @@ Signed-off-by: Vladimir Oltean <olteanv@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/dsa/sja1105/sja1105_main.c b/drivers/net/dsa/sja1105/sja1105_main.c
-index 2b8919a25392..475cc2d8b0e8 100644
+index de4e19875fba..8dd92868fe2d 100644
 --- a/drivers/net/dsa/sja1105/sja1105_main.c
 +++ b/drivers/net/dsa/sja1105/sja1105_main.c
-@@ -1359,6 +1359,8 @@ int sja1105_static_config_reload(struct sja1105_private *priv)
+@@ -1091,6 +1091,8 @@ static int sja1105_static_config_reload(struct sja1105_private *priv)
+ 	u8 stp_state[SJA1105_NUM_PORTS];
  	int rc, i;
- 	s64 now;
  
 +	mutex_lock(&priv->mgmt_lock);
 +
  	mac = priv->static_config.tables[BLK_IDX_MAC_CONFIG].entries;
  
- 	/* Back up the dynamic link speed changed by sja1105_adjust_port_config
-@@ -1417,6 +1419,8 @@ int sja1105_static_config_reload(struct sja1105_private *priv)
+ 	/* Back up settings changed by sja1105_adjust_port_config and
+@@ -1136,6 +1138,8 @@ static int sja1105_static_config_reload(struct sja1105_private *priv)
  			goto out;
  	}
  out:
