@@ -1,4 +1,4 @@
-From d6e9da21ee8246b5e556b3b153401ab045adb986 Mon Sep 17 00:00:00 2001
+From 346e19904468826337a7432e696c61c5c431d931 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Tue, 12 Nov 2019 10:38:34 +0800
 Subject: [PATCH] crypto: sun4i-ss - Fix 64-bit size_t warnings
@@ -16,11 +16,11 @@ Acked-by: Corentin Labbe <clabbe.montjoie@gmail.com>
 Tested-by: Corentin Labbe <clabbe.montjoie@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
-diff --git a/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-cipher.c b/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-cipher.c
-index e5954a643daf..5ab919c17e78 100644
---- a/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-cipher.c
-+++ b/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-cipher.c
-@@ -72,7 +72,8 @@ static int noinline_for_stack sun4i_ss_opti_poll(struct skcipher_request *areq)
+diff --git a/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c b/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
+index 7b0c42882830..ef674fefb0b5 100644
+--- a/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
++++ b/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
+@@ -72,7 +72,8 @@ static int sun4i_ss_opti_poll(struct skcipher_request *areq)
  	oi = 0;
  	oo = 0;
  	do {
@@ -30,7 +30,7 @@ index e5954a643daf..5ab919c17e78 100644
  		if (todo) {
  			ileft -= todo;
  			writesl(ss->base + SS_RXFIFO, mi.addr + oi, todo);
-@@ -87,7 +88,8 @@ static int noinline_for_stack sun4i_ss_opti_poll(struct skcipher_request *areq)
+@@ -87,7 +88,8 @@ static int sun4i_ss_opti_poll(struct skcipher_request *areq)
  		rx_cnt = SS_RXFIFO_SPACES(spaces);
  		tx_cnt = SS_TXFIFO_SPACES(spaces);
  
@@ -40,7 +40,7 @@ index e5954a643daf..5ab919c17e78 100644
  		if (todo) {
  			oleft -= todo;
  			readsl(ss->base + SS_TXFIFO, mo.addr + oo, todo);
-@@ -239,7 +241,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -228,7 +230,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  			 * todo is the number of consecutive 4byte word that we
  			 * can read from current SG
  			 */
@@ -50,7 +50,7 @@ index e5954a643daf..5ab919c17e78 100644
  			if (todo && !ob) {
  				writesl(ss->base + SS_RXFIFO, mi.addr + oi,
  					todo);
-@@ -253,8 +256,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -242,8 +245,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  				 * we need to be able to write all buf in one
  				 * pass, so it is why we min() with rx_cnt
  				 */
@@ -61,7 +61,7 @@ index e5954a643daf..5ab919c17e78 100644
  				memcpy(buf + ob, mi.addr + oi, todo);
  				ileft -= todo;
  				oi += todo;
-@@ -274,7 +277,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -263,7 +266,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  		spaces = readl(ss->base + SS_FCSR);
  		rx_cnt = SS_RXFIFO_SPACES(spaces);
  		tx_cnt = SS_TXFIFO_SPACES(spaces);
@@ -71,7 +71,7 @@ index e5954a643daf..5ab919c17e78 100644
  			mode,
  			oi, mi.length, ileft, areq->cryptlen, rx_cnt,
  			oo, mo.length, oleft, areq->cryptlen, tx_cnt, ob);
-@@ -282,7 +286,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -271,7 +275,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  		if (!tx_cnt)
  			continue;
  		/* todo in 4bytes word */
@@ -81,7 +81,7 @@ index e5954a643daf..5ab919c17e78 100644
  		if (todo) {
  			readsl(ss->base + SS_TXFIFO, mo.addr + oo, todo);
  			oleft -= todo * 4;
-@@ -308,7 +313,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -295,7 +300,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  				 * no more than remaining buffer
  				 * no need to test against oleft
  				 */
