@@ -1,4 +1,4 @@
-From 3194d2533efffae8b815d84729ecc58b6a9000ab Mon Sep 17 00:00:00 2001
+From 2cc3a9669ad2e2f39cb78bd0c27b6d04714373fe Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Mon, 9 Dec 2019 15:27:27 +0000
 Subject: [PATCH] spi: fsl: don't map irq during probe
@@ -63,10 +63,10 @@ Link: https://lore.kernel.org/r/518cfb83347d5372748e7fe72f94e2e9443d0d4a.1575905
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-fsl-spi.c b/drivers/spi/spi-fsl-spi.c
-index 4b70887cf443..d0ad9709f4a6 100644
+index 1d9b33aa1a3b..6b21eda94695 100644
 --- a/drivers/spi/spi-fsl-spi.c
 +++ b/drivers/spi/spi-fsl-spi.c
-@@ -746,8 +746,8 @@ static int of_fsl_spi_probe(struct platform_device *ofdev)
+@@ -875,8 +875,8 @@ static int of_fsl_spi_probe(struct platform_device *ofdev)
  	if (ret)
  		goto err;
  
@@ -77,14 +77,14 @@ index 4b70887cf443..d0ad9709f4a6 100644
  		ret = -EINVAL;
  		goto err;
  	}
-@@ -761,7 +761,6 @@ static int of_fsl_spi_probe(struct platform_device *ofdev)
+@@ -890,7 +890,6 @@ static int of_fsl_spi_probe(struct platform_device *ofdev)
  	return 0;
  
  err:
 -	irq_dispose_mapping(irq);
+ 	if (type == TYPE_FSL)
+ 		of_fsl_spi_free_chipselects(dev);
  	return ret;
- }
- 
 -- 
 2.7.4
 
