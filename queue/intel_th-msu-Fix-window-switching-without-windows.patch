@@ -1,4 +1,4 @@
-From 05b686b573cfb35a227c30787083a6631ff0f0c9 Mon Sep 17 00:00:00 2001
+From e70ff7f5a6ff3e93841dd28df1b5a184865bfce0 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Tue, 17 Dec 2019 13:55:27 +0200
 Subject: [PATCH] intel_th: msu: Fix window switching without windows
@@ -41,10 +41,10 @@ Link: https://lore.kernel.org/r/20191217115527.74383-5-alexander.shishkin@linux.
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/hwtracing/intel_th/msu.c b/drivers/hwtracing/intel_th/msu.c
-index 6d240dfae9d9..8e48c7458aa3 100644
+index cfd48c81b9d9..c1e9fa0811b3 100644
 --- a/drivers/hwtracing/intel_th/msu.c
 +++ b/drivers/hwtracing/intel_th/msu.c
-@@ -1676,10 +1676,13 @@ static int intel_th_msc_init(struct msc *msc)
+@@ -1398,10 +1398,13 @@ static int intel_th_msc_init(struct msc *msc)
  	return 0;
  }
  
@@ -59,27 +59,22 @@ index 6d240dfae9d9..8e48c7458aa3 100644
  	first = list_first_entry(&msc->win_list, struct msc_window, entry);
  
  	if (msc_is_last_win(msc->cur_win))
-@@ -1691,6 +1694,8 @@ static void msc_win_switch(struct msc *msc)
- 	msc->base_addr = msc_win_base_dma(msc->cur_win);
+@@ -1413,6 +1416,8 @@ static void msc_win_switch(struct msc *msc)
+ 	msc->base_addr = msc_win_baddr(msc->cur_win, 0);
  
  	intel_th_trace_switch(msc->thdev);
 +
 +	return 0;
  }
  
- /**
-@@ -2025,16 +2030,15 @@ win_switch_store(struct device *dev, struct device_attribute *attr,
+ static irqreturn_t intel_th_msc_interrupt(struct intel_th_device *thdev)
+@@ -1619,11 +1624,10 @@ win_switch_store(struct device *dev, struct device_attribute *attr,
  	if (val != 1)
  		return -EINVAL;
  
 +	ret = -EINVAL;
  	mutex_lock(&msc->buf_mutex);
- 	/*
- 	 * Window switch can only happen in the "multi" mode.
- 	 * If a external buffer is engaged, they have the full
- 	 * control over window switching.
- 	 */
--	if (msc->mode != MSC_MODE_MULTI || msc->mbuf)
+-	if (msc->mode != MSC_MODE_MULTI)
 -		ret = -ENOTSUPP;
 -	else
 -		msc_win_switch(msc);
