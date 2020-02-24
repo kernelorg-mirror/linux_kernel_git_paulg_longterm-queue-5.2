@@ -1,4 +1,4 @@
-From fdea53fe5de532969a332d6e5e727f2ad8bf084d Mon Sep 17 00:00:00 2001
+From c440b77e4b54d669c181f8498c2de1bcad967e9a Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 6 Nov 2019 16:42:57 +0100
 Subject: [PATCH] ALSA: timer: Limit max amount of slave instances
@@ -18,7 +18,7 @@ Link: https://lore.kernel.org/r/20191106154257.5853-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/core/timer.c b/sound/core/timer.c
-index 5c9fbf3f4340..219249627cc3 100644
+index 59ae21b0bb93..013f0e69ff0f 100644
 --- a/sound/core/timer.c
 +++ b/sound/core/timer.c
 @@ -74,6 +74,9 @@ static LIST_HEAD(snd_timer_slave_list);
@@ -31,7 +31,7 @@ index 5c9fbf3f4340..219249627cc3 100644
  static DEFINE_MUTEX(register_mutex);
  
  static int snd_timer_free(struct snd_timer *timer);
-@@ -250,6 +253,10 @@ int snd_timer_open(struct snd_timer_instance **ti,
+@@ -252,6 +255,10 @@ int snd_timer_open(struct snd_timer_instance **ti,
  			err = -EINVAL;
  			goto unlock;
  		}
@@ -42,15 +42,15 @@ index 5c9fbf3f4340..219249627cc3 100644
  		timeri = snd_timer_instance_new(owner, NULL);
  		if (!timeri) {
  			err = -ENOMEM;
-@@ -259,6 +266,7 @@ int snd_timer_open(struct snd_timer_instance **ti,
+@@ -261,6 +268,7 @@ int snd_timer_open(struct snd_timer_instance **ti,
  		timeri->slave_id = tid->device;
  		timeri->flags |= SNDRV_TIMER_IFLG_SLAVE;
  		list_add_tail(&timeri->open_list, &snd_timer_slave_list);
 +		num_slaves++;
  		err = snd_timer_check_slave(timeri);
  		if (err < 0) {
- 			snd_timer_close_locked(timeri);
-@@ -350,6 +358,8 @@ static int snd_timer_close_locked(struct snd_timer_instance *timeri)
+ 			snd_timer_close_locked(timeri, &card_dev_to_put);
+@@ -356,6 +364,8 @@ static int snd_timer_close_locked(struct snd_timer_instance *timeri,
  	}
  
  	list_del(&timeri->open_list);
