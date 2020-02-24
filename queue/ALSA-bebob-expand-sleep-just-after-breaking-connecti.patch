@@ -1,4 +1,4 @@
-From d3eabe939aee3ffd5b133766a932629a9746298c Mon Sep 17 00:00:00 2001
+From bd71b364bb1d903191ab49c09378f0064883cc11 Mon Sep 17 00:00:00 2001
 From: Takashi Sakamoto <o-takashi@sakamocchi.jp>
 Date: Fri, 1 Nov 2019 22:13:21 +0900
 Subject: [PATCH] ALSA: bebob: expand sleep just after breaking connections for
@@ -28,11 +28,11 @@ Link: https://lore.kernel.org/r/20191101131323.17300-2-o-takashi@sakamocchi.jp
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/firewire/bebob/bebob_stream.c b/sound/firewire/bebob/bebob_stream.c
-index f7f0db5aa811..1b264d0d63eb 100644
+index 9b7315c23aa7..e313dd8612da 100644
 --- a/sound/firewire/bebob/bebob_stream.c
 +++ b/sound/firewire/bebob/bebob_stream.c
-@@ -415,15 +415,16 @@ static int make_both_connections(struct snd_bebob *bebob)
- 	return 0;
+@@ -461,17 +461,18 @@ make_both_connections(struct snd_bebob *bebob, unsigned int rate)
+ 	return err;
  }
  
 -static void
@@ -41,6 +41,8 @@ index f7f0db5aa811..1b264d0d63eb 100644
  {
  	cmp_connection_break(&bebob->in_conn);
  	cmp_connection_break(&bebob->out_conn);
+ 
+ 	bebob->connected = false;
  
 -	/* These models seems to be in transition state for a longer time. */
 -	if (bebob->maudio_special_quirk != NULL)
@@ -52,7 +54,7 @@ index f7f0db5aa811..1b264d0d63eb 100644
 +		msleep(600);
  }
  
- static int
+ static void
 -- 
 2.7.4
 
