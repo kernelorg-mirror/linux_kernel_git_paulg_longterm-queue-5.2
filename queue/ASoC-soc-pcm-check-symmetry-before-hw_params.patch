@@ -1,4 +1,4 @@
-From 5cca59516de5df9de6bdecb328dd55fb5bcccb41 Mon Sep 17 00:00:00 2001
+From 9d293c9d2b857cbe09123fcf82f31cf39ad01181 Mon Sep 17 00:00:00 2001
 From: Shengjiu Wang <shengjiu.wang@nxp.com>
 Date: Tue, 12 Nov 2019 18:46:42 +0800
 Subject: [PATCH] ASoC: soc-pcm: check symmetry before hw_params
@@ -26,13 +26,13 @@ Link: https://lore.kernel.org/r/1573555602-5403-1-git-send-email-shengjiu.wang@n
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/soc-pcm.c b/sound/soc/soc-pcm.c
-index 2c4f50c44591..01eb8700c3de 100644
+index 38c3fd6b6a47..b994d27478e2 100644
 --- a/sound/soc/soc-pcm.c
 +++ b/sound/soc/soc-pcm.c
-@@ -861,6 +861,11 @@ static int soc_pcm_hw_params(struct snd_pcm_substream *substream,
+@@ -931,6 +931,11 @@ static int soc_pcm_hw_params(struct snd_pcm_substream *substream,
  	int i, ret = 0;
  
- 	mutex_lock_nested(&rtd->card->pcm_mutex, rtd->card->pcm_subclass);
+ 	mutex_lock_nested(&rtd->pcm_mutex, rtd->pcm_subclass);
 +
 +	ret = soc_pcm_params_symmetry(substream, params);
 +	if (ret)
@@ -41,15 +41,15 @@ index 2c4f50c44591..01eb8700c3de 100644
  	if (rtd->dai_link->ops->hw_params) {
  		ret = rtd->dai_link->ops->hw_params(substream, params);
  		if (ret < 0) {
-@@ -940,9 +945,6 @@ static int soc_pcm_hw_params(struct snd_pcm_substream *substream,
- 	}
- 	component = NULL;
+@@ -1015,9 +1020,6 @@ static int soc_pcm_hw_params(struct snd_pcm_substream *substream,
+ 
+ 	snd_soc_dapm_update_dai(substream, params, cpu_dai);
  
 -	ret = soc_pcm_params_symmetry(substream, params);
 -        if (ret)
 -		goto component_err;
  out:
- 	mutex_unlock(&rtd->card->pcm_mutex);
+ 	mutex_unlock(&rtd->pcm_mutex);
  	return ret;
 -- 
 2.7.4
