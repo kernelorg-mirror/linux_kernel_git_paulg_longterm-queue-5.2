@@ -1,4 +1,4 @@
-From 07e6124a1a46b4b5a9b3cacc0c306b50da87abf5 Mon Sep 17 00:00:00 2001
+From b4c29ea6a3d9bfb8289165b0da28cbcffc0226bd Mon Sep 17 00:00:00 2001
 From: Jiri Slaby <jslaby@suse.cz>
 Date: Mon, 10 Feb 2020 09:11:31 +0100
 Subject: [PATCH] vt: selection, close sel_buffer race
@@ -44,7 +44,7 @@ Link: https://lore.kernel.org/r/20200210081131.23572-2-jslaby@suse.cz
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/vt/selection.c b/drivers/tty/vt/selection.c
-index 44d974d4159f..0c50d7410b31 100644
+index 78732feaf65b..0db9b7500672 100644
 --- a/drivers/tty/vt/selection.c
 +++ b/drivers/tty/vt/selection.c
 @@ -16,6 +16,7 @@
@@ -55,7 +55,7 @@ index 44d974d4159f..0c50d7410b31 100644
  #include <linux/slab.h>
  #include <linux/types.h>
  
-@@ -45,6 +46,7 @@ static volatile int sel_start = -1; 	/* cleared by clear_selection */
+@@ -43,6 +44,7 @@ static volatile int sel_start = -1; 	/* cleared by clear_selection */
  static int sel_end;
  static int sel_buffer_lth;
  static char *sel_buffer;
@@ -63,7 +63,7 @@ index 44d974d4159f..0c50d7410b31 100644
  
  /* clear_selection, highlight and highlight_pointer can be called
     from interrupt (via scrollback/front) */
-@@ -186,7 +188,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -184,7 +186,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  	char *bp, *obp;
  	int i, ps, pe, multiplier;
  	u32 c;
@@ -72,7 +72,7 @@ index 44d974d4159f..0c50d7410b31 100644
  
  	poke_blanked_console();
  
-@@ -212,6 +214,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -210,6 +212,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  	if (ps > pe)	/* make sel_start <= sel_end */
  		swap(ps, pe);
  
@@ -80,7 +80,7 @@ index 44d974d4159f..0c50d7410b31 100644
  	if (sel_cons != vc_cons[fg_console].d) {
  		clear_selection();
  		sel_cons = vc_cons[fg_console].d;
-@@ -257,9 +260,10 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -255,9 +258,10 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  			break;
  		case TIOCL_SELPOINTER:
  			highlight_pointer(pe);
@@ -93,7 +93,7 @@ index 44d974d4159f..0c50d7410b31 100644
  	}
  
  	/* remove the pointer */
-@@ -281,7 +285,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -279,7 +283,7 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  	else if (new_sel_start == sel_start)
  	{
  		if (new_sel_end == sel_end)	/* no action required */
@@ -102,7 +102,7 @@ index 44d974d4159f..0c50d7410b31 100644
  		else if (new_sel_end > sel_end)	/* extend to right */
  			highlight(sel_end + 2, new_sel_end);
  		else				/* contract from right */
-@@ -309,7 +313,8 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -307,7 +311,8 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  	if (!bp) {
  		printk(KERN_WARNING "selection: kmalloc() failed\n");
  		clear_selection();
@@ -112,7 +112,7 @@ index 44d974d4159f..0c50d7410b31 100644
  	}
  	kfree(sel_buffer);
  	sel_buffer = bp;
-@@ -334,7 +339,9 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -332,7 +337,9 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  		}
  	}
  	sel_buffer_lth = bp - sel_buffer;
@@ -123,17 +123,13 @@ index 44d974d4159f..0c50d7410b31 100644
  }
  EXPORT_SYMBOL_GPL(set_selection_kernel);
  
-@@ -364,6 +371,7 @@ int paste_selection(struct tty_struct *tty)
+@@ -361,10 +368,13 @@ int paste_selection(struct tty_struct *tty)
  	tty_buffer_lock_exclusive(&vc->port);
  
  	add_wait_queue(&vc->paste_wait, &wait);
 +	mutex_lock(&sel_lock);
  	while (sel_buffer && sel_buffer_lth > pasted) {
  		set_current_state(TASK_INTERRUPTIBLE);
- 		if (signal_pending(current)) {
-@@ -371,7 +379,9 @@ int paste_selection(struct tty_struct *tty)
- 			break;
- 		}
  		if (tty_throttled(tty)) {
 +			mutex_unlock(&sel_lock);
  			schedule();
@@ -141,7 +137,7 @@ index 44d974d4159f..0c50d7410b31 100644
  			continue;
  		}
  		__set_current_state(TASK_RUNNING);
-@@ -380,6 +390,7 @@ int paste_selection(struct tty_struct *tty)
+@@ -373,6 +383,7 @@ int paste_selection(struct tty_struct *tty)
  					      count);
  		pasted += count;
  	}
