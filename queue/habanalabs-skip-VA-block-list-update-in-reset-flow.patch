@@ -1,4 +1,4 @@
-From 71c5e55e7c077fa17c42fbda91a8d14322825c44 Mon Sep 17 00:00:00 2001
+From e1308e0bfdfffc2f6bf058f234b471eb7120f6b5 Mon Sep 17 00:00:00 2001
 From: Omer Shpigelman <oshpigelman@habana.ai>
 Date: Thu, 14 Nov 2019 18:23:57 +0000
 Subject: [PATCH] habanalabs: skip VA block list update in reset flow
@@ -17,10 +17,10 @@ Reviewed-by: Oded Gabbay <oded.gabbay@gmail.com>
 Signed-off-by: Oded Gabbay <oded.gabbay@gmail.com>
 
 diff --git a/drivers/misc/habanalabs/memory.c b/drivers/misc/habanalabs/memory.c
-index cce6bdb6e655..e6412e13145e 100644
+index 924a438ba973..77ad0bf15c15 100644
 --- a/drivers/misc/habanalabs/memory.c
 +++ b/drivers/misc/habanalabs/memory.c
-@@ -993,17 +993,19 @@ init_page_pack_err:
+@@ -965,17 +965,19 @@ static int map_device_va(struct hl_ctx *ctx, struct hl_mem_in *args,
   *
   * @ctx                 : current context
   * @vaddr               : device virtual address to unmap
@@ -39,17 +39,17 @@ index cce6bdb6e655..e6412e13145e 100644
  	struct hl_userptr *userptr = NULL;
 +	struct hl_va_range *va_range;
  	enum vm_type_t *vm_type;
- 	bool is_userptr;
- 	int rc;
-@@ -1029,6 +1031,7 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
+ 	u64 next_vaddr, i;
+ 	u32 page_size;
+@@ -1003,6 +1005,7 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
  
  	if (*vm_type == VM_TYPE_USERPTR) {
  		is_userptr = true;
 +		va_range = &ctx->host_va_range;
  		userptr = hnode->ptr;
  		rc = init_phys_pg_pack_from_userptr(ctx, userptr,
- 							&phys_pg_pack);
-@@ -1040,6 +1043,7 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
+ 				&phys_pg_pack);
+@@ -1014,6 +1017,7 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
  		}
  	} else if (*vm_type == VM_TYPE_PHYS_PACK) {
  		is_userptr = false;
@@ -57,7 +57,7 @@ index cce6bdb6e655..e6412e13145e 100644
  		phys_pg_pack = hnode->ptr;
  	} else {
  		dev_warn(hdev->dev,
-@@ -1065,12 +1069,18 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
+@@ -1052,12 +1056,18 @@ static int unmap_device_va(struct hl_ctx *ctx, u64 vaddr)
  
  	mutex_unlock(&ctx->mmu_lock);
  
@@ -82,7 +82,7 @@ index cce6bdb6e655..e6412e13145e 100644
  
  	atomic_dec(&phys_pg_pack->mapping_cnt);
  	kfree(hnode);
-@@ -1202,8 +1212,8 @@ int hl_mem_ioctl(struct hl_fpriv *hpriv, void *data)
+@@ -1189,8 +1199,8 @@ int hl_mem_ioctl(struct hl_fpriv *hpriv, void *data)
  		break;
  
  	case HL_MEM_OP_UNMAP:
@@ -93,7 +93,7 @@ index cce6bdb6e655..e6412e13145e 100644
  		break;
  
  	default:
-@@ -1650,7 +1660,7 @@ void hl_vm_ctx_fini(struct hl_ctx *ctx)
+@@ -1620,7 +1630,7 @@ void hl_vm_ctx_fini(struct hl_ctx *ctx)
  		dev_dbg(hdev->dev,
  			"hl_mem_hash_node of vaddr 0x%llx of asid %d is still alive\n",
  			hnode->vaddr, ctx->asid);
