@@ -1,4 +1,4 @@
-From d38b4a527fe898f859f74a3a43d4308f48ac7855 Mon Sep 17 00:00:00 2001
+From 6271a8d964ab8c570fe33276043d66787dab1507 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Sat, 21 Sep 2019 20:59:00 -0700
 Subject: [PATCH] scsi: lpfc: Fix spinlock_irq issues in lpfc_els_flush_cmd()
@@ -17,10 +17,10 @@ Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_els.c b/drivers/scsi/lpfc/lpfc_els.c
-index bd8109b2a083..da90c7bf2287 100644
+index 5ac4f8d76b91..417ecfc6c782 100644
 --- a/drivers/scsi/lpfc/lpfc_els.c
 +++ b/drivers/scsi/lpfc/lpfc_els.c
-@@ -7991,20 +7991,22 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
+@@ -7812,20 +7812,22 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
  	struct lpfc_sli_ring *pring;
  	struct lpfc_iocbq *tmp_iocb, *piocb;
  	IOCB_t *cmd = NULL;
@@ -45,14 +45,13 @@ index bd8109b2a083..da90c7bf2287 100644
  		return;
  	}
  
-@@ -8045,21 +8047,21 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
- 
+@@ -7842,20 +7844,20 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
+ 	}
  	if (phba->sli_rev == LPFC_SLI_REV4)
  		spin_unlock(&pring->ring_lock);
 -	spin_unlock_irq(&phba->hbalock);
 +	spin_unlock_irqrestore(&phba->hbalock, iflags);
- 
- 	/* Abort each txcmpl iocb on aborted list and remove the dlist links. */
+ 	/* Abort each iocb on the aborted list and remove the dlist links. */
  	list_for_each_entry_safe(piocb, tmp_iocb, &abort_list, dlist) {
 -		spin_lock_irq(&phba->hbalock);
 +		spin_lock_irqsave(&phba->hbalock, iflags);
@@ -71,14 +70,14 @@ index bd8109b2a083..da90c7bf2287 100644
  	if (phba->sli_rev == LPFC_SLI_REV4)
  		spin_lock(&pring->ring_lock);
  
-@@ -8099,7 +8101,7 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
- 
+@@ -7881,7 +7883,7 @@ lpfc_els_flush_cmd(struct lpfc_vport *vport)
+ 	}
  	if (phba->sli_rev == LPFC_SLI_REV4)
  		spin_unlock(&pring->ring_lock);
 -	spin_unlock_irq(&phba->hbalock);
 +	spin_unlock_irqrestore(&phba->hbalock, iflags);
  
- 	/* Cancel all the IOCBs from the completions list */
+ 	/* Cancell all the IOCBs from the completions list */
  	lpfc_sli_cancel_iocbs(phba, &abort_list,
 -- 
 2.7.4
