@@ -1,4 +1,4 @@
-From 0c8432236dea20a95f68fa17989ea3f8af0186a5 Mon Sep 17 00:00:00 2001
+From 63a30a618d3cd90d48caff8e15e1da64daaa2406 Mon Sep 17 00:00:00 2001
 From: Aaron Ma <aaron.ma@canonical.com>
 Date: Thu, 14 Nov 2019 03:12:47 +0800
 Subject: [PATCH] HID: i2c-hid: fix no irq after reset on raydium 3118
@@ -18,10 +18,10 @@ Signed-off-by: Aaron Ma <aaron.ma@canonical.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 00904537e17c..6273e7178e78 100644
+index 367972ca8d2e..a8af282ef75c 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -960,6 +960,7 @@
+@@ -957,6 +957,7 @@
  
  #define I2C_VENDOR_ID_RAYDIUM		0x2386
  #define I2C_PRODUCT_ID_RAYDIUM_4B33	0x4b33
@@ -30,13 +30,13 @@ index 00904537e17c..6273e7178e78 100644
  #define USB_VENDOR_ID_RAZER            0x1532
  #define USB_DEVICE_ID_RAZER_BLADE_14   0x011D
 diff --git a/drivers/hid/i2c-hid/i2c-hid-core.c b/drivers/hid/i2c-hid/i2c-hid-core.c
-index 04c088131e04..7608ee053114 100644
+index 90164fed08d3..7df445a6da1f 100644
 --- a/drivers/hid/i2c-hid/i2c-hid-core.c
 +++ b/drivers/hid/i2c-hid/i2c-hid-core.c
-@@ -170,6 +170,8 @@ static const struct i2c_hid_quirks {
- 		I2C_HID_QUIRK_SET_PWR_WAKEUP_DEV },
- 	{ I2C_VENDOR_ID_HANTICK, I2C_PRODUCT_ID_HANTICK_5288,
- 		I2C_HID_QUIRK_NO_IRQ_AFTER_RESET },
+@@ -182,6 +182,8 @@ static const struct i2c_hid_quirks {
+ 		I2C_HID_QUIRK_NO_RUNTIME_PM },
+ 	{ I2C_VENDOR_ID_GOODIX, I2C_DEVICE_ID_GOODIX_01F0,
+ 		I2C_HID_QUIRK_NO_RUNTIME_PM },
 +	{ I2C_VENDOR_ID_RAYDIUM, I2C_PRODUCT_ID_RAYDIUM_3118,
 +		I2C_HID_QUIRK_NO_IRQ_AFTER_RESET },
  	{ USB_VENDOR_ID_ELAN, HID_ANY_ID,
