@@ -1,4 +1,4 @@
-From 0737686778c6dbe0908d684dd5b9c05b127526ba Mon Sep 17 00:00:00 2001
+From a10a98be4d6cd81486623cde80ee43464b8ab5fb Mon Sep 17 00:00:00 2001
 From: Tyrel Datwyler <tyreld@linux.ibm.com>
 Date: Sun, 10 Nov 2019 23:21:35 -0600
 Subject: [PATCH] PCI: rpaphp: Annotate and correctly byte swap DRC properties
@@ -20,7 +20,7 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/1573449697-5448-9-git-send-email-tyreld@linux.ibm.com
 
 diff --git a/drivers/pci/hotplug/rpaphp_core.c b/drivers/pci/hotplug/rpaphp_core.c
-index 75d577126144..129534c6ad6b 100644
+index dade6984fff1..e867abc52aeb 100644
 --- a/drivers/pci/hotplug/rpaphp_core.c
 +++ b/drivers/pci/hotplug/rpaphp_core.c
 @@ -154,11 +154,11 @@ static enum pci_bus_speed get_max_bus_speed(struct slot *slot)
@@ -96,7 +96,7 @@ index 75d577126144..129534c6ad6b 100644
  	int rc;
  
  	rc = get_children_props(dn, indexes, names, &drc_types, power_domains);
-@@ -374,7 +375,7 @@ static int rpaphp_drc_add_slot(struct device_node *dn)
+@@ -349,7 +350,7 @@ int rpaphp_add_slot(struct device_node *dn)
  	struct slot *slot;
  	int retval = 0;
  	int i;
@@ -104,7 +104,7 @@ index 75d577126144..129534c6ad6b 100644
 +	const __be32 *indexes, *names, *types, *power_domains;
  	char *name, *type;
  
- 	/* If this is not a hotplug slot, return without doing anything. */
+ 	if (!dn->name || strcmp(dn->name, "pci"))
 -- 
 2.7.4
 
