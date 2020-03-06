@@ -1,4 +1,4 @@
-From e9f930ac88a8936ccc2d021110c98810cf5aa810 Mon Sep 17 00:00:00 2001
+From 9bad629094219eeb1f632195f874e10a566c8cdc Mon Sep 17 00:00:00 2001
 From: Jan Stancek <jstancek@redhat.com>
 Date: Mon, 11 Nov 2019 12:58:24 -0800
 Subject: [PATCH] iomap: fix return value of iomap_dio_bio_actor on 32bit
@@ -36,11 +36,11 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 
-diff --git a/fs/iomap/direct-io.c b/fs/iomap/direct-io.c
-index 2f88d64c2a4d..b77ec2acb066 100644
---- a/fs/iomap/direct-io.c
-+++ b/fs/iomap/direct-io.c
-@@ -318,7 +318,9 @@ zero_tail:
+diff --git a/fs/iomap.c b/fs/iomap.c
+index d5b222867edf..52d4f972ee5a 100644
+--- a/fs/iomap.c
++++ b/fs/iomap.c
+@@ -1754,7 +1754,9 @@ iomap_dio_bio_actor(struct inode *inode, loff_t pos, loff_t length,
  		if (pad)
  			iomap_dio_zero(dio, iomap, pos, fs_block_size - pad);
  	}
