@@ -1,4 +1,4 @@
-From eb065d301e8c83643367bdb0898becc364046bda Mon Sep 17 00:00:00 2001
+From e5bc4c21b7d02cced8cd676b8aed78e663e8be04 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Wed, 20 Nov 2019 09:26:29 -0700
 Subject: [PATCH] io_uring: io_allocate_scq_urings() should return a sane state
@@ -16,11 +16,11 @@ Reported-by: syzbot+0d818c0d39399188f393@syzkaller.appspotmail.com
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index 6d52a4d643e6..55bc890f863d 100644
+index abfbc55e8782..5ff4ca485399 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -4583,12 +4583,18 @@ static int io_allocate_scq_urings(struct io_ring_ctx *ctx,
- 	ctx->cq_entries = rings->cq_ring_entries;
+@@ -3080,12 +3080,18 @@ static int io_allocate_scq_urings(struct io_ring_ctx *ctx,
+ 	ctx->sq_entries = sq_ring->ring_entries;
  
  	size = array_size(sizeof(struct io_uring_sqe), p->sq_entries);
 -	if (size == SIZE_MAX)
@@ -38,8 +38,8 @@ index 6d52a4d643e6..55bc890f863d 100644
  		return -ENOMEM;
 +	}
  
- 	return 0;
- }
+ 	cq_ring = io_mem_alloc(struct_size(cq_ring, cqes, p->cq_entries));
+ 	if (!cq_ring)
 -- 
 2.7.4
 
