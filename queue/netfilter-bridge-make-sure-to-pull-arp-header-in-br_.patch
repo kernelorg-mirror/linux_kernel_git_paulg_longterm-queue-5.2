@@ -1,4 +1,4 @@
-From 5604285839aaedfb23ebe297799c6e558939334d Mon Sep 17 00:00:00 2001
+From 5cd1f66c074da336fe010fc75ea1e20256b7c79e Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 7 Dec 2019 14:43:39 -0800
 Subject: [PATCH] netfilter: bridge: make sure to pull arp header in
@@ -91,10 +91,10 @@ Reviewed-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/net/bridge/br_netfilter_hooks.c b/net/bridge/br_netfilter_hooks.c
-index af7800103e51..59980ecfc962 100644
+index 34fa72c72ad8..4aa30ad782bd 100644
 --- a/net/bridge/br_netfilter_hooks.c
 +++ b/net/bridge/br_netfilter_hooks.c
-@@ -662,6 +662,9 @@ static unsigned int br_nf_forward_arp(void *priv,
+@@ -630,6 +630,9 @@ static unsigned int br_nf_forward_arp(void *priv,
  		nf_bridge_pull_encap_header(skb);
  	}
  
@@ -102,7 +102,7 @@ index af7800103e51..59980ecfc962 100644
 +		return NF_DROP;
 +
  	if (arp_hdr(skb)->ar_pln != 4) {
- 		if (is_vlan_arp(skb, state->net))
+ 		if (IS_VLAN_ARP(skb))
  			nf_bridge_push_encap_header(skb);
 -- 
 2.7.4
