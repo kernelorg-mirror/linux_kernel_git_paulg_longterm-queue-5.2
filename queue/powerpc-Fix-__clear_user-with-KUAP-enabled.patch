@@ -1,4 +1,4 @@
-From 61e3acd8c693a14fc69b824cb5b08d02cb90a6e7 Mon Sep 17 00:00:00 2001
+From 6acd3f426d19645819432a3891bdc929271708d2 Mon Sep 17 00:00:00 2001
 From: Andrew Donnellan <ajd@linux.ibm.com>
 Date: Tue, 10 Dec 2019 00:22:21 +1100
 Subject: [PATCH] powerpc: Fix __clear_user() with KUAP enabled
@@ -27,11 +27,11 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191209132221.15328-1-ajd@linux.ibm.com
 
 diff --git a/arch/powerpc/include/asm/uaccess.h b/arch/powerpc/include/asm/uaccess.h
-index 15002b51ff18..c92fe7fe9692 100644
+index 8b03eb44e876..f2d3c29185fd 100644
 --- a/arch/powerpc/include/asm/uaccess.h
 +++ b/arch/powerpc/include/asm/uaccess.h
-@@ -401,7 +401,7 @@ copy_to_user_mcsafe(void __user *to, const void *from, unsigned long n)
- 	return n;
+@@ -387,7 +387,7 @@ static inline unsigned long raw_copy_to_user(void __user *to,
+ 	return ret;
  }
  
 -extern unsigned long __clear_user(void __user *addr, unsigned long size);
@@ -39,7 +39,7 @@ index 15002b51ff18..c92fe7fe9692 100644
  
  static inline unsigned long clear_user(void __user *addr, unsigned long size)
  {
-@@ -409,12 +409,17 @@ static inline unsigned long clear_user(void __user *addr, unsigned long size)
+@@ -395,12 +395,17 @@ static inline unsigned long clear_user(void __user *addr, unsigned long size)
  	might_fault();
  	if (likely(access_ok(addr, size))) {
  		allow_write_to_user(addr, size);
