@@ -1,4 +1,4 @@
-From 798a9cada4694ca8d970259f216cec47e675bfd5 Mon Sep 17 00:00:00 2001
+From 220156ac300a526f5fdb343da97f8d49ec9a546c Mon Sep 17 00:00:00 2001
 From: Brian Foster <bfoster@redhat.com>
 Date: Tue, 3 Dec 2019 07:53:15 -0800
 Subject: [PATCH] xfs: fix mount failure crash on invalid iclog memory access
@@ -24,18 +24,18 @@ Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 
 diff --git a/fs/xfs/xfs_log.c b/fs/xfs/xfs_log.c
-index 6a147c63a8a6..f6006d94a581 100644
+index 2466b0f5b6c4..80c4b21988df 100644
 --- a/fs/xfs/xfs_log.c
 +++ b/fs/xfs/xfs_log.c
-@@ -1542,6 +1542,8 @@ out_free_iclog:
- 		prev_iclog = iclog->ic_next;
- 		kmem_free(iclog->ic_data);
+@@ -1579,6 +1579,8 @@ xlog_alloc_log(
+ 		if (iclog->ic_bp)
+ 			xfs_buf_free(iclog->ic_bp);
  		kmem_free(iclog);
 +		if (prev_iclog == log->l_iclog)
 +			break;
  	}
- out_free_log:
- 	kmem_free(log);
+ 	spinlock_destroy(&log->l_icloglock);
+ 	xfs_buf_free(log->l_xbuf);
 -- 
 2.7.4
 
