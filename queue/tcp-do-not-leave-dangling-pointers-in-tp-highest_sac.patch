@@ -1,4 +1,4 @@
-From 2bec445f9bf35e52e395b971df48d3e1e5dc704a Mon Sep 17 00:00:00 2001
+From 2420e9c2336b6a109ec6a55eee0306caa7f2cc34 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 22 Jan 2020 21:03:00 -0800
 Subject: [PATCH] tcp: do not leave dangling pointers in tp->highest_sack
@@ -148,12 +148,13 @@ Cc: Neal Cardwell <ncardwell@google.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Acked-by: Yuchung Cheng <ycheng@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 04273d6aa36b..a7d766e6390e 100644
+index ce304ff8bfc6..5abc277260b5 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2524,6 +2524,7 @@ static void tcp_rtx_queue_purge(struct sock *sk)
+@@ -2518,6 +2518,7 @@ static void tcp_rtx_queue_purge(struct sock *sk)
  {
  	struct rb_node *p = rb_first(&sk->tcp_rtx_queue);
  
@@ -162,10 +163,10 @@ index 04273d6aa36b..a7d766e6390e 100644
  		struct sk_buff *skb = rb_to_skb(p);
  
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 5347ab2c9c58..2a976f57f7e7 100644
+index 21ed010d7551..6637b3484de6 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -3164,6 +3164,7 @@ static int tcp_clean_rtx_queue(struct sock *sk, u32 prior_fack,
+@@ -3154,6 +3154,7 @@ static int tcp_clean_rtx_queue(struct sock *sk, u32 prior_fack,
  			tp->retransmit_skb_hint = NULL;
  		if (unlikely(skb == tp->lost_skb_hint))
  			tp->lost_skb_hint = NULL;
@@ -174,10 +175,10 @@ index 5347ab2c9c58..2a976f57f7e7 100644
  	}
  
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index 58c92a7d671c..b62b59b18db9 100644
+index 3443c1f9f5e2..4fc04a574b1d 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -3232,6 +3232,7 @@ int tcp_send_synack(struct sock *sk)
+@@ -3198,6 +3198,7 @@ int tcp_send_synack(struct sock *sk)
  			if (!nskb)
  				return -ENOMEM;
  			INIT_LIST_HEAD(&nskb->tcp_tsorted_anchor);

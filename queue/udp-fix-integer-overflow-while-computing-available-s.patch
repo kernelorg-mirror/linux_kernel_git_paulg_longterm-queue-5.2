@@ -1,4 +1,4 @@
-From feed8a4fc9d46c3126fb9fcae0e9248270c6321a Mon Sep 17 00:00:00 2001
+From 74b1f7372de4cb07a4392d872c7d329953a3e963 Mon Sep 17 00:00:00 2001
 From: Antonio Messina <amessina@google.com>
 Date: Thu, 19 Dec 2019 15:08:03 +0100
 Subject: [PATCH] udp: fix integer overflow while computing available space in
@@ -19,12 +19,13 @@ int, similarly to how it is done in TCP.
 
 Signed-off-by: Antonio Messina <amessina@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/udp.c b/net/ipv4/udp.c
-index 4da5758cc718..93a355b6b092 100644
+index 06a806322eb2..e2acad68d9ff 100644
 --- a/net/ipv4/udp.c
 +++ b/net/ipv4/udp.c
-@@ -1475,7 +1475,7 @@ int __udp_enqueue_schedule_skb(struct sock *sk, struct sk_buff *skb)
+@@ -1470,7 +1470,7 @@ int __udp_enqueue_schedule_skb(struct sock *sk, struct sk_buff *skb)
  	 * queue contains some other skb
  	 */
  	rmem = atomic_add_return(size, &sk->sk_rmem_alloc);

@@ -1,4 +1,4 @@
-From 15f0ec941f4f908fefa23a30ded8358977cc1cc0 Mon Sep 17 00:00:00 2001
+From a5b29e1b43141abe8cc6068780dd6b688ccf0144 Mon Sep 17 00:00:00 2001
 From: Jan Stancek <jstancek@redhat.com>
 Date: Fri, 3 Jan 2020 18:37:18 +0100
 Subject: [PATCH] mm/hugetlbfs: fix for_each_hstate() loop in
@@ -17,12 +17,13 @@ Fixes: 8fc312b32b25 ("mm/hugetlbfs: fix error handling when setting up mounts")
 Signed-off-by: Jan Stancek <jstancek@redhat.com>
 Reviewed-by: Mike Kravetz <mike.kravetz@oracle.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/hugetlbfs/inode.c b/fs/hugetlbfs/inode.c
-index d5c2a3158610..a66e425884d1 100644
+index c4f9b9a1def1..0305b618e7ed 100644
 --- a/fs/hugetlbfs/inode.c
 +++ b/fs/hugetlbfs/inode.c
-@@ -1498,8 +1498,10 @@ static int __init init_hugetlbfs_fs(void)
+@@ -1478,8 +1478,10 @@ static int __init init_hugetlbfs_fs(void)
  	/* other hstates are optional */
  	i = 0;
  	for_each_hstate(h) {

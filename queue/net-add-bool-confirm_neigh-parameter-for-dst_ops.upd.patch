@@ -1,4 +1,4 @@
-From bd085ef678b2cc8c38c105673dfe8ff8f5ec0c57 Mon Sep 17 00:00:00 2001
+From 2d24213ecbbccf4e59b0c50098d95b0721e083ed Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Sun, 22 Dec 2019 10:51:09 +0800
 Subject: [PATCH] net: add bool confirm_neigh parameter for dst_ops.update_pmtu
@@ -45,12 +45,13 @@ Reviewed-by: Guillaume Nault <gnault@redhat.com>
 Acked-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index e5b7d6d2286e..913062017be9 100644
+index 607f38712b4e..a4d1a408db59 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
-@@ -540,7 +540,7 @@ static int gtp_build_skb_ip4(struct sk_buff *skb, struct net_device *dev,
+@@ -541,7 +541,7 @@ static int gtp_build_skb_ip4(struct sk_buff *skb, struct net_device *dev,
  		mtu = dst_mtu(&rt->dst);
  	}
  
@@ -60,7 +61,7 @@ index e5b7d6d2286e..913062017be9 100644
  	if (!skb_is_gso(skb) && (iph->frag_off & htons(IP_DF)) &&
  	    mtu < ntohs(iph->tot_len)) {
 diff --git a/include/net/dst.h b/include/net/dst.h
-index 8224dad2ae94..593630e0e076 100644
+index e3129af8aa05..a01b194234bf 100644
 --- a/include/net/dst.h
 +++ b/include/net/dst.h
 @@ -516,7 +516,7 @@ static inline void skb_dst_update_pmtu(struct sk_buff *skb, u32 mtu)
@@ -125,10 +126,10 @@ index aea918135ec3..08c3dc45f1a4 100644
  	struct dn_route *rt = (struct dn_route *) dst;
  	struct neighbour *n = rt->n;
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index e4c6e8b40490..18c0d5bffe12 100644
+index e4fa9e5833e4..2a16c83a866c 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
-@@ -1086,7 +1086,7 @@ struct dst_entry *inet_csk_update_pmtu(struct sock *sk, u32 mtu)
+@@ -1087,7 +1087,7 @@ struct dst_entry *inet_csk_update_pmtu(struct sock *sk, u32 mtu)
  		if (!dst)
  			goto out;
  	}
@@ -138,10 +139,10 @@ index e4c6e8b40490..18c0d5bffe12 100644
  	dst = __sk_dst_check(sk, 0);
  	if (!dst)
 diff --git a/net/ipv4/route.c b/net/ipv4/route.c
-index f88c93c38f11..87e979f2b74a 100644
+index 697744127a66..edd352538d69 100644
 --- a/net/ipv4/route.c
 +++ b/net/ipv4/route.c
-@@ -139,7 +139,8 @@ static unsigned int	 ipv4_mtu(const struct dst_entry *dst);
+@@ -138,7 +138,8 @@ static unsigned int	 ipv4_mtu(const struct dst_entry *dst);
  static struct dst_entry *ipv4_negative_advice(struct dst_entry *dst);
  static void		 ipv4_link_failure(struct sk_buff *skb);
  static void		 ip_rt_update_pmtu(struct dst_entry *dst, struct sock *sk,
@@ -151,7 +152,7 @@ index f88c93c38f11..87e979f2b74a 100644
  static void		 ip_do_redirect(struct dst_entry *dst, struct sock *sk,
  					struct sk_buff *skb);
  static void		ipv4_dst_destroy(struct dst_entry *dst);
-@@ -1043,7 +1044,8 @@ static void __ip_rt_update_pmtu(struct rtable *rt, struct flowi4 *fl4, u32 mtu)
+@@ -1042,7 +1043,8 @@ static void __ip_rt_update_pmtu(struct rtable *rt, struct flowi4 *fl4, u32 mtu)
  }
  
  static void ip_rt_update_pmtu(struct dst_entry *dst, struct sock *sk,
@@ -161,7 +162,7 @@ index f88c93c38f11..87e979f2b74a 100644
  {
  	struct rtable *rt = (struct rtable *) dst;
  	struct flowi4 fl4;
-@@ -2687,7 +2689,8 @@ static unsigned int ipv4_blackhole_mtu(const struct dst_entry *dst)
+@@ -2618,7 +2620,8 @@ static unsigned int ipv4_blackhole_mtu(const struct dst_entry *dst)
  }
  
  static void ipv4_rt_blackhole_update_pmtu(struct dst_entry *dst, struct sock *sk,
@@ -192,7 +193,7 @@ index 35b84b52b702..9ebd54752e03 100644
  
  static void xfrm4_redirect(struct dst_entry *dst, struct sock *sk,
 diff --git a/net/ipv6/inet6_connection_sock.c b/net/ipv6/inet6_connection_sock.c
-index fe9cb8d1adca..e315526fa244 100644
+index 9f3ef6e02568..eb0ce481bf6e 100644
 --- a/net/ipv6/inet6_connection_sock.c
 +++ b/net/ipv6/inet6_connection_sock.c
 @@ -146,7 +146,7 @@ struct dst_entry *inet6_csk_update_pmtu(struct sock *sk, u32 mtu)
@@ -205,7 +206,7 @@ index fe9cb8d1adca..e315526fa244 100644
  	dst = inet6_csk_route_socket(sk, &fl6);
  	return IS_ERR(dst) ? NULL : dst;
 diff --git a/net/ipv6/ip6_gre.c b/net/ipv6/ip6_gre.c
-index 9d0965252ddf..3ba69174ad6c 100644
+index 4efc272c6027..5a4143d9ba27 100644
 --- a/net/ipv6/ip6_gre.c
 +++ b/net/ipv6/ip6_gre.c
 @@ -1040,7 +1040,7 @@ static netdev_tx_t ip6erspan_tunnel_xmit(struct sk_buff *skb,
@@ -218,7 +219,7 @@ index 9d0965252ddf..3ba69174ad6c 100644
  	err = ip6_tnl_xmit(skb, dev, dsfield, &fl6, encap_limit, &mtu,
  			   NEXTHDR_GRE);
 diff --git a/net/ipv6/route.c b/net/ipv6/route.c
-index b59940416cb5..affb51c11a25 100644
+index 1021c8d3c20b..32ea5042dd50 100644
 --- a/net/ipv6/route.c
 +++ b/net/ipv6/route.c
 @@ -95,7 +95,8 @@ static int		ip6_pkt_prohibit(struct sk_buff *skb);
@@ -241,7 +242,7 @@ index b59940416cb5..affb51c11a25 100644
  {
  }
  
-@@ -2692,7 +2694,8 @@ static bool rt6_cache_allowed_for_pmtu(const struct rt6_info *rt)
+@@ -2347,7 +2349,8 @@ static bool rt6_cache_allowed_for_pmtu(const struct rt6_info *rt)
  }
  
  static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
@@ -251,7 +252,7 @@ index b59940416cb5..affb51c11a25 100644
  {
  	const struct in6_addr *daddr, *saddr;
  	struct rt6_info *rt6 = (struct rt6_info *)dst;
-@@ -2710,7 +2713,10 @@ static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
+@@ -2365,7 +2368,10 @@ static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
  		daddr = NULL;
  		saddr = NULL;
  	}
@@ -263,7 +264,7 @@ index b59940416cb5..affb51c11a25 100644
  	mtu = max_t(u32, mtu, IPV6_MIN_MTU);
  	if (mtu >= dst_mtu(dst))
  		return;
-@@ -2764,9 +2770,11 @@ out_unlock:
+@@ -2400,9 +2406,11 @@ static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
  }
  
  static void ip6_rt_update_pmtu(struct dst_entry *dst, struct sock *sk,
@@ -277,7 +278,7 @@ index b59940416cb5..affb51c11a25 100644
  }
  
  void ip6_update_pmtu(struct sk_buff *skb, struct net *net, __be32 mtu,
-@@ -2785,7 +2793,7 @@ void ip6_update_pmtu(struct sk_buff *skb, struct net *net, __be32 mtu,
+@@ -2421,7 +2429,7 @@ void ip6_update_pmtu(struct sk_buff *skb, struct net *net, __be32 mtu,
  
  	dst = ip6_route_output(net, NULL, &fl6);
  	if (!dst->error)
@@ -307,10 +308,10 @@ index 699e0730ce8e..af7a4b8b1e9c 100644
  
  static void xfrm6_redirect(struct dst_entry *dst, struct sock *sk,
 diff --git a/net/netfilter/ipvs/ip_vs_xmit.c b/net/netfilter/ipvs/ip_vs_xmit.c
-index b1e300f8881b..b00866d777fe 100644
+index e101eda05d55..0ee2c15b049b 100644
 --- a/net/netfilter/ipvs/ip_vs_xmit.c
 +++ b/net/netfilter/ipvs/ip_vs_xmit.c
-@@ -208,7 +208,7 @@ static inline void maybe_update_pmtu(int skb_af, struct sk_buff *skb, int mtu)
+@@ -206,7 +206,7 @@ static inline void maybe_update_pmtu(int skb_af, struct sk_buff *skb, int mtu)
  	struct rtable *ort = skb_rtable(skb);
  
  	if (!skb->dev && sk && sk_fullsock(sk))
@@ -320,7 +321,7 @@ index b1e300f8881b..b00866d777fe 100644
  
  static inline bool ensure_mtu_is_adequate(struct netns_ipvs *ipvs, int skb_af,
 diff --git a/net/sctp/transport.c b/net/sctp/transport.c
-index 7235a6032671..3bbe1a58ec87 100644
+index e2f8e369cd08..515cef5e0dce 100644
 --- a/net/sctp/transport.c
 +++ b/net/sctp/transport.c
 @@ -263,7 +263,7 @@ bool sctp_transport_update_pmtu(struct sctp_transport *t, u32 pmtu)

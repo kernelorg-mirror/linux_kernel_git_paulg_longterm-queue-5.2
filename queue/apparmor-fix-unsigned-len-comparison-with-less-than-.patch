@@ -1,4 +1,4 @@
-From 00e0590dbaec6f1bcaa36a85467d7e3497ced522 Mon Sep 17 00:00:00 2001
+From d65d474b0bb3eaac0050f0fd017e79cda9a05439 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 27 Jun 2019 14:09:04 +0100
 Subject: [PATCH] apparmor: fix unsigned len comparison with less than zero
@@ -16,12 +16,13 @@ Addresses-Coverity: ("Macro compares unsigned to 0")
 Fixes: f1bd904175e8 ("apparmor: add the base fns() for domain labels")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/label.c b/security/apparmor/label.c
-index ba11bdf9043a..2469549842d2 100644
+index 068e93c5d29c..bd9b8f6f4c04 100644
 --- a/security/apparmor/label.c
 +++ b/security/apparmor/label.c
-@@ -1462,11 +1462,13 @@ static inline bool use_label_hname(struct aa_ns *ns, struct aa_label *label,
+@@ -1458,11 +1458,13 @@ static inline bool use_label_hname(struct aa_ns *ns, struct aa_label *label,
  /* helper macro for snprint routines */
  #define update_for_len(total, len, size, str)	\
  do {					\
@@ -39,7 +40,7 @@ index ba11bdf9043a..2469549842d2 100644
  } while (0)
  
  /**
-@@ -1601,7 +1603,7 @@ int aa_label_snxprint(char *str, size_t size, struct aa_ns *ns,
+@@ -1597,7 +1599,7 @@ int aa_label_snxprint(char *str, size_t size, struct aa_ns *ns,
  	struct aa_ns *prev_ns = NULL;
  	struct label_it i;
  	int count = 0, total = 0;

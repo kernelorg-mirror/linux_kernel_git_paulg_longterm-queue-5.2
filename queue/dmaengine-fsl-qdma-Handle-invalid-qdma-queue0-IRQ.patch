@@ -1,4 +1,4 @@
-From 41814c4eadf8a791b6d07114f96e7e120e59555c Mon Sep 17 00:00:00 2001
+From 988a3454d5f33ae3d08d05aafbda161e8fd700dc Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Fri, 4 Oct 2019 17:08:26 +0200
 Subject: [PATCH] dmaengine: fsl-qdma: Handle invalid qdma-queue0 IRQ
@@ -14,12 +14,13 @@ Reviewed-by: Peng Ma <peng.ma@nxp.com>
 Tested-by: Peng Ma <peng.ma@nxp.com>
 Link: https://lore.kernel.org/r/20191004150826.6656-1-krzk@kernel.org
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/fsl-qdma.c b/drivers/dma/fsl-qdma.c
-index 06664fbd2d91..89792083d62c 100644
+index 60b062c3647b..3582fe2a813a 100644
 --- a/drivers/dma/fsl-qdma.c
 +++ b/drivers/dma/fsl-qdma.c
-@@ -1155,6 +1155,9 @@ static int fsl_qdma_probe(struct platform_device *pdev)
+@@ -1158,6 +1158,9 @@ static int fsl_qdma_probe(struct platform_device *pdev)
  		return ret;
  
  	fsl_qdma->irq_base = platform_get_irq_byname(pdev, "qdma-queue0");

@@ -1,4 +1,4 @@
-From 6fcbcec9cfc7b3c6a2c1f1a23ebacedff7073e0a Mon Sep 17 00:00:00 2001
+From 885b77b0e22be5f82c80e41c26cbc18361476e80 Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Sun, 10 Nov 2019 12:49:06 +0300
 Subject: [PATCH] fs/quota: handle overflows of sysctl fs.quota.* and report as
@@ -32,12 +32,13 @@ let's use at least unsigned long.
 Link: https://lore.kernel.org/r/157337934693.2078.9842146413181153727.stgit@buzz
 Signed-off-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/quota/dquot.c b/fs/quota/dquot.c
-index 54a6626c2e9b..4639d53e96a3 100644
+index 9e9558bcd93a..5eecc319246a 100644
 --- a/fs/quota/dquot.c
 +++ b/fs/quota/dquot.c
-@@ -2848,68 +2848,73 @@ EXPORT_SYMBOL(dquot_quotactl_sysfile_ops);
+@@ -2856,68 +2856,73 @@ EXPORT_SYMBOL(dquot_quotactl_sysfile_ops);
  static int do_proc_dqstats(struct ctl_table *table, int write,
  		     void __user *buffer, size_t *lenp, loff_t *ppos)
  {

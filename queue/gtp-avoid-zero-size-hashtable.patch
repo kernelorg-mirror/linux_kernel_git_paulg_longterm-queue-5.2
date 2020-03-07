@@ -1,4 +1,4 @@
-From 6a902c0f31993ab02e1b6ea7085002b9c9083b6a Mon Sep 17 00:00:00 2001
+From 897b1437751671db102edd508d7f29a5a8aa3857 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 11 Dec 2019 08:23:48 +0000
 Subject: [PATCH] gtp: avoid zero size hashtable
@@ -12,12 +12,13 @@ from userspace,  hashtable will not work and panic will occur.
 Fixes: 459aa660eb1d ("gtp: add initial driver for datapath of GPRS Tunneling Protocol (GTP-U)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index 5450b1099c6d..e5b7d6d2286e 100644
+index 7bbc1be3490d..522802961712 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
-@@ -667,10 +667,13 @@ static int gtp_newlink(struct net *src_net, struct net_device *dev,
+@@ -660,10 +660,13 @@ static int gtp_newlink(struct net *src_net, struct net_device *dev,
  	if (err < 0)
  		return err;
  

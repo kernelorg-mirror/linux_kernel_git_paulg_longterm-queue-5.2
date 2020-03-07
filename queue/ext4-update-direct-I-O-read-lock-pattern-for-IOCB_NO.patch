@@ -1,4 +1,4 @@
-From 548feebec7e93e58b647dba70b3303dcb569c914 Mon Sep 17 00:00:00 2001
+From f021ac812e5cfcc6effba953c0baddc3a90b5779 Mon Sep 17 00:00:00 2001
 From: Matthew Bobrowski <mbobrowski@mbobrowski.org>
 Date: Tue, 5 Nov 2019 22:59:22 +1100
 Subject: [PATCH] ext4: update direct I/O read lock pattern for IOCB_NOWAIT
@@ -16,12 +16,13 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Reviewed-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Link: https://lore.kernel.org/r/c5d5e759f91747359fbd2c6f9a36240cf75ad79f.1572949325.git.mbobrowski@mbobrowski.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index e4b0722717b3..f33fa86fff67 100644
+index 0ee59a59e225..270e147d1392 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -3881,7 +3881,13 @@ static ssize_t ext4_direct_IO_read(struct kiocb *iocb, struct iov_iter *iter)
+@@ -3872,7 +3872,13 @@ static ssize_t ext4_direct_IO_read(struct kiocb *iocb, struct iov_iter *iter)
  	 * writes & truncates and since we take care of writing back page cache,
  	 * we are protected against page writeback as well.
  	 */

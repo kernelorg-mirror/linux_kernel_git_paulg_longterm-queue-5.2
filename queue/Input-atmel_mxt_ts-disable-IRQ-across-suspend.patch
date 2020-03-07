@@ -1,4 +1,4 @@
-From 463fa44eec2fef50d111ed0199cf593235065c04 Mon Sep 17 00:00:00 2001
+From 3447337965b52d162fb0375db6d40ce44aaf5dd5 Mon Sep 17 00:00:00 2001
 From: Evan Green <evgreen@chromium.org>
 Date: Wed, 2 Oct 2019 14:00:21 -0700
 Subject: [PATCH] Input: atmel_mxt_ts - disable IRQ across suspend
@@ -20,9 +20,10 @@ should fix separately.
 
 Signed-off-by: Evan Green <evgreen@chromium.org>
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/atmel_mxt_ts.c b/drivers/input/touchscreen/atmel_mxt_ts.c
-index 24c4b691b1c9..ae60442efda0 100644
+index 19378f200c63..f8c553dd0f2c 100644
 --- a/drivers/input/touchscreen/atmel_mxt_ts.c
 +++ b/drivers/input/touchscreen/atmel_mxt_ts.c
 @@ -3156,6 +3156,8 @@ static int __maybe_unused mxt_suspend(struct device *dev)

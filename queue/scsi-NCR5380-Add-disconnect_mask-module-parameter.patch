@@ -1,4 +1,4 @@
-From 0b7a223552d455bcfba6fb9cfc5eef2b5fce1491 Mon Sep 17 00:00:00 2001
+From d35da4a1e447930040fdfa48e9a1fa4161eb2f6e Mon Sep 17 00:00:00 2001
 From: Finn Thain <fthain@telegraphics.com.au>
 Date: Sat, 16 Nov 2019 14:36:57 +1100
 Subject: [PATCH] scsi: NCR5380: Add disconnect_mask module parameter
@@ -18,9 +18,10 @@ Link: https://lore.kernel.org/r/993b17545990f31f9fa5a98202b51102a68e7594.1573875
 Reviewed-and-tested-by: Michael Schmitz <schmitzmic@gmail.com>
 Signed-off-by: Finn Thain <fthain@telegraphics.com.au>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/NCR5380.c b/drivers/scsi/NCR5380.c
-index 43745f26ef75..f2f7e6e76c07 100644
+index d9fa9cf2fd8b..184f4eddd0ef 100644
 --- a/drivers/scsi/NCR5380.c
 +++ b/drivers/scsi/NCR5380.c
 @@ -129,6 +129,9 @@
@@ -33,7 +34,7 @@ index 43745f26ef75..f2f7e6e76c07 100644
  static int do_abort(struct Scsi_Host *);
  static void do_reset(struct Scsi_Host *);
  static void bus_reset_cleanup(struct Scsi_Host *);
-@@ -967,7 +970,8 @@ static bool NCR5380_select(struct Scsi_Host *instance, struct scsi_cmnd *cmd)
+@@ -945,7 +948,8 @@ static bool NCR5380_select(struct Scsi_Host *instance, struct scsi_cmnd *cmd)
  	int err;
  	bool ret = true;
  	bool can_disconnect = instance->irq != NO_IRQ &&

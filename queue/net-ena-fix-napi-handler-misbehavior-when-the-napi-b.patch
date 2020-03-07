@@ -1,4 +1,4 @@
-From 24dee0c7478d1a1e00abdf5625b7f921467325dc Mon Sep 17 00:00:00 2001
+From 11024db3c18dcda213ce38aa706b6b6ff2f1be33 Mon Sep 17 00:00:00 2001
 From: Netanel Belgazal <netanel@amazon.com>
 Date: Tue, 10 Dec 2019 11:27:44 +0000
 Subject: [PATCH] net: ena: fix napi handler misbehavior when the napi budget
@@ -20,12 +20,13 @@ calculation and stop mixing u32 to avoid ambiguity
 Fixes: 1738cd3ed342 ("net: ena: Add a driver for Amazon Elastic Network Adapters (ENA)")
 Signed-off-by: Netanel Belgazal <netanel@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_netdev.c b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-index d46a912002ff..948583fdcc28 100644
+index 9c83642922c7..ae0e145d8af1 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_netdev.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-@@ -1238,8 +1238,8 @@ static int ena_io_poll(struct napi_struct *napi, int budget)
+@@ -1223,8 +1223,8 @@ static int ena_io_poll(struct napi_struct *napi, int budget)
  	struct ena_napi *ena_napi = container_of(napi, struct ena_napi, napi);
  	struct ena_ring *tx_ring, *rx_ring;
  
@@ -36,7 +37,7 @@ index d46a912002ff..948583fdcc28 100644
  	int tx_budget;
  	int napi_comp_call = 0;
  	int ret;
-@@ -1256,7 +1256,11 @@ static int ena_io_poll(struct napi_struct *napi, int budget)
+@@ -1241,7 +1241,11 @@ static int ena_io_poll(struct napi_struct *napi, int budget)
  	}
  
  	tx_work_done = ena_clean_tx_irq(tx_ring, tx_budget);

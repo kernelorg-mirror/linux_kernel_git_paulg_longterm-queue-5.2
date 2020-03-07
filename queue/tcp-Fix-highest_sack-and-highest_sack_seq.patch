@@ -1,4 +1,4 @@
-From 853697504de043ff0bfd815bd3a64de1dce73dc7 Mon Sep 17 00:00:00 2001
+From 04049aae9fb74215bc39b17a347fee5fb6ae75bc Mon Sep 17 00:00:00 2001
 From: Cambda Zhu <cambda@linux.alibaba.com>
 Date: Fri, 27 Dec 2019 16:52:37 +0800
 Subject: [PATCH] tcp: Fix highest_sack and highest_sack_seq
@@ -24,9 +24,10 @@ Fixes: 50895b9de1d3 ("tcp: highest_sack fix")
 Signed-off-by: Cambda Zhu <cambda@linux.alibaba.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index 1f7735ca8f22..58c92a7d671c 100644
+index 74aa691fd0ae..3443c1f9f5e2 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
 @@ -72,6 +72,9 @@ static void tcp_event_new_data_sent(struct sock *sk, struct sk_buff *skb)

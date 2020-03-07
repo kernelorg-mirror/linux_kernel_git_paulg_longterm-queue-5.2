@@ -1,4 +1,4 @@
-From 6e9105c73f8d2163d12d5dfd762fd75483ed30f5 Mon Sep 17 00:00:00 2001
+From 8b93f570413fa8a1a44a4e27f81e5066d05a495f Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Sun, 22 Dec 2019 10:51:11 +0800
 Subject: [PATCH] gtp: do not confirm neighbor when do pmtu update
@@ -23,12 +23,13 @@ Reviewed-by: Guillaume Nault <gnault@redhat.com>
 Acked-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index 913062017be9..fca471e27f39 100644
+index a4d1a408db59..9db814703052 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
-@@ -540,7 +540,7 @@ static int gtp_build_skb_ip4(struct sk_buff *skb, struct net_device *dev,
+@@ -541,7 +541,7 @@ static int gtp_build_skb_ip4(struct sk_buff *skb, struct net_device *dev,
  		mtu = dst_mtu(&rt->dst);
  	}
  

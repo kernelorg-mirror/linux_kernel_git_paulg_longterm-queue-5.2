@@ -1,4 +1,4 @@
-From efd7bb08a762d4f6322054c6824bd942971ac563 Mon Sep 17 00:00:00 2001
+From c3a05044825197e715453851f8950db61b001125 Mon Sep 17 00:00:00 2001
 From: Dmitry Torokhov <dmitry.torokhov@gmail.com>
 Date: Mon, 21 Oct 2019 11:02:33 -0700
 Subject: [PATCH] Input: st1232 - do not reset the chip too early
@@ -12,9 +12,10 @@ ordering.
 
 Tested-by: Matthias Fend <Matthias.Fend@wolfvision.net>
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/st1232.c b/drivers/input/touchscreen/st1232.c
-index bb116f41f1c0..bfea02202ded 100644
+index 1139714e72e2..1c5f8875cb79 100644
 --- a/drivers/input/touchscreen/st1232.c
 +++ b/drivers/input/touchscreen/st1232.c
 @@ -149,6 +149,11 @@ static void st1232_ts_power(struct st1232_ts_data *ts, bool poweron)
@@ -43,7 +44,7 @@ index bb116f41f1c0..bfea02202ded 100644
  	input_dev->name = "st1232-touchscreen";
  	input_dev->id.bustype = BUS_I2C;
  	input_dev->dev.parent = &client->dev;
-@@ -270,15 +282,6 @@ static int st1232_ts_probe(struct i2c_client *client,
+@@ -271,15 +283,6 @@ static int st1232_ts_probe(struct i2c_client *client,
  	return 0;
  }
  
@@ -59,7 +60,7 @@ index bb116f41f1c0..bfea02202ded 100644
  static int __maybe_unused st1232_ts_suspend(struct device *dev)
  {
  	struct i2c_client *client = to_i2c_client(dev);
-@@ -324,7 +327,6 @@ MODULE_DEVICE_TABLE(of, st1232_ts_dt_ids);
+@@ -329,7 +332,6 @@ MODULE_DEVICE_TABLE(of, st1232_ts_dt_ids);
  
  static struct i2c_driver st1232_ts_driver = {
  	.probe		= st1232_ts_probe,

@@ -1,4 +1,4 @@
-From 465bfd9c44dea6b55962b5788a23ac87a467c923 Mon Sep 17 00:00:00 2001
+From abac75112d92faba7c99786355115be71418adec Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Mon, 18 Nov 2019 21:57:10 -0700
 Subject: [PATCH] powerpc: Don't add -mabi= flags when building with Clang
@@ -51,9 +51,10 @@ Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 [mpe: Trim clang links in change log]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191119045712.39633-2-natechancellor@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/Makefile b/arch/powerpc/Makefile
-index a3ed4f168607..f35730548e42 100644
+index 403f7e193833..8a887d012df3 100644
 --- a/arch/powerpc/Makefile
 +++ b/arch/powerpc/Makefile
 @@ -91,11 +91,13 @@ MULTIPLEWORD	:= -mmultiple
@@ -70,7 +71,7 @@ index a3ed4f168607..f35730548e42 100644
  
  ifndef CONFIG_CC_IS_CLANG
    cflags-$(CONFIG_CPU_LITTLE_ENDIAN)	+= -mno-strict-align
-@@ -141,6 +143,7 @@ endif
+@@ -142,6 +144,7 @@ endif
  endif
  
  CFLAGS-$(CONFIG_PPC64)	:= $(call cc-option,-mtraceback=no)
@@ -78,7 +79,7 @@ index a3ed4f168607..f35730548e42 100644
  ifdef CONFIG_CPU_LITTLE_ENDIAN
  CFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mabi=elfv2,$(call cc-option,-mcall-aixdesc))
  AFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mabi=elfv2)
-@@ -149,6 +152,7 @@ CFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mabi=elfv1)
+@@ -150,6 +153,7 @@ CFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mabi=elfv1)
  CFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mcall-aixdesc)
  AFLAGS-$(CONFIG_PPC64)	+= $(call cc-option,-mabi=elfv1)
  endif

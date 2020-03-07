@@ -1,4 +1,4 @@
-From 0c722ec0a289c7f6b53f89bad1cfb7c4db3f7a62 Mon Sep 17 00:00:00 2001
+From 5d98b26580e76c67392bea09898a94dadc5ab501 Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Tue, 10 Dec 2019 02:49:07 -0500
 Subject: [PATCH] bnxt_en: Fix MSIX request logic for RDMA driver.
@@ -16,9 +16,10 @@ RDMA driver yet.
 Fixes: 75720e6323a1 ("bnxt_en: Keep track of reserved IRQs.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
-index c601ff7b8f61..4a316c4b3fa8 100644
+index fc77caf0a076..0ee0d689d94e 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
 @@ -113,8 +113,10 @@ static int bnxt_req_msix_vecs(struct bnxt_en_dev *edev, int ulp_id,

@@ -1,4 +1,4 @@
-From 917248144db5d7320655dbb41d3af0b8a0f3d589 Mon Sep 17 00:00:00 2001
+From 249b18a8f81b80bf5bfd23a2c6a24df339600b3b Mon Sep 17 00:00:00 2001
 From: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Date: Thu, 5 Dec 2019 01:30:51 +0000
 Subject: [PATCH] x86/kvm: Cache gfn to pfn translation
@@ -17,12 +17,13 @@ Signed-off-by: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Reviewed-by: Joao Martins <joao.m.martins@oracle.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index b79cd6aa4075..f48a306e1d66 100644
+index 4512200c33d2..4c8704f579d4 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -689,6 +689,7 @@ struct kvm_vcpu_arch {
+@@ -676,6 +676,7 @@ struct kvm_vcpu_arch {
  		u64 last_steal;
  		struct gfn_to_hva_cache stime;
  		struct kvm_steal_time steal;
@@ -31,10 +32,10 @@ index b79cd6aa4075..f48a306e1d66 100644
  
  	u64 tsc_offset;
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 8c9369151e9f..0795bc876abc 100644
+index 46f854c0183e..0449ca02f227 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -9088,6 +9088,9 @@ static void fx_init(struct kvm_vcpu *vcpu)
+@@ -8894,6 +8894,9 @@ static void fx_init(struct kvm_vcpu *vcpu)
  void kvm_arch_vcpu_free(struct kvm_vcpu *vcpu)
  {
  	void *wbinvd_dirty_mask = vcpu->arch.wbinvd_dirty_mask;
@@ -44,7 +45,7 @@ index 8c9369151e9f..0795bc876abc 100644
  
  	kvmclock_reset(vcpu);
  
-@@ -9761,11 +9764,18 @@ int kvm_arch_create_memslot(struct kvm *kvm, struct kvm_memory_slot *slot,
+@@ -9555,11 +9558,18 @@ int kvm_arch_create_memslot(struct kvm *kvm, struct kvm_memory_slot *slot,
  
  void kvm_arch_memslots_updated(struct kvm *kvm, u64 gen)
  {
@@ -64,10 +65,10 @@ index 8c9369151e9f..0795bc876abc 100644
  
  int kvm_arch_prepare_memory_region(struct kvm *kvm,
 diff --git a/include/linux/kvm_host.h b/include/linux/kvm_host.h
-index 0cb78f55b92c..71cb9cc105f0 100644
+index aa92d553567e..b79ea2e46a1c 100644
 --- a/include/linux/kvm_host.h
 +++ b/include/linux/kvm_host.h
-@@ -723,6 +723,7 @@ void kvm_set_pfn_dirty(kvm_pfn_t pfn);
+@@ -727,6 +727,7 @@ void kvm_set_pfn_dirty(kvm_pfn_t pfn);
  void kvm_set_pfn_accessed(kvm_pfn_t pfn);
  void kvm_get_pfn(kvm_pfn_t pfn);
  
@@ -75,7 +76,7 @@ index 0cb78f55b92c..71cb9cc105f0 100644
  int kvm_read_guest_page(struct kvm *kvm, gfn_t gfn, void *data, int offset,
  			int len);
  int kvm_read_guest_atomic(struct kvm *kvm, gpa_t gpa, void *data,
-@@ -775,10 +776,12 @@ struct kvm_memory_slot *kvm_vcpu_gfn_to_memslot(struct kvm_vcpu *vcpu, gfn_t gfn
+@@ -757,10 +758,12 @@ struct kvm_memory_slot *kvm_vcpu_gfn_to_memslot(struct kvm_vcpu *vcpu, gfn_t gfn
  kvm_pfn_t kvm_vcpu_gfn_to_pfn_atomic(struct kvm_vcpu *vcpu, gfn_t gfn);
  kvm_pfn_t kvm_vcpu_gfn_to_pfn(struct kvm_vcpu *vcpu, gfn_t gfn);
  int kvm_vcpu_map(struct kvm_vcpu *vcpu, gpa_t gpa, struct kvm_host_map *map);
@@ -91,7 +92,7 @@ index 0cb78f55b92c..71cb9cc105f0 100644
  unsigned long kvm_vcpu_gfn_to_hva_prot(struct kvm_vcpu *vcpu, gfn_t gfn, bool *writable);
  int kvm_vcpu_read_guest_page(struct kvm_vcpu *vcpu, gfn_t gfn, void *data, int offset,
 diff --git a/include/linux/kvm_types.h b/include/linux/kvm_types.h
-index 1c88e69db3d9..68e84cf42a3f 100644
+index bde5374ae021..2382cb58969d 100644
 --- a/include/linux/kvm_types.h
 +++ b/include/linux/kvm_types.h
 @@ -18,7 +18,7 @@ struct kvm_memslots;
@@ -103,7 +104,7 @@ index 1c88e69db3d9..68e84cf42a3f 100644
  
  /*
   * Address types:
-@@ -51,4 +51,11 @@ struct gfn_to_hva_cache {
+@@ -49,4 +49,11 @@ struct gfn_to_hva_cache {
  	struct kvm_memory_slot *memslot;
  };
  
@@ -116,10 +117,10 @@ index 1c88e69db3d9..68e84cf42a3f 100644
 +
  #endif /* __KVM_TYPES_H__ */
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index 9ef58a233a7c..67eb302a7240 100644
+index 73ef2a326a6d..f19943bfa362 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
-@@ -1821,27 +1821,72 @@ struct page *gfn_to_page(struct kvm *kvm, gfn_t gfn)
+@@ -1791,27 +1791,72 @@ struct page *gfn_to_page(struct kvm *kvm, gfn_t gfn)
  }
  EXPORT_SYMBOL_GPL(gfn_to_page);
  
@@ -196,7 +197,7 @@ index 9ef58a233a7c..67eb302a7240 100644
  #endif
  	}
  
-@@ -1856,20 +1901,25 @@ static int __kvm_map_gfn(struct kvm_memslots *slots, gfn_t gfn,
+@@ -1826,20 +1871,25 @@ static int __kvm_map_gfn(struct kvm_memslots *slots, gfn_t gfn,
  	return 0;
  }
  
@@ -226,7 +227,7 @@ index 9ef58a233a7c..67eb302a7240 100644
  {
  	if (!map)
  		return;
-@@ -1877,34 +1927,44 @@ static void __kvm_unmap_gfn(struct kvm_memory_slot *memslot,
+@@ -1847,34 +1897,44 @@ static void __kvm_unmap_gfn(struct kvm_memory_slot *memslot,
  	if (!map->hva)
  		return;
  

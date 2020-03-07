@@ -1,4 +1,4 @@
-From 4268ac6ae5870af10a7417b22990d615f72f77e2 Mon Sep 17 00:00:00 2001
+From 333d5885adfb50748ab6d1eedaee8adcd004bafd Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Tue, 19 Nov 2019 17:35:36 +0100
 Subject: [PATCH] dma-direct: don't check swiotlb=force in
@@ -14,12 +14,13 @@ Reported-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Acked-by: Marek Szyprowski <m.szyprowski@samsung.com>
 Tested-by: Marek Szyprowski <m.szyprowski@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/dma/direct.c b/kernel/dma/direct.c
-index 077876ae5c74..a479bd2d1e8b 100644
+index 9912be7a970d..8552edfe81fb 100644
 --- a/kernel/dma/direct.c
 +++ b/kernel/dma/direct.c
-@@ -412,7 +412,7 @@ dma_addr_t dma_direct_map_resource(struct device *dev, phys_addr_t paddr,
+@@ -357,7 +357,7 @@ dma_addr_t dma_direct_map_resource(struct device *dev, phys_addr_t paddr,
  {
  	dma_addr_t dma_addr = paddr;
  

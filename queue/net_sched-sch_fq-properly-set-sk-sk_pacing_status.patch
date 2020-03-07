@@ -1,4 +1,4 @@
-From bb3d0b8bf5be61ab1d6f472c43cbf34de17e796b Mon Sep 17 00:00:00 2001
+From 3faa641a838b5b5600ec6ca5fc2d25b67b9bb99f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 23 Dec 2019 11:13:24 -0800
 Subject: [PATCH] net_sched: sch_fq: properly set sk->sk_pacing_status
@@ -20,9 +20,10 @@ Cc: Soheil Hassas Yeganeh <soheil@google.com>
 Cc: Neal Cardwell <ncardwell@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_fq.c b/net/sched/sch_fq.c
-index b1c7e726ce5d..ff4c5e9d0d77 100644
+index 98dd87ce1510..78ecdf146882 100644
 --- a/net/sched/sch_fq.c
 +++ b/net/sched/sch_fq.c
 @@ -301,6 +301,9 @@ static struct fq_flow *fq_classify(struct sk_buff *skb, struct fq_sched_data *q)

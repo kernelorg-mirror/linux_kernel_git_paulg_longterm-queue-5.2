@@ -1,4 +1,4 @@
-From 9fcc34b1a6dd4b8e5337e2b6ef45e428897eca6b Mon Sep 17 00:00:00 2001
+From ed9159dfad45f32cbcc3fd8140521987b8a1818b Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Wed, 13 Nov 2019 16:03:24 +0800
 Subject: [PATCH] bcache: at least try to shrink 1 node in bch_mca_scan()
@@ -27,12 +27,13 @@ will try to shrink a single B+tree node.
 
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
-index 48e33ee0d876..3df5fa4a501c 100644
+index 5cf3247e8afb..d307c65d90fc 100644
 --- a/drivers/md/bcache/btree.c
 +++ b/drivers/md/bcache/btree.c
-@@ -754,6 +754,8 @@ static unsigned long bch_mca_scan(struct shrinker *shrink,
+@@ -719,6 +719,8 @@ static unsigned long bch_mca_scan(struct shrinker *shrink,
  	 * IO can always make forward progress:
  	 */
  	nr /= c->btree_pages;

@@ -1,4 +1,4 @@
-From cabe7c10c97a0857a9fb14b6c772ab784947995d Mon Sep 17 00:00:00 2001
+From 7b129025a42afbc7a7f6270dcfa3eb854aae9a1e Mon Sep 17 00:00:00 2001
 From: Luo Jiaxing <luojiaxing@huawei.com>
 Date: Thu, 24 Oct 2019 22:08:24 +0800
 Subject: [PATCH] scsi: hisi_sas: Delete the debugfs folder of hisi_sas when
@@ -17,12 +17,13 @@ Link: https://lore.kernel.org/r/1571926105-74636-18-git-send-email-john.garry@hu
 Signed-off-by: Luo Jiaxing <luojiaxing@huawei.com>
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/hisi_sas/hisi_sas_main.c b/drivers/scsi/hisi_sas/hisi_sas_main.c
-index 7fa9a5a51b80..669ad7463615 100644
+index 04c00978b54a..a21bd4f7a4a5 100644
 --- a/drivers/scsi/hisi_sas/hisi_sas_main.c
 +++ b/drivers/scsi/hisi_sas/hisi_sas_main.c
-@@ -2686,6 +2686,7 @@ int hisi_sas_probe(struct platform_device *pdev,
+@@ -2710,6 +2710,7 @@ int hisi_sas_probe(struct platform_device *pdev,
  err_out_register_ha:
  	scsi_remove_host(shost);
  err_out_ha:
@@ -31,10 +32,10 @@ index 7fa9a5a51b80..669ad7463615 100644
  	scsi_host_put(shost);
  	return rc;
 diff --git a/drivers/scsi/hisi_sas/hisi_sas_v3_hw.c b/drivers/scsi/hisi_sas/hisi_sas_v3_hw.c
-index 19a8cfeb8f6e..e4da309009c0 100644
+index 0efd55baacd3..78004bc86158 100644
 --- a/drivers/scsi/hisi_sas/hisi_sas_v3_hw.c
 +++ b/drivers/scsi/hisi_sas/hisi_sas_v3_hw.c
-@@ -3266,6 +3266,7 @@ hisi_sas_v3_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+@@ -3106,6 +3106,7 @@ hisi_sas_v3_probe(struct pci_dev *pdev, const struct pci_device_id *id)
  err_out_register_ha:
  	scsi_remove_host(shost);
  err_out_ha:

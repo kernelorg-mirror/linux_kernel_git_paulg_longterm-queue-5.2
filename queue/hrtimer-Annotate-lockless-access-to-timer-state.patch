@@ -1,4 +1,4 @@
-From 56144737e67329c9aaed15f942d46a6302e2e3d8 Mon Sep 17 00:00:00 2001
+From 41f35b9b60837f9eec283244a682b8077c0afc30 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 6 Nov 2019 09:48:04 -0800
 Subject: [PATCH] hrtimer: Annotate lockless access to timer->state
@@ -90,12 +90,13 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20191106174804.74723-1-edumazet@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/hrtimer.h b/include/linux/hrtimer.h
-index 1b9a51a1bccb..1f98b52118f0 100644
+index 2e8957eac4d4..0b6f210ba92e 100644
 --- a/include/linux/hrtimer.h
 +++ b/include/linux/hrtimer.h
-@@ -456,12 +456,18 @@ extern u64 hrtimer_next_event_without(const struct hrtimer *exclude);
+@@ -427,12 +427,18 @@ extern u64 hrtimer_next_event_without(const struct hrtimer *exclude);
  
  extern bool hrtimer_active(const struct hrtimer *timer);
  
@@ -119,10 +120,10 @@ index 1b9a51a1bccb..1f98b52118f0 100644
  
  /*
 diff --git a/kernel/time/hrtimer.c b/kernel/time/hrtimer.c
-index 65605530ee34..7f31932216a1 100644
+index 41dfff23c1f9..5f15dad63bce 100644
 --- a/kernel/time/hrtimer.c
 +++ b/kernel/time/hrtimer.c
-@@ -966,7 +966,8 @@ static int enqueue_hrtimer(struct hrtimer *timer,
+@@ -946,7 +946,8 @@ static int enqueue_hrtimer(struct hrtimer *timer,
  
  	base->cpu_base->active_bases |= 1 << base->index;
  
@@ -132,7 +133,7 @@ index 65605530ee34..7f31932216a1 100644
  
  	return timerqueue_add(&base->active, &timer->node);
  }
-@@ -988,7 +989,8 @@ static void __remove_hrtimer(struct hrtimer *timer,
+@@ -968,7 +969,8 @@ static void __remove_hrtimer(struct hrtimer *timer,
  	struct hrtimer_cpu_base *cpu_base = base->cpu_base;
  	u8 state = timer->state;
  
@@ -142,7 +143,7 @@ index 65605530ee34..7f31932216a1 100644
  	if (!(state & HRTIMER_STATE_ENQUEUED))
  		return;
  
-@@ -1013,8 +1015,9 @@ static void __remove_hrtimer(struct hrtimer *timer,
+@@ -993,8 +995,9 @@ static void __remove_hrtimer(struct hrtimer *timer,
  static inline int
  remove_hrtimer(struct hrtimer *timer, struct hrtimer_clock_base *base, bool restart)
  {

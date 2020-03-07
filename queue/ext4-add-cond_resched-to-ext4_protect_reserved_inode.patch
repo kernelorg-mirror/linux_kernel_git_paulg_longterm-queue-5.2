@@ -1,4 +1,4 @@
-From af133ade9a40794a37104ecbcc2827c0ea373a3c Mon Sep 17 00:00:00 2001
+From d44157a9ec46ff202a6443801e8453764a7d58a7 Mon Sep 17 00:00:00 2001
 From: Shijie Luo <luoshijie1@huawei.com>
 Date: Mon, 10 Feb 2020 20:17:52 -0500
 Subject: [PATCH] ext4: add cond_resched() to ext4_protect_reserved_inode
@@ -44,12 +44,13 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Shijie Luo <luoshijie1@huawei.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/block_validity.c b/fs/ext4/block_validity.c
-index 1ee04e76bbe0..0a734ffb4310 100644
+index d4d4fdfac1a6..ff8e1205127e 100644
 --- a/fs/ext4/block_validity.c
 +++ b/fs/ext4/block_validity.c
-@@ -207,6 +207,7 @@ static int ext4_protect_reserved_inode(struct super_block *sb,
+@@ -203,6 +203,7 @@ static int ext4_protect_reserved_inode(struct super_block *sb,
  		return PTR_ERR(inode);
  	num = (inode->i_size + sb->s_blocksize - 1) >> sb->s_blocksize_bits;
  	while (i < num) {

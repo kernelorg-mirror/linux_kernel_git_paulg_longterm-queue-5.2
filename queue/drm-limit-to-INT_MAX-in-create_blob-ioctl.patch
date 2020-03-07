@@ -1,4 +1,4 @@
-From 5bf8bec3f4ce044a223c40cbce92590d938f0e9c Mon Sep 17 00:00:00 2001
+From f75ae5f735c5e7f7411a915942795bdbded5f3c2 Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Wed, 4 Dec 2019 16:52:37 -0800
 Subject: [PATCH] drm: limit to INT_MAX in create_blob ioctl
@@ -19,12 +19,13 @@ Cc: Alexander Viro <viro@zeniv.linux.org.uk>
 Cc: Stephen Rothwell <sfr@canb.auug.org.au>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_property.c b/drivers/gpu/drm/drm_property.c
-index 892ce636ef72..6ee04803c362 100644
+index f8ec8f9c3e7a..73db35dc430f 100644
 --- a/drivers/gpu/drm/drm_property.c
 +++ b/drivers/gpu/drm/drm_property.c
-@@ -561,7 +561,7 @@ drm_property_create_blob(struct drm_device *dev, size_t length,
+@@ -556,7 +556,7 @@ drm_property_create_blob(struct drm_device *dev, size_t length,
  	struct drm_property_blob *blob;
  	int ret;
  

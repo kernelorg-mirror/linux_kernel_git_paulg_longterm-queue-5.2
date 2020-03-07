@@ -1,4 +1,4 @@
-From 77fd4f2c88bf83205a21f9ca49fdcc0c7868dba9 Mon Sep 17 00:00:00 2001
+From b388e80095bf86e6469aa26967f5631aedba7f45 Mon Sep 17 00:00:00 2001
 From: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Date: Fri, 13 Sep 2019 09:04:48 -0400
 Subject: [PATCH] scsi: mpt3sas: Reject NVMe Encap cmnds to unsupported HBA
@@ -34,12 +34,13 @@ Call Trace:
 Link: https://lore.kernel.org/r/1568379890-18347-12-git-send-email-sreekanth.reddy@broadcom.com
 Signed-off-by: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mpt3sas/mpt3sas_ctl.c b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-index 9267ffecedcd..0c77f2209cec 100644
+index c44f98f30947..c20b4b70a3c8 100644
 --- a/drivers/scsi/mpt3sas/mpt3sas_ctl.c
 +++ b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-@@ -785,6 +785,18 @@ _ctl_do_mpt_command(struct MPT3SAS_ADAPTER *ioc, struct mpt3_ioctl_command karg,
+@@ -770,6 +770,18 @@ _ctl_do_mpt_command(struct MPT3SAS_ADAPTER *ioc, struct mpt3_ioctl_command karg,
  	case MPI2_FUNCTION_NVME_ENCAPSULATED:
  	{
  		nvme_encap_request = (Mpi26NVMeEncapsulatedRequest_t *)request;

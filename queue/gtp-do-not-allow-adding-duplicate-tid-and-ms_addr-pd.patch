@@ -1,4 +1,4 @@
-From 6b01b1d9b2d38dc84ac398bfe9f00baff06a31e5 Mon Sep 17 00:00:00 2001
+From 06371b7ce449a85a49851d389b0765557f5475c0 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 11 Dec 2019 08:23:00 +0000
 Subject: [PATCH] gtp: do not allow adding duplicate tid and ms_addr pdp
@@ -16,12 +16,13 @@ So, ms_addr value should be unique.
 Fixes: 459aa660eb1d ("gtp: add initial driver for datapath of GPRS Tunneling Protocol (GTP-U)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index ecfe26215935..8b742edf793d 100644
+index f5aa5e1c7722..fca471e27f39 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
-@@ -926,24 +926,31 @@ static void ipv4_pdp_fill(struct pdp_ctx *pctx, struct genl_info *info)
+@@ -928,24 +928,31 @@ static void ipv4_pdp_fill(struct pdp_ctx *pctx, struct genl_info *info)
  	}
  }
  
@@ -62,7 +63,7 @@ index ecfe26215935..8b742edf793d 100644
  
  	if (found) {
  		if (info->nlhdr->nlmsg_flags & NLM_F_EXCL)
-@@ -951,6 +958,11 @@ static int ipv4_pdp_add(struct gtp_dev *gtp, struct sock *sk,
+@@ -953,6 +960,11 @@ static int ipv4_pdp_add(struct gtp_dev *gtp, struct sock *sk,
  		if (info->nlhdr->nlmsg_flags & NLM_F_REPLACE)
  			return -EOPNOTSUPP;
  
@@ -74,7 +75,7 @@ index ecfe26215935..8b742edf793d 100644
  		ipv4_pdp_fill(pctx, info);
  
  		if (pctx->gtp_version == GTP_V0)
-@@ -1074,7 +1086,7 @@ static int gtp_genl_new_pdp(struct sk_buff *skb, struct genl_info *info)
+@@ -1076,7 +1088,7 @@ static int gtp_genl_new_pdp(struct sk_buff *skb, struct genl_info *info)
  		goto out_unlock;
  	}
  

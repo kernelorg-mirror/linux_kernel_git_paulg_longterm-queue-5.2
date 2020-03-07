@@ -1,4 +1,4 @@
-From 91a52b617cdb8bf6d298892101c061d438b84a19 Mon Sep 17 00:00:00 2001
+From a4c83c6c00752a123bbf074d2e99170b1d350b43 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Fri, 18 Oct 2019 14:18:22 -0700
 Subject: [PATCH] scsi: lpfc: Fix hardlockup in lpfc_abort_handler
@@ -18,12 +18,13 @@ Link: https://lore.kernel.org/r/20191018211832.7917-7-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_scsi.c b/drivers/scsi/lpfc/lpfc_scsi.c
-index 13e3e14b43f9..e4ec2b99b583 100644
+index 5b42a733a75f..31989b8863a1 100644
 --- a/drivers/scsi/lpfc/lpfc_scsi.c
 +++ b/drivers/scsi/lpfc/lpfc_scsi.c
-@@ -4848,20 +4848,21 @@ lpfc_abort_handler(struct scsi_cmnd *cmnd)
+@@ -4685,20 +4685,21 @@ lpfc_abort_handler(struct scsi_cmnd *cmnd)
  		ret_val = __lpfc_sli_issue_iocb(phba, LPFC_FCP_RING,
  						abtsiocb, 0);
  	}

@@ -1,4 +1,4 @@
-From 6404674acd596de41fd3ad5f267b4525494a891a Mon Sep 17 00:00:00 2001
+From a2cb033bd4d3c12c5872ca2e4cdab4d1ab334d41 Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Sat, 1 Feb 2020 16:26:45 +0000
 Subject: [PATCH] vfs: fix do_last() regression
@@ -40,12 +40,13 @@ Cc: stable@kernel.org
 Fixes: d0cb50185ae9 ("do_last(): fetch directory ->i_mode and ->i_uid before it's too late")
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/namei.c b/fs/namei.c
-index 4167109297e0..db6565c99825 100644
+index a8774ccb258c..797cacb8fdcd 100644
 --- a/fs/namei.c
 +++ b/fs/namei.c
-@@ -3333,8 +3333,8 @@ static int do_last(struct nameidata *nd,
+@@ -3257,8 +3257,8 @@ static int do_last(struct nameidata *nd,
  		   struct file *file, const struct open_flags *op)
  {
  	struct dentry *dir = nd->path.dentry;

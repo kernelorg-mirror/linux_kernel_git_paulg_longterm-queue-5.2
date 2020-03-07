@@ -1,4 +1,4 @@
-From bbab7ef235031f6733b5429ae7877bfa22339712 Mon Sep 17 00:00:00 2001
+From 723c7f27ccdb1a0502f91d0f4adab277dde811b9 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 8 Nov 2019 10:34:47 -0800
 Subject: [PATCH] net: icmp: fix data-race in cmp_global_allow()
@@ -72,9 +72,10 @@ Fixes: 4cdf507d5452 ("icmp: add a global rate limitation")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/icmp.c b/net/ipv4/icmp.c
-index a72fbdf1fb85..18068ed42f25 100644
+index 92b3d2d1139e..432a5fc4890a 100644
 --- a/net/ipv4/icmp.c
 +++ b/net/ipv4/icmp.c
 @@ -249,10 +249,11 @@ bool icmp_global_allow(void)

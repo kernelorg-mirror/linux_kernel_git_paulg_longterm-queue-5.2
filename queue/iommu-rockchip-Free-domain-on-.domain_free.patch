@@ -1,4 +1,4 @@
-From 42bb97b80f2e3bf592e3e99d109b67309aa1b30e Mon Sep 17 00:00:00 2001
+From 2e6736979a6ef799451cb8b9a7fc2233b25d5644 Mon Sep 17 00:00:00 2001
 From: Ezequiel Garcia <ezequiel@collabora.com>
 Date: Wed, 2 Oct 2019 14:29:23 -0300
 Subject: [PATCH] iommu: rockchip: Free domain on .domain_free
@@ -15,9 +15,10 @@ Signed-off-by: Ezequiel Garcia <ezequiel@collabora.com>
 Reviewed-by: Robin Murphy <robin.murphy@arm.com>
 Acked-by: Heiko Stuebner <heiko@sntech.de>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/rockchip-iommu.c b/drivers/iommu/rockchip-iommu.c
-index 26290f310f90..e845bd01a1a2 100644
+index dc26d74d79c2..16e056d1407c 100644
 --- a/drivers/iommu/rockchip-iommu.c
 +++ b/drivers/iommu/rockchip-iommu.c
 @@ -979,13 +979,13 @@ static struct iommu_domain *rk_iommu_domain_alloc(unsigned type)
@@ -36,7 +37,7 @@ index 26290f310f90..e845bd01a1a2 100644
  
  	/*
  	 * rk32xx iommus use a 2 level pagetable.
-@@ -1020,6 +1020,8 @@ err_free_dt:
+@@ -1020,6 +1020,8 @@ static struct iommu_domain *rk_iommu_domain_alloc(unsigned type)
  err_put_cookie:
  	if (type == IOMMU_DOMAIN_DMA)
  		iommu_put_dma_cookie(&rk_domain->domain);

@@ -1,4 +1,4 @@
-From 4d42df46d6372ece4cb4279870b46c2ea7304a47 Mon Sep 17 00:00:00 2001
+From af013d115b46e484056fc244e846c39055f1e0a2 Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Sun, 22 Dec 2019 10:51:15 +0800
 Subject: [PATCH] sit: do not confirm neighbor when do pmtu update
@@ -19,12 +19,13 @@ Reviewed-by: Guillaume Nault <gnault@redhat.com>
 Acked-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/sit.c b/net/ipv6/sit.c
-index b2ccbc473127..98954830c40b 100644
+index 80610899a323..91a89c662f1a 100644
 --- a/net/ipv6/sit.c
 +++ b/net/ipv6/sit.c
-@@ -944,7 +944,7 @@ static netdev_tx_t ipip6_tunnel_xmit(struct sk_buff *skb,
+@@ -939,7 +939,7 @@ static netdev_tx_t ipip6_tunnel_xmit(struct sk_buff *skb,
  		}
  
  		if (tunnel->parms.iph.daddr)

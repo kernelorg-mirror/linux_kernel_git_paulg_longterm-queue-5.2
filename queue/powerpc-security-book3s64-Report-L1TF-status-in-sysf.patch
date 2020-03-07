@@ -1,4 +1,4 @@
-From 8e6b6da91ac9b9ec5a925b6cb13f287a54bd547d Mon Sep 17 00:00:00 2001
+From 4103b32c7b64609bff6f7ea18a5fe8e9314480aa Mon Sep 17 00:00:00 2001
 From: Anthony Steinhauser <asteinhauser@google.com>
 Date: Tue, 29 Oct 2019 12:07:59 -0700
 Subject: [PATCH] powerpc/security/book3s64: Report L1TF status in sysfs
@@ -17,12 +17,13 @@ Signed-off-by: Anthony Steinhauser <asteinhauser@google.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 [mpe: Just have cpu_show_l1tf() call cpu_show_meltdown() directly]
 Link: https://lore.kernel.org/r/20191029190759.84821-1-asteinhauser@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/security.c b/arch/powerpc/kernel/security.c
-index 7cfcb294b11c..ad7f4bf8447c 100644
+index bd91dceb7010..298a2e3ad6f4 100644
 --- a/arch/powerpc/kernel/security.c
 +++ b/arch/powerpc/kernel/security.c
-@@ -167,6 +167,11 @@ ssize_t cpu_show_meltdown(struct device *dev, struct device_attribute *attr, cha
+@@ -168,6 +168,11 @@ ssize_t cpu_show_meltdown(struct device *dev, struct device_attribute *attr, cha
  
  	return sprintf(buf, "Vulnerable\n");
  }

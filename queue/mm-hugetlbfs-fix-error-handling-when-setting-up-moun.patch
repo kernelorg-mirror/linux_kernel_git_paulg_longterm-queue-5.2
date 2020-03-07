@@ -1,4 +1,4 @@
-From 8fc312b32b25c6b0a8b46fab4df8c68df5af1223 Mon Sep 17 00:00:00 2001
+From f71ffed544b7a962554e1b809ed63b1527deb695 Mon Sep 17 00:00:00 2001
 From: Mike Kravetz <mike.kravetz@oracle.com>
 Date: Sat, 30 Nov 2019 17:56:34 -0800
 Subject: [PATCH] mm/hugetlbfs: fix error handling when setting up mounts
@@ -25,9 +25,10 @@ Cc: David Howells <dhowells@redhat.com>
 Cc: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/hugetlbfs/inode.c b/fs/hugetlbfs/inode.c
-index 6e5eadee6b0d..0cacf99922cc 100644
+index 1dcc57189382..c4f9b9a1def1 100644
 --- a/fs/hugetlbfs/inode.c
 +++ b/fs/hugetlbfs/inode.c
 @@ -1461,28 +1461,41 @@ static int __init init_hugetlbfs_fs(void)

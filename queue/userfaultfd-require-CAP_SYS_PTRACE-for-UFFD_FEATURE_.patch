@@ -1,4 +1,4 @@
-From 3c1c24d91ffd536de0a64688a9df7f49e58fadbc Mon Sep 17 00:00:00 2001
+From a588eef60d9e8fcf3b0e33fdfba3169e1f4caf8c Mon Sep 17 00:00:00 2001
 From: Mike Rapoport <rppt@linux.ibm.com>
 Date: Sat, 30 Nov 2019 17:58:01 -0800
 Subject: [PATCH] userfaultfd: require CAP_SYS_PTRACE for
@@ -39,12 +39,13 @@ Cc: Tim Murray <timmurray@google.com>
 Cc: Aleksa Sarai <cyphar@cyphar.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/userfaultfd.c b/fs/userfaultfd.c
-index d90c4c5aa3cc..90acd2812ea7 100644
+index fe6d804a38dc..2c807283115d 100644
 --- a/fs/userfaultfd.c
 +++ b/fs/userfaultfd.c
-@@ -1835,13 +1835,12 @@ static int userfaultfd_api(struct userfaultfd_ctx *ctx,
+@@ -1832,13 +1832,12 @@ static int userfaultfd_api(struct userfaultfd_ctx *ctx,
  	if (copy_from_user(&uffdio_api, buf, sizeof(uffdio_api)))
  		goto out;
  	features = uffdio_api.features;
@@ -64,7 +65,7 @@ index d90c4c5aa3cc..90acd2812ea7 100644
  	/* report all available features and ioctls to userland */
  	uffdio_api.features = UFFD_API_FEATURES;
  	uffdio_api.ioctls = UFFD_API_IOCTLS;
-@@ -1854,6 +1853,11 @@ static int userfaultfd_api(struct userfaultfd_ctx *ctx,
+@@ -1851,6 +1850,11 @@ static int userfaultfd_api(struct userfaultfd_ctx *ctx,
  	ret = 0;
  out:
  	return ret;

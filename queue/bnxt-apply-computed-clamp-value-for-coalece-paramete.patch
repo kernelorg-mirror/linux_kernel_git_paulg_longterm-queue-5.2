@@ -1,4 +1,4 @@
-From 6adc4601c2a1ac87b4ab8ed0cb55db6efd0264e8 Mon Sep 17 00:00:00 2001
+From 5d43cc63f1709b55eb8de23b7f65b619b65dc399 Mon Sep 17 00:00:00 2001
 From: Jonathan Lemon <jonathan.lemon@gmail.com>
 Date: Tue, 10 Dec 2019 08:39:46 -0800
 Subject: [PATCH] bnxt: apply computed clamp value for coalece parameter
@@ -16,12 +16,13 @@ Fixes: 74706afa712d ("bnxt_en: Update interrupt coalescing logic.")
 Signed-off-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index a754903b27ee..c779f9cf8822 100644
+index 36fe4f161cf1..9e911c399ef5 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -6190,7 +6190,7 @@ static void bnxt_hwrm_set_coal_params(struct bnxt *bp,
+@@ -5795,7 +5795,7 @@ static void bnxt_hwrm_set_coal_params(struct bnxt *bp,
  		tmr = bnxt_usec_to_coal_tmr(bp, hw_coal->coal_ticks_irq);
  		val = clamp_t(u16, tmr, 1,
  			      coal_cap->cmpl_aggr_dma_tmr_during_int_max);

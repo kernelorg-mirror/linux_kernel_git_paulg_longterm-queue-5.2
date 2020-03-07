@@ -1,4 +1,4 @@
-From c39ea5cba5a2e97fc01b78c85208bf31383b399c Mon Sep 17 00:00:00 2001
+From c16138f127587f132b679bf7a9ec74b37ee9d49e Mon Sep 17 00:00:00 2001
 From: Haiyang Zhang <haiyangz@microsoft.com>
 Date: Wed, 11 Dec 2019 14:26:27 -0800
 Subject: [PATCH] hv_netvsc: Fix tx_table init in rndis_set_subchannel()
@@ -16,12 +16,13 @@ rndis_filter_set_rss_param().
 Fixes: a6fb6aa3cfa9 ("hv_netvsc: Set tx_table to equal weight after subchannels open")
 Signed-off-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/rndis_filter.c b/drivers/net/hyperv/rndis_filter.c
-index 206b4e77eaf0..05bc5ec8bb1f 100644
+index 317dbe9356c2..c0c2934552e4 100644
 --- a/drivers/net/hyperv/rndis_filter.c
 +++ b/drivers/net/hyperv/rndis_filter.c
-@@ -1171,6 +1171,9 @@ int rndis_set_subchannel(struct net_device *ndev,
+@@ -1165,6 +1165,9 @@ int rndis_set_subchannel(struct net_device *ndev,
  	wait_event(nvdev->subchan_open,
  		   atomic_read(&nvdev->open_chn) == nvdev->num_chn);
  
@@ -31,7 +32,7 @@ index 206b4e77eaf0..05bc5ec8bb1f 100644
  	/* ignore failures from setting rss parameters, still have channels */
  	if (dev_info)
  		rndis_filter_set_rss_param(rdev, dev_info->rss_key);
-@@ -1180,9 +1183,6 @@ int rndis_set_subchannel(struct net_device *ndev,
+@@ -1174,9 +1177,6 @@ int rndis_set_subchannel(struct net_device *ndev,
  	netif_set_real_num_tx_queues(ndev, nvdev->num_chn);
  	netif_set_real_num_rx_queues(ndev, nvdev->num_chn);
  

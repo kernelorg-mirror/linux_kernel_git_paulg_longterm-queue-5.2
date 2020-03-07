@@ -1,4 +1,4 @@
-From 4e706af3cd8e1d0503c25332b30cad33c97ed442 Mon Sep 17 00:00:00 2001
+From 8c2974258c4d58e6ebe0a9e8af02a1ba9ee84d0b Mon Sep 17 00:00:00 2001
 From: "Gustavo L. F. Walbon" <gwalbon@linux.ibm.com>
 Date: Thu, 2 May 2019 18:09:07 -0300
 Subject: [PATCH] powerpc/security: Fix wrong message when RFI Flush is disable
@@ -46,12 +46,13 @@ Signed-off-by: Gustavo L. F. Walbon <gwalbon@linux.ibm.com>
 Signed-off-by: Mauro S. M. Rodrigues <maurosr@linux.vnet.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20190502210907.42375-1-gwalbon@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/security.c b/arch/powerpc/kernel/security.c
-index a3021e6faed8..faff8c2a0e2f 100644
+index 298a2e3ad6f4..d341b464f23c 100644
 --- a/arch/powerpc/kernel/security.c
 +++ b/arch/powerpc/kernel/security.c
-@@ -141,26 +141,22 @@ ssize_t cpu_show_meltdown(struct device *dev, struct device_attribute *attr, cha
+@@ -142,26 +142,22 @@ ssize_t cpu_show_meltdown(struct device *dev, struct device_attribute *attr, cha
  
  	thread_priv = security_ftr_enabled(SEC_FTR_L1D_THREAD_PRIV);
  

@@ -1,4 +1,4 @@
-From 16f6b67cf03cb43db7104acb2ca877bdc2606c92 Mon Sep 17 00:00:00 2001
+From 5382b07d6b38a12eaac8f115e306bdc1516e17d6 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Tue, 1 Oct 2019 14:16:56 +0530
 Subject: [PATCH] powerpc/book3s64/hash: Add cond_resched to avoid soft lockup
@@ -54,12 +54,13 @@ __add_pages").
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191001084656.31277-1-aneesh.kumar@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/book3s64/hash_utils.c b/arch/powerpc/mm/book3s64/hash_utils.c
-index a9d1f72de848..b30435c7d804 100644
+index 404ce65a34b4..1f46f7180363 100644
 --- a/arch/powerpc/mm/book3s64/hash_utils.c
 +++ b/arch/powerpc/mm/book3s64/hash_utils.c
-@@ -316,6 +316,7 @@ repeat:
+@@ -308,6 +308,7 @@ int htab_bolt_mapping(unsigned long vstart, unsigned long vend,
  		if (ret < 0)
  			break;
  

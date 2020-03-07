@@ -1,4 +1,4 @@
-From 6f7c41374b62fd80bbd8aae3536c43688c54d95e Mon Sep 17 00:00:00 2001
+From ebf7ba7ddaa95efbe5e3e68942b08ba46c85e54c Mon Sep 17 00:00:00 2001
 From: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Date: Mon, 25 Nov 2019 10:46:51 +0900
 Subject: [PATCH] tomoyo: Don't use nifty names on sockets.
@@ -22,12 +22,13 @@ rewritten to "socket:[\$]".
 Signed-off-by: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Reported-by: syzbot <syzbot+0341f6a4d729d4e0acf1@syzkaller.appspotmail.com>
 Reported-by: James Morris <jmorris@namei.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/tomoyo/realpath.c b/security/tomoyo/realpath.c
 index e7832448d721..bf38fc1b59b2 100644
 --- a/security/tomoyo/realpath.c
 +++ b/security/tomoyo/realpath.c
-@@ -218,31 +218,6 @@ out:
+@@ -218,31 +218,6 @@ static char *tomoyo_get_local_path(struct dentry *dentry, char * const buffer,
  }
  
  /**

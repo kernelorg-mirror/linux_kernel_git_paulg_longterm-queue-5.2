@@ -1,4 +1,4 @@
-From 21915eca088dc271c970e8351290e83d938114ac Mon Sep 17 00:00:00 2001
+From 3c2176f208a2a13b0157292fd405ff07be2590fe Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <yamada.masahiro@socionext.com>
 Date: Sun, 24 Nov 2019 01:04:30 +0900
 Subject: [PATCH] scripts/kallsyms: fix definitely-lost memory leak
@@ -23,12 +23,13 @@ against x86_64_defconfig of v5.4-rc8 kernel, and here is the summary:
      definitely lost: 0 bytes in 0 blocks
 
 Signed-off-by: Masahiro Yamada <yamada.masahiro@socionext.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index 918c2ba071b5..79641874d860 100644
+index ae6504d07fd6..fb15f09e0e38 100644
 --- a/scripts/kallsyms.c
 +++ b/scripts/kallsyms.c
-@@ -487,6 +487,8 @@ static void build_initial_tok_table(void)
+@@ -489,6 +489,8 @@ static void build_initial_tok_table(void)
  				table[pos] = table[i];
  			learn_symbol(table[pos].sym, table[pos].len);
  			pos++;

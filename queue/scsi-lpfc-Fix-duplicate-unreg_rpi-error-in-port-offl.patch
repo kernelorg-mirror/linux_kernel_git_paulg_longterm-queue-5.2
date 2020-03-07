@@ -1,4 +1,4 @@
-From 7cfd5639d99bec0d27af089d0c8c114330e43a72 Mon Sep 17 00:00:00 2001
+From 0a2afedb8237ca01bc2ce4a2ec0366537855b45f Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Mon, 4 Nov 2019 16:56:58 -0800
 Subject: [PATCH] scsi: lpfc: Fix duplicate unreg_rpi error in port offline
@@ -25,12 +25,13 @@ Link: https://lore.kernel.org/r/20191105005708.7399-2-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_sli.c b/drivers/scsi/lpfc/lpfc_sli.c
-index 294f041961a8..660f96218b25 100644
+index c4ae7658a4f3..265137270bb1 100644
 --- a/drivers/scsi/lpfc/lpfc_sli.c
 +++ b/drivers/scsi/lpfc/lpfc_sli.c
-@@ -18247,6 +18247,13 @@ lpfc_sli4_alloc_rpi(struct lpfc_hba *phba)
+@@ -18202,6 +18202,13 @@ lpfc_sli4_alloc_rpi(struct lpfc_hba *phba)
  static void
  __lpfc_sli4_free_rpi(struct lpfc_hba *phba, int rpi)
  {

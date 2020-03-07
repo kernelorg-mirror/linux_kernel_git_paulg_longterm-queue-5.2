@@ -1,4 +1,4 @@
-From feff8b3d84d3d9570f893b4d83e5eab6693d6a52 Mon Sep 17 00:00:00 2001
+From 60195f186f16b9c2ea3a8d76d866367e41d248d2 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Fri, 18 Oct 2019 14:18:20 -0700
 Subject: [PATCH] scsi: lpfc: Fix SLI3 hba in loop mode not discovering devices
@@ -17,12 +17,13 @@ Link: https://lore.kernel.org/r/20191018211832.7917-5-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_nportdisc.c b/drivers/scsi/lpfc/lpfc_nportdisc.c
-index cc6b1b0bae83..64b7aeeea337 100644
+index 41309ac65693..b3d968303145 100644
 --- a/drivers/scsi/lpfc/lpfc_nportdisc.c
 +++ b/drivers/scsi/lpfc/lpfc_nportdisc.c
-@@ -542,8 +542,10 @@ lpfc_rcv_plogi(struct lpfc_vport *vport, struct lpfc_nodelist *ndlp,
+@@ -484,8 +484,10 @@ lpfc_rcv_plogi(struct lpfc_vport *vport, struct lpfc_nodelist *ndlp,
  	 * single discovery thread, this will cause a huge delay in
  	 * discovery. Also this will cause multiple state machines
  	 * running in parallel for this node.

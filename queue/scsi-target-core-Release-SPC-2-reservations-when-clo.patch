@@ -1,4 +1,4 @@
-From 80647a89eaf3f2549741648f3230cd6ff68c23b4 Mon Sep 17 00:00:00 2001
+From 10464055be842b2ad2dfe367977ec29862c9e3e0 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Wed, 13 Nov 2019 14:05:07 -0800
 Subject: [PATCH] scsi: target: core: Release SPC-2 reservations when closing a
@@ -84,9 +84,10 @@ Link: https://lore.kernel.org/r/20191113220508.198257-2-bvanassche@acm.org
 Reviewed-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_transport.c b/drivers/target/target_core_transport.c
-index 652ef1c9a9f6..ea482d4b1f00 100644
+index 7f06a62f8661..eda8b4736c15 100644
 --- a/drivers/target/target_core_transport.c
 +++ b/drivers/target/target_core_transport.c
 @@ -584,6 +584,15 @@ void transport_free_session(struct se_session *se_sess)

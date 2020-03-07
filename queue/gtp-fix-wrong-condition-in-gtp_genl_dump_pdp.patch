@@ -1,4 +1,4 @@
-From 94a6d9fb88df43f92d943c32b84ce398d50bf49f Mon Sep 17 00:00:00 2001
+From bf86395b6aae4caf878235811a22ed7fce153b93 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 11 Dec 2019 08:23:17 +0000
 Subject: [PATCH] gtp: fix wrong condition in gtp_genl_dump_pdp()
@@ -20,9 +20,10 @@ gtp_genl_dump_pdp().
 Fixes: 459aa660eb1d ("gtp: add initial driver for datapath of GPRS Tunneling Protocol (GTP-U)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index 8b742edf793d..a010e0a11c33 100644
+index 71b34ff8e7eb..7bbc1be3490d 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
 @@ -38,7 +38,6 @@ struct pdp_ctx {
@@ -33,7 +34,7 @@ index 8b742edf793d..a010e0a11c33 100644
  		struct {
  			u64	tid;
  			u16	flow;
-@@ -1244,43 +1243,46 @@ static int gtp_genl_dump_pdp(struct sk_buff *skb,
+@@ -1232,43 +1231,46 @@ static int gtp_genl_dump_pdp(struct sk_buff *skb,
  				struct netlink_callback *cb)
  {
  	struct gtp_dev *last_gtp = (struct gtp_dev *)cb->args[2], *gtp;

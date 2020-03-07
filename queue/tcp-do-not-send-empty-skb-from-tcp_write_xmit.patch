@@ -1,4 +1,4 @@
-From 1f85e6267caca44b30c54711652b0726fadbb131 Mon Sep 17 00:00:00 2001
+From 9577768c0c8b7a18d099cbaa4124ba7a271954fc Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 12 Dec 2019 12:55:29 -0800
 Subject: [PATCH] tcp: do not send empty skb from tcp_write_xmit()
@@ -27,12 +27,13 @@ Acked-by: Neal Cardwell <ncardwell@google.com>
 Cc: Jason Baron <jbaron@akamai.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index b184f03d7437..57f434a8e41f 100644
+index 4fc04a574b1d..39eafd8041ad 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -2438,6 +2438,14 @@ static bool tcp_write_xmit(struct sock *sk, unsigned int mss_now, int nonagle,
+@@ -2416,6 +2416,14 @@ static bool tcp_write_xmit(struct sock *sk, unsigned int mss_now, int nonagle,
  		if (tcp_small_queue_check(sk, skb, 0))
  			break;
  

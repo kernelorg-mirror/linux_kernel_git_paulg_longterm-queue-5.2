@@ -1,4 +1,4 @@
-From f8cc62ca3e660ae3fdaee533b1d554297cd2ae82 Mon Sep 17 00:00:00 2001
+From 6896c65f3bb8cb80bc5c10b2a463a25eb70fda2f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 7 Nov 2019 18:49:43 -0800
 Subject: [PATCH] net: add a READ_ONCE() in skb_peek_tail()
@@ -58,12 +58,13 @@ Workqueue: kstrp strp_work
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
-index 53238ac725a3..dfe02b658829 100644
+index 1c30eae46d8c..8b9c1d361db5 100644
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -1795,7 +1795,7 @@ static inline struct sk_buff *skb_peek_next(struct sk_buff *skb,
+@@ -1785,7 +1785,7 @@ static inline struct sk_buff *skb_peek_next(struct sk_buff *skb,
   */
  static inline struct sk_buff *skb_peek_tail(const struct sk_buff_head *list_)
  {
@@ -72,7 +73,7 @@ index 53238ac725a3..dfe02b658829 100644
  
  	if (skb == (struct sk_buff *)list_)
  		skb = NULL;
-@@ -1861,7 +1861,9 @@ static inline void __skb_insert(struct sk_buff *newsk,
+@@ -1851,7 +1851,9 @@ static inline void __skb_insert(struct sk_buff *newsk,
  				struct sk_buff *prev, struct sk_buff *next,
  				struct sk_buff_head *list)
  {

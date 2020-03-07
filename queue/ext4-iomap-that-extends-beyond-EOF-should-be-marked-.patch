@@ -1,4 +1,4 @@
-From 2e9b51d78229d5145725a481bb5464ebc0a3f9b2 Mon Sep 17 00:00:00 2001
+From e5146b1f82e1a5c65dfa917993d655709cdeab99 Mon Sep 17 00:00:00 2001
 From: Matthew Bobrowski <mbobrowski@mbobrowski.org>
 Date: Tue, 5 Nov 2019 22:59:37 +1100
 Subject: [PATCH] ext4: iomap that extends beyond EOF should be marked dirty
@@ -29,12 +29,13 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Reviewed-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Link: https://lore.kernel.org/r/8b43ee9ee94bee5328da56ba0909b7d2229ef150.1572949325.git.mbobrowski@mbobrowski.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index f33fa86fff67..b422d9b8c0bd 100644
+index 270e147d1392..3092b2ef0614 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -3565,8 +3565,14 @@ retry:
+@@ -3568,8 +3568,14 @@ static int ext4_iomap_begin(struct inode *inode, loff_t offset, loff_t length,
  			return ret;
  	}
  

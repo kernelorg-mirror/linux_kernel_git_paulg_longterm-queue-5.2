@@ -1,4 +1,4 @@
-From 7f28dad395243c5026d649136823bbc40029a828 Mon Sep 17 00:00:00 2001
+From 466587d75c61aabd39f9907c931eb108e9c744ad Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Fri, 22 Nov 2019 12:19:16 +0100
 Subject: [PATCH] s390: disable preemption when switching to nodat stack with
@@ -11,12 +11,13 @@ stack with CALL_ON_STACK helper, because nodat stack is per cpu.
 
 Reviewed-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/machine_kexec.c b/arch/s390/kernel/machine_kexec.c
-index 444a19125a81..dcaadceaf6ef 100644
+index 2b0cc6d5cff0..e65c50a394f4 100644
 --- a/arch/s390/kernel/machine_kexec.c
 +++ b/arch/s390/kernel/machine_kexec.c
-@@ -164,7 +164,9 @@ static bool kdump_csum_valid(struct kimage *image)
+@@ -163,7 +163,9 @@ static bool kdump_csum_valid(struct kimage *image)
  #ifdef CONFIG_CRASH_DUMP
  	int rc;
  
@@ -27,10 +28,10 @@ index 444a19125a81..dcaadceaf6ef 100644
  #else
  	return false;
 diff --git a/arch/s390/mm/maccess.c b/arch/s390/mm/maccess.c
-index 59ad7997fed1..de7ca4b6718f 100644
+index fb530e463136..b1cba90ce49c 100644
 --- a/arch/s390/mm/maccess.c
 +++ b/arch/s390/mm/maccess.c
-@@ -119,9 +119,15 @@ static unsigned long __no_sanitize_address _memcpy_real(unsigned long dest,
+@@ -118,9 +118,15 @@ static unsigned long __no_sanitize_address _memcpy_real(unsigned long dest,
   */
  int memcpy_real(void *dest, void *src, size_t count)
  {

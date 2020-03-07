@@ -1,4 +1,4 @@
-From 2e90ca68b0d2f5548804f22f0dd61145516171e3 Mon Sep 17 00:00:00 2001
+From 315ec41ca70f4fbcc585aec9284a38b90d2206bc Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Fri, 21 Feb 2020 12:43:35 -0800
 Subject: [PATCH] floppy: check FDC index for errors before assigning it
@@ -33,9 +33,10 @@ Reported-by: Jordy Zomer <jordy@simplyhacker.com>
 Cc: Willy Tarreau <w@1wt.eu>
 Cc: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/floppy.c b/drivers/block/floppy.c
-index cd3612e4e2e1..8ef65c085640 100644
+index 81ac7805397d..3cd4af25f5b3 100644
 --- a/drivers/block/floppy.c
 +++ b/drivers/block/floppy.c
 @@ -853,14 +853,17 @@ static void reset_fdc_info(int mode)

@@ -1,4 +1,4 @@
-From f6b8540f40201bff91062dd64db8e29e4ddaaa9d Mon Sep 17 00:00:00 2001
+From af84b0531555e18a881a82511bd7417ad9c7b583 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Tue, 5 Nov 2019 13:55:53 -0800
 Subject: [PATCH] scsi: tracing: Fix handling of TRANSFER LENGTH == 0 for
@@ -16,9 +16,10 @@ Cc: Douglas Gilbert <dgilbert@interlog.com>
 Link: https://lore.kernel.org/r/20191105215553.185018-1-bvanassche@acm.org
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/scsi_trace.c b/drivers/scsi/scsi_trace.c
-index 784ed9a32a0d..ac35c301c792 100644
+index 0f17e7dac1b0..07a2425ffa2c 100644
 --- a/drivers/scsi/scsi_trace.c
 +++ b/drivers/scsi/scsi_trace.c
 @@ -18,15 +18,18 @@ static const char *

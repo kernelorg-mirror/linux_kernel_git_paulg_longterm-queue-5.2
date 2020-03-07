@@ -1,4 +1,4 @@
-From 5c9934b6767b16ba60be22ec3cbd4379ad64170d Mon Sep 17 00:00:00 2001
+From 0e4bb50db90e934125bc4f41816243ad6c8b4c9c Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 12 Dec 2019 10:32:13 -0800
 Subject: [PATCH] 6pack,mkiss: fix possible deadlock
@@ -137,9 +137,10 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hamradio/6pack.c b/drivers/net/hamradio/6pack.c
-index 23281aeeb222..71d6629e65c9 100644
+index 331c16d30d5d..e150d8e93b87 100644
 --- a/drivers/net/hamradio/6pack.c
 +++ b/drivers/net/hamradio/6pack.c
 @@ -654,10 +654,10 @@ static void sixpack_close(struct tty_struct *tty)
@@ -156,10 +157,10 @@ index 23281aeeb222..71d6629e65c9 100644
  		return;
  
 diff --git a/drivers/net/hamradio/mkiss.c b/drivers/net/hamradio/mkiss.c
-index c5bfa19ddb93..deef14215110 100644
+index 442018ccd65e..a8112c3d0758 100644
 --- a/drivers/net/hamradio/mkiss.c
 +++ b/drivers/net/hamradio/mkiss.c
-@@ -773,10 +773,10 @@ static void mkiss_close(struct tty_struct *tty)
+@@ -772,10 +772,10 @@ static void mkiss_close(struct tty_struct *tty)
  {
  	struct mkiss *ax;
  

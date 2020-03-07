@@ -1,4 +1,4 @@
-From e8c75a30a23c6ba63f4ef6895cbf41fd42f21aa2 Mon Sep 17 00:00:00 2001
+From a2b1124f0ac834db6cdbd9a91f3f661ab5f7bd5d Mon Sep 17 00:00:00 2001
 From: Jiri Slaby <jslaby@suse.cz>
 Date: Fri, 28 Feb 2020 12:54:06 +0100
 Subject: [PATCH] vt: selection, push sel_lock up
@@ -72,12 +72,13 @@ Fixes: 07e6124a1a46 ("vt: selection, close sel_buffer race")
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200228115406.5735-2-jslaby@suse.cz
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/selection.c b/drivers/tty/vt/selection.c
-index 9126a01290ea..d7d2e4b844bc 100644
+index 8fbc56bae5f1..0233b34e49d5 100644
 --- a/drivers/tty/vt/selection.c
 +++ b/drivers/tty/vt/selection.c
-@@ -214,7 +214,6 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
+@@ -212,7 +212,6 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
  	if (ps > pe)	/* make sel_start <= sel_end */
  		swap(ps, pe);
  
@@ -85,7 +86,7 @@ index 9126a01290ea..d7d2e4b844bc 100644
  	if (sel_cons != vc_cons[fg_console].d) {
  		clear_selection();
  		sel_cons = vc_cons[fg_console].d;
-@@ -260,10 +259,9 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
+@@ -258,10 +257,9 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
  			break;
  		case TIOCL_SELPOINTER:
  			highlight_pointer(pe);
@@ -98,7 +99,7 @@ index 9126a01290ea..d7d2e4b844bc 100644
  	}
  
  	/* remove the pointer */
-@@ -285,7 +283,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
+@@ -283,7 +281,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
  	else if (new_sel_start == sel_start)
  	{
  		if (new_sel_end == sel_end)	/* no action required */
@@ -107,7 +108,7 @@ index 9126a01290ea..d7d2e4b844bc 100644
  		else if (new_sel_end > sel_end)	/* extend to right */
  			highlight(sel_end + 2, new_sel_end);
  		else				/* contract from right */
-@@ -313,8 +311,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
+@@ -311,8 +309,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
  	if (!bp) {
  		printk(KERN_WARNING "selection: kmalloc() failed\n");
  		clear_selection();
@@ -117,7 +118,7 @@ index 9126a01290ea..d7d2e4b844bc 100644
  	}
  	kfree(sel_buffer);
  	sel_buffer = bp;
-@@ -339,8 +336,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
+@@ -337,8 +334,7 @@ static int __set_selection_kernel(struct tiocl_selection *v, struct tty_struct *
  		}
  	}
  	sel_buffer_lth = bp - sel_buffer;
@@ -127,7 +128,7 @@ index 9126a01290ea..d7d2e4b844bc 100644
  	return ret;
  }
  
-@@ -348,9 +344,11 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
+@@ -346,9 +342,11 @@ int set_selection_kernel(struct tiocl_selection *v, struct tty_struct *tty)
  {
  	int ret;
  

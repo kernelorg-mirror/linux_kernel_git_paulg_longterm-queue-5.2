@@ -1,4 +1,4 @@
-From 6d303e4b19d694cdbebf76bcdb51ada664ee953d Mon Sep 17 00:00:00 2001
+From 286c68a327e1d31bcb02d80431d4d44a3eac1790 Mon Sep 17 00:00:00 2001
 From: Subhash Jadavani <subhashj@codeaurora.org>
 Date: Thu, 14 Nov 2019 22:09:30 -0800
 Subject: [PATCH] scsi: ufs: Fix error handing during hibern8 enter
@@ -32,12 +32,13 @@ Reviewed-by: Bean Huo <beanhuo@micron.com>
 Signed-off-by: Subhash Jadavani <subhashj@codeaurora.org>
 Signed-off-by: Can Guo <cang@codeaurora.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index 180593ac4062..b5966faf3e98 100644
+index 90225d6ec835..275b8271cdb9 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -3891,15 +3891,24 @@ static int __ufshcd_uic_hibern8_enter(struct ufs_hba *hba)
+@@ -3848,15 +3848,24 @@ static int __ufshcd_uic_hibern8_enter(struct ufs_hba *hba)
  			     ktime_to_us(ktime_sub(ktime_get(), start)), ret);
  
  	if (ret) {
@@ -66,7 +67,7 @@ index 180593ac4062..b5966faf3e98 100644
  	} else
  		ufshcd_vops_hibern8_notify(hba, UIC_CMD_DME_HIBER_ENTER,
  								POST_CHANGE);
-@@ -3913,7 +3922,7 @@ static int ufshcd_uic_hibern8_enter(struct ufs_hba *hba)
+@@ -3870,7 +3879,7 @@ static int ufshcd_uic_hibern8_enter(struct ufs_hba *hba)
  
  	for (retries = UIC_HIBERN8_ENTER_RETRIES; retries > 0; retries--) {
  		ret = __ufshcd_uic_hibern8_enter(hba);

@@ -1,4 +1,4 @@
-From a02cbc7ffe529ed58b6bbe54652104fc2c88bd77 Mon Sep 17 00:00:00 2001
+From 825d656e40ccebfdfcb24d120e1e06cf91f4afff Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Mon, 14 Oct 2019 13:30:43 +1100
 Subject: [PATCH] selftests/powerpc: Fixup clobbers for TM tests
@@ -30,12 +30,13 @@ that where appropriate.
 
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191029095324.14669-1-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-tar.c b/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-tar.c
 index 25e23e73c72e..2ecfa1158e2b 100644
 --- a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-tar.c
 +++ b/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-tar.c
-@@ -73,7 +73,7 @@ trans:
+@@ -73,7 +73,7 @@ void tm_spd_tar(void)
  		[sprn_texasr]"i"(SPRN_TEXASR), [tar_1]"i"(TAR_1),
  		[dscr_1]"i"(DSCR_1), [tar_2]"i"(TAR_2), [dscr_2]"i"(DSCR_2),
  		[tar_3]"i"(TAR_3), [dscr_3]"i"(DSCR_3)
@@ -48,7 +49,7 @@ diff --git a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-vsx.c b/tools/
 index f603fe5a445b..6f7fb51f0809 100644
 --- a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-vsx.c
 +++ b/tools/testing/selftests/powerpc/ptrace/ptrace-tm-spd-vsx.c
-@@ -74,8 +74,8 @@ trans:
+@@ -74,8 +74,8 @@ void tm_spd_vsx(void)
  		"3: ;"
  		: [res] "=r" (result), [texasr] "=r" (texasr)
  		: [sprn_texasr] "i"  (SPRN_TEXASR)
@@ -63,7 +64,7 @@ diff --git a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-tar.c b/tools/test
 index e0d37f07bdeb..46ef378a15ec 100644
 --- a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-tar.c
 +++ b/tools/testing/selftests/powerpc/ptrace/ptrace-tm-tar.c
-@@ -62,7 +62,7 @@ trans:
+@@ -62,7 +62,7 @@ void tm_tar(void)
  		[sprn_ppr]"i"(SPRN_PPR), [sprn_texasr]"i"(SPRN_TEXASR),
  		[tar_1]"i"(TAR_1), [dscr_1]"i"(DSCR_1), [tar_2]"i"(TAR_2),
  		[dscr_2]"i"(DSCR_2), [cptr1] "b" (&cptr[1])
@@ -76,7 +77,7 @@ diff --git a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-vsx.c b/tools/test
 index 8027457b97b7..70ca01234f79 100644
 --- a/tools/testing/selftests/powerpc/ptrace/ptrace-tm-vsx.c
 +++ b/tools/testing/selftests/powerpc/ptrace/ptrace-tm-vsx.c
-@@ -62,8 +62,8 @@ trans:
+@@ -62,8 +62,8 @@ void tm_vsx(void)
  		"3: ;"
  		: [res] "=r" (result), [texasr] "=r" (texasr)
  		: [sprn_texasr] "i"  (SPRN_TEXASR), [cptr1] "b" (&cptr[1])

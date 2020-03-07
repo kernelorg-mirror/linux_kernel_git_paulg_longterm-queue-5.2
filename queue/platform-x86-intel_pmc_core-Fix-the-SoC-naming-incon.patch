@@ -1,4 +1,4 @@
-From 43e82d8aa92503d264309fb648b251b2d85caf1a Mon Sep 17 00:00:00 2001
+From 36276672ec117035b53f69b8a5dd215dd431c1fc Mon Sep 17 00:00:00 2001
 From: Gayatri Kammela <gayatri.kammela@intel.com>
 Date: Mon, 18 Nov 2019 11:05:40 -0800
 Subject: [PATCH] platform/x86: intel_pmc_core: Fix the SoC naming
@@ -26,12 +26,13 @@ Cc: Tony Luck <tony.luck@intel.com>
 Suggested-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Gayatri Kammela <gayatri.kammela@intel.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel_pmc_core.c b/drivers/platform/x86/intel_pmc_core.c
-index 94a008efb09b..6b6edc30f835 100644
+index 01a530e2f801..b9a8fb49f5a4 100644
 --- a/drivers/platform/x86/intel_pmc_core.c
 +++ b/drivers/platform/x86/intel_pmc_core.c
-@@ -158,7 +158,7 @@ static const struct pmc_reg_map spt_reg_map = {
+@@ -157,7 +157,7 @@ static const struct pmc_reg_map spt_reg_map = {
  	.pm_vric1_offset = SPT_PMC_VRIC1_OFFSET,
  };
  
@@ -40,7 +41,7 @@ index 94a008efb09b..6b6edc30f835 100644
  static const struct pmc_bit_map cnp_pfear_map[] = {
  	{"PMC",                 BIT(0)},
  	{"OPI-DMI",             BIT(1)},
-@@ -185,7 +185,7 @@ static const struct pmc_bit_map cnp_pfear_map[] = {
+@@ -184,7 +184,7 @@ static const struct pmc_bit_map cnp_pfear_map[] = {
  	{"SDX",                 BIT(4)},
  	{"SPE",                 BIT(5)},
  	{"Fuse",                BIT(6)},
@@ -49,7 +50,7 @@ index 94a008efb09b..6b6edc30f835 100644
  	{"SBR8",		BIT(7)},
  
  	{"CSME_FSC",            BIT(0)},
-@@ -229,12 +229,12 @@ static const struct pmc_bit_map cnp_pfear_map[] = {
+@@ -228,12 +228,12 @@ static const struct pmc_bit_map cnp_pfear_map[] = {
  	{"HDA_PGD4",            BIT(2)},
  	{"HDA_PGD5",            BIT(3)},
  	{"HDA_PGD6",            BIT(4)},
@@ -64,7 +65,7 @@ index 94a008efb09b..6b6edc30f835 100644
  	{"RES_65",		BIT(0)},
  	{"RES_66",		BIT(1)},
  	{"RES_67",		BIT(2)},
-@@ -324,7 +324,7 @@ static const struct pmc_bit_map cnp_ltr_show_map[] = {
+@@ -323,7 +323,7 @@ static const struct pmc_bit_map cnp_ltr_show_map[] = {
  	{"ISH",			CNP_PMC_LTR_ISH},
  	{"UFSX2",		CNP_PMC_LTR_UFSX2},
  	{"EMMC",		CNP_PMC_LTR_EMMC},
@@ -73,7 +74,7 @@ index 94a008efb09b..6b6edc30f835 100644
  	{"WIGIG",		ICL_PMC_LTR_WIGIG},
  	/* Below two cannot be used for LTR_IGNORE */
  	{"CURRENT_PLATFORM",	CNP_PMC_LTR_CUR_PLT},
-@@ -871,8 +871,8 @@ static int pmc_core_probe(struct platform_device *pdev)
+@@ -875,8 +875,8 @@ static int pmc_core_probe(struct platform_device *pdev)
  	pmcdev->map = (struct pmc_reg_map *)cpu_id->driver_data;
  
  	/*

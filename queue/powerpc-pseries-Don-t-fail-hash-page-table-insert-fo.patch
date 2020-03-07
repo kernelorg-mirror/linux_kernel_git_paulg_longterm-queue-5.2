@@ -1,4 +1,4 @@
-From 75838a3290cd4ebbd1f567f310ba04b6ef017ce4 Mon Sep 17 00:00:00 2001
+From 45f2981546b25cf7e9144bef66ac6fadd90b20c2 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Thu, 24 Oct 2019 15:05:41 +0530
 Subject: [PATCH] powerpc/pseries: Don't fail hash page table insert for bolted
@@ -36,12 +36,13 @@ ndctl enable-namespace all command.
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191024093542.29777-2-aneesh.kumar@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/book3s64/hash_utils.c b/arch/powerpc/mm/book3s64/hash_utils.c
-index 6c123760164e..6e5a769ebcb8 100644
+index 64340fc677bb..404ce65a34b4 100644
 --- a/arch/powerpc/mm/book3s64/hash_utils.c
 +++ b/arch/powerpc/mm/book3s64/hash_utils.c
-@@ -294,7 +294,14 @@ int htab_bolt_mapping(unsigned long vstart, unsigned long vend,
+@@ -297,7 +297,14 @@ int htab_bolt_mapping(unsigned long vstart, unsigned long vend,
  		ret = mmu_hash_ops.hpte_insert(hpteg, vpn, paddr, tprot,
  					       HPTE_V_BOLTED, psize, psize,
  					       ssize);

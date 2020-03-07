@@ -1,4 +1,4 @@
-From 2332e6e475b016e2026763f51333f84e2e6c57a3 Mon Sep 17 00:00:00 2001
+From 434275f9a2927c3bb0c38e27701ff8de640cdf4b Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Mon, 4 Nov 2019 16:57:01 -0800
 Subject: [PATCH] scsi: lpfc: Fix unexpected error messages during RSCN
@@ -26,12 +26,13 @@ Link: https://lore.kernel.org/r/20191105005708.7399-5-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_els.c b/drivers/scsi/lpfc/lpfc_els.c
-index 9a1b7f331718..9a570c15b2a1 100644
+index 417ecfc6c782..ff4469fbe929 100644
 --- a/drivers/scsi/lpfc/lpfc_els.c
 +++ b/drivers/scsi/lpfc/lpfc_els.c
-@@ -2236,6 +2236,7 @@ lpfc_cmpl_els_prli(struct lpfc_hba *phba, struct lpfc_iocbq *cmdiocb,
+@@ -2200,6 +2200,7 @@ lpfc_cmpl_els_prli(struct lpfc_hba *phba, struct lpfc_iocbq *cmdiocb,
  	struct Scsi_Host  *shost = lpfc_shost_from_vport(vport);
  	IOCB_t *irsp;
  	struct lpfc_nodelist *ndlp;
@@ -39,7 +40,7 @@ index 9a1b7f331718..9a570c15b2a1 100644
  
  	/* we pass cmdiocb to state machine which needs rspiocb as well */
  	cmdiocb->context_un.rsp_iocb = rspiocb;
-@@ -2273,8 +2274,17 @@ lpfc_cmpl_els_prli(struct lpfc_hba *phba, struct lpfc_iocbq *cmdiocb,
+@@ -2237,8 +2238,17 @@ lpfc_cmpl_els_prli(struct lpfc_hba *phba, struct lpfc_iocbq *cmdiocb,
  			goto out;
  		}
  
@@ -58,7 +59,7 @@ index 9a1b7f331718..9a570c15b2a1 100644
  				 "2754 PRLI failure DID:%06X Status:x%x/x%x, "
  				 "data: x%x\n",
  				 ndlp->nlp_DID, irsp->ulpStatus,
-@@ -6465,7 +6475,7 @@ lpfc_els_rcv_rscn(struct lpfc_vport *vport, struct lpfc_iocbq *cmdiocb,
+@@ -6298,7 +6308,7 @@ lpfc_els_rcv_rscn(struct lpfc_vport *vport, struct lpfc_iocbq *cmdiocb,
  	uint32_t payload_len, length, nportid, *cmd;
  	int rscn_cnt;
  	int rscn_id = 0, hba_id = 0;
@@ -67,7 +68,7 @@ index 9a1b7f331718..9a570c15b2a1 100644
  
  	pcmd = (struct lpfc_dmabuf *) cmdiocb->context2;
  	lp = (uint32_t *) pcmd->virt;
-@@ -6571,6 +6581,13 @@ lpfc_els_rcv_rscn(struct lpfc_vport *vport, struct lpfc_iocbq *cmdiocb,
+@@ -6387,6 +6397,13 @@ lpfc_els_rcv_rscn(struct lpfc_vport *vport, struct lpfc_iocbq *cmdiocb,
  
  		spin_lock_irq(shost->host_lock);
  		vport->fc_flag |= FC_RSCN_DEFERRED;

@@ -1,4 +1,4 @@
-From efd164b5520afd6fb2883b68e0d408a7de29c491 Mon Sep 17 00:00:00 2001
+From 7faa13a9f90a7f73b3f8fd501f71e07ddca84192 Mon Sep 17 00:00:00 2001
 From: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Date: Thu, 31 Oct 2019 11:57:15 -0700
 Subject: [PATCH] clk: qcom: Allow constant ratio freq tables for rcg
@@ -24,9 +24,10 @@ Suggested-by: Stephen Boyd <sboyd@kernel.org>
 Signed-off-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Link: https://lkml.kernel.org/r/20191031185715.15504-1-jeffrey.l.hugo@gmail.com
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/qcom/clk-rcg2.c b/drivers/clk/qcom/clk-rcg2.c
-index 99c4bfa5365f..8f4b9bec2956 100644
+index 8c02bffe50df..106509a27515 100644
 --- a/drivers/clk/qcom/clk-rcg2.c
 +++ b/drivers/clk/qcom/clk-rcg2.c
 @@ -220,6 +220,8 @@ static int _freq_tbl_determine_rate(struct clk_hw *hw, const struct freq_tbl *f,
@@ -39,7 +40,7 @@ index 99c4bfa5365f..8f4b9bec2956 100644
  			rate *= f->pre_div + 1;
  		}
 diff --git a/drivers/clk/qcom/common.c b/drivers/clk/qcom/common.c
-index caba81d18c70..60d2a78d1395 100644
+index a6b2f86112d8..caac03fc4fab 100644
 --- a/drivers/clk/qcom/common.c
 +++ b/drivers/clk/qcom/common.c
 @@ -29,6 +29,9 @@ struct freq_tbl *qcom_find_freq(const struct freq_tbl *f, unsigned long rate)

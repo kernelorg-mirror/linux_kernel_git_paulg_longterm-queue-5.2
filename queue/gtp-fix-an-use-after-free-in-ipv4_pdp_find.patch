@@ -1,4 +1,4 @@
-From 94dc550a5062030569d4aa76e10e50c8fc001930 Mon Sep 17 00:00:00 2001
+From 527b182b9c6c292afbcff0dd58ba2ed3f030d14e Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 11 Dec 2019 08:23:34 +0000
 Subject: [PATCH] gtp: fix an use-after-free in ipv4_pdp_find()
@@ -78,9 +78,10 @@ Splat looks like:
 Fixes: 459aa660eb1d ("gtp: add initial driver for datapath of GPRS Tunneling Protocol (GTP-U)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index a010e0a11c33..5450b1099c6d 100644
+index 522802961712..f5aa5e1c7722 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
 @@ -640,9 +640,16 @@ static void gtp_link_setup(struct net_device *dev)
@@ -101,7 +102,7 @@ index a010e0a11c33..5450b1099c6d 100644
  static int gtp_newlink(struct net *src_net, struct net_device *dev,
  		       struct nlattr *tb[], struct nlattr *data[],
  		       struct netlink_ext_ack *extack)
-@@ -677,13 +684,15 @@ static int gtp_newlink(struct net *src_net, struct net_device *dev,
+@@ -680,13 +687,15 @@ static int gtp_newlink(struct net *src_net, struct net_device *dev,
  
  	gn = net_generic(dev_net(dev), gtp_net_id);
  	list_add_rcu(&gtp->list, &gn->gtp_dev_list);
@@ -118,7 +119,7 @@ index a010e0a11c33..5450b1099c6d 100644
  out_encap:
  	gtp_encap_disable(gtp);
  	return err;
-@@ -692,8 +701,13 @@ out_encap:
+@@ -695,8 +704,13 @@ static int gtp_newlink(struct net *src_net, struct net_device *dev,
  static void gtp_dellink(struct net_device *dev, struct list_head *head)
  {
  	struct gtp_dev *gtp = netdev_priv(dev);
@@ -133,7 +134,7 @@ index a010e0a11c33..5450b1099c6d 100644
  	list_del_rcu(&gtp->list);
  	unregister_netdevice_queue(dev, head);
  }
-@@ -771,20 +785,6 @@ err1:
+@@ -774,20 +788,6 @@ static int gtp_hashtable_new(struct gtp_dev *gtp, int hsize)
  	return -ENOMEM;
  }
  

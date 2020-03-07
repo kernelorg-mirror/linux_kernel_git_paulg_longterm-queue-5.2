@@ -1,4 +1,4 @@
-From 7c3125f0a6ebc17846c5908ad7d6056d66c1c426 Mon Sep 17 00:00:00 2001
+From bcb57e5a93370247992487d88ae0c1385e663f14 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Fri, 20 Dec 2019 11:24:21 -0800
 Subject: [PATCH] net: dsa: bcm_sf2: Fix IP fragment location and behavior
@@ -15,9 +15,10 @@ inoperative.
 Fixes: 7318166cacad ("net: dsa: bcm_sf2: Add support for ethtool::rxnfc")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2_cfp.c b/drivers/net/dsa/bcm_sf2_cfp.c
-index f3f0c3f07391..1962c8330daa 100644
+index d264776a95a3..471837cf0b21 100644
 --- a/drivers/net/dsa/bcm_sf2_cfp.c
 +++ b/drivers/net/dsa/bcm_sf2_cfp.c
 @@ -358,7 +358,7 @@ static int bcm_sf2_cfp_ipv4_rule_set(struct bcm_sf2_priv *priv, int port,

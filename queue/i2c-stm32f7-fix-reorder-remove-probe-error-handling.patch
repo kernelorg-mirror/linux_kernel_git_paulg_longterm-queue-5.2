@@ -1,4 +1,4 @@
-From 53aaaa5d9b1e95eb40e877fbffa6f964a8394bb7 Mon Sep 17 00:00:00 2001
+From ae1670d1241b0797367ab341673ec70d5aef9d75 Mon Sep 17 00:00:00 2001
 From: Alain Volmat <alain.volmat@st.com>
 Date: Fri, 25 Oct 2019 16:04:24 +0200
 Subject: [PATCH] i2c: stm32f7: fix & reorder remove & probe error handling
@@ -15,12 +15,13 @@ Fixes: 7ecc8cfde553 ("i2c: i2c-stm32f7: Add DMA support")
 Signed-off-by: Alain Volmat <alain.volmat@st.com>
 Reviewed-by: Pierre-Yves MORDRET <pierre-yves.mordret@st.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-stm32f7.c b/drivers/i2c/busses/i2c-stm32f7.c
-index cfae01b15243..a70f48ea2aee 100644
+index 8f077cb966de..3fa0711bc77c 100644
 --- a/drivers/i2c/busses/i2c-stm32f7.c
 +++ b/drivers/i2c/busses/i2c-stm32f7.c
-@@ -1980,6 +1980,11 @@ pm_disable:
+@@ -1981,6 +1981,11 @@ static int stm32f7_i2c_probe(struct platform_device *pdev)
  	pm_runtime_set_suspended(i2c_dev->dev);
  	pm_runtime_dont_use_autosuspend(i2c_dev->dev);
  
@@ -32,7 +33,7 @@ index cfae01b15243..a70f48ea2aee 100644
  clk_free:
  	clk_disable_unprepare(i2c_dev->clk);
  
-@@ -1990,21 +1995,21 @@ static int stm32f7_i2c_remove(struct platform_device *pdev)
+@@ -1991,21 +1996,21 @@ static int stm32f7_i2c_remove(struct platform_device *pdev)
  {
  	struct stm32f7_i2c_dev *i2c_dev = platform_get_drvdata(pdev);
  

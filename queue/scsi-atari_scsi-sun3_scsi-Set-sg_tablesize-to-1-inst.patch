@@ -1,4 +1,4 @@
-From 79172ab20bfd8437b277254028efdb68484e2c21 Mon Sep 17 00:00:00 2001
+From 4bb6ed6a200dbdcf2635901554cd14defd8175a5 Mon Sep 17 00:00:00 2001
 From: Finn Thain <fthain@telegraphics.com.au>
 Date: Sat, 2 Nov 2019 12:06:54 +1100
 Subject: [PATCH] scsi: atari_scsi: sun3_scsi: Set sg_tablesize to 1 instead of
@@ -91,6 +91,7 @@ Reviewed-by: Michael Schmitz <schmitzmic@gmail.com>
 References: commit 68ab2d76e4be ("scsi: cxlflash: Set sg_tablesize to 1 instead of SG_NONE")
 Signed-off-by: Finn Thain <fthain@telegraphics.com.au>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/atari_scsi.c b/drivers/scsi/atari_scsi.c
 index e809493d0d06..a82b63a66635 100644
@@ -117,10 +118,10 @@ index e809493d0d06..a82b63a66635 100644
  
  	if (setup_hostid >= 0) {
 diff --git a/drivers/scsi/mac_scsi.c b/drivers/scsi/mac_scsi.c
-index 9c5566217ef6..b5dde9d0d054 100644
+index c5169d31c966..3c65d4354fed 100644
 --- a/drivers/scsi/mac_scsi.c
 +++ b/drivers/scsi/mac_scsi.c
-@@ -464,7 +464,7 @@ static int __init mac_scsi_probe(struct platform_device *pdev)
+@@ -430,7 +430,7 @@ static int __init mac_scsi_probe(struct platform_device *pdev)
  		mac_scsi_template.can_queue = setup_can_queue;
  	if (setup_cmd_per_lun > 0)
  		mac_scsi_template.cmd_per_lun = setup_cmd_per_lun;
@@ -130,10 +131,10 @@ index 9c5566217ef6..b5dde9d0d054 100644
  	if (setup_hostid >= 0)
  		mac_scsi_template.this_id = setup_hostid & 7;
 diff --git a/drivers/scsi/sun3_scsi.c b/drivers/scsi/sun3_scsi.c
-index 955e4c938d49..701b842296f0 100644
+index 3d80ab67a626..b19c4855377f 100644
 --- a/drivers/scsi/sun3_scsi.c
 +++ b/drivers/scsi/sun3_scsi.c
-@@ -501,7 +501,7 @@ static struct scsi_host_template sun3_scsi_template = {
+@@ -499,7 +499,7 @@ static struct scsi_host_template sun3_scsi_template = {
  	.eh_host_reset_handler	= sun3scsi_host_reset,
  	.can_queue		= 16,
  	.this_id		= 7,
@@ -142,7 +143,7 @@ index 955e4c938d49..701b842296f0 100644
  	.cmd_per_lun		= 2,
  	.dma_boundary		= PAGE_SIZE - 1,
  	.cmd_size		= NCR5380_CMD_SIZE,
-@@ -523,7 +523,7 @@ static int __init sun3_scsi_probe(struct platform_device *pdev)
+@@ -521,7 +521,7 @@ static int __init sun3_scsi_probe(struct platform_device *pdev)
  		sun3_scsi_template.can_queue = setup_can_queue;
  	if (setup_cmd_per_lun > 0)
  		sun3_scsi_template.cmd_per_lun = setup_cmd_per_lun;

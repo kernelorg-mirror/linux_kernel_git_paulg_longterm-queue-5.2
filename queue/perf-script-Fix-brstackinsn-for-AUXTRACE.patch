@@ -1,4 +1,4 @@
-From 0cd032d3b5fcebf5454315400ab310746a81ca53 Mon Sep 17 00:00:00 2001
+From 40e04747e875cb8bc04e1b47aa3914710e515788 Mon Sep 17 00:00:00 2001
 From: Adrian Hunter <adrian.hunter@intel.com>
 Date: Wed, 27 Nov 2019 11:53:21 +0200
 Subject: [PATCH] perf script: Fix brstackinsn for AUXTRACE
@@ -41,12 +41,13 @@ Signed-off-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: Jiri Olsa <jolsa@redhat.com>
 Link: http://lore.kernel.org/lkml/20191127095322.15417-1-adrian.hunter@intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-script.c b/tools/perf/builtin-script.c
-index 7b2f0922050c..e8db26b9b29e 100644
+index d6e9cca2d784..676734c1fb35 100644
 --- a/tools/perf/builtin-script.c
 +++ b/tools/perf/builtin-script.c
-@@ -448,7 +448,7 @@ static int perf_evsel__check_attr(struct evsel *evsel,
+@@ -437,7 +437,7 @@ static int perf_evsel__check_attr(struct perf_evsel *evsel,
  		       "selected. Hence, no address to lookup the source line number.\n");
  		return -EINVAL;
  	}

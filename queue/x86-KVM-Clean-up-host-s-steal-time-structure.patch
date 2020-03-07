@@ -1,4 +1,4 @@
-From a6bd811f1209fe1c64c9f6fd578101d6436c6b6e Mon Sep 17 00:00:00 2001
+From 8343a24295977b9ae73e8f50c6c876774c9bb3a0 Mon Sep 17 00:00:00 2001
 From: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Date: Fri, 6 Dec 2019 15:36:12 +0000
 Subject: [PATCH] x86/KVM: Clean up host's steal time structure
@@ -15,12 +15,13 @@ Signed-off-by: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Reviewed-by: Joao Martins <joao.m.martins@oracle.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index f48a306e1d66..4925bdbfb516 100644
+index 4c8704f579d4..83350f210be9 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -685,10 +685,9 @@ struct kvm_vcpu_arch {
+@@ -672,10 +672,9 @@ struct kvm_vcpu_arch {
  	bool pvclock_set_guest_stopped_request;
  
  	struct {
@@ -33,10 +34,10 @@ index f48a306e1d66..4925bdbfb516 100644
  	} st;
  
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index f1845df7e7c3..a0381ec905ce 100644
+index a35d662fd71c..0e2fd2941068 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -2604,7 +2604,7 @@ static void record_steal_time(struct kvm_vcpu *vcpu)
+@@ -2495,7 +2495,7 @@ static void record_steal_time(struct kvm_vcpu *vcpu)
  	if (xchg(&st->preempted, 0) & KVM_VCPU_FLUSH_TLB)
  		kvm_vcpu_flush_tlb(vcpu, false);
  
@@ -45,7 +46,7 @@ index f1845df7e7c3..a0381ec905ce 100644
  
  	if (st->version & 1)
  		st->version += 1;  /* first time write, random junk */
-@@ -2788,11 +2788,6 @@ int kvm_set_msr_common(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -2657,11 +2657,6 @@ int kvm_set_msr_common(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  		if (data & KVM_STEAL_RESERVED_MASK)
  			return 1;
  
@@ -57,7 +58,7 @@ index f1845df7e7c3..a0381ec905ce 100644
  		vcpu->arch.st.msr_val = data;
  
  		if (!(data & KVM_MSR_ENABLED))
-@@ -3509,7 +3504,7 @@ static void kvm_steal_time_set_preempted(struct kvm_vcpu *vcpu)
+@@ -3363,7 +3358,7 @@ static void kvm_steal_time_set_preempted(struct kvm_vcpu *vcpu)
  	if (!(vcpu->arch.st.msr_val & KVM_MSR_ENABLED))
  		return;
  
@@ -66,7 +67,7 @@ index f1845df7e7c3..a0381ec905ce 100644
  		return;
  
  	if (kvm_map_gfn(vcpu, vcpu->arch.st.msr_val >> PAGE_SHIFT, &map,
-@@ -3519,7 +3514,7 @@ static void kvm_steal_time_set_preempted(struct kvm_vcpu *vcpu)
+@@ -3373,7 +3368,7 @@ static void kvm_steal_time_set_preempted(struct kvm_vcpu *vcpu)
  	st = map.hva +
  		offset_in_page(vcpu->arch.st.msr_val & KVM_STEAL_VALID_BITS);
  

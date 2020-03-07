@@ -1,4 +1,4 @@
-From 4e50573f39229d5e9c985fa3b4923a8b29619ade Mon Sep 17 00:00:00 2001
+From b6112d1cf5ab42be425ab2184ee4bdce47e9331f Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <vladimir.oltean@nxp.com>
 Date: Fri, 15 Nov 2019 14:55:51 +0200
 Subject: [PATCH] gpio: mpc8xxx: Don't overwrite default irq_set_type callback
@@ -30,12 +30,13 @@ Signed-off-by: Vladimir Oltean <vladimir.oltean@nxp.com>
 Link: https://lore.kernel.org/r/20191115125551.31061-1-olteanv@gmail.com
 Tested-by: Michael Walle <michael@walle.cc>
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpio-mpc8xxx.c b/drivers/gpio/gpio-mpc8xxx.c
-index 58ff37219fce..81f0f31e04d9 100644
+index c8673a5d9412..3f10f9599f2c 100644
 --- a/drivers/gpio/gpio-mpc8xxx.c
 +++ b/drivers/gpio/gpio-mpc8xxx.c
-@@ -377,7 +377,8 @@ static int mpc8xxx_probe(struct platform_device *pdev)
+@@ -348,7 +348,8 @@ static int mpc8xxx_probe(struct platform_device *pdev)
  	 * It's assumed that only a single type of gpio controller is available
  	 * on the current machine, so overwriting global data is fine.
  	 */

@@ -1,4 +1,4 @@
-From 3f97aed6117c7677eb16756c4ec8b86000fd5822 Mon Sep 17 00:00:00 2001
+From 4ea368339bf070a35288db35ab048ee742a4a53a Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Sat, 21 Sep 2019 20:58:55 -0700
 Subject: [PATCH] scsi: lpfc: Fix discovery failures when target device
@@ -28,12 +28,13 @@ Link: https://lore.kernel.org/r/20190922035906.10977-10-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_hbadisc.c b/drivers/scsi/lpfc/lpfc_hbadisc.c
-index 144786947b63..f483b3aea22b 100644
+index c43852f97f25..3170f38e800c 100644
 --- a/drivers/scsi/lpfc/lpfc_hbadisc.c
 +++ b/drivers/scsi/lpfc/lpfc_hbadisc.c
-@@ -5444,9 +5444,14 @@ lpfc_setup_disc_node(struct lpfc_vport *vport, uint32_t did)
+@@ -5333,9 +5333,14 @@ lpfc_setup_disc_node(struct lpfc_vport *vport, uint32_t did)
  			/* If we've already received a PLOGI from this NPort
  			 * we don't need to try to discover it again.
  			 */

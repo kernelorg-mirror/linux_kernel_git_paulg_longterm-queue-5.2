@@ -1,4 +1,4 @@
-From 366ba7c71ef77c08d06b18ad61b26e2df7352338 Mon Sep 17 00:00:00 2001
+From dc71c43b78a5211861574583db7dd83e6ead5916 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Diego=20Elio=20Petten=C3=B2?= <flameeyes@flameeyes.com>
 Date: Tue, 19 Nov 2019 21:37:08 +0000
 Subject: [PATCH] cdrom: respect device capabilities during opening action
@@ -20,9 +20,10 @@ Cc: linux-kernel@vger.kernel.org
 Cc: linux-scsi@vger.kernel.org
 Signed-off-by: Diego Elio Pettenò <flameeyes@flameeyes.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cdrom/cdrom.c b/drivers/cdrom/cdrom.c
-index ac42ae4651ce..eebdcbef0578 100644
+index 933268b8d6a5..d3947388a3ef 100644
 --- a/drivers/cdrom/cdrom.c
 +++ b/drivers/cdrom/cdrom.c
 @@ -996,6 +996,12 @@ static void cdrom_count_tracks(struct cdrom_device_info *cdi, tracktype *tracks)

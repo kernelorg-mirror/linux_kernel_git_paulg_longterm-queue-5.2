@@ -1,4 +1,4 @@
-From b382f44e98506bcb00acada0e30151a73e782a93 Mon Sep 17 00:00:00 2001
+From e7b7f3126a95cc97cf9b1de9e14ac22d5a985352 Mon Sep 17 00:00:00 2001
 From: Wanpeng Li <wanpengli@tencent.com>
 Date: Mon, 5 Aug 2019 10:03:24 +0800
 Subject: [PATCH] KVM: X86: Add pv tlb shootdown tracepoint
@@ -14,9 +14,10 @@ Cc: Paolo Bonzini <pbonzini@redhat.com>
 Cc: Radim Krčmář <rkrcmar@redhat.com>
 Signed-off-by: Wanpeng Li <wanpengli@tencent.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/trace.h b/arch/x86/kvm/trace.h
-index b5c831e79094..6ce853a2e867 100644
+index 4d47a2631d1f..e11689b876d7 100644
 --- a/arch/x86/kvm/trace.h
 +++ b/arch/x86/kvm/trace.h
 @@ -1462,6 +1462,25 @@ TRACE_EVENT(kvm_hv_send_ipi_ex,
@@ -46,10 +47,10 @@ index b5c831e79094..6ce853a2e867 100644
  
  #undef TRACE_INCLUDE_PATH
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index cc1e92da8f3c..b4cfd786d0b6 100644
+index 1241b67137b1..1b935e9e3f7d 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -2459,6 +2459,8 @@ static void record_steal_time(struct kvm_vcpu *vcpu)
+@@ -2483,6 +2483,8 @@ static void record_steal_time(struct kvm_vcpu *vcpu)
  	 * Doing a TLB flush here, on the guest's behalf, can avoid
  	 * expensive IPIs.
  	 */
