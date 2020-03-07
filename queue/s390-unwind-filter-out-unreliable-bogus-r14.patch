@@ -1,4 +1,4 @@
-From bf018ee644897d7982e1b8dd8b15e97db6e1a4da Mon Sep 17 00:00:00 2001
+From 11886665deada6dcc24e70de29f07dd100cfbfd1 Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Wed, 27 Nov 2019 18:12:04 +0100
 Subject: [PATCH] s390/unwind: filter out unreliable bogus %r14
@@ -19,13 +19,14 @@ address returned by it otherwise.
 
 Reviewed-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/unwind_bc.c b/arch/s390/kernel/unwind_bc.c
-index e1371cdf9fa5..ef42d5f77ce7 100644
+index ea00f703f951..5cee3b8fe8e6 100644
 --- a/arch/s390/kernel/unwind_bc.c
 +++ b/arch/s390/kernel/unwind_bc.c
-@@ -57,6 +57,11 @@ bool unwind_next_frame(struct unwind_state *state)
- 		ip = READ_ONCE_NOCHECK(sf->gprs[8]);
+@@ -60,6 +60,11 @@ bool unwind_next_frame(struct unwind_state *state)
+ 		ip = READ_ONCE_TASK_STACK(state->task, sf->gprs[8]);
  		reliable = false;
  		regs = NULL;
 +		if (!__kernel_text_address(ip)) {
@@ -35,7 +36,7 @@ index e1371cdf9fa5..ef42d5f77ce7 100644
 +		}
  	} else {
  		sf = (struct stack_frame *) state->sp;
- 		sp = READ_ONCE_NOCHECK(sf->back_chain);
+ 		sp = READ_ONCE_TASK_STACK(state->task, sf->back_chain);
 -- 
 2.7.4
 
