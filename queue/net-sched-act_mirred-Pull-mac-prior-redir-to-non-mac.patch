@@ -1,4 +1,4 @@
-From 70cf3dc7313207816255b9acb0dffb19dae78144 Mon Sep 17 00:00:00 2001
+From da26e5855d442099d914f3f8926253751713af2b Mon Sep 17 00:00:00 2001
 From: Shmulik Ladkani <sladkani@proofpoint.com>
 Date: Wed, 25 Dec 2019 10:51:01 +0200
 Subject: [PATCH] net/sched: act_mirred: Pull mac prior redir to non
@@ -38,10 +38,10 @@ Acked-by: Jamal Hadi Salim <jhs@mojatatu.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/sched/act_mirred.c b/net/sched/act_mirred.c
-index 1e3eb3a97532..1ad300e6dbc0 100644
+index bd3178a95cb9..394db3cb55c2 100644
 --- a/net/sched/act_mirred.c
 +++ b/net/sched/act_mirred.c
-@@ -219,8 +219,10 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
+@@ -215,8 +215,10 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
  	bool use_reinsert;
  	bool want_ingress;
  	bool is_redirect;
@@ -50,9 +50,9 @@ index 1e3eb3a97532..1ad300e6dbc0 100644
  	int mac_len;
 +	bool at_nh;
  
- 	rec_level = __this_cpu_inc_return(mirred_rec_level);
- 	if (unlikely(rec_level > MIRRED_RECURSION_LIMIT)) {
-@@ -261,19 +263,19 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
+ 	tcf_lastuse_update(&m->tcf_tm);
+ 	bstats_cpu_update(this_cpu_ptr(m->common.cpu_bstats), skb);
+@@ -249,19 +251,19 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
  			goto out;
  	}
  
