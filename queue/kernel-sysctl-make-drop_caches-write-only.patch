@@ -1,4 +1,4 @@
-From 204cb79ad42f015312a5bbd7012d09c93d9b46fb Mon Sep 17 00:00:00 2001
+From 185cf8ccb911ca929ae000ea3aa59e3588489e93 Mon Sep 17 00:00:00 2001
 From: Johannes Weiner <hannes@cmpxchg.org>
 Date: Sat, 30 Nov 2019 17:56:08 -0800
 Subject: [PATCH] kernel: sysctl: make drop_caches write-only
@@ -30,17 +30,17 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/kernel/sysctl.c b/kernel/sysctl.c
-index b6f2f35d0bcf..70665934d53e 100644
+index 1beca96fb625..952fc547ea50 100644
 --- a/kernel/sysctl.c
 +++ b/kernel/sysctl.c
-@@ -1466,7 +1466,7 @@ static struct ctl_table vm_table[] = {
+@@ -1452,7 +1452,7 @@ static struct ctl_table vm_table[] = {
  		.procname	= "drop_caches",
  		.data		= &sysctl_drop_caches,
  		.maxlen		= sizeof(int),
 -		.mode		= 0644,
 +		.mode		= 0200,
  		.proc_handler	= drop_caches_sysctl_handler,
- 		.extra1		= SYSCTL_ONE,
+ 		.extra1		= &one,
  		.extra2		= &four,
 -- 
 2.7.4
