@@ -1,4 +1,4 @@
-From f667216c5c7c967c3e568cdddefb51fe606bfe26 Mon Sep 17 00:00:00 2001
+From f33b8fb9b337d962087aacf3720d5ef648757317 Mon Sep 17 00:00:00 2001
 From: Yangbo Lu <yangbo.lu@nxp.com>
 Date: Thu, 19 Dec 2019 11:23:35 +0800
 Subject: [PATCH] mmc: sdhci-of-esdhc: re-implement erratum A-009204 workaround
@@ -22,18 +22,18 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci-of-esdhc.c b/drivers/mmc/host/sdhci-of-esdhc.c
-index 4ca640e6fd55..500f70a6ee42 100644
+index aad5463ff4b6..276e4449edca 100644
 --- a/drivers/mmc/host/sdhci-of-esdhc.c
 +++ b/drivers/mmc/host/sdhci-of-esdhc.c
-@@ -80,6 +80,7 @@ struct sdhci_esdhc {
- 	bool quirk_tuning_erratum_type1;
- 	bool quirk_tuning_erratum_type2;
- 	bool quirk_ignore_data_inhibit;
+@@ -78,6 +78,7 @@ struct sdhci_esdhc {
+ 	bool quirk_limited_clk_division;
+ 	bool quirk_unreliable_pulse_detection;
+ 	bool quirk_fixup_tuning;
 +	bool quirk_delay_before_data_reset;
- 	bool in_sw_tuning;
+ 	bool quirk_ignore_data_inhibit;
  	unsigned int peripheral_clock;
  	const struct esdhc_clk_fixup *clk_fixup;
-@@ -759,6 +760,11 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
+@@ -705,6 +706,11 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
  	struct sdhci_esdhc *esdhc = sdhci_pltfm_priv(pltfm_host);
  	u32 val;
  
@@ -45,7 +45,7 @@ index 4ca640e6fd55..500f70a6ee42 100644
  	sdhci_reset(host, mask);
  
  	sdhci_writel(host, host->ier, SDHCI_INT_ENABLE);
-@@ -1218,6 +1224,10 @@ static void esdhc_init(struct platform_device *pdev, struct sdhci_host *host)
+@@ -1037,6 +1043,10 @@ static void esdhc_init(struct platform_device *pdev, struct sdhci_host *host)
  	if (match)
  		esdhc->clk_fixup = match->data;
  	np = pdev->dev.of_node;
