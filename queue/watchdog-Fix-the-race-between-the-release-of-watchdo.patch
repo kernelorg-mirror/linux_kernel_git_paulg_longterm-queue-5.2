@@ -1,4 +1,4 @@
-From 86c6d6e05716cf3ca37a421a72575da28c8190e5 Mon Sep 17 00:00:00 2001
+From f55dd885678222f97285c1741e8652a9f9bbbd0c Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Tue, 8 Oct 2019 19:29:34 +0800
 Subject: [PATCH] watchdog: Fix the race between the release of
@@ -67,7 +67,7 @@ Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/watchdog_dev.c b/drivers/watchdog/watchdog_dev.c
-index fcf94624188d..690f8cb21dec 100644
+index 252a7c7b6592..ac76f36e447a 100644
 --- a/drivers/watchdog/watchdog_dev.c
 +++ b/drivers/watchdog/watchdog_dev.c
 @@ -38,7 +38,6 @@
@@ -95,7 +95,7 @@ index fcf94624188d..690f8cb21dec 100644
  	struct cdev cdev;
  	struct watchdog_device *wdd;
  	struct mutex lock;
-@@ -823,7 +822,7 @@ static int watchdog_open(struct inode *inode, struct file *file)
+@@ -822,7 +821,7 @@ static int watchdog_open(struct inode *inode, struct file *file)
  	file->private_data = wd_data;
  
  	if (!hw_running)
@@ -104,7 +104,7 @@ index fcf94624188d..690f8cb21dec 100644
  
  	/* dev/watchdog is a virtual (and thus non-seekable) filesystem */
  	return stream_open(inode, file);
-@@ -835,11 +834,11 @@ static int watchdog_open(struct inode *inode, struct file *file)
+@@ -834,11 +833,11 @@ static int watchdog_open(struct inode *inode, struct file *file)
  	return err;
  }
  
@@ -118,7 +118,7 @@ index fcf94624188d..690f8cb21dec 100644
  
  	kfree(wd_data);
  }
-@@ -899,7 +898,7 @@ static int watchdog_release(struct inode *inode, struct file *file)
+@@ -898,7 +897,7 @@ static int watchdog_release(struct inode *inode, struct file *file)
  	 */
  	if (!running) {
  		module_put(wd_data->cdev.owner);
@@ -127,7 +127,7 @@ index fcf94624188d..690f8cb21dec 100644
  	}
  	return 0;
  }
-@@ -918,17 +917,22 @@ static struct miscdevice watchdog_miscdev = {
+@@ -917,17 +916,22 @@ static struct miscdevice watchdog_miscdev = {
  	.fops		= &watchdog_fops,
  };
  
@@ -152,7 +152,7 @@ index fcf94624188d..690f8cb21dec 100644
  {
  	struct watchdog_core_data *wd_data;
  	int err;
-@@ -936,7 +940,6 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
+@@ -935,7 +939,6 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
  	wd_data = kzalloc(sizeof(struct watchdog_core_data), GFP_KERNEL);
  	if (!wd_data)
  		return -ENOMEM;
@@ -160,7 +160,7 @@ index fcf94624188d..690f8cb21dec 100644
  	mutex_init(&wd_data->lock);
  
  	wd_data->wdd = wdd;
-@@ -965,23 +968,33 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
+@@ -964,23 +967,33 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
  		}
  	}
  
@@ -197,16 +197,16 @@ index fcf94624188d..690f8cb21dec 100644
  	/* Record time of most recent heartbeat as 'just before now'. */
  	wd_data->last_hw_keepalive = ktime_sub(ktime_get(), 1);
  
-@@ -991,7 +1004,7 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
+@@ -990,7 +1003,7 @@ static int watchdog_cdev_register(struct watchdog_device *wdd, dev_t devno)
  	 */
  	if (watchdog_hw_running(wdd)) {
  		__module_get(wdd->ops->owner);
 -		kref_get(&wd_data->kref);
 +		get_device(&wd_data->dev);
  		if (handle_boot_enabled)
- 			hrtimer_start(&wd_data->timer, 0,
- 				      HRTIMER_MODE_REL_HARD);
-@@ -1015,7 +1028,7 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
+ 			hrtimer_start(&wd_data->timer, 0, HRTIMER_MODE_REL);
+ 		else
+@@ -1013,7 +1026,7 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
  {
  	struct watchdog_core_data *wd_data = wdd->wd_data;
  
@@ -215,7 +215,7 @@ index fcf94624188d..690f8cb21dec 100644
  	if (wdd->id == 0) {
  		misc_deregister(&watchdog_miscdev);
  		old_wd_data = NULL;
-@@ -1034,15 +1047,9 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
+@@ -1032,15 +1045,9 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
  	hrtimer_cancel(&wd_data->timer);
  	kthread_cancel_work_sync(&wd_data->work);
  
@@ -232,7 +232,7 @@ index fcf94624188d..690f8cb21dec 100644
  static int watchdog_reboot_notifier(struct notifier_block *nb,
  				    unsigned long code, void *data)
  {
-@@ -1073,27 +1080,14 @@ static int watchdog_reboot_notifier(struct notifier_block *nb,
+@@ -1071,27 +1078,14 @@ static int watchdog_reboot_notifier(struct notifier_block *nb,
  
  int watchdog_dev_register(struct watchdog_device *wdd)
  {
@@ -261,7 +261,7 @@ index fcf94624188d..690f8cb21dec 100644
  		watchdog_cdev_unregister(wdd);
  		return ret;
  	}
-@@ -1101,7 +1095,8 @@ int watchdog_dev_register(struct watchdog_device *wdd)
+@@ -1099,7 +1093,8 @@ int watchdog_dev_register(struct watchdog_device *wdd)
  	if (test_bit(WDOG_STOP_ON_REBOOT, &wdd->status)) {
  		wdd->reboot_nb.notifier_call = watchdog_reboot_notifier;
  
@@ -271,7 +271,7 @@ index fcf94624188d..690f8cb21dec 100644
  		if (ret) {
  			pr_err("watchdog%d: Cannot register reboot notifier (%d)\n",
  			       wdd->id, ret);
-@@ -1123,7 +1118,6 @@ int watchdog_dev_register(struct watchdog_device *wdd)
+@@ -1121,7 +1116,6 @@ int watchdog_dev_register(struct watchdog_device *wdd)
  void watchdog_dev_unregister(struct watchdog_device *wdd)
  {
  	watchdog_unregister_pretimeout(wdd);
