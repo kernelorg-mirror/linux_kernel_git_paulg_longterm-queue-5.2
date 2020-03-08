@@ -1,4 +1,4 @@
-From 39d4a501a9ef55c57b51e3ef07fc2aeed7f30b3b Mon Sep 17 00:00:00 2001
+From 42d012018aabdf8ebaedfff6212e92e9d8481cde Mon Sep 17 00:00:00 2001
 From: Thomas Richter <tmricht@linux.ibm.com>
 Date: Thu, 28 Nov 2019 10:26:41 +0100
 Subject: [PATCH] s390/cpum_sf: Adjust sampling interval to avoid hitting
@@ -39,10 +39,10 @@ Signed-off-by: Thomas Richter <tmricht@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/kernel/perf_cpum_sf.c b/arch/s390/kernel/perf_cpum_sf.c
-index c07fdcd73726..3f6b02ee73ec 100644
+index de38fa5bbedf..17763ec5e1c3 100644
 --- a/arch/s390/kernel/perf_cpum_sf.c
 +++ b/arch/s390/kernel/perf_cpum_sf.c
-@@ -1315,6 +1315,22 @@ static void hw_perf_event_update(struct perf_event *event, int flush_all)
+@@ -1273,6 +1273,22 @@ static void hw_perf_event_update(struct perf_event *event, int flush_all)
  	if (sampl_overflow)
  		OVERFLOW_REG(hwc) = DIV_ROUND_UP(OVERFLOW_REG(hwc) +
  						 sampl_overflow, 1 + num_sdb);
@@ -63,8 +63,8 @@ index c07fdcd73726..3f6b02ee73ec 100644
 +	}
 +
  	if (sampl_overflow || event_overflow)
- 		debug_sprintf_event(sfdbg, 4, "%s: "
- 				    "overflows: sample %llu event %llu"
+ 		debug_sprintf_event(sfdbg, 4, "hw_perf_event_update: "
+ 				    "overflow stats: sample=%llu event=%llu\n",
 -- 
 2.7.4
 
