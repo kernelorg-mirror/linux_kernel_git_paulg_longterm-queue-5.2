@@ -1,4 +1,4 @@
-From 24cecc37746393432d994c0dbc251fb9ac7c5d72 Mon Sep 17 00:00:00 2001
+From ae39b44fea158b3bc6d2bc282371e17c7e2ee30d Mon Sep 17 00:00:00 2001
 From: Catalin Marinas <catalin.marinas@arm.com>
 Date: Mon, 6 Jan 2020 14:35:39 +0000
 Subject: [PATCH] arm64: Revert support for execute-only user mappings
@@ -25,7 +25,7 @@ Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/arch/arm64/include/asm/pgtable-prot.h b/arch/arm64/include/asm/pgtable-prot.h
-index 8dc6c5cdabe6..baf52baaa2a5 100644
+index 87808be11ffa..74f51b7e1f41 100644
 --- a/arch/arm64/include/asm/pgtable-prot.h
 +++ b/arch/arm64/include/asm/pgtable-prot.h
 @@ -85,13 +85,12 @@
@@ -53,10 +53,10 @@ index 8dc6c5cdabe6..baf52baaa2a5 100644
  #define __S110  PAGE_SHARED_EXEC
  #define __S111  PAGE_SHARED_EXEC
 diff --git a/arch/arm64/include/asm/pgtable.h b/arch/arm64/include/asm/pgtable.h
-index 5d15b4735a0e..cd5de0e40bfa 100644
+index 7b55a2c604bd..c8db83b0187c 100644
 --- a/arch/arm64/include/asm/pgtable.h
 +++ b/arch/arm64/include/asm/pgtable.h
-@@ -96,12 +96,8 @@ extern unsigned long empty_zero_page[PAGE_SIZE / sizeof(unsigned long)];
+@@ -95,12 +95,8 @@ extern unsigned long empty_zero_page[PAGE_SIZE / sizeof(unsigned long)];
  #define pte_dirty(pte)		(pte_sw_dirty(pte) || pte_hw_dirty(pte))
  
  #define pte_valid(pte)		(!!(pte_val(pte) & PTE_VALID))
@@ -70,7 +70,7 @@ index 5d15b4735a0e..cd5de0e40bfa 100644
  #define pte_valid_young(pte) \
  	((pte_val(pte) & (PTE_VALID | PTE_AF)) == (PTE_VALID | PTE_AF))
  #define pte_valid_user(pte) \
-@@ -117,8 +113,8 @@ extern unsigned long empty_zero_page[PAGE_SIZE / sizeof(unsigned long)];
+@@ -116,8 +112,8 @@ extern unsigned long empty_zero_page[PAGE_SIZE / sizeof(unsigned long)];
  
  /*
   * p??_access_permitted() is true for valid user mappings (subject to the
@@ -82,20 +82,20 @@ index 5d15b4735a0e..cd5de0e40bfa 100644
  #define pte_access_permitted(pte, write) \
  	(pte_valid_user(pte) && (!(write) || pte_write(pte)))
 diff --git a/arch/arm64/mm/fault.c b/arch/arm64/mm/fault.c
-index 077b02a2d4d3..85566d32958f 100644
+index 414b8e0f19e0..b071c6cdf999 100644
 --- a/arch/arm64/mm/fault.c
 +++ b/arch/arm64/mm/fault.c
-@@ -445,7 +445,7 @@ static int __kprobes do_page_fault(unsigned long addr, unsigned int esr,
- 	const struct fault_info *inf;
- 	struct mm_struct *mm = current->mm;
+@@ -432,7 +432,7 @@ static int __kprobes do_page_fault(unsigned long addr, unsigned int esr,
+ 	struct task_struct *tsk;
+ 	struct mm_struct *mm;
  	vm_fault_t fault, major = 0;
 -	unsigned long vm_flags = VM_READ | VM_WRITE;
 +	unsigned long vm_flags = VM_READ | VM_WRITE | VM_EXEC;
  	unsigned int mm_flags = FAULT_FLAG_ALLOW_RETRY | FAULT_FLAG_KILLABLE;
  
- 	if (kprobe_page_fault(regs, esr))
+ 	if (notify_page_fault(regs, esr))
 diff --git a/mm/mmap.c b/mm/mmap.c
-index 9c648524e4dc..71e4ffc83bcd 100644
+index 7e8c3e8ae75f..93aeb7130d91 100644
 --- a/mm/mmap.c
 +++ b/mm/mmap.c
 @@ -90,12 +90,6 @@ static void unmap_region(struct mm_struct *mm,
