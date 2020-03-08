@@ -1,4 +1,4 @@
-From ed9085fed9d95d5921582e3c8474f3736c5d2782 Mon Sep 17 00:00:00 2001
+From 04ecc61afdfad2207407edfea4443ead8865a945 Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Thu, 12 Dec 2019 11:12:14 +0200
 Subject: [PATCH] IB/mlx5: Fix steering rule of drop and count
@@ -16,10 +16,10 @@ Link: https://lore.kernel.org/r/20191212091214.315005-4-leon@kernel.org
 Signed-off-by: Doug Ledford <dledford@redhat.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/main.c b/drivers/infiniband/hw/mlx5/main.c
-index 51100350b688..2f5a159cbe1c 100644
+index ff6a2b1fa8b6..890df7a5eadc 100644
 --- a/drivers/infiniband/hw/mlx5/main.c
 +++ b/drivers/infiniband/hw/mlx5/main.c
-@@ -3544,10 +3544,6 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
+@@ -3502,10 +3502,6 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
  	}
  
  	INIT_LIST_HEAD(&handler->list);
@@ -29,8 +29,8 @@ index 51100350b688..2f5a159cbe1c 100644
 -	}
  
  	for (spec_index = 0; spec_index < flow_attr->num_of_specs; spec_index++) {
- 		err = parse_flow_attr(dev->mdev, spec,
-@@ -3560,6 +3556,11 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
+ 		err = parse_flow_attr(dev->mdev, spec->match_criteria,
+@@ -3519,6 +3515,11 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
  		ib_flow += ((union ib_flow_spec *)ib_flow)->size;
  	}
  
@@ -42,7 +42,7 @@ index 51100350b688..2f5a159cbe1c 100644
  	if (!flow_is_multicast_only(flow_attr))
  		set_underlay_qp(dev, spec, underlay_qpn);
  
-@@ -3600,10 +3601,8 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
+@@ -3563,10 +3564,8 @@ static struct mlx5_ib_flow_handler *_create_flow_rule(struct mlx5_ib_dev *dev,
  	}
  
  	if (flow_act.action & MLX5_FLOW_CONTEXT_ACTION_DROP) {
