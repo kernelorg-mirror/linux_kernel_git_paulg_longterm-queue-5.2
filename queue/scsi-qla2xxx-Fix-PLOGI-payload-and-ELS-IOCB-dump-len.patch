@@ -1,4 +1,4 @@
-From 0334cdea1fba36fad8bdf9516f267ce01de625f7 Mon Sep 17 00:00:00 2001
+From 50bc3e7ce8a4b12eb62138276bc4d746435e5415 Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:56:57 +0300
 Subject: [PATCH] scsi: qla2xxx: Fix PLOGI payload and ELS IOCB dump length
@@ -18,10 +18,10 @@ Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_iocb.c b/drivers/scsi/qla2xxx/qla_iocb.c
-index c5a7736c45be..53ccbd6b71ed 100644
+index 6906bbcf5492..4ab44f8fb285 100644
 --- a/drivers/scsi/qla2xxx/qla_iocb.c
 +++ b/drivers/scsi/qla2xxx/qla_iocb.c
-@@ -2684,7 +2684,8 @@ qla24xx_els_logo_iocb(srb_t *sp, struct els_entry_24xx *els_iocb)
+@@ -2723,7 +2723,8 @@ qla24xx_els_logo_iocb(srb_t *sp, struct els_entry_24xx *els_iocb)
  		ql_dbg(ql_dbg_io + ql_dbg_buffer, vha, 0x3073,
  		    "PLOGI ELS IOCB:\n");
  		ql_dump_buffer(ql_log_info, vha, 0x0109,
@@ -29,9 +29,9 @@ index c5a7736c45be..53ccbd6b71ed 100644
 +		    (uint8_t *)els_iocb,
 +		    sizeof(*els_iocb));
  	} else {
- 		els_iocb->control_flags = 1 << 13;
- 		els_iocb->tx_byte_count =
-@@ -2942,7 +2943,8 @@ qla24xx_els_dcmd2_iocb(scsi_qla_host_t *vha, int els_opcode,
+ 		els_iocb->tx_byte_count = sizeof(struct els_logo_payload);
+ 		put_unaligned_le64(elsio->u.els_logo.els_logo_pyld_dma,
+@@ -2884,7 +2885,8 @@ qla24xx_els_dcmd2_iocb(scsi_qla_host_t *vha, int els_opcode,
  
  	ql_dbg(ql_dbg_disc + ql_dbg_buffer, vha, 0x3073, "PLOGI buffer:\n");
  	ql_dump_buffer(ql_dbg_disc + ql_dbg_buffer, vha, 0x0109,
