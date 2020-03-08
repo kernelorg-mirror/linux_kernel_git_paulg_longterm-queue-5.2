@@ -1,4 +1,4 @@
-From 92adc96f8eecd9522a907c197cc3d62e405539fe Mon Sep 17 00:00:00 2001
+From 334248d2b829af42742aea4d87dc6909f6b276c7 Mon Sep 17 00:00:00 2001
 From: Hui Wang <hui.wang@canonical.com>
 Date: Wed, 18 Dec 2019 21:26:50 +0800
 Subject: [PATCH] ALSA: usb-audio: set the interface format after resume on
@@ -40,12 +40,12 @@ index 2991b9986f66..395403a2d33f 100644
  
  	u64 formats;			/* format bitmasks (all or'ed) */
 diff --git a/sound/usb/pcm.c b/sound/usb/pcm.c
-index 9c8930bb00c8..96298c767c76 100644
+index 624bcef9fb63..a04c727dcd19 100644
 --- a/sound/usb/pcm.c
 +++ b/sound/usb/pcm.c
 @@ -510,11 +510,11 @@ static int set_format(struct snd_usb_substream *subs, struct audioformat *fmt)
- 	if (WARN_ON(altsd->bAlternateSetting != fmt->altsetting))
  		return -EINVAL;
+ 	altsd = get_iface_desc(alts);
  
 -	if (fmt == subs->cur_audiofmt)
 +	if (fmt == subs->cur_audiofmt && !subs->need_setup_fmt)
@@ -67,7 +67,7 @@ index 9c8930bb00c8..96298c767c76 100644
  	/* set interface */
  	if (iface->cur_altsetting != alts) {
  		err = snd_usb_select_mode_quirk(subs, fmt);
-@@ -1728,6 +1731,13 @@ static int snd_usb_substream_playback_trigger(struct snd_pcm_substream *substrea
+@@ -1735,6 +1738,13 @@ static int snd_usb_substream_playback_trigger(struct snd_pcm_substream *substrea
  		subs->data_endpoint->retire_data_urb = retire_playback_urb;
  		subs->running = 0;
  		return 0;
@@ -81,7 +81,7 @@ index 9c8930bb00c8..96298c767c76 100644
  	}
  
  	return -EINVAL;
-@@ -1760,6 +1770,13 @@ static int snd_usb_substream_capture_trigger(struct snd_pcm_substream *substream
+@@ -1767,6 +1777,13 @@ static int snd_usb_substream_capture_trigger(struct snd_pcm_substream *substream
  		subs->data_endpoint->retire_data_urb = retire_capture_urb;
  		subs->running = 1;
  		return 0;
@@ -96,7 +96,7 @@ index 9c8930bb00c8..96298c767c76 100644
  
  	return -EINVAL;
 diff --git a/sound/usb/quirks-table.h b/sound/usb/quirks-table.h
-index 70c338f3ae24..d187aa6d50db 100644
+index 9e049f60e80e..96261198c65b 100644
 --- a/sound/usb/quirks-table.h
 +++ b/sound/usb/quirks-table.h
 @@ -3466,7 +3466,8 @@ AU0828_DEVICE(0x2040, 0x7270, "Hauppauge", "HVR-950Q"),
@@ -139,7 +139,7 @@ index 349e1e52996d..a81c2066499f 100644
  
  	if (quirk->type < QUIRK_TYPE_COUNT) {
 diff --git a/sound/usb/usbaudio.h b/sound/usb/usbaudio.h
-index ff3cbf653de8..6fe3ab582ec6 100644
+index feb30f9c1716..e360680f45f3 100644
 --- a/sound/usb/usbaudio.h
 +++ b/sound/usb/usbaudio.h
 @@ -33,7 +33,7 @@ struct snd_usb_audio {
