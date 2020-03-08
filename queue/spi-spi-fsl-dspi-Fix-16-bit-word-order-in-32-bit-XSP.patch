@@ -1,4 +1,4 @@
-From ca59d5a51690d5b9340343dc36792a252e9414ae Mon Sep 17 00:00:00 2001
+From 08ec809d3987844ea0714e60b8fbef17bac197ad Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <olteanv@gmail.com>
 Date: Sat, 28 Dec 2019 15:55:36 +0200
 Subject: [PATCH] spi: spi-fsl-dspi: Fix 16-bit word order in 32-bit XSPI mode
@@ -54,10 +54,10 @@ Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index 9c3934efe2b1..8428b69c858b 100644
+index 545fc8189fb0..b5f60a97a2d2 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
-@@ -587,21 +587,14 @@ static void dspi_tcfq_write(struct fsl_dspi *dspi)
+@@ -596,21 +596,14 @@ static void dspi_tcfq_write(struct fsl_dspi *dspi)
  	dspi->tx_cmd |= SPI_PUSHR_CMD_CTCNT;
  
  	if (dspi->devtype_data->xspi_mode && dspi->bits_per_word > 16) {
@@ -68,7 +68,7 @@ index 9c3934efe2b1..8428b69c858b 100644
  		 */
  		u32 data = dspi_pop_tx(dspi);
  
--		if (dspi->cur_chip->ctar_val & SPI_CTAR_LSBFE) {
+-		if (dspi->cur_chip->ctar_val & SPI_CTAR_LSBFE(1)) {
 -			/* LSB */
 -			tx_fifo_write(dspi, data & 0xFFFF);
 -			tx_fifo_write(dspi, data >> 16);
