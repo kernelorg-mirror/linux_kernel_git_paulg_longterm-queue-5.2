@@ -1,4 +1,4 @@
-From dabc5ec915f3a2c657ecfb529cd3d4ec303a4412 Mon Sep 17 00:00:00 2001
+From f96270d7bda259e8a35007d88fc77edb44a503fb Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:57:00 +0300
 Subject: [PATCH] scsi: qla2xxx: Don't defer relogin unconditonally
@@ -22,17 +22,17 @@ Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_init.c b/drivers/scsi/qla2xxx/qla_init.c
-index c893d89ed936..aa5204163bec 100644
+index c6715ceae976..fede4a959043 100644
 --- a/drivers/scsi/qla2xxx/qla_init.c
 +++ b/drivers/scsi/qla2xxx/qla_init.c
-@@ -5054,7 +5054,6 @@ qla2x00_configure_local_loop(scsi_qla_host_t *vha)
- 				memcpy(&ha->plogi_els_payld.data,
- 				    (void *)ha->init_cb,
- 				    sizeof(ha->plogi_els_payld.data));
--				set_bit(RELOGIN_NEEDED, &vha->dpc_flags);
- 			} else {
- 				ql_dbg(ql_dbg_init, vha, 0x00d1,
- 				    "PLOGI ELS param read fail.\n");
+@@ -5090,7 +5090,6 @@ qla2x00_configure_local_loop(scsi_qla_host_t *vha)
+ 
+ 			memcpy(&ha->plogi_els_payld.data, (void *)ha->init_cb,
+ 			    sizeof(ha->plogi_els_payld.data));
+-			set_bit(RELOGIN_NEEDED, &vha->dpc_flags);
+ 		} else {
+ 			ql_dbg(ql_dbg_init, vha, 0x00d1,
+ 			    "PLOGI ELS param read fail.\n");
 -- 
 2.7.4
 
