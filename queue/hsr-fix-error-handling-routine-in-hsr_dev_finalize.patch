@@ -1,4 +1,4 @@
-From 1d19e2d53e8ed9e4c98fc95e0067492cda7288b0 Mon Sep 17 00:00:00 2001
+From d73afc3d619556c528f444acb5d608ff2fcc882b Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 22 Dec 2019 11:26:15 +0000
 Subject: [PATCH] hsr: fix error handling routine in hsr_dev_finalize()
@@ -68,10 +68,10 @@ index 6135706f03d5..6618a9d8e58e 100644
  
  /* hsr_debugfs_term - Tear down debugfs intrastructure
 diff --git a/net/hsr/hsr_device.c b/net/hsr/hsr_device.c
-index b01e1bae4ddc..e73549075a03 100644
+index 8f30b3fa8593..4dc28ba67b86 100644
 --- a/net/hsr/hsr_device.c
 +++ b/net/hsr/hsr_device.c
-@@ -477,30 +477,31 @@ int hsr_dev_finalize(struct net_device *hsr_dev, struct net_device *slave[2],
+@@ -475,30 +475,31 @@ int hsr_dev_finalize(struct net_device *hsr_dev, struct net_device *slave[2],
  
  	res = hsr_add_port(hsr, hsr_dev, HSR_PT_MASTER);
  	if (res)
@@ -105,7 +105,7 @@ index b01e1bae4ddc..e73549075a03 100644
 +err_add_slaves:
 +	unregister_netdevice(hsr_dev);
 +err_unregister:
- 	list_for_each_entry_safe(port, tmp, &hsr->ports, port_list)
+ 	hsr_for_each_port(hsr, port)
  		hsr_del_port(port);
 -err_add_port:
 +err_add_master:
