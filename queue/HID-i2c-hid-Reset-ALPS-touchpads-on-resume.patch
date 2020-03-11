@@ -1,4 +1,4 @@
-From fd70466d37bf3fe0118d18c56ddde85b428f86cf Mon Sep 17 00:00:00 2001
+From 43b78edf3e058b8b60432dac2eaabda34fec0628 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Thu, 7 Nov 2019 22:28:11 +0800
 Subject: [PATCH] HID: i2c-hid: Reset ALPS touchpads on resume
@@ -17,18 +17,18 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
 
 diff --git a/drivers/hid/i2c-hid/i2c-hid-core.c b/drivers/hid/i2c-hid/i2c-hid-core.c
-index 7608ee053114..ac44bf752ff1 100644
+index 7df445a6da1f..44d6fcf46ffa 100644
 --- a/drivers/hid/i2c-hid/i2c-hid-core.c
 +++ b/drivers/hid/i2c-hid/i2c-hid-core.c
-@@ -48,6 +48,7 @@
- #define I2C_HID_QUIRK_SET_PWR_WAKEUP_DEV	BIT(0)
- #define I2C_HID_QUIRK_NO_IRQ_AFTER_RESET	BIT(1)
+@@ -51,6 +51,7 @@
+ #define I2C_HID_QUIRK_NO_RUNTIME_PM		BIT(2)
+ #define I2C_HID_QUIRK_DELAY_AFTER_SLEEP		BIT(3)
  #define I2C_HID_QUIRK_BOGUS_IRQ			BIT(4)
 +#define I2C_HID_QUIRK_RESET_ON_RESUME		BIT(5)
  
  /* flags */
  #define I2C_HID_STARTED		0
-@@ -174,6 +175,8 @@ static const struct i2c_hid_quirks {
+@@ -186,6 +187,8 @@ static const struct i2c_hid_quirks {
  		I2C_HID_QUIRK_NO_IRQ_AFTER_RESET },
  	{ USB_VENDOR_ID_ELAN, HID_ANY_ID,
  		 I2C_HID_QUIRK_BOGUS_IRQ },
@@ -37,7 +37,7 @@ index 7608ee053114..ac44bf752ff1 100644
  	{ 0, 0 }
  };
  
-@@ -1214,8 +1217,15 @@ static int i2c_hid_resume(struct device *dev)
+@@ -1294,8 +1297,15 @@ static int i2c_hid_resume(struct device *dev)
  	 * solves "incomplete reports" on Raydium devices 2386:3118 and
  	 * 2386:4B33 and fixes various SIS touchscreens no longer sending
  	 * data after a suspend/resume.
