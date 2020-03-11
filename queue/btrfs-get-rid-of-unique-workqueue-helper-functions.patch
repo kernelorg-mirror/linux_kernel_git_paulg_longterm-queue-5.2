@@ -1,4 +1,4 @@
-From a0cac0ec961f0d42828eeef196ac2246a2f07659 Mon Sep 17 00:00:00 2001
+From 1260d6799ae5c767b53038feaf3834c830d1d5db Mon Sep 17 00:00:00 2001
 From: Omar Sandoval <osandov@fb.com>
 Date: Mon, 16 Sep 2019 11:30:57 -0700
 Subject: [PATCH] btrfs: get rid of unique workqueue helper functions
@@ -27,12 +27,13 @@ Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Omar Sandoval <osandov@fb.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+[PG: block-group.c ---> extent-tree.c for older v5.2 code base.]
 
 diff --git a/fs/btrfs/async-thread.c b/fs/btrfs/async-thread.c
-index 10a04b99798a..3f3110975f88 100644
+index f6435c0f01cf..906d88368adb 100644
 --- a/fs/btrfs/async-thread.c
 +++ b/fs/btrfs/async-thread.c
-@@ -53,16 +53,6 @@ struct btrfs_workqueue {
+@@ -51,16 +51,6 @@ struct btrfs_workqueue {
  	struct __btrfs_workqueue *high;
  };
  
@@ -49,7 +50,7 @@ index 10a04b99798a..3f3110975f88 100644
  struct btrfs_fs_info *
  btrfs_workqueue_owner(const struct __btrfs_workqueue *wq)
  {
-@@ -89,29 +79,6 @@ bool btrfs_workqueue_normal_congested(const struct btrfs_workqueue *wq)
+@@ -87,29 +77,6 @@ bool btrfs_workqueue_normal_congested(const struct btrfs_workqueue *wq)
  	return atomic_read(&wq->normal->pending) > wq->normal->thresh * 2;
  }
  
@@ -79,7 +80,7 @@ index 10a04b99798a..3f3110975f88 100644
  static struct __btrfs_workqueue *
  __btrfs_alloc_workqueue(struct btrfs_fs_info *fs_info, const char *name,
  			unsigned int flags, int limit_active, int thresh)
-@@ -302,12 +269,13 @@ static void run_ordered_work(struct __btrfs_workqueue *wq,
+@@ -300,12 +267,13 @@ static void run_ordered_work(struct __btrfs_workqueue *wq,
  			 * original work item cannot depend on the recycled work
  			 * item in that case (see find_worker_executing_work()).
  			 *
@@ -99,7 +100,7 @@ index 10a04b99798a..3f3110975f88 100644
  			 */
  			free_self = true;
  		} else {
-@@ -331,8 +299,10 @@ static void run_ordered_work(struct __btrfs_workqueue *wq,
+@@ -329,8 +297,10 @@ static void run_ordered_work(struct __btrfs_workqueue *wq,
  	}
  }
  
@@ -111,7 +112,7 @@ index 10a04b99798a..3f3110975f88 100644
  	struct __btrfs_workqueue *wq;
  	void *wtag;
  	int need_order = 0;
-@@ -362,15 +332,13 @@ static void normal_work_helper(struct btrfs_work *work)
+@@ -360,15 +330,13 @@ static void normal_work_helper(struct btrfs_work *work)
  		trace_btrfs_all_work_done(wq->fs_info, wtag);
  }
  
@@ -179,25 +180,11 @@ index 7861c9feba5f..c5bf2b117c05 100644
  void btrfs_queue_work(struct btrfs_workqueue *wq,
  		      struct btrfs_work *work);
  void btrfs_destroy_workqueue(struct btrfs_workqueue *wq);
-diff --git a/fs/btrfs/block-group.c b/fs/btrfs/block-group.c
-index 670700cb1110..53e08f925260 100644
---- a/fs/btrfs/block-group.c
-+++ b/fs/btrfs/block-group.c
-@@ -695,8 +695,7 @@ int btrfs_cache_block_group(struct btrfs_block_group_cache *cache,
- 	caching_ctl->block_group = cache;
- 	caching_ctl->progress = cache->key.objectid;
- 	refcount_set(&caching_ctl->count, 1);
--	btrfs_init_work(&caching_ctl->work, btrfs_cache_helper,
--			caching_thread, NULL, NULL);
-+	btrfs_init_work(&caching_ctl->work, caching_thread, NULL, NULL);
- 
- 	spin_lock(&cache->lock);
- 	/*
 diff --git a/fs/btrfs/delayed-inode.c b/fs/btrfs/delayed-inode.c
-index 1f7f39b10bd0..49ec3402886a 100644
+index 8235ac0db4b1..cdb412d2140c 100644
 --- a/fs/btrfs/delayed-inode.c
 +++ b/fs/btrfs/delayed-inode.c
-@@ -1367,8 +1367,8 @@ static int btrfs_wq_run_delayed_node(struct btrfs_delayed_root *delayed_root,
+@@ -1366,8 +1366,8 @@ static int btrfs_wq_run_delayed_node(struct btrfs_delayed_root *delayed_root,
  		return -ENOMEM;
  
  	async_work->delayed_root = delayed_root;
@@ -209,10 +196,10 @@ index 1f7f39b10bd0..49ec3402886a 100644
  
  	btrfs_queue_work(fs_info->delayed_workers, &async_work->work);
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 3895c21853cc..bae334212ee2 100644
+index c30d6169287e..9ee75a586ae4 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -706,43 +706,31 @@ static void end_workqueue_bio(struct bio *bio)
+@@ -712,43 +712,31 @@ static void end_workqueue_bio(struct bio *bio)
  	struct btrfs_end_io_wq *end_io_wq = bio->bi_private;
  	struct btrfs_fs_info *fs_info;
  	struct btrfs_workqueue *wq;
@@ -265,7 +252,7 @@ index 3895c21853cc..bae334212ee2 100644
  	btrfs_queue_work(wq, &end_io_wq->work);
  }
  
-@@ -835,8 +823,8 @@ blk_status_t btrfs_wq_submit_bio(struct btrfs_fs_info *fs_info, struct bio *bio,
+@@ -841,8 +829,8 @@ blk_status_t btrfs_wq_submit_bio(struct btrfs_fs_info *fs_info, struct bio *bio,
  	async->mirror_num = mirror_num;
  	async->submit_bio_start = submit_bio_start;
  
@@ -276,11 +263,25 @@ index 3895c21853cc..bae334212ee2 100644
  
  	async->bio_offset = bio_offset;
  
+diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
+index bb0c1eb292b6..2fdb72ac3f6e 100644
+--- a/fs/btrfs/extent-tree.c
++++ b/fs/btrfs/extent-tree.c
+@@ -600,8 +600,7 @@ static int cache_block_group(struct btrfs_block_group_cache *cache,
+ 	caching_ctl->block_group = cache;
+ 	caching_ctl->progress = cache->key.objectid;
+ 	refcount_set(&caching_ctl->count, 1);
+-	btrfs_init_work(&caching_ctl->work, btrfs_cache_helper,
+-			caching_thread, NULL, NULL);
++	btrfs_init_work(&caching_ctl->work, caching_thread, NULL, NULL);
+ 
+ 	spin_lock(&cache->lock);
+ 	/*
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 015910079e73..d3f7abf50c91 100644
+index 795cb2af71d7..047188759cc4 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -1268,10 +1268,8 @@ static int cow_file_range_async(struct inode *inode, struct page *locked_page,
+@@ -1275,10 +1275,8 @@ static int cow_file_range_async(struct inode *inode, struct page *locked_page,
  		async_chunk[i].write_flags = write_flags;
  		INIT_LIST_HEAD(&async_chunk[i].extents);
  
@@ -293,7 +294,7 @@ index 015910079e73..d3f7abf50c91 100644
  
  		nr_pages = DIV_ROUND_UP(cur_end - start, PAGE_SIZE);
  		atomic_add(nr_pages, &fs_info->async_delalloc_pages);
-@@ -2260,8 +2258,7 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
+@@ -2222,8 +2220,7 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
  
  	SetPageChecked(page);
  	get_page(page);
@@ -303,7 +304,7 @@ index 015910079e73..d3f7abf50c91 100644
  	fixup->page = page;
  	btrfs_queue_work(fs_info->fixup_workers, &fixup->work);
  	return -EBUSY;
-@@ -3254,7 +3251,6 @@ void btrfs_writepage_endio_finish_ordered(struct page *page, u64 start,
+@@ -3216,7 +3213,6 @@ void btrfs_writepage_endio_finish_ordered(struct page *page, u64 start,
  	struct btrfs_fs_info *fs_info = btrfs_sb(inode->i_sb);
  	struct btrfs_ordered_extent *ordered_extent = NULL;
  	struct btrfs_workqueue *wq;
@@ -311,7 +312,7 @@ index 015910079e73..d3f7abf50c91 100644
  
  	trace_btrfs_writepage_end_io_hook(page, start, end, uptodate);
  
-@@ -3263,16 +3259,12 @@ void btrfs_writepage_endio_finish_ordered(struct page *page, u64 start,
+@@ -3225,16 +3221,12 @@ void btrfs_writepage_endio_finish_ordered(struct page *page, u64 start,
  					    end - start + 1, uptodate))
  		return;
  
@@ -331,7 +332,7 @@ index 015910079e73..d3f7abf50c91 100644
  	btrfs_queue_work(wq, &ordered_extent->work);
  }
  
-@@ -8211,18 +8203,14 @@ static void __endio_write_update_ordered(struct inode *inode,
+@@ -8168,18 +8160,14 @@ static void __endio_write_update_ordered(struct inode *inode,
  	struct btrfs_fs_info *fs_info = btrfs_sb(inode->i_sb);
  	struct btrfs_ordered_extent *ordered = NULL;
  	struct btrfs_workqueue *wq;
@@ -352,7 +353,7 @@ index 015910079e73..d3f7abf50c91 100644
  
  	while (ordered_offset < offset + bytes) {
  		last_offset = ordered_offset;
-@@ -8230,9 +8218,8 @@ static void __endio_write_update_ordered(struct inode *inode,
+@@ -8187,9 +8175,8 @@ static void __endio_write_update_ordered(struct inode *inode,
  							   &ordered_offset,
  							   ordered_bytes,
  							   uptodate)) {
@@ -364,7 +365,7 @@ index 015910079e73..d3f7abf50c91 100644
  			btrfs_queue_work(wq, &ordered->work);
  		}
  		/*
-@@ -10116,8 +10103,7 @@ static struct btrfs_delalloc_work *btrfs_alloc_delalloc_work(struct inode *inode
+@@ -10079,8 +10066,7 @@ static struct btrfs_delalloc_work *btrfs_alloc_delalloc_work(struct inode *inode
  	init_completion(&work->completion);
  	INIT_LIST_HEAD(&work->list);
  	work->inode = inode;
@@ -375,10 +376,10 @@ index 015910079e73..d3f7abf50c91 100644
  	return work;
  }
 diff --git a/fs/btrfs/ordered-data.c b/fs/btrfs/ordered-data.c
-index 24b6c72b9a59..6240a5a1f2c0 100644
+index 52889da69113..3b37e6fb2aa4 100644
 --- a/fs/btrfs/ordered-data.c
 +++ b/fs/btrfs/ordered-data.c
-@@ -547,7 +547,6 @@ u64 btrfs_wait_ordered_extents(struct btrfs_root *root, u64 nr,
+@@ -545,7 +545,6 @@ u64 btrfs_wait_ordered_extents(struct btrfs_root *root, u64 nr,
  		spin_unlock(&root->ordered_extent_lock);
  
  		btrfs_init_work(&ordered->flush_work,
@@ -387,22 +388,22 @@ index 24b6c72b9a59..6240a5a1f2c0 100644
  		list_add_tail(&ordered->work_list, &works);
  		btrfs_queue_work(fs_info->flush_workers, &ordered->flush_work);
 diff --git a/fs/btrfs/qgroup.c b/fs/btrfs/qgroup.c
-index 55678837bb84..fde0973d893a 100644
+index 60a00f6ca18f..e2d33a819f69 100644
 --- a/fs/btrfs/qgroup.c
 +++ b/fs/btrfs/qgroup.c
-@@ -3278,7 +3278,6 @@ qgroup_rescan_init(struct btrfs_fs_info *fs_info, u64 progress_objectid,
- 	mutex_unlock(&fs_info->qgroup_rescan_lock);
- 
+@@ -3268,7 +3268,6 @@ qgroup_rescan_init(struct btrfs_fs_info *fs_info, u64 progress_objectid,
+ 	memset(&fs_info->qgroup_rescan_work, 0,
+ 	       sizeof(fs_info->qgroup_rescan_work));
  	btrfs_init_work(&fs_info->qgroup_rescan_work,
 -			btrfs_qgroup_rescan_helper,
  			btrfs_qgroup_rescan_worker, NULL, NULL);
  	return 0;
  }
 diff --git a/fs/btrfs/raid56.c b/fs/btrfs/raid56.c
-index 57a2ac721985..8f47a85944eb 100644
+index f3d0576dd327..16c8af21b3fb 100644
 --- a/fs/btrfs/raid56.c
 +++ b/fs/btrfs/raid56.c
-@@ -190,7 +190,7 @@ static void scrub_parity_work(struct btrfs_work *work);
+@@ -174,7 +174,7 @@ static void scrub_parity_work(struct btrfs_work *work);
  
  static void start_async_work(struct btrfs_raid_bio *rbio, btrfs_func_t work_func)
  {
@@ -411,7 +412,7 @@ index 57a2ac721985..8f47a85944eb 100644
  	btrfs_queue_work(rbio->fs_info->rmw_workers, &rbio->work);
  }
  
-@@ -1743,8 +1743,7 @@ static void btrfs_raid_unplug(struct blk_plug_cb *cb, bool from_schedule)
+@@ -1727,8 +1727,7 @@ static void btrfs_raid_unplug(struct blk_plug_cb *cb, bool from_schedule)
  	plug = container_of(cb, struct btrfs_plug_cb, cb);
  
  	if (from_schedule) {
@@ -422,10 +423,10 @@ index 57a2ac721985..8f47a85944eb 100644
  				 &plug->work);
  		return;
 diff --git a/fs/btrfs/reada.c b/fs/btrfs/reada.c
-index dd4f9c2b7107..1feaeadc8cf5 100644
+index c0ff034b5e4d..6f5397e018cb 100644
 --- a/fs/btrfs/reada.c
 +++ b/fs/btrfs/reada.c
-@@ -819,8 +819,7 @@ static void reada_start_machine(struct btrfs_fs_info *fs_info)
+@@ -789,8 +789,7 @@ static void reada_start_machine(struct btrfs_fs_info *fs_info)
  		/* FIXME we cannot handle this properly right now */
  		BUG();
  	}
@@ -436,10 +437,10 @@ index dd4f9c2b7107..1feaeadc8cf5 100644
  
  	btrfs_queue_work(fs_info->readahead_workers, &rmw->work);
 diff --git a/fs/btrfs/scrub.c b/fs/btrfs/scrub.c
-index a0770a6aee00..a7b043fd7a57 100644
+index b9a953356e8d..ba4247349ed4 100644
 --- a/fs/btrfs/scrub.c
 +++ b/fs/btrfs/scrub.c
-@@ -598,8 +598,8 @@ static noinline_for_stack struct scrub_ctx *scrub_setup_ctx(
+@@ -596,8 +596,8 @@ static noinline_for_stack struct scrub_ctx *scrub_setup_ctx(
  		sbio->index = i;
  		sbio->sctx = sctx;
  		sbio->page_count = 0;
@@ -450,7 +451,7 @@ index a0770a6aee00..a7b043fd7a57 100644
  
  		if (i != SCRUB_BIOS_PER_SCTX - 1)
  			sctx->bios[i]->next_free = i + 1;
-@@ -1720,8 +1720,7 @@ static void scrub_wr_bio_end_io(struct bio *bio)
+@@ -1718,8 +1718,7 @@ static void scrub_wr_bio_end_io(struct bio *bio)
  	sbio->status = bio->bi_status;
  	sbio->bio = bio;
  
@@ -460,7 +461,7 @@ index a0770a6aee00..a7b043fd7a57 100644
  	btrfs_queue_work(fs_info->scrub_wr_completion_workers, &sbio->work);
  }
  
-@@ -2203,8 +2202,7 @@ static void scrub_missing_raid56_pages(struct scrub_block *sblock)
+@@ -2190,8 +2189,7 @@ static void scrub_missing_raid56_pages(struct scrub_block *sblock)
  		raid56_add_scrub_pages(rbio, spage->page, spage->logical);
  	}
  
@@ -470,7 +471,7 @@ index a0770a6aee00..a7b043fd7a57 100644
  	scrub_block_get(sblock);
  	scrub_pending_bio_inc(sctx);
  	raid56_submit_missing_rbio(rbio);
-@@ -2742,8 +2740,8 @@ static void scrub_parity_bio_endio(struct bio *bio)
+@@ -2729,8 +2727,8 @@ static void scrub_parity_bio_endio(struct bio *bio)
  
  	bio_put(bio);
  
@@ -482,10 +483,10 @@ index a0770a6aee00..a7b043fd7a57 100644
  }
  
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index e04409f85063..d8d7b1ee83ca 100644
+index 4075b1b95105..4efe89617d6e 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -6676,8 +6676,7 @@ struct btrfs_device *btrfs_alloc_device(struct btrfs_fs_info *fs_info,
+@@ -6649,8 +6649,7 @@ struct btrfs_device *btrfs_alloc_device(struct btrfs_fs_info *fs_info,
  	else
  		generate_random_uuid(dev->uuid);
  
