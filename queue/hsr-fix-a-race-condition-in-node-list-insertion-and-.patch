@@ -1,4 +1,4 @@
-From 92a35678ec075100ce666a2fb6969151affb0e5d Mon Sep 17 00:00:00 2001
+From d0c89887a0111f6a97f529fc38b8ac9cd33ec92a Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 22 Dec 2019 11:26:54 +0000
 Subject: [PATCH] hsr: fix a race condition in node list insertion and deletion
@@ -75,10 +75,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/hsr/hsr_device.c b/net/hsr/hsr_device.c
-index e73549075a03..62c03f0d0079 100644
+index 4dc28ba67b86..d372de629816 100644
 --- a/net/hsr/hsr_device.c
 +++ b/net/hsr/hsr_device.c
-@@ -368,7 +368,7 @@ static void hsr_dev_destroy(struct net_device *hsr_dev)
+@@ -367,7 +367,7 @@ static void hsr_dev_destroy(struct net_device *hsr_dev)
  	del_timer_sync(&hsr->prune_timer);
  	del_timer_sync(&hsr->announce_timer);
  
@@ -87,7 +87,7 @@ index e73549075a03..62c03f0d0079 100644
  	hsr_del_nodes(&hsr->node_db);
  }
  
-@@ -440,11 +440,12 @@ int hsr_dev_finalize(struct net_device *hsr_dev, struct net_device *slave[2],
+@@ -438,11 +438,12 @@ int hsr_dev_finalize(struct net_device *hsr_dev, struct net_device *slave[2],
  	INIT_LIST_HEAD(&hsr->ports);
  	INIT_LIST_HEAD(&hsr->node_db);
  	INIT_LIST_HEAD(&hsr->self_node_db);
@@ -101,8 +101,8 @@ index e73549075a03..62c03f0d0079 100644
  				   slave[1]->dev_addr);
  	if (res < 0)
  		return res;
-@@ -502,7 +503,7 @@ err_unregister:
- 	list_for_each_entry_safe(port, tmp, &hsr->ports, port_list)
+@@ -500,7 +501,7 @@ int hsr_dev_finalize(struct net_device *hsr_dev, struct net_device *slave[2],
+ 	hsr_for_each_port(hsr, port)
  		hsr_del_port(port);
  err_add_master:
 -	hsr_del_self_node(&hsr->self_node_db);
@@ -325,10 +325,10 @@ index 89a3ce38151d..0f0fa12b4329 100644
  			 unsigned char addr_b[ETH_ALEN]);
  
 diff --git a/net/hsr/hsr_main.c b/net/hsr/hsr_main.c
-index ea23eb7408e4..d2ee7125a7f1 100644
+index b9988a662ee1..6deb8fa8d5c8 100644
 --- a/net/hsr/hsr_main.c
 +++ b/net/hsr/hsr_main.c
-@@ -67,7 +67,7 @@ static int hsr_netdev_notify(struct notifier_block *nb, unsigned long event,
+@@ -64,7 +64,7 @@ static int hsr_netdev_notify(struct notifier_block *nb, unsigned long event,
  
  		/* Make sure we recognize frames from ourselves in hsr_rcv() */
  		port = hsr_port_get_hsr(hsr, HSR_PT_SLAVE_B);
@@ -338,7 +338,7 @@ index ea23eb7408e4..d2ee7125a7f1 100644
  					   port ?
  						port->dev->dev_addr :
 diff --git a/net/hsr/hsr_main.h b/net/hsr/hsr_main.h
-index 8d885bc6a54d..d40de84a637f 100644
+index acab9c353a49..9ec38e33b8b1 100644
 --- a/net/hsr/hsr_main.h
 +++ b/net/hsr/hsr_main.h
 @@ -160,8 +160,9 @@ struct hsr_priv {
