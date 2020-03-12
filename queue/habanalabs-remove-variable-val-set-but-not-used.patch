@@ -1,4 +1,4 @@
-From 68a1fdf2451f38b4ada0607eb6e1303f8a02e0b7 Mon Sep 17 00:00:00 2001
+From 2bc9da90f83c7f90952e9e8a30c41723d9ded491 Mon Sep 17 00:00:00 2001
 From: Chen Wandun <chenwandun@huawei.com>
 Date: Tue, 10 Dec 2019 19:06:56 +0800
 Subject: [PATCH] habanalabs: remove variable 'val' set but not used
@@ -18,10 +18,10 @@ Reviewed-by: Oded Gabbay <oded.gabbay@gmail.com>
 Signed-off-by: Oded Gabbay <oded.gabbay@gmail.com>
 
 diff --git a/drivers/misc/habanalabs/goya/goya.c b/drivers/misc/habanalabs/goya/goya.c
-index c8d16aa4382c..7344e8a222ae 100644
+index ac6b252a1ddc..4957f65f4683 100644
 --- a/drivers/misc/habanalabs/goya/goya.c
 +++ b/drivers/misc/habanalabs/goya/goya.c
-@@ -2192,7 +2192,7 @@ static int goya_push_linux_to_device(struct hl_device *hdev)
+@@ -2107,7 +2107,7 @@ static int goya_push_linux_to_device(struct hl_device *hdev)
  
  static int goya_pldm_init_cpu(struct hl_device *hdev)
  {
@@ -30,7 +30,7 @@ index c8d16aa4382c..7344e8a222ae 100644
  	int rc;
  
  	/* Must initialize SRAM scrambler before pushing u-boot to SRAM */
-@@ -2200,14 +2200,14 @@ static int goya_pldm_init_cpu(struct hl_device *hdev)
+@@ -2115,14 +2115,14 @@ static int goya_pldm_init_cpu(struct hl_device *hdev)
  
  	/* Put ARM cores into reset */
  	WREG32(mmCPU_CA53_CFG_ARM_RST_CONTROL, CPU_RESET_ASSERT);
@@ -48,7 +48,7 @@ index c8d16aa4382c..7344e8a222ae 100644
  
  	rc = goya_push_uboot_to_device(hdev);
  	if (rc)
-@@ -2228,7 +2228,7 @@ static int goya_pldm_init_cpu(struct hl_device *hdev)
+@@ -2143,7 +2143,7 @@ static int goya_pldm_init_cpu(struct hl_device *hdev)
  	/* Release ARM core 0 from reset */
  	WREG32(mmCPU_CA53_CFG_ARM_RST_CONTROL,
  					CPU_RESET_CORE0_DEASSERT);
@@ -57,7 +57,7 @@ index c8d16aa4382c..7344e8a222ae 100644
  
  	return 0;
  }
-@@ -2502,13 +2502,12 @@ err:
+@@ -2411,13 +2411,12 @@ int goya_mmu_init(struct hl_device *hdev)
  static int goya_hw_init(struct hl_device *hdev)
  {
  	struct asic_fixed_properties *prop = &hdev->asic_prop;
@@ -72,8 +72,8 @@ index c8d16aa4382c..7344e8a222ae 100644
  
  	/*
  	 * Let's mark in the H/W that we have reached this point. We check
-@@ -2560,7 +2559,7 @@ static int goya_hw_init(struct hl_device *hdev)
- 		goto disable_queues;
+@@ -2486,7 +2485,7 @@ static int goya_hw_init(struct hl_device *hdev)
+ 	}
  
  	/* Perform read from the device to flush all MSI-X configuration */
 -	val = RREG32(mmPCIE_DBI_DEVICE_ID_VENDOR_ID_REG);
@@ -82,5 +82,5 @@ index c8d16aa4382c..7344e8a222ae 100644
  	return 0;
  
 -- 
-2.7.4
+2.17.1
 
