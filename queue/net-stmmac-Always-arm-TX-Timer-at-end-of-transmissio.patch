@@ -1,4 +1,4 @@
-From 4772f26db8d1fb568c4862c538344a1b5fb52081 Mon Sep 17 00:00:00 2001
+From 17ce06745a29b35360be2265504f5aa348941474 Mon Sep 17 00:00:00 2001
 From: Jose Abreu <Jose.Abreu@synopsys.com>
 Date: Wed, 18 Dec 2019 11:17:43 +0100
 Subject: [PATCH] net: stmmac: Always arm TX Timer at end of transmission start
@@ -15,21 +15,13 @@ because this function is wrapped around NAPI launcher.
 Fixes: 9125cdd1be11 ("stmmac: add the initial tx coalesce schema")
 Signed-off-by: Jose Abreu <Jose.Abreu@synopsys.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: use linux-stable 4.19.95 version instead of mainline.]
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index 1cb466dd5b3f..6f51a265459d 100644
+index 64f67cf7766b..dd151e09c8e9 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -3053,8 +3053,6 @@ static netdev_tx_t stmmac_tso_xmit(struct sk_buff *skb, struct net_device *dev)
- 		tx_q->tx_count_frames = 0;
- 		stmmac_set_tx_ic(priv, desc);
- 		priv->xstats.tx_set_ic_bit++;
--	} else {
--		stmmac_tx_timer_arm(priv, queue);
- 	}
- 
- 	/* We've used all descriptors we need for this skb, however,
-@@ -3125,6 +3123,7 @@ static netdev_tx_t stmmac_tso_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -3008,6 +3008,7 @@ static netdev_tx_t stmmac_tso_xmit(struct sk_buff *skb, struct net_device *dev)
  
  	tx_q->tx_tail_addr = tx_q->dma_tx_phy + (tx_q->cur_tx * sizeof(*desc));
  	stmmac_set_tx_tail_ptr(priv, priv->ioaddr, tx_q->tx_tail_addr, queue);
@@ -37,16 +29,7 @@ index 1cb466dd5b3f..6f51a265459d 100644
  
  	return NETDEV_TX_OK;
  
-@@ -3276,8 +3275,6 @@ static netdev_tx_t stmmac_xmit(struct sk_buff *skb, struct net_device *dev)
- 		tx_q->tx_count_frames = 0;
- 		stmmac_set_tx_ic(priv, desc);
- 		priv->xstats.tx_set_ic_bit++;
--	} else {
--		stmmac_tx_timer_arm(priv, queue);
- 	}
- 
- 	/* We've used all descriptors we need for this skb, however,
-@@ -3366,6 +3363,7 @@ static netdev_tx_t stmmac_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -3221,6 +3222,7 @@ static netdev_tx_t stmmac_xmit(struct sk_buff *skb, struct net_device *dev)
  
  	tx_q->tx_tail_addr = tx_q->dma_tx_phy + (tx_q->cur_tx * sizeof(*desc));
  	stmmac_set_tx_tail_ptr(priv, priv->ioaddr, tx_q->tx_tail_addr, queue);
@@ -55,5 +38,5 @@ index 1cb466dd5b3f..6f51a265459d 100644
  	return NETDEV_TX_OK;
  
 -- 
-2.7.4
+2.17.1
 
