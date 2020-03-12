@@ -1,4 +1,4 @@
-From db8fe64f9ce61d1d89d3c3c34d111a43afb9f053 Mon Sep 17 00:00:00 2001
+From ab99c404b441771351d8652fafee546939eb1178 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Tue, 19 Nov 2019 13:59:00 -0500
 Subject: [PATCH] btrfs: handle error in btrfs_cache_block_group
@@ -21,21 +21,21 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
-index 153f71a5bba9..18df434bfe52 100644
+index 2fdb72ac3f6e..87219f38a2dc 100644
 --- a/fs/btrfs/extent-tree.c
 +++ b/fs/btrfs/extent-tree.c
-@@ -3799,6 +3799,7 @@ static noinline int find_free_extent(struct btrfs_fs_info *fs_info,
+@@ -7727,6 +7727,7 @@ static noinline int find_free_extent(struct btrfs_fs_info *fs_info,
  				u64 flags, int delalloc)
  {
  	int ret = 0;
 +	int cache_block_group_error = 0;
  	struct btrfs_free_cluster *last_ptr = NULL;
- 	struct btrfs_block_group *block_group = NULL;
+ 	struct btrfs_block_group_cache *block_group = NULL;
  	struct find_free_extent_ctl ffe_ctl = {0};
-@@ -3958,7 +3959,20 @@ have_block_group:
+@@ -7887,7 +7888,20 @@ static noinline int find_free_extent(struct btrfs_fs_info *fs_info,
  		if (unlikely(!ffe_ctl.cached)) {
  			ffe_ctl.have_caching_bg = true;
- 			ret = btrfs_cache_block_group(block_group, 0);
+ 			ret = cache_block_group(block_group, 0);
 -			BUG_ON(ret < 0);
 +
 +			/*
@@ -54,7 +54,7 @@ index 153f71a5bba9..18df434bfe52 100644
  			ret = 0;
  		}
  
-@@ -4045,7 +4059,7 @@ loop:
+@@ -7974,7 +7988,7 @@ static noinline int find_free_extent(struct btrfs_fs_info *fs_info,
  	if (ret > 0)
  		goto search;
  
@@ -63,7 +63,7 @@ index 153f71a5bba9..18df434bfe52 100644
  		/*
  		 * Use ffe_ctl->total_free_space as fallback if we can't find
  		 * any contiguous hole.
-@@ -4056,6 +4070,8 @@ loop:
+@@ -7985,6 +7999,8 @@ static noinline int find_free_extent(struct btrfs_fs_info *fs_info,
  		space_info->max_extent_size = ffe_ctl.max_extent_size;
  		spin_unlock(&space_info->lock);
  		ins->offset = ffe_ctl.max_extent_size;
@@ -73,5 +73,5 @@ index 153f71a5bba9..18df434bfe52 100644
  	return ret;
  }
 -- 
-2.7.4
+2.17.1
 
