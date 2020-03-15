@@ -1,4 +1,4 @@
-From 0f399305cd31e5c813086eaa264f7f47e205c10e Mon Sep 17 00:00:00 2001
+From f0d2715ea99b195d55d6a4562e50afb25433ebf3 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Wed, 18 Dec 2019 16:32:27 +0100
 Subject: [PATCH] s390/qeth: fix promiscuous mode after reset
@@ -25,10 +25,10 @@ Reviewed-by: Alexandra Winter <wintera@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index 9086bc04fa6b..8c95e6019bac 100644
+index ff8a6cd790b1..a59e6e1c2642 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -295,6 +295,7 @@ static void qeth_l2_stop_card(struct qeth_card *card)
+@@ -299,6 +299,7 @@ static void qeth_l2_stop_card(struct qeth_card *card)
  
  	flush_workqueue(card->event_wq);
  	card->info.mac_bits &= ~QETH_LAYER2_MAC_REGISTERED;
@@ -37,13 +37,13 @@ index 9086bc04fa6b..8c95e6019bac 100644
  
  static int qeth_l2_process_inbound_buffer(struct qeth_card *card,
 diff --git a/drivers/s390/net/qeth_l2_sys.c b/drivers/s390/net/qeth_l2_sys.c
-index f70c7aac2dcc..7fa325cf6f8d 100644
+index f2c3b127b1e4..10c2fd44170b 100644
 --- a/drivers/s390/net/qeth_l2_sys.c
 +++ b/drivers/s390/net/qeth_l2_sys.c
-@@ -262,7 +262,8 @@ void qeth_l2_setup_bridgeport_attrs(struct qeth_card *card)
+@@ -269,7 +269,8 @@ void qeth_l2_setup_bridgeport_attrs(struct qeth_card *card)
  		return;
- 
- 	mutex_lock(&card->sbp_lock);
+ 	if (!card->options.sbp.supported_funcs)
+ 		return;
 -	if (card->options.sbp.role != QETH_SBP_ROLE_NONE) {
 +	if (!card->options.sbp.reflect_promisc &&
 +	    card->options.sbp.role != QETH_SBP_ROLE_NONE) {
@@ -51,17 +51,17 @@ index f70c7aac2dcc..7fa325cf6f8d 100644
  		qeth_bridgeport_setrole(card, card->options.sbp.role);
  		/* Let the callback function refresh the stored role value. */
 diff --git a/drivers/s390/net/qeth_l3_main.c b/drivers/s390/net/qeth_l3_main.c
-index 27126330a4b0..04e301de376f 100644
+index 13bf3e2e9cea..a80b4ecc8c8e 100644
 --- a/drivers/s390/net/qeth_l3_main.c
 +++ b/drivers/s390/net/qeth_l3_main.c
-@@ -1314,6 +1314,7 @@ static void qeth_l3_stop_card(struct qeth_card *card)
+@@ -1442,6 +1442,7 @@ static void qeth_l3_stop_card(struct qeth_card *card)
  	}
  
  	flush_workqueue(card->event_wq);
 +	card->info.promisc_mode = 0;
  }
  
- static void qeth_l3_set_promisc_mode(struct qeth_card *card)
+ /*
 -- 
 2.7.4
 
