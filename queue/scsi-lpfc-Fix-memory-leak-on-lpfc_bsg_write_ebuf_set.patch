@@ -1,4 +1,4 @@
-From 9a1b0b9a6dab452fb0e39fe96880c4faf3878369 Mon Sep 17 00:00:00 2001
+From 00f71791983f50ecd75a0126278de42137255752 Mon Sep 17 00:00:00 2001
 From: Bo Wu <wubo40@huawei.com>
 Date: Sat, 7 Dec 2019 03:22:46 +0000
 Subject: [PATCH] scsi: lpfc: Fix memory leak on lpfc_bsg_write_ebuf_set func
@@ -16,12 +16,13 @@ Signed-off-by: Bo Wu <wubo40@huawei.com>
 Reviewed-by: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Reviewed-by: James Smart <james.smart@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_bsg.c b/drivers/scsi/lpfc/lpfc_bsg.c
-index d4e1b120cc9e..0ea03ae93d91 100644
+index b0202bc0aa62..ef7f62b68413 100644
 --- a/drivers/scsi/lpfc/lpfc_bsg.c
 +++ b/drivers/scsi/lpfc/lpfc_bsg.c
-@@ -4489,12 +4489,6 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
+@@ -4492,12 +4492,6 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
  	phba->mbox_ext_buf_ctx.seqNum++;
  	nemb_tp = phba->mbox_ext_buf_ctx.nembType;
  
@@ -34,7 +35,7 @@ index d4e1b120cc9e..0ea03ae93d91 100644
  	pbuf = (uint8_t *)dmabuf->virt;
  	size = job->request_payload.payload_len;
  	sg_copy_to_buffer(job->request_payload.sg_list,
-@@ -4531,6 +4525,13 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
+@@ -4534,6 +4528,13 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
  				"2968 SLI_CONFIG ext-buffer wr all %d "
  				"ebuffers received\n",
  				phba->mbox_ext_buf_ctx.numBuf);
@@ -48,7 +49,7 @@ index d4e1b120cc9e..0ea03ae93d91 100644
  		/* mailbox command structure for base driver */
  		pmboxq = mempool_alloc(phba->mbox_mem_pool, GFP_KERNEL);
  		if (!pmboxq) {
-@@ -4579,6 +4580,8 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
+@@ -4582,6 +4583,8 @@ lpfc_bsg_write_ebuf_set(struct lpfc_hba *phba, struct bsg_job *job,
  	return SLI_CONFIG_HANDLED;
  
  job_error:

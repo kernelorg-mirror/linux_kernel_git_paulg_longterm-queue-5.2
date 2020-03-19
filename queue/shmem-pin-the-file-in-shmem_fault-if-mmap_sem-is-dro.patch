@@ -1,4 +1,4 @@
-From 8897c1b1a1795cab23d5ac13e4e23bf0b5f4e0c6 Mon Sep 17 00:00:00 2001
+From 03ef59ce735a08576f0d95a410544a29f3e70cba Mon Sep 17 00:00:00 2001
 From: "Kirill A. Shutemov" <kirill.shutemov@linux.intel.com>
 Date: Sat, 30 Nov 2019 17:50:26 -0800
 Subject: [PATCH] shmem: pin the file in shmem_fault() if mmap_sem is dropped
@@ -46,12 +46,13 @@ Cc: Hugh Dickins <hughd@google.com>
 Cc: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/shmem.c b/mm/shmem.c
-index 220be9fa2c41..9ec9dd1946d6 100644
+index 32c30ad3573d..9fedf2805291 100644
 --- a/mm/shmem.c
 +++ b/mm/shmem.c
-@@ -2022,16 +2022,14 @@ static vm_fault_t shmem_fault(struct vm_fault *vmf)
+@@ -2005,16 +2005,14 @@ static vm_fault_t shmem_fault(struct vm_fault *vmf)
  		    shmem_falloc->waitq &&
  		    vmf->pgoff >= shmem_falloc->start &&
  		    vmf->pgoff < shmem_falloc->next) {
@@ -71,7 +72,7 @@ index 220be9fa2c41..9ec9dd1946d6 100644
  
  			shmem_falloc_waitq = shmem_falloc->waitq;
  			prepare_to_wait(shmem_falloc_waitq, &shmem_fault_wait,
-@@ -2049,6 +2047,9 @@ static vm_fault_t shmem_fault(struct vm_fault *vmf)
+@@ -2032,6 +2030,9 @@ static vm_fault_t shmem_fault(struct vm_fault *vmf)
  			spin_lock(&inode->i_lock);
  			finish_wait(shmem_falloc_waitq, &shmem_fault_wait);
  			spin_unlock(&inode->i_lock);

@@ -1,4 +1,4 @@
-From 21d37340912d74b1222d43c11aa9dd0687162573 Mon Sep 17 00:00:00 2001
+From 0ad2e077648375e8609af109eca2d0ae6878af6c Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Fri, 29 Nov 2019 11:28:22 +0100
 Subject: [PATCH] compat_ioctl: block: handle BLKGETZONESZ/BLKGETNRZONES
@@ -14,12 +14,13 @@ Fixes: 65e4e3eee83d ("block: Introduce BLKGETNRZONES ioctl")
 Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/compat_ioctl.c b/block/compat_ioctl.c
-index 830f91e05fe3..f5c1140b8624 100644
+index 6490b2759bcb..7f053468b50d 100644
 --- a/block/compat_ioctl.c
 +++ b/block/compat_ioctl.c
-@@ -356,6 +356,8 @@ long compat_blkdev_ioctl(struct file *file, unsigned cmd, unsigned long arg)
+@@ -357,6 +357,8 @@ long compat_blkdev_ioctl(struct file *file, unsigned cmd, unsigned long arg)
  	case BLKRRPART:
  	case BLKREPORTZONE:
  	case BLKRESETZONE:

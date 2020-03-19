@@ -1,4 +1,4 @@
-From 53a256a9b925b47c7e67fc1f16ca41561a7b877c Mon Sep 17 00:00:00 2001
+From 3e778dae123b06b36db20fb1cf1991151731cf3a Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Thu, 5 Dec 2019 12:54:49 +0100
 Subject: [PATCH] dmaengine: Fix access to uninitialized dma_slave_caps
@@ -32,12 +32,13 @@ Signed-off-by: Lukas Wunner <lukas@wunner.de>
 Cc: stable@vger.kernel.org # v4.3+
 Link: https://lore.kernel.org/r/ca92998ccc054b4f2bfd60ef3adbab2913171eac.1575546234.git.lukas@wunner.de
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/dmaengine.h b/include/linux/dmaengine.h
-index 8fcdee1c0cf9..dad4a68fa009 100644
+index c952f987ee57..bc6c92dacca3 100644
 --- a/include/linux/dmaengine.h
 +++ b/include/linux/dmaengine.h
-@@ -1364,8 +1364,11 @@ static inline int dma_get_slave_caps(struct dma_chan *chan,
+@@ -1361,8 +1361,11 @@ static inline int dma_get_slave_caps(struct dma_chan *chan,
  static inline int dmaengine_desc_set_reuse(struct dma_async_tx_descriptor *tx)
  {
  	struct dma_slave_caps caps;

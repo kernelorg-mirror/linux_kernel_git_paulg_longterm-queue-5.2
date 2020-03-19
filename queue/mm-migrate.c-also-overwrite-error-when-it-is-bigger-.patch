@@ -1,4 +1,4 @@
-From dfe9aa23cab7880a794db9eb2d176c00ed064eb6 Mon Sep 17 00:00:00 2001
+From 4bf2b5788e6c9da872d5360577b40691bfd60dea Mon Sep 17 00:00:00 2001
 From: Wei Yang <richardw.yang@linux.intel.com>
 Date: Thu, 30 Jan 2020 22:11:14 -0800
 Subject: [PATCH] mm/migrate.c: also overwrite error when it is bigger than
@@ -29,12 +29,13 @@ Cc: Michal Hocko <mhocko@kernel.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/migrate.c b/mm/migrate.c
-index 86873b6f38a7..430fdccc733e 100644
+index 6a414bb23cc9..812c18c48704 100644
 --- a/mm/migrate.c
 +++ b/mm/migrate.c
-@@ -1676,7 +1676,7 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
+@@ -1686,7 +1686,7 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
  	err1 = do_move_pages_to_node(mm, &pagelist, current_node);
  	if (!err1)
  		err1 = store_status(status, start, current_node, i - start);

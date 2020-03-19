@@ -1,4 +1,4 @@
-From 1712b2fff8c682d145c7889d2290696647d82dab Mon Sep 17 00:00:00 2001
+From 3dc653aa623e63647035c1683f5ec61816da79ef Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 14 Jan 2020 13:00:35 -0800
 Subject: [PATCH] macvlan: use skb_reset_mac_header() in macvlan_queue_xmit()
@@ -16,9 +16,10 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: Jurgen Van Ham <juvanham@gmail.com>
 Tested-by: Matteo Croce <mcroce@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macvlan.c b/drivers/net/macvlan.c
-index 747c0542a53c..c5bf61565726 100644
+index e5ac95dff56d..50f253160d7e 100644
 --- a/drivers/net/macvlan.c
 +++ b/drivers/net/macvlan.c
 @@ -259,7 +259,7 @@ static void macvlan_broadcast(struct sk_buff *skb,

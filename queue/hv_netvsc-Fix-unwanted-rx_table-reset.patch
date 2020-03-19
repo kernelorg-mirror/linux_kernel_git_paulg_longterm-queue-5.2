@@ -1,4 +1,4 @@
-From b0689faa8efc5a3391402d7ae93bd373b7248e51 Mon Sep 17 00:00:00 2001
+From 3cae727c4207e996f7760afaf242ea31255290ad Mon Sep 17 00:00:00 2001
 From: Haiyang Zhang <haiyangz@microsoft.com>
 Date: Thu, 19 Dec 2019 18:28:10 -0800
 Subject: [PATCH] hv_netvsc: Fix unwanted rx_table reset
@@ -16,9 +16,10 @@ if no user configured value.
 Fixes: ff4a44199012 ("netvsc: allow get/set of RSS indirection table")
 Signed-off-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/hyperv_net.h b/drivers/net/hyperv/hyperv_net.h
-index 9caa876ce6e8..dc44819946e6 100644
+index ecc9af050387..bb38a59bf468 100644
 --- a/drivers/net/hyperv/hyperv_net.h
 +++ b/drivers/net/hyperv/hyperv_net.h
 @@ -169,7 +169,6 @@ struct rndis_device {
@@ -29,7 +30,7 @@ index 9caa876ce6e8..dc44819946e6 100644
  };
  
  
-@@ -940,6 +939,8 @@ struct net_device_context {
+@@ -937,6 +936,8 @@ struct net_device_context {
  
  	u32 tx_table[VRSS_SEND_TAB_SIZE];
  
@@ -39,10 +40,10 @@ index 9caa876ce6e8..dc44819946e6 100644
  	u8 duplex;
  	u32 speed;
 diff --git a/drivers/net/hyperv/netvsc_drv.c b/drivers/net/hyperv/netvsc_drv.c
-index eff8fef4f775..68bf671a5190 100644
+index 8ed79b418d88..080e071eb7c7 100644
 --- a/drivers/net/hyperv/netvsc_drv.c
 +++ b/drivers/net/hyperv/netvsc_drv.c
-@@ -1662,7 +1662,7 @@ static int netvsc_get_rxfh(struct net_device *dev, u32 *indir, u8 *key,
+@@ -1659,7 +1659,7 @@ static int netvsc_get_rxfh(struct net_device *dev, u32 *indir, u8 *key,
  	rndis_dev = ndev->extension;
  	if (indir) {
  		for (i = 0; i < ITAB_NUM; i++)
@@ -51,7 +52,7 @@ index eff8fef4f775..68bf671a5190 100644
  	}
  
  	if (key)
-@@ -1692,7 +1692,7 @@ static int netvsc_set_rxfh(struct net_device *dev, const u32 *indir,
+@@ -1689,7 +1689,7 @@ static int netvsc_set_rxfh(struct net_device *dev, const u32 *indir,
  				return -EINVAL;
  
  		for (i = 0; i < ITAB_NUM; i++)
@@ -61,10 +62,10 @@ index eff8fef4f775..68bf671a5190 100644
  
  	if (!key) {
 diff --git a/drivers/net/hyperv/rndis_filter.c b/drivers/net/hyperv/rndis_filter.c
-index 05bc5ec8bb1f..857c4bea451c 100644
+index c0c2934552e4..e32014841fa6 100644
 --- a/drivers/net/hyperv/rndis_filter.c
 +++ b/drivers/net/hyperv/rndis_filter.c
-@@ -773,6 +773,7 @@ static int rndis_set_rss_param_msg(struct rndis_device *rdev,
+@@ -767,6 +767,7 @@ static int rndis_set_rss_param_msg(struct rndis_device *rdev,
  				   const u8 *rss_key, u16 flag)
  {
  	struct net_device *ndev = rdev->ndev;
@@ -72,7 +73,7 @@ index 05bc5ec8bb1f..857c4bea451c 100644
  	struct rndis_request *request;
  	struct rndis_set_request *set;
  	struct rndis_set_complete *set_complete;
-@@ -812,7 +813,7 @@ static int rndis_set_rss_param_msg(struct rndis_device *rdev,
+@@ -806,7 +807,7 @@ static int rndis_set_rss_param_msg(struct rndis_device *rdev,
  	/* Set indirection table entries */
  	itab = (u32 *)(rssp + 1);
  	for (i = 0; i < ITAB_NUM; i++)
@@ -81,7 +82,7 @@ index 05bc5ec8bb1f..857c4bea451c 100644
  
  	/* Set hask key values */
  	keyp = (u8 *)((unsigned long)rssp + rssp->hashkey_offset);
-@@ -1312,6 +1313,7 @@ struct netvsc_device *rndis_filter_device_add(struct hv_device *dev,
+@@ -1304,6 +1305,7 @@ struct netvsc_device *rndis_filter_device_add(struct hv_device *dev,
  				      struct netvsc_device_info *device_info)
  {
  	struct net_device *net = hv_get_drvdata(dev);
@@ -89,7 +90,7 @@ index 05bc5ec8bb1f..857c4bea451c 100644
  	struct netvsc_device *net_device;
  	struct rndis_device *rndis_device;
  	struct ndis_recv_scale_cap rsscap;
-@@ -1398,9 +1400,11 @@ struct netvsc_device *rndis_filter_device_add(struct hv_device *dev,
+@@ -1390,9 +1392,11 @@ struct netvsc_device *rndis_filter_device_add(struct hv_device *dev,
  	/* We will use the given number of channels if available. */
  	net_device->num_chn = min(net_device->max_chn, device_info->num_chn);
  

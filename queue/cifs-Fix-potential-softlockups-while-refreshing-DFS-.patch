@@ -1,4 +1,4 @@
-From 84a1f5b1cc6fd7f6cd99fc5630c36f631b19fa60 Mon Sep 17 00:00:00 2001
+From c763cf27cd1076f2ff9b10c04e9169ac549ec488 Mon Sep 17 00:00:00 2001
 From: "Paulo Alcantara (SUSE)" <pc@cjr.nz>
 Date: Fri, 22 Nov 2019 12:30:53 -0300
 Subject: [PATCH] cifs: Fix potential softlockups while refreshing DFS cache
@@ -20,9 +20,10 @@ Signed-off-by: Paulo Alcantara (SUSE) <pc@cjr.nz>
 Suggested-by: Aurelien Aptel <aaptel@suse.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2pdu.c b/fs/cifs/smb2pdu.c
-index 9f3c40b87fd6..ed77f94dbf1d 100644
+index f63ec88cc292..7dc36e4c462a 100644
 --- a/fs/cifs/smb2pdu.c
 +++ b/fs/cifs/smb2pdu.c
 @@ -252,7 +252,7 @@ smb2_reconnect(__le16 smb2_command, struct cifs_tcon *tcon)
@@ -86,7 +87,7 @@ index 9f3c40b87fd6..ed77f94dbf1d 100644
  }
  
  /* For explanation of negotiate contexts see MS-SMB2 section 2.2.3.1 */
-@@ -2686,7 +2703,7 @@ SMB2_ioctl_init(struct cifs_tcon *tcon, struct smb_rqst *rqst,
+@@ -2547,7 +2564,7 @@ SMB2_ioctl_init(struct cifs_tcon *tcon, struct smb_rqst *rqst,
  	int rc;
  	char *in_data_buf;
  

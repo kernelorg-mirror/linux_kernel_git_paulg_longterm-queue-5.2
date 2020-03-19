@@ -1,4 +1,4 @@
-From f9bd84a8a845d82f9b5a081a7ae68c98a11d2e84 Mon Sep 17 00:00:00 2001
+From 876c3840cba197dcbf411d8a5a38a45cbc62a028 Mon Sep 17 00:00:00 2001
 From: SeongJae Park <sjpark@amazon.de>
 Date: Tue, 26 Nov 2019 16:36:05 +0100
 Subject: [PATCH] xen/blkback: Avoid unmapping unmapped grant pages
@@ -47,12 +47,13 @@ Reviewed-by: Paul Durrant <pdurrant@amazon.co.uk>
 Reviewed-by: Roger Pau Monné <roger.pau@citrix.com>
 Signed-off-by: SeongJae Park <sjpark@amazon.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/xen-blkback/blkback.c b/drivers/block/xen-blkback/blkback.c
 index fd1e19f1a49f..3666afa639d1 100644
 --- a/drivers/block/xen-blkback/blkback.c
 +++ b/drivers/block/xen-blkback/blkback.c
-@@ -936,6 +936,8 @@ next:
+@@ -936,6 +936,8 @@ static int xen_blkbk_map(struct xen_blkif_ring *ring,
  out_of_memory:
  	pr_alert("%s: out of memory\n", __func__);
  	put_free_pages(ring, pages_to_gnt, segs_to_map);

@@ -1,4 +1,4 @@
-From b3873a5be757b44d51af542a50a6f2a3b6f95284 Mon Sep 17 00:00:00 2001
+From a437b6a090299080c9974bf851e847d3c8c8c62a Mon Sep 17 00:00:00 2001
 From: Maxim Mikityanskiy <maximmi@mellanox.com>
 Date: Tue, 17 Dec 2019 16:20:45 +0000
 Subject: [PATCH] net/i40e: Fix concurrency issues between config flow and XSK
@@ -27,12 +27,13 @@ Signed-off-by: Maxim Mikityanskiy <maximmi@mellanox.com>
 Signed-off-by: Björn Töpel <bjorn.topel@intel.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20191217162023.16011-4-maximmi@mellanox.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/i40e/i40e.h b/drivers/net/ethernet/intel/i40e/i40e.h
-index cb6367334ca7..4833187bd259 100644
+index 7ce42040b851..9ef2d3f86aff 100644
 --- a/drivers/net/ethernet/intel/i40e/i40e.h
 +++ b/drivers/net/ethernet/intel/i40e/i40e.h
-@@ -1152,7 +1152,7 @@ void i40e_set_fec_in_flags(u8 fec_cfg, u32 *flags);
+@@ -1125,7 +1125,7 @@ void i40e_set_fec_in_flags(u8 fec_cfg, u32 *flags);
  
  static inline bool i40e_enabled_xdp_vsi(struct i40e_vsi *vsi)
  {
@@ -42,10 +43,10 @@ index cb6367334ca7..4833187bd259 100644
  
  int i40e_create_queue_channel(struct i40e_vsi *vsi, struct i40e_channel *ch);
 diff --git a/drivers/net/ethernet/intel/i40e/i40e_main.c b/drivers/net/ethernet/intel/i40e/i40e_main.c
-index 1ccabeafa44c..2c5af6d4a6b1 100644
+index f86d66139ecc..6bfd0560a7e7 100644
 --- a/drivers/net/ethernet/intel/i40e/i40e_main.c
 +++ b/drivers/net/ethernet/intel/i40e/i40e_main.c
-@@ -6823,8 +6823,8 @@ void i40e_down(struct i40e_vsi *vsi)
+@@ -6789,8 +6789,8 @@ void i40e_down(struct i40e_vsi *vsi)
  	for (i = 0; i < vsi->num_queue_pairs; i++) {
  		i40e_clean_tx_ring(vsi->tx_rings[i]);
  		if (i40e_enabled_xdp_vsi(vsi)) {
@@ -56,7 +57,7 @@ index 1ccabeafa44c..2c5af6d4a6b1 100644
  			 */
  			synchronize_rcu();
  			i40e_clean_tx_ring(vsi->xdp_rings[i]);
-@@ -12546,8 +12546,12 @@ static int i40e_xdp_setup(struct i40e_vsi *vsi,
+@@ -12015,8 +12015,12 @@ static int i40e_xdp_setup(struct i40e_vsi *vsi,
  
  	old_prog = xchg(&vsi->xdp_prog, prog);
  
@@ -71,10 +72,10 @@ index 1ccabeafa44c..2c5af6d4a6b1 100644
  	for (i = 0; i < vsi->num_queue_pairs; i++)
  		WRITE_ONCE(vsi->rx_rings[i]->xdp_prog, vsi->xdp_prog);
 diff --git a/drivers/net/ethernet/intel/i40e/i40e_xsk.c b/drivers/net/ethernet/intel/i40e/i40e_xsk.c
-index d07e1a890428..f73cd917c44f 100644
+index 1b17486543ac..30e731272df4 100644
 --- a/drivers/net/ethernet/intel/i40e/i40e_xsk.c
 +++ b/drivers/net/ethernet/intel/i40e/i40e_xsk.c
-@@ -787,8 +787,12 @@ int i40e_xsk_wakeup(struct net_device *dev, u32 queue_id, u32 flags)
+@@ -772,8 +772,12 @@ int i40e_xsk_async_xmit(struct net_device *dev, u32 queue_id)
  {
  	struct i40e_netdev_priv *np = netdev_priv(dev);
  	struct i40e_vsi *vsi = np->vsi;

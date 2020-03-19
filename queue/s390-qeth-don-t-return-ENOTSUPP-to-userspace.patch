@@ -1,4 +1,4 @@
-From 39bdbf3e648d801596498a5a625fbc9fc1c0002f Mon Sep 17 00:00:00 2001
+From 8e00c9cdbc054df18ae0edf32a3bbe98f8f29ed1 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Wed, 18 Dec 2019 16:32:28 +0100
 Subject: [PATCH] s390/qeth: don't return -ENOTSUPP to userspace
@@ -10,12 +10,13 @@ ENOTSUPP is not uapi, use EOPNOTSUPP instead.
 Fixes: d66cb37e9664 ("qeth: Add new priority queueing options")
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_core_sys.c b/drivers/s390/net/qeth_core_sys.c
-index e81170ab6d9a..7bd86027f559 100644
+index 9f392497d570..4c3e222e5572 100644
 --- a/drivers/s390/net/qeth_core_sys.c
 +++ b/drivers/s390/net/qeth_core_sys.c
-@@ -207,7 +207,7 @@ static ssize_t qeth_dev_prioqing_store(struct device *dev,
+@@ -227,7 +227,7 @@ static ssize_t qeth_dev_prioqing_store(struct device *dev,
  		card->qdio.default_out_queue = QETH_DEFAULT_QUEUE;
  	} else if (sysfs_streq(buf, "prio_queueing_vlan")) {
  		if (IS_LAYER3(card)) {

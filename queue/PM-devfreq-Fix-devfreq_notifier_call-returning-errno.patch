@@ -1,4 +1,4 @@
-From e876e710ede23f670494331e062d643928e4142a Mon Sep 17 00:00:00 2001
+From 8ffae6b5a492231fd477201c6583d86f95f3360b Mon Sep 17 00:00:00 2001
 From: Leonard Crestez <leonard.crestez@nxp.com>
 Date: Thu, 31 Oct 2019 23:34:18 +0200
 Subject: [PATCH] PM / devfreq: Fix devfreq_notifier_call returning errno
@@ -17,12 +17,13 @@ Signed-off-by: Leonard Crestez <leonard.crestez@nxp.com>
 Reviewed-by: Matthias Kaehlcke <mka@chromium.org>
 Reviewed-by: Chanwoo Choi <cw00.choi@samsung.com>
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index 425149e8bab0..4de70bd0f63d 100644
+index a3f0955af0f6..61c3badad950 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -568,26 +568,28 @@ static int devfreq_notifier_call(struct notifier_block *nb, unsigned long type,
+@@ -551,26 +551,28 @@ static int devfreq_notifier_call(struct notifier_block *nb, unsigned long type,
  				 void *devp)
  {
  	struct devfreq *devfreq = container_of(nb, struct devfreq, nb);

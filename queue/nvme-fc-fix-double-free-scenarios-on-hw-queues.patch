@@ -1,4 +1,4 @@
-From c869e494ef8b5846d9ba91f1e922c23cd444f0c1 Mon Sep 17 00:00:00 2001
+From d52d478169b10b24bc4a066991e5c07e2e4572be Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Thu, 21 Nov 2019 09:59:37 -0800
 Subject: [PATCH] nvme-fc: fix double-free scenarios on hw queues
@@ -38,12 +38,13 @@ Reviewed-by: Himanshu Madhani <hmadhani@marvell.com>
 Reviewed-by: Ewan D. Milne <emilne@redhat.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/fc.c b/drivers/nvme/host/fc.c
-index d61439f8f5a9..5a70ac395d53 100644
+index 20495c804882..b354c468f08b 100644
 --- a/drivers/nvme/host/fc.c
 +++ b/drivers/nvme/host/fc.c
-@@ -2913,10 +2913,22 @@ nvme_fc_reconnect_or_delete(struct nvme_fc_ctrl *ctrl, int status)
+@@ -2885,10 +2885,22 @@ nvme_fc_reconnect_or_delete(struct nvme_fc_ctrl *ctrl, int status)
  static void
  __nvme_fc_terminate_io(struct nvme_fc_ctrl *ctrl)
  {

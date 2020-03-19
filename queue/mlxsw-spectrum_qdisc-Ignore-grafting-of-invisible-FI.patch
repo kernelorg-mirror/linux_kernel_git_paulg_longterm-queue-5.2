@@ -1,4 +1,4 @@
-From 3971a535b839489e4ea31796cc086e6ce616318c Mon Sep 17 00:00:00 2001
+From 51c08aecf1f751c45198da63e8982e6bc0675362 Mon Sep 17 00:00:00 2001
 From: Petr Machata <petrm@mellanox.com>
 Date: Mon, 6 Jan 2020 18:01:55 +0000
 Subject: [PATCH] mlxsw: spectrum_qdisc: Ignore grafting of invisible FIFO
@@ -23,12 +23,13 @@ Fixes: 32dc5efc6cb4 ("mlxsw: spectrum: qdiscs: prio: Handle graft command")
 Signed-off-by: Petr Machata <petrm@mellanox.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/spectrum_qdisc.c b/drivers/net/ethernet/mellanox/mlxsw/spectrum_qdisc.c
-index 68cc6737d45c..46d43cfd04e9 100644
+index bdf53cf350f6..720514b5c006 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/spectrum_qdisc.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/spectrum_qdisc.c
-@@ -651,6 +651,13 @@ mlxsw_sp_qdisc_prio_graft(struct mlxsw_sp_port *mlxsw_sp_port,
+@@ -650,6 +650,13 @@ mlxsw_sp_qdisc_prio_graft(struct mlxsw_sp_port *mlxsw_sp_port,
  	    mlxsw_sp_port->tclass_qdiscs[tclass_num].handle == p->child_handle)
  		return 0;
  

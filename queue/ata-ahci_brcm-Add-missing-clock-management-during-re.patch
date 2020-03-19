@@ -1,4 +1,4 @@
-From bf0e5013bc2dcac205417e1252205dca39dfc005 Mon Sep 17 00:00:00 2001
+From b48025e8457df14b40c670117b5b508af8ce11d4 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Tue, 10 Dec 2019 10:53:47 -0800
 Subject: [PATCH] ata: ahci_brcm: Add missing clock management during recovery
@@ -19,12 +19,13 @@ Cc: stable@vger.kernel.org
 Reviewed-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/ahci_brcm.c b/drivers/ata/ahci_brcm.c
-index 58f8fd7bb8b8..66a570d0da83 100644
+index a8b2f3f7bbbc..21043cc70045 100644
 --- a/drivers/ata/ahci_brcm.c
 +++ b/drivers/ata/ahci_brcm.c
-@@ -274,6 +274,13 @@ static unsigned int brcm_ahci_read_id(struct ata_device *dev,
+@@ -275,6 +275,13 @@ static unsigned int brcm_ahci_read_id(struct ata_device *dev,
  	/* Perform the SATA PHY reset sequence */
  	brcm_sata_phy_disable(priv, ap->port_no);
  

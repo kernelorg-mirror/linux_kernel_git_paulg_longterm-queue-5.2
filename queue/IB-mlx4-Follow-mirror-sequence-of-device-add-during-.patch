@@ -1,4 +1,4 @@
-From 89f988d93c62384758b19323c886db917a80c371 Mon Sep 17 00:00:00 2001
+From 1ba5b7de72b25910549034b0d9074ed92dcce924 Mon Sep 17 00:00:00 2001
 From: Parav Pandit <parav@mellanox.com>
 Date: Thu, 12 Dec 2019 11:12:13 +0200
 Subject: [PATCH] IB/mlx4: Follow mirror sequence of device add during device
@@ -29,12 +29,13 @@ Reviewed-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Link: https://lore.kernel.org/r/20191212091214.315005-3-leon@kernel.org
 Signed-off-by: Doug Ledford <dledford@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx4/main.c b/drivers/infiniband/hw/mlx4/main.c
-index 0b5dc1d5928f..34055cbab38c 100644
+index 25d09d53b51c..3791d06f59ff 100644
 --- a/drivers/infiniband/hw/mlx4/main.c
 +++ b/drivers/infiniband/hw/mlx4/main.c
-@@ -3018,16 +3018,17 @@ static void mlx4_ib_remove(struct mlx4_dev *dev, void *ibdev_ptr)
+@@ -3004,16 +3004,17 @@ static void mlx4_ib_remove(struct mlx4_dev *dev, void *ibdev_ptr)
  	ibdev->ib_active = false;
  	flush_workqueue(wq);
  

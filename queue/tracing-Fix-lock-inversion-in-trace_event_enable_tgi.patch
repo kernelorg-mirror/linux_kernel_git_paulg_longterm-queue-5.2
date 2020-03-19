@@ -1,4 +1,4 @@
-From 3a53acf1d9bea11b57c1f6205e3fe73f9d8a3688 Mon Sep 17 00:00:00 2001
+From 22efe3c9f6d70ab56442d3d577d1832d917877ff Mon Sep 17 00:00:00 2001
 From: Prateek Sood <prsood@codeaurora.org>
 Date: Tue, 10 Dec 2019 09:15:16 +0000
 Subject: [PATCH] tracing: Fix lock inversion in
@@ -28,12 +28,13 @@ Cc: stable@vger.kernel.org
 Fixes: d914ba37d7145 ("tracing: Add support for recording tgid of tasks")
 Signed-off-by: Prateek Sood <prsood@codeaurora.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 6c75410f9698..ddb7e7f5fe8d 100644
+index 51a64fbd8bd0..74fa91ab7608 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -4685,6 +4685,10 @@ int trace_keep_overwrite(struct tracer *tracer, u32 mask, int set)
+@@ -4569,6 +4569,10 @@ int trace_keep_overwrite(struct tracer *tracer, u32 mask, int set)
  
  int set_tracer_flag(struct trace_array *tr, unsigned int mask, int enabled)
  {
@@ -44,7 +45,7 @@ index 6c75410f9698..ddb7e7f5fe8d 100644
  	/* do nothing if flag is already set */
  	if (!!(tr->trace_flags & mask) == !!enabled)
  		return 0;
-@@ -4752,6 +4756,7 @@ static int trace_set_options(struct trace_array *tr, char *option)
+@@ -4636,6 +4640,7 @@ static int trace_set_options(struct trace_array *tr, char *option)
  
  	cmp += len;
  
@@ -52,7 +53,7 @@ index 6c75410f9698..ddb7e7f5fe8d 100644
  	mutex_lock(&trace_types_lock);
  
  	ret = match_string(trace_options, -1, cmp);
-@@ -4762,6 +4767,7 @@ static int trace_set_options(struct trace_array *tr, char *option)
+@@ -4646,6 +4651,7 @@ static int trace_set_options(struct trace_array *tr, char *option)
  		ret = set_tracer_flag(tr, 1 << ret, !neg);
  
  	mutex_unlock(&trace_types_lock);
@@ -60,7 +61,7 @@ index 6c75410f9698..ddb7e7f5fe8d 100644
  
  	/*
  	 * If the first trailing whitespace is replaced with '\0' by strstrip,
-@@ -8076,9 +8082,11 @@ trace_options_core_write(struct file *filp, const char __user *ubuf, size_t cnt,
+@@ -7948,9 +7954,11 @@ trace_options_core_write(struct file *filp, const char __user *ubuf, size_t cnt,
  	if (val != 0 && val != 1)
  		return -EINVAL;
  
@@ -73,10 +74,10 @@ index 6c75410f9698..ddb7e7f5fe8d 100644
  	if (ret < 0)
  		return ret;
 diff --git a/kernel/trace/trace_events.c b/kernel/trace/trace_events.c
-index c6de3cebc127..a5b614cc3887 100644
+index 0ce3db67f556..f9ca020e8a51 100644
 --- a/kernel/trace/trace_events.c
 +++ b/kernel/trace/trace_events.c
-@@ -320,7 +320,8 @@ void trace_event_enable_cmd_record(bool enable)
+@@ -327,7 +327,8 @@ void trace_event_enable_cmd_record(bool enable)
  	struct trace_event_file *file;
  	struct trace_array *tr;
  
@@ -86,7 +87,7 @@ index c6de3cebc127..a5b614cc3887 100644
  	do_for_each_event_file(tr, file) {
  
  		if (!(file->flags & EVENT_FILE_FL_ENABLED))
-@@ -334,7 +335,6 @@ void trace_event_enable_cmd_record(bool enable)
+@@ -341,7 +342,6 @@ void trace_event_enable_cmd_record(bool enable)
  			clear_bit(EVENT_FILE_FL_RECORDED_CMD_BIT, &file->flags);
  		}
  	} while_for_each_event_file();
@@ -94,7 +95,7 @@ index c6de3cebc127..a5b614cc3887 100644
  }
  
  void trace_event_enable_tgid_record(bool enable)
-@@ -342,7 +342,8 @@ void trace_event_enable_tgid_record(bool enable)
+@@ -349,7 +349,8 @@ void trace_event_enable_tgid_record(bool enable)
  	struct trace_event_file *file;
  	struct trace_array *tr;
  
@@ -104,7 +105,7 @@ index c6de3cebc127..a5b614cc3887 100644
  	do_for_each_event_file(tr, file) {
  		if (!(file->flags & EVENT_FILE_FL_ENABLED))
  			continue;
-@@ -356,7 +357,6 @@ void trace_event_enable_tgid_record(bool enable)
+@@ -363,7 +364,6 @@ void trace_event_enable_tgid_record(bool enable)
  				  &file->flags);
  		}
  	} while_for_each_event_file();

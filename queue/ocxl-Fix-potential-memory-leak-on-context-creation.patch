@@ -1,4 +1,4 @@
-From 913e73c77d48aeeb50c16450a653dca9c71ae2e2 Mon Sep 17 00:00:00 2001
+From 69918130cdd2972f5d2e62a1c5290811e7ecf6bf Mon Sep 17 00:00:00 2001
 From: Frederic Barrat <fbarrat@linux.ibm.com>
 Date: Mon, 9 Dec 2019 11:55:13 +0100
 Subject: [PATCH] ocxl: Fix potential memory leak on context creation
@@ -13,9 +13,10 @@ Acked-by: Andrew Donnellan <ajd@linux.ibm.com>
 Reviewed-by: Greg Kurz <groug@kaod.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191209105513.8566-1-fbarrat@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/misc/ocxl/context.c b/drivers/misc/ocxl/context.c
-index 994563a078eb..de8a66b9d76b 100644
+index bab9c9364184..425bec7b140c 100644
 --- a/drivers/misc/ocxl/context.c
 +++ b/drivers/misc/ocxl/context.c
 @@ -10,18 +10,17 @@ int ocxl_context_alloc(struct ocxl_context **context, struct ocxl_afu *afu,

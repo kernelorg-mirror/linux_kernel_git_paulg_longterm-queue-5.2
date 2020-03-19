@@ -1,4 +1,4 @@
-From c18647900ec864d401ba09b3bbd5b34f331f8d26 Mon Sep 17 00:00:00 2001
+From 984c5785df3af8bfe7c9ebb730202c86cccf38d2 Mon Sep 17 00:00:00 2001
 From: Robin Murphy <robin.murphy@arm.com>
 Date: Mon, 9 Dec 2019 19:47:25 +0000
 Subject: [PATCH] iommu/dma: Relax locking in iommu_dma_prepare_msi()
@@ -15,12 +15,13 @@ Reported-by: Qian Cai <cai@lca.pw>
 Tested-by: Jean-Philippe Brucker <jean-philippe@linaro.org>
 Signed-off-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dma-iommu.c b/drivers/iommu/dma-iommu.c
-index 6e573d1cb8bf..c363294b3bb9 100644
+index 8c02d2283d64..f77f201b7a8b 100644
 --- a/drivers/iommu/dma-iommu.c
 +++ b/drivers/iommu/dma-iommu.c
-@@ -19,6 +19,7 @@
+@@ -17,6 +17,7 @@
  #include <linux/iova.h>
  #include <linux/irq.h>
  #include <linux/mm.h>
@@ -28,7 +29,7 @@ index 6e573d1cb8bf..c363294b3bb9 100644
  #include <linux/pci.h>
  #include <linux/scatterlist.h>
  #include <linux/vmalloc.h>
-@@ -44,7 +45,6 @@ struct iommu_dma_cookie {
+@@ -41,7 +42,6 @@ struct iommu_dma_cookie {
  		dma_addr_t		msi_iova;
  	};
  	struct list_head		msi_page_list;
@@ -36,7 +37,7 @@ index 6e573d1cb8bf..c363294b3bb9 100644
  
  	/* Domain for flush queue callback; NULL if flush queue not in use */
  	struct iommu_domain		*fq_domain;
-@@ -63,7 +63,6 @@ static struct iommu_dma_cookie *cookie_alloc(enum iommu_dma_cookie_type type)
+@@ -60,7 +60,6 @@ static struct iommu_dma_cookie *cookie_alloc(enum iommu_dma_cookie_type type)
  
  	cookie = kzalloc(sizeof(*cookie), GFP_KERNEL);
  	if (cookie) {
@@ -44,7 +45,7 @@ index 6e573d1cb8bf..c363294b3bb9 100644
  		INIT_LIST_HEAD(&cookie->msi_page_list);
  		cookie->type = type;
  	}
-@@ -1176,7 +1175,7 @@ static struct iommu_dma_msi_page *iommu_dma_get_msi_page(struct device *dev,
+@@ -877,7 +876,7 @@ static struct iommu_dma_msi_page *iommu_dma_get_msi_page(struct device *dev,
  		if (msi_page->phys == msi_addr)
  			return msi_page;
  
@@ -53,7 +54,7 @@ index 6e573d1cb8bf..c363294b3bb9 100644
  	if (!msi_page)
  		return NULL;
  
-@@ -1206,7 +1205,7 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
+@@ -902,7 +901,7 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
  	struct iommu_domain *domain = iommu_get_domain_for_dev(dev);
  	struct iommu_dma_cookie *cookie;
  	struct iommu_dma_msi_page *msi_page;
@@ -62,7 +63,7 @@ index 6e573d1cb8bf..c363294b3bb9 100644
  
  	if (!domain || !domain->iova_cookie) {
  		desc->iommu_cookie = NULL;
-@@ -1216,13 +1215,13 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
+@@ -912,13 +911,13 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
  	cookie = domain->iova_cookie;
  
  	/*

@@ -1,4 +1,4 @@
-From 5fcaf6982d1167f1cd9b264704f6d1ef4c505d54 Mon Sep 17 00:00:00 2001
+From 65449d716498efd24e09d2c8d064b20fa8f62aef Mon Sep 17 00:00:00 2001
 From: Pavel Tikhomirov <ptikhomirov@virtuozzo.com>
 Date: Tue, 1 Oct 2019 11:03:59 +0300
 Subject: [PATCH] sunrpc: fix crash when cache_head become valid before update
@@ -91,9 +91,10 @@ Fixes: d58431eacb22 ("sunrpc: don't mark uninitialised items as VALID.")
 Signed-off-by: Pavel Tikhomirov <ptikhomirov@virtuozzo.com>
 Acked-by: NeilBrown <neilb@suse.de>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/cache.c b/net/sunrpc/cache.c
-index a349094f6fb7..f740cb51802a 100644
+index 66fbb9d2fba7..bb70ecb734a2 100644
 --- a/net/sunrpc/cache.c
 +++ b/net/sunrpc/cache.c
 @@ -53,9 +53,6 @@ static void cache_init(struct cache_head *h, struct cache_detail *detail)

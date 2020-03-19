@@ -1,4 +1,4 @@
-From 73f8bda9b5dc1c69df2bc55c0cbb24461a6391a9 Mon Sep 17 00:00:00 2001
+From 3c8174d6a2246263e4f0289b4048c080acf161ec Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Mon, 3 Feb 2020 16:38:28 +0100
 Subject: [PATCH] USB: core: add endpoint-blacklist quirk
@@ -20,9 +20,10 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20200203153830.26394-2-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/config.c b/drivers/usb/core/config.c
-index 26bc05e48d8a..7df22bcefa9d 100644
+index 5e92c6abe306..7bcf89dfc617 100644
 --- a/drivers/usb/core/config.c
 +++ b/drivers/usb/core/config.c
 @@ -256,6 +256,7 @@ static int usb_parse_endpoint(struct device *ddev, int cfgno,
@@ -94,7 +95,7 @@ index 6b6413073584..56c8dffaf5f5 100644
  				    const struct usb_device_id *id)
  {
 diff --git a/drivers/usb/core/usb.h b/drivers/usb/core/usb.h
-index cf4783cf661a..3ad0ee57e859 100644
+index d5ac492f441b..d376c725e51f 100644
 --- a/drivers/usb/core/usb.h
 +++ b/drivers/usb/core/usb.h
 @@ -37,6 +37,9 @@ extern void usb_authorize_interface(struct usb_interface *);

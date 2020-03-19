@@ -1,4 +1,4 @@
-From fe6e096a5bbf73a142f09c72e7aa2835026eb1a3 Mon Sep 17 00:00:00 2001
+From b0e2157420bb5acf3c1a9a14996bd38022d3b1df Mon Sep 17 00:00:00 2001
 From: Sven Schnelle <svens@linux.ibm.com>
 Date: Wed, 18 Dec 2019 08:44:27 +0100
 Subject: [PATCH] tracing: Fix endianness bug in histogram trigger
@@ -18,12 +18,13 @@ Fixes: 4b147936fa509 ("tracing: Add support for 'synthetic' events")
 Acked-by: Tom Zanussi <tom.zanussi@linux.intel.com>
 Signed-off-by: Sven Schnelle <svens@linux.ibm.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index f49d1a36d3ae..f62de5f43e79 100644
+index 725b9b35f933..3a03b5dd1419 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -911,7 +911,26 @@ static notrace void trace_event_raw_event_synth(void *__data,
+@@ -891,7 +891,26 @@ static notrace void trace_event_raw_event_synth(void *__data,
  			strscpy(str_field, str_val, STR_VAR_LEN_MAX);
  			n_u64 += STR_VAR_LEN_MAX / sizeof(u64);
  		} else {

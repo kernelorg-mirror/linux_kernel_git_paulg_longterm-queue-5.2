@@ -1,4 +1,4 @@
-From 04646aebd30b99f2cfa0182435a2ec252fcb16d0 Mon Sep 17 00:00:00 2001
+From 68407f1a14c954e63826bbbf8aad6473bd2465f2 Mon Sep 17 00:00:00 2001
 From: Eric Sandeen <sandeen@redhat.com>
 Date: Fri, 6 Dec 2019 10:54:23 -0600
 Subject: [PATCH] fs: avoid softlockups in s_inodes iterators
@@ -23,6 +23,7 @@ to deal with that one w/o taking the i_lock.
 Signed-off-by: Eric Sandeen <sandeen@redhat.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/drop_caches.c b/fs/drop_caches.c
 index d31b6c72b476..dc1a1d5d825b 100644
@@ -42,10 +43,10 @@ index d31b6c72b476..dc1a1d5d825b 100644
  	}
  	spin_unlock(&sb->s_inode_list_lock);
 diff --git a/fs/inode.c b/fs/inode.c
-index fef457a42882..96d62d97694e 100644
+index 2bf21e2c90fc..84837dd03735 100644
 --- a/fs/inode.c
 +++ b/fs/inode.c
-@@ -676,6 +676,7 @@ int invalidate_inodes(struct super_block *sb, bool kill_dirty)
+@@ -673,6 +673,7 @@ int invalidate_inodes(struct super_block *sb, bool kill_dirty)
  	struct inode *inode, *next;
  	LIST_HEAD(dispose);
  
@@ -53,7 +54,7 @@ index fef457a42882..96d62d97694e 100644
  	spin_lock(&sb->s_inode_list_lock);
  	list_for_each_entry_safe(inode, next, &sb->s_inodes, i_sb_list) {
  		spin_lock(&inode->i_lock);
-@@ -698,6 +699,12 @@ int invalidate_inodes(struct super_block *sb, bool kill_dirty)
+@@ -695,6 +696,12 @@ int invalidate_inodes(struct super_block *sb, bool kill_dirty)
  		inode_lru_list_del(inode);
  		spin_unlock(&inode->i_lock);
  		list_add(&inode->i_lru, &dispose);
@@ -67,7 +68,7 @@ index fef457a42882..96d62d97694e 100644
  	spin_unlock(&sb->s_inode_list_lock);
  
 diff --git a/fs/notify/fsnotify.c b/fs/notify/fsnotify.c
-index 3e77b728a22b..6c902c0a1a5e 100644
+index 4eb2ebfac468..d53dc18a524e 100644
 --- a/fs/notify/fsnotify.c
 +++ b/fs/notify/fsnotify.c
 @@ -77,6 +77,7 @@ static void fsnotify_unmount_inodes(struct super_block *sb)
@@ -79,10 +80,10 @@ index 3e77b728a22b..6c902c0a1a5e 100644
  	}
  	spin_unlock(&sb->s_inode_list_lock);
 diff --git a/fs/quota/dquot.c b/fs/quota/dquot.c
-index b0688c02dc90..b6a4f692d345 100644
+index 5eecc319246a..d7e54bc499f1 100644
 --- a/fs/quota/dquot.c
 +++ b/fs/quota/dquot.c
-@@ -984,6 +984,7 @@ static int add_dquot_ref(struct super_block *sb, int type)
+@@ -981,6 +981,7 @@ static int add_dquot_ref(struct super_block *sb, int type)
  		 * later.
  		 */
  		old_inode = inode;

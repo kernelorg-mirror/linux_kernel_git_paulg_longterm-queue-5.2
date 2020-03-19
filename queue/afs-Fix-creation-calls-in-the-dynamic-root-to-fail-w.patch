@@ -1,4 +1,4 @@
-From 1da4bd9f9d187f53618890d7b66b9628bbec3c70 Mon Sep 17 00:00:00 2001
+From 0c6b698a880f7b50f16af918228f4db7273cf814 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 11 Dec 2019 08:56:04 +0000
 Subject: [PATCH] afs: Fix creation calls in the dynamic root to fail with
@@ -16,12 +16,13 @@ These are cached locally in RAM and not committed to storage.
 Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Marc Dionne <marc.dionne@auristor.com>
 Tested-by: Jonathan Billings <jsbillings@jsbillings.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dynroot.c b/fs/afs/dynroot.c
-index 4150280509ff..7503899c0a1b 100644
+index 9b3b2f1f1fc0..13522d2b0ec9 100644
 --- a/fs/afs/dynroot.c
 +++ b/fs/afs/dynroot.c
-@@ -136,6 +136,9 @@ static struct dentry *afs_dynroot_lookup(struct inode *dir, struct dentry *dentr
+@@ -141,6 +141,9 @@ static struct dentry *afs_dynroot_lookup(struct inode *dir, struct dentry *dentr
  
  	ASSERTCMP(d_inode(dentry), ==, NULL);
  

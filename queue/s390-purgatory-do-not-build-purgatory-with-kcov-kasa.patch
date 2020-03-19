@@ -1,4 +1,4 @@
-From c23587c92f6e3260fe3b82bb75b38aa2553b9468 Mon Sep 17 00:00:00 2001
+From 6df535b25511853d6a10189a80338d7276af6add Mon Sep 17 00:00:00 2001
 From: Christian Borntraeger <borntraeger@de.ibm.com>
 Date: Wed, 18 Dec 2019 09:34:57 +0100
 Subject: [PATCH] s390/purgatory: do not build purgatory with kcov, kasan and
@@ -15,12 +15,13 @@ Reported-by: kbuild test robot <lkp@intel.com>
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
 Reviewed-by: Vasily Gorbik <gor@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/purgatory/Makefile b/arch/s390/purgatory/Makefile
-index 13e9a5dc0a07..c57f8c40e992 100644
+index dc1ae4ff79d7..ff318acb3d77 100644
 --- a/arch/s390/purgatory/Makefile
 +++ b/arch/s390/purgatory/Makefile
-@@ -15,8 +15,10 @@ CFLAGS_sha256.o := -D__DISABLE_EXPORTS
+@@ -13,8 +13,10 @@ $(obj)/sha256.o: $(srctree)/lib/sha256.c FORCE
  $(obj)/mem.o: $(srctree)/arch/s390/lib/mem.S FORCE
  	$(call if_changed_rule,as_o_S)
  

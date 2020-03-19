@@ -1,4 +1,4 @@
-From 66d9506440bb05289eb4867059e7b8c6ed209717 Mon Sep 17 00:00:00 2001
+From 94746b54c79a7ced56706e2fbad97c23c0e4715d Mon Sep 17 00:00:00 2001
 From: Jerome Brunet <jbrunet@baylibre.com>
 Date: Tue, 3 Dec 2019 09:08:05 +0100
 Subject: [PATCH] clk: walk orphan list on clock provider registration
@@ -28,12 +28,13 @@ Fixes: fc0c209c147f ("clk: Allow parents to be specified without string names")
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 Link: https://lkml.kernel.org/r/20191203080805.104628-1-jbrunet@baylibre.com
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index b68e200829f2..ae2795b30e06 100644
+index 77d1d3894f8d..60e0a37d7d49 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3249,6 +3249,41 @@ static inline void clk_debug_unregister(struct clk_core *core)
+@@ -3187,6 +3187,41 @@ static inline void clk_debug_unregister(struct clk_core *core)
  }
  #endif
  
@@ -75,7 +76,7 @@ index b68e200829f2..ae2795b30e06 100644
  /**
   * __clk_core_init - initialize the data structures in a struct clk_core
   * @core:	clk_core being initialized
-@@ -3259,8 +3294,6 @@ static inline void clk_debug_unregister(struct clk_core *core)
+@@ -3197,8 +3232,6 @@ static inline void clk_debug_unregister(struct clk_core *core)
  static int __clk_core_init(struct clk_core *core)
  {
  	int ret;
@@ -84,7 +85,7 @@ index b68e200829f2..ae2795b30e06 100644
  	unsigned long rate;
  
  	if (!core)
-@@ -3407,27 +3440,8 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3345,27 +3378,8 @@ static int __clk_core_init(struct clk_core *core)
  		clk_enable_unlock(flags);
  	}
  
@@ -113,7 +114,7 @@ index b68e200829f2..ae2795b30e06 100644
  
  	kref_init(&core->ref);
  out:
-@@ -4274,6 +4288,8 @@ int of_clk_add_provider(struct device_node *np,
+@@ -4172,6 +4186,8 @@ int of_clk_add_provider(struct device_node *np,
  	mutex_unlock(&of_clk_mutex);
  	pr_debug("Added clock from %pOF\n", np);
  
@@ -122,7 +123,7 @@ index b68e200829f2..ae2795b30e06 100644
  	ret = of_clk_set_defaults(np, true);
  	if (ret < 0)
  		of_clk_del_provider(np);
-@@ -4309,6 +4325,8 @@ int of_clk_add_hw_provider(struct device_node *np,
+@@ -4207,6 +4223,8 @@ int of_clk_add_hw_provider(struct device_node *np,
  	mutex_unlock(&of_clk_mutex);
  	pr_debug("Added clk_hw provider from %pOF\n", np);
  

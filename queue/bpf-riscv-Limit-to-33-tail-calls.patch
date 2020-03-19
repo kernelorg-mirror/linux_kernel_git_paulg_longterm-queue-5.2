@@ -1,4 +1,4 @@
-From 96bc4432f5ade1045521f3b247f516b1478166bd Mon Sep 17 00:00:00 2001
+From e2821f49351849abfd4f1247ebc71750bc6faad0 Mon Sep 17 00:00:00 2001
 From: Paul Chaignon <paul.chaignon@orange.com>
 Date: Mon, 9 Dec 2019 19:52:07 +0100
 Subject: [PATCH] bpf, riscv: Limit to 33 tail calls
@@ -23,9 +23,10 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Björn Töpel <bjorn.topel@gmail.com>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/966fe384383bf23a0ee1efe8d7291c78a3fb832b.1575916815.git.paul.chaignon@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/riscv/net/bpf_jit_comp.c b/arch/riscv/net/bpf_jit_comp.c
-index 5451ef3845f2..7fbf56aab661 100644
+index 426d5c33ea90..8783bb353224 100644
 --- a/arch/riscv/net/bpf_jit_comp.c
 +++ b/arch/riscv/net/bpf_jit_comp.c
 @@ -631,14 +631,14 @@ static int emit_bpf_tail_call(int insn, struct rv_jit_context *ctx)

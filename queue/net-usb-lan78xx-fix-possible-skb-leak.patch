@@ -1,4 +1,4 @@
-From 47240ba0cd09bb6fe6db9889582048324999dfa4 Mon Sep 17 00:00:00 2001
+From 8747c9e976b143a50cffa7f1f80165ffe05b0c39 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 7 Jan 2020 10:57:01 -0800
 Subject: [PATCH] net: usb: lan78xx: fix possible skb leak
@@ -17,12 +17,13 @@ Cc: Stefan Wahren <stefan.wahren@i2se.com>
 Cc: Woojung Huh <woojung.huh@microchip.com>
 Cc: Microchip Linux Driver Support <UNGLinuxDriver@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index f940dc6485e5..fb4781080d6d 100644
+index c86b61095600..2999cae8654e 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -2724,11 +2724,6 @@ static int lan78xx_stop(struct net_device *net)
+@@ -2725,11 +2725,6 @@ static int lan78xx_stop(struct net_device *net)
  	return 0;
  }
  

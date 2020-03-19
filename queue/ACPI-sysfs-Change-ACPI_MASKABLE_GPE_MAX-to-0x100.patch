@@ -1,4 +1,4 @@
-From a7583e72a5f22470d3e6fd3b6ba912892242339f Mon Sep 17 00:00:00 2001
+From 7ec8c731377bf446db842e33b5804294753079e1 Mon Sep 17 00:00:00 2001
 From: Yunfeng Ye <yeyunfeng@huawei.com>
 Date: Thu, 14 Nov 2019 15:16:24 +0800
 Subject: [PATCH] ACPI: sysfs: Change ACPI_MASKABLE_GPE_MAX to 0x100
@@ -22,9 +22,10 @@ Fixes: 0f27cff8597d ("ACPI: sysfs: Make ACPI GPE mask kernel parameter cover all
 Signed-off-by: Yunfeng Ye <yeyunfeng@huawei.com>
 [ rjw: Use u16 as gpe data type in acpi_gpe_apply_masked_gpes() ]
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index 8dee8f68fe15..02724bd017cc 100644
+index c10c6a043d4b..4db4890519fa 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
 @@ -113,7 +113,7 @@
@@ -40,7 +41,7 @@ diff --git a/drivers/acpi/sysfs.c b/drivers/acpi/sysfs.c
 index 75948a3f1a20..c60d2c6d31d6 100644
 --- a/drivers/acpi/sysfs.c
 +++ b/drivers/acpi/sysfs.c
-@@ -819,14 +819,14 @@ end:
+@@ -819,14 +819,14 @@ static ssize_t counter_set(struct kobject *kobj,
   * interface:
   *   echo unmask > /sys/firmware/acpi/interrupts/gpe00
   */

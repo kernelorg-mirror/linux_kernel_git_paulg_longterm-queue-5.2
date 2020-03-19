@@ -1,4 +1,4 @@
-From fa2ac657f9783f0891b2935490afe9a7fd29d3fa Mon Sep 17 00:00:00 2001
+From abe9d2df97b6443d09ecc6be387a4419b621f4f2 Mon Sep 17 00:00:00 2001
 From: Paul Durrant <pdurrant@amazon.com>
 Date: Tue, 10 Dec 2019 14:53:05 +0000
 Subject: [PATCH] xen-blkback: prevent premature module unload
@@ -19,9 +19,10 @@ respectively.
 Signed-off-by: Paul Durrant <pdurrant@amazon.com>
 Reviewed-by: Roger Pau Monné <roger.pau@citrix.com>
 Signed-off-by: Juergen Gross <jgross@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/xen-blkback/xenbus.c b/drivers/block/xen-blkback/xenbus.c
-index e8c5c54e1d26..d6a6adfd5159 100644
+index b90dbcd99c03..c4cd68116e7f 100644
 --- a/drivers/block/xen-blkback/xenbus.c
 +++ b/drivers/block/xen-blkback/xenbus.c
 @@ -171,6 +171,15 @@ static struct xen_blkif *xen_blkif_alloc(domid_t domid)

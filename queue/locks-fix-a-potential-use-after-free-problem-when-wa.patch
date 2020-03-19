@@ -1,4 +1,4 @@
-From 6d390e4b5d48ec03bb87e63cf0a2bff5f4e116da Mon Sep 17 00:00:00 2001
+From 0c95a88acbeb7ba45179edbe0a95375eb3bb6b8f Mon Sep 17 00:00:00 2001
 From: yangerkun <yangerkun@huawei.com>
 Date: Wed, 4 Mar 2020 15:25:56 +0800
 Subject: [PATCH] locks: fix a potential use-after-free problem when wakeup a
@@ -45,12 +45,13 @@ Cc: stable@vger.kernel.org
 Fixes: 16306a61d3b7 ("fs/locks: always delete_block after waiting.")
 Signed-off-by: yangerkun <yangerkun@huawei.com>
 Signed-off-by: Jeff Layton <jlayton@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/locks.c b/fs/locks.c
-index 44b6da032842..426b55d333d5 100644
+index 09585a548f4f..e0c920ff599e 100644
 --- a/fs/locks.c
 +++ b/fs/locks.c
-@@ -753,20 +753,6 @@ int locks_delete_block(struct file_lock *waiter)
+@@ -757,20 +757,6 @@ int locks_delete_block(struct file_lock *waiter)
  {
  	int status = -ENOENT;
  

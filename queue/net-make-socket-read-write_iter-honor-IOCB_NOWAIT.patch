@@ -1,4 +1,4 @@
-From ebfcd8955c0b52eb793bcbc9e71140e3d0cdb228 Mon Sep 17 00:00:00 2001
+From e840178c5337c7d274212b8e4fd67b3ff4a22e34 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Mon, 9 Dec 2019 20:58:56 -0700
 Subject: [PATCH] net: make socket read/write_iter() honor IOCB_NOWAIT
@@ -13,12 +13,13 @@ but rather the iocb itself.
 Cc: netdev@vger.kernel.org
 Acked-by: David Miller <davem@davemloft.net>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/socket.c b/net/socket.c
-index b343db1489bd..b116e58d6438 100644
+index 38eec1583f6d..717ea0a6a165 100644
 --- a/net/socket.c
 +++ b/net/socket.c
-@@ -957,7 +957,7 @@ static ssize_t sock_read_iter(struct kiocb *iocb, struct iov_iter *to)
+@@ -960,7 +960,7 @@ static ssize_t sock_read_iter(struct kiocb *iocb, struct iov_iter *to)
  			     .msg_iocb = iocb};
  	ssize_t res;
  
@@ -27,7 +28,7 @@ index b343db1489bd..b116e58d6438 100644
  		msg.msg_flags = MSG_DONTWAIT;
  
  	if (iocb->ki_pos != 0)
-@@ -982,7 +982,7 @@ static ssize_t sock_write_iter(struct kiocb *iocb, struct iov_iter *from)
+@@ -985,7 +985,7 @@ static ssize_t sock_write_iter(struct kiocb *iocb, struct iov_iter *from)
  	if (iocb->ki_pos != 0)
  		return -ESPIPE;
  

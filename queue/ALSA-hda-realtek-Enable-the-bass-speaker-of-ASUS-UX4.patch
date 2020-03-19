@@ -1,4 +1,4 @@
-From 48e01504cf5315cbe6de9b7412e792bfcc3dd9e1 Mon Sep 17 00:00:00 2001
+From 9eb8ccb063876f761f1b4dba6273cbc398a07f54 Mon Sep 17 00:00:00 2001
 From: Chris Chiu <chiu@endlessm.com>
 Date: Mon, 30 Dec 2019 11:11:18 +0800
 Subject: [PATCH] ALSA: hda/realtek - Enable the bass speaker of ASUS UX431FLC
@@ -18,12 +18,13 @@ Signed-off-by: Jian-Hong Pan <jian-hong@endlessm.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191230031118.95076-1-chiu@endlessm.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 2ee703c2da78..1cd4906a67e1 100644
+index da9df4a3d08a..4abd96299acc 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -5905,11 +5905,12 @@ enum {
+@@ -5879,11 +5879,12 @@ enum {
  	ALC256_FIXUP_ASUS_HEADSET_MIC,
  	ALC256_FIXUP_ASUS_MIC_NO_PRESENCE,
  	ALC299_FIXUP_PREDATOR_SPK,
@@ -38,7 +39,7 @@ index 2ee703c2da78..1cd4906a67e1 100644
  };
  
  static const struct hda_fixup alc269_fixups[] = {
-@@ -6984,16 +6985,6 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -6939,16 +6940,6 @@ static const struct hda_fixup alc269_fixups[] = {
  			{ }
  		}
  	},
@@ -55,7 +56,7 @@ index 2ee703c2da78..1cd4906a67e1 100644
  	[ALC256_FIXUP_MEDION_HEADSET_NO_PRESENCE] = {
  		.type = HDA_FIXUP_PINS,
  		.v.pins = (const struct hda_pintbl[]) {
-@@ -7004,13 +6995,6 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -6959,13 +6950,6 @@ static const struct hda_fixup alc269_fixups[] = {
  		.chained = true,
  		.chain_id = ALC256_FIXUP_ASUS_HEADSET_MODE
  	},
@@ -69,7 +70,7 @@ index 2ee703c2da78..1cd4906a67e1 100644
  	[ALC289_FIXUP_DELL_SPK2] = {
  		.type = HDA_FIXUP_PINS,
  		.v.pins = (const struct hda_pintbl[]) {
-@@ -7026,6 +7010,20 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -6981,6 +6965,20 @@ static const struct hda_fixup alc269_fixups[] = {
  		.chained = true,
  		.chain_id = ALC289_FIXUP_DELL_SPK2
  	},
@@ -90,7 +91,7 @@ index 2ee703c2da78..1cd4906a67e1 100644
  };
  
  static const struct snd_pci_quirk alc269_fixup_tbl[] = {
-@@ -7187,7 +7185,7 @@ static const struct snd_pci_quirk alc269_fixup_tbl[] = {
+@@ -7142,7 +7140,7 @@ static const struct snd_pci_quirk alc269_fixup_tbl[] = {
  	SND_PCI_QUIRK(0x1043, 0x1427, "Asus Zenbook UX31E", ALC269VB_FIXUP_ASUS_ZENBOOK),
  	SND_PCI_QUIRK(0x1043, 0x1517, "Asus Zenbook UX31A", ALC269VB_FIXUP_ASUS_ZENBOOK_UX31A),
  	SND_PCI_QUIRK(0x1043, 0x16e3, "ASUS UX50", ALC269_FIXUP_STEREO_DMIC),

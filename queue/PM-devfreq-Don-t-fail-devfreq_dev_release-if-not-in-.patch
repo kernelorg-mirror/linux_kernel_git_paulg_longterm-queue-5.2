@@ -1,4 +1,4 @@
-From 42a6b25e67df6ee6675e8d1eaf18065bd73328ba Mon Sep 17 00:00:00 2001
+From c59886d82cc588ea86ba901ab99b56d65cf80df1 Mon Sep 17 00:00:00 2001
 From: Leonard Crestez <leonard.crestez@nxp.com>
 Date: Thu, 14 Nov 2019 01:21:31 +0200
 Subject: [PATCH] PM / devfreq: Don't fail devfreq_dev_release if not in list
@@ -19,12 +19,13 @@ Signed-off-by: Leonard Crestez <leonard.crestez@nxp.com>
 Reviewed-by: Matthias Kaehlcke <mka@chromium.org>
 Reviewed-by: Chanwoo Choi <cw00.choi@samsung.com>
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index 65a4b6cf3fa5..59f9fa8b54d1 100644
+index 9f995ed5fb67..bdc7ca235211 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -637,11 +637,6 @@ static void devfreq_dev_release(struct device *dev)
+@@ -588,11 +588,6 @@ static void devfreq_dev_release(struct device *dev)
  	struct devfreq *devfreq = to_devfreq(dev);
  
  	mutex_lock(&devfreq_list_lock);
@@ -36,7 +37,7 @@ index 65a4b6cf3fa5..59f9fa8b54d1 100644
  	list_del(&devfreq->node);
  	mutex_unlock(&devfreq_list_lock);
  
-@@ -696,6 +691,7 @@ struct devfreq *devfreq_add_device(struct device *dev,
+@@ -647,6 +642,7 @@ struct devfreq *devfreq_add_device(struct device *dev,
  	devfreq->dev.parent = dev;
  	devfreq->dev.class = devfreq_class;
  	devfreq->dev.release = devfreq_dev_release;

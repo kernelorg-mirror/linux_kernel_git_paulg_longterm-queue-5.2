@@ -1,4 +1,4 @@
-From 43cf75d96409a20ef06b756877a2e72b10a026fc Mon Sep 17 00:00:00 2001
+From 3ac1b9aac35d5d7ac5ff13ba64284f89357eda1a Mon Sep 17 00:00:00 2001
 From: chenqiwu <chenqiwu@xiaomi.com>
 Date: Thu, 19 Dec 2019 14:29:53 +0800
 Subject: [PATCH] exit: panic before exit_mm() on global init exit
@@ -24,12 +24,13 @@ Acked-by: Oleg Nesterov <oleg@redhat.com>
 [christian.brauner@ubuntu.com: fix typo, rewrite commit message]
 Link: https://lore.kernel.org/r/1576736993-10121-1-git-send-email-qiwuchen55@gmail.com
 Signed-off-by: Christian Brauner <christian.brauner@ubuntu.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/exit.c b/kernel/exit.c
-index a46a50d67002..fc364272759d 100644
+index a75b6a7f458a..abf635f004e5 100644
 --- a/kernel/exit.c
 +++ b/kernel/exit.c
-@@ -517,10 +517,6 @@ static struct task_struct *find_child_reaper(struct task_struct *father,
+@@ -579,10 +579,6 @@ static struct task_struct *find_child_reaper(struct task_struct *father,
  	}
  
  	write_unlock_irq(&tasklist_lock);
@@ -40,7 +41,7 @@ index a46a50d67002..fc364272759d 100644
  
  	list_for_each_entry_safe(p, n, dead, ptrace_entry) {
  		list_del_init(&p->ptrace_entry);
-@@ -786,6 +782,14 @@ void __noreturn do_exit(long code)
+@@ -846,6 +842,14 @@ void __noreturn do_exit(long code)
  	acct_update_integrals(tsk);
  	group_dead = atomic_dec_and_test(&tsk->signal->live);
  	if (group_dead) {

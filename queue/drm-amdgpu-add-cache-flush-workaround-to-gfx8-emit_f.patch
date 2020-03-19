@@ -1,4 +1,4 @@
-From bf26da927a1cd57c9deb2db29ae8cf276ba8b17b Mon Sep 17 00:00:00 2001
+From ffc60b53940a1697fb12f24aea4418127195ef9a Mon Sep 17 00:00:00 2001
 From: Pierre-Eric Pelloux-Prayer <pierre-eric.pelloux-prayer@amd.com>
 Date: Thu, 28 Nov 2019 12:08:58 +0100
 Subject: [PATCH] drm/amdgpu: add cache flush workaround to gfx8 emit_fence
@@ -12,12 +12,13 @@ gfx_v8_0_ring_emit_fence_gfx.
 Signed-off-by: Pierre-Eric Pelloux-Prayer <pierre-eric.pelloux-prayer@amd.com>
 Reviewed-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/gfx_v8_0.c b/drivers/gpu/drm/amd/amdgpu/gfx_v8_0.c
-index 983db77999e7..52a647d7022d 100644
+index c21ef99cc590..ba9faf8e67a6 100644
 --- a/drivers/gpu/drm/amd/amdgpu/gfx_v8_0.c
 +++ b/drivers/gpu/drm/amd/amdgpu/gfx_v8_0.c
-@@ -6146,7 +6146,23 @@ static void gfx_v8_0_ring_emit_fence_gfx(struct amdgpu_ring *ring, u64 addr,
+@@ -6157,7 +6157,23 @@ static void gfx_v8_0_ring_emit_fence_gfx(struct amdgpu_ring *ring, u64 addr,
  	bool write64bit = flags & AMDGPU_FENCE_FLAG_64BIT;
  	bool int_sel = flags & AMDGPU_FENCE_FLAG_INT;
  
@@ -42,7 +43,7 @@ index 983db77999e7..52a647d7022d 100644
  	amdgpu_ring_write(ring, PACKET3(PACKET3_EVENT_WRITE_EOP, 4));
  	amdgpu_ring_write(ring, (EOP_TCL1_ACTION_EN |
  				 EOP_TC_ACTION_EN |
-@@ -6888,7 +6904,7 @@ static const struct amdgpu_ring_funcs gfx_v8_0_ring_funcs_gfx = {
+@@ -6899,7 +6915,7 @@ static const struct amdgpu_ring_funcs gfx_v8_0_ring_funcs_gfx = {
  		5 +  /* COND_EXEC */
  		7 +  /* PIPELINE_SYNC */
  		VI_FLUSH_GPU_TLB_NUM_WREG * 5 + 9 + /* VM_FLUSH */
@@ -51,7 +52,7 @@ index 983db77999e7..52a647d7022d 100644
  		20 + /* GDS switch */
  		4 + /* double SWITCH_BUFFER,
  		       the first COND_EXEC jump to the place just
-@@ -6900,7 +6916,7 @@ static const struct amdgpu_ring_funcs gfx_v8_0_ring_funcs_gfx = {
+@@ -6911,7 +6927,7 @@ static const struct amdgpu_ring_funcs gfx_v8_0_ring_funcs_gfx = {
  		31 + /*	DE_META */
  		3 + /* CNTX_CTRL */
  		5 + /* HDP_INVL */

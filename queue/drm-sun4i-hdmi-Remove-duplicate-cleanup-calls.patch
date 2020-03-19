@@ -1,4 +1,4 @@
-From 57177d214ee0816c4436c23d6c933ccb32c571f1 Mon Sep 17 00:00:00 2001
+From 9f53c27b8f0195d5cd484a5e1a1bf83389740a12 Mon Sep 17 00:00:00 2001
 From: Stefan Mavrodiev <stefan@olimex.com>
 Date: Tue, 17 Dec 2019 14:46:32 +0200
 Subject: [PATCH] drm/sun4i: hdmi: Remove duplicate cleanup calls
@@ -17,12 +17,13 @@ Fixes: 9c5681011a0c ("drm/sun4i: Add HDMI support")
 Signed-off-by: Stefan Mavrodiev <stefan@olimex.com>
 Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191217124632.20820-1-stefan@olimex.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c b/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
-index a7c4654445c7..68d4644ac2dc 100644
+index 9c3f99339b82..9f037095b506 100644
 --- a/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
 +++ b/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
-@@ -685,8 +685,6 @@ static void sun4i_hdmi_unbind(struct device *dev, struct device *master,
+@@ -681,8 +681,6 @@ static void sun4i_hdmi_unbind(struct device *dev, struct device *master,
  	struct sun4i_hdmi *hdmi = dev_get_drvdata(dev);
  
  	cec_unregister_adapter(hdmi->cec_adap);

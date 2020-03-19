@@ -1,4 +1,4 @@
-From 5e6b01d84b9d20bcd77fc7c4733a2a4149bf220a Mon Sep 17 00:00:00 2001
+From 13d42606d35efb0a99ba0576fdf42bf4e679fd6b Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:56:59 +0300
 Subject: [PATCH] scsi: qla2xxx: Send Notify ACK after N2N PLOGI
@@ -22,12 +22,13 @@ Reviewed-by: Hannes Reinecke <hare@suse.de>
 Tested-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_target.c b/drivers/scsi/qla2xxx/qla_target.c
-index eeb069d52f3d..68c14143e50e 100644
+index 58527053c1cb..51f16346e3e4 100644
 --- a/drivers/scsi/qla2xxx/qla_target.c
 +++ b/drivers/scsi/qla2xxx/qla_target.c
-@@ -4803,6 +4803,7 @@ static int qlt_handle_login(struct scsi_qla_host *vha,
+@@ -4838,6 +4838,7 @@ static int qlt_handle_login(struct scsi_qla_host *vha,
  
  	switch (sess->disc_state) {
  	case DSC_DELETED:

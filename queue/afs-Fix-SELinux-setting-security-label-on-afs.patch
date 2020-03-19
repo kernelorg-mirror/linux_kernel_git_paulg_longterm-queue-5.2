@@ -1,4 +1,4 @@
-From bcbccaf2edcf1b76f73f890e968babef446151a4 Mon Sep 17 00:00:00 2001
+From b8c34ff56630b16de94ef5fdb71c495252cbf825 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 9 Dec 2019 15:04:45 +0000
 Subject: [PATCH] afs: Fix SELinux setting security label on /afs
@@ -18,12 +18,13 @@ Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Marc Dionne <marc.dionne@auristor.com>
 cc: selinux@vger.kernel.org
 cc: linux-security-module@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/super.c b/fs/afs/super.c
-index 488641b1a418..d9a6036b70b9 100644
+index f18911e8d770..7129fc868d68 100644
 --- a/fs/afs/super.c
 +++ b/fs/afs/super.c
-@@ -448,7 +448,6 @@ static int afs_fill_super(struct super_block *sb, struct afs_fs_context *ctx)
+@@ -447,7 +447,6 @@ static int afs_fill_super(struct super_block *sb, struct afs_fs_context *ctx)
  	/* allocate the root inode and dentry */
  	if (as->dyn_root) {
  		inode = afs_iget_pseudo_dir(sb, true);

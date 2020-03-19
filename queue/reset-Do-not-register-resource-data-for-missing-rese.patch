@@ -1,4 +1,4 @@
-From db23808615e29d9a04f96806cac56f78b0fee0ef Mon Sep 17 00:00:00 2001
+From c25f9c61651e50c776c2f5d4b8b03243d6f9cda8 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Wed, 20 Nov 2019 15:59:26 +0100
 Subject: [PATCH] reset: Do not register resource data for missing resets
@@ -13,12 +13,13 @@ Fix this by skipping NULL reset control pointers.
 
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/reset/core.c b/drivers/reset/core.c
-index c8cc8cacdade..7597c70e04d5 100644
+index 8b1e79d90e91..6a71ff94f7ca 100644
 --- a/drivers/reset/core.c
 +++ b/drivers/reset/core.c
-@@ -787,7 +787,7 @@ struct reset_control *__devm_reset_control_get(struct device *dev,
+@@ -791,7 +791,7 @@ struct reset_control *__devm_reset_control_get(struct device *dev,
  		return ERR_PTR(-ENOMEM);
  
  	rstc = __reset_control_get(dev, id, index, shared, optional, acquired);
@@ -27,7 +28,7 @@ index c8cc8cacdade..7597c70e04d5 100644
  		*ptr = rstc;
  		devres_add(dev, ptr);
  	} else {
-@@ -928,7 +928,7 @@ devm_reset_control_array_get(struct device *dev, bool shared, bool optional)
+@@ -933,7 +933,7 @@ devm_reset_control_array_get(struct device *dev, bool shared, bool optional)
  		return ERR_PTR(-ENOMEM);
  
  	rstc = of_reset_control_array_get(dev->of_node, shared, optional, true);

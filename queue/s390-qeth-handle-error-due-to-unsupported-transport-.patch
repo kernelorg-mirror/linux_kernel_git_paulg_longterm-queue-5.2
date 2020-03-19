@@ -1,4 +1,4 @@
-From 2e3d7fa5d29b7ab649fdf8f9533ae0c0888a7fac Mon Sep 17 00:00:00 2001
+From 07fd61c0383d0d583627e724a9e105568aad1474 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Wed, 18 Dec 2019 16:32:26 +0100
 Subject: [PATCH] s390/qeth: handle error due to unsupported transport mode
@@ -16,12 +16,13 @@ cmd doesn't need to wait for a timeout but gets cancelled straight away.
 Fixes: 4a71df50047f ("qeth: new qeth device driver")
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index b9a2349e4b90..bb406eacef82 100644
+index 6b8f99e7d8a8..720d750c6877 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -655,17 +655,17 @@ static int qeth_check_idx_response(struct qeth_card *card,
+@@ -676,17 +676,17 @@ static int qeth_check_idx_response(struct qeth_card *card,
  	unsigned char *buffer)
  {
  	QETH_DBF_HEX(CTRL, 2, buffer, QETH_DBF_CTRL_LEN);
@@ -45,7 +46,7 @@ index b9a2349e4b90..bb406eacef82 100644
  		}
  		return -EIO;
  	}
-@@ -742,10 +742,10 @@ static void qeth_issue_next_read_cb(struct qeth_card *card,
+@@ -792,10 +792,10 @@ static void qeth_issue_next_read_cb(struct qeth_card *card,
  	case 0:
  		break;
  	case -EIO:
@@ -58,10 +59,10 @@ index b9a2349e4b90..bb406eacef82 100644
  	}
  
 diff --git a/drivers/s390/net/qeth_core_mpc.h b/drivers/s390/net/qeth_core_mpc.h
-index 88f4dc140751..6f5290fabd2c 100644
+index f5237b7c14c4..a1c62748f006 100644
 --- a/drivers/s390/net/qeth_core_mpc.h
 +++ b/drivers/s390/net/qeth_core_mpc.h
-@@ -899,6 +899,11 @@ extern unsigned char IDX_ACTIVATE_WRITE[];
+@@ -918,6 +918,11 @@ extern unsigned char IDX_ACTIVATE_WRITE[];
  #define QETH_IDX_ACT_ERR_AUTH		0x1E
  #define QETH_IDX_ACT_ERR_AUTH_USER	0x20
  

@@ -1,4 +1,4 @@
-From 8385d756e114f2df8568e508902d5f9850817ffb Mon Sep 17 00:00:00 2001
+From 0cff5aabea37873768ba2a3fb8281f3db3b6c1e2 Mon Sep 17 00:00:00 2001
 From: Sascha Hauer <s.hauer@pengutronix.de>
 Date: Fri, 13 Dec 2019 09:04:08 +0100
 Subject: [PATCH] libata: Fix retrieving of active qcs
@@ -38,12 +38,13 @@ Signed-off-by: Sascha Hauer <s.hauer@pengutronix.de>
 Add missing export of ata_qc_get_active(), as per Pali.
 
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libata-core.c b/drivers/ata/libata-core.c
-index e9017c570bc5..6f4ab5c5b52d 100644
+index 119ab0fd3f82..9632ebe15055 100644
 --- a/drivers/ata/libata-core.c
 +++ b/drivers/ata/libata-core.c
-@@ -5329,6 +5329,30 @@ void ata_qc_complete(struct ata_queued_cmd *qc)
+@@ -5328,6 +5328,30 @@ void ata_qc_complete(struct ata_queued_cmd *qc)
  }
  
  /**
@@ -75,10 +76,10 @@ index e9017c570bc5..6f4ab5c5b52d 100644
   *	@ap: port in question
   *	@qc_active: new qc_active mask
 diff --git a/drivers/ata/sata_fsl.c b/drivers/ata/sata_fsl.c
-index 9239615d8a04..d55ee244d693 100644
+index 8e9cb198fcd1..ca6c706e9c25 100644
 --- a/drivers/ata/sata_fsl.c
 +++ b/drivers/ata/sata_fsl.c
-@@ -1280,7 +1280,7 @@ static void sata_fsl_host_intr(struct ata_port *ap)
+@@ -1278,7 +1278,7 @@ static void sata_fsl_host_intr(struct ata_port *ap)
  				     i, ioread32(hcr_base + CC),
  				     ioread32(hcr_base + CA));
  		}
@@ -88,10 +89,10 @@ index 9239615d8a04..d55ee244d693 100644
  
  	} else if ((ap->qc_active & (1ULL << ATA_TAG_INTERNAL))) {
 diff --git a/drivers/ata/sata_mv.c b/drivers/ata/sata_mv.c
-index 277f11909fc1..d7228f8e9297 100644
+index da585d2bded6..ca5634cb9c78 100644
 --- a/drivers/ata/sata_mv.c
 +++ b/drivers/ata/sata_mv.c
-@@ -2829,7 +2829,7 @@ static void mv_process_crpb_entries(struct ata_port *ap, struct mv_port_priv *pp
+@@ -2827,7 +2827,7 @@ static void mv_process_crpb_entries(struct ata_port *ap, struct mv_port_priv *pp
  	}
  
  	if (work_done) {
@@ -101,7 +102,7 @@ index 277f11909fc1..d7228f8e9297 100644
  		/* Update the software queue position index in hardware */
  		writelfl((pp->crpb_dma & EDMA_RSP_Q_BASE_LO_MASK) |
 diff --git a/drivers/ata/sata_nv.c b/drivers/ata/sata_nv.c
-index f3e62f5528bd..eb9dc14e5147 100644
+index 54bfab15c74a..fbd78cb57351 100644
 --- a/drivers/ata/sata_nv.c
 +++ b/drivers/ata/sata_nv.c
 @@ -984,7 +984,7 @@ static irqreturn_t nv_adma_interrupt(int irq, void *dev_instance)
@@ -114,10 +115,10 @@ index f3e62f5528bd..eb9dc14e5147 100644
  	}
  
 diff --git a/include/linux/libata.h b/include/linux/libata.h
-index d3bbfddf616a..2dbde119721d 100644
+index 207e7ee764ce..fa0c3dae2094 100644
 --- a/include/linux/libata.h
 +++ b/include/linux/libata.h
-@@ -1175,6 +1175,7 @@ extern unsigned int ata_do_dev_read_id(struct ata_device *dev,
+@@ -1174,6 +1174,7 @@ extern unsigned int ata_do_dev_read_id(struct ata_device *dev,
  					struct ata_taskfile *tf, u16 *id);
  extern void ata_qc_complete(struct ata_queued_cmd *qc);
  extern int ata_qc_complete_multiple(struct ata_port *ap, u64 qc_active);

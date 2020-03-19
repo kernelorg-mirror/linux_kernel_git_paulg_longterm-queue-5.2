@@ -1,4 +1,4 @@
-From 0e4f7f920a5c6bfe5e851e989f27b35a0cc7fb7e Mon Sep 17 00:00:00 2001
+From ad6950253380e46355c219057ede58162280a723 Mon Sep 17 00:00:00 2001
 From: Leo Yan <leo.yan@linaro.org>
 Date: Wed, 27 Nov 2019 22:15:43 +0800
 Subject: [PATCH] tty: serial: msm_serial: Fix lockup for sysrq and oops
@@ -22,9 +22,10 @@ Signed-off-by: Leo Yan <leo.yan@linaro.org>
 Reviewed-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Link: https://lore.kernel.org/r/20191127141544.4277-2-leo.yan@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/msm_serial.c b/drivers/tty/serial/msm_serial.c
-index 1cbae0768b1f..f6c45a796433 100644
+index 00964b6e4ac1..e0718ee5d42a 100644
 --- a/drivers/tty/serial/msm_serial.c
 +++ b/drivers/tty/serial/msm_serial.c
 @@ -1580,6 +1580,7 @@ static void __msm_console_write(struct uart_port *port, const char *s,

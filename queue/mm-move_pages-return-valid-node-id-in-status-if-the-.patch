@@ -1,4 +1,4 @@
-From e0153fc2c7606f101392b682e720a7a456d6c766 Mon Sep 17 00:00:00 2001
+From e9610671e9d80b78e88c5a1f88975f2baff79d5a Mon Sep 17 00:00:00 2001
 From: Yang Shi <yang.shi@linux.alibaba.com>
 Date: Sat, 4 Jan 2020 12:59:46 -0800
 Subject: [PATCH] mm: move_pages: return valid node id in status if the page is
@@ -81,12 +81,13 @@ Cc: Mel Gorman <mgorman@techsingularity.net>
 Cc: <stable@vger.kernel.org>	[4.17+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/migrate.c b/mm/migrate.c
-index eae1565285e3..86873b6f38a7 100644
+index dbb3b5bee4ee..6a414bb23cc9 100644
 --- a/mm/migrate.c
 +++ b/mm/migrate.c
-@@ -1512,9 +1512,11 @@ static int do_move_pages_to_node(struct mm_struct *mm,
+@@ -1522,9 +1522,11 @@ static int do_move_pages_to_node(struct mm_struct *mm,
  /*
   * Resolves the given address to a struct page, isolates it from the LRU and
   * puts it to the given pagelist.
@@ -101,7 +102,7 @@ index eae1565285e3..86873b6f38a7 100644
   */
  static int add_page_for_migration(struct mm_struct *mm, unsigned long addr,
  		int node, struct list_head *pagelist, bool migrate_all)
-@@ -1553,7 +1555,7 @@ static int add_page_for_migration(struct mm_struct *mm, unsigned long addr,
+@@ -1563,7 +1565,7 @@ static int add_page_for_migration(struct mm_struct *mm, unsigned long addr,
  	if (PageHuge(page)) {
  		if (PageHead(page)) {
  			isolate_huge_page(page, pagelist);
@@ -110,7 +111,7 @@ index eae1565285e3..86873b6f38a7 100644
  		}
  	} else {
  		struct page *head;
-@@ -1563,7 +1565,7 @@ static int add_page_for_migration(struct mm_struct *mm, unsigned long addr,
+@@ -1573,7 +1575,7 @@ static int add_page_for_migration(struct mm_struct *mm, unsigned long addr,
  		if (err)
  			goto out_putpage;
  
@@ -119,7 +120,7 @@ index eae1565285e3..86873b6f38a7 100644
  		list_add_tail(&head->lru, pagelist);
  		mod_node_page_state(page_pgdat(head),
  			NR_ISOLATED_ANON + page_is_file_cache(head),
-@@ -1640,8 +1642,17 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
+@@ -1650,8 +1652,17 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
  		 */
  		err = add_page_for_migration(mm, addr, current_node,
  				&pagelist, flags & MPOL_MF_MOVE_ALL);

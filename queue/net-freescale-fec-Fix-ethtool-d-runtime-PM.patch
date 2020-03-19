@@ -1,4 +1,4 @@
-From c72a0bc0aa19f49160330a65ab77184b5b7d131b Mon Sep 17 00:00:00 2001
+From 35ec8830ae2f12fff229cc88efcc23d439216685 Mon Sep 17 00:00:00 2001
 From: Andrew Lunn <andrew@lunn.ch>
 Date: Thu, 2 Jan 2020 15:33:34 +0100
 Subject: [PATCH] net: freescale: fec: Fix ethtool -d runtime PM
@@ -13,12 +13,13 @@ Fixes: e8fcfcd5684a ("net: fec: optimize the clock management to save power")
 Reported-by: Chris Healy <Chris.Healy@zii.aero>
 Signed-off-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fec_main.c b/drivers/net/ethernet/freescale/fec_main.c
-index 05c1899f6628..9294027e9d90 100644
+index 95731bcd066d..268eb6edab39 100644
 --- a/drivers/net/ethernet/freescale/fec_main.c
 +++ b/drivers/net/ethernet/freescale/fec_main.c
-@@ -2199,8 +2199,14 @@ static void fec_enet_get_regs(struct net_device *ndev,
+@@ -2141,8 +2141,14 @@ static void fec_enet_get_regs(struct net_device *ndev,
  {
  	struct fec_enet_private *fep = netdev_priv(ndev);
  	u32 __iomem *theregs = (u32 __iomem *)fep->hwp;
@@ -33,7 +34,7 @@ index 05c1899f6628..9294027e9d90 100644
  
  	regs->version = fec_enet_register_version;
  
-@@ -2216,6 +2222,9 @@ static void fec_enet_get_regs(struct net_device *ndev,
+@@ -2158,6 +2164,9 @@ static void fec_enet_get_regs(struct net_device *ndev,
  		off >>= 2;
  		buf[off] = readl(&theregs[off]);
  	}

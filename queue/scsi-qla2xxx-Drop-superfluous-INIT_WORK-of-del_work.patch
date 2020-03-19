@@ -1,4 +1,4 @@
-From 600954e6f2df695434887dfc6a99a098859990cf Mon Sep 17 00:00:00 2001
+From 1d354fe55d4b9f487772e2d09d31b15e1a20e2dd Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:56:53 +0300
 Subject: [PATCH] scsi: qla2xxx: Drop superfluous INIT_WORK of del_work
@@ -18,12 +18,13 @@ Tested-by: Hannes Reinecke <hare@suse.de>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_target.c b/drivers/scsi/qla2xxx/qla_target.c
-index 74cfcb13fe8a..eeb069d52f3d 100644
+index 1d410444f4e7..58527053c1cb 100644
 --- a/drivers/scsi/qla2xxx/qla_target.c
 +++ b/drivers/scsi/qla2xxx/qla_target.c
-@@ -1265,7 +1265,6 @@ void qlt_schedule_sess_for_deletion(struct fc_port *sess)
+@@ -1270,7 +1270,6 @@ void qlt_schedule_sess_for_deletion(struct fc_port *sess)
  	    "Scheduling sess %p for deletion %8phC\n",
  	    sess, sess->port_name);
  

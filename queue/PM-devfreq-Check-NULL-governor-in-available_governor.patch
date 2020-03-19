@@ -1,4 +1,4 @@
-From d68adc8f85cd757bd33c8d7b2660ad6f16f7f3dc Mon Sep 17 00:00:00 2001
+From a106b3013446488eb74f5c43ec6d162e71357be3 Mon Sep 17 00:00:00 2001
 From: Leonard Crestez <leonard.crestez@nxp.com>
 Date: Tue, 24 Sep 2019 10:26:53 +0300
 Subject: [PATCH] PM / devfreq: Check NULL governor in available_governors_show
@@ -13,12 +13,13 @@ Signed-off-by: Leonard Crestez <leonard.crestez@nxp.com>
 Reviewed-by: Matthias Kaehlcke <mka@chromium.org>
 Reviewed-by: Chanwoo Choi <cw00.choi@samsung.com>
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index b905963cea7d..60859a2400bc 100644
+index bdc7ca235211..94d4208c8abc 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -1195,7 +1195,7 @@ static ssize_t available_governors_show(struct device *d,
+@@ -1196,7 +1196,7 @@ static ssize_t available_governors_show(struct device *d,
  	 * The devfreq with immutable governor (e.g., passive) shows
  	 * only own governor.
  	 */

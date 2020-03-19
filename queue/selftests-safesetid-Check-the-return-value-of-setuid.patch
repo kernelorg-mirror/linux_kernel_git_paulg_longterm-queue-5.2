@@ -1,4 +1,4 @@
-From 295c4e21cf27ac9af542140e3e797df9e0cf7b5f Mon Sep 17 00:00:00 2001
+From 34dcc1441d1d04ec457eb57ac4d30317053350a6 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Thu, 5 Dec 2019 21:21:07 +0900
 Subject: [PATCH] selftests: safesetid: Check the return value of setuid/setgid
@@ -32,12 +32,13 @@ safesetid-test.c:216:3: warning: ignoring return value of ‘setuid’, declared
 Fixes: c67e8ec03f3f ("LSM: SafeSetID: add selftest")
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/safesetid/safesetid-test.c b/tools/testing/selftests/safesetid/safesetid-test.c
-index 8f40c6ecdad1..0c4d50644c13 100644
+index 892c8e8b1b8b..1491a0df93fc 100644
 --- a/tools/testing/selftests/safesetid/safesetid-test.c
 +++ b/tools/testing/selftests/safesetid/safesetid-test.c
-@@ -213,7 +213,8 @@ static void test_setuid(uid_t child_uid, bool expect_success)
+@@ -217,7 +217,8 @@ static void test_setuid(uid_t child_uid, bool expect_success)
  	}
  
  	if (cpid == 0) {	    /* Code executed by child */
@@ -47,7 +48,7 @@ index 8f40c6ecdad1..0c4d50644c13 100644
  		if (getuid() == child_uid)
  			exit(EXIT_SUCCESS);
  		else
-@@ -291,8 +292,10 @@ int main(int argc, char **argv)
+@@ -295,8 +296,10 @@ int main(int argc, char **argv)
  
  	// First test to make sure we can write userns mappings from a user
  	// that doesn't have any restrictions (as long as it has CAP_SETUID);
@@ -60,7 +61,7 @@ index 8f40c6ecdad1..0c4d50644c13 100644
  
  	// Take away all but setid caps
  	drop_caps(true);
-@@ -306,8 +309,10 @@ int main(int argc, char **argv)
+@@ -310,8 +313,10 @@ int main(int argc, char **argv)
  		die("test_userns failed when it should work\n");
  	}
  

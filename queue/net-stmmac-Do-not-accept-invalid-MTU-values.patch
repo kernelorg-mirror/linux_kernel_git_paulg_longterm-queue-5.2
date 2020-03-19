@@ -1,4 +1,4 @@
-From eaf4fac478077d4ed57cbca2c044c4b58a96bd98 Mon Sep 17 00:00:00 2001
+From 448e56e9901202116eb0321455f81c30dd415d59 Mon Sep 17 00:00:00 2001
 From: Jose Abreu <Jose.Abreu@synopsys.com>
 Date: Wed, 18 Dec 2019 11:17:37 +0100
 Subject: [PATCH] net: stmmac: Do not accept invalid MTU values
@@ -18,12 +18,13 @@ Changes from v2:
 Fixes: 7ac6653a085b ("stmmac: Move the STMicroelectronics driver")
 Signed-off-by: Jose Abreu <Jose.Abreu@synopsys.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index eccbf5daf9ed..8b7861909ef9 100644
+index 643f98c5df2c..471731a425bb 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -3827,12 +3827,24 @@ static void stmmac_set_rx_mode(struct net_device *dev)
+@@ -3620,12 +3620,24 @@ static void stmmac_set_rx_mode(struct net_device *dev)
  static int stmmac_change_mtu(struct net_device *dev, int new_mtu)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);

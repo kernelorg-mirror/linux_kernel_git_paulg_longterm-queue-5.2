@@ -1,4 +1,4 @@
-From db3b665dd77b34e34df00e17d7b299c98fcfb2c5 Mon Sep 17 00:00:00 2001
+From 38e0a9aafe3bbd2fa3f45427f9f07a21fc399c7c Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Fri, 6 Dec 2019 20:23:29 +0100
 Subject: [PATCH] netfilter: nft_set_rbtree: bogus lookup/get on consecutive
@@ -30,9 +30,10 @@ This patch fixes the lookup and get operations.
 Fixes: e701001e7cbe ("netfilter: nft_rbtree: allow adjacent intervals with dynamic updates")
 Fixes: ba0e4d9917b4 ("netfilter: nf_tables: get set elements via netlink")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nft_set_rbtree.c b/net/netfilter/nft_set_rbtree.c
-index 57123259452f..a9f804f7a04a 100644
+index 419d58ef802b..ef864e53d5b4 100644
 --- a/net/netfilter/nft_set_rbtree.c
 +++ b/net/netfilter/nft_set_rbtree.c
 @@ -74,8 +74,13 @@ static bool __nft_rbtree_lookup(const struct net *net, const struct nft_set *set

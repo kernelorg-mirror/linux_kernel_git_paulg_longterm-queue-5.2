@@ -1,4 +1,4 @@
-From a3cde9534ebdafe18a9bbab208df724c57e6c8e8 Mon Sep 17 00:00:00 2001
+From 795c8ed59954562e824d102f933b29da1c8add08 Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Sun, 1 Dec 2019 11:02:50 +0800
 Subject: [PATCH] regulator: core: fix regulator_register() error paths to
@@ -33,12 +33,13 @@ Cc: Mark Brown <broonie@kernel.org>
 Cc: linux-kernel@vger.kernel.org
 Link: https://lore.kernel.org/r/20191201030250.38074-1-wenyang@linux.alibaba.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index c80f3fd9532d..2c3a03cfd381 100644
+index ca9c7b0b17b1..794d2538af0b 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -4998,6 +4998,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -4837,6 +4837,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	struct regulator_dev *rdev;
  	bool dangling_cfg_gpiod = false;
  	bool dangling_of_gpiod = false;
@@ -46,7 +47,7 @@ index c80f3fd9532d..2c3a03cfd381 100644
  	struct device *dev;
  	int ret, i;
  
-@@ -5183,7 +5184,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5007,7 +5008,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	dev_set_drvdata(&rdev->dev, rdev);
  	ret = device_register(&rdev->dev);
  	if (ret != 0) {
@@ -55,7 +56,7 @@ index c80f3fd9532d..2c3a03cfd381 100644
  		goto unset_supplies;
  	}
  
-@@ -5213,7 +5214,10 @@ wash:
+@@ -5037,7 +5038,10 @@ regulator_register(const struct regulator_desc *regulator_desc,
  clean:
  	if (dangling_of_gpiod)
  		gpiod_put(config->ena_gpiod);

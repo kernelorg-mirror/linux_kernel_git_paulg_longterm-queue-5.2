@@ -1,4 +1,4 @@
-From a51d9f8fe756beac51ce26ef54195da00a260d13 Mon Sep 17 00:00:00 2001
+From 9602076b8887e7fd2863397b3e6db8a6aa2fbdf2 Mon Sep 17 00:00:00 2001
 From: David Galiffi <David.Galiffi@amd.com>
 Date: Thu, 7 Nov 2019 17:18:20 -0500
 Subject: [PATCH] drm/amd/display: Fixed kernel panic when booting with
@@ -18,12 +18,13 @@ Signed-off-by: David Galiffi <David.Galiffi@amd.com>
 Reviewed-by: Tony Cheng <Tony.Cheng@amd.com>
 Acked-by: Leo Li <sunpeng.li@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc_link.c b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-index 12ba6fdf89b7..62d8289abb4e 100644
+index 8090202171ec..3835710ad1a8 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc_link.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-@@ -372,7 +372,7 @@ bool dc_link_is_dp_sink_present(struct dc_link *link)
+@@ -367,7 +367,7 @@ bool dc_link_is_dp_sink_present(struct dc_link *link)
  
  	if (GPIO_RESULT_OK != dal_ddc_open(
  		ddc, GPIO_MODE_INPUT, GPIO_DDC_CONFIG_TYPE_MODE_I2C)) {

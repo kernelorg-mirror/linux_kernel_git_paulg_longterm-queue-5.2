@@ -1,4 +1,4 @@
-From bffc124b6fe37d0ae9b428d104efb426403bb5c9 Mon Sep 17 00:00:00 2001
+From 139b7d372b0be925294a52bc29dd857ca8c43cd8 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Fri, 6 Dec 2019 21:55:20 +0100
 Subject: [PATCH] netfilter: nf_tables: validate NFT_SET_ELEM_INTERVAL_END
@@ -10,12 +10,13 @@ whose NFT_SET_ELEM_INTERVAL_END flag is set on.
 
 Fixes: 96518518cc41 ("netfilter: add nftables")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index 062b73a83af0..0db2784fee9a 100644
+index 4d8714d78192..6acdd7efd7d3 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -4756,14 +4756,20 @@ static int nft_add_set_elem(struct nft_ctx *ctx, struct nft_set *set,
+@@ -4443,14 +4443,20 @@ static int nft_add_set_elem(struct nft_ctx *ctx, struct nft_set *set,
  		if (nla[NFTA_SET_ELEM_DATA] == NULL &&
  		    !(flags & NFT_SET_ELEM_INTERVAL_END))
  			return -EINVAL;

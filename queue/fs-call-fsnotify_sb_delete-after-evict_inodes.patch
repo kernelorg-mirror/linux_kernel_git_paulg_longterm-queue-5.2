@@ -1,4 +1,4 @@
-From 1edc8eb2e93130e36ac74ac9c80913815a57d413 Mon Sep 17 00:00:00 2001
+From 955eb72c1ae02433d70207c278df7f05d0bac5d7 Mon Sep 17 00:00:00 2001
 From: Eric Sandeen <sandeen@redhat.com>
 Date: Fri, 6 Dec 2019 10:55:59 -0600
 Subject: [PATCH] fs: call fsnotify_sb_delete after evict_inodes
@@ -24,9 +24,10 @@ fsnotify_unmount_inodes().
 Signed-off-by: Eric Sandeen <sandeen@redhat.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/notify/fsnotify.c b/fs/notify/fsnotify.c
-index 6c902c0a1a5e..46f225580009 100644
+index d53dc18a524e..ae9a4d1e4c71 100644
 --- a/fs/notify/fsnotify.c
 +++ b/fs/notify/fsnotify.c
 @@ -57,6 +57,9 @@ static void fsnotify_unmount_inodes(struct super_block *sb)
@@ -40,10 +41,10 @@ index 6c902c0a1a5e..46f225580009 100644
  		if (!atomic_read(&inode->i_count)) {
  			spin_unlock(&inode->i_lock);
 diff --git a/fs/super.c b/fs/super.c
-index cfadab2cbf35..cd352530eca9 100644
+index 2739f57515f8..691b202aa5c2 100644
 --- a/fs/super.c
 +++ b/fs/super.c
-@@ -448,10 +448,12 @@ void generic_shutdown_super(struct super_block *sb)
+@@ -444,10 +444,12 @@ void generic_shutdown_super(struct super_block *sb)
  		sync_filesystem(sb);
  		sb->s_flags &= ~SB_ACTIVE;
  

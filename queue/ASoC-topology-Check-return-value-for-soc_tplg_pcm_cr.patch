@@ -1,4 +1,4 @@
-From a3039aef52d9ffeb67e9211899cd3e8a2953a01f Mon Sep 17 00:00:00 2001
+From 0141019116f69162a6abdc7a85d379f4cf3b3952 Mon Sep 17 00:00:00 2001
 From: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Date: Mon, 9 Dec 2019 18:39:39 -0600
 Subject: [PATCH] ASoC: topology: Check return value for soc_tplg_pcm_create()
@@ -16,12 +16,13 @@ Signed-off-by: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20191210003939.15752-3-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 65c2796b6e02..b28613149b0c 100644
+index efa7026af45c..6fa9b82a5fea 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -2046,6 +2046,7 @@ static int soc_tplg_pcm_elems_load(struct soc_tplg *tplg,
+@@ -2023,6 +2023,7 @@ static int soc_tplg_pcm_elems_load(struct soc_tplg *tplg,
  	int size;
  	int i;
  	bool abi_match;
@@ -29,7 +30,7 @@ index 65c2796b6e02..b28613149b0c 100644
  
  	count = le32_to_cpu(hdr->count);
  
-@@ -2087,7 +2088,12 @@ static int soc_tplg_pcm_elems_load(struct soc_tplg *tplg,
+@@ -2064,7 +2065,12 @@ static int soc_tplg_pcm_elems_load(struct soc_tplg *tplg,
  		}
  
  		/* create the FE DAIs and DAI links */

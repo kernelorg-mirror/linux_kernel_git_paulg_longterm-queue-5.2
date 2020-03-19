@@ -1,4 +1,4 @@
-From 513dc792d6060d5ef572e43852683097a8420f56 Mon Sep 17 00:00:00 2001
+From 5deac53437dd62f723f6a6c40a0c5784be4c1935 Mon Sep 17 00:00:00 2001
 From: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Date: Wed, 4 Mar 2020 10:24:29 +0800
 Subject: [PATCH] vgacon: Fix a UAF in vgacon_invert_region
@@ -108,9 +108,10 @@ Signed-off-by: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200304022429.37738-1-zhangxiaoxu5@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/console/vgacon.c b/drivers/video/console/vgacon.c
-index de7b8382aba9..998b0de1812f 100644
+index c6b3bdbbdbc9..bfaa9ec4bc1f 100644
 --- a/drivers/video/console/vgacon.c
 +++ b/drivers/video/console/vgacon.c
 @@ -1316,6 +1316,9 @@ static int vgacon_font_get(struct vc_data *c, struct console_font *font)

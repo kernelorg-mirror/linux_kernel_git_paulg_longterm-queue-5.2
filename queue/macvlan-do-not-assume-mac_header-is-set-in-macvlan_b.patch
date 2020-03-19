@@ -1,4 +1,4 @@
-From 96cc4b69581db68efc9749ef32e9cf8e0160c509 Mon Sep 17 00:00:00 2001
+From 12ccb9238fbf1b51dce5085c0f58ed1753049724 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 6 Jan 2020 12:30:48 -0800
 Subject: [PATCH] macvlan: do not assume mac_header is set in
@@ -133,9 +133,10 @@ Fixes: b863ceb7ddce ("[NET]: Add macvlan driver")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macvlan.c b/drivers/net/macvlan.c
-index 05631d97eeb4..747c0542a53c 100644
+index 6d21c747a2b0..e5ac95dff56d 100644
 --- a/drivers/net/macvlan.c
 +++ b/drivers/net/macvlan.c
 @@ -259,7 +259,7 @@ static void macvlan_broadcast(struct sk_buff *skb,

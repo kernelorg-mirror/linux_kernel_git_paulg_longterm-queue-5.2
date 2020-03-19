@@ -1,4 +1,4 @@
-From dd4b3c83b9efac10d48a94c61372119fc555a077 Mon Sep 17 00:00:00 2001
+From 716bb4f84cfd4d0e9c5edbeda89863b9d8e4b44c Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Jan=20H=C3=B6ppner?= <hoeppner@linux.ibm.com>
 Date: Thu, 19 Dec 2019 09:43:50 +0100
 Subject: [PATCH] s390/dasd/cio: Interpret ccw_device_get_mdc return value
@@ -35,12 +35,13 @@ Acked-by: Peter Oberparleiter <oberpar@linux.ibm.com>
 Reviewed-by: Stefan Haberland <sth@linux.ibm.com>
 Signed-off-by: Stefan Haberland <sth@linux.ibm.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/block/dasd_eckd.c b/drivers/s390/block/dasd_eckd.c
-index c94184d080f8..f5622f4a2ecf 100644
+index c09039eea707..7b1a71716b54 100644
 --- a/drivers/s390/block/dasd_eckd.c
 +++ b/drivers/s390/block/dasd_eckd.c
-@@ -1128,7 +1128,8 @@ static u32 get_fcx_max_data(struct dasd_device *device)
+@@ -1135,7 +1135,8 @@ static u32 get_fcx_max_data(struct dasd_device *device)
  {
  	struct dasd_eckd_private *private = device->private;
  	int fcx_in_css, fcx_in_gneq, fcx_in_features;
@@ -50,7 +51,7 @@ index c94184d080f8..f5622f4a2ecf 100644
  
  	if (dasd_nofcx)
  		return 0;
-@@ -1142,7 +1143,7 @@ static u32 get_fcx_max_data(struct dasd_device *device)
+@@ -1149,7 +1150,7 @@ static u32 get_fcx_max_data(struct dasd_device *device)
  		return 0;
  
  	mdc = ccw_device_get_mdc(device->cdev, 0);
@@ -59,7 +60,7 @@ index c94184d080f8..f5622f4a2ecf 100644
  		dev_warn(&device->cdev->dev, "Detecting the maximum supported data size for zHPF requests failed\n");
  		return 0;
  	} else {
-@@ -1153,12 +1154,12 @@ static u32 get_fcx_max_data(struct dasd_device *device)
+@@ -1160,12 +1161,12 @@ static u32 get_fcx_max_data(struct dasd_device *device)
  static int verify_fcx_max_data(struct dasd_device *device, __u8 lpm)
  {
  	struct dasd_eckd_private *private = device->private;
@@ -75,10 +76,10 @@ index c94184d080f8..f5622f4a2ecf 100644
  				 "Detecting the maximum data size for zHPF "
  				 "requests failed (rc=%d) for a new path %x\n",
 diff --git a/drivers/s390/cio/device_ops.c b/drivers/s390/cio/device_ops.c
-index 65841af15748..ccecf6b9504e 100644
+index 4435ae0b3027..f0cae1973f78 100644
 --- a/drivers/s390/cio/device_ops.c
 +++ b/drivers/s390/cio/device_ops.c
-@@ -635,7 +635,7 @@ EXPORT_SYMBOL(ccw_device_tm_start_timeout);
+@@ -624,7 +624,7 @@ EXPORT_SYMBOL(ccw_device_tm_start_timeout);
   * @mask: mask of paths to use
   *
   * Return the number of 64K-bytes blocks all paths at least support

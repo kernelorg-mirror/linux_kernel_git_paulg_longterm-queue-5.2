@@ -1,4 +1,4 @@
-From c9655008e7845bcfdaac10a1ed8554ec167aea88 Mon Sep 17 00:00:00 2001
+From c078a3d711c1b603e8033c5814d5807bb146a5f3 Mon Sep 17 00:00:00 2001
 From: Pengcheng Yang <yangpc@wangsu.com>
 Date: Mon, 30 Dec 2019 17:54:41 +0800
 Subject: [PATCH] tcp: fix "old stuff" D-SACK causing SACK to be treated as
@@ -23,12 +23,13 @@ Fixes: fd6dad616d4f ("[TCP]: Earlier SACK block verification & simplify access t
 Signed-off-by: Pengcheng Yang <yangpc@wangsu.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 88b987ca9ebb..0238b554a1f0 100644
+index 6637b3484de6..b38eb72b8e67 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -1727,8 +1727,11 @@ tcp_sacktag_write_queue(struct sock *sk, const struct sk_buff *ack_skb,
+@@ -1721,8 +1721,11 @@ tcp_sacktag_write_queue(struct sock *sk, const struct sk_buff *ack_skb,
  		}
  
  		/* Ignore very old stuff early */

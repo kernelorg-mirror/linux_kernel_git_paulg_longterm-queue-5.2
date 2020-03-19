@@ -1,4 +1,4 @@
-From 018e0e3594f7dcd029d258e368c485e742fa9cdb Mon Sep 17 00:00:00 2001
+From 0e80b18d188e1ba0eb38ffdc8ffbbf2e4eea085b Mon Sep 17 00:00:00 2001
 From: Oded Gabbay <oded.gabbay@gmail.com>
 Date: Tue, 3 Dec 2019 10:12:10 +0200
 Subject: [PATCH] habanalabs: rate limit error msg on waiting for CS
@@ -16,12 +16,13 @@ from the driver and even soft lockup event.
 
 Signed-off-by: Oded Gabbay <oded.gabbay@gmail.com>
 Reviewed-by: Tomer Tayar <ttayar@habana.ai>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/misc/habanalabs/command_submission.c b/drivers/misc/habanalabs/command_submission.c
-index 8850f475a413..0bf08678431b 100644
+index 6fe785e26859..52fd0229c4f7 100644
 --- a/drivers/misc/habanalabs/command_submission.c
 +++ b/drivers/misc/habanalabs/command_submission.c
-@@ -824,8 +824,9 @@ int hl_cs_wait_ioctl(struct hl_fpriv *hpriv, void *data)
+@@ -764,8 +764,9 @@ int hl_cs_wait_ioctl(struct hl_fpriv *hpriv, void *data)
  	memset(args, 0, sizeof(*args));
  
  	if (rc < 0) {
@@ -34,10 +35,10 @@ index 8850f475a413..0bf08678431b 100644
  			args->out.status = HL_WAIT_CS_STATUS_INTERRUPTED;
  			rc = -EINTR;
 diff --git a/drivers/misc/habanalabs/context.c b/drivers/misc/habanalabs/context.c
-index 17db7b3dfb4c..2df6fb87e7ff 100644
+index f4c92f110a72..4d5a0454208e 100644
 --- a/drivers/misc/habanalabs/context.c
 +++ b/drivers/misc/habanalabs/context.c
-@@ -176,7 +176,7 @@ struct dma_fence *hl_ctx_get_fence(struct hl_ctx *ctx, u64 seq)
+@@ -159,7 +159,7 @@ struct dma_fence *hl_ctx_get_fence(struct hl_ctx *ctx, u64 seq)
  	spin_lock(&ctx->cs_lock);
  
  	if (seq >= ctx->cs_sequence) {

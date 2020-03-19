@@ -1,4 +1,4 @@
-From 8fabc623238e68b3ac63c0dd1657bf86c1fa33af Mon Sep 17 00:00:00 2001
+From 44bd3df8843ac1e4d1022ecc15df4ccbd2c1489c Mon Sep 17 00:00:00 2001
 From: Mike Rapoport <rppt@linux.ibm.com>
 Date: Wed, 4 Dec 2019 14:35:24 +0200
 Subject: [PATCH] powerpc: Ensure that swiotlb buffer is allocated from low
@@ -19,12 +19,13 @@ Signed-off-by: Mike Rapoport <rppt@linux.ibm.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191204123524.22919-1-rppt@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/mem.c b/arch/powerpc/mm/mem.c
-index 9488b63dfc87..617c2777926f 100644
+index 2eda1ec36f55..99fcdf73f207 100644
 --- a/arch/powerpc/mm/mem.c
 +++ b/arch/powerpc/mm/mem.c
-@@ -289,6 +289,14 @@ void __init mem_init(void)
+@@ -270,6 +270,14 @@ void __init mem_init(void)
  	BUILD_BUG_ON(MMU_PAGE_COUNT > 16);
  
  #ifdef CONFIG_SWIOTLB

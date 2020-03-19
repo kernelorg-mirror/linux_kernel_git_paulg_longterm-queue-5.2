@@ -1,4 +1,4 @@
-From 79e65c27f09683fbb50c33acab395d0ddf5302d2 Mon Sep 17 00:00:00 2001
+From e0e94427a6667def2510dce4b4c778892e38f143 Mon Sep 17 00:00:00 2001
 From: Keita Suzuki <keitasuzuki.park@sslab.ics.keio.ac.jp>
 Date: Wed, 11 Dec 2019 09:12:58 +0000
 Subject: [PATCH] tracing: Avoid memory leak in process_system_preds()
@@ -61,12 +61,13 @@ Cc: stable@vger.kernel.org
 Fixes: 404a3add43c9c ("tracing: Only add filter list when needed")
 Signed-off-by: Keita Suzuki <keitasuzuki.park@sslab.ics.keio.ac.jp>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_filter.c b/kernel/trace/trace_events_filter.c
-index c9a74f82b14a..bf44f6bbd0c3 100644
+index d5a4bda9ce7b..b878d0ec8181 100644
 --- a/kernel/trace/trace_events_filter.c
 +++ b/kernel/trace/trace_events_filter.c
-@@ -1662,7 +1662,7 @@ static int process_system_preds(struct trace_subsystem_dir *dir,
+@@ -1659,7 +1659,7 @@ static int process_system_preds(struct trace_subsystem_dir *dir,
  	parse_error(pe, FILT_ERR_BAD_SUBSYS_FILTER, 0);
  	return -EINVAL;
   fail_mem:

@@ -1,4 +1,4 @@
-From c77c0a8ac4c522638a8242fcb9de9496e3cdbb2d Mon Sep 17 00:00:00 2001
+From 81baac83691628c4d27d612c820ee37a55afdf18 Mon Sep 17 00:00:00 2001
 From: Waiman Long <longman@redhat.com>
 Date: Sat, 4 Jan 2020 13:00:15 -0800
 Subject: [PATCH] mm/hugetlb: defer freeing of huge pages if in non-task
@@ -93,9 +93,10 @@ Cc: Matthew Wilcox <willy@infradead.org>
 Cc: Andi Kleen <ak@linux.intel.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/hugetlb.c b/mm/hugetlb.c
-index ac65bb5e38ac..dd8737a94bec 100644
+index 4c842adf14e0..205acd58dbe7 100644
 --- a/mm/hugetlb.c
 +++ b/mm/hugetlb.c
 @@ -27,6 +27,7 @@
@@ -106,7 +107,7 @@ index ac65bb5e38ac..dd8737a94bec 100644
  
  #include <asm/page.h>
  #include <asm/pgtable.h>
-@@ -1136,7 +1137,7 @@ static inline void ClearPageHugeTemporary(struct page *page)
+@@ -1255,7 +1256,7 @@ static inline void ClearPageHugeTemporary(struct page *page)
  	page[2].mapping = NULL;
  }
  
@@ -115,7 +116,7 @@ index ac65bb5e38ac..dd8737a94bec 100644
  {
  	/*
  	 * Can't pass hstate in here because it is called from the
-@@ -1199,6 +1200,54 @@ void free_huge_page(struct page *page)
+@@ -1318,6 +1319,54 @@ void free_huge_page(struct page *page)
  	spin_unlock(&hugetlb_lock);
  }
  

@@ -1,4 +1,4 @@
-From 4affd79a125ac91e6a53be843ea3960a8fc00cbb Mon Sep 17 00:00:00 2001
+From fc2f6d017569bcd6e08eaf6646136ba37d0039e4 Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Sun, 24 Nov 2019 22:58:35 +0800
 Subject: [PATCH] regulator: fix use after free issue
@@ -16,12 +16,13 @@ Cc: Mark Brown <broonie@kernel.org>
 Cc: linux-kernel@vger.kernel.org
 Link: https://lore.kernel.org/r/20191124145835.25999-1-wenyang@linux.alibaba.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index 5e6c629806e4..c80f3fd9532d 100644
+index 40abd7746f51..ca9c7b0b17b1 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -1937,8 +1937,8 @@ struct regulator *_regulator_get(struct device *dev, const char *id,
+@@ -1934,8 +1934,8 @@ struct regulator *_regulator_get(struct device *dev, const char *id,
  	regulator = create_regulator(rdev, dev, id);
  	if (regulator == NULL) {
  		regulator = ERR_PTR(-ENOMEM);
@@ -31,7 +32,7 @@ index 5e6c629806e4..c80f3fd9532d 100644
  		return regulator;
  	}
  
-@@ -2059,13 +2059,13 @@ static void _regulator_put(struct regulator *regulator)
+@@ -2056,13 +2056,13 @@ static void _regulator_put(struct regulator *regulator)
  
  	rdev->open_count--;
  	rdev->exclusive = 0;

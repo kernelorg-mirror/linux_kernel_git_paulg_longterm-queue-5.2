@@ -1,4 +1,4 @@
-From af22f0c7b052c5c203207f1e5ebd6aa65f87c538 Mon Sep 17 00:00:00 2001
+From 76f54bd67865d1c1dd376e21155c68a95254b7d8 Mon Sep 17 00:00:00 2001
 From: Roman Bolshakov <r.bolshakov@yadro.com>
 Date: Mon, 25 Nov 2019 19:57:01 +0300
 Subject: [PATCH] scsi: qla2xxx: Ignore PORT UPDATE after N2N PLOGI
@@ -19,12 +19,13 @@ Reviewed-by: Hannes Reinecke <hare@suse.de>
 Tested-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_mbx.c b/drivers/scsi/qla2xxx/qla_mbx.c
-index 0cf94f05f008..b7c1108c48e2 100644
+index 24ca1bcb6f7f..fea46fb3d3e2 100644
 --- a/drivers/scsi/qla2xxx/qla_mbx.c
 +++ b/drivers/scsi/qla2xxx/qla_mbx.c
-@@ -3921,6 +3921,7 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
+@@ -3918,6 +3918,7 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
  					vha->d_id.b24 = 0;
  					vha->d_id.b.al_pa = 1;
  					ha->flags.n2n_bigger = 1;
@@ -32,7 +33,7 @@ index 0cf94f05f008..b7c1108c48e2 100644
  
  					id.b.al_pa = 2;
  					ql_dbg(ql_dbg_async, vha, 0x5075,
-@@ -3931,6 +3932,7 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
+@@ -3928,6 +3929,7 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
  					    "Format 1: Remote login - Waiting for WWPN %8phC.\n",
  					    rptid_entry->u.f1.port_name);
  					ha->flags.n2n_bigger = 0;
@@ -40,7 +41,7 @@ index 0cf94f05f008..b7c1108c48e2 100644
  				}
  				qla24xx_post_newsess_work(vha, &id,
  				    rptid_entry->u.f1.port_name,
-@@ -3942,7 +3944,6 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
+@@ -3939,7 +3941,6 @@ qla24xx_report_id_acquisition(scsi_qla_host_t *vha,
  			/* if our portname is higher then initiate N2N login */
  
  			set_bit(N2N_LOGIN_NEEDED, &vha->dpc_flags);

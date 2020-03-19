@@ -1,4 +1,4 @@
-From 8c62ed27a12c00e3db1c9f04bc0f272bdbb06734 Mon Sep 17 00:00:00 2001
+From 0c8fb0800a4f853b5c9b9cbb596fa8da908766ac Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Thu, 2 Jan 2020 05:31:22 -0800
 Subject: [PATCH] apparmor: fix aa_xattrs_match() may sleep while holding a RCU
@@ -19,12 +19,13 @@ Fixes: 8e51f9087f40 ("apparmor: Add support for attaching profiles via xattr, pr
 Reported-by: Jia-Ju Bai <baijiaju1990@gmail.com>
 Reported-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/apparmorfs.c b/security/apparmor/apparmorfs.c
-index 09996f2552ee..47aff8700547 100644
+index 66d0b4245ef6..86962706f0f7 100644
 --- a/security/apparmor/apparmorfs.c
 +++ b/security/apparmor/apparmorfs.c
-@@ -623,7 +623,7 @@ static __poll_t ns_revision_poll(struct file *file, poll_table *pt)
+@@ -583,7 +583,7 @@ static __poll_t ns_revision_poll(struct file *file, poll_table *pt)
  
  void __aa_bump_ns_revision(struct aa_ns *ns)
  {
@@ -34,7 +35,7 @@ index 09996f2552ee..47aff8700547 100644
  }
  
 diff --git a/security/apparmor/domain.c b/security/apparmor/domain.c
-index 9be7ccb8379e..6ceb74e0f789 100644
+index 9e0492795267..039ca71872ce 100644
 --- a/security/apparmor/domain.c
 +++ b/security/apparmor/domain.c
 @@ -317,6 +317,7 @@ static int aa_xattrs_match(const struct linux_binprm *bprm,
@@ -45,7 +46,7 @@ index 9be7ccb8379e..6ceb74e0f789 100644
  
  	/* transition from exec match to xattr set */
  	state = aa_dfa_null_transition(profile->xmatch, state);
-@@ -361,10 +362,11 @@ out:
+@@ -361,10 +362,11 @@ static int aa_xattrs_match(const struct linux_binprm *bprm,
  }
  
  /**
@@ -59,7 +60,7 @@ index 9be7ccb8379e..6ceb74e0f789 100644
   * @info - info message if there was an error (NOT NULL)
   *
   * Do a linear search on the profiles in the list.  There is a matching
-@@ -374,12 +376,11 @@ out:
+@@ -374,12 +376,11 @@ static int aa_xattrs_match(const struct linux_binprm *bprm,
   *
   * Requires: @head not be shared or have appropriate locks held
   *
@@ -180,10 +181,10 @@ index 9be7ccb8379e..6ceb74e0f789 100644
  
  static const char *next_name(int xtype, const char *name)
 diff --git a/security/apparmor/policy.c b/security/apparmor/policy.c
-index 03104830c913..269f2f53c0b1 100644
+index ade333074c8e..06355717ee84 100644
 --- a/security/apparmor/policy.c
 +++ b/security/apparmor/policy.c
-@@ -1125,8 +1125,8 @@ ssize_t aa_remove_profiles(struct aa_ns *policy_ns, struct aa_label *subj,
+@@ -1124,8 +1124,8 @@ ssize_t aa_remove_profiles(struct aa_ns *policy_ns, struct aa_label *subj,
  	if (!name) {
  		/* remove namespace - can only happen if fqname[0] == ':' */
  		mutex_lock_nested(&ns->parent->lock, ns->level);
@@ -193,7 +194,7 @@ index 03104830c913..269f2f53c0b1 100644
  		mutex_unlock(&ns->parent->lock);
  	} else {
  		/* remove profile */
-@@ -1138,9 +1138,9 @@ ssize_t aa_remove_profiles(struct aa_ns *policy_ns, struct aa_label *subj,
+@@ -1137,9 +1137,9 @@ ssize_t aa_remove_profiles(struct aa_ns *policy_ns, struct aa_label *subj,
  			goto fail_ns_lock;
  		}
  		name = profile->base.hname;

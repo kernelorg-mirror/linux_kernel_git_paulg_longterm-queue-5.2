@@ -1,4 +1,4 @@
-From 84b032dbfdf1c139cd2b864e43959510646975f8 Mon Sep 17 00:00:00 2001
+From 854d54b2ab70a258bb031a59fcf80963336bede9 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Tue, 10 Dec 2019 10:53:44 -0800
 Subject: [PATCH] ata: libahci_platform: Export again
@@ -19,9 +19,10 @@ Cc: stable@vger.kernel.org
 Reviewed-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libahci_platform.c b/drivers/ata/libahci_platform.c
-index 8befce036af8..129556fcf6be 100644
+index c25cdbf817f1..2cb16817e540 100644
 --- a/drivers/ata/libahci_platform.c
 +++ b/drivers/ata/libahci_platform.c
 @@ -43,7 +43,7 @@ EXPORT_SYMBOL_GPL(ahci_platform_ops);
@@ -33,7 +34,7 @@ index 8befce036af8..129556fcf6be 100644
  {
  	int rc, i;
  
-@@ -74,6 +74,7 @@ disable_phys:
+@@ -74,6 +74,7 @@ static int ahci_platform_enable_phys(struct ahci_host_priv *hpriv)
  	}
  	return rc;
  }
@@ -41,7 +42,7 @@ index 8befce036af8..129556fcf6be 100644
  
  /**
   * ahci_platform_disable_phys - Disable PHYs
-@@ -81,7 +82,7 @@ disable_phys:
+@@ -81,7 +82,7 @@ static int ahci_platform_enable_phys(struct ahci_host_priv *hpriv)
   *
   * This function disables all PHYs found in hpriv->phys.
   */

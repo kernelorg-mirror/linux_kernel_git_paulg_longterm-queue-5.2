@@ -1,4 +1,4 @@
-From 9bbd917e0bec9aebdbd0c8dbc966caec15eb33e9 Mon Sep 17 00:00:00 2001
+From 5a7159e84a33f99fd80f640c70c7bc3011a36579 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 7 Jan 2020 01:42:24 -0800
 Subject: [PATCH] vlan: fix memory leak in vlan_dev_set_egress_priority
@@ -49,6 +49,7 @@ Fixe: 07b5b17e157b ("[VLAN]: Use rtnl_link API")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/8021q/vlan.h b/net/8021q/vlan.h
 index c46daf09a501..bb7ec1a3915d 100644
@@ -63,10 +64,10 @@ index c46daf09a501..bb7ec1a3915d 100644
  			      struct net_device *real_dev);
  
 diff --git a/net/8021q/vlan_dev.c b/net/8021q/vlan_dev.c
-index e5bff5cc6f97..2a78da4072de 100644
+index a0b2d8b9def7..2ab1107ef19f 100644
 --- a/net/8021q/vlan_dev.c
 +++ b/net/8021q/vlan_dev.c
-@@ -586,7 +586,8 @@ static int vlan_dev_init(struct net_device *dev)
+@@ -617,7 +617,8 @@ static int vlan_dev_init(struct net_device *dev)
  	return 0;
  }
  

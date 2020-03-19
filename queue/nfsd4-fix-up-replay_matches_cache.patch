@@ -1,4 +1,4 @@
-From 6e73e92b155c868ff7fce9d108839668caf1d9be Mon Sep 17 00:00:00 2001
+From fee3fa6777c76e70245cb74efb057fa213d07dd2 Mon Sep 17 00:00:00 2001
 From: Scott Mayhew <smayhew@redhat.com>
 Date: Wed, 9 Oct 2019 15:11:37 -0400
 Subject: [PATCH] nfsd4: fix up replay_matches_cache()
@@ -17,12 +17,13 @@ fixing a problem then that suggests there's a client bug.
 Fixes: 53da6a53e1d4 ("nfsd4: catch some false session retries")
 Signed-off-by: Scott Mayhew <smayhew@redhat.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4state.c b/fs/nfsd/nfs4state.c
-index befcafc43c74..369e574c5092 100644
+index 1a0cdeb3b875..a9ca774ae7b1 100644
 --- a/fs/nfsd/nfs4state.c
 +++ b/fs/nfsd/nfs4state.c
-@@ -3548,12 +3548,17 @@ static bool replay_matches_cache(struct svc_rqst *rqstp,
+@@ -3128,12 +3128,17 @@ static bool replay_matches_cache(struct svc_rqst *rqstp,
  	    (bool)seq->cachethis)
  		return false;
  	/*

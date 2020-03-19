@@ -1,4 +1,4 @@
-From 84029fd04c201a4c7e0b07ba262664900f47c6f5 Mon Sep 17 00:00:00 2001
+From 992ace5c5b5684f4e96beed4adec0e1cbf116666 Mon Sep 17 00:00:00 2001
 From: Shakeel Butt <shakeelb@google.com>
 Date: Sat, 4 Jan 2020 12:59:43 -0800
 Subject: [PATCH] memcg: account security cred as well to kmemcg
@@ -27,12 +27,13 @@ Cc: Johannes Weiner <hannes@cmpxchg.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cred.c b/kernel/cred.c
-index c0a4c12d38b2..9ed51b70ed80 100644
+index 153ae369e024..7cfd1db529d4 100644
 --- a/kernel/cred.c
 +++ b/kernel/cred.c
-@@ -223,7 +223,7 @@ struct cred *cred_alloc_blank(void)
+@@ -218,7 +218,7 @@ struct cred *cred_alloc_blank(void)
  	new->magic = CRED_MAGIC;
  #endif
  
@@ -41,7 +42,7 @@ index c0a4c12d38b2..9ed51b70ed80 100644
  		goto error;
  
  	return new;
-@@ -282,7 +282,7 @@ struct cred *prepare_creds(void)
+@@ -277,7 +277,7 @@ struct cred *prepare_creds(void)
  	new->security = NULL;
  #endif
  
@@ -50,7 +51,7 @@ index c0a4c12d38b2..9ed51b70ed80 100644
  		goto error;
  	validate_creds(new);
  	return new;
-@@ -715,7 +715,7 @@ struct cred *prepare_kernel_cred(struct task_struct *daemon)
+@@ -706,7 +706,7 @@ struct cred *prepare_kernel_cred(struct task_struct *daemon)
  #ifdef CONFIG_SECURITY
  	new->security = NULL;
  #endif

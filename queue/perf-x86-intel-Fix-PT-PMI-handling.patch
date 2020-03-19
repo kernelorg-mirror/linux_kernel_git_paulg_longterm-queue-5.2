@@ -1,4 +1,4 @@
-From 92ca7da4bdc24d63bb0bcd241c11441ddb63b80a Mon Sep 17 00:00:00 2001
+From 1bfd492dff8549b89daca4258dc616a0575b10c0 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Tue, 10 Dec 2019 12:51:01 +0200
 Subject: [PATCH] perf/x86/intel: Fix PT PMI handling
@@ -26,12 +26,13 @@ Cc: Jiri Olsa <jolsa@kernel.org>
 Cc: Ingo Molnar <mingo@redhat.com>
 Cc: Arnaldo Carvalho de Melo <acme@redhat.com>
 Link: https://lkml.kernel.org/r/20191210105101.77210-1-alexander.shishkin@linux.intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/events/core.c b/arch/x86/events/core.c
-index 84fe1becbe26..f118af9f0718 100644
+index 3cd94a21bd53..bfcb077503e6 100644
 --- a/arch/x86/events/core.c
 +++ b/arch/x86/events/core.c
-@@ -376,7 +376,7 @@ int x86_add_exclusive(unsigned int what)
+@@ -375,7 +375,7 @@ int x86_add_exclusive(unsigned int what)
  	 * LBR and BTS are still mutually exclusive.
  	 */
  	if (x86_pmu.lbr_pt_coexist && what == x86_lbr_exclusive_pt)
@@ -40,7 +41,7 @@ index 84fe1becbe26..f118af9f0718 100644
  
  	if (!atomic_inc_not_zero(&x86_pmu.lbr_exclusive[what])) {
  		mutex_lock(&pmc_reserve_mutex);
-@@ -388,6 +388,7 @@ int x86_add_exclusive(unsigned int what)
+@@ -387,6 +387,7 @@ int x86_add_exclusive(unsigned int what)
  		mutex_unlock(&pmc_reserve_mutex);
  	}
  
@@ -48,7 +49,7 @@ index 84fe1becbe26..f118af9f0718 100644
  	atomic_inc(&active_events);
  	return 0;
  
-@@ -398,11 +399,15 @@ fail_unlock:
+@@ -397,11 +398,15 @@ int x86_add_exclusive(unsigned int what)
  
  void x86_del_exclusive(unsigned int what)
  {

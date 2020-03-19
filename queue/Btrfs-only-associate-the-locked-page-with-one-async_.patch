@@ -1,4 +1,4 @@
-From 1d53c9e6723022b12e4a5ed4b141f67c834b7f6f Mon Sep 17 00:00:00 2001
+From 3d214a4fb55c279617c046f97c45159646b81c4f Mon Sep 17 00:00:00 2001
 From: Chris Mason <clm@fb.com>
 Date: Wed, 10 Jul 2019 12:28:16 -0700
 Subject: [PATCH] Btrfs: only associate the locked page with one async_chunk
@@ -110,12 +110,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Chris Mason <clm@fb.com>
 [ update changelog from mail thread discussion ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index 0f1d917c8bb3..4e550a3e7e34 100644
+index 927bb4ce3fa1..5be8b876990f 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -1909,7 +1909,7 @@ static int __process_pages_contig(struct address_space *mapping,
+@@ -1838,7 +1838,7 @@ static int __process_pages_contig(struct address_space *mapping,
  			if (page_ops & PAGE_SET_PRIVATE2)
  				SetPagePrivate2(pages[i]);
  
@@ -125,10 +126,10 @@ index 0f1d917c8bb3..4e550a3e7e34 100644
  				pages_locked++;
  				continue;
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 42d1be32b2d9..861105e11b37 100644
+index 047188759cc4..25515b097125 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -712,10 +712,12 @@ cleanup_and_bail_uncompressed:
+@@ -701,10 +701,12 @@ static noinline void compress_file_range(struct async_chunk *async_chunk,
  	 * to our extent and set things up for the async work queue to run
  	 * cow_file_range to do the normal delalloc dance.
  	 */
@@ -143,7 +144,7 @@ index 42d1be32b2d9..861105e11b37 100644
  
  	if (redirty)
  		extent_range_redirty_for_io(inode, start, end);
-@@ -795,7 +797,7 @@ retry:
+@@ -794,7 +796,7 @@ static noinline void submit_compressed_extents(struct async_chunk *async_chunk)
  						  async_extent->start +
  						  async_extent->ram_size - 1,
  						  WB_SYNC_ALL);
@@ -152,7 +153,7 @@ index 42d1be32b2d9..861105e11b37 100644
  				unlock_page(async_chunk->locked_page);
  			kfree(async_extent);
  			cond_resched();
-@@ -1264,10 +1266,25 @@ static int cow_file_range_async(struct inode *inode, struct page *locked_page,
+@@ -1271,10 +1273,25 @@ static int cow_file_range_async(struct inode *inode, struct page *locked_page,
  		async_chunk[i].inode = inode;
  		async_chunk[i].start = start;
  		async_chunk[i].end = cur_end;

@@ -1,4 +1,4 @@
-From 6412bb396a63f28de994b1480edf8e4caf4aa494 Mon Sep 17 00:00:00 2001
+From e59b9e3ad09b3fd959cfbb6a13a9072f653a8564 Mon Sep 17 00:00:00 2001
 From: Eli Cohen <eli@mellanox.com>
 Date: Wed, 11 Dec 2019 09:17:40 +0200
 Subject: [PATCH] net/mlx5e: Fix hairpin RSS table size
@@ -17,12 +17,13 @@ Fixes: a795d8db2a6d ("net/mlx5e: Support RSS for IP-in-IP and IPv6 tunneled pack
 Signed-off-by: Eli Cohen <eli@mellanox.com>
 Signed-off-by: Mark Bloch <markb@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en/fs.h b/drivers/net/ethernet/mellanox/mlx5/core/en/fs.h
-index 68d593074f6c..d48292ccda29 100644
+index be5961ff24cc..ef78be441d35 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en/fs.h
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en/fs.h
-@@ -122,6 +122,22 @@ enum {
+@@ -113,6 +113,22 @@ enum {
  #endif
  };
  
@@ -46,10 +47,10 @@ index 68d593074f6c..d48292ccda29 100644
  
  struct mlx5e_ethtool_table {
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_fs.c b/drivers/net/ethernet/mellanox/mlx5/core/en_fs.c
-index 15b7f0f1427c..73d3dc07331f 100644
+index 76cc10e44080..8a37efb26d68 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_fs.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_fs.c
-@@ -904,22 +904,6 @@ del_rules:
+@@ -854,22 +854,6 @@ static int mlx5e_generate_ttc_table_rules(struct mlx5e_priv *priv,
  	return err;
  }
  
@@ -73,10 +74,10 @@ index 15b7f0f1427c..73d3dc07331f 100644
  					 bool use_ipv)
  {
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tc.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tc.c
-index fe83886f5435..024e1cddfd0e 100644
+index 57f738a0124a..235d981bd90f 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tc.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tc.c
-@@ -592,7 +592,7 @@ static void mlx5e_hairpin_set_ttc_params(struct mlx5e_hairpin *hp,
+@@ -439,7 +439,7 @@ static void mlx5e_hairpin_set_ttc_params(struct mlx5e_hairpin *hp,
  	for (tt = 0; tt < MLX5E_NUM_INDIR_TIRS; tt++)
  		ttc_params->indir_tirn[tt] = hp->indir_tirn[tt];
  

@@ -1,4 +1,4 @@
-From 863fbae929c7a5b64e96b8a3ffb34a29eefb9f8f Mon Sep 17 00:00:00 2001
+From 3842b9737d061cbca968fb4b192cb2aef74d641b Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Thu, 14 Nov 2019 15:15:26 -0800
 Subject: [PATCH] nvme_fc: add module to ops template to allow module
@@ -24,12 +24,13 @@ Acked-by: Himanshu Madhani <hmadhani@marvell.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/fc.c b/drivers/nvme/host/fc.c
-index 13cb00e56cac..d61439f8f5a9 100644
+index dd8169bbf0d2..20495c804882 100644
 --- a/drivers/nvme/host/fc.c
 +++ b/drivers/nvme/host/fc.c
-@@ -342,7 +342,8 @@ nvme_fc_register_localport(struct nvme_fc_port_info *pinfo,
+@@ -337,7 +337,8 @@ nvme_fc_register_localport(struct nvme_fc_port_info *pinfo,
  	    !template->ls_req || !template->fcp_io ||
  	    !template->ls_abort || !template->fcp_abort ||
  	    !template->max_hw_queues || !template->max_sgl_segments ||
@@ -39,7 +40,7 @@ index 13cb00e56cac..d61439f8f5a9 100644
  		ret = -EINVAL;
  		goto out_reghost_failed;
  	}
-@@ -2015,6 +2016,7 @@ nvme_fc_ctrl_free(struct kref *ref)
+@@ -1987,6 +1988,7 @@ nvme_fc_ctrl_free(struct kref *ref)
  {
  	struct nvme_fc_ctrl *ctrl =
  		container_of(ref, struct nvme_fc_ctrl, ref);
@@ -47,7 +48,7 @@ index 13cb00e56cac..d61439f8f5a9 100644
  	unsigned long flags;
  
  	if (ctrl->ctrl.tagset) {
-@@ -2041,6 +2043,7 @@ nvme_fc_ctrl_free(struct kref *ref)
+@@ -2012,6 +2014,7 @@ nvme_fc_ctrl_free(struct kref *ref)
  	if (ctrl->ctrl.opts)
  		nvmf_free_options(ctrl->ctrl.opts);
  	kfree(ctrl);
@@ -55,7 +56,7 @@ index 13cb00e56cac..d61439f8f5a9 100644
  }
  
  static void
-@@ -3059,10 +3062,15 @@ nvme_fc_init_ctrl(struct device *dev, struct nvmf_ctrl_options *opts,
+@@ -3031,10 +3034,15 @@ nvme_fc_init_ctrl(struct device *dev, struct nvmf_ctrl_options *opts,
  		goto out_fail;
  	}
  
@@ -72,7 +73,7 @@ index 13cb00e56cac..d61439f8f5a9 100644
  	}
  
  	ctrl->ctrl.opts = opts;
-@@ -3215,6 +3223,8 @@ out_free_queues:
+@@ -3179,6 +3187,8 @@ nvme_fc_init_ctrl(struct device *dev, struct nvmf_ctrl_options *opts,
  out_free_ida:
  	put_device(ctrl->dev);
  	ida_simple_remove(&nvme_fc_ctrl_cnt, ctrl->cnum);
@@ -82,10 +83,10 @@ index 13cb00e56cac..d61439f8f5a9 100644
  	kfree(ctrl);
  out_fail:
 diff --git a/drivers/nvme/target/fcloop.c b/drivers/nvme/target/fcloop.c
-index b50b53db3746..1c50af6219f3 100644
+index 381b5a90c48b..0062e13a3634 100644
 --- a/drivers/nvme/target/fcloop.c
 +++ b/drivers/nvme/target/fcloop.c
-@@ -850,6 +850,7 @@ fcloop_targetport_delete(struct nvmet_fc_target_port *targetport)
+@@ -814,6 +814,7 @@ fcloop_targetport_delete(struct nvmet_fc_target_port *targetport)
  #define FCLOOP_DMABOUND_4G		0xFFFFFFFF
  
  static struct nvme_fc_port_template fctemplate = {
@@ -94,10 +95,10 @@ index b50b53db3746..1c50af6219f3 100644
  	.remoteport_delete	= fcloop_remoteport_delete,
  	.create_queue		= fcloop_create_queue,
 diff --git a/drivers/scsi/lpfc/lpfc_nvme.c b/drivers/scsi/lpfc/lpfc_nvme.c
-index a227e36cbdc2..8e0f03ef346b 100644
+index 9d99cb915390..f229f2142760 100644
 --- a/drivers/scsi/lpfc/lpfc_nvme.c
 +++ b/drivers/scsi/lpfc/lpfc_nvme.c
-@@ -1976,6 +1976,8 @@ out_unlock:
+@@ -1913,6 +1913,8 @@ lpfc_nvme_fcp_abort(struct nvme_fc_local_port *pnvme_lport,
  
  /* Declare and initialization an instance of the FC NVME template. */
  static struct nvme_fc_port_template lpfc_nvme_template = {
@@ -107,10 +108,10 @@ index a227e36cbdc2..8e0f03ef346b 100644
  	.localport_delete  = lpfc_nvme_localport_delete,
  	.remoteport_delete = lpfc_nvme_remoteport_delete,
 diff --git a/drivers/scsi/qla2xxx/qla_nvme.c b/drivers/scsi/qla2xxx/qla_nvme.c
-index 6cc19e060afc..6e4d71302534 100644
+index 22e3fba28e51..eb3549a4269c 100644
 --- a/drivers/scsi/qla2xxx/qla_nvme.c
 +++ b/drivers/scsi/qla2xxx/qla_nvme.c
-@@ -610,6 +610,7 @@ static void qla_nvme_remoteport_delete(struct nvme_fc_remote_port *rport)
+@@ -568,6 +568,7 @@ static void qla_nvme_remoteport_delete(struct nvme_fc_remote_port *rport)
  }
  
  static struct nvme_fc_port_template qla_nvme_fc_transport = {
@@ -119,10 +120,10 @@ index 6cc19e060afc..6e4d71302534 100644
  	.remoteport_delete = qla_nvme_remoteport_delete,
  	.create_queue   = qla_nvme_alloc_queue,
 diff --git a/include/linux/nvme-fc-driver.h b/include/linux/nvme-fc-driver.h
-index 10f81629b9ce..6d0d70f3219c 100644
+index c48e96436f56..268cb684c822 100644
 --- a/include/linux/nvme-fc-driver.h
 +++ b/include/linux/nvme-fc-driver.h
-@@ -270,6 +270,8 @@ struct nvme_fc_remote_port {
+@@ -268,6 +268,8 @@ struct nvme_fc_remote_port {
   *
   * Host/Initiator Transport Entrypoints/Parameters:
   *
@@ -131,7 +132,7 @@ index 10f81629b9ce..6d0d70f3219c 100644
   * @localport_delete:  The LLDD initiates deletion of a localport via
   *       nvme_fc_deregister_localport(). However, the teardown is
   *       asynchronous. This routine is called upon the completion of the
-@@ -383,6 +385,8 @@ struct nvme_fc_remote_port {
+@@ -381,6 +383,8 @@ struct nvme_fc_remote_port {
   *       Value is Mandatory. Allowed to be zero.
   */
  struct nvme_fc_port_template {

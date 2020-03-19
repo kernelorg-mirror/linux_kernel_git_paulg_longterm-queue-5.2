@@ -1,4 +1,4 @@
-From 6956eb33abb5deab2cd916b4c31226b57736bc3c Mon Sep 17 00:00:00 2001
+From 918a5547ffcb83d62ab285c4dabefefc5132a574 Mon Sep 17 00:00:00 2001
 From: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Date: Thu, 28 Nov 2019 11:25:31 +0100
 Subject: [PATCH] clk: at91: fix possible deadlock
@@ -21,6 +21,7 @@ Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Link: https://lkml.kernel.org/r/20191128102531.817549-1-alexandre.belloni@bootlin.com
 Tested-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/at91/at91sam9260.c b/drivers/clk/at91/at91sam9260.c
 index 0aabe49aed09..a9d4234758d7 100644
@@ -75,7 +76,7 @@ index 0b03cfae3a9d..b71515acdec1 100644
  		return PTR_ERR(pmcreg);
  
 diff --git a/drivers/clk/at91/sama5d2.c b/drivers/clk/at91/sama5d2.c
-index 0de1108737db..ff7e3f727082 100644
+index 6509d0934804..6925a0089cb3 100644
 --- a/drivers/clk/at91/sama5d2.c
 +++ b/drivers/clk/at91/sama5d2.c
 @@ -162,7 +162,7 @@ static void __init sama5d2_pmc_setup(struct device_node *np)

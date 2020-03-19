@@ -1,4 +1,4 @@
-From 14c73bd344da60abaf7da3ea2e7733ddda35bbac Mon Sep 17 00:00:00 2001
+From f2a4e31589a8540901da43ffd8ae1e92f3e39e8f Mon Sep 17 00:00:00 2001
 From: Srikar Dronamraju <srikar@linux.vnet.ibm.com>
 Date: Thu, 5 Dec 2019 14:02:17 +0530
 Subject: [PATCH] powerpc/vcpu: Assume dedicated processors as non-preempt
@@ -110,9 +110,10 @@ Tested-by: Parth Shah <parth@linux.ibm.com>
 [mpe: Move the key and setting of the key to pseries/setup.c]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191213035036.6913-1-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/spinlock.h b/arch/powerpc/include/asm/spinlock.h
-index e9a960e28f3c..cac95a3f30c2 100644
+index a47f827bc5f1..897f26f45b4f 100644
 --- a/arch/powerpc/include/asm/spinlock.h
 +++ b/arch/powerpc/include/asm/spinlock.h
 @@ -36,10 +36,12 @@
@@ -130,10 +131,10 @@ index e9a960e28f3c..cac95a3f30c2 100644
  	return !!(be32_to_cpu(lppaca_of(cpu).yield_count) & 1);
  }
 diff --git a/arch/powerpc/platforms/pseries/setup.c b/arch/powerpc/platforms/pseries/setup.c
-index 0a40201f315f..0c8421dd01ab 100644
+index cc682759feae..c0a87b1cee24 100644
 --- a/arch/powerpc/platforms/pseries/setup.c
 +++ b/arch/powerpc/platforms/pseries/setup.c
-@@ -74,6 +74,9 @@
+@@ -71,6 +71,9 @@
  #include "pseries.h"
  #include "../../../../drivers/pci/pci.h"
  
@@ -143,7 +144,7 @@ index 0a40201f315f..0c8421dd01ab 100644
  int CMO_PrPSP = -1;
  int CMO_SecPSP = -1;
  unsigned long CMO_PageSize = (ASM_CONST(1) << IOMMU_PAGE_SHIFT_4K);
-@@ -758,6 +761,10 @@ static void __init pSeries_setup_arch(void)
+@@ -780,6 +783,10 @@ static void __init pSeries_setup_arch(void)
  
  	if (firmware_has_feature(FW_FEATURE_LPAR)) {
  		vpa_init(boot_cpuid);

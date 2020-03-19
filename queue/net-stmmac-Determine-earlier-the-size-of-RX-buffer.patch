@@ -1,4 +1,4 @@
-From 5d626c879e238be9585bd59a61eb606c9408178a Mon Sep 17 00:00:00 2001
+From 0df1845e396e0cceabd718a50c2a4a5f23d163c1 Mon Sep 17 00:00:00 2001
 From: Jose Abreu <Jose.Abreu@synopsys.com>
 Date: Wed, 18 Dec 2019 11:17:36 +0100
 Subject: [PATCH] net: stmmac: Determine earlier the size of RX buffer
@@ -15,12 +15,13 @@ Changes from v2:
 Fixes: 67afd6d1cfdf ("net: stmmac: Add Split Header support and enable it in XGMAC cores")
 Signed-off-by: Jose Abreu <Jose.Abreu@synopsys.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index bbc65bd332a8..eccbf5daf9ed 100644
+index 6223de409be4..643f98c5df2c 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -1293,19 +1293,9 @@ static int init_dma_rx_desc_rings(struct net_device *dev, gfp_t flags)
+@@ -1281,19 +1281,9 @@ static int init_dma_rx_desc_rings(struct net_device *dev, gfp_t flags)
  	struct stmmac_priv *priv = netdev_priv(dev);
  	u32 rx_count = priv->plat->rx_queues_to_use;
  	int ret = -ENOMEM;
@@ -40,7 +41,7 @@ index bbc65bd332a8..eccbf5daf9ed 100644
  	/* RX INITIALIZATION */
  	netif_dbg(priv, probe, priv->dev,
  		  "SKB addresses:\nskb\t\tskb data\tdma data\n");
-@@ -1347,8 +1337,6 @@ static int init_dma_rx_desc_rings(struct net_device *dev, gfp_t flags)
+@@ -1339,8 +1329,6 @@ static int init_dma_rx_desc_rings(struct net_device *dev, gfp_t flags)
  		}
  	}
  
@@ -49,7 +50,7 @@ index bbc65bd332a8..eccbf5daf9ed 100644
  	return 0;
  
  err_init_rx_buffers:
-@@ -2658,6 +2646,7 @@ static void stmmac_hw_teardown(struct net_device *dev)
+@@ -2607,6 +2595,7 @@ static void stmmac_hw_teardown(struct net_device *dev)
  static int stmmac_open(struct net_device *dev)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
@@ -57,7 +58,7 @@ index bbc65bd332a8..eccbf5daf9ed 100644
  	u32 chan;
  	int ret;
  
-@@ -2677,7 +2666,16 @@ static int stmmac_open(struct net_device *dev)
+@@ -2626,7 +2615,16 @@ static int stmmac_open(struct net_device *dev)
  	memset(&priv->xstats, 0, sizeof(struct stmmac_extra_stats));
  	priv->xstats.threshold = tc;
  

@@ -1,4 +1,4 @@
-From 52525b7a3cf82adec5c6cf0ecbd23ff228badc94 Mon Sep 17 00:00:00 2001
+From 9314eb0dd76b2002f5f5dcedde3a21a50beed9a6 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Fri, 18 Oct 2019 15:38:47 +0800
 Subject: [PATCH] PCI: Add a helper to check Power Resource Requirements _PR3
@@ -15,12 +15,13 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Acked-by: Bjorn Helgaas <bhelgaas@google.com>
 Link: https://lore.kernel.org/r/20191018073848.14590-1-kai.heng.feng@canonical.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index e7982af9a5d8..1df99d9e350e 100644
+index 42922dae29be..58c945caa438 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -5856,6 +5856,24 @@ int pci_set_vga_state(struct pci_dev *dev, bool decode,
+@@ -5820,6 +5820,24 @@ int pci_set_vga_state(struct pci_dev *dev, bool decode,
  	return 0;
  }
  
@@ -46,10 +47,10 @@ index e7982af9a5d8..1df99d9e350e 100644
   * pci_add_dma_alias - Add a DMA devfn alias for a device
   * @dev: the PCI device for which alias is added
 diff --git a/include/linux/pci.h b/include/linux/pci.h
-index f9088c89a534..1d15c5d49cdd 100644
+index 9feb59ac8550..ab2a5a377cbd 100644
 --- a/include/linux/pci.h
 +++ b/include/linux/pci.h
-@@ -2310,9 +2310,11 @@ struct irq_domain *pci_host_bridge_acpi_msi_domain(struct pci_bus *bus);
+@@ -2288,9 +2288,11 @@ struct irq_domain *pci_host_bridge_acpi_msi_domain(struct pci_bus *bus);
  
  void
  pci_msi_register_fwnode_provider(struct fwnode_handle *(*fn)(struct device *));

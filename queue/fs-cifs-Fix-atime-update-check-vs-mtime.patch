@@ -1,4 +1,4 @@
-From 69738cfdfa7032f45d9e7462d24490e61cf163dd Mon Sep 17 00:00:00 2001
+From b8304092bed366c7b491be0598a7ba53c30cbd57 Mon Sep 17 00:00:00 2001
 From: Deepa Dinamani <deepa.kernel@gmail.com>
 Date: Fri, 29 Nov 2019 21:30:25 -0800
 Subject: [PATCH] fs: cifs: Fix atime update check vs mtime
@@ -14,9 +14,10 @@ Signed-off-by: Deepa Dinamani <deepa.kernel@gmail.com>
 Cc: stfrench@microsoft.com
 Cc: linux-cifs@vger.kernel.org
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index 8a76195e8a69..ca76a9287456 100644
+index f2042d1a1cc4..6e974a90e491 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
 @@ -163,7 +163,7 @@ cifs_fattr_to_inode(struct inode *inode, struct cifs_fattr *fattr)

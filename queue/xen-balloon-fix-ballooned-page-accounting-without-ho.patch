@@ -1,4 +1,4 @@
-From c673ec61ade89bf2f417960f986bc25671762efb Mon Sep 17 00:00:00 2001
+From 29b3b7d927b646bd6606ab70ba04a5d378489339 Mon Sep 17 00:00:00 2001
 From: Juergen Gross <jgross@suse.com>
 Date: Thu, 12 Dec 2019 15:17:50 +0100
 Subject: [PATCH] xen/balloon: fix ballooned page accounting without hotplug
@@ -18,12 +18,13 @@ Reported-by: Nicholas Tsirakis <niko.tsirakis@gmail.com>
 Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Boris Ostrovsky <boris.ostrovsky@oracle.com>
 Signed-off-by: Juergen Gross <jgross@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 5bae515c8e25..bed90d612e48 100644
+index 8300982b1da1..b5c8b70380bd 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -395,7 +395,8 @@ static struct notifier_block xen_memory_nb = {
+@@ -401,7 +401,8 @@ static struct notifier_block xen_memory_nb = {
  #else
  static enum bp_state reserve_additional_memory(void)
  {

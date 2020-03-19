@@ -1,4 +1,4 @@
-From c58c1f83436b501d45d4050fd1296d71a9760bcb Mon Sep 17 00:00:00 2001
+From 93074a885074b1d70659fdaf53e36808bd0d2f4a Mon Sep 17 00:00:00 2001
 From: Roman Penyaev <rpenyaev@suse.de>
 Date: Tue, 17 Dec 2019 16:54:07 +0100
 Subject: [PATCH] block: end bio with BLK_STS_AGAIN in case of non-mq devs and
@@ -22,12 +22,13 @@ The problem is well reproduced using io_uring:
 
 Signed-off-by: Roman Penyaev <rpenyaev@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-core.c b/block/blk-core.c
-index e0a094fddee5..089e890ab208 100644
+index 5183fca0818a..48f417d0806d 100644
 --- a/block/blk-core.c
 +++ b/block/blk-core.c
-@@ -885,11 +885,14 @@ generic_make_request_checks(struct bio *bio)
+@@ -848,11 +848,14 @@ generic_make_request_checks(struct bio *bio)
  	}
  
  	/*

@@ -1,4 +1,4 @@
-From 673bdf8ce0a387ef585c13b69a2676096c6edfe9 Mon Sep 17 00:00:00 2001
+From b65e1b15e27b4ed9866dd6191b14de4d66ac7782 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Fri, 29 Nov 2019 11:28:22 +0100
 Subject: [PATCH] compat_ioctl: block: handle BLKREPORTZONE/BLKRESETZONE
@@ -13,12 +13,13 @@ Fixes: 3ed05a987e0f ("blk-zoned: implement ioctls")
 Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/compat_ioctl.c b/block/compat_ioctl.c
-index 6ca015f92766..830f91e05fe3 100644
+index 413bd5c5380b..6490b2759bcb 100644
 --- a/block/compat_ioctl.c
 +++ b/block/compat_ioctl.c
-@@ -354,6 +354,8 @@ long compat_blkdev_ioctl(struct file *file, unsigned cmd, unsigned long arg)
+@@ -355,6 +355,8 @@ long compat_blkdev_ioctl(struct file *file, unsigned cmd, unsigned long arg)
  	 * but we call blkdev_ioctl, which gets the lock for us
  	 */
  	case BLKRRPART:

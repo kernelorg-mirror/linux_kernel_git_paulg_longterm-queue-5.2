@@ -1,4 +1,4 @@
-From 3d44a6fd0775e6215e836423e27f8eedf8c871ea Mon Sep 17 00:00:00 2001
+From c51f288605bf428007fcef34212d2cd9b7b7d482 Mon Sep 17 00:00:00 2001
 From: Oliver Neukum <oneukum@suse.com>
 Date: Thu, 14 Nov 2019 16:01:18 +0100
 Subject: [PATCH] Bluetooth: btusb: fix PM leak in error case of setup
@@ -12,12 +12,13 @@ You cannot just return.
 Fixes: ace31982585a3 ("Bluetooth: btusb: Add setup callback for chip init on USB")
 Signed-off-by: Oliver Neukum <oneukum@suse.com>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/bluetooth/btusb.c b/drivers/bluetooth/btusb.c
-index 04a139e7793f..70e385987d41 100644
+index aa6e2f9d4861..d392524dac14 100644
 --- a/drivers/bluetooth/btusb.c
 +++ b/drivers/bluetooth/btusb.c
-@@ -1200,7 +1200,7 @@ static int btusb_open(struct hci_dev *hdev)
+@@ -1161,7 +1161,7 @@ static int btusb_open(struct hci_dev *hdev)
  	if (data->setup_on_usb) {
  		err = data->setup_on_usb(hdev);
  		if (err < 0)
@@ -26,7 +27,7 @@ index 04a139e7793f..70e385987d41 100644
  	}
  
  	data->intf->needs_remote_wakeup = 1;
-@@ -1239,6 +1239,7 @@ done:
+@@ -1193,6 +1193,7 @@ static int btusb_open(struct hci_dev *hdev)
  
  failed:
  	clear_bit(BTUSB_INTR_RUNNING, &data->flags);

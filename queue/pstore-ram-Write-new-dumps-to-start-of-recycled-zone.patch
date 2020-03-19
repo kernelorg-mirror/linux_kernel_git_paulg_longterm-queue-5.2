@@ -1,4 +1,4 @@
-From 9e5f1c19800b808a37fb9815a26d382132c26c3d Mon Sep 17 00:00:00 2001
+From a5b85db8339e4490a272fa3969f19085c6b8372e Mon Sep 17 00:00:00 2001
 From: Aleksandr Yashkin <a.yashkin@inango-systems.com>
 Date: Mon, 23 Dec 2019 18:38:16 +0500
 Subject: [PATCH] pstore/ram: Write new dumps to start of recycled zones
@@ -19,9 +19,10 @@ Link: https://lore.kernel.org/r/20191223133816.28155-1-n.merinov@inango-systems.
 Fixes: 896fc1f0c4c6 ("pstore/ram: Switch to persistent_ram routines")
 Cc: stable@vger.kernel.org
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/pstore/ram.c b/fs/pstore/ram.c
-index f753f3b6f88d..487ee39b438a 100644
+index db9f67d34af3..b345f8b6d255 100644
 --- a/fs/pstore/ram.c
 +++ b/fs/pstore/ram.c
 @@ -407,6 +407,17 @@ static int notrace ramoops_pstore_write(struct pstore_record *record)

@@ -1,4 +1,4 @@
-From da6043fe85eb5ec621e34a92540735dcebbea134 Mon Sep 17 00:00:00 2001
+From e090102ca7086fd5b056ddf48eb650bef13eb29d Mon Sep 17 00:00:00 2001
 From: Andy Whitcroft <apw@canonical.com>
 Date: Wed, 25 Sep 2019 15:39:12 +0100
 Subject: [PATCH] PM / hibernate: memory_bm_find_bit(): Tighten node
@@ -26,12 +26,13 @@ Reported-by: Andrea Righi <andrea.righi@canonical.com>
 Tested-by: Andrea Righi <andrea.righi@canonical.com>
 Signed-off-by: Andy Whitcroft <apw@canonical.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/power/snapshot.c b/kernel/power/snapshot.c
 index 83105874f255..26b9168321e7 100644
 --- a/kernel/power/snapshot.c
 +++ b/kernel/power/snapshot.c
-@@ -734,8 +734,15 @@ zone_found:
+@@ -734,8 +734,15 @@ static int memory_bm_find_bit(struct memory_bitmap *bm, unsigned long pfn,
  	 * We have found the zone. Now walk the radix tree to find the leaf node
  	 * for our PFN.
  	 */

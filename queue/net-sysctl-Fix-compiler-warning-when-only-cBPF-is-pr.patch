@@ -1,4 +1,4 @@
-From 1148f9adbe71415836a18a36c1b4ece999ab0973 Mon Sep 17 00:00:00 2001
+From 67cb3ffbeae7800295388515f8a30eb9b6bfe52d Mon Sep 17 00:00:00 2001
 From: Alexander Lobakin <alobakin@dlink.ru>
 Date: Wed, 18 Dec 2019 12:18:21 +0300
 Subject: [PATCH] net, sysctl: Fix compiler warning when only cBPF is present
@@ -37,12 +37,13 @@ Fixes: fdadd04931c2 ("bpf: fix bpf_jit_limit knob for PAGE_SIZE >= 64K")
 Signed-off-by: Alexander Lobakin <alobakin@dlink.ru>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20191218091821.7080-1-alobakin@dlink.ru
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/sysctl_net_core.c b/net/core/sysctl_net_core.c
-index eb29e5adc84d..9f9e00ba3ad7 100644
+index f9204719aeee..50eeb0ef320e 100644
 --- a/net/core/sysctl_net_core.c
 +++ b/net/core/sysctl_net_core.c
-@@ -288,6 +288,7 @@ static int proc_dointvec_minmax_bpf_enable(struct ctl_table *table, int write,
+@@ -290,6 +290,7 @@ static int proc_dointvec_minmax_bpf_enable(struct ctl_table *table, int write,
  	return ret;
  }
  
@@ -50,7 +51,7 @@ index eb29e5adc84d..9f9e00ba3ad7 100644
  static int
  proc_dointvec_minmax_bpf_restricted(struct ctl_table *table, int write,
  				    void __user *buffer, size_t *lenp,
-@@ -298,6 +299,7 @@ proc_dointvec_minmax_bpf_restricted(struct ctl_table *table, int write,
+@@ -300,6 +301,7 @@ proc_dointvec_minmax_bpf_restricted(struct ctl_table *table, int write,
  
  	return proc_dointvec_minmax(table, write, buffer, lenp, ppos);
  }

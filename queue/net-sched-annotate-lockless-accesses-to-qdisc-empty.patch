@@ -1,4 +1,4 @@
-From 90b2be27bb0e56483f335cc10fb59ec66882b949 Mon Sep 17 00:00:00 2001
+From acc95089cf652f2d280cdb3c2610667034db8afa Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 8 Nov 2019 08:45:23 -0800
 Subject: [PATCH] net/sched: annotate lockless accesses to qdisc->empty
@@ -80,12 +80,13 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Paolo Abeni <pabeni@redhat.com>
 Cc: Davide Caratti <dcaratti@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sch_generic.h b/include/net/sch_generic.h
-index a8b0a9a4c686..d43da37737be 100644
+index ee9c9cb3014a..765a8b313d73 100644
 --- a/include/net/sch_generic.h
 +++ b/include/net/sch_generic.h
-@@ -148,8 +148,8 @@ static inline bool qdisc_is_percpu_stats(const struct Qdisc *q)
+@@ -152,8 +152,8 @@ static inline bool qdisc_is_percpu_stats(const struct Qdisc *q)
  static inline bool qdisc_is_empty(const struct Qdisc *qdisc)
  {
  	if (qdisc_is_percpu_stats(qdisc))
@@ -96,7 +97,7 @@ index a8b0a9a4c686..d43da37737be 100644
  }
  
  static inline bool qdisc_run_begin(struct Qdisc *qdisc)
-@@ -157,7 +157,7 @@ static inline bool qdisc_run_begin(struct Qdisc *qdisc)
+@@ -161,7 +161,7 @@ static inline bool qdisc_run_begin(struct Qdisc *qdisc)
  	if (qdisc->flags & TCQ_F_NOLOCK) {
  		if (!spin_trylock(&qdisc->seqlock))
  			return false;
@@ -106,10 +107,10 @@ index a8b0a9a4c686..d43da37737be 100644
  		return false;
  	}
 diff --git a/net/core/dev.c b/net/core/dev.c
-index bb15800c8cb5..1c799d486623 100644
+index f9cd0705a392..b1921e09d70f 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -3607,7 +3607,7 @@ static inline int __dev_xmit_skb(struct sk_buff *skb, struct Qdisc *q,
+@@ -3475,7 +3475,7 @@ static inline int __dev_xmit_skb(struct sk_buff *skb, struct Qdisc *q,
  	qdisc_calculate_pkt_len(skb, q);
  
  	if (q->flags & TCQ_F_NOLOCK) {
@@ -119,10 +120,10 @@ index bb15800c8cb5..1c799d486623 100644
  			if (unlikely(test_bit(__QDISC_STATE_DEACTIVATED,
  					      &q->state))) {
 diff --git a/net/sched/sch_generic.c b/net/sched/sch_generic.c
-index 8561e825f401..5ab696efca95 100644
+index 17bd8f539bc7..20762acb0872 100644
 --- a/net/sched/sch_generic.c
 +++ b/net/sched/sch_generic.c
-@@ -652,7 +652,7 @@ static struct sk_buff *pfifo_fast_dequeue(struct Qdisc *qdisc)
+@@ -657,7 +657,7 @@ static struct sk_buff *pfifo_fast_dequeue(struct Qdisc *qdisc)
  	if (likely(skb)) {
  		qdisc_update_stats_at_dequeue(qdisc, skb);
  	} else {

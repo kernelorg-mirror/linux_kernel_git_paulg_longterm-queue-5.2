@@ -1,4 +1,4 @@
-From 5b79bcdf03628a3a9ee04d9cd5fabcf61a8e20be Mon Sep 17 00:00:00 2001
+From aa3ac52204f801e5215e79dc94167cbe9c89106e Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Tue, 10 Dec 2019 19:14:12 +0100
 Subject: [PATCH] bpftool: Don't crash on missing jited insns or ksyms
@@ -22,12 +22,13 @@ Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/20191210181412.151226-1-toke@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/bpf/bpftool/prog.c b/tools/bpf/bpftool/prog.c
-index 4535c863d2cd..2ce9c5ba1934 100644
+index d41651afe5f6..2971499c45df 100644
 --- a/tools/bpf/bpftool/prog.c
 +++ b/tools/bpf/bpftool/prog.c
-@@ -493,7 +493,7 @@ static int do_dump(int argc, char **argv)
+@@ -492,7 +492,7 @@ static int do_dump(int argc, char **argv)
  
  	info = &info_linear->info;
  	if (mode == DUMP_JITED) {
@@ -37,10 +38,10 @@ index 4535c863d2cd..2ce9c5ba1934 100644
  			goto err_free;
  		}
 diff --git a/tools/bpf/bpftool/xlated_dumper.c b/tools/bpf/bpftool/xlated_dumper.c
-index 494d7ae3614d..5b91ee65a080 100644
+index 0bb17bf88b18..0ad5fe6b432b 100644
 --- a/tools/bpf/bpftool/xlated_dumper.c
 +++ b/tools/bpf/bpftool/xlated_dumper.c
-@@ -174,7 +174,7 @@ static const char *print_call(void *private_data,
+@@ -176,7 +176,7 @@ static const char *print_call(void *private_data,
  	struct kernel_sym *sym;
  
  	if (insn->src_reg == BPF_PSEUDO_CALL &&

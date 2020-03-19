@@ -1,4 +1,4 @@
-From 6d4f151acf9a4f6fab09b615f246c717ddedcf0c Mon Sep 17 00:00:00 2001
+From 830b38580a7d25b92152be2db8add5a99d196e29 Mon Sep 17 00:00:00 2001
 From: Daniel Borkmann <daniel@iogearbox.net>
 Date: Mon, 6 Jan 2020 22:51:57 +0100
 Subject: [PATCH] bpf: Fix passing modified ctx to ld/abs/ind instruction
@@ -72,12 +72,13 @@ Reported-by: Anatoly Trosinenko <anatoly.trosinenko@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/20200106215157.3553-1-daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/verifier.c b/kernel/bpf/verifier.c
-index 6f63ae7a370c..ce85e7041f0c 100644
+index 438614c503c7..9be408bc0b67 100644
 --- a/kernel/bpf/verifier.c
 +++ b/kernel/bpf/verifier.c
-@@ -6264,6 +6264,7 @@ static bool may_access_skb(enum bpf_prog_type type)
+@@ -5287,6 +5287,7 @@ static bool may_access_skb(enum bpf_prog_type type)
  static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
  {
  	struct bpf_reg_state *regs = cur_regs(env);
@@ -85,7 +86,7 @@ index 6f63ae7a370c..ce85e7041f0c 100644
  	u8 mode = BPF_MODE(insn->code);
  	int i, err;
  
-@@ -6297,7 +6298,7 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
+@@ -5320,7 +5321,7 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
  	}
  
  	/* check whether implicit source operand (register R6) is readable */
@@ -94,7 +95,7 @@ index 6f63ae7a370c..ce85e7041f0c 100644
  	if (err)
  		return err;
  
-@@ -6316,7 +6317,7 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
+@@ -5339,7 +5340,7 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
  		return -EINVAL;
  	}
  
@@ -103,7 +104,7 @@ index 6f63ae7a370c..ce85e7041f0c 100644
  		verbose(env,
  			"at the time of BPF_LD_ABS|IND R6 != pointer to skb\n");
  		return -EINVAL;
-@@ -6329,6 +6330,10 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
+@@ -5352,6 +5353,10 @@ static int check_ld_abs(struct bpf_verifier_env *env, struct bpf_insn *insn)
  			return err;
  	}
  

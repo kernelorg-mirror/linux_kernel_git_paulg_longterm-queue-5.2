@@ -1,4 +1,4 @@
-From c771256ee7a03d3fb3c0443319ae6249c455849d Mon Sep 17 00:00:00 2001
+From 107769499b703174ec0fb7cc1de2ec309d48e937 Mon Sep 17 00:00:00 2001
 From: Olof Johansson <olof@lixom.net>
 Date: Wed, 18 Dec 2019 09:56:21 -0800
 Subject: [PATCH] clk: Move clk_core_reparent_orphans() under CONFIG_OF
@@ -14,12 +14,13 @@ Signed-off-by: Olof Johansson <olof@lixom.net>
 Link: https://lkml.kernel.org/r/20191217082501.424892072D@mail.kernel.org
 [sboyd@kernel.org: "Simply" move the function instead]
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index ae2795b30e06..6a11239ccde3 100644
+index 60e0a37d7d49..5b518fed409e 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3277,13 +3277,6 @@ static void clk_core_reparent_orphans_nolock(void)
+@@ -3215,13 +3215,6 @@ static void clk_core_reparent_orphans_nolock(void)
  	}
  }
  
@@ -33,7 +34,7 @@ index ae2795b30e06..6a11239ccde3 100644
  /**
   * __clk_core_init - initialize the data structures in a struct clk_core
   * @core:	clk_core being initialized
-@@ -4193,6 +4186,13 @@ int clk_notifier_unregister(struct clk *clk, struct notifier_block *nb)
+@@ -4092,6 +4085,13 @@ int clk_notifier_unregister(struct clk *clk, struct notifier_block *nb)
  EXPORT_SYMBOL_GPL(clk_notifier_unregister);
  
  #ifdef CONFIG_OF

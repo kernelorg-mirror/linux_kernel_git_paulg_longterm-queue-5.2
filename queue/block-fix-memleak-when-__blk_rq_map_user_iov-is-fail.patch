@@ -1,4 +1,4 @@
-From 3b7995a98ad76da5597b488fa84aa5a56d43b608 Mon Sep 17 00:00:00 2001
+From bcce6b6477b111970264d1326c7b5fb4f9ec0227 Mon Sep 17 00:00:00 2001
 From: Yang Yingliang <yangyingliang@huawei.com>
 Date: Wed, 18 Dec 2019 16:44:04 +0800
 Subject: [PATCH] block: fix memleak when __blk_rq_map_user_iov() is failed
@@ -37,12 +37,13 @@ Reviewed-by: Bob Liu <bob.liu@oracle.com>
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Yang Yingliang <yangyingliang@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-map.c b/block/blk-map.c
-index 3a62e471d81b..b0790268ed9d 100644
+index db9373bd31ac..9d8627acc2f5 100644
 --- a/block/blk-map.c
 +++ b/block/blk-map.c
-@@ -151,7 +151,7 @@ int blk_rq_map_user_iov(struct request_queue *q, struct request *rq,
+@@ -145,7 +145,7 @@ int blk_rq_map_user_iov(struct request_queue *q, struct request *rq,
  	return 0;
  
  unmap_rq:

@@ -1,4 +1,4 @@
-From 256efaea1fdc4e38970489197409a26125ee0aaa Mon Sep 17 00:00:00 2001
+From afaa47dfc89987c171683528f28947df282b2d13 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Sat, 7 Dec 2019 16:20:18 +0000
 Subject: [PATCH] gpiolib: fix up emulated open drain outputs
@@ -17,12 +17,13 @@ Cc: <stable@vger.kernel.org>
 Suggested-by: Linus Walleij <linus.walleij@linaro.org>
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: Bartosz Golaszewski <bgolaszewski@baylibre.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpiolib.c b/drivers/gpio/gpiolib.c
-index 9913886ede90..8a08a9d4f071 100644
+index e806cd9a14ba..cf55ae4c92f7 100644
 --- a/drivers/gpio/gpiolib.c
 +++ b/drivers/gpio/gpiolib.c
-@@ -220,6 +220,14 @@ int gpiod_get_direction(struct gpio_desc *desc)
+@@ -218,6 +218,14 @@ int gpiod_get_direction(struct gpio_desc *desc)
  	chip = gpiod_to_chip(desc);
  	offset = gpio_chip_hwgpio(desc);
  

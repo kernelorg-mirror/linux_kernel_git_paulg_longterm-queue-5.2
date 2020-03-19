@@ -1,4 +1,4 @@
-From df034c93f15ee71df231ff9fe311d27ff08a2a52 Mon Sep 17 00:00:00 2001
+From 4299c95d39434d687181d4c7ed3db8000b8d441b Mon Sep 17 00:00:00 2001
 From: David Jeffery <djeffery@redhat.com>
 Date: Tue, 17 Dec 2019 11:00:24 -0500
 Subject: [PATCH] sbitmap: only queue kyber's wait callback if not already
@@ -36,12 +36,13 @@ Signed-off-by: David Jeffery <djeffery@redhat.com>
 Reported-by: John Pittman <jpittman@redhat.com>
 Tested-by: John Pittman <jpittman@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/sbitmap.c b/lib/sbitmap.c
-index 33feec8989f1..af88d1346dd7 100644
+index 54f57cd117c6..85ab49344a23 100644
 --- a/lib/sbitmap.c
 +++ b/lib/sbitmap.c
-@@ -650,8 +650,8 @@ void sbitmap_add_wait_queue(struct sbitmap_queue *sbq,
+@@ -671,8 +671,8 @@ void sbitmap_add_wait_queue(struct sbitmap_queue *sbq,
  	if (!sbq_wait->sbq) {
  		sbq_wait->sbq = sbq;
  		atomic_inc(&sbq->ws_active);

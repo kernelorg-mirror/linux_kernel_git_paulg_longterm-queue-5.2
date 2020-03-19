@@ -1,4 +1,4 @@
-From 68aab823c223646fab311f8a6581994facee66a0 Mon Sep 17 00:00:00 2001
+From a86a58fb61553fbd9c48727bfa2751f7f557aa6c Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Thu, 2 Jan 2020 17:21:43 +0800
 Subject: [PATCH] sch_cake: avoid possible divide by zero in cake_enqueue()
@@ -26,9 +26,10 @@ Cc: netdev@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
 Acked-by: Toke Høiland-Jørgensen <toke@toke.dk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_cake.c b/net/sched/sch_cake.c
-index e0f40400f679..2277369feae5 100644
+index 53a80bc6b13a..dd0e8680b030 100644
 --- a/net/sched/sch_cake.c
 +++ b/net/sched/sch_cake.c
 @@ -1769,7 +1769,7 @@ static s32 cake_enqueue(struct sk_buff *skb, struct Qdisc *sch,

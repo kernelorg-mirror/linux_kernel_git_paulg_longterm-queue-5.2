@@ -1,4 +1,4 @@
-From e4ab5ccc357b978999328fadae164e098c26fa40 Mon Sep 17 00:00:00 2001
+From 33376c04d165f3e2d6fbe68b5b56baa2412ad03c Mon Sep 17 00:00:00 2001
 From: Sargun Dhillon <sargun@sargun.me>
 Date: Mon, 30 Dec 2019 12:38:11 -0800
 Subject: [PATCH] selftests/seccomp: Catch garbage on SECCOMP_IOCTL_NOTIF_RECV
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/20191230203811.4996-1-sargun@sargun.me
 Fixes: 6a21cc50f0c7 ("seccomp: add a return code to trap to userspace")
 Cc: stable@vger.kernel.org
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/seccomp/seccomp_bpf.c b/tools/testing/selftests/seccomp/seccomp_bpf.c
-index f53f14971bff..ee1b727ede04 100644
+index e028551e79fa..b60ef2e2267a 100644
 --- a/tools/testing/selftests/seccomp/seccomp_bpf.c
 +++ b/tools/testing/selftests/seccomp/seccomp_bpf.c
-@@ -3158,7 +3158,18 @@ TEST(user_notification_basic)
+@@ -3142,7 +3142,18 @@ TEST(user_notification_basic)
  	EXPECT_GT(poll(&pollfd, 1, -1), 0);
  	EXPECT_EQ(pollfd.revents, POLLIN);
  

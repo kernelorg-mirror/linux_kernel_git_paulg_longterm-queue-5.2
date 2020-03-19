@@ -1,4 +1,4 @@
-From 9d05c18e8d7de566ff68f221fcae65e78708dd1d Mon Sep 17 00:00:00 2001
+From 45136479432b7068672efa460505e758e54bf571 Mon Sep 17 00:00:00 2001
 From: Zong Li <zong.li@sifive.com>
 Date: Mon, 23 Dec 2019 16:46:14 +0800
 Subject: [PATCH] clocksource: riscv: add notrace to riscv_sched_clock
@@ -37,12 +37,13 @@ Reviewed-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Fixes: 92e0d143fdef ("clocksource/drivers/riscv_timer: Provide the sched_clock")
 Cc: stable@vger.kernel.org
 Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clocksource/timer-riscv.c b/drivers/clocksource/timer-riscv.c
-index 4e54856ce2a5..c4f15c4068c0 100644
+index 5e6038fbf115..47de8ed5beff 100644
 --- a/drivers/clocksource/timer-riscv.c
 +++ b/drivers/clocksource/timer-riscv.c
-@@ -56,7 +56,7 @@ static unsigned long long riscv_clocksource_rdtime(struct clocksource *cs)
+@@ -50,7 +50,7 @@ static unsigned long long riscv_clocksource_rdtime(struct clocksource *cs)
  	return get_cycles64();
  }
  

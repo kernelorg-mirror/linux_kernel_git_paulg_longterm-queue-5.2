@@ -1,4 +1,4 @@
-From 55817b340a31951d23d1692db45522560b1d20f9 Mon Sep 17 00:00:00 2001
+From 8e6dbde28576eabedcf35cb6cd3ba78b2f97b1c9 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Mon, 6 Jan 2020 10:27:27 -0500
 Subject: [PATCH] iommu/dma: fix variable 'cookie' set but not used
@@ -18,12 +18,13 @@ Fixes: c18647900ec8 ("iommu/dma: Relax locking in iommu_dma_prepare_msi()")
 Signed-off-by: Qian Cai <cai@lca.pw>
 Acked-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dma-iommu.c b/drivers/iommu/dma-iommu.c
-index c363294b3bb9..a2e96a5fd9a7 100644
+index f77f201b7a8b..1b47276c45a9 100644
 --- a/drivers/iommu/dma-iommu.c
 +++ b/drivers/iommu/dma-iommu.c
-@@ -1203,7 +1203,6 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
+@@ -899,7 +899,6 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
  {
  	struct device *dev = msi_desc_to_dev(desc);
  	struct iommu_domain *domain = iommu_get_domain_for_dev(dev);
@@ -31,7 +32,7 @@ index c363294b3bb9..a2e96a5fd9a7 100644
  	struct iommu_dma_msi_page *msi_page;
  	static DEFINE_MUTEX(msi_prepare_lock); /* see below */
  
-@@ -1212,8 +1211,6 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
+@@ -908,8 +907,6 @@ int iommu_dma_prepare_msi(struct msi_desc *desc, phys_addr_t msi_addr)
  		return 0;
  	}
  

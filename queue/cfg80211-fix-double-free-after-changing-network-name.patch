@@ -1,4 +1,4 @@
-From 56cb31e185adb61f930743a9b70e700a43625386 Mon Sep 17 00:00:00 2001
+From 1f8fd7c44eb5be7adaa94db19cc4d48bf779f4bd Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Stefan=20B=C3=BChler?= <source@stbuehler.de>
 Date: Tue, 26 Nov 2019 11:05:44 +0100
 Subject: [PATCH] cfg80211: fix double-free after changing network namespace
@@ -19,12 +19,13 @@ wdev->wext.keys again.
 Signed-off-by: Stefan Bühler <source@stbuehler.de>
 Link: https://lore.kernel.org/r/20191126100543.782023-1-stefan.buehler@tik.uni-stuttgart.de
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/core.c b/net/wireless/core.c
-index 350513744575..3e25229a059d 100644
+index ed24a0b071c3..fa6353b9ca1e 100644
 --- a/net/wireless/core.c
 +++ b/net/wireless/core.c
-@@ -1102,6 +1102,7 @@ static void __cfg80211_unregister_wdev(struct wireless_dev *wdev, bool sync)
+@@ -1093,6 +1093,7 @@ static void __cfg80211_unregister_wdev(struct wireless_dev *wdev, bool sync)
  
  #ifdef CONFIG_CFG80211_WEXT
  	kzfree(wdev->wext.keys);
