@@ -1,4 +1,4 @@
-From 8ce1cbd6ce0b1bda0c980c64fee4c1e1378355f1 Mon Sep 17 00:00:00 2001
+From dc4b045e019e02047dfe0e2a6725ecd5593998ef Mon Sep 17 00:00:00 2001
 From: Jaroslav Kysela <perex@perex.cz>
 Date: Wed, 22 Jan 2020 20:07:52 +0100
 Subject: [PATCH] ASoC: topology: fix soc_tplg_fe_link_create() - link->dobj
@@ -32,12 +32,12 @@ Link: https://lore.kernel.org/r/20200122190752.3081016-1-perex@perex.cz
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 92e4f4d08bfa..4e1fe623c390 100644
+index 6fa9b82a5fea..85a23b0f99bb 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -1906,6 +1906,10 @@ static int soc_tplg_fe_link_create(struct soc_tplg *tplg,
- 	link->num_codecs = 1;
- 	link->num_platforms = 1;
+@@ -1885,6 +1885,10 @@ static int soc_tplg_fe_link_create(struct soc_tplg *tplg,
+ 	if (link == NULL)
+ 		return -ENOMEM;
  
 +	link->dobj.index = tplg->index;
 +	link->dobj.ops = tplg->ops;
@@ -46,7 +46,7 @@ index 92e4f4d08bfa..4e1fe623c390 100644
  	if (strlen(pcm->pcm_name)) {
  		link->name = kstrdup(pcm->pcm_name, GFP_KERNEL);
  		link->stream_name = kstrdup(pcm->pcm_name, GFP_KERNEL);
-@@ -1942,9 +1946,6 @@ static int soc_tplg_fe_link_create(struct soc_tplg *tplg,
+@@ -1919,9 +1923,6 @@ static int soc_tplg_fe_link_create(struct soc_tplg *tplg,
  		goto err;
  	}
  
