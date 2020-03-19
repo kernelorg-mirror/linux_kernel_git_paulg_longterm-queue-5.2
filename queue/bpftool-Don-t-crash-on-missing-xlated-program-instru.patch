@@ -1,4 +1,4 @@
-From d95f1e8b462c4372ac409886070bb8719d8a4d3a Mon Sep 17 00:00:00 2001
+From e667099bc3b591345b9f593768c69654c4d6c68b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Thu, 6 Feb 2020 11:29:06 +0100
 Subject: [PATCH] bpftool: Don't crash on missing xlated program instructions
@@ -21,17 +21,17 @@ Reviewed-by: Quentin Monnet <quentin@isovalent.com>
 Link: https://lore.kernel.org/bpf/20200206102906.112551-1-toke@redhat.com
 
 diff --git a/tools/bpf/bpftool/prog.c b/tools/bpf/bpftool/prog.c
-index a3521deca869..b352ab041160 100644
+index 2971499c45df..9e6dc94726b3 100644
 --- a/tools/bpf/bpftool/prog.c
 +++ b/tools/bpf/bpftool/prog.c
-@@ -536,7 +536,7 @@ prog_dump(struct bpf_prog_info *info, enum dump_mode mode,
+@@ -499,7 +499,7 @@ static int do_dump(int argc, char **argv)
  		buf = (unsigned char *)(info->jited_prog_insns);
  		member_len = info->jited_prog_len;
  	} else {	/* DUMP_XLATED */
 -		if (info->xlated_prog_len == 0) {
 +		if (info->xlated_prog_len == 0 || !info->xlated_prog_insns) {
  			p_err("error retrieving insn dump: kernel.kptr_restrict set?");
- 			return -1;
+ 			goto err_free;
  		}
 -- 
 2.7.4
