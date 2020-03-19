@@ -1,4 +1,4 @@
-From 83c9c547168e8b914ea6398430473a4de68c52cc Mon Sep 17 00:00:00 2001
+From 09863477d8cfcdae3aa96ae2f2b577f49a54bb6d Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Sun, 5 Jan 2020 09:41:14 +0800
 Subject: [PATCH] fs: move guard_bio_eod() after bio_set_op_attrs
@@ -29,10 +29,10 @@ Fold in kerneldoc and bio_op() change.
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/block/bio.c b/block/bio.c
-index 006bcc52a77e..94d697217887 100644
+index 0873eac61a58..b465ffd55daf 100644
 --- a/block/bio.c
 +++ b/block/bio.c
-@@ -538,6 +538,16 @@ void zero_fill_bio_iter(struct bio *bio, struct bvec_iter start)
+@@ -535,6 +535,16 @@ void zero_fill_bio_iter(struct bio *bio, struct bvec_iter start)
  }
  EXPORT_SYMBOL(zero_fill_bio_iter);
  
@@ -49,7 +49,7 @@ index 006bcc52a77e..94d697217887 100644
  void bio_truncate(struct bio *bio, unsigned new_size)
  {
  	struct bio_vec bv;
-@@ -548,7 +558,7 @@ void bio_truncate(struct bio *bio, unsigned new_size)
+@@ -545,7 +555,7 @@ void bio_truncate(struct bio *bio, unsigned new_size)
  	if (new_size >= bio->bi_iter.bi_size)
  		return;
  
@@ -59,10 +59,10 @@ index 006bcc52a77e..94d697217887 100644
  
  	bio_for_each_segment(bv, bio, iter) {
 diff --git a/fs/buffer.c b/fs/buffer.c
-index e94a6619464c..18a87ec8a465 100644
+index 79c38b6ae546..f04694a6499d 100644
 --- a/fs/buffer.c
 +++ b/fs/buffer.c
-@@ -3031,7 +3031,7 @@ static void end_bio_bh_io_sync(struct bio *bio)
+@@ -2995,7 +2995,7 @@ static void end_bio_bh_io_sync(struct bio *bio)
   * errors, this only handles the "we need to be able to
   * do IO at the final sector" case.
   */
@@ -71,7 +71,7 @@ index e94a6619464c..18a87ec8a465 100644
  {
  	sector_t maxsector;
  	struct hd_struct *part;
-@@ -3095,15 +3095,15 @@ static int submit_bh_wbc(int op, int op_flags, struct buffer_head *bh,
+@@ -3059,15 +3059,15 @@ static int submit_bh_wbc(int op, int op_flags, struct buffer_head *bh,
  	bio->bi_end_io = end_bio_bh_io_sync;
  	bio->bi_private = bh;
  
@@ -89,12 +89,12 @@ index e94a6619464c..18a87ec8a465 100644
 +
  	if (wbc) {
  		wbc_init_bio(wbc, bio);
- 		wbc_account_cgroup_owner(wbc, bh->b_page, bh->b_size);
+ 		wbc_account_io(wbc, bh->b_page, bh->b_size);
 diff --git a/fs/internal.h b/fs/internal.h
-index 4a7da1df573d..e3fa69544b66 100644
+index a48ef81be37d..e891a8a8748e 100644
 --- a/fs/internal.h
 +++ b/fs/internal.h
-@@ -38,7 +38,7 @@ static inline int __sync_blockdev(struct block_device *bdev, int wait)
+@@ -37,7 +37,7 @@ static inline int __sync_blockdev(struct block_device *bdev, int wait)
  /*
   * buffer.c
   */
@@ -102,9 +102,9 @@ index 4a7da1df573d..e3fa69544b66 100644
 +extern void guard_bio_eod(struct bio *bio);
  extern int __block_write_begin_int(struct page *page, loff_t pos, unsigned len,
  		get_block_t *get_block, struct iomap *iomap);
- 
+ void __generic_write_end(struct inode *inode, loff_t pos, unsigned copied,
 diff --git a/fs/mpage.c b/fs/mpage.c
-index a63620cdb73a..ccba3c4c4479 100644
+index 436a85260394..af6c93f3ef6b 100644
 --- a/fs/mpage.c
 +++ b/fs/mpage.c
 @@ -62,7 +62,7 @@ static struct bio *mpage_bio_submit(int op, int op_flags, struct bio *bio)
