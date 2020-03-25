@@ -1,0 +1,33 @@
+From 1833e327a5ea1d1f356fbf6ded0760c9ff4b0594 Mon Sep 17 00:00:00 2001
+From: Olof Johansson <olof@lixom.net>
+Date: Mon, 16 Dec 2019 20:07:04 -0800
+Subject: [PATCH] riscv: export flush_icache_all to modules
+
+commit 1833e327a5ea1d1f356fbf6ded0760c9ff4b0594 upstream.
+
+This is needed by LKDTM (crash dump test module), it calls
+flush_icache_range(), which on RISC-V turns into flush_icache_all(). On
+other architectures, the actual implementation is exported, so follow
+that precedence and export it here too.
+
+Fixes build of CONFIG_LKDTM that fails with:
+ERROR: "flush_icache_all" [drivers/misc/lkdtm/lkdtm.ko] undefined!
+
+Signed-off-by: Olof Johansson <olof@lixom.net>
+Signed-off-by: Paul Walmsley <paul.walmsley@sifive.com>
+
+diff --git a/arch/riscv/mm/cacheflush.c b/arch/riscv/mm/cacheflush.c
+index 8f1900686640..8930ab7278e6 100644
+--- a/arch/riscv/mm/cacheflush.c
++++ b/arch/riscv/mm/cacheflush.c
+@@ -22,6 +22,7 @@ void flush_icache_all(void)
+ 	else
+ 		on_each_cpu(ipi_remote_fence_i, NULL, 1);
+ }
++EXPORT_SYMBOL(flush_icache_all);
+ 
+ /*
+  * Performs an icache flush for the given MM context.  RISC-V has no direct
+-- 
+2.7.4
+
