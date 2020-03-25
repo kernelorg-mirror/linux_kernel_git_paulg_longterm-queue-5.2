@@ -1,4 +1,4 @@
-From c5ee0b3104e0b292d353e63fd31cb8c692645d8c Mon Sep 17 00:00:00 2001
+From 4d547657a765ebebf18390dee3b92a4c94dcbfb2 Mon Sep 17 00:00:00 2001
 From: Punit Agrawal <punit1.agrawal@toshiba.co.jp>
 Date: Thu, 19 Dec 2019 19:03:45 +0900
 Subject: [PATCH] serdev: Don't claim unsupported ACPI serial devices
@@ -24,10 +24,10 @@ Link: https://lore.kernel.org/r/20191219100345.911093-1-punit1.agrawal@toshiba.c
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/serdev/core.c b/drivers/tty/serdev/core.c
-index 226adeec2aed..ce5309d00280 100644
+index a0ac16ee6575..a9719858c950 100644
 --- a/drivers/tty/serdev/core.c
 +++ b/drivers/tty/serdev/core.c
-@@ -663,6 +663,12 @@ static acpi_status acpi_serdev_register_device(struct serdev_controller *ctrl,
+@@ -582,6 +582,12 @@ static acpi_status acpi_serdev_register_device(struct serdev_controller *ctrl,
  	return AE_OK;
  }
  
@@ -38,18 +38,18 @@ index 226adeec2aed..ce5309d00280 100644
 +};
 +
  static acpi_status acpi_serdev_add_device(acpi_handle handle, u32 level,
- 					  void *data, void **return_value)
+ 				       void *data, void **return_value)
  {
-@@ -675,6 +681,10 @@ static acpi_status acpi_serdev_add_device(acpi_handle handle, u32 level,
- 	if (acpi_device_enumerated(adev))
+@@ -591,6 +597,10 @@ static acpi_status acpi_serdev_add_device(acpi_handle handle, u32 level,
+ 	if (acpi_bus_get_device(handle, &adev))
  		return AE_OK;
  
 +	/* Skip if black listed */
 +	if (!acpi_match_device_ids(adev, serdev_acpi_devices_blacklist))
 +		return AE_OK;
 +
- 	if (acpi_serdev_check_resources(ctrl, adev))
- 		return AE_OK;
+ 	return acpi_serdev_register_device(ctrl, adev);
+ }
  
 -- 
 2.7.4
