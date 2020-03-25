@@ -1,4 +1,4 @@
-From 25b79ad51bf04a8aa67b5bccd631fc05f963b8e0 Mon Sep 17 00:00:00 2001
+From eb43939eabca4a3295b57386180b0ab94f991b25 Mon Sep 17 00:00:00 2001
 From: Matt Roper <matthew.d.roper@intel.com>
 Date: Tue, 31 Dec 2019 11:07:13 -0800
 Subject: [PATCH] drm/i915: Add Wa_1407352427:icl,ehl
@@ -28,10 +28,10 @@ Link: https://patchwork.freedesktop.org/patch/msgid/20191231190713.1549533-1-mat
 Signed-off-by: Joonas Lahtinen <joonas.lahtinen@linux.intel.com>
 
 diff --git a/drivers/gpu/drm/i915/i915_reg.h b/drivers/gpu/drm/i915/i915_reg.h
-index 35d5a74569b4..094011b8f64d 100644
+index 7a443a3a7d76..ed902a47fcc8 100644
 --- a/drivers/gpu/drm/i915/i915_reg.h
 +++ b/drivers/gpu/drm/i915/i915_reg.h
-@@ -4181,6 +4181,10 @@ enum {
+@@ -4081,6 +4081,10 @@ enum {
  #define   HSUNIT_CLKGATE_DIS		REG_BIT(8)
  #define   VSUNIT_CLKGATE_DIS		REG_BIT(3)
  
@@ -43,10 +43,10 @@ index 35d5a74569b4..094011b8f64d 100644
  #define   CGPSF_CLKGATE_DIS		(1 << 3)
  
 diff --git a/drivers/gpu/drm/i915/intel_pm.c b/drivers/gpu/drm/i915/intel_pm.c
-index 7a884c867301..86379eddc908 100644
+index 8ecf3b18aff4..5854bcc91cd5 100644
 --- a/drivers/gpu/drm/i915/intel_pm.c
 +++ b/drivers/gpu/drm/i915/intel_pm.c
-@@ -6573,6 +6573,9 @@ static void icl_init_clock_gating(struct drm_i915_private *dev_priv)
+@@ -9053,6 +9053,9 @@ static void icl_init_clock_gating(struct drm_i915_private *dev_priv)
  	intel_uncore_rmw(&dev_priv->uncore, UNSLICE_UNIT_LEVEL_CLKGATE,
  			 0, VSUNIT_CLKGATE_DIS | HSUNIT_CLKGATE_DIS);
  
@@ -55,7 +55,7 @@ index 7a884c867301..86379eddc908 100644
 +			 0, PSDUNIT_CLKGATE_DIS);
  }
  
- static void tgl_init_clock_gating(struct drm_i915_private *dev_priv)
+ static void cnp_init_clock_gating(struct drm_i915_private *dev_priv)
 -- 
 2.7.4
 
