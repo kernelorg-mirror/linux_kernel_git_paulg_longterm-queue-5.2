@@ -1,4 +1,4 @@
-From a7f3ad37f80d0d5eec9dad156964c0dac800a80e Mon Sep 17 00:00:00 2001
+From c9f959680daed20eb75b27f4477d4a7baf6c4768 Mon Sep 17 00:00:00 2001
 From: Matt Roper <matthew.d.roper@intel.com>
 Date: Mon, 23 Dec 2019 17:20:25 -0800
 Subject: [PATCH] drm/i915: Add Wa_1408615072 and Wa_1407596294 to icl,ehl
@@ -21,11 +21,11 @@ Reviewed-by: Lucas De Marchi <lucas.demarchi@intel.com>
 Signed-off-by: Joonas Lahtinen <joonas.lahtinen@linux.intel.com>
 
 diff --git a/drivers/gpu/drm/i915/i915_reg.h b/drivers/gpu/drm/i915/i915_reg.h
-index 4fd3d76db346..35d5a74569b4 100644
+index cf748b80e640..7a443a3a7d76 100644
 --- a/drivers/gpu/drm/i915/i915_reg.h
 +++ b/drivers/gpu/drm/i915/i915_reg.h
-@@ -4177,7 +4177,9 @@ enum {
- #define  CPSSUNIT_CLKGATE_DIS		REG_BIT(9)
+@@ -4077,7 +4077,9 @@ enum {
+ #define  GWUNIT_CLKGATE_DIS		(1 << 16)
  
  #define UNSLICE_UNIT_LEVEL_CLKGATE	_MMIO(0x9434)
 -#define  VFUNIT_CLKGATE_DIS		(1 << 20)
@@ -36,10 +36,10 @@ index 4fd3d76db346..35d5a74569b4 100644
  #define INF_UNIT_LEVEL_CLKGATE		_MMIO(0x9560)
  #define   CGPSF_CLKGATE_DIS		(1 << 3)
 diff --git a/drivers/gpu/drm/i915/intel_pm.c b/drivers/gpu/drm/i915/intel_pm.c
-index 75ae6f495161..7a884c867301 100644
+index 44be676fabd6..8ecf3b18aff4 100644
 --- a/drivers/gpu/drm/i915/intel_pm.c
 +++ b/drivers/gpu/drm/i915/intel_pm.c
-@@ -6565,6 +6565,14 @@ static void icl_init_clock_gating(struct drm_i915_private *dev_priv)
+@@ -9045,6 +9045,14 @@ static void icl_init_clock_gating(struct drm_i915_private *dev_priv)
  	/* WaEnable32PlaneMode:icl */
  	I915_WRITE(GEN9_CSFE_CHICKEN1_RCS,
  		   _MASKED_BIT_ENABLE(GEN11_ENABLE_32_PLANE_MODE));
@@ -53,7 +53,7 @@ index 75ae6f495161..7a884c867301 100644
 +
  }
  
- static void tgl_init_clock_gating(struct drm_i915_private *dev_priv)
+ static void cnp_init_clock_gating(struct drm_i915_private *dev_priv)
 -- 
 2.7.4
 
