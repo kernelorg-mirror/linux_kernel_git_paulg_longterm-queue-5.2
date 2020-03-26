@@ -1,4 +1,4 @@
-From 8b5026bc16938920e4780b9094c3bf20e1e0939d Mon Sep 17 00:00:00 2001
+From 1e0e59ef261bb94ffac1d6ed3dc015c792497ec3 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Mon, 23 Dec 2019 15:03:21 +0100
 Subject: [PATCH] s390/qeth: fix qdio teardown after early init error
@@ -31,56 +31,56 @@ Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index bc4158888af9..324cf22f9111 100644
+index 720d750c6877..278444124adf 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -2482,50 +2482,46 @@ static int qeth_mpc_initialize(struct qeth_card *card)
+@@ -2538,50 +2538,46 @@ static int qeth_mpc_initialize(struct qeth_card *card)
  	rc = qeth_cm_enable(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "2err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "2err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_cm_setup(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "3err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "3err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_ulp_enable(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "4err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "4err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_ulp_setup(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "5err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "5err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_alloc_qdio_queues(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "5err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "5err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_qdio_establish(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "6err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "6err%d", rc);
  		qeth_free_qdio_queues(card);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_qdio_activate(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "7err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "7err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
  	rc = qeth_dm_act(card);
  	if (rc) {
- 		QETH_CARD_TEXT_(card, 2, "8err%d", rc);
+ 		QETH_DBF_TEXT_(SETUP, 2, "8err%d", rc);
 -		goto out_qdio;
 +		return rc;
  	}
@@ -94,10 +94,10 @@ index bc4158888af9..324cf22f9111 100644
  
  void qeth_print_status_message(struct qeth_card *card)
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index 8c95e6019bac..15e2fd65d434 100644
+index a59e6e1c2642..2e2cf4f16067 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -287,12 +287,12 @@ static void qeth_l2_stop_card(struct qeth_card *card)
+@@ -287,7 +287,6 @@ static void qeth_l2_stop_card(struct qeth_card *card)
  		card->state = CARD_STATE_HARDSETUP;
  	}
  	if (card->state == CARD_STATE_HARDSETUP) {
@@ -105,6 +105,8 @@ index 8c95e6019bac..15e2fd65d434 100644
  		qeth_drain_output_queues(card);
  		qeth_clear_working_pool_list(card);
  		card->state = CARD_STATE_DOWN;
+@@ -297,6 +296,7 @@ static void qeth_l2_stop_card(struct qeth_card *card)
+ 		qeth_clear_cmd_buffers(&card->write);
  	}
  
 +	qeth_qdio_clear_card(card, 0);
@@ -112,10 +114,10 @@ index 8c95e6019bac..15e2fd65d434 100644
  	card->info.mac_bits &= ~QETH_LAYER2_MAC_REGISTERED;
  	card->info.promisc_mode = 0;
 diff --git a/drivers/s390/net/qeth_l3_main.c b/drivers/s390/net/qeth_l3_main.c
-index 04e301de376f..5508ab89b518 100644
+index a80b4ecc8c8e..7b898d4b2b02 100644
 --- a/drivers/s390/net/qeth_l3_main.c
 +++ b/drivers/s390/net/qeth_l3_main.c
-@@ -1307,12 +1307,12 @@ static void qeth_l3_stop_card(struct qeth_card *card)
+@@ -1431,7 +1431,6 @@ static void qeth_l3_stop_card(struct qeth_card *card)
  		card->state = CARD_STATE_HARDSETUP;
  	}
  	if (card->state == CARD_STATE_HARDSETUP) {
@@ -123,6 +125,8 @@ index 04e301de376f..5508ab89b518 100644
  		qeth_drain_output_queues(card);
  		qeth_clear_working_pool_list(card);
  		card->state = CARD_STATE_DOWN;
+@@ -1441,6 +1440,7 @@ static void qeth_l3_stop_card(struct qeth_card *card)
+ 		qeth_clear_cmd_buffers(&card->write);
  	}
  
 +	qeth_qdio_clear_card(card, 0);
