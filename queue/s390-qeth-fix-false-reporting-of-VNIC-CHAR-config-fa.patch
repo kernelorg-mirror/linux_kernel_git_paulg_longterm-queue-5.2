@@ -1,4 +1,4 @@
-From 68c57bfd52836e31bff33e5e1fc64029749d2c35 Mon Sep 17 00:00:00 2001
+From 21f7308a70d563609b4c80c89bef454df3f6c063 Mon Sep 17 00:00:00 2001
 From: Alexandra Winter <wintera@linux.ibm.com>
 Date: Mon, 23 Dec 2019 15:03:23 +0100
 Subject: [PATCH] s390/qeth: fix false reporting of VNIC CHAR config failure
@@ -28,12 +28,12 @@ Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index 15e2fd65d434..fc5d8ed3a737 100644
+index 2e2cf4f16067..00fa8f058c21 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -2041,7 +2041,6 @@ static void qeth_l2_vnicc_init(struct qeth_card *card)
- 	error |= qeth_l2_vnicc_recover_timeout(card, QETH_VNICC_LEARNING,
- 					       timeout);
+@@ -2140,7 +2140,6 @@ static void qeth_l2_vnicc_init(struct qeth_card *card)
+ 	error = qeth_l2_vnicc_recover_timeout(card, QETH_VNICC_LEARNING,
+ 					      timeout);
  	chars_tmp = card->options.vnicc.wanted_chars ^ QETH_VNICC_DEFAULT;
 -	chars_tmp |= QETH_VNICC_BRIDGE_INVISIBLE;
  	chars_len = sizeof(card->options.vnicc.wanted_chars) * BITS_PER_BYTE;
