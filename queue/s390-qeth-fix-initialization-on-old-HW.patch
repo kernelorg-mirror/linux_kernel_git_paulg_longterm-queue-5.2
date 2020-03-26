@@ -1,4 +1,4 @@
-From 0b698c838e84149b690c7e979f78cccb6f8aa4b9 Mon Sep 17 00:00:00 2001
+From b205533b592ab282ec2d8f571670f90024c4da02 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Mon, 23 Dec 2019 15:03:26 +0100
 Subject: [PATCH] s390/qeth: fix initialization on old HW
@@ -21,21 +21,21 @@ Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index c64ef55f0dff..29facb913671 100644
+index 278444124adf..6fdbbbb6615a 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -5026,10 +5026,8 @@ retriable:
+@@ -5107,10 +5107,8 @@ int qeth_core_hardsetup_card(struct qeth_card *card, bool *carrier_ok)
  	}
  	if (qeth_adp_supported(card, IPA_SETADP_SET_DIAG_ASSIST)) {
  		rc = qeth_query_setdiagass(card);
 -		if (rc < 0) {
 +		if (rc)
- 			QETH_CARD_TEXT_(card, 2, "8err%d", rc);
+ 			QETH_DBF_TEXT_(SETUP, 2, "8err%d", rc);
 -			goto out;
 -		}
  	}
- 
- 	if (!qeth_is_diagass_supported(card, QETH_DIAGS_CMD_TRAP) ||
+ 	return 0;
+ out:
 -- 
 2.7.4
 
