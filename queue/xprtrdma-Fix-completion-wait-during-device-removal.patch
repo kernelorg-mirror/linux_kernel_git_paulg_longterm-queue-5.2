@@ -1,4 +1,4 @@
-From 13cb886c591f341a8759f175292ddf978ef903a1 Mon Sep 17 00:00:00 2001
+From 4ce2e0b770c204cb0c10a592ddc74b18b65761ff Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Fri, 3 Jan 2020 11:52:17 -0500
 Subject: [PATCH] xprtrdma: Fix completion wait during device removal
@@ -18,7 +18,7 @@ Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/net/sunrpc/xprtrdma/verbs.c b/net/sunrpc/xprtrdma/verbs.c
-index 3a56458e8c05..2c40465a19e1 100644
+index 3e69c423f523..638285d6602d 100644
 --- a/net/sunrpc/xprtrdma/verbs.c
 +++ b/net/sunrpc/xprtrdma/verbs.c
 @@ -244,6 +244,7 @@ rpcrdma_cm_event_handler(struct rdma_cm_id *id, struct rdma_cm_event *event)
@@ -29,8 +29,8 @@ index 3a56458e8c05..2c40465a19e1 100644
  		set_bit(RPCRDMA_IAF_REMOVING, &ia->ri_flags);
  		ep->rep_connected = -ENODEV;
  		xprt_force_disconnect(xprt);
-@@ -297,7 +298,6 @@ rpcrdma_create_id(struct rpcrdma_xprt *xprt, struct rpcrdma_ia *ia)
- 	int rc;
+@@ -298,7 +299,6 @@ rpcrdma_create_id(struct rpcrdma_xprt *xprt, struct rpcrdma_ia *ia)
+ 	trace_xprtrdma_conn_start(xprt);
  
  	init_completion(&ia->ri_done);
 -	init_completion(&ia->ri_remove_done);
