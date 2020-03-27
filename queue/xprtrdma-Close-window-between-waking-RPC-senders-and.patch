@@ -1,4 +1,4 @@
-From 2ae50ad68cd79224198b525f7bd645c9da98b6ff Mon Sep 17 00:00:00 2001
+From 9aeba0986459e3dd659363926960510cb293f7b8 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Wed, 9 Oct 2019 13:07:38 -0400
 Subject: [PATCH] xprtrdma: Close window between waking RPC senders and posting
@@ -27,22 +27,22 @@ Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/net/sunrpc/xprtrdma/rpc_rdma.c b/net/sunrpc/xprtrdma/rpc_rdma.c
-index f1e3639d2050..7c125e6cca4f 100644
+index 85115a2e2639..6d70cd45ef0b 100644
 --- a/net/sunrpc/xprtrdma/rpc_rdma.c
 +++ b/net/sunrpc/xprtrdma/rpc_rdma.c
-@@ -1392,6 +1392,7 @@ void rpcrdma_reply_handler(struct rpcrdma_rep *rep)
- 		credits = buf->rb_max_requests;
- 	if (buf->rb_credits != credits)
- 		rpcrdma_update_cwnd(r_xprt, credits);
+@@ -1365,6 +1365,7 @@ void rpcrdma_reply_handler(struct rpcrdma_rep *rep)
+ 		xprt->cwnd = credits << RPC_CWNDSHIFT;
+ 		spin_unlock_bh(&xprt->transport_lock);
+ 	}
 +	rpcrdma_post_recvs(r_xprt, false);
  
  	req = rpcr_to_rdmar(rqst);
  	if (req->rl_reply) {
 diff --git a/net/sunrpc/xprtrdma/verbs.c b/net/sunrpc/xprtrdma/verbs.c
-index 97bc15e287b2..3a1a31c3d791 100644
+index 3f67c395845d..c07462946ecb 100644
 --- a/net/sunrpc/xprtrdma/verbs.c
 +++ b/net/sunrpc/xprtrdma/verbs.c
-@@ -85,7 +85,6 @@ rpcrdma_regbuf_alloc(size_t size, enum dma_data_direction direction,
+@@ -81,7 +81,6 @@ rpcrdma_regbuf_alloc(size_t size, enum dma_data_direction direction,
  		     gfp_t flags);
  static void rpcrdma_regbuf_dma_unmap(struct rpcrdma_regbuf *rb);
  static void rpcrdma_regbuf_free(struct rpcrdma_regbuf *rb);
@@ -50,7 +50,7 @@ index 97bc15e287b2..3a1a31c3d791 100644
  
  /* Wait for outstanding transport work to finish. ib_drain_qp
   * handles the drains in the wrong order for us, so open code
-@@ -171,7 +170,6 @@ rpcrdma_wc_receive(struct ib_cq *cq, struct ib_wc *wc)
+@@ -169,7 +168,6 @@ rpcrdma_wc_receive(struct ib_cq *cq, struct ib_wc *wc)
  				   rdmab_addr(rep->rr_rdmabuf),
  				   wc->byte_len, DMA_FROM_DEVICE);
  
@@ -58,7 +58,7 @@ index 97bc15e287b2..3a1a31c3d791 100644
  	rpcrdma_reply_handler(rep);
  	return;
  
-@@ -1477,8 +1475,13 @@ rpcrdma_ep_post(struct rpcrdma_ia *ia,
+@@ -1502,8 +1500,13 @@ rpcrdma_ep_post(struct rpcrdma_ia *ia,
  	return 0;
  }
  
@@ -75,10 +75,10 @@ index 97bc15e287b2..3a1a31c3d791 100644
  	struct rpcrdma_buffer *buf = &r_xprt->rx_buf;
  	struct rpcrdma_ep *ep = &r_xprt->rx_ep;
 diff --git a/net/sunrpc/xprtrdma/xprt_rdma.h b/net/sunrpc/xprtrdma/xprt_rdma.h
-index b170cf52c638..2f89cfccdb48 100644
+index d1e0749bcbc4..6554f89ebaa1 100644
 --- a/net/sunrpc/xprtrdma/xprt_rdma.h
 +++ b/net/sunrpc/xprtrdma/xprt_rdma.h
-@@ -474,6 +474,7 @@ void rpcrdma_ep_disconnect(struct rpcrdma_ep *, struct rpcrdma_ia *);
+@@ -496,6 +496,7 @@ void rpcrdma_ep_disconnect(struct rpcrdma_ep *, struct rpcrdma_ia *);
  
  int rpcrdma_ep_post(struct rpcrdma_ia *, struct rpcrdma_ep *,
  				struct rpcrdma_req *);
