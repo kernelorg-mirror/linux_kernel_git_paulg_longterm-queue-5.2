@@ -1,4 +1,4 @@
-From 9b742763d9d4195e823ae6ece760c9ed0500c1dc Mon Sep 17 00:00:00 2001
+From bca13250389c446b29a9492c9c67709844b8e697 Mon Sep 17 00:00:00 2001
 From: Alexandru Ardelean <alexandru.ardelean@analog.com>
 Date: Fri, 1 Nov 2019 11:35:03 +0200
 Subject: [PATCH] iio: imu: adis16480: assign bias value only if operation
@@ -19,10 +19,10 @@ Signed-off-by: Alexandru Ardelean <alexandru.ardelean@analog.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/iio/imu/adis16480.c b/drivers/iio/imu/adis16480.c
-index b9e2695bcfad..c0e7e768be41 100644
+index 7b966a41d623..cf7b59d97802 100644
 --- a/drivers/iio/imu/adis16480.c
 +++ b/drivers/iio/imu/adis16480.c
-@@ -451,12 +451,14 @@ static int adis16480_get_calibbias(struct iio_dev *indio_dev,
+@@ -454,12 +454,14 @@ static int adis16480_get_calibbias(struct iio_dev *indio_dev,
  	case IIO_MAGN:
  	case IIO_PRESSURE:
  		ret = adis_read_reg_16(&st->adis, reg, &val16);
@@ -38,7 +38,7 @@ index b9e2695bcfad..c0e7e768be41 100644
 +			*bias = sign_extend32(val32, 31);
  		break;
  	default:
- 		ret = -EINVAL;
+ 			ret = -EINVAL;
 -- 
 2.7.4
 
