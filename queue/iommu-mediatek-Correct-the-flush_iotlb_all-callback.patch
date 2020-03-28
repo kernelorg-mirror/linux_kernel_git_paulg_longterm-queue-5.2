@@ -1,4 +1,4 @@
-From 2009122f1d83dd8375572661961eab1e7e86bffe Mon Sep 17 00:00:00 2001
+From ff5a5d19318de289d7df1b54db86582bdeb6f91a Mon Sep 17 00:00:00 2001
 From: Yong Wu <yong.wu@mediatek.com>
 Date: Mon, 4 Nov 2019 15:01:02 +0800
 Subject: [PATCH] iommu/mediatek: Correct the flush_iotlb_all callback
@@ -13,18 +13,18 @@ Reviewed-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
 
 diff --git a/drivers/iommu/mtk_iommu.c b/drivers/iommu/mtk_iommu.c
-index 67a483c1a935..76b9388cf689 100644
+index 82e4be4dfdaf..0faaa6697678 100644
 --- a/drivers/iommu/mtk_iommu.c
 +++ b/drivers/iommu/mtk_iommu.c
-@@ -447,7 +447,7 @@ static size_t mtk_iommu_unmap(struct iommu_domain *domain,
+@@ -386,7 +386,7 @@ static size_t mtk_iommu_unmap(struct iommu_domain *domain,
  
- static void mtk_iommu_flush_iotlb_all(struct iommu_domain *domain)
+ static void mtk_iommu_iotlb_sync(struct iommu_domain *domain)
  {
 -	mtk_iommu_tlb_sync(mtk_iommu_get_m4u_data());
 +	mtk_iommu_tlb_flush_all(mtk_iommu_get_m4u_data());
  }
  
- static void mtk_iommu_iotlb_sync(struct iommu_domain *domain,
+ static phys_addr_t mtk_iommu_iova_to_phys(struct iommu_domain *domain,
 -- 
 2.7.4
 
