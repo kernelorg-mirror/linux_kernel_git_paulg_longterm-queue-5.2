@@ -27,8 +27,7 @@ Cc: Chris Wilson <chris.p.wilson@intel.com>
 Cc: Balestrieri Francesco <francesco.balestrieri@intel.com>
 Cc: Bloomfield Jon <jon.bloomfield@intel.com>
 Cc: Dutt Sudeep <sudeep.dutt@intel.com>
-Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
-[PG: use v4.19.96-stable version instead of mainline; no SCRATCH.]
+[PG: Adapt based on older codebase and use of "scratch".]
 
 diff --git a/drivers/gpu/drm/i915/intel_lrc.c b/drivers/gpu/drm/i915/intel_lrc.c
 index 11e5a86610bf..fe3cc89b2c05 100644
@@ -44,7 +43,7 @@ index 11e5a86610bf..fe3cc89b2c05 100644
 +				       PIPE_CONTROL_GLOBAL_GTT_IVB |
 +				       PIPE_CONTROL_CS_STALL |
 +				       PIPE_CONTROL_QW_WRITE,
-+				       i915_ggtt_offset(engine->scratch) +
++				       i915_scratch_offset(engine->i915) +
 +				       2 * CACHELINE_BYTES);
 +
  	batch = emit_lri(batch, lri, ARRAY_SIZE(lri));
