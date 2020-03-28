@@ -1,4 +1,4 @@
-From 1c6a2b63095154bbf9e8f38d79487a728331bf65 Mon Sep 17 00:00:00 2001
+From d96abeb7a6f6cb8fd1f34e19742033c70d8e17bd Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Tue, 3 Sep 2019 17:11:40 -0300
 Subject: [PATCH] media: ov6650: Fix some format attributes not under control
@@ -28,10 +28,10 @@ Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
 
 diff --git a/drivers/media/i2c/ov6650.c b/drivers/media/i2c/ov6650.c
-index a7930ace3744..fd608aebb68d 100644
+index 33cd59309c88..d7434120ba8d 100644
 --- a/drivers/media/i2c/ov6650.c
 +++ b/drivers/media/i2c/ov6650.c
-@@ -212,6 +212,17 @@ static u32 ov6650_codes[] = {
+@@ -213,6 +213,17 @@ static u32 ov6650_codes[] = {
  	MEDIA_BUS_FMT_Y8_1X8,
  };
  
@@ -49,7 +49,7 @@ index a7930ace3744..fd608aebb68d 100644
  /* read a register */
  static int ov6650_reg_read(struct i2c_client *client, u8 reg, u8 *val)
  {
-@@ -510,11 +521,13 @@ static int ov6650_get_fmt(struct v4l2_subdev *sd,
+@@ -513,11 +524,13 @@ static int ov6650_get_fmt(struct v4l2_subdev *sd,
  	if (format->pad)
  		return -EINVAL;
  
@@ -65,9 +65,9 @@ index a7930ace3744..fd608aebb68d 100644
  
  	return 0;
  }
-@@ -650,10 +663,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
+@@ -656,10 +669,6 @@ static int ov6650_s_fmt(struct v4l2_subdev *sd, struct v4l2_mbus_framefmt *mf)
  	if (!ret)
- 		ret = ov6650_reg_rmw(client, REG_COML, coml_set, coml_mask);
+ 		priv->code = code;
  
 -	if (!ret) {
 -		mf->width = priv->rect.width >> half_scale;
@@ -76,7 +76,7 @@ index a7930ace3744..fd608aebb68d 100644
  	return ret;
  }
  
-@@ -672,9 +681,6 @@ static int ov6650_set_fmt(struct v4l2_subdev *sd,
+@@ -678,9 +687,6 @@ static int ov6650_set_fmt(struct v4l2_subdev *sd,
  		v4l_bound_align_image(&mf->width, 2, W_CIF, 1,
  				&mf->height, 2, H_CIF, 1, 0);
  
@@ -86,7 +86,7 @@ index a7930ace3744..fd608aebb68d 100644
  	switch (mf->code) {
  	case MEDIA_BUS_FMT_Y10_1X10:
  		mf->code = MEDIA_BUS_FMT_Y8_1X8;
-@@ -692,10 +698,31 @@ static int ov6650_set_fmt(struct v4l2_subdev *sd,
+@@ -698,10 +704,31 @@ static int ov6650_set_fmt(struct v4l2_subdev *sd,
  		break;
  	}
  
