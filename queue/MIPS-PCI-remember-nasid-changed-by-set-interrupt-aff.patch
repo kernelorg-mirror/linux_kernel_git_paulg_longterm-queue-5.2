@@ -1,4 +1,4 @@
-From 37640adbefd66491cb8083a438f7bf366ac09bc7 Mon Sep 17 00:00:00 2001
+From c2baaf5a69ef7217184b001d6a1c278619dae753 Mon Sep 17 00:00:00 2001
 From: Thomas Bogendoerfer <tbogendoerfer@suse.de>
 Date: Tue, 19 Nov 2019 12:08:57 +0100
 Subject: [PATCH] MIPS: PCI: remember nasid changed by set interrupt affinity
@@ -18,10 +18,10 @@ Cc: linux-mips@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
 
 diff --git a/arch/mips/pci/pci-xtalk-bridge.c b/arch/mips/pci/pci-xtalk-bridge.c
-index 72e60df505f4..05753fad70bf 100644
+index bcf7f559789a..c1b8c545ef92 100644
 --- a/arch/mips/pci/pci-xtalk-bridge.c
 +++ b/arch/mips/pci/pci-xtalk-bridge.c
-@@ -306,16 +306,15 @@ static int bridge_set_affinity(struct irq_data *d, const struct cpumask *mask,
+@@ -322,16 +322,15 @@ static int bridge_set_affinity(struct irq_data *d, const struct cpumask *mask,
  	struct bridge_irq_chip_data *data = d->chip_data;
  	int bit = d->parent_data->hwirq;
  	int pin = d->hwirq;
@@ -31,8 +31,8 @@ index 72e60df505f4..05753fad70bf 100644
  	ret = irq_chip_set_affinity_parent(d, mask, force);
  	if (ret >= 0) {
  		cpu = cpumask_first_and(mask, cpu_online_mask);
--		nasid = cpu_to_node(cpu);
-+		data->nasid = cpu_to_node(cpu);
+-		nasid = COMPACT_TO_NASID_NODEID(cpu_to_node(cpu));
++		data->nasid = COMPACT_TO_NASID_NODEID(cpu_to_node(cpu));
  		bridge_write(data->bc, b_int_addr[pin].addr,
  			     (((data->bc->intr_addr >> 30) & 0x30000) |
 -			      bit | (nasid << 8)));
