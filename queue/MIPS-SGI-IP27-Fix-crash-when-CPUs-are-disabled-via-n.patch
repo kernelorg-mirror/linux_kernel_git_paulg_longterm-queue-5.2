@@ -1,4 +1,4 @@
-From e3d765a941f6130fd94e47b2064cfee71f4cbadd Mon Sep 17 00:00:00 2001
+From 16e2cfb21bb6f46e801d5d6ec237d7ef8e04b1b0 Mon Sep 17 00:00:00 2001
 From: Thomas Bogendoerfer <tbogendoerfer@suse.de>
 Date: Tue, 19 Nov 2019 12:08:56 +0100
 Subject: [PATCH] MIPS: SGI-IP27: Fix crash, when CPUs are disabled via nr_cpus
@@ -19,7 +19,7 @@ Cc: linux-mips@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
 
 diff --git a/arch/mips/sgi-ip27/ip27-irq.c b/arch/mips/sgi-ip27/ip27-irq.c
-index 5aef06e28a5b..c72ae330ea93 100644
+index 37be04975831..79a2f6bd2b5a 100644
 --- a/arch/mips/sgi-ip27/ip27-irq.c
 +++ b/arch/mips/sgi-ip27/ip27-irq.c
 @@ -73,6 +73,9 @@ static void setup_hub_mask(struct hub_irq_data *hd, const struct cpumask *mask)
@@ -29,12 +29,12 @@ index 5aef06e28a5b..c72ae330ea93 100644
 +	if (cpu >= nr_cpu_ids)
 +		cpu = cpumask_any(cpu_online_mask);
 +
- 	nasid = cpu_to_node(cpu);
+ 	nasid = COMPACT_TO_NASID_NODEID(cpu_to_node(cpu));
  	hd->cpu = cpu;
  	if (!cputoslice(cpu)) {
 @@ -139,6 +142,7 @@ static int hub_domain_alloc(struct irq_domain *domain, unsigned int virq,
  	/* use CPU connected to nearest hub */
- 	hub = hub_data(info->nasid);
+ 	hub = hub_data(NASID_TO_COMPACT_NODEID(info->nasid));
  	setup_hub_mask(hd, &hub->h_cpus);
 +	info->nasid = cpu_to_node(hd->cpu);
  
