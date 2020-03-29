@@ -1,4 +1,4 @@
-From 063c60d39180cec7c9317f5acfc3071f8fecd705 Mon Sep 17 00:00:00 2001
+From e34b4d8498c3c8ff844b19c0546f706353634eb0 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 20 Dec 2019 16:17:16 +0000
 Subject: [PATCH] rxrpc: Fix missing security check on incoming calls
@@ -22,10 +22,10 @@ Reported-by: Marc Dionne <marc.dionne@auristor.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 7c7d10f2e0c1..5e99df80e80a 100644
+index 145335611af6..3099710b01c5 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
-@@ -209,6 +209,7 @@ struct rxrpc_skb_priv {
+@@ -203,6 +203,7 @@ struct rxrpc_skb_priv {
  struct rxrpc_security {
  	const char		*name;		/* name of this service */
  	u8			security_index;	/* security type provided */
@@ -33,7 +33,7 @@ index 7c7d10f2e0c1..5e99df80e80a 100644
  
  	/* Initialise a security service */
  	int (*init)(void);
-@@ -977,8 +978,9 @@ static inline void rxrpc_reduce_conn_timer(struct rxrpc_connection *conn,
+@@ -965,8 +966,9 @@ static inline void rxrpc_reduce_conn_timer(struct rxrpc_connection *conn,
  struct rxrpc_connection *rxrpc_find_service_conn_rcu(struct rxrpc_peer *,
  						     struct sk_buff *);
  struct rxrpc_connection *rxrpc_prealloc_service_connection(struct rxrpc_net *, gfp_t);
@@ -45,7 +45,7 @@ index 7c7d10f2e0c1..5e99df80e80a 100644
  void rxrpc_unpublish_service_conn(struct rxrpc_connection *);
  
  /*
-@@ -1103,7 +1105,9 @@ extern const struct rxrpc_security rxkad;
+@@ -1091,7 +1093,9 @@ extern const struct rxrpc_security rxkad;
  int __init rxrpc_init_security(void);
  void rxrpc_exit_security(void);
  int rxrpc_init_client_conn_security(struct rxrpc_connection *);
@@ -57,7 +57,7 @@ index 7c7d10f2e0c1..5e99df80e80a 100644
  /*
   * sendmsg.c
 diff --git a/net/rxrpc/call_accept.c b/net/rxrpc/call_accept.c
-index 44fa22b020ef..70e44abf106c 100644
+index ec11c03e173d..bc513ba9b12a 100644
 --- a/net/rxrpc/call_accept.c
 +++ b/net/rxrpc/call_accept.c
 @@ -263,6 +263,8 @@ static struct rxrpc_call *rxrpc_alloc_incoming_call(struct rxrpc_sock *rx,
@@ -78,7 +78,7 @@ index 44fa22b020ef..70e44abf106c 100644
  	} else {
  		rxrpc_get_connection(conn);
  	}
-@@ -349,9 +351,11 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
+@@ -348,9 +350,11 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
  					   struct sk_buff *skb)
  {
  	struct rxrpc_skb_priv *sp = rxrpc_skb(skb);
@@ -91,7 +91,7 @@ index 44fa22b020ef..70e44abf106c 100644
  
  	_enter("");
  
-@@ -372,7 +376,11 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
+@@ -371,7 +375,11 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
  	 */
  	conn = rxrpc_find_connection_rcu(local, skb, &peer);
  
@@ -105,7 +105,7 @@ index 44fa22b020ef..70e44abf106c 100644
  		skb->mark = RXRPC_SKB_MARK_REJECT_BUSY;
  		goto no_call;
 diff --git a/net/rxrpc/conn_event.c b/net/rxrpc/conn_event.c
-index a1ceef4f5cd0..808a4723f868 100644
+index df6624c140be..c9d3a58ab769 100644
 --- a/net/rxrpc/conn_event.c
 +++ b/net/rxrpc/conn_event.c
 @@ -376,21 +376,7 @@ static void rxrpc_secure_connection(struct rxrpc_connection *conn)
@@ -132,7 +132,7 @@ index a1ceef4f5cd0..808a4723f868 100644
  	if (conn->security->issue_challenge(conn) < 0) {
  		abort_code = RX_CALL_DEAD;
 diff --git a/net/rxrpc/conn_service.c b/net/rxrpc/conn_service.c
-index 123d6ceab15c..21da48e3d2e5 100644
+index b30e13f6d95f..cd9440576f2d 100644
 --- a/net/rxrpc/conn_service.c
 +++ b/net/rxrpc/conn_service.c
 @@ -148,6 +148,8 @@ struct rxrpc_connection *rxrpc_prealloc_service_connection(struct rxrpc_net *rxn
@@ -154,10 +154,10 @@ index 123d6ceab15c..21da48e3d2e5 100644
  		conn->state	= RXRPC_CONN_SERVICE_UNSECURED;
  	else
 diff --git a/net/rxrpc/rxkad.c b/net/rxrpc/rxkad.c
-index 8d8aa3c230b5..098f1f9ec53b 100644
+index ae8cd8926456..8ef9d658266e 100644
 --- a/net/rxrpc/rxkad.c
 +++ b/net/rxrpc/rxkad.c
-@@ -648,9 +648,9 @@ static int rxkad_issue_challenge(struct rxrpc_connection *conn)
+@@ -618,9 +618,9 @@ static int rxkad_issue_challenge(struct rxrpc_connection *conn)
  	u32 serial;
  	int ret;
  
@@ -169,7 +169,7 @@ index 8d8aa3c230b5..098f1f9ec53b 100644
  	if (ret < 0)
  		return ret;
  
-@@ -1293,6 +1293,7 @@ static void rxkad_exit(void)
+@@ -1243,6 +1243,7 @@ static void rxkad_exit(void)
  const struct rxrpc_security rxkad = {
  	.name				= "rxkad",
  	.security_index			= RXRPC_SECURITY_RXKAD,
@@ -178,7 +178,7 @@ index 8d8aa3c230b5..098f1f9ec53b 100644
  	.exit				= rxkad_exit,
  	.init_connection_security	= rxkad_init_connection_security,
 diff --git a/net/rxrpc/security.c b/net/rxrpc/security.c
-index a4c47d2b7054..9b1fb9ed0717 100644
+index 2e78f0cc7ef1..fe79f514f47a 100644
 --- a/net/rxrpc/security.c
 +++ b/net/rxrpc/security.c
 @@ -101,62 +101,58 @@ int rxrpc_init_client_conn_security(struct rxrpc_connection *conn)
@@ -251,7 +251,7 @@ index a4c47d2b7054..9b1fb9ed0717 100644
  
  	/* look through the service's keyring */
  	kref = keyring_search(make_key_ref(rx->securities, 1UL),
- 			      &key_type_rxrpc_s, kdesc, true);
+ 			      &key_type_rxrpc_s, kdesc);
  	if (IS_ERR(kref)) {
 -		read_unlock(&local->services_lock);
 -		_leave(" = %ld [search]", PTR_ERR(kref));
