@@ -1,4 +1,4 @@
-From 5b6c7b55cfe26224b0f41b1c226d3534c542787f Mon Sep 17 00:00:00 2001
+From 7c1800925ff2207b71978f8791148092e6eaafd4 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Mon, 23 Dec 2019 15:03:22 +0100
 Subject: [PATCH] s390/qeth: lock the card while changing its hsuid
@@ -17,10 +17,10 @@ Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index 324cf22f9111..c64ef55f0dff 100644
+index 6fdbbbb6615a..6aeecfd34b08 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -3425,11 +3425,6 @@ int qeth_configure_cq(struct qeth_card *card, enum qeth_cq cq)
+@@ -3460,11 +3460,6 @@ int qeth_configure_cq(struct qeth_card *card, enum qeth_cq cq)
  			goto out;
  		}
  
@@ -33,16 +33,19 @@ index 324cf22f9111..c64ef55f0dff 100644
  		card->options.cq = cq;
  		rc = 0;
 diff --git a/drivers/s390/net/qeth_l3_sys.c b/drivers/s390/net/qeth_l3_sys.c
-index f9067ed6c7d3..e8c848f72c6d 100644
+index 2f73b33c9347..333fd4619dc6 100644
 --- a/drivers/s390/net/qeth_l3_sys.c
 +++ b/drivers/s390/net/qeth_l3_sys.c
-@@ -242,21 +242,33 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
+@@ -270,24 +270,36 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
  		struct device_attribute *attr, const char *buf, size_t count)
  {
  	struct qeth_card *card = dev_get_drvdata(dev);
 +	int rc = 0;
  	char *tmp;
 -	int rc;
+ 
+ 	if (!card)
+ 		return -EINVAL;
  
  	if (!IS_IQD(card))
  		return -EPERM;
@@ -79,7 +82,7 @@ index f9067ed6c7d3..e8c848f72c6d 100644
  
  	if (card->options.hsuid[0])
  		/* delete old ip address */
-@@ -267,11 +279,13 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
+@@ -298,11 +310,13 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
  		card->options.hsuid[0] = '\0';
  		memcpy(card->dev->perm_addr, card->options.hsuid, 9);
  		qeth_configure_cq(card, QETH_CQ_DISABLED);
@@ -96,7 +99,7 @@ index f9067ed6c7d3..e8c848f72c6d 100644
  
  	snprintf(card->options.hsuid, sizeof(card->options.hsuid),
  		 "%-8s", tmp);
-@@ -280,6 +294,8 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
+@@ -311,6 +325,8 @@ static ssize_t qeth_l3_dev_hsuid_store(struct device *dev,
  
  	rc = qeth_l3_modify_hsuid(card, true);
  
