@@ -1,4 +1,4 @@
-From 450c3d4166837c496ebce03650c08800991f2150 Mon Sep 17 00:00:00 2001
+From 30b9ca8fd0881535565edb2fcd18974fae2a5ac1 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Wed, 2 Oct 2019 16:52:37 -0500
 Subject: [PATCH] affs: fix a memory leak in affs_remount
@@ -21,12 +21,13 @@ Fixes: c8f33d0bec99 ("affs: kstrdup() memory handling")
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 [ update changelog ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/affs/super.c b/fs/affs/super.c
-index 9fcff55c65af..47107c6712a6 100644
+index e7d036efbaa1..7050d463cdb2 100644
 --- a/fs/affs/super.c
 +++ b/fs/affs/super.c
-@@ -561,14 +561,9 @@ affs_remount(struct super_block *sb, int *flags, char *data)
+@@ -557,14 +557,9 @@ affs_remount(struct super_block *sb, int *flags, char *data)
  	int			 root_block;
  	unsigned long		 mount_flags;
  	int			 res = 0;
@@ -41,7 +42,7 @@ index 9fcff55c65af..47107c6712a6 100644
  	pr_debug("%s(flags=0x%x,opts=\"%s\")\n", __func__, *flags, data);
  
  	sync_filesystem(sb);
-@@ -579,7 +574,6 @@ affs_remount(struct super_block *sb, int *flags, char *data)
+@@ -575,7 +570,6 @@ affs_remount(struct super_block *sb, int *flags, char *data)
  			   &blocksize, &prefix, volume,
  			   &mount_flags)) {
  		kfree(prefix);

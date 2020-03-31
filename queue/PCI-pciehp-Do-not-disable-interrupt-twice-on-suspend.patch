@@ -1,4 +1,4 @@
-From 75fcc0ce72e5cea2e357cdde858216c5bad40442 Mon Sep 17 00:00:00 2001
+From 92b3263ca9bc35468c545a7ed978d86541b6cea0 Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Tue, 29 Oct 2019 20:00:21 +0300
 Subject: [PATCH] PCI: pciehp: Do not disable interrupt twice on suspend
@@ -24,12 +24,13 @@ Tested-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/hotplug/pciehp_core.c b/drivers/pci/hotplug/pciehp_core.c
-index b3122c151b80..56daad828c9e 100644
+index 6ad0d86762cb..e9f82afa3773 100644
 --- a/drivers/pci/hotplug/pciehp_core.c
 +++ b/drivers/pci/hotplug/pciehp_core.c
-@@ -253,7 +253,7 @@ static bool pme_is_native(struct pcie_device *dev)
+@@ -248,7 +248,7 @@ static bool pme_is_native(struct pcie_device *dev)
  	return pcie_ports_native || host->native_pme;
  }
  
@@ -38,7 +39,7 @@ index b3122c151b80..56daad828c9e 100644
  {
  	/*
  	 * Disable hotplug interrupt so that it does not trigger
-@@ -261,7 +261,19 @@ static int pciehp_suspend(struct pcie_device *dev)
+@@ -256,7 +256,19 @@ static int pciehp_suspend(struct pcie_device *dev)
  	 */
  	if (pme_is_native(dev))
  		pcie_disable_interrupt(get_service_data(dev));
@@ -58,7 +59,7 @@ index b3122c151b80..56daad828c9e 100644
  	return 0;
  }
  
-@@ -279,6 +291,7 @@ static int pciehp_resume_noirq(struct pcie_device *dev)
+@@ -274,6 +286,7 @@ static int pciehp_resume_noirq(struct pcie_device *dev)
  
  	return 0;
  }
@@ -66,7 +67,7 @@ index b3122c151b80..56daad828c9e 100644
  
  static int pciehp_resume(struct pcie_device *dev)
  {
-@@ -292,6 +305,12 @@ static int pciehp_resume(struct pcie_device *dev)
+@@ -287,6 +300,12 @@ static int pciehp_resume(struct pcie_device *dev)
  	return 0;
  }
  
@@ -79,7 +80,7 @@ index b3122c151b80..56daad828c9e 100644
  static int pciehp_runtime_resume(struct pcie_device *dev)
  {
  	struct controller *ctrl = get_service_data(dev);
-@@ -318,10 +337,12 @@ static struct pcie_port_service_driver hpdriver_portdrv = {
+@@ -313,10 +332,12 @@ static struct pcie_port_service_driver hpdriver_portdrv = {
  	.remove		= pciehp_remove,
  
  #ifdef	CONFIG_PM

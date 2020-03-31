@@ -1,4 +1,4 @@
-From 176a7fca81c5090a7240664e3002c106d296bf31 Mon Sep 17 00:00:00 2001
+From 684dc706fa8e2aff29365fe823f1f96a17a4b755 Mon Sep 17 00:00:00 2001
 From: Jian-Hong Pan <jian-hong@endlessm.com>
 Date: Mon, 30 Dec 2019 16:30:45 +0800
 Subject: [PATCH] platform/x86: asus-wmi: Fix keyboard brightness cannot be set
@@ -14,12 +14,13 @@ Fixes: e9809c0b9670 ("asus-wmi: add keyboard backlight support")
 Signed-off-by: Jian-Hong Pan <jian-hong@endlessm.com>
 Reviewed-by: Daniel Drake <drake@endlessm.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/asus-wmi.c b/drivers/platform/x86/asus-wmi.c
-index 821b08e01635..982f0cc8270c 100644
+index abfa99d18fea..5244a450eb67 100644
 --- a/drivers/platform/x86/asus-wmi.c
 +++ b/drivers/platform/x86/asus-wmi.c
-@@ -512,13 +512,7 @@ static void kbd_led_update(struct asus_wmi *asus)
+@@ -377,13 +377,7 @@ static void kbd_led_update(struct asus_wmi *asus)
  {
  	int ctrl_param = 0;
  

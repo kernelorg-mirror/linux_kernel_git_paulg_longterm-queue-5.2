@@ -1,4 +1,4 @@
-From 500e6807ce93b1fdc7d5b827c5cc167cc35630db Mon Sep 17 00:00:00 2001
+From c6038d48d74d7682e43fa881d94ed7b3754bfe0a Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Sat, 9 Nov 2019 18:09:26 +0100
 Subject: [PATCH] crypto: virtio - implement missing support for output IVs
@@ -17,9 +17,10 @@ Cc: Gonglei <arei.gonglei@huawei.com>
 Cc: virtualization@lists.linux-foundation.org
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/virtio/virtio_crypto_algs.c b/drivers/crypto/virtio/virtio_crypto_algs.c
-index 42d19205166b..65ec10800137 100644
+index 963f16a6f9cf..a489809a339e 100644
 --- a/drivers/crypto/virtio/virtio_crypto_algs.c
 +++ b/drivers/crypto/virtio/virtio_crypto_algs.c
 @@ -437,6 +437,11 @@ __virtio_crypto_ablkcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
@@ -34,7 +35,7 @@ index 42d19205166b..65ec10800137 100644
  	sg_init_one(&iv_sg, iv, ivsize);
  	sgs[num_out++] = &iv_sg;
  	vc_sym_req->iv = iv;
-@@ -563,6 +568,10 @@ static void virtio_crypto_ablkcipher_finalize_req(
+@@ -573,6 +578,10 @@ static void virtio_crypto_ablkcipher_finalize_req(
  	struct ablkcipher_request *req,
  	int err)
  {

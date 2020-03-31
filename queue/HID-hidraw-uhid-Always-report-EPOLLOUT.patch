@@ -1,4 +1,4 @@
-From 9e635c2851df6caee651e589fbf937b637973c91 Mon Sep 17 00:00:00 2001
+From 8b8e51f6bf7d011116c430e0bd52b1b9a252d99e Mon Sep 17 00:00:00 2001
 From: Jiri Kosina <jkosina@suse.cz>
 Date: Fri, 10 Jan 2020 15:32:51 +0100
 Subject: [PATCH] HID: hidraw, uhid: Always report EPOLLOUT
@@ -13,9 +13,10 @@ Reported-by: Linus Torvalds <torvalds@linux-foundation.org>
 Fixes: be54e7461ffdc ("HID: uhid: Fix returning EPOLLOUT from uhid_char_poll")
 Fixes: 9f3b61dc1dd7b ("HID: hidraw: Fix returning EPOLLOUT from hidraw_poll")
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hidraw.c b/drivers/hid/hidraw.c
-index f61f2123a755..7a75aff78388 100644
+index c25e95c19cad..b382c6bf2c5c 100644
 --- a/drivers/hid/hidraw.c
 +++ b/drivers/hid/hidraw.c
 @@ -249,13 +249,14 @@ static ssize_t hidraw_get_report(struct file *file, char __user *buffer, size_t

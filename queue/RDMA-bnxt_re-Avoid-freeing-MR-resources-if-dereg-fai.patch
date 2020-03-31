@@ -1,4 +1,4 @@
-From 9a4467a6b282a299b932608ac2c9034f8415359f Mon Sep 17 00:00:00 2001
+From 236ff9e616be10366b201412f6095442af050f8f Mon Sep 17 00:00:00 2001
 From: Selvin Xavier <selvin.xavier@broadcom.com>
 Date: Mon, 25 Nov 2019 00:39:29 -0800
 Subject: [PATCH] RDMA/bnxt_re: Avoid freeing MR resources if dereg fails
@@ -58,12 +58,13 @@ Fixes: 872f3578241d ("RDMA/bnxt_re: Add support for MRs with Huge pages")
 Link: https://lore.kernel.org/r/1574671174-5064-2-git-send-email-selvin.xavier@broadcom.com
 Signed-off-by: Selvin Xavier <selvin.xavier@broadcom.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/bnxt_re/ib_verbs.c b/drivers/infiniband/hw/bnxt_re/ib_verbs.c
-index 9b6ca15a183c..ad5112a2325f 100644
+index 94559169924f..7d9f44434562 100644
 --- a/drivers/infiniband/hw/bnxt_re/ib_verbs.c
 +++ b/drivers/infiniband/hw/bnxt_re/ib_verbs.c
-@@ -3305,8 +3305,10 @@ int bnxt_re_dereg_mr(struct ib_mr *ib_mr, struct ib_udata *udata)
+@@ -3346,8 +3346,10 @@ int bnxt_re_dereg_mr(struct ib_mr *ib_mr, struct ib_udata *udata)
  	int rc;
  
  	rc = bnxt_qplib_free_mrw(&rdev->qplib_res, &mr->qplib_mr);

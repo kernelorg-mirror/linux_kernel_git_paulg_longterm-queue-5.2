@@ -1,4 +1,4 @@
-From e88982ad1bb12db699de96fbc07096359ef6176c Mon Sep 17 00:00:00 2001
+From 1e0823146443a8b3e5cef6f4b3e57cd9edce1b70 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Tue, 5 Nov 2019 13:46:32 -0800
 Subject: [PATCH] RDMA/srpt: Report the SCSI residual to the initiator
@@ -17,12 +17,13 @@ Fixes: a42d985bd5b2 ("ib_srpt: Initial SRP Target merge for v3.3-rc1")
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Acked-by: Honggang Li <honli@redhat.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/ulp/srpt/ib_srpt.c b/drivers/infiniband/ulp/srpt/ib_srpt.c
-index 653de1583cf9..23c782e3d49a 100644
+index 1a039f16d315..7b9ff07d9118 100644
 --- a/drivers/infiniband/ulp/srpt/ib_srpt.c
 +++ b/drivers/infiniband/ulp/srpt/ib_srpt.c
-@@ -1362,9 +1362,11 @@ static int srpt_build_cmd_rsp(struct srpt_rdma_ch *ch,
+@@ -1364,9 +1364,11 @@ static int srpt_build_cmd_rsp(struct srpt_rdma_ch *ch,
  			      struct srpt_send_ioctx *ioctx, u64 tag,
  			      int status)
  {
@@ -34,7 +35,7 @@ index 653de1583cf9..23c782e3d49a 100644
  
  	/*
  	 * The lowest bit of all SAM-3 status codes is zero (see also
-@@ -1386,6 +1388,28 @@ static int srpt_build_cmd_rsp(struct srpt_rdma_ch *ch,
+@@ -1388,6 +1390,28 @@ static int srpt_build_cmd_rsp(struct srpt_rdma_ch *ch,
  	srp_rsp->tag = tag;
  	srp_rsp->status = status;
  

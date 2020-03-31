@@ -1,4 +1,4 @@
-From 596fd8dffb745afcebc0ec6968e17fe29f02044c Mon Sep 17 00:00:00 2001
+From b556278853e6d805821376ced27e288a611b2690 Mon Sep 17 00:00:00 2001
 From: Peng Fan <peng.fan@nxp.com>
 Date: Thu, 7 Nov 2019 06:42:53 +0000
 Subject: [PATCH] tty: serial: imx: use the sg count from dma_map_sg
@@ -13,12 +13,13 @@ Fixes: b4cdc8f61beb ("serial: imx: add DMA support for imx6q")
 Signed-off-by: Peng Fan <peng.fan@nxp.com>
 Link: https://lore.kernel.org/r/1573108875-26530-1-git-send-email-peng.fan@nxp.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/imx.c b/drivers/tty/serial/imx.c
-index 357d3ff34d51..a9e20e6c63ad 100644
+index 10db3e54ac9e..e87e4b06a40d 100644
 --- a/drivers/tty/serial/imx.c
 +++ b/drivers/tty/serial/imx.c
-@@ -619,7 +619,7 @@ static void imx_uart_dma_tx(struct imx_port *sport)
+@@ -625,7 +625,7 @@ static void imx_uart_dma_tx(struct imx_port *sport)
  		dev_err(dev, "DMA mapping error for TX.\n");
  		return;
  	}

@@ -1,4 +1,4 @@
-From 9cf35f673583ccc9f3e2507498b3079d56614ad3 Mon Sep 17 00:00:00 2001
+From 17741892eb9076cd581130b2b5592d554a629bfe Mon Sep 17 00:00:00 2001
 From: Goldwyn Rodrigues <rgoldwyn@suse.com>
 Date: Wed, 11 Sep 2019 11:45:15 -0500
 Subject: [PATCH] btrfs: simplify inode locking for RWF_NOWAIT
@@ -16,12 +16,13 @@ Signed-off-by: Goldwyn Rodrigues <rgoldwyn@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ update changelog ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index 435a502a3226..25ce1b6dbda9 100644
+index f77c4f0aaf3e..95c3b7b22e06 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -1903,9 +1903,10 @@ static ssize_t btrfs_file_write_iter(struct kiocb *iocb,
+@@ -1912,9 +1912,10 @@ static ssize_t btrfs_file_write_iter(struct kiocb *iocb,
  	    (iocb->ki_flags & IOCB_NOWAIT))
  		return -EOPNOTSUPP;
  

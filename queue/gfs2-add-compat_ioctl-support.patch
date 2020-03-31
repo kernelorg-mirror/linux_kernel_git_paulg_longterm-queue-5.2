@@ -1,4 +1,4 @@
-From 8d0980704842e8a68df2c3164c1c165e5c7ebc08 Mon Sep 17 00:00:00 2001
+From 0053cc2c011507868f418bd8be33606a78c6851b Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 3 Jun 2019 13:40:01 +0200
 Subject: [PATCH] gfs2: add compat_ioctl support
@@ -14,9 +14,10 @@ Fixes: 6ddc5c3ddf25 ("gfs2: getlabel support")
 Reviewed-by: Bob Peterson <rpeterso@redhat.com>
 Cc: Andreas Gruenbacher <agruenba@redhat.com>
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/file.c b/fs/gfs2/file.c
-index 997b326247e2..e073050c1f2a 100644
+index d174b1f8fd08..9af9d4a8204d 100644
 --- a/fs/gfs2/file.c
 +++ b/fs/gfs2/file.c
 @@ -6,6 +6,7 @@
@@ -27,7 +28,7 @@ index 997b326247e2..e073050c1f2a 100644
  #include <linux/completion.h>
  #include <linux/buffer_head.h>
  #include <linux/pagemap.h>
-@@ -354,6 +355,31 @@ static long gfs2_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+@@ -338,6 +339,31 @@ static long gfs2_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
  	return -ENOTTY;
  }
  
@@ -59,7 +60,7 @@ index 997b326247e2..e073050c1f2a 100644
  /**
   * gfs2_size_hint - Give a hint to the size of a write request
   * @filep: The struct file
-@@ -1293,6 +1319,7 @@ const struct file_operations gfs2_file_fops = {
+@@ -1279,6 +1305,7 @@ const struct file_operations gfs2_file_fops = {
  	.write_iter	= gfs2_file_write_iter,
  	.iopoll		= iomap_dio_iopoll,
  	.unlocked_ioctl	= gfs2_ioctl,
@@ -67,7 +68,7 @@ index 997b326247e2..e073050c1f2a 100644
  	.mmap		= gfs2_mmap,
  	.open		= gfs2_open,
  	.release	= gfs2_release,
-@@ -1308,6 +1335,7 @@ const struct file_operations gfs2_file_fops = {
+@@ -1294,6 +1321,7 @@ const struct file_operations gfs2_file_fops = {
  const struct file_operations gfs2_dir_fops = {
  	.iterate_shared	= gfs2_readdir,
  	.unlocked_ioctl	= gfs2_ioctl,
@@ -75,7 +76,7 @@ index 997b326247e2..e073050c1f2a 100644
  	.open		= gfs2_open,
  	.release	= gfs2_release,
  	.fsync		= gfs2_fsync,
-@@ -1324,6 +1352,7 @@ const struct file_operations gfs2_file_fops_nolock = {
+@@ -1310,6 +1338,7 @@ const struct file_operations gfs2_file_fops_nolock = {
  	.write_iter	= gfs2_file_write_iter,
  	.iopoll		= iomap_dio_iopoll,
  	.unlocked_ioctl	= gfs2_ioctl,
@@ -83,7 +84,7 @@ index 997b326247e2..e073050c1f2a 100644
  	.mmap		= gfs2_mmap,
  	.open		= gfs2_open,
  	.release	= gfs2_release,
-@@ -1337,6 +1366,7 @@ const struct file_operations gfs2_file_fops_nolock = {
+@@ -1323,6 +1352,7 @@ const struct file_operations gfs2_file_fops_nolock = {
  const struct file_operations gfs2_dir_fops_nolock = {
  	.iterate_shared	= gfs2_readdir,
  	.unlocked_ioctl	= gfs2_ioctl,

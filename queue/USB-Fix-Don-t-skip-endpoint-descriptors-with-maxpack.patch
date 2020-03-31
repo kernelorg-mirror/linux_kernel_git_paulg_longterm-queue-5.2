@@ -1,4 +1,4 @@
-From 2548288b4fb059b2da9ceada172ef763077e8a59 Mon Sep 17 00:00:00 2001
+From bb1d34f87f1cecc03385a8e897ec485a2b83f017 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Mon, 6 Jan 2020 10:43:42 -0500
 Subject: [PATCH] USB: Fix: Don't skip endpoint descriptors with maxpacket=0
@@ -31,12 +31,13 @@ CC: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Link: https://marc.info/?l=linux-usb&m=157790377329882&w=2
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.2001061040270.1514-100000@iolanthe.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/config.c b/drivers/usb/core/config.c
-index 21291950cc97..26bc05e48d8a 100644
+index 7bcf89dfc617..c68217b7dace 100644
 --- a/drivers/usb/core/config.c
 +++ b/drivers/usb/core/config.c
-@@ -392,12 +392,16 @@ static int usb_parse_endpoint(struct device *ddev, int cfgno,
+@@ -403,12 +403,16 @@ static int usb_parse_endpoint(struct device *ddev, int cfgno,
  			endpoint->desc.wMaxPacketSize = cpu_to_le16(8);
  	}
  

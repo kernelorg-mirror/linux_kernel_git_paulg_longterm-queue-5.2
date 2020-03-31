@@ -1,4 +1,4 @@
-From 18a1b06e5b91d47dc86c0a66a762646ea7c5d141 Mon Sep 17 00:00:00 2001
+From 2bc48abaadf785fe514254db6425f350565f6848 Mon Sep 17 00:00:00 2001
 From: Dmitry Torokhov <dmitry.torokhov@gmail.com>
 Date: Tue, 17 Dec 2019 14:50:21 -0800
 Subject: [PATCH] HID: hiddev: fix mess in hiddev_open()
@@ -23,9 +23,10 @@ from usbhid_open() with the "existancelock" being held.
 Fixes: 0361a28d3f9a ("HID: autosuspend support for USB HID")
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/usbhid/hiddev.c b/drivers/hid/usbhid/hiddev.c
-index e421cdf2d1a4..a970b809d778 100644
+index 4e11cc6fc34b..4aac11d8535a 100644
 --- a/drivers/hid/usbhid/hiddev.c
 +++ b/drivers/hid/usbhid/hiddev.c
 @@ -241,12 +241,51 @@ static int hiddev_release(struct inode * inode, struct file * file)

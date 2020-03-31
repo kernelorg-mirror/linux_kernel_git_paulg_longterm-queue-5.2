@@ -1,4 +1,4 @@
-From f30e27779d3031a092c2a177b7fb76adccc45241 Mon Sep 17 00:00:00 2001
+From 1deba4c9a385d13d0d5be8ddf3ff20d526a3d210 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Mon, 30 Dec 2019 14:27:34 +0100
 Subject: [PATCH] drm/fb-helper: Round up bits_per_pixel if possible
@@ -25,12 +25,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191230132734.4538-1-geert+renesas@glider.be
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_fb_helper.c b/drivers/gpu/drm/drm_fb_helper.c
-index 8ebeccdeed23..d8e8f3960f4d 100644
+index 498f95c3e81d..d0d945f739d7 100644
 --- a/drivers/gpu/drm/drm_fb_helper.c
 +++ b/drivers/gpu/drm/drm_fb_helper.c
-@@ -1283,7 +1283,7 @@ int drm_fb_helper_check_var(struct fb_var_screeninfo *var,
+@@ -1706,7 +1706,7 @@ int drm_fb_helper_check_var(struct fb_var_screeninfo *var,
  	 * Changes struct fb_var_screeninfo are currently not pushed back
  	 * to KMS, hence fail if different settings are requested.
  	 */
@@ -39,7 +40,7 @@ index 8ebeccdeed23..d8e8f3960f4d 100644
  	    var->xres > fb->width || var->yres > fb->height ||
  	    var->xres_virtual > fb->width || var->yres_virtual > fb->height) {
  		DRM_DEBUG("fb requested width/height/bpp can't fit in current fb "
-@@ -1309,6 +1309,11 @@ int drm_fb_helper_check_var(struct fb_var_screeninfo *var,
+@@ -1732,6 +1732,11 @@ int drm_fb_helper_check_var(struct fb_var_screeninfo *var,
  	}
  
  	/*

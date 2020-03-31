@@ -1,4 +1,4 @@
-From fb2b90014d782d80d7ebf663e50f96d8c507a73c Mon Sep 17 00:00:00 2001
+From bbe28c62322c291a6e255886990839782269fbdf Mon Sep 17 00:00:00 2001
 From: Sudip Mukherjee <sudipm.mukherjee@gmail.com>
 Date: Thu, 12 Dec 2019 13:16:02 +0000
 Subject: [PATCH] tty: link tty and port before configuring it as console
@@ -37,12 +37,13 @@ Signed-off-by: Sudip Mukherjee <sudipm.mukherjee@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191212131602.29504-1-sudipm.mukherjee@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/serial_core.c b/drivers/tty/serial/serial_core.c
-index b0a6eb106edb..7c2782785736 100644
+index efaf6f9ca17f..d6aa0aafc6c4 100644
 --- a/drivers/tty/serial/serial_core.c
 +++ b/drivers/tty/serial/serial_core.c
-@@ -2834,6 +2834,7 @@ int uart_add_one_port(struct uart_driver *drv, struct uart_port *uport)
+@@ -2827,6 +2827,7 @@ int uart_add_one_port(struct uart_driver *drv, struct uart_port *uport)
  	if (uport->cons && uport->dev)
  		of_console_check(uport->dev->of_node, uport->cons->name, uport->line);
  

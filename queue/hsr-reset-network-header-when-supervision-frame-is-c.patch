@@ -1,4 +1,4 @@
-From 3ed0a1d563903bdb4b4c36c58c4d9c1bcb23a6e6 Mon Sep 17 00:00:00 2001
+From d27cd1cfb2ec4db0db759a3e864e4b257acc89be Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 22 Dec 2019 11:27:08 +0000
 Subject: [PATCH] hsr: reset network header when supervision frame is created
@@ -37,9 +37,10 @@ Splat looks like:
 Fixes: f421436a591d ("net/hsr: Add support for the High-availability Seamless Redundancy protocol (HSRv0)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_device.c b/net/hsr/hsr_device.c
-index 62c03f0d0079..c7bd6c49fadf 100644
+index d372de629816..acda3aa994c2 100644
 --- a/net/hsr/hsr_device.c
 +++ b/net/hsr/hsr_device.c
 @@ -272,6 +272,8 @@ static void send_hsr_supervision_frame(struct hsr_port *master,

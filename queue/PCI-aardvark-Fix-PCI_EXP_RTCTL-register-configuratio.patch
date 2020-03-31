@@ -1,4 +1,4 @@
-From c0f05a6ab52535c1bf5f43272eede3e11c5701a5 Mon Sep 17 00:00:00 2001
+From 5aac8307b7a7b2a470475df3855c95ff1d1c436c Mon Sep 17 00:00:00 2001
 From: Remi Pommarel <repk@triplefau.lt>
 Date: Fri, 14 Jun 2019 12:10:59 +0200
 Subject: [PATCH] PCI: aardvark: Fix PCI_EXP_RTCTL register configuration
@@ -14,12 +14,13 @@ Fixes: 8a3ebd8de328 ("PCI: aardvark: Implement emulated root PCI bridge config s
 Signed-off-by: Remi Pommarel <repk@triplefau.lt>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/pci-aardvark.c b/drivers/pci/controller/pci-aardvark.c
-index 78c39320def4..cb4327657136 100644
+index 8803083b2174..b15d735a7868 100644
 --- a/drivers/pci/controller/pci-aardvark.c
 +++ b/drivers/pci/controller/pci-aardvark.c
-@@ -436,7 +436,7 @@ advk_pci_bridge_emul_pcie_conf_read(struct pci_bridge_emul *bridge,
+@@ -428,7 +428,7 @@ advk_pci_bridge_emul_pcie_conf_read(struct pci_bridge_emul *bridge,
  
  	case PCI_EXP_RTCTL: {
  		u32 val = advk_readl(pcie, PCIE_ISR0_MASK_REG);
@@ -28,7 +29,7 @@ index 78c39320def4..cb4327657136 100644
  		return PCI_BRIDGE_EMUL_HANDLED;
  	}
  
-@@ -486,10 +486,15 @@ advk_pci_bridge_emul_pcie_conf_write(struct pci_bridge_emul *bridge,
+@@ -478,10 +478,15 @@ advk_pci_bridge_emul_pcie_conf_write(struct pci_bridge_emul *bridge,
  			advk_pcie_wait_for_retrain(pcie);
  		break;
  

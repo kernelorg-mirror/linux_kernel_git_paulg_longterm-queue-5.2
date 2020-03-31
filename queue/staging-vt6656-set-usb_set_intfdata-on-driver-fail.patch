@@ -1,4 +1,4 @@
-From c0bcf9f3f5b661d4ace2a64a79ef661edd2a4dc8 Mon Sep 17 00:00:00 2001
+From ee2e9cf853bd1c3b7c9370c419340d4362f5d93d Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Fri, 20 Dec 2019 21:15:59 +0000
 Subject: [PATCH] staging: vt6656: set usb_set_intfdata on driver fail.
@@ -14,6 +14,7 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/6de448d7-d833-ef2e-dd7b-3ef9992fee0e@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/device.h b/drivers/staging/vt6656/device.h
 index 6074ceda78bf..50e1c8918040 100644
@@ -28,10 +29,10 @@ index 6074ceda78bf..50e1c8918040 100644
  	u64 tsf_time;
  	u8 rx_rate;
 diff --git a/drivers/staging/vt6656/main_usb.c b/drivers/staging/vt6656/main_usb.c
-index 4a5d741f94f5..9cb924c54571 100644
+index 70433f756d8e..ff9cf0f9e7de 100644
 --- a/drivers/staging/vt6656/main_usb.c
 +++ b/drivers/staging/vt6656/main_usb.c
-@@ -992,6 +992,7 @@ vt6656_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -955,6 +955,7 @@ vt6656_probe(struct usb_interface *intf, const struct usb_device_id *id)
  	priv = hw->priv;
  	priv->hw = hw;
  	priv->usb = udev;

@@ -1,4 +1,4 @@
-From fed8d8c7a6dc2a76d7764842853d81c770b0788e Mon Sep 17 00:00:00 2001
+From 0f150b08e4f8d7743b5edecbe5885d10fdc83512 Mon Sep 17 00:00:00 2001
 From: Mans Rullgard <mans@mansr.com>
 Date: Fri, 18 Oct 2019 17:35:04 +0200
 Subject: [PATCH] spi: atmel: fix handling of cs_change set on non-last xfer
@@ -20,12 +20,13 @@ Acked-by: Nicolas Ferre <nicolas.ferre@atmel.com>
 Signed-off-by: Gregory CLEMENT <gregory.clement@bootlin.com>
 Link: https://lore.kernel.org/r/20191018153504.4249-1-gregory.clement@bootlin.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-atmel.c b/drivers/spi/spi-atmel.c
-index acf318e7330c..2f8c79ce05c8 100644
+index 6a4540ba65ba..b80692cfd4b9 100644
 --- a/drivers/spi/spi-atmel.c
 +++ b/drivers/spi/spi-atmel.c
-@@ -302,7 +302,6 @@ struct atmel_spi {
+@@ -301,7 +301,6 @@ struct atmel_spi {
  	bool			use_cs_gpios;
  
  	bool			keep_cs;
@@ -33,7 +34,7 @@ index acf318e7330c..2f8c79ce05c8 100644
  
  	u32			fifo_size;
  };
-@@ -1376,11 +1375,9 @@ static int atmel_spi_one_transfer(struct spi_master *master,
+@@ -1373,11 +1372,9 @@ static int atmel_spi_one_transfer(struct spi_master *master,
  				 &msg->transfers)) {
  			as->keep_cs = true;
  		} else {
@@ -48,7 +49,7 @@ index acf318e7330c..2f8c79ce05c8 100644
  		}
  	}
  
-@@ -1403,7 +1400,6 @@ static int atmel_spi_transfer_one_message(struct spi_master *master,
+@@ -1400,7 +1397,6 @@ static int atmel_spi_transfer_one_message(struct spi_master *master,
  	atmel_spi_lock(as);
  	cs_activate(as, spi);
  

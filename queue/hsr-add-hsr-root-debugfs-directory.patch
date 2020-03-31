@@ -1,4 +1,4 @@
-From c6c4ccd7f96993e106dfea7ef18127f972f2db5e Mon Sep 17 00:00:00 2001
+From 1a2acedfbb0e2df724163a727ab0eea86eb34e76 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 22 Dec 2019 11:26:27 +0000
 Subject: [PATCH] hsr: add hsr root debugfs directory
@@ -24,6 +24,7 @@ After this patch:
 
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_debugfs.c b/net/hsr/hsr_debugfs.c
 index 6618a9d8e58e..a7462a718e7b 100644
@@ -79,7 +80,7 @@ index 6618a9d8e58e..a7462a718e7b 100644
 +	debugfs_remove(hsr_debugfs_root_dir);
 +}
 diff --git a/net/hsr/hsr_main.c b/net/hsr/hsr_main.c
-index b9988a662ee1..490896379073 100644
+index 6deb8fa8d5c8..e28c975520ec 100644
 --- a/net/hsr/hsr_main.c
 +++ b/net/hsr/hsr_main.c
 @@ -123,6 +123,7 @@ static void __exit hsr_exit(void)
@@ -91,10 +92,10 @@ index b9988a662ee1..490896379073 100644
  
  module_init(hsr_init);
 diff --git a/net/hsr/hsr_main.h b/net/hsr/hsr_main.h
-index acab9c353a49..55d2057bf749 100644
+index 9ec38e33b8b1..6696923fd4bd 100644
 --- a/net/hsr/hsr_main.h
 +++ b/net/hsr/hsr_main.h
-@@ -186,12 +186,18 @@ static inline u16 hsr_get_skb_sequence_nr(struct sk_buff *skb)
+@@ -187,12 +187,18 @@ static inline u16 hsr_get_skb_sequence_nr(struct sk_buff *skb)
  #if IS_ENABLED(CONFIG_DEBUG_FS)
  void hsr_debugfs_init(struct hsr_priv *priv, struct net_device *hsr_dev);
  void hsr_debugfs_term(struct hsr_priv *priv);

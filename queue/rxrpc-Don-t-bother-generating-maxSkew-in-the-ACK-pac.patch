@@ -1,4 +1,4 @@
-From e8c3af6bb33a9e4b56920ee00aef92eb5e4cf485 Mon Sep 17 00:00:00 2001
+From aa16ac079f8ae8ad8d7d0fe19be6c3ee2f8c036e Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 9 Aug 2019 15:20:41 +0100
 Subject: [PATCH] rxrpc: Don't bother generating maxSkew in the ACK packet
@@ -10,6 +10,7 @@ since AFS 3.1.
 
 Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Jeffrey Altman <jaltman@auristor.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/af_rxrpc.c b/net/rxrpc/af_rxrpc.c
 index 8c9bd3ae9edf..0dbbfd1b6487 100644
@@ -258,7 +259,7 @@ index ee95d1cd1cdf..dd47d465d1d3 100644
  
  discard:
 diff --git a/net/rxrpc/output.c b/net/rxrpc/output.c
-index 948e3fe249ec..369e516c4bdf 100644
+index a0b6abfbd277..9840b818d9a0 100644
 --- a/net/rxrpc/output.c
 +++ b/net/rxrpc/output.c
 @@ -87,7 +87,7 @@ static size_t rxrpc_fill_out_ack(struct rxrpc_connection *conn,

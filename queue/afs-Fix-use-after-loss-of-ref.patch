@@ -1,4 +1,4 @@
-From 40a708bd622b78582ae3d280de29b09b50bd04c0 Mon Sep 17 00:00:00 2001
+From 1da3bfb4b1a74d37d6d87f9c914f59017e38374f Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Tue, 14 Jan 2020 16:16:25 +0000
 Subject: [PATCH] afs: Fix use-after-loss-of-ref
@@ -16,12 +16,13 @@ Fixes: 80548b03991f ("afs: Add more tracepoints")
 Reported-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index 497f979018c2..813db1708494 100644
+index e26c901877ea..d25c80bdd5de 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -908,6 +908,7 @@ static struct dentry *afs_lookup(struct inode *dir, struct dentry *dentry,
+@@ -909,6 +909,7 @@ static struct dentry *afs_lookup(struct inode *dir, struct dentry *dentry,
  				 unsigned int flags)
  {
  	struct afs_vnode *dvnode = AFS_FS_I(dir);
@@ -29,7 +30,7 @@ index 497f979018c2..813db1708494 100644
  	struct inode *inode;
  	struct dentry *d;
  	struct key *key;
-@@ -957,15 +958,16 @@ static struct dentry *afs_lookup(struct inode *dir, struct dentry *dentry,
+@@ -958,15 +959,16 @@ static struct dentry *afs_lookup(struct inode *dir, struct dentry *dentry,
  		dentry->d_fsdata =
  			(void *)(unsigned long)dvnode->status.data_version;
  	}
@@ -52,10 +53,10 @@ index 497f979018c2..813db1708494 100644
  	return d;
  }
 diff --git a/include/trace/events/afs.h b/include/trace/events/afs.h
-index d5ec4fac82ae..564ba1b5cf57 100644
+index 51b1e0da2efc..051612b4654b 100644
 --- a/include/trace/events/afs.h
 +++ b/include/trace/events/afs.h
-@@ -915,9 +915,9 @@ TRACE_EVENT(afs_call_state,
+@@ -853,9 +853,9 @@ TRACE_EVENT(afs_call_state,
  
  TRACE_EVENT(afs_lookup,
  	    TP_PROTO(struct afs_vnode *dvnode, const struct qstr *name,
@@ -67,7 +68,7 @@ index d5ec4fac82ae..564ba1b5cf57 100644
  
  	    TP_STRUCT__entry(
  		    __field_struct(struct afs_fid,	dfid		)
-@@ -928,13 +928,7 @@ TRACE_EVENT(afs_lookup,
+@@ -866,13 +866,7 @@ TRACE_EVENT(afs_lookup,
  	    TP_fast_assign(
  		    int __len = min_t(int, name->len, 23);
  		    __entry->dfid = dvnode->fid;

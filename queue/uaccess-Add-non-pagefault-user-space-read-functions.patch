@@ -1,4 +1,4 @@
-From 3d7081822f7f9eab867d9bcc8fd635208ec438e0 Mon Sep 17 00:00:00 2001
+From 7b85907380c6d5c707e34b309ef41ed2dd8822fe Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 15 May 2019 14:38:18 +0900
 Subject: [PATCH] uaccess: Add non-pagefault user-space read functions
@@ -27,12 +27,13 @@ Link: http://lkml.kernel.org/r/155789869802.26965.4940338412595759063.stgit@devn
 Acked-by: Ingo Molnar <mingo@kernel.org>
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/uaccess.h b/include/linux/uaccess.h
-index 5a43ef7db492..9c435c3f2105 100644
+index dac56e323671..e208dafabb3a 100644
 --- a/include/linux/uaccess.h
 +++ b/include/linux/uaccess.h
-@@ -243,6 +243,17 @@ extern long probe_kernel_read(void *dst, const void *src, size_t size);
+@@ -240,6 +240,17 @@ extern long probe_kernel_read(void *dst, const void *src, size_t size);
  extern long __probe_kernel_read(void *dst, const void *src, size_t size);
  
  /*
@@ -50,7 +51,7 @@ index 5a43ef7db492..9c435c3f2105 100644
   * probe_kernel_write(): safely attempt to write to a location
   * @dst: address to write to
   * @src: pointer to the data that shall be written
-@@ -255,6 +266,9 @@ extern long notrace probe_kernel_write(void *dst, const void *src, size_t size);
+@@ -252,6 +263,9 @@ extern long notrace probe_kernel_write(void *dst, const void *src, size_t size);
  extern long notrace __probe_kernel_write(void *dst, const void *src, size_t size);
  
  extern long strncpy_from_unsafe(char *dst, const void *unsafe_addr, long count);
@@ -61,10 +62,10 @@ index 5a43ef7db492..9c435c3f2105 100644
  /**
   * probe_kernel_address(): safely attempt to read from a location
 diff --git a/mm/maccess.c b/mm/maccess.c
-index ec00be51a24f..19c8c3dc14df 100644
+index 482d4d670f19..d065736f6b87 100644
 --- a/mm/maccess.c
 +++ b/mm/maccess.c
-@@ -5,8 +5,20 @@
+@@ -6,8 +6,20 @@
  #include <linux/mm.h>
  #include <linux/uaccess.h>
  
@@ -86,7 +87,7 @@ index ec00be51a24f..19c8c3dc14df 100644
   * @dst: pointer to the buffer that shall take the data
   * @src: address to read from
   * @size: size of the data chunk
-@@ -29,17 +41,41 @@ long __probe_kernel_read(void *dst, const void *src, size_t size)
+@@ -30,17 +42,41 @@ long __probe_kernel_read(void *dst, const void *src, size_t size)
  	mm_segment_t old_fs = get_fs();
  
  	set_fs(KERNEL_DS);
@@ -133,7 +134,7 @@ index ec00be51a24f..19c8c3dc14df 100644
   * probe_kernel_write(): safely attempt to write to a location
   * @dst: address to write to
   * @src: pointer to the data that shall be written
-@@ -66,6 +102,7 @@ long __probe_kernel_write(void *dst, const void *src, size_t size)
+@@ -67,6 +103,7 @@ long __probe_kernel_write(void *dst, const void *src, size_t size)
  }
  EXPORT_SYMBOL_GPL(probe_kernel_write);
  
@@ -141,7 +142,7 @@ index ec00be51a24f..19c8c3dc14df 100644
  /**
   * strncpy_from_unsafe: - Copy a NUL terminated string from unsafe address.
   * @dst:   Destination address, in kernel space.  This buffer must be at
-@@ -105,3 +142,76 @@ long strncpy_from_unsafe(char *dst, const void *unsafe_addr, long count)
+@@ -106,3 +143,76 @@ long strncpy_from_unsafe(char *dst, const void *unsafe_addr, long count)
  
  	return ret ? -EFAULT : src - unsafe_addr;
  }

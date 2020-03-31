@@ -1,4 +1,4 @@
-From d60187f42d0ddc6c47d8638cd191b1e6534e4751 Mon Sep 17 00:00:00 2001
+From c38f52c1b7dde05e59acd8f8b5246f92e54e9d0d Mon Sep 17 00:00:00 2001
 From: Akeem G Abodunrin <akeem.g.abodunrin@intel.com>
 Date: Wed, 8 Jan 2020 09:25:00 -0800
 Subject: [PATCH] drm/i915/gen9: Clear residual context state on context switch
@@ -28,9 +28,10 @@ Cc: Balestrieri Francesco <francesco.balestrieri@intel.com>
 Cc: Bloomfield Jon <jon.bloomfield@intel.com>
 Cc: Dutt Sudeep <sudeep.dutt@intel.com>
 [PG: Adapt based on older codebase and use of "scratch".]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/intel_lrc.c b/drivers/gpu/drm/i915/intel_lrc.c
-index 11e5a86610bf..fe3cc89b2c05 100644
+index 11e5a86610bf..f37d22592f0e 100644
 --- a/drivers/gpu/drm/i915/intel_lrc.c
 +++ b/drivers/gpu/drm/i915/intel_lrc.c
 @@ -1579,6 +1579,15 @@ static u32 *gen9_init_indirectctx_bb(struct intel_engine_cs *engine, u32 *batch)

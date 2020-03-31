@@ -1,4 +1,4 @@
-From b2ff0d510182eb5cc05a65d1b2371af62c4b170c Mon Sep 17 00:00:00 2001
+From 00bc1c7c6918698311f29ecf597d53b8c9888781 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Thu, 19 Dec 2019 18:19:20 -0500
 Subject: [PATCH] IB/hfi1: Adjust flow PSN with the correct resync_psn
@@ -64,12 +64,13 @@ Reviewed-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/tid_rdma.c b/drivers/infiniband/hw/hfi1/tid_rdma.c
-index e53f542b60af..8a2e0d9351e9 100644
+index 50ddb6d3aefa..c781038bd5c1 100644
 --- a/drivers/infiniband/hw/hfi1/tid_rdma.c
 +++ b/drivers/infiniband/hw/hfi1/tid_rdma.c
-@@ -4633,6 +4633,15 @@ void hfi1_rc_rcv_tid_rdma_ack(struct hfi1_packet *packet)
+@@ -4627,6 +4627,15 @@ void hfi1_rc_rcv_tid_rdma_ack(struct hfi1_packet *packet)
  			 */
  			fpsn = full_flow_psn(flow, flow->flow_state.spsn);
  			req->r_ack_psn = psn;

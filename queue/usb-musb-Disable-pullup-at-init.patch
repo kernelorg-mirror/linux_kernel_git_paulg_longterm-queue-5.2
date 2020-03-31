@@ -1,4 +1,4 @@
-From 96a0c12843109e5c4d5eb1e09d915fdd0ce31d25 Mon Sep 17 00:00:00 2001
+From 02282f2c8a7d3dccccf36e203cc4502e10774a43 Mon Sep 17 00:00:00 2001
 From: Paul Cercueil <paul@crapouillou.net>
 Date: Tue, 7 Jan 2020 09:26:25 -0600
 Subject: [PATCH] usb: musb: Disable pullup at init
@@ -17,12 +17,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Link: https://lore.kernel.org/r/20200107152625.857-3-b-liu@ti.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/musb/musb_core.c b/drivers/usb/musb/musb_core.c
-index 0096fc303cd4..5ebf30bd61bd 100644
+index 8956a88e9600..46c39ba50550 100644
 --- a/drivers/usb/musb/musb_core.c
 +++ b/drivers/usb/musb/musb_core.c
-@@ -2318,6 +2318,9 @@ musb_init_controller(struct device *dev, int nIrq, void __iomem *ctrl)
+@@ -2325,6 +2325,9 @@ musb_init_controller(struct device *dev, int nIrq, void __iomem *ctrl)
  	musb_disable_interrupts(musb);
  	musb_writeb(musb->mregs, MUSB_DEVCTL, 0);
  

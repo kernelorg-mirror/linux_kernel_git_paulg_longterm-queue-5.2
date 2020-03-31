@@ -1,4 +1,4 @@
-From c3df30a01da4955e04fa068c503cd784b31dad92 Mon Sep 17 00:00:00 2001
+From 1cfb9f4fdbd47ebdf11d200264dd9e6d7f1c86ee Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Sun, 10 Nov 2019 07:23:38 +0100
 Subject: [PATCH] media: aspeed-video: Fix memory leaks in aspeed_video_probe
@@ -16,12 +16,13 @@ Reviewed-by: Jae Hyun Yoo <jae.hyun.yoo@linux.intel.com>
 Reviewed-by: Eddie James <eajames@linux.ibm.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/aspeed-video.c b/drivers/media/platform/aspeed-video.c
-index db45502774b1..d8593cb2ae84 100644
+index 3c6c15d5d6be..3573270c8bbd 100644
 --- a/drivers/media/platform/aspeed-video.c
 +++ b/drivers/media/platform/aspeed-video.c
-@@ -1657,7 +1657,8 @@ static int aspeed_video_probe(struct platform_device *pdev)
+@@ -1648,7 +1648,8 @@ static int aspeed_video_probe(struct platform_device *pdev)
  {
  	int rc;
  	struct resource *res;

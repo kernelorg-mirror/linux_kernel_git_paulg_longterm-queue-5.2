@@ -1,4 +1,4 @@
-From 00198a6eaf66609de5e4de9163bb42c7ca9dd7b7 Mon Sep 17 00:00:00 2001
+From c984634b75a547822fed562666f5dec20c508bad Mon Sep 17 00:00:00 2001
 From: Sami Tolvanen <samitolvanen@google.com>
 Date: Tue, 8 Oct 2019 15:40:47 -0700
 Subject: [PATCH] syscalls/x86: Use COMPAT_SYSCALL_DEFINE0 for IA32
@@ -20,9 +20,10 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20191008224049.115427-4-samitolvanen@google.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/syscalls/syscall_32.tbl b/arch/x86/entry/syscalls/syscall_32.tbl
-index 3fe02546aed3..2de75fda1d20 100644
+index 8e82e0270b24..2de84851ce1a 100644
 --- a/arch/x86/entry/syscalls/syscall_32.tbl
 +++ b/arch/x86/entry/syscalls/syscall_32.tbl
 @@ -130,7 +130,7 @@
@@ -44,7 +45,7 @@ index 3fe02546aed3..2de75fda1d20 100644
  175	i386	rt_sigprocmask		sys_rt_sigprocmask		__ia32_compat_sys_rt_sigprocmask
  176	i386	rt_sigpending		sys_rt_sigpending		__ia32_compat_sys_rt_sigpending
 diff --git a/arch/x86/ia32/ia32_signal.c b/arch/x86/ia32/ia32_signal.c
-index 1cee10091b9f..30416d7f19d4 100644
+index 629d1ee05599..08ee9e6da915 100644
 --- a/arch/x86/ia32/ia32_signal.c
 +++ b/arch/x86/ia32/ia32_signal.c
 @@ -21,6 +21,7 @@
@@ -64,7 +65,7 @@ index 1cee10091b9f..30416d7f19d4 100644
  {
  	struct pt_regs *regs = current_pt_regs();
  	struct sigframe_ia32 __user *frame = (struct sigframe_ia32 __user *)(regs->sp-8);
-@@ -144,7 +145,7 @@ badframe:
+@@ -144,7 +145,7 @@ asmlinkage long sys32_sigreturn(void)
  	return 0;
  }
  

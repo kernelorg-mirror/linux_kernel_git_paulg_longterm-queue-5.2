@@ -1,4 +1,4 @@
-From 39034bb0c26b76a2c3abc54aa28c185f18b40c2f Mon Sep 17 00:00:00 2001
+From d80154c095456b8c5730a47804255858b26f5849 Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Tue, 3 Sep 2019 17:11:41 -0300
 Subject: [PATCH] media: ov6650: Fix .get_fmt() V4L2_SUBDEV_FORMAT_TRY support
@@ -20,12 +20,13 @@ Fixes: da298c6d98d5 ("[media] v4l2: replace video op g_mbus_fmt by pad op get_fm
 Signed-off-by: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+samsung@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/ov6650.c b/drivers/media/i2c/ov6650.c
-index fd608aebb68d..b62a238a83d0 100644
+index d7434120ba8d..654dfdfab785 100644
 --- a/drivers/media/i2c/ov6650.c
 +++ b/drivers/media/i2c/ov6650.c
-@@ -525,10 +525,16 @@ static int ov6650_get_fmt(struct v4l2_subdev *sd,
+@@ -528,10 +528,16 @@ static int ov6650_get_fmt(struct v4l2_subdev *sd,
  	*mf = ov6650_def_fmt;
  
  	/* update media bus format code and frame size */

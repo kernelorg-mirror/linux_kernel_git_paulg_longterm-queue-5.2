@@ -1,4 +1,4 @@
-From 1d1585ca0f48fe7ed95c3571f3e4a82b2b5045dc Mon Sep 17 00:00:00 2001
+From e861ec3ad39534befb814353e16f042fa3d3514b Mon Sep 17 00:00:00 2001
 From: Daniel Borkmann <daniel@iogearbox.net>
 Date: Sat, 2 Nov 2019 00:17:56 +0100
 Subject: [PATCH] uaccess: Add non-pagefault user-space write function
@@ -19,12 +19,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Andrii Nakryiko <andriin@fb.com>
 Cc: Masami Hiramatsu <mhiramat@kernel.org>
 Link: https://lore.kernel.org/bpf/9df2542e68141bfa3addde631441ee45503856a8.1572649915.git.daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/uaccess.h b/include/linux/uaccess.h
-index d4ee6e942562..38555435a64a 100644
+index e208dafabb3a..2dd998f754e8 100644
 --- a/include/linux/uaccess.h
 +++ b/include/linux/uaccess.h
-@@ -337,6 +337,18 @@ extern long __probe_user_read(void *dst, const void __user *src, size_t size);
+@@ -262,6 +262,18 @@ extern long probe_user_read(void *dst, const void __user *src, size_t size);
  extern long notrace probe_kernel_write(void *dst, const void *src, size_t size);
  extern long notrace __probe_kernel_write(void *dst, const void *src, size_t size);
  

@@ -1,4 +1,4 @@
-From b2662a164f9dc48da8822e56600686d639056282 Mon Sep 17 00:00:00 2001
+From 4e46751b60b9e68009c78a23dfe619ddb116f7b3 Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Thu, 17 Oct 2019 08:44:26 +0200
 Subject: [PATCH] spi: pxa2xx: Set controller->max_transfer_size in dma mode
@@ -43,12 +43,13 @@ Cc: linux-spi@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://lore.kernel.org/r/20191017064426.30814-1-daniel.vetter@ffwll.ch
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index bb6a14d1ab0f..068c21037679 100644
+index e38c938080ec..f057d265b8b5 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -1602,6 +1602,11 @@ static int pxa2xx_spi_fw_translate_cs(struct spi_controller *controller,
+@@ -1608,6 +1608,11 @@ static int pxa2xx_spi_fw_translate_cs(struct spi_controller *controller,
  	return cs;
  }
  
@@ -60,7 +61,7 @@ index bb6a14d1ab0f..068c21037679 100644
  static int pxa2xx_spi_probe(struct platform_device *pdev)
  {
  	struct device *dev = &pdev->dev;
-@@ -1707,6 +1712,8 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
+@@ -1713,6 +1718,8 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
  		} else {
  			controller->can_dma = pxa2xx_spi_can_dma;
  			controller->max_dma_len = MAX_DMA_LEN;

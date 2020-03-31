@@ -1,4 +1,4 @@
-From 5fbf7a2534703fd71159d3d71504b0ad01b43394 Mon Sep 17 00:00:00 2001
+From 7ddde96b24d8b8488a3e1023fdf3658446122b7f Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Tue, 7 Jan 2020 09:26:24 -0600
 Subject: [PATCH] usb: musb: fix idling for suspend after disconnect interrupt
@@ -29,12 +29,13 @@ Signed-off-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Link: https://lore.kernel.org/r/20200107152625.857-2-b-liu@ti.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/musb/musb_core.c b/drivers/usb/musb/musb_core.c
-index 15cca912c53e..0096fc303cd4 100644
+index 9f5a4819a744..8956a88e9600 100644
 --- a/drivers/usb/musb/musb_core.c
 +++ b/drivers/usb/musb/musb_core.c
-@@ -1840,6 +1840,9 @@ ATTRIBUTE_GROUPS(musb);
+@@ -1843,6 +1843,9 @@ static const struct attribute_group musb_attr_group = {
  #define MUSB_QUIRK_B_INVALID_VBUS_91	(MUSB_DEVCTL_BDEVICE | \
  					 (2 << MUSB_DEVCTL_VBUS_SHIFT) | \
  					 MUSB_DEVCTL_SESSION)
@@ -44,7 +45,7 @@ index 15cca912c53e..0096fc303cd4 100644
  #define MUSB_QUIRK_A_DISCONNECT_19	((3 << MUSB_DEVCTL_VBUS_SHIFT) | \
  					 MUSB_DEVCTL_SESSION)
  
-@@ -1862,6 +1865,11 @@ static void musb_pm_runtime_check_session(struct musb *musb)
+@@ -1865,6 +1868,11 @@ static void musb_pm_runtime_check_session(struct musb *musb)
  	s = MUSB_DEVCTL_FSDEV | MUSB_DEVCTL_LSDEV |
  		MUSB_DEVCTL_HR;
  	switch (devctl & ~s) {

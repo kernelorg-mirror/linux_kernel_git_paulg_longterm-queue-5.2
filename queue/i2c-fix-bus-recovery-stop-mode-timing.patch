@@ -1,4 +1,4 @@
-From cf8ce8b80f8bf9669f6ec4e71e16668430febdac Mon Sep 17 00:00:00 2001
+From 768fc12ebec67918df197053431d284eb99cfd6b Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Sun, 15 Dec 2019 16:39:05 +0000
 Subject: [PATCH] i2c: fix bus recovery stop mode timing
@@ -22,9 +22,10 @@ duty cycle.
 
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/i2c-core-base.c b/drivers/i2c/i2c-core-base.c
-index 9f8dcd3f8385..35b209797d7b 100644
+index 9e43508d4567..5a2783ad52ea 100644
 --- a/drivers/i2c/i2c-core-base.c
 +++ b/drivers/i2c/i2c-core-base.c
 @@ -186,10 +186,11 @@ int i2c_generic_scl_recovery(struct i2c_adapter *adap)

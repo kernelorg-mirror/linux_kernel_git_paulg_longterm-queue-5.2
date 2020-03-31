@@ -1,4 +1,4 @@
-From 71482fde704efdd8c3abe0faf34d922c61e8d76b Mon Sep 17 00:00:00 2001
+From d2093f3cb97218708a46c65905dd5ac4f7e3ab3c Mon Sep 17 00:00:00 2001
 From: Varun Prakash <varun@chelsio.com>
 Date: Wed, 18 Dec 2019 19:15:31 +0530
 Subject: [PATCH] scsi: libcxgbi: fix NULL pointer dereference in
@@ -12,9 +12,10 @@ for NULL pointer before dereferencing it.
 Link: https://lore.kernel.org/r/1576676731-3068-1-git-send-email-varun@chelsio.com
 Signed-off-by: Varun Prakash <varun@chelsio.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/cxgbi/libcxgbi.c b/drivers/scsi/cxgbi/libcxgbi.c
-index 0d044c165960..dc9320f37ebf 100644
+index 7d43e014bd21..1d3305416075 100644
 --- a/drivers/scsi/cxgbi/libcxgbi.c
 +++ b/drivers/scsi/cxgbi/libcxgbi.c
 @@ -121,7 +121,8 @@ static inline void cxgbi_device_destroy(struct cxgbi_device *cdev)

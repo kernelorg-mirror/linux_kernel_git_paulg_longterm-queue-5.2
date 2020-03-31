@@ -1,4 +1,4 @@
-From 58139fbf31bda2588ef8bd3eda8945c568e858bb Mon Sep 17 00:00:00 2001
+From 2e39847097b8c688eb74a7aca884ac96f8572ee3 Mon Sep 17 00:00:00 2001
 From: Lijun Ou <oulijun@huawei.com>
 Date: Thu, 24 Oct 2019 17:21:56 +0800
 Subject: [PATCH] RDMA/hns: Fix to support 64K page for srq
@@ -13,9 +13,10 @@ Link: https://lore.kernel.org/r/1571908917-16220-2-git-send-email-liweihang@hisi
 Signed-off-by: Lijun Ou <oulijun@huawei.com>
 Signed-off-by: Weihang Li <liweihang@hisilicon.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
-index 5ba4aabae125..10832e3b7474 100644
+index cfa9e4403a85..a57211d78a63 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
 @@ -5860,11 +5860,11 @@ static void hns_roce_v2_write_srqc(struct hns_roce_dev *hr_dev,

@@ -1,4 +1,4 @@
-From 4c2d5e33dcd3a6333a7895be3b542ff3d373177c Mon Sep 17 00:00:00 2001
+From accc9623442a47e27bf2488265c1004e0806b507 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 22 Dec 2019 11:26:39 +0000
 Subject: [PATCH] hsr: rename debugfs file when interface name is changed
@@ -11,6 +11,7 @@ So, interface name is changed, debugfs file name should be changed too.
 Fixes: fc4ecaeebd26 ("net: hsr: add debugfs support for display node list")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_debugfs.c b/net/hsr/hsr_debugfs.c
 index a7462a718e7b..d5f709b940ff 100644
@@ -37,7 +38,7 @@ index a7462a718e7b..d5f709b940ff 100644
  	.open	= hsr_node_table_open,
  	.read	= seq_read,
 diff --git a/net/hsr/hsr_main.c b/net/hsr/hsr_main.c
-index 490896379073..ea23eb7408e4 100644
+index e28c975520ec..d2ee7125a7f1 100644
 --- a/net/hsr/hsr_main.c
 +++ b/net/hsr/hsr_main.c
 @@ -45,6 +45,9 @@ static int hsr_netdev_notify(struct notifier_block *nb, unsigned long event,
@@ -51,10 +52,10 @@ index 490896379073..ea23eb7408e4 100644
  		if (port->type == HSR_PT_MASTER) {
  			/* This should not happen since there's no
 diff --git a/net/hsr/hsr_main.h b/net/hsr/hsr_main.h
-index 55d2057bf749..8d885bc6a54d 100644
+index 6696923fd4bd..d40de84a637f 100644
 --- a/net/hsr/hsr_main.h
 +++ b/net/hsr/hsr_main.h
-@@ -184,11 +184,15 @@ static inline u16 hsr_get_skb_sequence_nr(struct sk_buff *skb)
+@@ -185,11 +185,15 @@ static inline u16 hsr_get_skb_sequence_nr(struct sk_buff *skb)
  }
  
  #if IS_ENABLED(CONFIG_DEBUG_FS)

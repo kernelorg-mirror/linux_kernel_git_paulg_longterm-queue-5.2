@@ -1,4 +1,4 @@
-From 8ca79606cdfde2e37ee4f0707b9d1874a6f0eb38 Mon Sep 17 00:00:00 2001
+From 3ba013a7d31fa9d11588b2aa3e377a60e37b851e Mon Sep 17 00:00:00 2001
 From: wenxu <wenxu@ucloud.cn>
 Date: Fri, 20 Dec 2019 17:08:46 +0800
 Subject: [PATCH] netfilter: nft_flow_offload: fix underflow in flowtable
@@ -12,12 +12,13 @@ counter. Otherwise, this results in spurious "Device is busy" errors.
 Fixes: a3c90f7a2323 ("netfilter: nf_tables: flow offload expression")
 Signed-off-by: wenxu <wenxu@ucloud.cn>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nft_flow_offload.c b/net/netfilter/nft_flow_offload.c
-index dd82ff2ee19f..b70b48996801 100644
+index 01705ad74a9a..da21b771a259 100644
 --- a/net/netfilter/nft_flow_offload.c
 +++ b/net/netfilter/nft_flow_offload.c
-@@ -200,9 +200,6 @@ static void nft_flow_offload_activate(const struct nft_ctx *ctx,
+@@ -179,9 +179,6 @@ static int nft_flow_offload_init(const struct nft_ctx *ctx,
  static void nft_flow_offload_destroy(const struct nft_ctx *ctx,
  				     const struct nft_expr *expr)
  {

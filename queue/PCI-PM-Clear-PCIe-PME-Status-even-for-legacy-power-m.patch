@@ -1,4 +1,4 @@
-From ec6a75ef8e33fe33f963b916fd902c52a0be33ff Mon Sep 17 00:00:00 2001
+From f7287dfec69b55d7a6f527fd089fecfebd4fc4de Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Thu, 10 Oct 2019 16:54:36 -0500
 Subject: [PATCH] PCI/PM: Clear PCIe PME Status even for legacy power
@@ -20,12 +20,13 @@ Fixes: a39bd851dccf ("PCI/PM: Clear PCIe PME Status bit in core, not PCIe port d
 Link: https://lore.kernel.org/r/20191014230016.240912-4-helgaas@kernel.org
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci-driver.c b/drivers/pci/pci-driver.c
-index d4ac8ce8c1f9..0c3086793e4e 100644
+index 8d912deb92f0..d7389374a6ee 100644
 --- a/drivers/pci/pci-driver.c
 +++ b/drivers/pci/pci-driver.c
-@@ -941,12 +941,11 @@ static int pci_pm_resume_noirq(struct device *dev)
+@@ -923,12 +923,11 @@ static int pci_pm_resume_noirq(struct device *dev)
  		pci_pm_default_resume_early(pci_dev);
  
  	pci_fixup_device(pci_fixup_resume_early, pci_dev);

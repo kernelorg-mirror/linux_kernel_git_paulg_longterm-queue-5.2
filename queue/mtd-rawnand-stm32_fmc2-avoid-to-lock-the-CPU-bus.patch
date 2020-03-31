@@ -1,4 +1,4 @@
-From 4114b17af41272e14939b000ce8f3ed7ba937e3c Mon Sep 17 00:00:00 2001
+From 2dd9e9a865a9d2ce72366ec839f9b0bf91ac95cd Mon Sep 17 00:00:00 2001
 From: Christophe Kerello <christophe.kerello@st.com>
 Date: Mon, 16 Dec 2019 10:01:55 +0100
 Subject: [PATCH] mtd: rawnand: stm32_fmc2: avoid to lock the CPU bus
@@ -16,9 +16,10 @@ reports the status of the R/B# signal.
 Fixes: 2cd457f328c1 ("mtd: rawnand: stm32_fmc2: add STM32 FMC2 NAND flash controller driver")
 Signed-off-by: Christophe Kerello <christophe.kerello@st.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/stm32_fmc2_nand.c b/drivers/mtd/nand/raw/stm32_fmc2_nand.c
-index 9e63800f768a..3ba73f18841f 100644
+index bef9d3f9284f..e02985c2bf9f 100644
 --- a/drivers/mtd/nand/raw/stm32_fmc2_nand.c
 +++ b/drivers/mtd/nand/raw/stm32_fmc2_nand.c
 @@ -37,6 +37,7 @@

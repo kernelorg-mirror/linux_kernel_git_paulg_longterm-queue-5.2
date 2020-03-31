@@ -1,4 +1,4 @@
-From 8ec321e96e056de84022c032ffea253431a83c3c Mon Sep 17 00:00:00 2001
+From 7ccee21790f5304ba70ff566e5e1b24b1c67bde0 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Tue, 10 Dec 2019 16:26:11 -0500
 Subject: [PATCH] HID: Fix slab-out-of-bounds read in hid_field_extract
@@ -27,9 +27,10 @@ Reported-and-tested-by: syzbot+09ef48aa58261464b621@syzkaller.appspotmail.com
 Signed-off-by: Alan Stern <stern@rowland.harvard.edu>
 CC: <stable@vger.kernel.org>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-core.c b/drivers/hid/hid-core.c
-index e0b241bd3070..851fe54ea59e 100644
+index dea1f9139b5c..1abfd3646080 100644
 --- a/drivers/hid/hid-core.c
 +++ b/drivers/hid/hid-core.c
 @@ -288,6 +288,12 @@ static int hid_add_field(struct hid_parser *parser, unsigned report_type, unsign

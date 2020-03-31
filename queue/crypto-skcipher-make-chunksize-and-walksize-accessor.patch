@@ -1,4 +1,4 @@
-From 314d0f0ea69f2fb8e6fc4cb5d5ae6b1e3418e36c Mon Sep 17 00:00:00 2001
+From 38da46b5891908fa371ed583e1baebeb60e849b8 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Sun, 2 Jun 2019 22:46:11 -0700
 Subject: [PATCH] crypto: skcipher - make chunksize and walksize accessors
@@ -14,12 +14,13 @@ to <crypto/internal/skcipher.h>.
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Acked-by: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/crypto/internal/skcipher.h b/include/crypto/internal/skcipher.h
-index 9de6032209cb..abb1096495c2 100644
+index fe0376d5a471..d68faa5759ad 100644
 --- a/include/crypto/internal/skcipher.h
 +++ b/include/crypto/internal/skcipher.h
-@@ -205,6 +205,66 @@ static inline unsigned int crypto_skcipher_alg_max_keysize(
+@@ -200,6 +200,66 @@ static inline unsigned int crypto_skcipher_alg_max_keysize(
  	return alg->max_keysize;
  }
  
@@ -87,10 +88,10 @@ index 9de6032209cb..abb1096495c2 100644
  struct skcipher_ctx_simple {
  	struct crypto_cipher *cipher;	/* underlying block cipher */
 diff --git a/include/crypto/skcipher.h b/include/crypto/skcipher.h
-index 98547d1f18c5..694397fb0faa 100644
+index ce7fa0973580..4188fe6033ef 100644
 --- a/include/crypto/skcipher.h
 +++ b/include/crypto/skcipher.h
-@@ -293,66 +293,6 @@ static inline unsigned int crypto_sync_skcipher_ivsize(
+@@ -288,66 +288,6 @@ static inline unsigned int crypto_sync_skcipher_ivsize(
  	return crypto_skcipher_ivsize(&tfm->base);
  }
  

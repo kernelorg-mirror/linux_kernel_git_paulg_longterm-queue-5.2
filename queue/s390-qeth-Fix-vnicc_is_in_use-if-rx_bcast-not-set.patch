@@ -1,4 +1,4 @@
-From e8a66d800471e2df7f0b484e2e46898b21d1fa82 Mon Sep 17 00:00:00 2001
+From 9aa46df2a621612ceacbffacdcf2e47c3dc5ff9a Mon Sep 17 00:00:00 2001
 From: Alexandra Winter <wintera@linux.ibm.com>
 Date: Mon, 23 Dec 2019 15:03:24 +0100
 Subject: [PATCH] s390/qeth: Fix vnicc_is_in_use if rx_bcast not set
@@ -20,12 +20,13 @@ Fixes: caa1f0b10d18 ("s390/qeth: add VNICC enable/disable support")
 Signed-off-by: Alexandra Winter <wintera@linux.ibm.com>
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index fc5d8ed3a737..8024a2112a87 100644
+index 00fa8f058c21..b06e32282edf 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -1952,8 +1952,7 @@ int qeth_l2_vnicc_get_timeout(struct qeth_card *card, u32 *timeout)
+@@ -2058,8 +2058,7 @@ int qeth_l2_vnicc_get_timeout(struct qeth_card *card, u32 *timeout)
  /* check if VNICC is currently enabled */
  bool qeth_l2_vnicc_is_in_use(struct qeth_card *card)
  {

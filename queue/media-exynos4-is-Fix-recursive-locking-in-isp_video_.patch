@@ -1,4 +1,4 @@
-From 704c6c80fb471d1bb0ef0d61a94617d1d55743cd Mon Sep 17 00:00:00 2001
+From c0efcfd7f21aa6dca6289ce4ce1d90e8b5b89cba Mon Sep 17 00:00:00 2001
 From: Seung-Woo Kim <sw0312.kim@samsung.com>
 Date: Fri, 18 Oct 2019 07:20:52 -0300
 Subject: [PATCH] media: exynos4-is: Fix recursive locking in
@@ -16,9 +16,10 @@ Signed-off-by: Seung-Woo Kim <sw0312.kim@samsung.com>
 Reviewed-by: Sylwester Nawrocki <s.nawrocki@samsung.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/exynos4-is/fimc-isp-video.c b/drivers/media/platform/exynos4-is/fimc-isp-video.c
-index 378cc302e1f8..d2cbcdca0463 100644
+index 8900559e1813..900b88f5584e 100644
 --- a/drivers/media/platform/exynos4-is/fimc-isp-video.c
 +++ b/drivers/media/platform/exynos4-is/fimc-isp-video.c
 @@ -313,7 +313,7 @@ static int isp_video_release(struct file *file)

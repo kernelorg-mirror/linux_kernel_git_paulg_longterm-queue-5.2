@@ -1,4 +1,4 @@
-From 397eac17f86f404f5ba31d8c3e39ec3124b39fd3 Mon Sep 17 00:00:00 2001
+From 8cd6bedbb62afd367aa492235f055e3c701a68e0 Mon Sep 17 00:00:00 2001
 From: Kai Li <li.kai4@h3c.com>
 Date: Sat, 4 Jan 2020 13:00:18 -0800
 Subject: [PATCH] ocfs2: call journal flush to mark journal as empty after
@@ -107,9 +107,10 @@ Cc: Gang He <ghe@suse.com>
 Cc: Jun Piao <piaojun@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/journal.c b/fs/ocfs2/journal.c
-index 1afe57f425a0..68ba354cf361 100644
+index 699a560efbb0..900e4ef686bf 100644
 --- a/fs/ocfs2/journal.c
 +++ b/fs/ocfs2/journal.c
 @@ -1066,6 +1066,14 @@ int ocfs2_journal_load(struct ocfs2_journal *journal, int local, int replayed)

@@ -1,4 +1,4 @@
-From 9f3b61dc1dd7b81e99e7ed23776bb64a35f39e1a Mon Sep 17 00:00:00 2001
+From bc93e042a1e03ae70e6cd58180419342b0866909 Mon Sep 17 00:00:00 2001
 From: Marcel Holtmann <marcel@holtmann.org>
 Date: Wed, 4 Dec 2019 03:37:13 +0100
 Subject: [PATCH] HID: hidraw: Fix returning EPOLLOUT from hidraw_poll
@@ -19,9 +19,10 @@ Fixes: 378b80370aa1 ("hidraw: Return EPOLLOUT from hidraw_poll")
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
 Cc: stable@vger.kernel.org
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hidraw.c b/drivers/hid/hidraw.c
-index c3fc0ceb8096..f61f2123a755 100644
+index bbc6ec1aa5cb..c25e95c19cad 100644
 --- a/drivers/hid/hidraw.c
 +++ b/drivers/hid/hidraw.c
 @@ -252,10 +252,10 @@ static __poll_t hidraw_poll(struct file *file, poll_table *wait)

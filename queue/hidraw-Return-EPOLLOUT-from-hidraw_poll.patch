@@ -1,4 +1,4 @@
-From 378b80370aa1fe50f9c48a3ac8af3e416e73b89f Mon Sep 17 00:00:00 2001
+From da5ca61e55d9d4c32385cd4d5bf79de453dad4d8 Mon Sep 17 00:00:00 2001
 From: Fabian Henneke <fabian.henneke@gmail.com>
 Date: Tue, 9 Jul 2019 13:03:37 +0200
 Subject: [PATCH] hidraw: Return EPOLLOUT from hidraw_poll
@@ -15,9 +15,10 @@ poll never returned EPOLLOUT, which confuses tools like socat.
 Signed-off-by: Fabian Henneke <fabian.henneke@gmail.com>
 In-reply-to: <CA+hv5qkyis03CgYTWeWX9cr0my-d2Oe+aZo+mjmWRXgjrGqyrw@mail.gmail.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hidraw.c b/drivers/hid/hidraw.c
-index 006bd6f4f653..24f40a3ddded 100644
+index 62ef47a730b0..bbc6ec1aa5cb 100644
 --- a/drivers/hid/hidraw.c
 +++ b/drivers/hid/hidraw.c
 @@ -252,7 +252,7 @@ static __poll_t hidraw_poll(struct file *file, poll_table *wait)

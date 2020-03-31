@@ -1,4 +1,4 @@
-From b32b9ed493f938e191f790a0991d20b18b38c35b Mon Sep 17 00:00:00 2001
+From dc418e3520f60ce17e8c554aeac39b81f98e81ef Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Fri, 3 Jan 2020 11:52:12 -0500
 Subject: [PATCH] xprtrdma: Fix create_qp crash on device unload
@@ -41,12 +41,13 @@ connection instance.
 Fixes: 98ef77d1aaa7 ("xprtrdma: Send Queue size grows after a reconnect")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/xprtrdma/verbs.c b/net/sunrpc/xprtrdma/verbs.c
-index 77c7dd7f05e8..3a56458e8c05 100644
+index c07462946ecb..3e69c423f523 100644
 --- a/net/sunrpc/xprtrdma/verbs.c
 +++ b/net/sunrpc/xprtrdma/verbs.c
-@@ -599,6 +599,7 @@ static int rpcrdma_ep_recreate_xprt(struct rpcrdma_xprt *r_xprt,
+@@ -609,6 +609,7 @@ static int rpcrdma_ep_recreate_xprt(struct rpcrdma_xprt *r_xprt,
  				    struct ib_qp_init_attr *qp_init_attr)
  {
  	struct rpcrdma_ia *ia = &r_xprt->rx_ia;
@@ -54,7 +55,7 @@ index 77c7dd7f05e8..3a56458e8c05 100644
  	int rc, err;
  
  	trace_xprtrdma_reinsert(r_xprt);
-@@ -613,6 +614,7 @@ static int rpcrdma_ep_recreate_xprt(struct rpcrdma_xprt *r_xprt,
+@@ -623,6 +624,7 @@ static int rpcrdma_ep_recreate_xprt(struct rpcrdma_xprt *r_xprt,
  		pr_err("rpcrdma: rpcrdma_ep_create returned %d\n", err);
  		goto out2;
  	}

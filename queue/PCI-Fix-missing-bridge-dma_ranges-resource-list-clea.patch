@@ -1,4 +1,4 @@
-From 7608158df3ed87a5c938c4a0b91f5b11101a9be1 Mon Sep 17 00:00:00 2001
+From 8f40649339c2dc349c8598816c1efccabe965596 Mon Sep 17 00:00:00 2001
 From: Rob Herring <robh@kernel.org>
 Date: Mon, 7 Oct 2019 20:23:25 -0500
 Subject: [PATCH] PCI: Fix missing bridge dma_ranges resource list cleanup
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/20191008012325.25700-1-robh@kernel.org
 Signed-off-by: Rob Herring <robh@kernel.org>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Cc: Srinath Mannam <srinath.mannam@broadcom.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/probe.c b/drivers/pci/probe.c
-index 3d5271a7a849..bdbc8490f962 100644
+index 1910b3394d2c..3d3f05ed7c8f 100644
 --- a/drivers/pci/probe.c
 +++ b/drivers/pci/probe.c
-@@ -572,6 +572,7 @@ static void devm_pci_release_host_bridge_dev(struct device *dev)
+@@ -577,6 +577,7 @@ static void devm_pci_release_host_bridge_dev(struct device *dev)
  		bridge->release_fn(bridge);
  
  	pci_free_resource_list(&bridge->windows);

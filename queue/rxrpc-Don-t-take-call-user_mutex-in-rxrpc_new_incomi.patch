@@ -1,4 +1,4 @@
-From 13b7955a0252e15265386b229b814152f109b234 Mon Sep 17 00:00:00 2001
+From 66dcb668bb12a0c489dc552e3d68e57c8cddc894 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 20 Dec 2019 16:20:56 +0000
 Subject: [PATCH] rxrpc: Don't take call->user_mutex in
@@ -37,12 +37,13 @@ cc: Peter Zijlstra (Intel) <peterz@infradead.org>
 cc: Ingo Molnar <mingo@redhat.com>
 cc: Will Deacon <will@kernel.org>
 cc: Davidlohr Bueso <dave@stgolabs.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/call_accept.c b/net/rxrpc/call_accept.c
-index 3685b1732f65..44fa22b020ef 100644
+index 0a8dab33d3fc..ec11c03e173d 100644
 --- a/net/rxrpc/call_accept.c
 +++ b/net/rxrpc/call_accept.c
-@@ -381,18 +381,6 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
+@@ -380,18 +380,6 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
  	trace_rxrpc_receive(call, rxrpc_receive_incoming,
  			    sp->hdr.serial, sp->hdr.seq);
  
@@ -61,7 +62,7 @@ index 3685b1732f65..44fa22b020ef 100644
  	/* Make the call live. */
  	rxrpc_incoming_call(rx, call, skb);
  	conn = call->conn;
-@@ -433,6 +421,9 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
+@@ -432,6 +420,9 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
  		BUG();
  	}
  	spin_unlock(&conn->state_lock);
@@ -71,7 +72,7 @@ index 3685b1732f65..44fa22b020ef 100644
  
  	if (call->state == RXRPC_CALL_SERVER_ACCEPTING)
  		rxrpc_notify_socket(call);
-@@ -444,11 +435,6 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
+@@ -443,11 +434,6 @@ struct rxrpc_call *rxrpc_new_incoming_call(struct rxrpc_local *local,
  	 */
  	rxrpc_put_call(call, rxrpc_call_put);
  

@@ -1,4 +1,4 @@
-From 4f3882177240a1f55e45a3d241d3121341bead78 Mon Sep 17 00:00:00 2001
+From 248e5c83fd23e41c2aa9f075f27e769c9763f71a Mon Sep 17 00:00:00 2001
 From: Dmitry Torokhov <dmitry.torokhov@gmail.com>
 Date: Sat, 7 Dec 2019 13:05:18 -0800
 Subject: [PATCH] HID: hid-input: clear unmapped usages
@@ -29,6 +29,7 @@ Reported-by: syzbot+19340dff067c2d3835c0@syzkaller.appspotmail.com
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
 Tested-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-input.c b/drivers/hid/hid-input.c
 index 63855f275a38..dea9cc65bf80 100644
@@ -53,7 +54,7 @@ index 63855f275a38..dea9cc65bf80 100644
  
  	set_bit(usage->type, input->evbit);
  
-@@ -1215,9 +1221,11 @@ mapped:
+@@ -1215,9 +1221,11 @@ static void hidinput_configure_usage(struct hid_input *hidinput, struct hid_fiel
  		set_bit(MSC_SCAN, input->mscbit);
  	}
  

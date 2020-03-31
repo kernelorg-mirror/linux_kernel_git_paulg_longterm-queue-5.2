@@ -1,4 +1,4 @@
-From 049226b9fd7442149dcbcf55f15408f5973cceda Mon Sep 17 00:00:00 2001
+From 0d077c8a6728457d27b693fdb255ea1ca8c2040d Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Sun, 22 Dec 2019 10:00:19 -0800
 Subject: [PATCH] phy: cpcap-usb: Fix flakey host idling and enumerating of
@@ -21,12 +21,13 @@ Acked-by: Pavel Machek <pavel@ucw.cz>
 Fixes: 6d6ce40f63af ("phy: cpcap-usb: Add CPCAP PMIC USB support")
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/phy/motorola/phy-cpcap-usb.c b/drivers/phy/motorola/phy-cpcap-usb.c
-index eeb47fddf64b..9a38741d3546 100644
+index 6beaf8e0449c..4ba3634009af 100644
 --- a/drivers/phy/motorola/phy-cpcap-usb.c
 +++ b/drivers/phy/motorola/phy-cpcap-usb.c
-@@ -283,13 +283,13 @@ static void cpcap_usb_detect(struct work_struct *work)
+@@ -281,13 +281,13 @@ static void cpcap_usb_detect(struct work_struct *work)
  		return;
  	}
  

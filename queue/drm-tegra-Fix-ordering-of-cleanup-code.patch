@@ -1,4 +1,4 @@
-From 051172e8c1ceef8749f19faacc1d3bef65d20d8d Mon Sep 17 00:00:00 2001
+From 4189d43accebacc9300c03e537531c0b195c46b5 Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Wed, 25 Sep 2019 13:26:59 +0200
 Subject: [PATCH] drm/tegra: Fix ordering of cleanup code
@@ -14,12 +14,13 @@ Fixes: b9f8b09ce256 ("drm/tegra: Setup shared IOMMU domain after initialization"
 Signed-off-by: Thierry Reding <treding@nvidia.com>
 Reviewed-by: Dmitry Osipenko <digetx@gmail.com>
 Tested-by: Dmitry Osipenko <digetx@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/tegra/drm.c b/drivers/gpu/drm/tegra/drm.c
-index 6fb7d74ff553..bc7cc32140f8 100644
+index ddb802bce0a3..ac0164c6d3f1 100644
 --- a/drivers/gpu/drm/tegra/drm.c
 +++ b/drivers/gpu/drm/tegra/drm.c
-@@ -201,19 +201,19 @@ hub:
+@@ -193,19 +193,19 @@ static int tegra_drm_load(struct drm_device *drm, unsigned long flags)
  	if (tegra->hub)
  		tegra_display_hub_cleanup(tegra->hub);
  device:

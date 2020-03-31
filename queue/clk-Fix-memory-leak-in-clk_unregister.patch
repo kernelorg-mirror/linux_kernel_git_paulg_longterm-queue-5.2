@@ -1,4 +1,4 @@
-From 8247470772beb38822f226c99a2ed8c195f6b438 Mon Sep 17 00:00:00 2001
+From 2978199de8c99188b30e9265aff17c69292c1abd Mon Sep 17 00:00:00 2001
 From: Kishon Vijay Abraham I <kishon@ti.com>
 Date: Tue, 22 Oct 2019 12:41:53 +0530
 Subject: [PATCH] clk: Fix memory leak in clk_unregister()
@@ -36,12 +36,13 @@ Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
 Link: https://lkml.kernel.org/r/20191022071153.21118-1-kishon@ti.com
 Fixes: 1df4046a93e0 ("clk: Combine __clk_get() and __clk_create_clk()")
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index 1c677d7f7f53..2f2eea26c375 100644
+index 5b518fed409e..49c942e4ffa0 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3879,6 +3879,7 @@ void clk_unregister(struct clk *clk)
+@@ -3804,6 +3804,7 @@ void clk_unregister(struct clk *clk)
  					__func__, clk->core->name);
  
  	kref_put(&clk->core->ref, __clk_release);

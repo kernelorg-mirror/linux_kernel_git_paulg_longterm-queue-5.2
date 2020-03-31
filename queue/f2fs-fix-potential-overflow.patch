@@ -1,4 +1,4 @@
-From 1f0d5c911b64165c9754139a26c8c2fad352c132 Mon Sep 17 00:00:00 2001
+From 710d1eb308fa2c5b01ed6bb50f2438b428ea79eb Mon Sep 17 00:00:00 2001
 From: Chao Yu <yuchao0@huawei.com>
 Date: Thu, 7 Nov 2019 17:29:00 +0800
 Subject: [PATCH] f2fs: fix potential overflow
@@ -15,12 +15,13 @@ Fixes: 26de9b117130 ("f2fs: avoid unnecessary updating inode during fsync")
 Fixes: 0a2aa8fbb969 ("f2fs: refactor __exchange_data_block for speed up")
 Signed-off-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/data.c b/fs/f2fs/data.c
-index ba3bcf4c7889..8a80fc86a44f 100644
+index 85f3879a31cb..bc3454b04337 100644
 --- a/fs/f2fs/data.c
 +++ b/fs/f2fs/data.c
-@@ -2203,7 +2203,7 @@ static int __write_data_page(struct page *page, bool *submitted,
+@@ -1955,7 +1955,7 @@ static int __write_data_page(struct page *page, bool *submitted,
  	loff_t i_size = i_size_read(inode);
  	const pgoff_t end_index = ((unsigned long long) i_size)
  							>> PAGE_SHIFT;
@@ -30,10 +31,10 @@ index ba3bcf4c7889..8a80fc86a44f 100644
  	bool need_balance_fs = false;
  	int err = 0;
 diff --git a/fs/f2fs/file.c b/fs/f2fs/file.c
-index c31a5bbc8090..f1f507f6561a 100644
+index 33c6e14d0c87..579d51fb5164 100644
 --- a/fs/f2fs/file.c
 +++ b/fs/f2fs/file.c
-@@ -1139,7 +1139,7 @@ static int __clone_blkaddrs(struct inode *src_inode, struct inode *dst_inode,
+@@ -1125,7 +1125,7 @@ static int __clone_blkaddrs(struct inode *src_inode, struct inode *dst_inode,
  				}
  				dn.ofs_in_node++;
  				i++;

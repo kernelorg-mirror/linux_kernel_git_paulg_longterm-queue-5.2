@@ -1,4 +1,4 @@
-From 8163999db445021f2651a8a47b5632483e8722ea Mon Sep 17 00:00:00 2001
+From efeefb8a53571ba0c1a717f7a7e0d8ce81023ac9 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Thu, 21 Nov 2019 08:25:09 -0800
 Subject: [PATCH] bpf: skmsg, fix potential psock NULL pointer dereference
@@ -26,12 +26,13 @@ Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
 Fixes: 604326b41a6f ("bpf, sockmap: convert to generic sk_msg interface")
 Signed-off-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index ad31e4e53d0a..a469d2124f3f 100644
+index b79001a3f9a7..fc6f99dcddfd 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -793,15 +793,18 @@ static void sk_psock_strp_data_ready(struct sock *sk)
+@@ -794,15 +794,18 @@ static void sk_psock_strp_data_ready(struct sock *sk)
  static void sk_psock_write_space(struct sock *sk)
  {
  	struct sk_psock *psock;
