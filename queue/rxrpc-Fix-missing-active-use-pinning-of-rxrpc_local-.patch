@@ -1,4 +1,4 @@
-From 04d36d748fac349b068ef621611f454010054c58 Mon Sep 17 00:00:00 2001
+From 320179954e487245ca6716e402c23f3585a5bb6a Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 30 Jan 2020 21:50:36 +0000
 Subject: [PATCH] rxrpc: Fix missing active use pinning of rxrpc_local object
@@ -39,7 +39,7 @@ Fixes: 730c5fd42c1e ("rxrpc: Fix local endpoint refcounting")
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/net/rxrpc/af_rxrpc.c b/net/rxrpc/af_rxrpc.c
-index 9d3c4d2d893a..fe42f986cd94 100644
+index 0dbbfd1b6487..530cd1066852 100644
 --- a/net/rxrpc/af_rxrpc.c
 +++ b/net/rxrpc/af_rxrpc.c
 @@ -194,6 +194,7 @@ static int rxrpc_bind(struct socket *sock, struct sockaddr *saddr, int len)
@@ -50,8 +50,8 @@ index 9d3c4d2d893a..fe42f986cd94 100644
  	ret = -EADDRINUSE;
  error_unlock:
  	release_sock(&rx->sk);
-@@ -899,6 +900,7 @@ static int rxrpc_release_sock(struct sock *sk)
- 	rxrpc_purge_queue(&sk->sk_receive_queue);
+@@ -902,6 +903,7 @@ static int rxrpc_release_sock(struct sock *sk)
+ 	rxrpc_queue_work(&rxnet->client_conn_reaper);
  
  	rxrpc_unuse_local(rx->local);
 +	rxrpc_put_local(rx->local);
@@ -59,10 +59,10 @@ index 9d3c4d2d893a..fe42f986cd94 100644
  	key_put(rx->key);
  	rx->key = NULL;
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 5e99df80e80a..94441fee85bc 100644
+index 3099710b01c5..a4b4cee73e6c 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
-@@ -1021,6 +1021,16 @@ void rxrpc_unuse_local(struct rxrpc_local *);
+@@ -1009,6 +1009,16 @@ void rxrpc_unuse_local(struct rxrpc_local *);
  void rxrpc_queue_local(struct rxrpc_local *);
  void rxrpc_destroy_all_locals(struct rxrpc_net *);
  
@@ -80,7 +80,7 @@ index 5e99df80e80a..94441fee85bc 100644
   * misc.c
   */
 diff --git a/net/rxrpc/conn_event.c b/net/rxrpc/conn_event.c
-index 808a4723f868..06fcff2ebbba 100644
+index c9d3a58ab769..488cb118fa3f 100644
 --- a/net/rxrpc/conn_event.c
 +++ b/net/rxrpc/conn_event.c
 @@ -438,16 +438,12 @@ static void rxrpc_process_delayed_final_acks(struct rxrpc_connection *conn)
@@ -118,7 +118,7 @@ index 808a4723f868..06fcff2ebbba 100644
  protocol_error:
  	if (rxrpc_abort_connection(conn, ret, abort_code) < 0)
  		goto requeue_and_leave;
- 	rxrpc_free_skb(skb, rxrpc_skb_freed);
+ 	rxrpc_free_skb(skb, rxrpc_skb_rx_freed);
 -	goto out;
 +	return;
 +}
@@ -140,10 +140,10 @@ index 808a4723f868..06fcff2ebbba 100644
 +	return;
  }
 diff --git a/net/rxrpc/local_object.c b/net/rxrpc/local_object.c
-index 3aa179efcda4..a6c1349e965d 100644
+index 72a6e12a9304..4f0539c8179a 100644
 --- a/net/rxrpc/local_object.c
 +++ b/net/rxrpc/local_object.c
-@@ -383,14 +383,11 @@ void rxrpc_put_local(struct rxrpc_local *local)
+@@ -380,14 +380,11 @@ void rxrpc_put_local(struct rxrpc_local *local)
   */
  struct rxrpc_local *rxrpc_use_local(struct rxrpc_local *local)
  {
@@ -159,7 +159,7 @@ index 3aa179efcda4..a6c1349e965d 100644
  		rxrpc_put_local(local);
  		return NULL;
  	}
-@@ -404,14 +401,11 @@ struct rxrpc_local *rxrpc_use_local(struct rxrpc_local *local)
+@@ -401,14 +398,11 @@ struct rxrpc_local *rxrpc_use_local(struct rxrpc_local *local)
   */
  void rxrpc_unuse_local(struct rxrpc_local *local)
  {
@@ -177,7 +177,7 @@ index 3aa179efcda4..a6c1349e965d 100644
  	}
  }
  
-@@ -468,7 +462,7 @@ static void rxrpc_local_processor(struct work_struct *work)
+@@ -462,7 +456,7 @@ static void rxrpc_local_processor(struct work_struct *work)
  
  	do {
  		again = false;
@@ -186,7 +186,7 @@ index 3aa179efcda4..a6c1349e965d 100644
  			rxrpc_local_destroyer(local);
  			break;
  		}
-@@ -482,6 +476,8 @@ static void rxrpc_local_processor(struct work_struct *work)
+@@ -476,6 +470,8 @@ static void rxrpc_local_processor(struct work_struct *work)
  			rxrpc_process_local_events(local);
  			again = true;
  		}
@@ -196,7 +196,7 @@ index 3aa179efcda4..a6c1349e965d 100644
  
  	rxrpc_put_local(local);
 diff --git a/net/rxrpc/peer_event.c b/net/rxrpc/peer_event.c
-index 48f67a9b1037..923b263c401b 100644
+index e92e0526e0dc..9fb7dc03691c 100644
 --- a/net/rxrpc/peer_event.c
 +++ b/net/rxrpc/peer_event.c
 @@ -364,27 +364,31 @@ static void rxrpc_peer_keepalive_dispatch(struct rxrpc_net *rxnet,
