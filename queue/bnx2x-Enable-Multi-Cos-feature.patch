@@ -1,0 +1,32 @@
+From 069e47823fff2c634b2d46a328b5096fdc8c2a0c Mon Sep 17 00:00:00 2001
+From: Sudarsana Reddy Kalluru <skalluru@marvell.com>
+Date: Mon, 4 Nov 2019 21:51:10 -0800
+Subject: [PATCH] bnx2x: Enable Multi-Cos feature.
+
+commit 069e47823fff2c634b2d46a328b5096fdc8c2a0c upstream.
+
+FW version 7.13.15 addresses the issue in Multi-cos implementation.
+This patch re-enables the Multi-Cos support in the driver.
+
+Fixes: d1f0b5dce8fd ("bnx2x: Disable multi-cos feature.")
+Signed-off-by: Sudarsana Reddy Kalluru <skalluru@marvell.com>
+Signed-off-by: Ariel Elior <aelior@marvell.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/drivers/net/ethernet/broadcom/bnx2x/bnx2x_cmn.c b/drivers/net/ethernet/broadcom/bnx2x/bnx2x_cmn.c
+index d10b421ed1f1..5e037a305b83 100644
+--- a/drivers/net/ethernet/broadcom/bnx2x/bnx2x_cmn.c
++++ b/drivers/net/ethernet/broadcom/bnx2x/bnx2x_cmn.c
+@@ -1934,7 +1934,8 @@ u16 bnx2x_select_queue(struct net_device *dev, struct sk_buff *skb,
+ 	}
+ 
+ 	/* select a non-FCoE queue */
+-	return netdev_pick_tx(dev, skb, NULL) % (BNX2X_NUM_ETH_QUEUES(bp));
++	return netdev_pick_tx(dev, skb, NULL) %
++			(BNX2X_NUM_ETH_QUEUES(bp) * bp->max_cos);
+ }
+ 
+ void bnx2x_set_num_queues(struct bnx2x *bp)
+-- 
+2.7.4
+
