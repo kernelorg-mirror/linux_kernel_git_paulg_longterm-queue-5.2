@@ -1,4 +1,4 @@
-From b059b7e0ec3208ff1e17cff6387d75a9fbab4e02 Mon Sep 17 00:00:00 2001
+From f5a9d15712ad4c536f4e40a215eaf791a59b7778 Mon Sep 17 00:00:00 2001
 From: Marek Vasut <marex@denx.de>
 Date: Fri, 20 Dec 2019 17:44:49 +0100
 Subject: [PATCH] regulator: core: Add regulator_is_equal() helper
@@ -20,10 +20,10 @@ Link: https://lore.kernel.org/r/20191220164450.1395038-1-marex@denx.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/regulator/helpers.c b/drivers/regulator/helpers.c
-index ca3dc3f3bb29..bb16c465426e 100644
+index b9ae45d2d199..599f0b755158 100644
 --- a/drivers/regulator/helpers.c
 +++ b/drivers/regulator/helpers.c
-@@ -13,6 +13,8 @@
+@@ -14,6 +14,8 @@
  #include <linux/regulator/driver.h>
  #include <linux/module.h>
  
@@ -32,10 +32,10 @@ index ca3dc3f3bb29..bb16c465426e 100644
  /**
   * regulator_is_enabled_regmap - standard is_enabled() for regmap users
   *
-@@ -881,3 +883,15 @@ void regulator_bulk_set_supply_names(struct regulator_bulk_data *consumers,
- 		consumers[i].supply = supply_names[i];
+@@ -861,3 +863,15 @@ int regulator_get_current_limit_regmap(struct regulator_dev *rdev)
+ 	return -EINVAL;
  }
- EXPORT_SYMBOL_GPL(regulator_bulk_set_supply_names);
+ EXPORT_SYMBOL_GPL(regulator_get_current_limit_regmap);
 +
 +/**
 + * regulator_is_equal - test whether two regulators are the same
@@ -49,20 +49,20 @@ index ca3dc3f3bb29..bb16c465426e 100644
 +}
 +EXPORT_SYMBOL_GPL(regulator_is_equal);
 diff --git a/include/linux/regulator/consumer.h b/include/linux/regulator/consumer.h
-index 337a46391527..2c89d886595c 100644
+index 815983419375..6250ac91fa5d 100644
 --- a/include/linux/regulator/consumer.h
 +++ b/include/linux/regulator/consumer.h
-@@ -287,6 +287,8 @@ void regulator_bulk_set_supply_names(struct regulator_bulk_data *consumers,
- 				     const char *const *supply_names,
- 				     unsigned int num_supplies);
+@@ -281,6 +281,8 @@ void devm_regulator_unregister_notifier(struct regulator *regulator,
+ void *regulator_get_drvdata(struct regulator *regulator);
+ void regulator_set_drvdata(struct regulator *regulator, void *data);
  
 +bool regulator_is_equal(struct regulator *reg1, struct regulator *reg2);
 +
  #else
  
  /*
-@@ -593,6 +595,11 @@ regulator_bulk_set_supply_names(struct regulator_bulk_data *consumers,
- {
+@@ -580,6 +582,11 @@ static inline int regulator_list_voltage(struct regulator *regulator, unsigned s
+ 	return -EINVAL;
  }
  
 +static inline bool
