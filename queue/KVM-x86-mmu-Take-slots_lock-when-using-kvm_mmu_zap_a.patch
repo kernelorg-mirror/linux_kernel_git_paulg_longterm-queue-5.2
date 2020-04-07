@@ -1,4 +1,4 @@
-From ed69a6cb700880d052a0d085ff2e5bfc108ce238 Mon Sep 17 00:00:00 2001
+From 2582e60fe239ef342a9b213ea013d85f851cbac7 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Wed, 13 Nov 2019 11:30:32 -0800
 Subject: [PATCH] KVM: x86/mmu: Take slots_lock when using
@@ -42,16 +42,16 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index cf718fa23dff..2ce9da58611e 100644
+index 35348302a6e0..767248c1fb97 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
-@@ -6285,14 +6285,13 @@ static int set_nx_huge_pages(const char *val, const struct kernel_param *kp)
+@@ -6189,14 +6189,13 @@ static int set_nx_huge_pages(const char *val, const struct kernel_param *kp)
  
  	if (new_val != old_val) {
  		struct kvm *kvm;
 -		int idx;
  
- 		mutex_lock(&kvm_lock);
+ 		spin_lock(&kvm_lock);
  
  		list_for_each_entry(kvm, &vm_list, vm_list) {
 -			idx = srcu_read_lock(&kvm->srcu);
