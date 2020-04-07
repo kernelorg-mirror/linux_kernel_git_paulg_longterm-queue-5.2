@@ -1,4 +1,4 @@
-From 2620fe268e80d667a94553cd37a94ccaa2cb8c83 Mon Sep 17 00:00:00 2001
+From d2ec0e874795e6da5397f2fd3ac131e10b93119d Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 17 Jan 2020 11:30:51 -0800
 Subject: [PATCH] KVM: x86: Revert "KVM: X86: Fix fpu state crash in kvm guest"
@@ -103,10 +103,10 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 4b1c9d1c3786..ec8f05defd54 100644
+index 0e2fd2941068..56ba20387620 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -3528,10 +3528,6 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+@@ -3309,10 +3309,6 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
  
  	kvm_x86_ops->vcpu_load(vcpu, cpu);
  
@@ -117,8 +117,8 @@ index 4b1c9d1c3786..ec8f05defd54 100644
  	/* Apply any externally detected TSC adjustments (due to suspend) */
  	if (unlikely(vcpu->arch.tsc_offset_adjustment)) {
  		adjust_tsc_offset_host(vcpu, vcpu->arch.tsc_offset_adjustment);
-@@ -8285,8 +8281,9 @@ static int vcpu_enter_guest(struct kvm_vcpu *vcpu)
- 	trace_kvm_entry(vcpu->vcpu_id);
+@@ -8033,8 +8029,9 @@ static int vcpu_enter_guest(struct kvm_vcpu *vcpu)
+ 		wait_lapic_expire(vcpu);
  	guest_enter_irqoff();
  
 -	/* The preempt notifier should have taken care of the FPU already.  */
