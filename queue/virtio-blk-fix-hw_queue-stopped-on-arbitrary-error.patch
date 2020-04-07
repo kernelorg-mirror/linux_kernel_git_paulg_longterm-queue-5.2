@@ -1,4 +1,4 @@
-From f5f6b95c72f7f8bb46eace8c5306c752d0133daa Mon Sep 17 00:00:00 2001
+From dd571403469225c0024afc208d31d442fed6ae4d Mon Sep 17 00:00:00 2001
 From: Halil Pasic <pasic@linux.ibm.com>
 Date: Thu, 13 Feb 2020 13:37:27 +0100
 Subject: [PATCH] virtio-blk: fix hw_queue stopped on arbitrary error
@@ -25,11 +25,11 @@ Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Reviewed-by: Stefan Hajnoczi <stefanha@redhat.com>
 
 diff --git a/drivers/block/virtio_blk.c b/drivers/block/virtio_blk.c
-index 54158766334b..adfe43f5ffe4 100644
+index 7ffd719d89de..c2ed3e9128e3 100644
 --- a/drivers/block/virtio_blk.c
 +++ b/drivers/block/virtio_blk.c
-@@ -245,10 +245,12 @@ static blk_status_t virtio_queue_rq(struct blk_mq_hw_ctx *hctx,
- 	err = virtblk_add_req(vblk->vqs[qid].vq, vbr, vbr->sg, num);
+@@ -339,10 +339,12 @@ static blk_status_t virtio_queue_rq(struct blk_mq_hw_ctx *hctx,
+ 		err = virtblk_add_req(vblk->vqs[qid].vq, vbr, vbr->sg, num);
  	if (err) {
  		virtqueue_kick(vblk->vqs[qid].vq);
 -		blk_mq_stop_hw_queue(hctx);
