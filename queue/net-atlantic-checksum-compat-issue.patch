@@ -1,4 +1,4 @@
-From 15beab0a9d797be1b7c67458da007a62269be29a Mon Sep 17 00:00:00 2001
+From 7e57444f4c3fb47f178bcaf287d45be64a04f9a2 Mon Sep 17 00:00:00 2001
 From: Dmitry Bezrukov <dbezrukov@marvell.com>
 Date: Fri, 14 Feb 2020 18:44:51 +0300
 Subject: [PATCH] net: atlantic: checksum compat issue
@@ -37,10 +37,10 @@ Signed-off-by: Dmitry Bogdanov <dbogdanov@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
-index 951d86f8b66e..6941999ae845 100644
+index 5d650c58e6c5..e0f24580f50e 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
-@@ -351,7 +351,8 @@ int aq_ring_rx_clean(struct aq_ring_s *self,
+@@ -321,7 +321,8 @@ int aq_ring_rx_clean(struct aq_ring_s *self,
  				err = 0;
  				goto err_exit;
  			}
@@ -51,24 +51,24 @@ index 951d86f8b66e..6941999ae845 100644
  				do {
  					next_ = buff_->next,
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_ring.h b/drivers/net/ethernet/aquantia/atlantic/aq_ring.h
-index 991e4d31b094..2c96f20f6289 100644
+index 6bd67210d0b7..e1c3a2e3b969 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_ring.h
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_ring.h
-@@ -78,7 +78,8 @@ struct __packed aq_ring_buff_s {
+@@ -74,7 +74,8 @@ struct __packed aq_ring_buff_s {
+ 			u32 is_mapped:1;
  			u32 is_cleaned:1;
  			u32 is_error:1;
- 			u32 is_vlan:1;
--			u32 rsvd3:4;
+-			u32 rsvd3:6;
 +			u32 is_lro:1;
-+			u32 rsvd3:3;
++			u32 rsvd3:5;
  			u16 eop_index;
  			u16 rsvd4;
  		};
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-index ec041f78d063..5784da26f868 100644
+index 84914297e326..40dfd5d23974 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_b0.c
-@@ -823,6 +823,8 @@ static int hw_atl_b0_hw_ring_rx_receive(struct aq_hw_s *self,
+@@ -721,6 +721,8 @@ static int hw_atl_b0_hw_ring_rx_receive(struct aq_hw_s *self,
  			}
  		}
  
@@ -77,7 +77,7 @@ index ec041f78d063..5784da26f868 100644
  		if (HW_ATL_B0_RXD_WB_STAT2_EOP & rxd_wb->status) {
  			buff->len = rxd_wb->pkt_len %
  				AQ_CFG_RX_FRAME_MAX;
-@@ -835,8 +837,7 @@ static int hw_atl_b0_hw_ring_rx_receive(struct aq_hw_s *self,
+@@ -733,8 +735,7 @@ static int hw_atl_b0_hw_ring_rx_receive(struct aq_hw_s *self,
  				rxd_wb->pkt_len > AQ_CFG_RX_FRAME_MAX ?
  				AQ_CFG_RX_FRAME_MAX : rxd_wb->pkt_len;
  
