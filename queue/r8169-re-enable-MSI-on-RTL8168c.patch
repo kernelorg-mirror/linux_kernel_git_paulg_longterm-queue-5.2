@@ -1,4 +1,4 @@
-From f13bc68131b0c0d67a77fb43444e109828a983bf Mon Sep 17 00:00:00 2001
+From d7c823e6efc62d218293067f309911f6115e9d45 Mon Sep 17 00:00:00 2001
 From: Heiner Kallweit <hkallweit1@gmail.com>
 Date: Tue, 24 Mar 2020 20:58:29 +0100
 Subject: [PATCH] r8169: re-enable MSI on RTL8168c
@@ -16,11 +16,11 @@ Fixes: 003bd5b4a7b4 ("r8169: don't use MSI before RTL8168d")
 Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
-diff --git a/drivers/net/ethernet/realtek/r8169_main.c b/drivers/net/ethernet/realtek/r8169_main.c
-index a2168a14794c..a9bdafd15a35 100644
---- a/drivers/net/ethernet/realtek/r8169_main.c
-+++ b/drivers/net/ethernet/realtek/r8169_main.c
-@@ -5194,7 +5194,7 @@ static int rtl_alloc_irq(struct rtl8169_private *tp)
+diff --git a/drivers/net/ethernet/realtek/r8169.c b/drivers/net/ethernet/realtek/r8169.c
+index a2ff23f0288f..3fa5fd4122e6 100644
+--- a/drivers/net/ethernet/realtek/r8169.c
++++ b/drivers/net/ethernet/realtek/r8169.c
+@@ -7060,7 +7060,7 @@ static int rtl_alloc_irq(struct rtl8169_private *tp)
  		RTL_W8(tp, Config2, RTL_R8(tp, Config2) & ~MSIEnable);
  		rtl_lock_config_regs(tp);
  		/* fall through */
