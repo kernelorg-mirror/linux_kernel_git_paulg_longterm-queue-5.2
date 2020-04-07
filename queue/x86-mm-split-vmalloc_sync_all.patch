@@ -1,4 +1,4 @@
-From 763802b53a427ed3cbd419dbba255c414fdd9e7c Mon Sep 17 00:00:00 2001
+From d2e4a9467d709ef6378d466df553a1d1ac7b5a4a Mon Sep 17 00:00:00 2001
 From: Joerg Roedel <jroedel@suse.de>
 Date: Sat, 21 Mar 2020 18:22:41 -0700
 Subject: [PATCH] x86/mm: split vmalloc_sync_all()
@@ -49,10 +49,10 @@ Link: http://lkml.kernel.org/r/20191113095530.228959-1-shile.zhang@linux.alibaba
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/arch/x86/mm/fault.c b/arch/x86/mm/fault.c
-index fa4ea09593ab..629fdf13f846 100644
+index 3589db475280..7aa188950d42 100644
 --- a/arch/x86/mm/fault.c
 +++ b/arch/x86/mm/fault.c
-@@ -190,7 +190,7 @@ static inline pmd_t *vmalloc_sync_one(pgd_t *pgd, unsigned long address)
+@@ -206,7 +206,7 @@ static inline pmd_t *vmalloc_sync_one(pgd_t *pgd, unsigned long address)
  	return pmd_k;
  }
  
@@ -61,7 +61,7 @@ index fa4ea09593ab..629fdf13f846 100644
  {
  	unsigned long address;
  
-@@ -217,6 +217,16 @@ void vmalloc_sync_all(void)
+@@ -233,6 +233,16 @@ void vmalloc_sync_all(void)
  	}
  }
  
@@ -78,7 +78,7 @@ index fa4ea09593ab..629fdf13f846 100644
  /*
   * 32-bit:
   *
-@@ -319,11 +329,23 @@ static void dump_pagetable(unsigned long address)
+@@ -335,11 +345,23 @@ static void dump_pagetable(unsigned long address)
  
  #else /* CONFIG_X86_64: */
  
@@ -104,7 +104,7 @@ index fa4ea09593ab..629fdf13f846 100644
   * 64-bit:
   *
 diff --git a/drivers/acpi/apei/ghes.c b/drivers/acpi/apei/ghes.c
-index 103acbbfcf9a..24c9642e8fc7 100644
+index 6875bf629f16..3760b5ebf1a6 100644
 --- a/drivers/acpi/apei/ghes.c
 +++ b/drivers/acpi/apei/ghes.c
 @@ -171,7 +171,7 @@ int ghes_estatus_pool_init(int num_ghes)
@@ -117,10 +117,10 @@ index 103acbbfcf9a..24c9642e8fc7 100644
  	rc = gen_pool_add(ghes_estatus_pool, addr, PAGE_ALIGN(len), -1);
  	if (rc)
 diff --git a/include/linux/vmalloc.h b/include/linux/vmalloc.h
-index ec3813236699..0507a162ccd0 100644
+index 51e131245379..5851ea142929 100644
 --- a/include/linux/vmalloc.h
 +++ b/include/linux/vmalloc.h
-@@ -141,8 +141,9 @@ extern int remap_vmalloc_range_partial(struct vm_area_struct *vma,
+@@ -116,8 +116,9 @@ extern int remap_vmalloc_range_partial(struct vm_area_struct *vma,
  
  extern int remap_vmalloc_range(struct vm_area_struct *vma, void *addr,
  							unsigned long pgoff);
@@ -133,10 +133,10 @@ index ec3813236699..0507a162ccd0 100644
   *	Lowlevel-APIs (not for driver use!)
   */
 diff --git a/kernel/notifier.c b/kernel/notifier.c
-index 63d7501ac638..5989bbb93039 100644
+index d9f5081d578d..157d7c29f720 100644
 --- a/kernel/notifier.c
 +++ b/kernel/notifier.c
-@@ -519,7 +519,7 @@ NOKPROBE_SYMBOL(notify_die);
+@@ -554,7 +554,7 @@ NOKPROBE_SYMBOL(notify_die);
  
  int register_die_notifier(struct notifier_block *nb)
  {
@@ -146,10 +146,10 @@ index 63d7501ac638..5989bbb93039 100644
  }
  EXPORT_SYMBOL_GPL(register_die_notifier);
 diff --git a/mm/nommu.c b/mm/nommu.c
-index bd2b4e5ef144..318df4e236c9 100644
+index b2823519f8cd..aec5a3599a30 100644
 --- a/mm/nommu.c
 +++ b/mm/nommu.c
-@@ -370,10 +370,14 @@ void vm_unmap_aliases(void)
+@@ -447,10 +447,14 @@ void vm_unmap_aliases(void)
  EXPORT_SYMBOL_GPL(vm_unmap_aliases);
  
  /*
@@ -168,10 +168,10 @@ index bd2b4e5ef144..318df4e236c9 100644
  }
  
 diff --git a/mm/vmalloc.c b/mm/vmalloc.c
-index 1f46c3b86f9f..6b8eeb0ecee5 100644
+index 080d30408ce3..05697439c5a7 100644
 --- a/mm/vmalloc.c
 +++ b/mm/vmalloc.c
-@@ -1295,7 +1295,7 @@ static bool __purge_vmap_area_lazy(unsigned long start, unsigned long end)
+@@ -1217,7 +1217,7 @@ static bool __purge_vmap_area_lazy(unsigned long start, unsigned long end)
  	 * First make sure the mappings are removed from all page-tables
  	 * before they are freed.
  	 */
@@ -180,7 +180,7 @@ index 1f46c3b86f9f..6b8eeb0ecee5 100644
  
  	/*
  	 * TODO: to calculate a flush range without looping.
-@@ -3128,16 +3128,19 @@ int remap_vmalloc_range(struct vm_area_struct *vma, void *addr,
+@@ -3005,16 +3005,19 @@ int remap_vmalloc_range(struct vm_area_struct *vma, void *addr,
  EXPORT_SYMBOL(remap_vmalloc_range);
  
  /*
@@ -201,7 +201,7 @@ index 1f46c3b86f9f..6b8eeb0ecee5 100644
 +{
 +}
  
- static int f(pte_t *pte, unsigned long addr, void *data)
+ static int f(pte_t *pte, pgtable_t table, unsigned long addr, void *data)
  {
 -- 
 2.7.4
