@@ -1,4 +1,4 @@
-From db6a5018b6e008c1d69c6628cdaa9541b8e70940 Mon Sep 17 00:00:00 2001
+From 571cb3b1a9264526d2e16993840ffdaa61174f8a Mon Sep 17 00:00:00 2001
 From: Jakub Sitnicki <jakub@cloudflare.com>
 Date: Thu, 6 Feb 2020 12:16:50 +0100
 Subject: [PATCH] bpf, sockmap: Don't sleep while holding RCU lock on tear-down
@@ -86,10 +86,10 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200206111652.694507-2-jakub@cloudflare.com
 
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index 36a2433e183f..992504478e68 100644
+index 3b14de0e36d2..fb3e581be63f 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -234,7 +234,6 @@ static void sock_map_free(struct bpf_map *map)
+@@ -239,7 +239,6 @@ static void sock_map_free(struct bpf_map *map)
  	int i;
  
  	synchronize_rcu();
@@ -97,22 +97,20 @@ index 36a2433e183f..992504478e68 100644
  	raw_spin_lock_bh(&stab->lock);
  	for (i = 0; i < stab->map.max_entries; i++) {
  		struct sock **psk = &stab->sks[i];
-@@ -243,12 +242,13 @@ static void sock_map_free(struct bpf_map *map)
+@@ -247,10 +246,11 @@ static void sock_map_free(struct bpf_map *map)
+ 
  		sk = xchg(psk, NULL);
- 		if (sk) {
- 			lock_sock(sk);
+ 		if (sk)
 +			rcu_read_lock();
  			sock_map_unref(sk, psk);
 +			rcu_read_unlock();
- 			release_sock(sk);
- 		}
  	}
  	raw_spin_unlock_bh(&stab->lock);
 -	rcu_read_unlock();
  
  	synchronize_rcu();
  
-@@ -863,19 +863,19 @@ static void sock_hash_free(struct bpf_map *map)
+@@ -861,17 +861,17 @@ static void sock_hash_free(struct bpf_map *map)
  	int i;
  
  	synchronize_rcu();
@@ -122,11 +120,9 @@ index 36a2433e183f..992504478e68 100644
  		raw_spin_lock_bh(&bucket->lock);
  		hlist_for_each_entry_safe(elem, node, &bucket->head, node) {
  			hlist_del_rcu(&elem->node);
- 			lock_sock(elem->sk);
 +			rcu_read_lock();
  			sock_map_unref(elem->sk, elem);
 +			rcu_read_unlock();
- 			release_sock(elem->sk);
  		}
  		raw_spin_unlock_bh(&bucket->lock);
  	}
