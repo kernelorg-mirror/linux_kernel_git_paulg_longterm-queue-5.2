@@ -1,4 +1,4 @@
-From b3e80d44f5b1b470dd9e2dbc6816e63a5c519709 Mon Sep 17 00:00:00 2001
+From 4b10245cee080998d9e719647052a528e9f7575e Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sat, 15 Feb 2020 10:50:40 +0000
 Subject: [PATCH] bonding: fix lockdep warning in bond_get_stats()
@@ -154,11 +154,11 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index 1e9d5d35fc78..d10805e5e623 100644
+index 965c46073860..23024742040a 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -3526,6 +3526,47 @@ static void bond_fold_stats(struct rtnl_link_stats64 *_res,
- 	}
+@@ -3455,6 +3455,47 @@ static int bond_get_nest_level(struct net_device *bond_dev)
+ 	return bond->nest_level;
  }
  
 +#ifdef CONFIG_LOCKDEP
@@ -205,7 +205,7 @@ index 1e9d5d35fc78..d10805e5e623 100644
  static void bond_get_stats(struct net_device *bond_dev,
  			   struct rtnl_link_stats64 *stats)
  {
-@@ -3533,11 +3574,17 @@ static void bond_get_stats(struct net_device *bond_dev,
+@@ -3462,11 +3503,17 @@ static void bond_get_stats(struct net_device *bond_dev,
  	struct rtnl_link_stats64 temp;
  	struct list_head *iter;
  	struct slave *slave;
@@ -225,7 +225,7 @@ index 1e9d5d35fc78..d10805e5e623 100644
  	bond_for_each_slave_rcu(bond, slave, iter) {
  		const struct rtnl_link_stats64 *new =
  			dev_get_stats(slave->dev, &temp);
-@@ -3547,10 +3594,10 @@ static void bond_get_stats(struct net_device *bond_dev,
+@@ -3476,10 +3523,10 @@ static void bond_get_stats(struct net_device *bond_dev,
  		/* save off the slave stats for the next run */
  		memcpy(&slave->slave_stats, new, sizeof(*new));
  	}
