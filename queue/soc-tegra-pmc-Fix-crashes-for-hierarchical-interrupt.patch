@@ -1,4 +1,4 @@
-From c9e753767a9c75d2044fb7343950a6a992d34a16 Mon Sep 17 00:00:00 2001
+From b5026a6dfb1e525bfab7b01dd99b949b12427e24 Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Tue, 1 Oct 2019 13:48:29 +0200
 Subject: [PATCH] soc/tegra: pmc: Fix crashes for hierarchical interrupts
@@ -16,10 +16,10 @@ Fixes: 19906e6b1667 ("soc/tegra: pmc: Add wake event support")
 Signed-off-by: Thierry Reding <treding@nvidia.com>
 
 diff --git a/drivers/soc/tegra/pmc.c b/drivers/soc/tegra/pmc.c
-index 9f9c1c677cf4..0447afa970f5 100644
+index 8878720dd779..ff8a2a6258d5 100644
 --- a/drivers/soc/tegra/pmc.c
 +++ b/drivers/soc/tegra/pmc.c
-@@ -1899,6 +1899,20 @@ static int tegra_pmc_irq_alloc(struct irq_domain *domain, unsigned int virq,
+@@ -1890,14 +1890,40 @@ static int tegra_pmc_irq_alloc(struct irq_domain *domain, unsigned int virq,
  							    event->id,
  							    &pmc->irq, pmc);
  
@@ -40,10 +40,7 @@ index 9f9c1c677cf4..0447afa970f5 100644
  			break;
  		}
  	}
-@@ -1908,10 +1922,22 @@ static int tegra_pmc_irq_alloc(struct irq_domain *domain, unsigned int virq,
- 	 * dummy hardware IRQ number. This is used in the ->irq_set_type()
- 	 * and ->irq_set_wake() callbacks to return early for these IRQs.
- 	 */
+ 
 -	if (i == soc->num_wake_events)
 +	if (i == soc->num_wake_events) {
  		err = irq_domain_set_hwirq_and_chip(domain, virq, ULONG_MAX,
