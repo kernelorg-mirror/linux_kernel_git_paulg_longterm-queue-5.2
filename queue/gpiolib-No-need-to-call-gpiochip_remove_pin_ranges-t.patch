@@ -1,4 +1,4 @@
-From 2f4133bb5f14f49a99acf0cc55b84996dbfb4dff Mon Sep 17 00:00:00 2001
+From 1c60c724a34029e1abfe84a50c2728069b98c298 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Tue, 5 Nov 2019 20:06:54 +0200
 Subject: [PATCH] gpiolib: No need to call gpiochip_remove_pin_ranges() twice
@@ -35,20 +35,20 @@ Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
 
 diff --git a/drivers/gpio/gpiolib-of.c b/drivers/gpio/gpiolib-of.c
-index 0380a1d6b660..bd06743a5d7c 100644
+index c9325efc1783..45bfa17403f2 100644
 --- a/drivers/gpio/gpiolib-of.c
 +++ b/drivers/gpio/gpiolib-of.c
-@@ -885,16 +885,13 @@ int of_gpiochip_add(struct gpio_chip *chip)
+@@ -718,16 +718,13 @@ int of_gpiochip_add(struct gpio_chip *chip)
  	of_node_get(chip->of_node);
  
- 	ret = of_gpiochip_scan_gpios(chip);
--	if (ret) {
-+	if (ret)
+ 	status = of_gpiochip_scan_gpios(chip);
+-	if (status) {
++	if (status)
  		of_node_put(chip->of_node);
 -		gpiochip_remove_pin_ranges(chip);
 -	}
  
- 	return ret;
+ 	return status;
  }
  
  void of_gpiochip_remove(struct gpio_chip *chip)
@@ -57,10 +57,10 @@ index 0380a1d6b660..bd06743a5d7c 100644
  	of_node_put(chip->of_node);
  }
 diff --git a/drivers/gpio/gpiolib.c b/drivers/gpio/gpiolib.c
-index e865c889ba8d..618d71f0540b 100644
+index c3e9d069384a..e64059f10542 100644
 --- a/drivers/gpio/gpiolib.c
 +++ b/drivers/gpio/gpiolib.c
-@@ -1448,6 +1448,7 @@ err_remove_of_chip:
+@@ -1452,6 +1452,7 @@ int gpiochip_add_data_with_key(struct gpio_chip *chip, void *data,
  	gpiochip_free_hogs(chip);
  	of_gpiochip_remove(chip);
  err_free_gpiochip_mask:
@@ -68,7 +68,7 @@ index e865c889ba8d..618d71f0540b 100644
  	gpiochip_free_valid_mask(chip);
  err_remove_from_list:
  	spin_lock_irqsave(&gpio_lock, flags);
-@@ -1503,8 +1504,8 @@ void gpiochip_remove(struct gpio_chip *chip)
+@@ -1507,8 +1508,8 @@ void gpiochip_remove(struct gpio_chip *chip)
  	gdev->chip = NULL;
  	gpiochip_irqchip_remove(chip);
  	acpi_gpiochip_remove(chip);
