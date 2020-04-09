@@ -1,4 +1,4 @@
-From ea1bf0bb18c0bd627d7b551196453ff2fff44225 Mon Sep 17 00:00:00 2001
+From a7ca79afb9b1be7752be26c280bda795f8dbe129 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Wed, 30 Oct 2019 12:46:08 -0700
 Subject: [PATCH] selftests: gen_kselftest_tar.sh: Do not clobber kselftest/
@@ -50,7 +50,9 @@ index a27e2eec3586..8b2b6088540d 100755
  
  main "$@"
 diff --git a/tools/testing/selftests/kselftest_install.sh b/tools/testing/selftests/kselftest_install.sh
-index e2e1911d62d5..407af7da7037 100755
+old mode 100755
+new mode 100644
+index ec304463883c..bcc65f7230b1
 --- a/tools/testing/selftests/kselftest_install.sh
 +++ b/tools/testing/selftests/kselftest_install.sh
 @@ -6,30 +6,30 @@
@@ -85,14 +87,14 @@ index e2e1911d62d5..407af7da7037 100755
 +		echo "$0: Installing in specified location - $install_dir ..."
  	fi
  
--	install_dir=$install_loc/kselftest_install
+-	install_dir=$install_loc/kselftest
 -
 -# Create install directory
 -	mkdir -p $install_dir
 -# Build tests
--	KSFT_INSTALL_PATH=$install_dir make install
+-	INSTALL_PATH=$install_dir make install
 +	# Build tests
-+	KSFT_INSTALL_PATH="$install_dir" make install
++	INSTALL_PATH="$install_dir" make install
  }
  
  main "$@"
