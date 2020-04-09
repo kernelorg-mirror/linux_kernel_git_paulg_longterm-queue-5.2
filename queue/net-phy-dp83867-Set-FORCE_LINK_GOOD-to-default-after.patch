@@ -1,4 +1,4 @@
-From 86ffe920e669ec73035e84553e18edf17d16317c Mon Sep 17 00:00:00 2001
+From 17077bab21172476c33f0f0b57efe3cd01c25835 Mon Sep 17 00:00:00 2001
 From: Michael Grzeschik <m.grzeschik@pengutronix.de>
 Date: Thu, 16 Jan 2020 14:16:31 +0100
 Subject: [PATCH] net: phy: dp83867: Set FORCE_LINK_GOOD to default after reset
@@ -15,18 +15,18 @@ Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/phy/dp83867.c b/drivers/net/phy/dp83867.c
-index 9cd9dcee4eb2..01cf71358359 100644
+index 97a1c4cf089c..6eaec42fec05 100644
 --- a/drivers/net/phy/dp83867.c
 +++ b/drivers/net/phy/dp83867.c
-@@ -97,6 +97,7 @@
- #define DP83867_PHYCR_FIFO_DEPTH_MAX		0x03
- #define DP83867_PHYCR_FIFO_DEPTH_MASK		GENMASK(15, 14)
+@@ -67,6 +67,7 @@
+ #define DP83867_PHYCR_FIFO_DEPTH_SHIFT		14
+ #define DP83867_PHYCR_FIFO_DEPTH_MASK		(3 << 14)
  #define DP83867_PHYCR_RESERVED_MASK		BIT(11)
 +#define DP83867_PHYCR_FORCE_LINK_GOOD		BIT(10)
  
  /* RGMIIDCTL bits */
- #define DP83867_RGMII_TX_CLK_DELAY_MAX		0xf
-@@ -599,7 +600,12 @@ static int dp83867_phy_reset(struct phy_device *phydev)
+ #define DP83867_RGMII_TX_CLK_DELAY_SHIFT	4
+@@ -345,7 +346,12 @@ static int dp83867_phy_reset(struct phy_device *phydev)
  
  	usleep_range(10, 20);
  
