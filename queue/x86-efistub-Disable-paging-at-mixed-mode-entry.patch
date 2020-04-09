@@ -1,4 +1,4 @@
-From 4911ee401b7ceff8f38e0ac597cbf503d71e690c Mon Sep 17 00:00:00 2001
+From 71e3f63ebd7b16cf3b7b74d265d69b5fce6cdbb0 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Tue, 24 Dec 2019 14:29:09 +0100
 Subject: [PATCH] x86/efistub: Disable paging at mixed mode entry
@@ -24,10 +24,10 @@ Link: https://lkml.kernel.org/r/20191224132909.102540-4-ardb@kernel.org
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 
 diff --git a/arch/x86/boot/compressed/head_64.S b/arch/x86/boot/compressed/head_64.S
-index 58a512e33d8d..ee60b81944a7 100644
+index fafb75c6c592..02ded42e9f66 100644
 --- a/arch/x86/boot/compressed/head_64.S
 +++ b/arch/x86/boot/compressed/head_64.S
-@@ -244,6 +244,11 @@ SYM_FUNC_START(efi32_stub_entry)
+@@ -244,6 +244,11 @@ ENTRY(efi32_stub_entry)
  	leal	efi32_config(%ebp), %eax
  	movl	%eax, efi_config(%ebp)
  
@@ -37,7 +37,7 @@ index 58a512e33d8d..ee60b81944a7 100644
 +	movl	%eax, %cr0
 +
  	jmp	startup_32
- SYM_FUNC_END(efi32_stub_entry)
+ ENDPROC(efi32_stub_entry)
  #endif
 -- 
 2.7.4
