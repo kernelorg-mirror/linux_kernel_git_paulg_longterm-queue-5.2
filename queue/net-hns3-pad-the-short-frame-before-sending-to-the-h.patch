@@ -1,4 +1,4 @@
-From 36c67349a1a1c88b9cf11d7ca7762ababdb38867 Mon Sep 17 00:00:00 2001
+From 52336812e0e792c9be64e36c594e08b89050665f Mon Sep 17 00:00:00 2001
 From: Yunsheng Lin <linyunsheng@huawei.com>
 Date: Wed, 15 Jan 2020 10:46:45 +0800
 Subject: [PATCH] net: hns3: pad the short frame before sending to the hardware
@@ -18,21 +18,21 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-index 69545dd6c938..b3deb5e5ce29 100644
+index 7f8a2d66f821..7a8595967ad2 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-@@ -54,6 +54,8 @@ MODULE_PARM_DESC(debug, " Network interface message level setting");
- #define HNS3_INNER_VLAN_TAG	1
- #define HNS3_OUTER_VLAN_TAG	2
+@@ -44,6 +44,8 @@ MODULE_PARM_DESC(debug, " Network interface message level setting");
+ #define DEFAULT_MSG_LEVEL (NETIF_MSG_PROBE | NETIF_MSG_LINK | \
+ 			   NETIF_MSG_IFDOWN | NETIF_MSG_IFUP)
  
 +#define HNS3_MIN_TX_LEN		33U
 +
  /* hns3_pci_tbl - PCI Device ID Table
   *
   * Last entry must be all 0s
-@@ -1405,6 +1407,10 @@ netdev_tx_t hns3_nic_net_xmit(struct sk_buff *skb, struct net_device *netdev)
- 	int bd_num = 0;
+@@ -1300,6 +1302,10 @@ netdev_tx_t hns3_nic_net_xmit(struct sk_buff *skb, struct net_device *netdev)
  	int ret;
+ 	int i;
  
 +	/* Hardware can only handle short frames above 32 bytes */
 +	if (skb_put_padto(skb, HNS3_MIN_TX_LEN))
