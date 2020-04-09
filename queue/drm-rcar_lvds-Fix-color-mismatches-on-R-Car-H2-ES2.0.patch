@@ -1,4 +1,4 @@
-From 3986457110a054466bf02f9c4a85aa2bba96177b Mon Sep 17 00:00:00 2001
+From 140a4679597785a6c7521c607e1500e8a80add40 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Tue, 17 Sep 2019 08:23:53 +0200
 Subject: [PATCH] drm: rcar_lvds: Fix color mismatches on R-Car H2 ES2.0 and
@@ -25,7 +25,7 @@ Reviewed-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
 Signed-off-by: Laurent Pinchart <laurent.pinchart+renesas@ideasonboard.com>
 
 diff --git a/drivers/gpu/drm/rcar-du/rcar_lvds.c b/drivers/gpu/drm/rcar-du/rcar_lvds.c
-index 3fc7e6899cab..50c11a7f0467 100644
+index 620b51aab291..6b623310f36a 100644
 --- a/drivers/gpu/drm/rcar-du/rcar_lvds.c
 +++ b/drivers/gpu/drm/rcar-du/rcar_lvds.c
 @@ -16,6 +16,7 @@
@@ -36,7 +36,7 @@ index 3fc7e6899cab..50c11a7f0467 100644
  
  #include <drm/drm_atomic.h>
  #include <drm/drm_atomic_helper.h>
-@@ -842,8 +843,23 @@ static int rcar_lvds_get_clocks(struct rcar_lvds *lvds)
+@@ -779,8 +780,23 @@ static int rcar_lvds_get_clocks(struct rcar_lvds *lvds)
  	return 0;
  }
  
@@ -60,9 +60,9 @@ index 3fc7e6899cab..50c11a7f0467 100644
  	struct rcar_lvds *lvds;
  	struct resource *mem;
  	int ret;
-@@ -857,6 +873,10 @@ static int rcar_lvds_probe(struct platform_device *pdev)
- 	lvds->dev = &pdev->dev;
+@@ -795,6 +811,10 @@ static int rcar_lvds_probe(struct platform_device *pdev)
  	lvds->info = of_device_get_match_data(&pdev->dev);
+ 	lvds->enabled = false;
  
 +	attr = soc_device_match(lvds_quirk_matches);
 +	if (attr)
@@ -71,7 +71,7 @@ index 3fc7e6899cab..50c11a7f0467 100644
  	ret = rcar_lvds_parse_dt(lvds);
  	if (ret < 0)
  		return ret;
-@@ -893,12 +913,6 @@ static const struct rcar_lvds_device_info rcar_lvds_gen2_info = {
+@@ -831,12 +851,6 @@ static const struct rcar_lvds_device_info rcar_lvds_gen2_info = {
  	.pll_setup = rcar_lvds_pll_setup_gen2,
  };
  
@@ -84,9 +84,9 @@ index 3fc7e6899cab..50c11a7f0467 100644
  static const struct rcar_lvds_device_info rcar_lvds_gen3_info = {
  	.gen = 3,
  	.quirks = RCAR_LVDS_QUIRK_PWD,
-@@ -930,7 +944,7 @@ static const struct of_device_id rcar_lvds_of_table[] = {
+@@ -867,7 +881,7 @@ static const struct of_device_id rcar_lvds_of_table[] = {
+ 	{ .compatible = "renesas,r8a7743-lvds", .data = &rcar_lvds_gen2_info },
  	{ .compatible = "renesas,r8a7744-lvds", .data = &rcar_lvds_gen2_info },
- 	{ .compatible = "renesas,r8a774a1-lvds", .data = &rcar_lvds_gen3_info },
  	{ .compatible = "renesas,r8a774c0-lvds", .data = &rcar_lvds_r8a77990_info },
 -	{ .compatible = "renesas,r8a7790-lvds", .data = &rcar_lvds_r8a7790_info },
 +	{ .compatible = "renesas,r8a7790-lvds", .data = &rcar_lvds_gen2_info },
