@@ -1,4 +1,4 @@
-From abc9b4e0549b93fdaff56e9532bc49a2d7b04955 Mon Sep 17 00:00:00 2001
+From cd9ab3981fd8e723e92ce7f4216ec3702ff3065f Mon Sep 17 00:00:00 2001
 From: Tuong Lien <tuong.t.lien@dektech.com.au>
 Date: Tue, 10 Dec 2019 15:21:04 +0700
 Subject: [PATCH] tipc: fix retrans failure due to wrong destination
@@ -32,10 +32,10 @@ Signed-off-by: Tuong Lien <tuong.t.lien@dektech.com.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/tipc/socket.c b/net/tipc/socket.c
-index 41688da233ab..6552f986774c 100644
+index 90ecca988d12..f5f027cf9a22 100644
 --- a/net/tipc/socket.c
 +++ b/net/tipc/socket.c
-@@ -1364,8 +1364,8 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
+@@ -1306,8 +1306,8 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
  	struct tipc_msg *hdr = &tsk->phdr;
  	struct tipc_name_seq *seq;
  	struct sk_buff_head pkts;
@@ -46,7 +46,7 @@ index 41688da233ab..6552f986774c 100644
  	int mtu, rc;
  
  	if (unlikely(dlen > TIPC_MAX_USER_MSG_SIZE))
-@@ -1418,23 +1418,11 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
+@@ -1360,23 +1360,11 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
  		type = dest->addr.name.name.type;
  		inst = dest->addr.name.name.instance;
  		dnode = dest->addr.name.domain;
@@ -70,7 +70,7 @@ index 41688da233ab..6552f986774c 100644
  	} else {
  		return -EINVAL;
  	}
-@@ -1445,6 +1433,22 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
+@@ -1387,6 +1375,22 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
  	if (unlikely(rc))
  		return rc;
  
@@ -90,8 +90,8 @@ index 41688da233ab..6552f986774c 100644
 +		msg_set_hdr_sz(hdr, BASIC_H_SIZE);
 +	}
 +
- 	__skb_queue_head_init(&pkts);
- 	mtu = tipc_node_get_mtu(net, dnode, tsk->portid, false);
+ 	skb_queue_head_init(&pkts);
+ 	mtu = tipc_node_get_mtu(net, dnode, tsk->portid);
  	rc = tipc_msg_build(hdr, m, 0, dlen, mtu, &pkts);
 -- 
 2.7.4
