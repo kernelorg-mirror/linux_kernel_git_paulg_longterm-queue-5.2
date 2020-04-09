@@ -1,4 +1,4 @@
-From b35cf1f0bf1f2b0b193093338414b9bd63b29015 Mon Sep 17 00:00:00 2001
+From d27ce4b8aff7262efa567f136549faf3a37524d5 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 10 Jan 2020 11:11:24 -0500
 Subject: [PATCH] btrfs: check rw_devices, not num_devices for balance
@@ -69,10 +69,10 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index a6d3f08bfff3..9b78e720c697 100644
+index 4efe89617d6e..7e7d0ecc3842 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -3881,7 +3881,11 @@ int btrfs_balance(struct btrfs_fs_info *fs_info,
+@@ -4079,7 +4079,11 @@ int btrfs_balance(struct btrfs_fs_info *fs_info,
  		}
  	}
  
@@ -83,8 +83,8 @@ index a6d3f08bfff3..9b78e720c697 100644
 +	 */
 +	num_devices = fs_info->fs_devices->rw_devices;
  
- 	/*
- 	 * SINGLE profile on-disk has no profile bit, but in-memory we have a
+ 	allowed = BTRFS_AVAIL_ALLOC_BIT_SINGLE | BTRFS_BLOCK_GROUP_DUP;
+ 	if (num_devices > 1)
 -- 
 2.7.4
 
