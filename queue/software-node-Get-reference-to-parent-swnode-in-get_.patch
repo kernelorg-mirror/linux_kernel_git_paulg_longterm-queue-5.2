@@ -1,4 +1,4 @@
-From 51c100a651a471fcb8ead1ecc1224471eb0d61b9 Mon Sep 17 00:00:00 2001
+From be975f71c7d4f3b1bfec216ea6bcd468d0620a86 Mon Sep 17 00:00:00 2001
 From: Sakari Ailus <sakari.ailus@linux.intel.com>
 Date: Thu, 3 Oct 2019 15:32:08 +0300
 Subject: [PATCH] software node: Get reference to parent swnode in get_parent
@@ -17,14 +17,15 @@ Reviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 
 diff --git a/drivers/base/swnode.c b/drivers/base/swnode.c
-index a1f3f0994f9f..d5b4905e2adb 100644
+index 7fc5a18e02ad..891a8a301f78 100644
 --- a/drivers/base/swnode.c
 +++ b/drivers/base/swnode.c
-@@ -520,7 +520,10 @@ software_node_get_parent(const struct fwnode_handle *fwnode)
+@@ -477,8 +477,10 @@ software_node_get_parent(const struct fwnode_handle *fwnode)
  {
- 	struct swnode *swnode = to_swnode(fwnode);
+ 	struct software_node *swnode = to_software_node(fwnode);
  
--	return swnode ? (swnode->parent ? &swnode->parent->fwnode : NULL) : NULL;
+-	return swnode ? (swnode->parent ? &swnode->parent->fwnode : NULL) :
+-			NULL;
 +	if (!swnode || !swnode->parent)
 +		return NULL;
 +
