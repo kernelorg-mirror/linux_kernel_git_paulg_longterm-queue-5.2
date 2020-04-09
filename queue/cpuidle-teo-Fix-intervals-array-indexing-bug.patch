@@ -1,4 +1,4 @@
-From 57388a2ccb6c2f554fee39772886c69b796dde53 Mon Sep 17 00:00:00 2001
+From 454bcb4be36813ed1b5a085d6841f9c73f51a1fe Mon Sep 17 00:00:00 2001
 From: Ikjoon Jang <ikjn@chromium.org>
 Date: Sat, 11 Jan 2020 01:47:12 +0800
 Subject: [PATCH] cpuidle: teo: Fix intervals[] array indexing bug
@@ -13,13 +13,13 @@ Cc: 5.1+ <stable@vger.kernel.org> # 5.1+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 
 diff --git a/drivers/cpuidle/governors/teo.c b/drivers/cpuidle/governors/teo.c
-index de7e706efd46..6deaaf5f05b5 100644
+index e5a30db5eef8..f2b0e1986704 100644
 --- a/drivers/cpuidle/governors/teo.c
 +++ b/drivers/cpuidle/governors/teo.c
-@@ -198,7 +198,7 @@ static void teo_update(struct cpuidle_driver *drv, struct cpuidle_device *dev)
+@@ -202,7 +202,7 @@ static void teo_update(struct cpuidle_driver *drv, struct cpuidle_device *dev)
  	 * pattern detection.
  	 */
- 	cpu_data->intervals[cpu_data->interval_idx++] = measured_ns;
+ 	cpu_data->intervals[cpu_data->interval_idx++] = measured_us;
 -	if (cpu_data->interval_idx > INTERVALS)
 +	if (cpu_data->interval_idx >= INTERVALS)
  		cpu_data->interval_idx = 0;
