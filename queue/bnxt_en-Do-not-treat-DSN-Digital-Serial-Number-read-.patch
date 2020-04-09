@@ -1,4 +1,4 @@
-From d061b2411d5f3d6272187ab734ce0640827fca13 Mon Sep 17 00:00:00 2001
+From be09b99c37f039861f1ae93d91968620eb8eab12 Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Fri, 17 Jan 2020 00:32:47 -0500
 Subject: [PATCH] bnxt_en: Do not treat DSN (Digital Serial Number) read
@@ -18,10 +18,10 @@ Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index b441da5b0e5c..e6f18f6070ef 100644
+index e4935a6752e4..ee1fe9d89c94 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -11373,7 +11373,7 @@ int bnxt_get_port_parent_id(struct net_device *dev,
+@@ -10222,7 +10222,7 @@ int bnxt_get_port_parent_id(struct net_device *dev,
  		return -EOPNOTSUPP;
  
  	/* The PF and it's VF-reps only support the switchdev framework */
@@ -30,7 +30,7 @@ index b441da5b0e5c..e6f18f6070ef 100644
  		return -EOPNOTSUPP;
  
  	ppid->id_len = sizeof(bp->switch_id);
-@@ -11746,6 +11746,7 @@ static int bnxt_pcie_dsn_get(struct bnxt *bp, u8 dsn[])
+@@ -10610,6 +10610,7 @@ static int bnxt_pcie_dsn_get(struct bnxt *bp, u8 dsn[])
  	put_unaligned_le32(dw, &dsn[0]);
  	pci_read_config_dword(pdev, pos + 4, &dw);
  	put_unaligned_le32(dw, &dsn[4]);
@@ -38,7 +38,7 @@ index b441da5b0e5c..e6f18f6070ef 100644
  	return 0;
  }
  
-@@ -11857,9 +11858,7 @@ static int bnxt_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -10761,9 +10762,7 @@ static int bnxt_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
  
  	if (BNXT_PF(bp)) {
  		/* Read the adapter's DSN to use as the eswitch switch_id */
@@ -47,13 +47,13 @@ index b441da5b0e5c..e6f18f6070ef 100644
 -			goto init_err_pci_clean;
 +		bnxt_pcie_dsn_get(bp, bp->switch_id);
  	}
- 
- 	/* MTU range: 60 - FW defined max */
+ 	bnxt_hwrm_func_qcfg(bp);
+ 	bnxt_hwrm_vnic_qcaps(bp);
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.h b/drivers/net/ethernet/broadcom/bnxt/bnxt.h
-index 85af7cf48c61..f14335433a64 100644
+index c7381f7f8cfb..d3feea85a09f 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.h
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.h
-@@ -1532,6 +1532,7 @@ struct bnxt {
+@@ -1351,6 +1351,7 @@ struct bnxt {
  	#define BNXT_FLAG_NO_AGG_RINGS	0x20000
  	#define BNXT_FLAG_RX_PAGE_MODE	0x40000
  	#define BNXT_FLAG_MULTI_HOST	0x100000
@@ -62,10 +62,10 @@ index 85af7cf48c61..f14335433a64 100644
  	#define BNXT_FLAG_CHIP_NITRO_A0	0x1000000
  	#define BNXT_FLAG_DIM		0x2000000
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_vfr.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_vfr.c
-index f9bf7d7250ab..b010b34cdaf8 100644
+index f760921389a3..143c7a9cbbbf 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_vfr.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_vfr.c
-@@ -398,6 +398,9 @@ static int bnxt_vf_reps_create(struct bnxt *bp)
+@@ -413,6 +413,9 @@ static int bnxt_vf_reps_create(struct bnxt *bp)
  	struct net_device *dev;
  	int rc, i;
  
