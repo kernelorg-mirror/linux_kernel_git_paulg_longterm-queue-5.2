@@ -1,4 +1,4 @@
-From d1d787bcebfe122a5bd443ae565696661e2e9656 Mon Sep 17 00:00:00 2001
+From 0ef671dd46c49e3d5e0ea0821c0c4172485f3d71 Mon Sep 17 00:00:00 2001
 From: Corentin Labbe <clabbe.montjoie@gmail.com>
 Date: Thu, 14 Nov 2019 13:58:49 +0100
 Subject: [PATCH] crypto: sun4i-ss - fix big endian issues
@@ -13,11 +13,11 @@ Fixes: 6298e948215f ("crypto: sunxi-ss - Add Allwinner Security System crypto ac
 Signed-off-by: Corentin Labbe <clabbe.montjoie@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
-diff --git a/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-hash.c b/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-hash.c
-index b19dc737dfe3..fdc0e6cdbb85 100644
---- a/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-hash.c
-+++ b/drivers/crypto/allwinner/sun4i-ss/sun4i-ss-hash.c
-@@ -187,7 +187,7 @@ static int sun4i_hash(struct ahash_request *areq)
+diff --git a/drivers/crypto/sunxi-ss/sun4i-ss-hash.c b/drivers/crypto/sunxi-ss/sun4i-ss-hash.c
+index 4c0998406790..a200eadc691b 100644
+--- a/drivers/crypto/sunxi-ss/sun4i-ss-hash.c
++++ b/drivers/crypto/sunxi-ss/sun4i-ss-hash.c
+@@ -175,7 +175,7 @@ static int sun4i_hash(struct ahash_request *areq)
  	 */
  	unsigned int i = 0, end, fill, min_fill, nwait, nbw = 0, j = 0, todo;
  	unsigned int in_i = 0;
@@ -26,7 +26,7 @@ index b19dc737dfe3..fdc0e6cdbb85 100644
  	struct sun4i_req_ctx *op = ahash_request_ctx(areq);
  	struct crypto_ahash *tfm = crypto_ahash_reqtfm(areq);
  	struct sun4i_tfm_ctx *tfmctx = crypto_ahash_ctx(tfm);
-@@ -196,6 +196,7 @@ static int sun4i_hash(struct ahash_request *areq)
+@@ -184,6 +184,7 @@ static int sun4i_hash(struct ahash_request *areq)
  	struct sg_mapping_iter mi;
  	int in_r, err = 0;
  	size_t copied = 0;
@@ -34,7 +34,7 @@ index b19dc737dfe3..fdc0e6cdbb85 100644
  
  	dev_dbg(ss->dev, "%s %s bc=%llu len=%u mode=%x wl=%u h0=%0x",
  		__func__, crypto_tfm_alg_name(areq->base.tfm),
-@@ -407,7 +408,7 @@ hash_final:
+@@ -395,7 +396,7 @@ static int sun4i_hash(struct ahash_request *areq)
  
  		nbw = op->len - 4 * nwait;
  		if (nbw) {
@@ -43,7 +43,7 @@ index b19dc737dfe3..fdc0e6cdbb85 100644
  			wb &= GENMASK((nbw * 8) - 1, 0);
  
  			op->byte_count += nbw;
-@@ -416,7 +417,7 @@ hash_final:
+@@ -404,7 +405,7 @@ static int sun4i_hash(struct ahash_request *areq)
  
  	/* write the remaining bytes of the nbw buffer */
  	wb |= ((1 << 7) << (nbw * 8));
@@ -52,7 +52,7 @@ index b19dc737dfe3..fdc0e6cdbb85 100644
  
  	/*
  	 * number of space to pad to obtain 64o minus 8(size) minus 4 (final 1)
-@@ -435,13 +436,13 @@ hash_final:
+@@ -423,13 +424,13 @@ static int sun4i_hash(struct ahash_request *areq)
  
  	/* write the length of data */
  	if (op->mode == SS_OP_SHA1) {
@@ -72,7 +72,7 @@ index b19dc737dfe3..fdc0e6cdbb85 100644
  	}
  	writesl(ss->base + SS_RXFIFO, bf, j);
  
-@@ -483,7 +484,7 @@ hash_final:
+@@ -471,7 +472,7 @@ static int sun4i_hash(struct ahash_request *areq)
  		}
  	} else {
  		for (i = 0; i < 4; i++) {
