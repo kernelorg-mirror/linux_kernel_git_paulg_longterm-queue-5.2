@@ -1,4 +1,4 @@
-From 7e81a35302066c5a00b4c72d83e3ea4cad6eeb5b Mon Sep 17 00:00:00 2001
+From 9a40b586eb8d56dd852e8225359a63d548d32f07 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:00 +0000
 Subject: [PATCH] bpf: Sockmap, ensure sock lock held during tear down
@@ -35,45 +35,47 @@ Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-3-john.fastabend@gmail.com
 
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index ded2d5227678..3866d7e20c07 100644
+index fc6f99dcddfd..5b754427688c 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -594,6 +594,8 @@ EXPORT_SYMBOL_GPL(sk_psock_destroy);
- 
+@@ -596,6 +596,8 @@ EXPORT_SYMBOL_GPL(sk_psock_destroy);
  void sk_psock_drop(struct sock *sk, struct sk_psock *psock)
  {
+ 	rcu_assign_sk_user_data(sk, NULL);
 +	sock_owned_by_me(sk);
 +
  	sk_psock_cork_free(psock);
  	sk_psock_zap_ingress(psock);
- 
+ 	sk_psock_restore_proto(sk, psock);
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index eb114ee419b6..8998e356f423 100644
+index fb3e581be63f..dd5face89a27 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -241,8 +241,11 @@ static void sock_map_free(struct bpf_map *map)
+@@ -245,10 +245,13 @@ static void sock_map_free(struct bpf_map *map)
  		struct sock *sk;
  
  		sk = xchg(psk, NULL);
 -		if (sk)
 +		if (sk) {
 +			lock_sock(sk);
+ 			rcu_read_lock();
  			sock_map_unref(sk, psk);
 +			release_sock(sk);
+ 			rcu_read_unlock();
 +		}
  	}
  	raw_spin_unlock_bh(&stab->lock);
- 	rcu_read_unlock();
-@@ -862,7 +865,9 @@ static void sock_hash_free(struct bpf_map *map)
- 		raw_spin_lock_bh(&bucket->lock);
+ 
+@@ -867,7 +870,9 @@ static void sock_hash_free(struct bpf_map *map)
  		hlist_for_each_entry_safe(elem, node, &bucket->head, node) {
  			hlist_del_rcu(&elem->node);
+ 			rcu_read_lock();
 +			lock_sock(elem->sk);
  			sock_map_unref(elem->sk, elem);
 +			release_sock(elem->sk);
+ 			rcu_read_unlock();
  		}
  		raw_spin_unlock_bh(&bucket->lock);
- 	}
 -- 
 2.7.4
 
