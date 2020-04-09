@@ -1,4 +1,4 @@
-From a14bf98c045bf119b7e779f186528e38c6428830 Mon Sep 17 00:00:00 2001
+From 8c36cce12377e8bb5318f3a59c51eaec65efc6c8 Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Thu, 9 Jan 2020 09:32:54 +0100
 Subject: [PATCH] ASoC: stm32: sai: fix possible circular locking
@@ -41,7 +41,7 @@ Link: https://lore.kernel.org/r/20200109083254.478-1-olivier.moysan@st.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/stm/stm32_sai_sub.c b/sound/soc/stm/stm32_sai_sub.c
-index 48e629ac2d88..30bcd5d3a32a 100644
+index 49ee86d3dbec..0174692b288e 100644
 --- a/sound/soc/stm/stm32_sai_sub.c
 +++ b/sound/soc/stm/stm32_sai_sub.c
 @@ -184,6 +184,56 @@ static bool stm32_sai_sub_writeable_reg(struct device *dev, unsigned int reg)
@@ -158,10 +158,10 @@ index 48e629ac2d88..30bcd5d3a32a 100644
 -					 SAI_XCR1_NODIV,
 +		ret = stm32_sai_sub_reg_up(sai, STM_SAI_CR1_REGX,
 +					   SAI_XCR1_NODIV,
- 					 freq ? 0 : SAI_XCR1_NODIV);
+ 					 (unsigned int)~SAI_XCR1_NODIV);
  		if (ret < 0)
  			return ret;
-@@ -583,7 +633,7 @@ static int stm32_sai_set_dai_tdm_slot(struct snd_soc_dai *cpu_dai, u32 tx_mask,
+@@ -573,7 +623,7 @@ static int stm32_sai_set_dai_tdm_slot(struct snd_soc_dai *cpu_dai, u32 tx_mask,
  
  	slotr_mask |= SAI_XSLOTR_SLOTEN_MASK;
  
@@ -170,7 +170,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  	sai->slot_width = slot_width;
  	sai->slots = slots;
-@@ -665,7 +715,7 @@ static int stm32_sai_set_dai_fmt(struct snd_soc_dai *cpu_dai, unsigned int fmt)
+@@ -655,7 +705,7 @@ static int stm32_sai_set_dai_fmt(struct snd_soc_dai *cpu_dai, unsigned int fmt)
  	cr1_mask |= SAI_XCR1_CKSTR;
  	frcr_mask |= SAI_XFRCR_FSPOL;
  
@@ -179,7 +179,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  	/* DAI clock master masks */
  	switch (fmt & SND_SOC_DAIFMT_MASTER_MASK) {
-@@ -693,7 +743,7 @@ static int stm32_sai_set_dai_fmt(struct snd_soc_dai *cpu_dai, unsigned int fmt)
+@@ -683,7 +733,7 @@ static int stm32_sai_set_dai_fmt(struct snd_soc_dai *cpu_dai, unsigned int fmt)
  	cr1_mask |= SAI_XCR1_SLAVE;
  
  conf_update:
@@ -188,7 +188,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	if (ret < 0) {
  		dev_err(cpu_dai->dev, "Failed to update CR1 register\n");
  		return ret;
-@@ -730,12 +780,12 @@ static int stm32_sai_startup(struct snd_pcm_substream *substream,
+@@ -720,12 +770,12 @@ static int stm32_sai_startup(struct snd_pcm_substream *substream,
  	}
  
  	/* Enable ITs */
@@ -204,7 +204,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  		if (cr2 & SAI_XCR2_MUTECNT_MASK)
  			imr |= SAI_XIMR_MUTEDETIE;
  	}
-@@ -745,8 +795,8 @@ static int stm32_sai_startup(struct snd_pcm_substream *substream,
+@@ -735,8 +785,8 @@ static int stm32_sai_startup(struct snd_pcm_substream *substream,
  	else
  		imr |= SAI_XIMR_AFSDETIE | SAI_XIMR_LFSDETIE;
  
@@ -215,7 +215,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  	return 0;
  }
-@@ -763,10 +813,10 @@ static int stm32_sai_set_config(struct snd_soc_dai *cpu_dai,
+@@ -753,10 +803,10 @@ static int stm32_sai_set_config(struct snd_soc_dai *cpu_dai,
  	 * SAI fifo threshold is set to half fifo, to keep enough space
  	 * for DMA incoming bursts.
  	 */
@@ -230,7 +230,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  	/* DS bits in CR1 not set for SPDIF (size forced to 24 bits).*/
  	if (STM_SAI_PROTOCOL_IS_SPDIF(sai)) {
-@@ -795,7 +845,7 @@ static int stm32_sai_set_config(struct snd_soc_dai *cpu_dai,
+@@ -785,7 +835,7 @@ static int stm32_sai_set_config(struct snd_soc_dai *cpu_dai,
  	if ((sai->slots == 2) && (params_channels(params) == 1))
  		cr1 |= SAI_XCR1_MONO;
  
@@ -239,7 +239,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	if (ret < 0) {
  		dev_err(cpu_dai->dev, "Failed to update CR1 register\n");
  		return ret;
-@@ -809,7 +859,7 @@ static int stm32_sai_set_slots(struct snd_soc_dai *cpu_dai)
+@@ -799,7 +849,7 @@ static int stm32_sai_set_slots(struct snd_soc_dai *cpu_dai)
  	struct stm32_sai_sub_data *sai = snd_soc_dai_get_drvdata(cpu_dai);
  	int slotr, slot_sz;
  
@@ -248,7 +248,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  	/*
  	 * If SLOTSZ is set to auto in SLOTR, align slot width on data size
-@@ -831,16 +881,16 @@ static int stm32_sai_set_slots(struct snd_soc_dai *cpu_dai)
+@@ -821,16 +871,16 @@ static int stm32_sai_set_slots(struct snd_soc_dai *cpu_dai)
  		sai->slots = 2;
  
  	/* The number of slots in the audio frame is equal to NBSLOT[3:0] + 1*/
@@ -271,7 +271,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	}
  
  	dev_dbg(cpu_dai->dev, "Slots %d, slot width %d\n",
-@@ -870,14 +920,14 @@ static void stm32_sai_set_frame(struct snd_soc_dai *cpu_dai)
+@@ -860,14 +910,14 @@ static void stm32_sai_set_frame(struct snd_soc_dai *cpu_dai)
  	dev_dbg(cpu_dai->dev, "Frame length %d, frame active %d\n",
  		sai->fs_length, fs_active);
  
@@ -290,7 +290,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	}
  }
  
-@@ -994,9 +1044,9 @@ static int stm32_sai_configure_clock(struct snd_soc_dai *cpu_dai,
+@@ -984,9 +1034,9 @@ static int stm32_sai_configure_clock(struct snd_soc_dai *cpu_dai,
  					return -EINVAL;
  				}
  
@@ -303,7 +303,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  
  				div = stm32_sai_get_clk_div(sai, sai_clk_rate,
  							    sai->mclk_rate);
-@@ -1058,12 +1108,12 @@ static int stm32_sai_trigger(struct snd_pcm_substream *substream, int cmd,
+@@ -1048,12 +1098,12 @@ static int stm32_sai_trigger(struct snd_pcm_substream *substream, int cmd,
  	case SNDRV_PCM_TRIGGER_PAUSE_RELEASE:
  		dev_dbg(cpu_dai->dev, "Enable DMA and SAI\n");
  
@@ -320,7 +320,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  		if (ret < 0)
  			dev_err(cpu_dai->dev, "Failed to update CR1 register\n");
  		break;
-@@ -1072,16 +1122,16 @@ static int stm32_sai_trigger(struct snd_pcm_substream *substream, int cmd,
+@@ -1062,16 +1112,16 @@ static int stm32_sai_trigger(struct snd_pcm_substream *substream, int cmd,
  	case SNDRV_PCM_TRIGGER_STOP:
  		dev_dbg(cpu_dai->dev, "Disable DMA and SAI\n");
  
@@ -345,16 +345,16 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  		if (ret < 0)
  			dev_err(cpu_dai->dev, "Failed to update CR1 register\n");
  
-@@ -1101,7 +1151,7 @@ static void stm32_sai_shutdown(struct snd_pcm_substream *substream,
+@@ -1091,7 +1141,7 @@ static void stm32_sai_shutdown(struct snd_pcm_substream *substream,
  	struct stm32_sai_sub_data *sai = snd_soc_dai_get_drvdata(cpu_dai);
  	unsigned long flags;
  
 -	regmap_update_bits(sai->regmap, STM_SAI_IMR_REGX, SAI_XIMR_MASK, 0);
 +	stm32_sai_sub_reg_up(sai, STM_SAI_IMR_REGX, SAI_XIMR_MASK, 0);
  
- 	clk_disable_unprepare(sai->sai_ck);
- 
-@@ -1169,7 +1219,7 @@ static int stm32_sai_dai_probe(struct snd_soc_dai *cpu_dai)
+ 	regmap_update_bits(sai->regmap, STM_SAI_CR1_REGX, SAI_XCR1_NODIV,
+ 			   SAI_XCR1_NODIV);
+@@ -1166,7 +1216,7 @@ static int stm32_sai_dai_probe(struct snd_soc_dai *cpu_dai)
  	cr1_mask |= SAI_XCR1_SYNCEN_MASK;
  	cr1 |= SAI_XCR1_SYNCEN_SET(sai->sync);
  
@@ -363,8 +363,8 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  }
  
  static const struct snd_soc_dai_ops stm32_sai_pcm_dai_ops = {
-@@ -1322,8 +1372,13 @@ static int stm32_sai_sub_parse_of(struct platform_device *pdev,
- 	if (STM_SAI_HAS_PDM(sai) && STM_SAI_IS_SUB_A(sai))
+@@ -1319,8 +1369,13 @@ static int stm32_sai_sub_parse_of(struct platform_device *pdev,
+ 	if (STM_SAI_IS_H7(sai->pdata) && STM_SAI_IS_SUB_A(sai))
  		sai->regmap_config = &stm32_sai_sub_regmap_config_h7;
  
 -	sai->regmap = devm_regmap_init_mmio_clk(&pdev->dev, "sai_ck",
@@ -379,7 +379,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	if (IS_ERR(sai->regmap)) {
  		dev_err(&pdev->dev, "Failed to initialize MMIO\n");
  		return PTR_ERR(sai->regmap);
-@@ -1420,6 +1475,10 @@ static int stm32_sai_sub_parse_of(struct platform_device *pdev,
+@@ -1417,6 +1472,10 @@ static int stm32_sai_sub_parse_of(struct platform_device *pdev,
  		return PTR_ERR(sai->sai_ck);
  	}
  
@@ -390,7 +390,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  	if (STM_SAI_IS_F4(sai->pdata))
  		return 0;
  
-@@ -1501,22 +1560,48 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
+@@ -1498,22 +1557,48 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
  	return 0;
  }
  
@@ -440,7 +440,7 @@ index 48e629ac2d88..30bcd5d3a32a 100644
  }
  #endif /* CONFIG_PM_SLEEP */
  
-@@ -1531,6 +1616,7 @@ static struct platform_driver stm32_sai_sub_driver = {
+@@ -1528,6 +1613,7 @@ static struct platform_driver stm32_sai_sub_driver = {
  		.pm = &stm32_sai_sub_pm_ops,
  	},
  	.probe = stm32_sai_sub_probe,
