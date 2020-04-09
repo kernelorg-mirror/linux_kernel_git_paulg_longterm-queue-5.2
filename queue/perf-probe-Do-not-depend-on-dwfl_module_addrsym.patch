@@ -1,4 +1,4 @@
-From bf31c66588a7819d75e68cd0b884b1c638c2ab49 Mon Sep 17 00:00:00 2001
+From 1efde2754275dbd9d11c6e0132a4f09facf297ab Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 28 Feb 2020 00:42:01 +0900
 Subject: [PATCH] perf probe: Do not depend on dwfl_module_addrsym()
@@ -30,30 +30,30 @@ Link: http://lore.kernel.org/lkml/158281812176.476.14164573830975116234.stgit@de
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 6ef738baed4e..16adc827006e 100644
+index 1c817add6ca4..e4cff49384f4 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -621,14 +621,19 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
- 
- 	symbol = dwarf_diename(sp_die);
- 	if (!symbol) {
--		/* Try to get the symbol name from symtab */
--		symbol = dwfl_module_addrsym(mod, paddr, &sym, NULL);
-+		if (dwarf_entrypc(sp_die, &eaddr) == 0) {
-+			/* If the DIE has entrypc, use it. */
-+			symbol = dwarf_diename(sp_die);
-+		} else {
-+			/* Try to get actual symbol name and address from symtab */
-+			symbol = dwfl_module_addrsym(mod, paddr, &sym, NULL);
-+			eaddr = sym.st_value;
-+		}
- 		if (!symbol) {
- 			pr_warning("Failed to find symbol at 0x%lx\n",
- 				   (unsigned long)paddr);
- 			return -ENOENT;
- 		}
--		eaddr = sym.st_value;
+@@ -637,14 +637,19 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
+ 		return -EINVAL;
  	}
+ 
+-	/* Try to get actual symbol name from symtab */
+-	symbol = dwfl_module_addrsym(mod, paddr, &sym, NULL);
++	if (dwarf_entrypc(sp_die, &eaddr) == 0) {
++		/* If the DIE has entrypc, use it. */
++		symbol = dwarf_diename(sp_die);
++	} else {
++		/* Try to get actual symbol name and address from symtab */
++		symbol = dwfl_module_addrsym(mod, paddr, &sym, NULL);
++		eaddr = sym.st_value;
++	}
+ 	if (!symbol) {
+ 		pr_warning("Failed to find symbol at 0x%lx\n",
+ 			   (unsigned long)paddr);
+ 		return -ENOENT;
+ 	}
+-	eaddr = sym.st_value;
+ 
  	tp->offset = (unsigned long)(paddr - eaddr);
  	tp->address = (unsigned long)paddr;
 -- 
