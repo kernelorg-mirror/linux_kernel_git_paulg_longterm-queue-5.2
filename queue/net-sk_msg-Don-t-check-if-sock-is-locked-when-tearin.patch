@@ -1,4 +1,4 @@
-From 58c8db929db1c1d785a6f5d8f8692e5dbcc35e84 Mon Sep 17 00:00:00 2001
+From 2acdad4291ea41adf688b0b89b5912acbfe993f9 Mon Sep 17 00:00:00 2001
 From: Jakub Sitnicki <jakub@cloudflare.com>
 Date: Tue, 21 Jan 2020 13:31:47 +0100
 Subject: [PATCH] net, sk_msg: Don't check if sock is locked when tearing down
@@ -34,18 +34,18 @@ Acked-by: Daniel Borkmann <daniel@iogearbox.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index 3866d7e20c07..ded2d5227678 100644
+index 5b754427688c..fc6f99dcddfd 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -594,8 +594,6 @@ EXPORT_SYMBOL_GPL(sk_psock_destroy);
- 
+@@ -596,8 +596,6 @@ EXPORT_SYMBOL_GPL(sk_psock_destroy);
  void sk_psock_drop(struct sock *sk, struct sk_psock *psock)
  {
+ 	rcu_assign_sk_user_data(sk, NULL);
 -	sock_owned_by_me(sk);
 -
  	sk_psock_cork_free(psock);
  	sk_psock_zap_ingress(psock);
- 
+ 	sk_psock_restore_proto(sk, psock);
 -- 
 2.7.4
 
