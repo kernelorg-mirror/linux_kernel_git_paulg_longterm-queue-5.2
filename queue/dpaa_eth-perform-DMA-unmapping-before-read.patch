@@ -1,4 +1,4 @@
-From c70fd3182caef014e6c628b412f81aa57a3ef9e4 Mon Sep 17 00:00:00 2001
+From e59deaf5c68ce239d5fa13d3e7814e1d4d65dd55 Mon Sep 17 00:00:00 2001
 From: Madalin Bucur <madalin.bucur@nxp.com>
 Date: Thu, 31 Oct 2019 16:37:49 +0200
 Subject: [PATCH] dpaa_eth: perform DMA unmapping before read
@@ -13,10 +13,10 @@ Signed-off-by: Madalin Bucur <madalin.bucur@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c b/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
-index 9979cd09214c..4b0a1b0f9888 100644
+index f38c3fa7d705..94550bceee2a 100644
 --- a/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
 +++ b/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
-@@ -1591,18 +1591,6 @@ static struct sk_buff *dpaa_cleanup_tx_fd(const struct dpaa_priv *priv,
+@@ -1620,18 +1620,6 @@ static struct sk_buff *dpaa_cleanup_tx_fd(const struct dpaa_priv *priv,
  	skbh = (struct sk_buff **)phys_to_virt(addr);
  	skb = *skbh;
  
@@ -34,16 +34,16 @@ index 9979cd09214c..4b0a1b0f9888 100644
 -
  	if (unlikely(qm_fd_get_format(fd) == qm_fd_sg)) {
  		nr_frags = skb_shinfo(skb)->nr_frags;
- 		dma_unmap_single(priv->tx_dma_dev, addr,
-@@ -1625,14 +1613,28 @@ static struct sk_buff *dpaa_cleanup_tx_fd(const struct dpaa_priv *priv,
- 			dma_unmap_page(priv->tx_dma_dev, qm_sg_addr(&sgt[i]),
+ 		dma_unmap_single(dev, addr,
+@@ -1654,14 +1642,28 @@ static struct sk_buff *dpaa_cleanup_tx_fd(const struct dpaa_priv *priv,
+ 			dma_unmap_page(dev, qm_sg_addr(&sgt[i]),
  				       qm_sg_entry_get_len(&sgt[i]), dma_dir);
  		}
 -
 -		/* Free the page frag that we allocated on Tx */
 -		skb_free_frag(phys_to_virt(addr));
  	} else {
- 		dma_unmap_single(priv->tx_dma_dev, addr,
+ 		dma_unmap_single(dev, addr,
  				 skb_tail_pointer(skb) - (u8 *)skbh, dma_dir);
  	}
  
