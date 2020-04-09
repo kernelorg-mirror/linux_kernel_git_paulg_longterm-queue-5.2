@@ -1,4 +1,4 @@
-From d7857e4ee1ba69732b16c73b2f2dde83ecd78ee4 Mon Sep 17 00:00:00 2001
+From b46710b1565724f0dd277a231ba9a941192530d1 Mon Sep 17 00:00:00 2001
 From: Alexandru Tachici <alexandru.tachici@analog.com>
 Date: Fri, 20 Dec 2019 12:07:19 +0200
 Subject: [PATCH] iio: adc: ad7124: Fix DT channel configuration
@@ -40,12 +40,12 @@ Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/iio/adc/ad7124.c b/drivers/iio/adc/ad7124.c
-index 3f03abf100b5..306bf15023a7 100644
+index 5262d34ebea8..2d662dd09e6b 100644
 --- a/drivers/iio/adc/ad7124.c
 +++ b/drivers/iio/adc/ad7124.c
-@@ -494,13 +494,11 @@ static int ad7124_of_parse_channel_config(struct iio_dev *indio_dev,
- 		st->channel_config[channel].buf_negative =
- 			of_property_read_bool(child, "adi,buffered-negative");
+@@ -485,13 +485,11 @@ static int ad7124_of_parse_channel_config(struct iio_dev *indio_dev,
+ 		else
+ 			st->channel_config[channel].refsel = tmp;
  
 -		*chan = ad7124_channel_template;
 -		chan->address = channel;
