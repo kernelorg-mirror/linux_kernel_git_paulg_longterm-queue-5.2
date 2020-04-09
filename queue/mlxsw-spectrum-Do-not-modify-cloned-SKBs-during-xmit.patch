@@ -1,4 +1,4 @@
-From 2da51ce75d86ab1f7770ac1391a9a1697ddaa60c Mon Sep 17 00:00:00 2001
+From 5d347f92cb9ebfc3368d57bda54851572a08e97a Mon Sep 17 00:00:00 2001
 From: Ido Schimmel <idosch@mellanox.com>
 Date: Wed, 15 Jan 2020 13:53:45 +0200
 Subject: [PATCH] mlxsw: spectrum: Do not modify cloned SKBs during xmit
@@ -44,27 +44,25 @@ Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-index 5408a964bd10..2394c425b47d 100644
+index d51442e63aba..da260149c0ad 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-@@ -860,23 +860,17 @@ static netdev_tx_t mlxsw_sp_port_xmit(struct sk_buff *skb,
+@@ -738,20 +738,16 @@ static netdev_tx_t mlxsw_sp_port_xmit(struct sk_buff *skb,
  	u64 len;
  	int err;
  
+-	if (mlxsw_core_skb_transmit_busy(mlxsw_sp->core, &tx_info))
+-		return NETDEV_TX_BUSY;
 +	if (skb_cow_head(skb, MLXSW_TXHDR_LEN)) {
 +		this_cpu_inc(mlxsw_sp_port->pcpu_stats->tx_dropped);
 +		dev_kfree_skb_any(skb);
 +		return NETDEV_TX_OK;
 +	}
-+
- 	memset(skb->cb, 0, sizeof(struct mlxsw_skb_cb));
- 
- 	if (mlxsw_core_skb_transmit_busy(mlxsw_sp->core, &tx_info))
- 		return NETDEV_TX_BUSY;
  
 -	if (unlikely(skb_headroom(skb) < MLXSW_TXHDR_LEN)) {
 -		struct sk_buff *skb_orig = skb;
--
++	memset(skb->cb, 0, sizeof(struct mlxsw_skb_cb));
+ 
 -		skb = skb_realloc_headroom(skb, MLXSW_TXHDR_LEN);
 -		if (!skb) {
 -			this_cpu_inc(mlxsw_sp_port->pcpu_stats->tx_dropped);
@@ -73,10 +71,11 @@ index 5408a964bd10..2394c425b47d 100644
 -		}
 -		dev_consume_skb_any(skb_orig);
 -	}
--
++	if (mlxsw_core_skb_transmit_busy(mlxsw_sp->core, &tx_info))
++		return NETDEV_TX_BUSY;
+ 
  	if (eth_skb_pad(skb)) {
  		this_cpu_inc(mlxsw_sp_port->pcpu_stats->tx_dropped);
- 		return NETDEV_TX_OK;
 -- 
 2.7.4
 
