@@ -1,4 +1,4 @@
-From 3dc5e059821376974177cc801d377e3fcdac6712 Mon Sep 17 00:00:00 2001
+From e28b6b4fe8fa4e1d97961a795e2448ea8e05a25e Mon Sep 17 00:00:00 2001
 From: Andrii Nakryiko <andriin@fb.com>
 Date: Wed, 6 Nov 2019 18:08:51 -0800
 Subject: [PATCH] libbpf: Fix memory leak/double free issue
@@ -15,18 +15,18 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20191107020855.3834758-2-andriin@fb.com
 
 diff --git a/tools/lib/bpf/libbpf.c b/tools/lib/bpf/libbpf.c
-index be4af95d5a2c..3ef73a214592 100644
+index 88d506951b07..774aa4f546c5 100644
 --- a/tools/lib/bpf/libbpf.c
 +++ b/tools/lib/bpf/libbpf.c
-@@ -3523,6 +3523,7 @@ bpf_program__reloc_text(struct bpf_program *prog, struct bpf_object *obj,
- 			pr_warn("oom in prog realloc\n");
+@@ -1924,6 +1924,7 @@ bpf_program__reloc_text(struct bpf_program *prog, struct bpf_object *obj,
+ 			pr_warning("oom in prog realloc\n");
  			return -ENOMEM;
  		}
 +		prog->insns = new_insn;
  
  		if (obj->btf_ext) {
  			err = bpf_program_reloc_btf_ext(prog, obj,
-@@ -3534,7 +3535,6 @@ bpf_program__reloc_text(struct bpf_program *prog, struct bpf_object *obj,
+@@ -1935,7 +1936,6 @@ bpf_program__reloc_text(struct bpf_program *prog, struct bpf_object *obj,
  
  		memcpy(new_insn + prog->insns_cnt, text->insns,
  		       text->insns_cnt * sizeof(*insn));
