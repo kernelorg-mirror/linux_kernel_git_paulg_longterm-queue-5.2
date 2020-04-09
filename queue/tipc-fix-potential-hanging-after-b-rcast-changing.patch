@@ -1,4 +1,4 @@
-From dca4a17d24ee9d878836ce5eb8dc25be1ffa5729 Mon Sep 17 00:00:00 2001
+From 8d9170f3e8abcad0d2e53d8ace5bdbef3b02a31f Mon Sep 17 00:00:00 2001
 From: Tuong Lien <tuong.t.lien@dektech.com.au>
 Date: Tue, 10 Dec 2019 15:21:03 +0700
 Subject: [PATCH] tipc: fix potential hanging after b/rcast changing
@@ -33,7 +33,7 @@ Signed-off-by: Tuong Lien <tuong.t.lien@dektech.com.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/tipc/bcast.c b/net/tipc/bcast.c
-index 55aeba681cf4..656ebc79c64e 100644
+index 6c997d4a6218..f04a105d8768 100644
 --- a/net/tipc/bcast.c
 +++ b/net/tipc/bcast.c
 @@ -305,17 +305,17 @@ static int tipc_rcast_xmit(struct net *net, struct sk_buff_head *pkts,
@@ -63,7 +63,7 @@ index 55aeba681cf4..656ebc79c64e 100644
  	msg_set_is_rcast(_hdr, !msg_is_rcast(hdr));
 +	msg_set_errcode(_hdr, TIPC_ERR_NO_PORT);
  
- 	__skb_queue_head_init(&tmpq);
+ 	skb_queue_head_init(&tmpq);
  	__skb_queue_tail(&tmpq, _skb);
  	if (method->rcast)
 -		tipc_bcast_xmit(net, &tmpq, cong_link_cnt);
