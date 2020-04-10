@@ -1,4 +1,4 @@
-From cf5371ae460eb8e484e4884747af270c86c3c469 Mon Sep 17 00:00:00 2001
+From e47c37bea32b19248f168835ef14478c347224a7 Mon Sep 17 00:00:00 2001
 From: Steve French <stfrench@microsoft.com>
 Date: Mon, 24 Feb 2020 17:37:39 -0600
 Subject: [PATCH] smb3: fix performance regression with setting mtime
@@ -17,10 +17,10 @@ CC: Stable <stable@vger.kernel.org>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index aad7d2cad9a0..e6d66977a81d 100644
+index 6e974a90e491..3d77ffc6c1b7 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
-@@ -2528,25 +2528,26 @@ cifs_setattr_nounix(struct dentry *direntry, struct iattr *attrs)
+@@ -2442,25 +2442,26 @@ cifs_setattr_nounix(struct dentry *direntry, struct iattr *attrs)
  
  	/*
  	 * Attempt to flush data before changing attributes. We need to do
@@ -55,7 +55,7 @@ index aad7d2cad9a0..e6d66977a81d 100644
 -	if (attrs->ia_valid & ATTR_MTIME) {
 +	if ((attrs->ia_valid & ATTR_MTIME) &&
 +	    !(cifs_sb->mnt_cifs_flags & CIFS_MOUNT_NOSSYNC)) {
- 		rc = cifs_get_writable_file(cifsInode, FIND_WR_ANY, &wfile);
+ 		rc = cifs_get_writable_file(cifsInode, false, &wfile);
  		if (!rc) {
  			tcon = tlink_tcon(wfile->tlink);
 -- 
