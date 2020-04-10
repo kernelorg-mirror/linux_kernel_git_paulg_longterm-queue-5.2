@@ -1,4 +1,4 @@
-From 9aaaa56845a06aeabdd597cbe19492dc01f281ec Mon Sep 17 00:00:00 2001
+From 89cf0fc9a030323365200233361d73c0b6733ca4 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:05 +0000
 Subject: [PATCH] bpf: Sockmap/tls, skmsg can have wrapped skmsg that needs
@@ -26,12 +26,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-8-john.fastabend@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 31f6bbbc8992..21c7725d17ca 100644
+index f7c92df2e266..3b65e61081ad 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -729,6 +729,12 @@ static int tls_push_record(struct sock *sk, int flags,
+@@ -724,6 +724,12 @@ static int tls_push_record(struct sock *sk, int flags,
  		sg_mark_end(sk_msg_elem(msg_pl, i));
  	}
  

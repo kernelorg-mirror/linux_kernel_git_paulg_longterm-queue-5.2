@@ -1,4 +1,4 @@
-From c034f2aa8622e1e436563eb34c0f78ba8aa32329 Mon Sep 17 00:00:00 2001
+From 15d2339228c5cfbddfce55a2de919dd8c9a55adb Mon Sep 17 00:00:00 2001
 From: Aaron Lewis <aaronlewis@google.com>
 Date: Mon, 21 Oct 2019 16:30:21 -0700
 Subject: [PATCH] KVM: VMX: Fix conditions for guest IA32_XSS support
@@ -15,12 +15,13 @@ Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Aaron Lewis <aaronlewis@google.com>
 Change-Id: I9059b9f2e3595e4b09a4cdcf14b933b22ebad419
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 751765532305..e5b09c75e529 100644
+index e56451e20768..d3c8a2d9cfcf 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -1830,10 +1830,8 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -1710,10 +1710,8 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  		return vmx_get_vmx_msr(&vmx->nested.msrs, msr_info->index,
  				       &msr_info->data);
  	case MSR_IA32_XSS:
@@ -33,7 +34,7 @@ index 751765532305..e5b09c75e529 100644
  			return 1;
  		msr_info->data = vcpu->arch.ia32_xss;
  		break;
-@@ -2073,10 +2071,8 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -1928,10 +1926,8 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  			return 1;
  		return vmx_set_vmx_msr(vcpu, msr_index, data);
  	case MSR_IA32_XSS:
@@ -46,7 +47,7 @@ index 751765532305..e5b09c75e529 100644
  			return 1;
  		/*
  		 * The only supported bit as of Skylake is bit 8, but
-@@ -2085,11 +2081,13 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -1940,11 +1936,13 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  		if (data != 0)
  			return 1;
  		vcpu->arch.ia32_xss = data;

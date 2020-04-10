@@ -1,4 +1,4 @@
-From 82d5d6a638cbd12b7dfe8acafd9efd87a656cc06 Mon Sep 17 00:00:00 2001
+From c3a3258b4fe90301c9b876cc906f028eb61c675a Mon Sep 17 00:00:00 2001
 From: Kunihiko Hayashi <hayashi.kunihiko@socionext.com>
 Date: Wed, 15 Jan 2020 13:02:42 +0900
 Subject: [PATCH] net: ethernet: ave: Avoid lockdep warning
@@ -21,9 +21,10 @@ in ave_init() and ave_resume().
 Fixes: 7200f2e3c9e2 ("net: ethernet: ave: Set initial wol state to disabled")
 Signed-off-by: Kunihiko Hayashi <hayashi.kunihiko@socionext.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/socionext/sni_ave.c b/drivers/net/ethernet/socionext/sni_ave.c
-index f7e927ad67fa..b7032422393f 100644
+index 51a7b48db4bc..f4924a435fcd 100644
 --- a/drivers/net/ethernet/socionext/sni_ave.c
 +++ b/drivers/net/ethernet/socionext/sni_ave.c
 @@ -424,16 +424,22 @@ static void ave_ethtool_get_wol(struct net_device *ndev,
@@ -63,7 +64,7 @@ index f7e927ad67fa..b7032422393f 100644
  
  	if (!phy_interface_is_rgmii(phydev))
  		phy_set_max_speed(phydev, SPEED_100);
-@@ -1768,7 +1774,7 @@ static int ave_resume(struct device *dev)
+@@ -1772,7 +1778,7 @@ static int ave_resume(struct device *dev)
  
  	ave_ethtool_get_wol(ndev, &wol);
  	wol.wolopts = priv->wolopts;

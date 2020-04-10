@@ -1,4 +1,4 @@
-From c1c8013ec34d7163431d18367808ea40b2e305f8 Mon Sep 17 00:00:00 2001
+From 950ba1e35967dccdaf19b5c64378588e011284c3 Mon Sep 17 00:00:00 2001
 From: Andres Freund <andres@anarazel.de>
 Date: Wed, 8 Jan 2020 20:30:30 -0800
 Subject: [PATCH] perf c2c: Fix return type for histogram sorting comparision
@@ -44,12 +44,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: stable@vger.kernel.org # v3.16+
 Link: http://lore.kernel.org/lkml/20200109043030.233746-1-andres@anarazel.de
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-c2c.c b/tools/perf/builtin-c2c.c
-index 346351260c0b..246ac0b4d54f 100644
+index 3c39b72e1e74..d1811190b702 100644
 --- a/tools/perf/builtin-c2c.c
 +++ b/tools/perf/builtin-c2c.c
-@@ -595,8 +595,8 @@ tot_hitm_cmp(struct perf_hpp_fmt *fmt __maybe_unused,
+@@ -587,8 +587,8 @@ tot_hitm_cmp(struct perf_hpp_fmt *fmt __maybe_unused,
  {
  	struct c2c_hist_entry *c2c_left;
  	struct c2c_hist_entry *c2c_right;
@@ -60,7 +61,7 @@ index 346351260c0b..246ac0b4d54f 100644
  
  	c2c_left  = container_of(left, struct c2c_hist_entry, he);
  	c2c_right = container_of(right, struct c2c_hist_entry, he);
-@@ -629,7 +629,8 @@ __f ## _cmp(struct perf_hpp_fmt *fmt __maybe_unused,			\
+@@ -621,7 +621,8 @@ __f ## _cmp(struct perf_hpp_fmt *fmt __maybe_unused,			\
  									\
  	c2c_left  = container_of(left, struct c2c_hist_entry, he);	\
  	c2c_right = container_of(right, struct c2c_hist_entry, he);	\
@@ -70,7 +71,7 @@ index 346351260c0b..246ac0b4d54f 100644
  }
  
  #define STAT_FN(__f)		\
-@@ -682,7 +683,8 @@ ld_llcmiss_cmp(struct perf_hpp_fmt *fmt __maybe_unused,
+@@ -674,7 +675,8 @@ ld_llcmiss_cmp(struct perf_hpp_fmt *fmt __maybe_unused,
  	c2c_left  = container_of(left, struct c2c_hist_entry, he);
  	c2c_right = container_of(right, struct c2c_hist_entry, he);
  

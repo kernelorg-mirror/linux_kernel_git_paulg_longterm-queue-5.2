@@ -1,4 +1,4 @@
-From 36d79af7fb59d6d9106feb9c1855eb93d6d53fe6 Mon Sep 17 00:00:00 2001
+From ef9b7624e7ec95e4c50fc1b5cf117f3e49499d3b Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 21 Jan 2020 11:02:20 -0800
 Subject: [PATCH] net_sched: use validated TCA_KIND attribute in
@@ -81,12 +81,13 @@ Cc: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/cls_api.c b/net/sched/cls_api.c
-index 76e0d122616a..c2cdd0fc2e70 100644
+index 545d283b157f..1937d95b46a2 100644
 --- a/net/sched/cls_api.c
 +++ b/net/sched/cls_api.c
-@@ -2055,9 +2055,8 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2199,9 +2199,8 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  							       &chain_info));
  
  		mutex_unlock(&chain->filter_chain_lock);

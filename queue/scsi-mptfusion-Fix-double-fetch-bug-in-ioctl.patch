@@ -1,4 +1,4 @@
-From 28d76df18f0ad5bcf5fa48510b225f0ed262a99b Mon Sep 17 00:00:00 2001
+From 9853edb9f54d9837358076f06f1ca9b09009a385 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 14 Jan 2020 15:34:14 +0300
 Subject: [PATCH] scsi: mptfusion: Fix double fetch bug in ioctl
@@ -41,6 +41,7 @@ Reported-by: Tom Hatskevich <tom2001tom.23@gmail.com>
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/message/fusion/mptctl.c b/drivers/message/fusion/mptctl.c
 index f9ac22413000..1074b882c57c 100644
@@ -490,7 +491,7 @@ index f9ac22413000..1074b882c57c 100644
  	spin_lock_irqsave(&ioc->taskmgmt_lock, flags);
  	if (ioc->ioc_reset_in_progress) {
  		spin_unlock_irqrestore(&ioc->taskmgmt_lock, flags);
-@@ -2418,17 +2321,15 @@ done_free_mem:
+@@ -2418,17 +2321,15 @@ mptctl_do_mpt_command (struct mpt_ioctl_command karg, void __user *mfPtr)
   *		-ENOMEM if memory allocation error
   */
  static int
@@ -522,7 +523,7 @@ index f9ac22413000..1074b882c57c 100644
  	dctlprintk(ioc, printk(MYIOC_s_DEBUG_FMT ": mptctl_hp_hostinfo called.\n",
  	    ioc->name));
  
-@@ -2659,15 +2554,13 @@ retry_wait:
+@@ -2659,15 +2554,13 @@ mptctl_hp_hostinfo(unsigned long arg, unsigned int data_size)
   *		-ENOMEM if memory allocation error
   */
  static int

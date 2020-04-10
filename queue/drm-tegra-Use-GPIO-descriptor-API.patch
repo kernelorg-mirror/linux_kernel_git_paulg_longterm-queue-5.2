@@ -1,4 +1,4 @@
-From bbad640709fd43ff77b8838c409c977c0b28430c Mon Sep 17 00:00:00 2001
+From 4f26ea64a021fe8d7b486b4db77b5135551e4852 Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Wed, 5 Jun 2019 10:46:46 +0200
 Subject: [PATCH] drm/tegra: Use GPIO descriptor API
@@ -10,12 +10,13 @@ the descriptor-based API, which allows us to get rid of some boilerplate
 while at it.
 
 Signed-off-by: Thierry Reding <treding@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/tegra/drm.h b/drivers/gpu/drm/tegra/drm.h
-index 70154c253d45..488f36f00bd8 100644
+index 3844c402ff03..86daa19fcf24 100644
 --- a/drivers/gpu/drm/tegra/drm.h
 +++ b/drivers/gpu/drm/tegra/drm.h
-@@ -127,8 +127,7 @@ struct tegra_output {
+@@ -124,8 +124,7 @@ struct tegra_output {
  	const struct edid *edid;
  	struct cec_notifier *cec;
  	unsigned int hpd_irq;
@@ -26,10 +27,10 @@ index 70154c253d45..488f36f00bd8 100644
  	struct drm_encoder encoder;
  	struct drm_connector connector;
 diff --git a/drivers/gpu/drm/tegra/output.c b/drivers/gpu/drm/tegra/output.c
-index 9c2b9dad55c3..e4d242ca27b8 100644
+index 4d450ce8aa86..274cb955e2e1 100644
 --- a/drivers/gpu/drm/tegra/output.c
 +++ b/drivers/gpu/drm/tegra/output.c
-@@ -53,18 +53,11 @@ tegra_output_connector_detect(struct drm_connector *connector, bool force)
+@@ -50,18 +50,11 @@ tegra_output_connector_detect(struct drm_connector *connector, bool force)
  	struct tegra_output *output = connector_to_output(connector);
  	enum drm_connector_status status = connector_status_unknown;
  
@@ -53,7 +54,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  	} else {
  		if (!output->panel)
  			status = connector_status_disconnected;
-@@ -102,6 +95,7 @@ static irqreturn_t hpd_irq(int irq, void *data)
+@@ -99,6 +92,7 @@ static irqreturn_t hpd_irq(int irq, void *data)
  int tegra_output_probe(struct tegra_output *output)
  {
  	struct device_node *ddc, *panel;
@@ -61,7 +62,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  	int err, size;
  
  	if (!output->of_node)
-@@ -130,23 +124,18 @@ int tegra_output_probe(struct tegra_output *output)
+@@ -127,23 +121,18 @@ int tegra_output_probe(struct tegra_output *output)
  		of_node_put(ddc);
  	}
  
@@ -95,7 +96,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  			return err;
  		}
  
-@@ -160,7 +149,6 @@ int tegra_output_probe(struct tegra_output *output)
+@@ -157,7 +146,6 @@ int tegra_output_probe(struct tegra_output *output)
  		if (err < 0) {
  			dev_err(output->dev, "failed to request IRQ#%u: %d\n",
  				output->hpd_irq, err);
@@ -103,7 +104,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  			return err;
  		}
  
-@@ -186,10 +174,8 @@ void tegra_output_remove(struct tegra_output *output)
+@@ -183,10 +171,8 @@ void tegra_output_remove(struct tegra_output *output)
  	if (output->cec)
  		cec_notifier_put(output->cec);
  
@@ -115,7 +116,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  
  	if (output->ddc)
  		put_device(&output->ddc->dev);
-@@ -209,7 +195,7 @@ int tegra_output_init(struct drm_device *drm, struct tegra_output *output)
+@@ -206,7 +192,7 @@ int tegra_output_init(struct drm_device *drm, struct tegra_output *output)
  	 * The connector is now registered and ready to receive hotplug events
  	 * so the hotplug interrupt can be enabled.
  	 */
@@ -124,7 +125,7 @@ index 9c2b9dad55c3..e4d242ca27b8 100644
  		enable_irq(output->hpd_irq);
  
  	return 0;
-@@ -221,7 +207,7 @@ void tegra_output_exit(struct tegra_output *output)
+@@ -218,7 +204,7 @@ void tegra_output_exit(struct tegra_output *output)
  	 * The connector is going away, so the interrupt must be disabled to
  	 * prevent the hotplug interrupt handler from potentially crashing.
  	 */

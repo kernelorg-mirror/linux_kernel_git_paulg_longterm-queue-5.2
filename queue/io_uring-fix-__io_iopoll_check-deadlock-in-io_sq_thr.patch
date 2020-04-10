@@ -1,4 +1,4 @@
-From c7849be9cc2dd2754c48ddbaca27c2de6d80a95d Mon Sep 17 00:00:00 2001
+From 6a713d15dd33c271bef11b60d091905a44c63f2c Mon Sep 17 00:00:00 2001
 From: Xiaoguang Wang <xiaoguang.wang@linux.alibaba.com>
 Date: Sat, 22 Feb 2020 14:46:05 +0800
 Subject: [PATCH] io_uring: fix __io_iopoll_check deadlock in io_sq_thread
@@ -20,12 +20,13 @@ and remove __io_iopoll_check().
 Fixes: a3a0e43fd770 ("io_uring: don't enter poll loop if we have CQEs pending")
 Signed-off-by: Xiaoguang Wang <xiaoguang.wang@linux.alibaba.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index b43467b3a8dc..de650df9ac53 100644
+index abfbc55e8782..0761c28e8b2e 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -1672,11 +1672,17 @@ static void io_iopoll_reap_events(struct io_ring_ctx *ctx)
+@@ -756,11 +756,17 @@ static void io_iopoll_reap_events(struct io_ring_ctx *ctx)
  	mutex_unlock(&ctx->uring_lock);
  }
  
@@ -45,7 +46,7 @@ index b43467b3a8dc..de650df9ac53 100644
  	do {
  		int tmin = 0;
  
-@@ -1712,21 +1718,6 @@ static int __io_iopoll_check(struct io_ring_ctx *ctx, unsigned *nr_events,
+@@ -796,21 +802,6 @@ static int __io_iopoll_check(struct io_ring_ctx *ctx, unsigned *nr_events,
  		ret = 0;
  	} while (min && !*nr_events && !need_resched());
  
@@ -67,7 +68,7 @@ index b43467b3a8dc..de650df9ac53 100644
  	mutex_unlock(&ctx->uring_lock);
  	return ret;
  }
-@@ -5118,7 +5109,7 @@ static int io_sq_thread(void *data)
+@@ -2150,7 +2141,7 @@ static int io_sq_thread(void *data)
  				 */
  				mutex_lock(&ctx->uring_lock);
  				if (!list_empty(&ctx->poll_list))

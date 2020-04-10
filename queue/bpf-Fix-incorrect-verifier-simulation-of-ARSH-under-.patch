@@ -1,4 +1,4 @@
-From 0af2ffc93a4b50948f9dad2786b7f1bd253bf0b9 Mon Sep 17 00:00:00 2001
+From b471b6a6f6cc68bf980222da94bb0dad452405c5 Mon Sep 17 00:00:00 2001
 From: Daniel Borkmann <daniel@iogearbox.net>
 Date: Wed, 15 Jan 2020 21:47:33 +0100
 Subject: [PATCH] bpf: Fix incorrect verifier simulation of ARSH under ALU32
@@ -119,12 +119,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Yonghong Song <yhs@fb.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/20200115204733.16648-1-daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/tnum.h b/include/linux/tnum.h
-index c17af77f3fae..ea627d1ab7e3 100644
+index c7dc2b5902c0..06b9c20cc77e 100644
 --- a/include/linux/tnum.h
 +++ b/include/linux/tnum.h
-@@ -30,7 +30,7 @@ struct tnum tnum_lshift(struct tnum a, u8 shift);
+@@ -26,7 +26,7 @@ struct tnum tnum_lshift(struct tnum a, u8 shift);
  /* Shift (rsh) a tnum right (by a fixed shift) */
  struct tnum tnum_rshift(struct tnum a, u8 shift);
  /* Shift (arsh) a tnum right (by a fixed min_shift) */
@@ -160,10 +161,10 @@ index ca52b9642943..d4f335a9a899 100644
  
  struct tnum tnum_add(struct tnum a, struct tnum b)
 diff --git a/kernel/bpf/verifier.c b/kernel/bpf/verifier.c
-index ce85e7041f0c..7d530ce8719d 100644
+index 37888bef7ef3..eacae7081ce2 100644
 --- a/kernel/bpf/verifier.c
 +++ b/kernel/bpf/verifier.c
-@@ -5049,9 +5049,16 @@ static int adjust_scalar_min_max_vals(struct bpf_verifier_env *env,
+@@ -4084,9 +4084,16 @@ static int adjust_scalar_min_max_vals(struct bpf_verifier_env *env,
  		/* Upon reaching here, src_known is true and
  		 * umax_val is equal to umin_val.
  		 */

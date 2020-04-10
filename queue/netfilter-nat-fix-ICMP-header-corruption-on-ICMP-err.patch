@@ -1,4 +1,4 @@
-From 61177e911dad660df86a4553eb01c95ece2f6a82 Mon Sep 17 00:00:00 2001
+From 150946345d92e1aab54668aef378b8ec99057d26 Mon Sep 17 00:00:00 2001
 From: Eyal Birger <eyal.birger@gmail.com>
 Date: Tue, 14 Jan 2020 10:03:50 +0200
 Subject: [PATCH] netfilter: nat: fix ICMP header corruption on ICMP errors
@@ -24,9 +24,10 @@ Fixes: 8303b7e8f018 ("netfilter: nat: fix spurious connection timeouts")
 Signed-off-by: Eyal Birger <eyal.birger@gmail.com>
 Acked-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_nat_proto.c b/net/netfilter/nf_nat_proto.c
-index 0a59c14b5177..64eedc17037a 100644
+index 83a24cc5753b..3974383791a6 100644
 --- a/net/netfilter/nf_nat_proto.c
 +++ b/net/netfilter/nf_nat_proto.c
 @@ -233,6 +233,19 @@ icmp_manip_pkt(struct sk_buff *skb,

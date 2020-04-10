@@ -1,4 +1,4 @@
-From 2e012c74823629d9db27963c79caa3f5b2010746 Mon Sep 17 00:00:00 2001
+From 69502e9c7bc51373638e0be0b35a123349f19681 Mon Sep 17 00:00:00 2001
 From: Lorenz Bauer <lmb@cloudflare.com>
 Date: Fri, 10 Jan 2020 13:23:36 +0000
 Subject: [PATCH] net: bpf: Don't leak time wait and request sockets
@@ -31,12 +31,13 @@ Signed-off-by: Lorenz Bauer <lmb@cloudflare.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/20200110132336.26099-1-lmb@cloudflare.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/filter.c b/net/core/filter.c
-index 28b3c258188c..d22d108fc6e3 100644
+index 03236f795725..1a4b72e1e7b5 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -5318,8 +5318,7 @@ __bpf_sk_lookup(struct sk_buff *skb, struct bpf_sock_tuple *tuple, u32 len,
+@@ -5344,8 +5344,7 @@ __bpf_sk_lookup(struct sk_buff *skb, struct bpf_sock_tuple *tuple, u32 len,
  	if (sk) {
  		sk = sk_to_full_sk(sk);
  		if (!sk_fullsock(sk)) {
@@ -46,7 +47,7 @@ index 28b3c258188c..d22d108fc6e3 100644
  			return NULL;
  		}
  	}
-@@ -5356,8 +5355,7 @@ bpf_sk_lookup(struct sk_buff *skb, struct bpf_sock_tuple *tuple, u32 len,
+@@ -5382,8 +5381,7 @@ bpf_sk_lookup(struct sk_buff *skb, struct bpf_sock_tuple *tuple, u32 len,
  	if (sk) {
  		sk = sk_to_full_sk(sk);
  		if (!sk_fullsock(sk)) {
@@ -56,7 +57,7 @@ index 28b3c258188c..d22d108fc6e3 100644
  			return NULL;
  		}
  	}
-@@ -5424,7 +5422,8 @@ static const struct bpf_func_proto bpf_sk_lookup_udp_proto = {
+@@ -5450,7 +5448,8 @@ static const struct bpf_func_proto bpf_sk_lookup_udp_proto = {
  
  BPF_CALL_1(bpf_sk_release, struct sock *, sk)
  {

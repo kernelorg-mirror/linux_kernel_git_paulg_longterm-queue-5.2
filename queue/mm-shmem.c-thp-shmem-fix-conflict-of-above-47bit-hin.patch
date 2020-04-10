@@ -1,4 +1,4 @@
-From 991589974d9c9ecb24ee3799ec8c415c730598a2 Mon Sep 17 00:00:00 2001
+From dd7c08083e6cf0c7ed8fd21153f52861ac465250 Mon Sep 17 00:00:00 2001
 From: "Kirill A. Shutemov" <kirill@shutemov.name>
 Date: Mon, 13 Jan 2020 16:29:13 -0800
 Subject: [PATCH] mm/shmem.c: thp, shmem: fix conflict of above-47bit hint
@@ -41,12 +41,13 @@ Cc: "Aneesh Kumar K . V" <aneesh.kumar@linux.vnet.ibm.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/shmem.c b/mm/shmem.c
-index 165fa6332993..8793e8cc1a48 100644
+index 9fedf2805291..826bc0f6b879 100644
 --- a/mm/shmem.c
 +++ b/mm/shmem.c
-@@ -2107,9 +2107,10 @@ unsigned long shmem_get_unmapped_area(struct file *file,
+@@ -2089,9 +2089,10 @@ unsigned long shmem_get_unmapped_area(struct file *file,
  	/*
  	 * Our priority is to support MAP_SHARED mapped hugely;
  	 * and support MAP_PRIVATE mapped hugely too, until it is COWed.
@@ -59,7 +60,7 @@ index 165fa6332993..8793e8cc1a48 100644
  		return addr;
  
  	if (shmem_huge != SHMEM_HUGE_FORCE) {
-@@ -2143,7 +2144,7 @@ unsigned long shmem_get_unmapped_area(struct file *file,
+@@ -2125,7 +2126,7 @@ unsigned long shmem_get_unmapped_area(struct file *file,
  	if (inflated_len < len)
  		return addr;
  

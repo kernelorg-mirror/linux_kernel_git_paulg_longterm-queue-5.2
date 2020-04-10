@@ -1,4 +1,4 @@
-From 07d369857808b7e8e471bbbbb0074a6718f89b31 Mon Sep 17 00:00:00 2001
+From b547f2cf06c3fb468cd56b5a7cb9ab7ec093796b Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 25 Oct 2019 17:46:25 +0900
 Subject: [PATCH] perf probe: Fix wrong address verification
@@ -65,12 +65,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Link: http://lore.kernel.org/lkml/157199318513.8075.10463906803299647907.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index cd9f95e5044e..2b6513e5725c 100644
+index 6ef738baed4e..4bcea5b97f8a 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -604,38 +604,26 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
+@@ -598,38 +598,26 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
  				  const char *function,
  				  struct probe_trace_point *tp)
  {

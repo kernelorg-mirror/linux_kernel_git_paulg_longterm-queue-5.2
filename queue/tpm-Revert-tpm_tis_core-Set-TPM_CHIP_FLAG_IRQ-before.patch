@@ -1,4 +1,4 @@
-From dda8b2af395b2ed508e2ef314ae32e122841b447 Mon Sep 17 00:00:00 2001
+From 69330af965edbb579c0e6f4aa1dabcf5a4f82500 Mon Sep 17 00:00:00 2001
 From: Stefan Berger <stefanb@linux.ibm.com>
 Date: Tue, 26 Nov 2019 08:17:52 -0500
 Subject: [PATCH] tpm: Revert "tpm_tis_core: Set TPM_CHIP_FLAG_IRQ before
@@ -29,12 +29,13 @@ Tested-by: Xiaoping Zhou <xiaoping.zhou@intel.com>
 Signed-off-by: Stefan Berger <stefanb@linux.ibm.com>
 Reported-by: Jerry Snitselaar <jsnitsel@redhat.com>
 Signed-off-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/tpm/tpm_tis_core.c b/drivers/char/tpm/tpm_tis_core.c
-index 8af2cee1a762..5dc52c4e2292 100644
+index 270f43acbb77..ffa9048d8f6c 100644
 --- a/drivers/char/tpm/tpm_tis_core.c
 +++ b/drivers/char/tpm/tpm_tis_core.c
-@@ -1060,7 +1060,6 @@ int tpm_tis_core_init(struct device *dev, struct tpm_tis_data *priv, int irq,
+@@ -981,7 +981,6 @@ int tpm_tis_core_init(struct device *dev, struct tpm_tis_data *priv, int irq,
  		}
  
  		tpm_chip_start(chip);

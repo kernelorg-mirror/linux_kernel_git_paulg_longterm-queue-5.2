@@ -1,4 +1,4 @@
-From 604dca5e3af1db98bd123b7bfc02b017af99e3a0 Mon Sep 17 00:00:00 2001
+From d76fbfa8e7eebfa91c7580ecb8b7a0b246b09ea3 Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Mon, 30 Mar 2020 18:03:23 +0200
 Subject: [PATCH] bpf: Fix tnum constraints for 32-bit comparisons
@@ -35,12 +35,13 @@ Signed-off-by: Jann Horn <jannh@google.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/20200330160324.15259-3-daniel@iogearbox.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/verifier.c b/kernel/bpf/verifier.c
-index 2a84f73a93a1..6fce6f096c16 100644
+index 9be408bc0b67..47aab01f8284 100644
 --- a/kernel/bpf/verifier.c
 +++ b/kernel/bpf/verifier.c
-@@ -5678,6 +5678,70 @@ static bool cmp_val_with_extended_s64(s64 sval, struct bpf_reg_state *reg)
+@@ -4591,6 +4591,70 @@ static bool cmp_val_with_extended_s64(s64 sval, struct bpf_reg_state *reg)
  		reg->smax_value <= 0 && reg->smin_value >= S32_MIN);
  }
  
@@ -111,7 +112,7 @@ index 2a84f73a93a1..6fce6f096c16 100644
  /* Adjusts the register min/max values in the case that the dst_reg is the
   * variable register that we are working on, and src_reg is a constant or we're
   * simply doing a BPF_K check.
-@@ -5733,15 +5797,8 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
+@@ -4646,15 +4710,8 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
  	case BPF_JGE:
  	case BPF_JGT:
  	{
@@ -129,7 +130,7 @@ index 2a84f73a93a1..6fce6f096c16 100644
  		break;
  	}
  	case BPF_JSGE:
-@@ -5762,15 +5819,8 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
+@@ -4675,15 +4732,8 @@ static void reg_set_min_max(struct bpf_reg_state *true_reg,
  	case BPF_JLE:
  	case BPF_JLT:
  	{
@@ -147,7 +148,7 @@ index 2a84f73a93a1..6fce6f096c16 100644
  		break;
  	}
  	case BPF_JSLE:
-@@ -5845,15 +5895,8 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
+@@ -4762,15 +4812,8 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
  	case BPF_JGE:
  	case BPF_JGT:
  	{
@@ -165,7 +166,7 @@ index 2a84f73a93a1..6fce6f096c16 100644
  		break;
  	}
  	case BPF_JSGE:
-@@ -5871,15 +5914,8 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
+@@ -4788,15 +4831,8 @@ static void reg_set_min_max_inv(struct bpf_reg_state *true_reg,
  	case BPF_JLE:
  	case BPF_JLT:
  	{

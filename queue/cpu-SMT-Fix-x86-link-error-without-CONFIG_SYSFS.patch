@@ -1,4 +1,4 @@
-From dc8d37ed304eeeea47e65fb9edc1c6c8b0093386 Mon Sep 17 00:00:00 2001
+From 4646cd6b09e2b5ceb1a9577e5e03316608ae587d Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Tue, 10 Dec 2019 20:56:04 +0100
 Subject: [PATCH] cpu/SMT: Fix x86 link error without CONFIG_SYSFS
@@ -26,12 +26,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Jiri Kosina <jkosina@suse.cz>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191210195614.786555-1-arnd@arndb.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cpu.c b/kernel/cpu.c
-index a59cc980adad..4dc279ed3b2d 100644
+index 44fe5c7cfc07..4daebe385aac 100644
 --- a/kernel/cpu.c
 +++ b/kernel/cpu.c
-@@ -1909,6 +1909,78 @@ void __cpuhp_remove_state(enum cpuhp_state state, bool invoke)
+@@ -1892,6 +1892,78 @@ void __cpuhp_remove_state(enum cpuhp_state state, bool invoke)
  }
  EXPORT_SYMBOL(__cpuhp_remove_state);
  
@@ -110,7 +111,7 @@ index a59cc980adad..4dc279ed3b2d 100644
  #if defined(CONFIG_SYSFS) && defined(CONFIG_HOTPLUG_CPU)
  static ssize_t show_cpuhp_state(struct device *dev,
  				struct device_attribute *attr, char *buf)
-@@ -2063,77 +2135,6 @@ static const struct attribute_group cpuhp_cpu_root_attr_group = {
+@@ -2046,77 +2118,6 @@ static const struct attribute_group cpuhp_cpu_root_attr_group = {
  
  #ifdef CONFIG_HOTPLUG_SMT
  

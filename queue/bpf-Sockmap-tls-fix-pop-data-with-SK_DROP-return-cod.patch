@@ -1,4 +1,4 @@
-From 7361d44896ff20d48bdd502d1a0cd66308055d45 Mon Sep 17 00:00:00 2001
+From f97487dc3cd9e5f848569b998e27ac37139f4410 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:06 +0000
 Subject: [PATCH] bpf: Sockmap/tls, fix pop data with SK_DROP return code
@@ -28,12 +28,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-9-john.fastabend@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_bpf.c b/net/ipv4/tcp_bpf.c
-index e6b08b5a0895..8a01428f80c1 100644
+index e38705165ac9..587d55611814 100644
 --- a/net/ipv4/tcp_bpf.c
 +++ b/net/ipv4/tcp_bpf.c
-@@ -315,10 +315,7 @@ more_data:
+@@ -315,10 +315,7 @@ static int tcp_bpf_send_verdict(struct sock *sk, struct sk_psock *psock,
  		 */
  		delta = msg->sg.size;
  		psock->eval = sk_psock_msg_verdict(sk, psock, msg);
@@ -46,10 +47,10 @@ index e6b08b5a0895..8a01428f80c1 100644
  
  	if (msg->cork_bytes &&
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 21c7725d17ca..159d49dab403 100644
+index 3b65e61081ad..4d7c3b5f3af2 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -809,10 +809,7 @@ more_data:
+@@ -804,10 +804,7 @@ static int bpf_exec_tx_verdict(struct sk_msg *msg, struct sock *sk,
  	if (psock->eval == __SK_NONE) {
  		delta = msg->sg.size;
  		psock->eval = sk_psock_msg_verdict(sk, psock, msg);

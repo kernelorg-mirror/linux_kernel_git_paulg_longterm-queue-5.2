@@ -1,4 +1,4 @@
-From 2d797e9ff95ecbcf0a83d657928ed20579444857 Mon Sep 17 00:00:00 2001
+From bc1ac2a00bf400540ef0c841be82ed1a14d21266 Mon Sep 17 00:00:00 2001
 From: Gang He <GHe@suse.com>
 Date: Mon, 3 Feb 2020 17:33:45 -0800
 Subject: [PATCH] ocfs2: fix oops when writing cloned file
@@ -74,12 +74,13 @@ Cc: Jun Piao <piaojun@huawei.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/file.c b/fs/ocfs2/file.c
-index 9876db52913a..6cd5e4924e4d 100644
+index f6d790b7f2e2..20c254807613 100644
 --- a/fs/ocfs2/file.c
 +++ b/fs/ocfs2/file.c
-@@ -2101,17 +2101,15 @@ static int ocfs2_is_io_unaligned(struct inode *inode, size_t count, loff_t pos)
+@@ -2095,17 +2095,15 @@ static int ocfs2_is_io_unaligned(struct inode *inode, size_t count, loff_t pos)
  static int ocfs2_inode_lock_for_extent_tree(struct inode *inode,
  					    struct buffer_head **di_bh,
  					    int meta_level,
@@ -99,7 +100,7 @@ index 9876db52913a..6cd5e4924e4d 100644
  	if (ret < 0)
  		goto out;
  
-@@ -2136,6 +2134,7 @@ static int ocfs2_inode_lock_for_extent_tree(struct inode *inode,
+@@ -2130,6 +2128,7 @@ static int ocfs2_inode_lock_for_extent_tree(struct inode *inode,
  
  out_unlock:
  	brelse(*di_bh);
@@ -107,7 +108,7 @@ index 9876db52913a..6cd5e4924e4d 100644
  	ocfs2_inode_unlock(inode, meta_level);
  out:
  	return ret;
-@@ -2177,7 +2176,6 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
+@@ -2172,7 +2171,6 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  		ret = ocfs2_inode_lock_for_extent_tree(inode,
  						       &di_bh,
  						       meta_level,
@@ -115,7 +116,7 @@ index 9876db52913a..6cd5e4924e4d 100644
  						       write_sem,
  						       wait);
  		if (ret < 0) {
-@@ -2233,13 +2231,13 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
+@@ -2230,13 +2228,13 @@ static int ocfs2_prepare_inode_for_write(struct file *file,
  							   &di_bh,
  							   meta_level,
  							   write_sem);

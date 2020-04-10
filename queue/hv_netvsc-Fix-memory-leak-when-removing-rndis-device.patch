@@ -1,4 +1,4 @@
-From 536dc5df2808efbefc5acee334d3c4f701790ec0 Mon Sep 17 00:00:00 2001
+From 552e1abfec69281a1440d377638757df7c12a69d Mon Sep 17 00:00:00 2001
 From: Mohammed Gamal <mgamal@redhat.com>
 Date: Tue, 14 Jan 2020 15:09:50 +0200
 Subject: [PATCH] hv_netvsc: Fix memory leak when removing rndis device
@@ -41,12 +41,13 @@ we refrain from setting it to NULL inside rndis_filter_device_remove()
 Signed-off-by: Mohammed Gamal <mgamal@redhat.com>
 Reviewed-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/rndis_filter.c b/drivers/net/hyperv/rndis_filter.c
-index 857c4bea451c..e66d77dc28c8 100644
+index e32014841fa6..539d58bd1558 100644
 --- a/drivers/net/hyperv/rndis_filter.c
 +++ b/drivers/net/hyperv/rndis_filter.c
-@@ -1443,8 +1443,6 @@ void rndis_filter_device_remove(struct hv_device *dev,
+@@ -1435,8 +1435,6 @@ void rndis_filter_device_remove(struct hv_device *dev,
  	/* Halt and release the rndis device */
  	rndis_filter_halt_device(net_dev, rndis_dev);
  

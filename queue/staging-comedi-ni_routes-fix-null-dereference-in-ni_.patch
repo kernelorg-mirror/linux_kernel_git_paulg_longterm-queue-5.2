@@ -1,4 +1,4 @@
-From 01e20b664f808a4f3048ca3f930911fd257209bd Mon Sep 17 00:00:00 2001
+From e952c676fd112fb09d38ef23bfff260bd9a8ad05 Mon Sep 17 00:00:00 2001
 From: Ian Abbott <abbotti@mev.co.uk>
 Date: Tue, 14 Jan 2020 18:25:31 +0000
 Subject: [PATCH] staging: comedi: ni_routes: fix null dereference in
@@ -34,12 +34,13 @@ Cc: Spencer E. Olson <olsonse@umich.edu>
 Signed-off-by: Ian Abbott <abbotti@mev.co.uk>
 Link: https://lore.kernel.org/r/20200114182532.132058-2-abbotti@mev.co.uk
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/comedi/drivers/ni_routes.c b/drivers/staging/comedi/drivers/ni_routes.c
-index 673d732dcb8f..9627bd1d2a78 100644
+index eb61494dc2bd..fe96c4ee90b3 100644
 --- a/drivers/staging/comedi/drivers/ni_routes.c
 +++ b/drivers/staging/comedi/drivers/ni_routes.c
-@@ -487,6 +487,9 @@ int ni_find_route_source(const u8 src_sel_reg_value, int dest,
+@@ -489,6 +489,9 @@ int ni_find_route_source(const u8 src_sel_reg_value, int dest,
  {
  	int src;
  

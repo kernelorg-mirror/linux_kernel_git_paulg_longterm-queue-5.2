@@ -1,4 +1,4 @@
-From 7affd80802afb6ca92dba47d768632fbde365241 Mon Sep 17 00:00:00 2001
+From 5840412e0c2a1bc96818038f1440f90ac8d796f4 Mon Sep 17 00:00:00 2001
 From: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Date: Thu, 19 Mar 2020 23:08:09 +0530
 Subject: [PATCH] cxgb4: fix throughput drop during Tx backpressure
@@ -26,12 +26,13 @@ Fixes: 7c3bebc3d868 ("cxgb4: request the TX CIDX updates to status page")
 Fixes: d429005fdf2c ("cxgb4/cxgb4vf: Add support for SGE doorbell queue timer")
 Signed-off-by: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/sge.c b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-index 97cda501e7e8..c816837fbd85 100644
+index 928bfea5457b..3af6d8376a66 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/sge.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-@@ -1486,16 +1486,7 @@ static netdev_tx_t cxgb4_eth_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1469,16 +1469,7 @@ out_free:	dev_kfree_skb_any(skb);
  		 * has opened up.
  		 */
  		eth_txq_stop(q);
@@ -49,7 +50,7 @@ index 97cda501e7e8..c816837fbd85 100644
  	}
  
  	wr = (void *)&q->q.desc[q->q.pidx];
-@@ -1805,16 +1796,7 @@ static netdev_tx_t cxgb4_vf_eth_xmit(struct sk_buff *skb,
+@@ -1792,16 +1783,7 @@ static netdev_tx_t cxgb4_vf_eth_xmit(struct sk_buff *skb,
  		 * has opened up.
  		 */
  		eth_txq_stop(txq);
@@ -67,7 +68,7 @@ index 97cda501e7e8..c816837fbd85 100644
  	}
  
  	/* Start filling in our Work Request.  Note that we do _not_ handle
-@@ -3370,26 +3352,6 @@ static void t4_tx_completion_handler(struct sge_rspq *rspq,
+@@ -2924,26 +2906,6 @@ static void t4_tx_completion_handler(struct sge_rspq *rspq,
  	}
  
  	txq = &s->ethtxq[pi->first_qset + rspq->idx];

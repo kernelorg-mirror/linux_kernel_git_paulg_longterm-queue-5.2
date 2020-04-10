@@ -1,4 +1,4 @@
-From 2da1ead4d5f7fa5f61e5805655de1e245d03a763 Mon Sep 17 00:00:00 2001
+From a844e8f49ff27d46cbc9bff8661f0b2a2235928a Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Wed, 25 Sep 2019 16:48:08 -0700
 Subject: [PATCH] bug: consolidate __WARN_FLAGS usage
@@ -22,6 +22,7 @@ Cc: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/asm-generic/bug.h b/include/asm-generic/bug.h
 index 4b18e09094cf..b4a2639130a0 100644
@@ -67,10 +68,10 @@ index 4b18e09094cf..b4a2639130a0 100644
  
  /* used internally by panic.c */
 diff --git a/kernel/panic.c b/kernel/panic.c
-index a643e5464296..47e8ebccc22b 100644
+index 7907e8a99e32..d5be4272ab18 100644
 --- a/kernel/panic.c
 +++ b/kernel/panic.c
-@@ -596,7 +596,7 @@ void __warn(const char *file, int line, void *caller, unsigned taint,
+@@ -592,7 +592,7 @@ void __warn(const char *file, int line, void *caller, unsigned taint,
  	add_taint(taint, LOCKDEP_STILL_OK);
  }
  

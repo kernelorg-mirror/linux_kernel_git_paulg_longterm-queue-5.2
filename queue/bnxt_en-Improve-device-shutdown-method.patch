@@ -1,4 +1,4 @@
-From 5567ae4a8d569d996d0d88d0eceb76205e4c7ce5 Mon Sep 17 00:00:00 2001
+From d09bdb467fc6399e93e542a037365a5ca31662cb Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Thu, 20 Feb 2020 17:26:34 -0500
 Subject: [PATCH] bnxt_en: Improve device shutdown method.
@@ -13,12 +13,13 @@ Fixes: c20dc142dd7b ("bnxt_en: Disable bus master during PCI shutdown and driver
 Signed-off-by: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 597e6fd5bfea..2ad007e5ee7f 100644
+index 7e7e216ed022..83d94f16c96a 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -11983,10 +11983,10 @@ static void bnxt_shutdown(struct pci_dev *pdev)
+@@ -10878,10 +10878,10 @@ static void bnxt_shutdown(struct pci_dev *pdev)
  		dev_close(dev);
  
  	bnxt_ulp_shutdown(bp);

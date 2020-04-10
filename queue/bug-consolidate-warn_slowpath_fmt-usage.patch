@@ -1,4 +1,4 @@
-From f2f84b05e02b7710a201f0017b3272ad7ef703d1 Mon Sep 17 00:00:00 2001
+From 91aec3cc3c10ba223921c21e547728ddd8f222f7 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Wed, 25 Sep 2019 16:47:58 -0700
 Subject: [PATCH] bug: consolidate warn_slowpath_fmt() usage
@@ -22,6 +22,7 @@ Cc: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/asm-generic/bug.h b/include/asm-generic/bug.h
 index 2d35bbf687d0..598d7072602f 100644
@@ -39,10 +40,10 @@ index 2d35bbf687d0..598d7072602f 100644
  	warn_slowpath_fmt(__FILE__, __LINE__, taint, arg)
  #else
 diff --git a/kernel/panic.c b/kernel/panic.c
-index 1d89f5423426..79c153951b59 100644
+index d26e2170331f..7907e8a99e32 100644
 --- a/kernel/panic.c
 +++ b/kernel/panic.c
-@@ -605,19 +605,19 @@ void warn_slowpath_fmt(const char *file, int line, unsigned taint,
+@@ -598,19 +598,19 @@ void warn_slowpath_fmt(const char *file, int line, unsigned taint,
  {
  	struct warn_args args;
  

@@ -1,4 +1,4 @@
-From ab6a2114433a3b5b555983dcb9b752a85255f04b Mon Sep 17 00:00:00 2001
+From 451e221eed6ab8b9d4e43c71d2047f10eb45a337 Mon Sep 17 00:00:00 2001
 From: Shakeel Butt <shakeelb@google.com>
 Date: Thu, 2 Jan 2020 08:58:44 -0800
 Subject: [PATCH] x86/resctrl: Fix potential memory leak
@@ -22,9 +22,10 @@ Cc: Reinette Chatre <reinette.chatre@intel.com>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: x86-ml <x86@kernel.org>
 Link: https://lkml.kernel.org/r/20200102165844.133133-1-shakeelb@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index 2e3b06d6bbc6..dac7209a0708 100644
+index 74f51676ca4e..5caa3de942f8 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 @@ -1741,9 +1741,6 @@ static int set_cache_qos_cfg(int level, bool enable)

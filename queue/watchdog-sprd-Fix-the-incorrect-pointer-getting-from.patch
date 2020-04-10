@@ -1,4 +1,4 @@
-From 39e68d9e7ab276880980ee5386301fb218202192 Mon Sep 17 00:00:00 2001
+From fe3f295ab85d47cf840284e74cd8edfa1f4dfd9f Mon Sep 17 00:00:00 2001
 From: Shuiqing Li <shuiqing.li@unisoc.com>
 Date: Fri, 8 Nov 2019 18:57:12 +0800
 Subject: [PATCH] watchdog: sprd: Fix the incorrect pointer getting from driver
@@ -18,12 +18,13 @@ Reviewed-by: Guenter Roeck <linux@roeck-us.net>
 Link: https://lore.kernel.org/r/76d4687189ec940baa90cb8d679a8d4c8f02ee80.1573210405.git.baolin.wang@linaro.org
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/sprd_wdt.c b/drivers/watchdog/sprd_wdt.c
-index 0bb17b046140..65cb55f3916f 100644
+index 916fb3f96bdc..fb9214c54afe 100644
 --- a/drivers/watchdog/sprd_wdt.c
 +++ b/drivers/watchdog/sprd_wdt.c
-@@ -327,10 +327,9 @@ static int sprd_wdt_probe(struct platform_device *pdev)
+@@ -330,10 +330,9 @@ static int sprd_wdt_probe(struct platform_device *pdev)
  
  static int __maybe_unused sprd_wdt_pm_suspend(struct device *dev)
  {
@@ -35,7 +36,7 @@ index 0bb17b046140..65cb55f3916f 100644
  		sprd_wdt_stop(&wdt->wdd);
  	sprd_wdt_disable(wdt);
  
-@@ -339,7 +338,6 @@ static int __maybe_unused sprd_wdt_pm_suspend(struct device *dev)
+@@ -342,7 +341,6 @@ static int __maybe_unused sprd_wdt_pm_suspend(struct device *dev)
  
  static int __maybe_unused sprd_wdt_pm_resume(struct device *dev)
  {
@@ -43,7 +44,7 @@ index 0bb17b046140..65cb55f3916f 100644
  	struct sprd_wdt *wdt = dev_get_drvdata(dev);
  	int ret;
  
-@@ -347,7 +345,7 @@ static int __maybe_unused sprd_wdt_pm_resume(struct device *dev)
+@@ -350,7 +348,7 @@ static int __maybe_unused sprd_wdt_pm_resume(struct device *dev)
  	if (ret)
  		return ret;
  

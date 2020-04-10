@@ -1,4 +1,4 @@
-From dde9f095583b3f375ba23979045ee10dfcebec2f Mon Sep 17 00:00:00 2001
+From 3c0f077e3a1aa1a4ee39410b87bb56b544ddf117 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 13 Mar 2020 13:46:08 +0000
 Subject: [PATCH] afs: Fix handling of an abort from a service handler
@@ -33,7 +33,6 @@ for an async client call too.
 We can also get rid of call->incoming since nothing ever sets it and only
 one thing ever checks it (futilely).
 
-
 A trace of the rxrpc_call and afs_call struct ref counting looks like:
 
           <idle>-0     [001] ..s5   164.764892: rxrpc_call: c=00000002 SEE u=3 sp=rxrpc_new_incoming_call+0x473/0xb34 a=00000000442095b5
@@ -54,9 +53,10 @@ the local filesystem/cache manager didn't recognise the UUID as its own.
 
 Fixes: 2067b2b3f484 ("afs: Fix the CB.ProbeUuid service handler to reply correctly")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/cmservice.c b/fs/afs/cmservice.c
-index ff3994a6be23..6765949b3aab 100644
+index 00033a481ba0..93d7f7954b3f 100644
 --- a/fs/afs/cmservice.c
 +++ b/fs/afs/cmservice.c
 @@ -244,6 +244,17 @@ static void afs_cm_destructor(struct afs_call *call)
@@ -77,7 +77,7 @@ index ff3994a6be23..6765949b3aab 100644
   * The server supplied a list of callbacks that it wanted to break.
   */
  static void SRXAFSCB_CallBack(struct work_struct *work)
-@@ -510,8 +521,7 @@ static void SRXAFSCB_ProbeUuid(struct work_struct *work)
+@@ -507,8 +518,7 @@ static void SRXAFSCB_ProbeUuid(struct work_struct *work)
  	if (memcmp(r, &call->net->uuid, sizeof(call->net->uuid)) == 0)
  		afs_send_empty_reply(call);
  	else
@@ -88,7 +88,7 @@ index ff3994a6be23..6765949b3aab 100644
  	afs_put_call(call);
  	_leave("");
 diff --git a/fs/afs/internal.h b/fs/afs/internal.h
-index 1d81fc4c3058..52de2112e1b1 100644
+index 7ee63526c6a2..97e83b84c039 100644
 --- a/fs/afs/internal.h
 +++ b/fs/afs/internal.h
 @@ -154,7 +154,7 @@ struct afs_call {
@@ -100,7 +100,7 @@ index 1d81fc4c3058..52de2112e1b1 100644
  	bool			send_pages;	/* T if data from mapping should be sent */
  	bool			need_attention;	/* T if RxRPC poked us */
  	bool			async;		/* T if asynchronous */
-@@ -1209,8 +1209,16 @@ static inline void afs_set_call_complete(struct afs_call *call,
+@@ -1218,8 +1218,16 @@ static inline void afs_set_call_complete(struct afs_call *call,
  		ok = true;
  	}
  	spin_unlock_bh(&call->state_lock);
@@ -119,7 +119,7 @@ index 1d81fc4c3058..52de2112e1b1 100644
  
  /*
 diff --git a/fs/afs/rxrpc.c b/fs/afs/rxrpc.c
-index 907d5948564a..972e3aafa361 100644
+index d1dde2834b6d..77c1f8509a68 100644
 --- a/fs/afs/rxrpc.c
 +++ b/fs/afs/rxrpc.c
 @@ -18,7 +18,6 @@ struct workqueue_struct *afs_async_calls;
@@ -142,7 +142,7 @@ index 907d5948564a..972e3aafa361 100644
  
  	/* create a call */
  	rxcall = rxrpc_kernel_begin_call(call->net->socket, srx, call->key,
-@@ -585,8 +586,6 @@ static void afs_deliver_to_call(struct afs_call *call)
+@@ -584,8 +585,6 @@ static void afs_deliver_to_call(struct afs_call *call)
  done:
  	if (call->type->done)
  		call->type->done(call);
@@ -151,7 +151,7 @@ index 907d5948564a..972e3aafa361 100644
  out:
  	_leave("");
  	return;
-@@ -746,21 +745,6 @@ static void afs_wake_up_async_call(struct sock *sk, struct rxrpc_call *rxcall,
+@@ -744,21 +743,6 @@ static void afs_wake_up_async_call(struct sock *sk, struct rxrpc_call *rxcall,
  }
  
  /*
@@ -173,7 +173,7 @@ index 907d5948564a..972e3aafa361 100644
   * Perform I/O processing on an asynchronous call.  The work item carries a ref
   * to the call struct that we either need to release or to pass on.
   */
-@@ -775,16 +759,6 @@ static void afs_process_async_call(struct work_struct *work)
+@@ -773,16 +757,6 @@ static void afs_process_async_call(struct work_struct *work)
  		afs_deliver_to_call(call);
  	}
  
@@ -190,7 +190,7 @@ index 907d5948564a..972e3aafa361 100644
  	afs_put_call(call);
  	_leave("");
  }
-@@ -811,6 +785,7 @@ void afs_charge_preallocation(struct work_struct *work)
+@@ -809,6 +783,7 @@ void afs_charge_preallocation(struct work_struct *work)
  			if (!call)
  				break;
  

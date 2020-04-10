@@ -1,4 +1,4 @@
-From 0c0ef9ea6f3f0d5979dc7b094b0a184c1a94716b Mon Sep 17 00:00:00 2001
+From fc304e5d4f900acaaa83bf405e204938d6e39f25 Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Sat, 14 Sep 2019 14:02:55 -0700
 Subject: [PATCH] hwrng: omap3-rom - Fix missing clock by probing with device
@@ -34,6 +34,7 @@ Reported-by: Aaro Koskinen <aaro.koskinen@iki.fi>
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 Acked-by: Rob Herring <robh@kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/devicetree/bindings/rng/omap3_rom_rng.txt b/Documentation/devicetree/bindings/rng/omap3_rom_rng.txt
 new file mode 100644
@@ -86,10 +87,10 @@ index 84a5ade1e865..63659880eeb3 100644
  	vctcxo: vctcxo {
  		compatible = "fixed-clock";
 diff --git a/arch/arm/mach-omap2/pdata-quirks.c b/arch/arm/mach-omap2/pdata-quirks.c
-index b49ec3fbee4c..62cc90722848 100644
+index 7e018f674fb0..f53c4a331856 100644
 --- a/arch/arm/mach-omap2/pdata-quirks.c
 +++ b/arch/arm/mach-omap2/pdata-quirks.c
-@@ -262,14 +262,6 @@ static void __init am3517_evm_legacy_init(void)
+@@ -260,14 +260,6 @@ static void __init am3517_evm_legacy_init(void)
  	am35xx_emac_reset();
  }
  
@@ -104,7 +105,7 @@ index b49ec3fbee4c..62cc90722848 100644
  static void __init nokia_n900_legacy_init(void)
  {
  	hsmmc2_internal_input_clk();
-@@ -285,9 +277,6 @@ static void __init nokia_n900_legacy_init(void)
+@@ -283,9 +275,6 @@ static void __init nokia_n900_legacy_init(void)
  			pr_warn("RX-51: Not enabling ARM errata 430973 workaround\n");
  			pr_warn("Thumb binaries may crash randomly without this workaround\n");
  		}
@@ -114,7 +115,7 @@ index b49ec3fbee4c..62cc90722848 100644
  	}
  }
  
-@@ -627,6 +616,7 @@ static struct of_dev_auxdata omap_auxdata_lookup[] = {
+@@ -463,6 +452,7 @@ static struct of_dev_auxdata omap_auxdata_lookup[] = {
  	OF_DEV_AUXDATA("ti,davinci_mdio", 0x5c030000, "davinci_mdio.0", NULL),
  	OF_DEV_AUXDATA("ti,am3517-emac", 0x5c000000, "davinci_emac.0",
  		       &am35xx_emac_pdata),
@@ -123,7 +124,7 @@ index b49ec3fbee4c..62cc90722848 100644
  #if IS_ENABLED(CONFIG_SND_SOC_OMAP_MCBSP)
  	OF_DEV_AUXDATA("ti,omap3-mcbsp", 0x49022000, "49022000.mcbsp", &mcbsp_pdata),
 diff --git a/drivers/char/hw_random/omap3-rom-rng.c b/drivers/char/hw_random/omap3-rom-rng.c
-index 38b719017186..34e10f05545a 100644
+index 648e39ce6bd9..8df3cad7c97a 100644
 --- a/drivers/char/hw_random/omap3-rom-rng.c
 +++ b/drivers/char/hw_random/omap3-rom-rng.c
 @@ -20,6 +20,8 @@
@@ -156,7 +157,7 @@ index 38b719017186..34e10f05545a 100644
  
  	omap3_rom_rng_call = pdev->dev.platform_data;
  	if (!omap3_rom_rng_call) {
-@@ -125,9 +131,16 @@ static int omap3_rom_rng_remove(struct platform_device *pdev)
+@@ -126,9 +132,16 @@ static int omap3_rom_rng_remove(struct platform_device *pdev)
  	return 0;
  }
  

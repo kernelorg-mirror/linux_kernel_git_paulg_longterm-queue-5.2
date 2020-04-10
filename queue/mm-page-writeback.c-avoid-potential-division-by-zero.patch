@@ -1,4 +1,4 @@
-From 6d9e8c651dd979aa666bee15f086745f3ea9c4b3 Mon Sep 17 00:00:00 2001
+From 0cff650cfa9e416f5249df22ab36b47dc31047a6 Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Mon, 13 Jan 2020 16:29:23 -0800
 Subject: [PATCH] mm/page-writeback.c: avoid potential division by zero in
@@ -54,9 +54,10 @@ Cc: Tejun Heo <tj@kernel.org>
 Cc: Jens Axboe <axboe@kernel.dk>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page-writeback.c b/mm/page-writeback.c
-index 50055d2e4ea8..2d658b208319 100644
+index bdbe8b6b1225..dde05d75c471 100644
 --- a/mm/page-writeback.c
 +++ b/mm/page-writeback.c
 @@ -201,11 +201,11 @@ static void wb_min_max_ratio(struct bdi_writeback *wb,

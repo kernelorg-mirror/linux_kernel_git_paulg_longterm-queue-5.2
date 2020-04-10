@@ -1,4 +1,4 @@
-From 5c0dd228b5fc30a3b732c7ae2657e0161ec7ed80 Mon Sep 17 00:00:00 2001
+From 62a57c70d8c002248fa8f6c8d8bd7a2c7e717620 Mon Sep 17 00:00:00 2001
 From: Sun Ke <sunke32@huawei.com>
 Date: Wed, 22 Jan 2020 11:18:57 +0800
 Subject: [PATCH] nbd: add a flush_workqueue in nbd_start_device
@@ -23,12 +23,13 @@ To fix it, add a flush_workqueue in nbd_start_device.
 Fixes: e9e006f5fcf2 ("nbd: fix max number of supported devs")
 Signed-off-by: Sun Ke <sunke32@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/nbd.c b/drivers/block/nbd.c
-index b4607dd96185..78181908f0df 100644
+index 72f4df37f625..c6a9ad14c27b 100644
 --- a/drivers/block/nbd.c
 +++ b/drivers/block/nbd.c
-@@ -1265,6 +1265,16 @@ static int nbd_start_device(struct nbd_device *nbd)
+@@ -1225,6 +1225,16 @@ static int nbd_start_device(struct nbd_device *nbd)
  		args = kzalloc(sizeof(*args), GFP_KERNEL);
  		if (!args) {
  			sock_shutdown(nbd);

@@ -1,4 +1,4 @@
-From b756ad928d98e5ef0b74af7546a6a31a8dadde00 Mon Sep 17 00:00:00 2001
+From 9f1d27d9b4193456d050a56fa80ec25644b9d7d0 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 8 Nov 2019 05:07:46 -0800
 Subject: [PATCH] packet: fix data-race in fanout_flow_is_huge()
@@ -93,12 +93,13 @@ Fixes: 3b3a5b0aab5b ("packet: rollover huge flows before small flows")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 82a50e850245..53c1d41fb1c9 100644
+index 01c71a8f0c71..06bb81885512 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -1295,15 +1295,21 @@ static void packet_sock_destruct(struct sock *sk)
+@@ -1289,15 +1289,21 @@ static void packet_sock_destruct(struct sock *sk)
  
  static bool fanout_flow_is_huge(struct packet_sock *po, struct sk_buff *skb)
  {

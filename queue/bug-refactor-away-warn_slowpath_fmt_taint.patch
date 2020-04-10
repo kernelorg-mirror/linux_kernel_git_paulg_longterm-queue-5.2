@@ -1,4 +1,4 @@
-From ee8711336c51708382627ebcaee5f2122b77dfef Mon Sep 17 00:00:00 2001
+From 1e7b660661016ce689f41e0eb07968ac6c47186b Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Wed, 25 Sep 2019 16:47:52 -0700
 Subject: [PATCH] bug: refactor away warn_slowpath_fmt_taint()
@@ -57,6 +57,7 @@ Cc: Borislav Petkov <bp@suse.de>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/asm-generic/bug.h b/include/asm-generic/bug.h
 index 7357a3c942a0..c3a9c16a2b69 100644
@@ -100,10 +101,10 @@ index 7357a3c942a0..c3a9c16a2b69 100644
  })
  #endif
 diff --git a/kernel/panic.c b/kernel/panic.c
-index d1ece4c363b9..1d89f5423426 100644
+index 3406a7a31449..d26e2170331f 100644
 --- a/kernel/panic.c
 +++ b/kernel/panic.c
-@@ -600,20 +600,8 @@ void __warn(const char *file, int line, void *caller, unsigned taint,
+@@ -593,20 +593,8 @@ void __warn(const char *file, int line, void *caller, unsigned taint,
  }
  
  #ifdef WANT_WARN_ON_SLOWPATH
@@ -126,7 +127,7 @@ index d1ece4c363b9..1d89f5423426 100644
  {
  	struct warn_args args;
  
-@@ -622,7 +610,7 @@ void warn_slowpath_fmt_taint(const char *file, int line,
+@@ -615,7 +603,7 @@ void warn_slowpath_fmt_taint(const char *file, int line,
  	__warn(file, line, __builtin_return_address(0), taint, NULL, &args);
  	va_end(args.args);
  }

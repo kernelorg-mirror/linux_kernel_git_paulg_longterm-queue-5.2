@@ -1,4 +1,4 @@
-From e176b1ba476cf36f723cfcc7a9e57f3cb47dec70 Mon Sep 17 00:00:00 2001
+From 96810d919233616a8c5b3a3a9f0c8ba87f5d3499 Mon Sep 17 00:00:00 2001
 From: Pengcheng Yang <yangpc@wangsu.com>
 Date: Tue, 14 Jan 2020 17:23:40 +0800
 Subject: [PATCH] tcp: fix marked lost packets not being retransmitted
@@ -58,12 +58,13 @@ Signed-off-by: Pengcheng Yang <yangpc@wangsu.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Tested-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 0238b554a1f0..5347ab2c9c58 100644
+index b38eb72b8e67..c1358132702f 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -915,9 +915,10 @@ static void tcp_check_sack_reordering(struct sock *sk, const u32 low_seq,
+@@ -909,9 +909,10 @@ static void tcp_check_sack_reordering(struct sock *sk, const u32 low_seq,
  /* This must be called before lost_out is incremented */
  static void tcp_verify_retransmit_hint(struct tcp_sock *tp, struct sk_buff *skb)
  {

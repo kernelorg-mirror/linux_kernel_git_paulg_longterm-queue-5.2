@@ -1,4 +1,4 @@
-From ece841abbed2da71fa10710c687c9ce9efb6bf69 Mon Sep 17 00:00:00 2001
+From a53c69c5e02f4478be47edb92026a3b1a13645de Mon Sep 17 00:00:00 2001
 From: Justin Tee <justin.tee@broadcom.com>
 Date: Thu, 5 Dec 2019 10:09:01 +0800
 Subject: [PATCH] block: fix memleak of bio integrity data
@@ -24,6 +24,7 @@ Add commit log, and simplify/fix the original patch wroten by Justin.
 
 Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio-integrity.c b/block/bio-integrity.c
 index fb95dbb21dd8..bf62c25cde8f 100644
@@ -39,10 +40,10 @@ index fb95dbb21dd8..bf62c25cde8f 100644
  	struct bio_integrity_payload *bip = bio_integrity(bio);
  	struct bio_set *bs = bio->bi_pool;
 diff --git a/block/bio.c b/block/bio.c
-index b1170ec18464..9d54aa37ce6c 100644
+index b465ffd55daf..7eea97790851 100644
 --- a/block/bio.c
 +++ b/block/bio.c
-@@ -233,6 +233,9 @@ fallback:
+@@ -233,6 +233,9 @@ struct bio_vec *bvec_alloc(gfp_t gfp_mask, int nr, unsigned long *idx,
  void bio_uninit(struct bio *bio)
  {
  	bio_disassociate_blkg(bio);
@@ -53,10 +54,10 @@ index b1170ec18464..9d54aa37ce6c 100644
  EXPORT_SYMBOL(bio_uninit);
  
 diff --git a/block/blk.h b/block/blk.h
-index 2bea40180b6f..6842f28c033e 100644
+index abe57d50e0df..363ec641354c 100644
 --- a/block/blk.h
 +++ b/block/blk.h
-@@ -121,6 +121,7 @@ static inline void blk_rq_bio_prep(struct request *rq, struct bio *bio,
+@@ -112,6 +112,7 @@ static inline bool bvec_gap_to_prev(struct request_queue *q,
  #ifdef CONFIG_BLK_DEV_INTEGRITY
  void blk_flush_integrity(void);
  bool __bio_integrity_endio(struct bio *);
@@ -64,7 +65,7 @@ index 2bea40180b6f..6842f28c033e 100644
  static inline bool bio_integrity_endio(struct bio *bio)
  {
  	if (bio_integrity(bio))
-@@ -166,6 +167,9 @@ static inline bool bio_integrity_endio(struct bio *bio)
+@@ -157,6 +158,9 @@ static inline bool bio_integrity_endio(struct bio *bio)
  {
  	return true;
  }

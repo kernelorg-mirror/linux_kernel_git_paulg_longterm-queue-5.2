@@ -1,4 +1,4 @@
-From 5a128a088a2ab0b5190eeb232b5aa0b1017a0317 Mon Sep 17 00:00:00 2001
+From 239c158b16084d8c84d29829a4fdb3467f1468cf Mon Sep 17 00:00:00 2001
 From: Markus Theil <markus.theil@tu-ilmenau.de>
 Date: Wed, 8 Jan 2020 12:55:36 +0100
 Subject: [PATCH] cfg80211: fix deadlocks in autodisconnect work
@@ -12,12 +12,13 @@ Fixes: 37b1c004685a3 ("cfg80211: Support all iftypes in autodisconnect_wk")
 Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
 Link: https://lore.kernel.org/r/20200108115536.2262-1-markus.theil@tu-ilmenau.de
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/sme.c b/net/wireless/sme.c
-index 7a6c38ddc65a..d32a2ec4d96a 100644
+index 7d34cb884840..9d96da127e09 100644
 --- a/net/wireless/sme.c
 +++ b/net/wireless/sme.c
-@@ -1307,14 +1307,14 @@ void cfg80211_autodisconnect_wk(struct work_struct *work)
+@@ -1283,14 +1283,14 @@ void cfg80211_autodisconnect_wk(struct work_struct *work)
  	if (wdev->conn_owner_nlportid) {
  		switch (wdev->iftype) {
  		case NL80211_IFTYPE_ADHOC:

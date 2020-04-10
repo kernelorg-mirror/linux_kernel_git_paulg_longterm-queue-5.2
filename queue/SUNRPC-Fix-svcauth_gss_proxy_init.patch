@@ -1,4 +1,4 @@
-From 5866efa8cbfbadf3905072798e96652faf02dbe8 Mon Sep 17 00:00:00 2001
+From 18711f3fa1379fbabc4e2ceb5a0e373e997ab162 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Thu, 24 Oct 2019 09:34:16 -0400
 Subject: [PATCH] SUNRPC: Fix svcauth_gss_proxy_init()
@@ -31,12 +31,13 @@ Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Tested-by: Bill Baker <bill.baker@oracle.com>
 Reviewed-by: Simo Sorce <simo@redhat.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index f1309905aed3..c62d1f10978b 100644
+index 8be2f209982b..908b60a72d95 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -1078,24 +1078,32 @@ gss_read_verf(struct rpc_gss_wire_cred *gc,
+@@ -1075,24 +1075,32 @@ gss_read_verf(struct rpc_gss_wire_cred *gc,
  	return 0;
  }
  
@@ -85,7 +86,7 @@ index f1309905aed3..c62d1f10978b 100644
  
  	res = gss_read_common_verf(gc, argv, authp, in_handle);
  	if (res)
-@@ -1105,10 +1113,36 @@ gss_read_proxy_verf(struct svc_rqst *rqstp,
+@@ -1102,10 +1110,36 @@ gss_read_proxy_verf(struct svc_rqst *rqstp,
  	if (inlen > (argv->iov_len + rqstp->rq_arg.page_len))
  		return SVC_DENIED;
  
@@ -124,7 +125,7 @@ index f1309905aed3..c62d1f10978b 100644
  	return 0;
  }
  
-@@ -1282,8 +1316,11 @@ static int svcauth_gss_proxy_init(struct svc_rqst *rqstp,
+@@ -1280,8 +1314,11 @@ static int svcauth_gss_proxy_init(struct svc_rqst *rqstp,
  		break;
  	case GSS_S_COMPLETE:
  		status = gss_proxy_save_rsc(sn->rsc_cache, &ud, &handle);
@@ -137,7 +138,7 @@ index f1309905aed3..c62d1f10978b 100644
  		cli_handle.data = (u8 *)&handle;
  		cli_handle.len = sizeof(handle);
  		break;
-@@ -1294,15 +1331,20 @@ static int svcauth_gss_proxy_init(struct svc_rqst *rqstp,
+@@ -1292,15 +1329,20 @@ static int svcauth_gss_proxy_init(struct svc_rqst *rqstp,
  
  	/* Got an answer to the upcall; use it: */
  	if (gss_write_init_verf(sn->rsc_cache, rqstp,

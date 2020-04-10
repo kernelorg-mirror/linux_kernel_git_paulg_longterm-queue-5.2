@@ -1,4 +1,4 @@
-From 6562e29cf6f0ddd368657d97a8d484ffc30df5ef Mon Sep 17 00:00:00 2001
+From d36392de9c611e59b56e6b343c39086570bb1c88 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:02 +0000
 Subject: [PATCH] bpf: Sockmap, skmsg helper overestimates push, pull, and pop
@@ -32,12 +32,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Song Liu <songliubraving@fb.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-5-john.fastabend@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/filter.c b/net/core/filter.c
-index d22d108fc6e3..ffa2278020d7 100644
+index 7acc2bd95f39..1b78e0646279 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -2231,10 +2231,10 @@ BPF_CALL_4(bpf_msg_pull_data, struct sk_msg *, msg, u32, start,
+@@ -2230,10 +2230,10 @@ BPF_CALL_4(bpf_msg_pull_data, struct sk_msg *, msg, u32, start,
  	/* First find the starting scatterlist element */
  	i = msg->sg.start;
  	do {
@@ -49,7 +50,7 @@ index d22d108fc6e3..ffa2278020d7 100644
  		sk_msg_iter_var_next(i);
  	} while (i != msg->sg.end);
  
-@@ -2346,7 +2346,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
+@@ -2345,7 +2345,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
  	   u32, len, u64, flags)
  {
  	struct scatterlist sge, nsge, nnsge, rsge = {0}, *psge;
@@ -58,7 +59,7 @@ index d22d108fc6e3..ffa2278020d7 100644
  	u8 *raw, *to, *from;
  	struct page *page;
  
-@@ -2356,11 +2356,11 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
+@@ -2355,11 +2355,11 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
  	/* First find the starting scatterlist element */
  	i = msg->sg.start;
  	do {
@@ -71,7 +72,7 @@ index d22d108fc6e3..ffa2278020d7 100644
  		sk_msg_iter_var_next(i);
  	} while (i != msg->sg.end);
  
-@@ -2506,7 +2506,7 @@ static void sk_msg_shift_right(struct sk_msg *msg, int i)
+@@ -2505,7 +2505,7 @@ static void sk_msg_shift_right(struct sk_msg *msg, int i)
  BPF_CALL_4(bpf_msg_pop_data, struct sk_msg *, msg, u32, start,
  	   u32, len, u64, flags)
  {
@@ -80,7 +81,7 @@ index d22d108fc6e3..ffa2278020d7 100644
  	u64 last = start + len;
  	int pop;
  
-@@ -2516,11 +2516,11 @@ BPF_CALL_4(bpf_msg_pop_data, struct sk_msg *, msg, u32, start,
+@@ -2515,11 +2515,11 @@ BPF_CALL_4(bpf_msg_pop_data, struct sk_msg *, msg, u32, start,
  	/* First find the starting scatterlist element */
  	i = msg->sg.start;
  	do {

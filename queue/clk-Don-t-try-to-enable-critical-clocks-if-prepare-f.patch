@@ -1,4 +1,4 @@
-From 12ead77432f2ce32dea797742316d15c5800cb32 Mon Sep 17 00:00:00 2001
+From 5298cf62fdc90844b1c7c7c67e7948053cf481fe Mon Sep 17 00:00:00 2001
 From: Guenter Roeck <linux@roeck-us.net>
 Date: Wed, 25 Dec 2019 08:34:29 -0800
 Subject: [PATCH] clk: Don't try to enable critical clocks if prepare failed
@@ -33,12 +33,13 @@ Fixes: 99652a469df1 ("clk: migrate the count of orphaned clocks at init")
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Link: https://lkml.kernel.org/r/20191225163429.29694-1-linux@roeck-us.net
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index 6a11239ccde3..772258de2d1f 100644
+index 49c942e4ffa0..2c5a21a96935 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3426,11 +3426,17 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3364,11 +3364,17 @@ static int __clk_core_init(struct clk_core *core)
  	if (core->flags & CLK_IS_CRITICAL) {
  		unsigned long flags;
  

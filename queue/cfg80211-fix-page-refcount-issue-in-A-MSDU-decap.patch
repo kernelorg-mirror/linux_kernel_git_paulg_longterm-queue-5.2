@@ -1,4 +1,4 @@
-From 81c044fc3bdc5b7be967cd3682528ea94b58c06a Mon Sep 17 00:00:00 2001
+From 9062d5409a090343d1a0e78feda1846bb6010f0e Mon Sep 17 00:00:00 2001
 From: Felix Fietkau <nbd@nbd.name>
 Date: Mon, 13 Jan 2020 19:21:07 +0100
 Subject: [PATCH] cfg80211: fix page refcount issue in A-MSDU decap
@@ -15,12 +15,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Felix Fietkau <nbd@nbd.name>
 Link: https://lore.kernel.org/r/20200113182107.20461-1-nbd@nbd.name
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/util.c b/net/wireless/util.c
-index 5b4ed5bbc542..8481e9ac33da 100644
+index f68818dbac1a..95fc3bbaa07c 100644
 --- a/net/wireless/util.c
 +++ b/net/wireless/util.c
-@@ -564,7 +564,7 @@ __frame_add_frag(struct sk_buff *skb, struct page *page,
+@@ -555,7 +555,7 @@ __frame_add_frag(struct sk_buff *skb, struct page *page,
  	struct skb_shared_info *sh = skb_shinfo(skb);
  	int page_offset;
  

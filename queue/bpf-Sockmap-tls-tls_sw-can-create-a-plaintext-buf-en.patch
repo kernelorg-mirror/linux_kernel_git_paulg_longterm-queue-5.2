@@ -1,4 +1,4 @@
-From d468e4775c1c351616947ba0cccc43273963b9b5 Mon Sep 17 00:00:00 2001
+From 3961402d18b278631a80fb3abc77bb17a78c7b6c Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:04 +0000
 Subject: [PATCH] bpf: Sockmap/tls, tls_sw can create a plaintext buf > encrypt
@@ -58,12 +58,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Jonathan Lemon <jonathan.lemon@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-7-john.fastabend@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index c6803a82b769..31f6bbbc8992 100644
+index 506cd1091967..f7c92df2e266 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -682,12 +682,32 @@ static int tls_push_record(struct sock *sk, int flags,
+@@ -677,12 +677,32 @@ static int tls_push_record(struct sock *sk, int flags,
  
  	split_point = msg_pl->apply_bytes;
  	split = split_point && split_point < msg_pl->sg.size;

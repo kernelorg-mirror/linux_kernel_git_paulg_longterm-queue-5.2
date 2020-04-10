@@ -1,4 +1,4 @@
-From 26ef8493e1ab771cb01d27defca2fa1315dc3980 Mon Sep 17 00:00:00 2001
+From 18ba2048ae1df637d83b5408ada36765fdd63034 Mon Sep 17 00:00:00 2001
 From: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Date: Wed, 8 Jan 2020 21:07:32 +0900
 Subject: [PATCH] btrfs: fix memory leak in qgroup accounting
@@ -54,12 +54,13 @@ Reviewed-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 [ add comment ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/qgroup.c b/fs/btrfs/qgroup.c
-index d4282e12f2a6..39fc8c3d3a75 100644
+index ef29002e2cf2..522fecbc26c8 100644
 --- a/fs/btrfs/qgroup.c
 +++ b/fs/btrfs/qgroup.c
-@@ -2423,8 +2423,12 @@ int btrfs_qgroup_account_extent(struct btrfs_trans_handle *trans, u64 bytenr,
+@@ -2411,8 +2411,12 @@ int btrfs_qgroup_account_extent(struct btrfs_trans_handle *trans, u64 bytenr,
  	u64 nr_old_roots = 0;
  	int ret = 0;
  

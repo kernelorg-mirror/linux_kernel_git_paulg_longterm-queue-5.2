@@ -1,4 +1,4 @@
-From 335178d5429c4cee61b58f4ac80688f556630818 Mon Sep 17 00:00:00 2001
+From 84e02a2ef96a70cd96ffb1c6953eb966a9d19411 Mon Sep 17 00:00:00 2001
 From: Florian Westphal <fw@strlen.de>
 Date: Thu, 16 Jan 2020 12:03:01 +0100
 Subject: [PATCH] netfilter: nf_tables: fix flowtable list del corruption
@@ -40,12 +40,13 @@ Reported-by: syzbot+37a6804945a3a13b1572@syzkaller.appspotmail.com
 Fixes: 3b49e2e94e6eb ("netfilter: nf_tables: add flow table netlink frontend")
 Signed-off-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index 896a6e8aff91..65f51a2e9c2a 100644
+index c2ad8ce0d472..3c69d26e2f09 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -1048,12 +1048,18 @@ static int nft_flush_table(struct nft_ctx *ctx)
+@@ -979,12 +979,18 @@ static int nft_flush_table(struct nft_ctx *ctx)
  	}
  
  	list_for_each_entry_safe(flowtable, nft, &ctx->table->flowtables, list) {

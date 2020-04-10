@@ -1,4 +1,4 @@
-From 42d84c8490f9f0931786f1623191fcab397c3d64 Mon Sep 17 00:00:00 2001
+From 3afcbf7a2b2698ce7dc70e0a9eb5c1551a128e0f Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Eugenio=20P=C3=A9rez?= <eperezma@redhat.com>
 Date: Fri, 21 Feb 2020 12:06:56 +0100
 Subject: [PATCH] vhost: Check docket sk_family instead of call getname
@@ -21,9 +21,10 @@ Reported-by: syzbot+f2a62d07a5198c819c7b@syzkaller.appspotmail.com
 Signed-off-by: Eugenio Pérez <eperezma@redhat.com>
 Acked-by: Michael S. Tsirkin <mst@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vhost/net.c b/drivers/vhost/net.c
-index e158159671fa..18e205eeb9af 100644
+index 247e5585af5d..873a692478c4 100644
 --- a/drivers/vhost/net.c
 +++ b/drivers/vhost/net.c
 @@ -1414,10 +1414,6 @@ static int vhost_net_release(struct inode *inode, struct file *f)

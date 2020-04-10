@@ -1,4 +1,4 @@
-From 4f510aa10468954b1da4e94689c38ac6ea8d3627 Mon Sep 17 00:00:00 2001
+From 75c2879ec8a6acfd4988a43d11697b0dabcc36d3 Mon Sep 17 00:00:00 2001
 From: Jonas Karlman <jonas@kwiboo.se>
 Date: Mon, 23 Dec 2019 08:49:19 +0000
 Subject: [PATCH] phy/rockchip: inno-hdmi: round clock rate down to closest
@@ -22,9 +22,10 @@ this allows an exact match to be found in pre pll config table.
 Fixes: 287422a95fe2 ("drm/rockchip: Round up _before_ giving to the clock framework")
 Signed-off-by: Jonas Karlman <jonas@kwiboo.se>
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/phy/rockchip/phy-rockchip-inno-hdmi.c b/drivers/phy/rockchip/phy-rockchip-inno-hdmi.c
-index 2b97fb1185a0..9ca20c947283 100644
+index b10a84cab4a7..93290d0f1e7e 100644
 --- a/drivers/phy/rockchip/phy-rockchip-inno-hdmi.c
 +++ b/drivers/phy/rockchip/phy-rockchip-inno-hdmi.c
 @@ -603,6 +603,8 @@ static long inno_hdmi_phy_rk3228_clk_round_rate(struct clk_hw *hw,

@@ -1,4 +1,4 @@
-From 9fea3a40f6b07de977a2783270c8c3bc82544d45 Mon Sep 17 00:00:00 2001
+From 4fc6aef56c50f1209600ba0b3009a48880d98b86 Mon Sep 17 00:00:00 2001
 From: Ian Abbott <abbotti@mev.co.uk>
 Date: Tue, 14 Jan 2020 18:25:32 +0000
 Subject: [PATCH] staging: comedi: ni_routes: allow partial routing information
@@ -49,12 +49,13 @@ Cc: Spencer E. Olson <olsonse@umich.edu>
 Signed-off-by: Ian Abbott <abbotti@mev.co.uk>
 Link: https://lore.kernel.org/r/20200114182532.132058-3-abbotti@mev.co.uk
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/comedi/drivers/ni_routes.c b/drivers/staging/comedi/drivers/ni_routes.c
-index 9627bd1d2a78..8f398b30f5bf 100644
+index fe96c4ee90b3..88beb0d6c42b 100644
 --- a/drivers/staging/comedi/drivers/ni_routes.c
 +++ b/drivers/staging/comedi/drivers/ni_routes.c
-@@ -72,9 +72,6 @@ static int ni_find_device_routes(const char *device_family,
+@@ -74,9 +74,6 @@ static int ni_find_device_routes(const char *device_family,
  		}
  	}
  
@@ -64,7 +65,7 @@ index 9627bd1d2a78..8f398b30f5bf 100644
  	/* Second, find the set of routes valid for this device. */
  	for (i = 0; ni_device_routes_list[i]; ++i) {
  		if (memcmp(ni_device_routes_list[i]->device, board_name,
-@@ -84,12 +81,12 @@ static int ni_find_device_routes(const char *device_family,
+@@ -86,12 +83,12 @@ static int ni_find_device_routes(const char *device_family,
  		}
  	}
  

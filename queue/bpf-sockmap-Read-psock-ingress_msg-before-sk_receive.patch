@@ -1,4 +1,4 @@
-From e7a5f1f1cd0008e5ad379270a8657e121eedb669 Mon Sep 17 00:00:00 2001
+From ac75b5da2649383f6cd77177bac9d919fb3f9791 Mon Sep 17 00:00:00 2001
 From: Lingpeng Chen <forrest0579@gmail.com>
 Date: Thu, 9 Jan 2020 09:48:33 +0800
 Subject: [PATCH] bpf/sockmap: Read psock ingress_msg before sk_receive_queue
@@ -20,9 +20,10 @@ Signed-off-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Song Liu <songliubraving@fb.com>
 Link: https://lore.kernel.org/bpf/20200109014833.18951-1-forrest0579@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_bpf.c b/net/ipv4/tcp_bpf.c
-index e38705165ac9..e6b08b5a0895 100644
+index 587d55611814..8a01428f80c1 100644
 --- a/net/ipv4/tcp_bpf.c
 +++ b/net/ipv4/tcp_bpf.c
 @@ -121,14 +121,14 @@ int tcp_bpf_recvmsg(struct sock *sk, struct msghdr *msg, size_t len,
@@ -45,7 +46,7 @@ index e38705165ac9..e6b08b5a0895 100644
  	lock_sock(sk);
  msg_bytes_ready:
  	copied = __tcp_bpf_recvmsg(sk, psock, msg, len, flags);
-@@ -139,7 +139,7 @@ msg_bytes_ready:
+@@ -139,7 +139,7 @@ int tcp_bpf_recvmsg(struct sock *sk, struct msghdr *msg, size_t len,
  		timeo = sock_rcvtimeo(sk, nonblock);
  		data = tcp_bpf_wait_data(sk, psock, flags, timeo, &err);
  		if (data) {

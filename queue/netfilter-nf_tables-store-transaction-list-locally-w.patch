@@ -1,4 +1,4 @@
-From ec7470b834fe7b5d7eff11b6677f5d7fdf5e9a91 Mon Sep 17 00:00:00 2001
+From b50edd722740550edf9330bcaee9bae6efc9225b Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Mon, 13 Jan 2020 18:09:58 +0100
 Subject: [PATCH] netfilter: nf_tables: store transaction list locally while
@@ -46,12 +46,13 @@ Update comment on the code to describe the new behaviour.
 Reported-by: Marco Oliverio <marco.oliverio@tanaza.com>
 Fixes: 452238e8d5ff ("netfilter: nf_tables: add and use helper for module autoload")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index 43f05b3acd60..168765d1d1c2 100644
+index 7653a235f8df..c2ad8ce0d472 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -564,23 +564,21 @@ __nf_tables_chain_type_lookup(const struct nlattr *nla, u8 family)
+@@ -500,23 +500,21 @@ __nf_tables_chain_type_lookup(const struct nlattr *nla, u8 family)
  }
  
  /*
@@ -82,7 +83,7 @@ index 43f05b3acd60..168765d1d1c2 100644
  
  	va_start(args, fmt);
  	ret = vsnprintf(module_name, MODULE_NAME_LEN, fmt, args);
-@@ -591,6 +589,9 @@ static void nft_request_module(struct net *net, const char *fmt, ...)
+@@ -527,6 +525,9 @@ static void nft_request_module(struct net *net, const char *fmt, ...)
  	mutex_unlock(&net->nft.commit_mutex);
  	request_module("%s", module_name);
  	mutex_lock(&net->nft.commit_mutex);

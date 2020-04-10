@@ -1,4 +1,4 @@
-From f6d061d617124abbd55396a3bc37b9bf7d33233c Mon Sep 17 00:00:00 2001
+From 1bf2e6fe4ba71aed8ba6d24a0ed040eaf0181e62 Mon Sep 17 00:00:00 2001
 From: YueHaibing <yuehaibing@huawei.com>
 Date: Sat, 28 Dec 2019 19:54:55 +0800
 Subject: [PATCH] kernel/module: Fix memleak in module_add_modinfo_attrs()
@@ -13,12 +13,13 @@ Fixes: bc6f2a757d52 ("kernel/module: Fix mem leak in module_add_modinfo_attrs")
 Reviewed-by: Miroslav Benes <mbenes@suse.cz>
 Signed-off-by: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: Jessica Yu <jeyu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/module.c b/kernel/module.c
-index 155349275b8e..d4d876172e9d 100644
+index b11d200aebbd..dbea27533af1 100644
 --- a/kernel/module.c
 +++ b/kernel/module.c
-@@ -1784,6 +1784,8 @@ static int module_add_modinfo_attrs(struct module *mod)
+@@ -1727,6 +1727,8 @@ static int module_add_modinfo_attrs(struct module *mod)
  error_out:
  	if (i > 0)
  		module_remove_modinfo_attrs(mod, --i);

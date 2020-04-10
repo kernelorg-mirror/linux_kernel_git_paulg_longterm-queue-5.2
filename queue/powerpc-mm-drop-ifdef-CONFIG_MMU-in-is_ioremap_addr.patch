@@ -1,4 +1,4 @@
-From c4028fa2daa059ac9231ab3a4f57cbae814b3625 Mon Sep 17 00:00:00 2001
+From a038bdf91c3d4561f46bbca5cc5e635ab2814f78 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Wed, 21 Aug 2019 10:13:32 +0000
 Subject: [PATCH] powerpc/mm: drop #ifdef CONFIG_MMU in is_ioremap_addr()
@@ -14,12 +14,13 @@ Fixes: 9bd3bb6703d8 ("mm/nvdimm: add is_ioremap_addr and use that to check iorem
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/de395e444fb8dd7a6365c3314d78e15ebb3d7d1b.1566382245.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/pgtable.h b/arch/powerpc/include/asm/pgtable.h
-index 4053b2ab427c..0e4ec8cc37b7 100644
+index 64145751b2fd..f7ee707734bc 100644
 --- a/arch/powerpc/include/asm/pgtable.h
 +++ b/arch/powerpc/include/asm/pgtable.h
-@@ -157,13 +157,9 @@ static inline bool pgd_is_leaf(pgd_t pgd)
+@@ -144,13 +144,9 @@ static inline void pte_frag_set(mm_context_t *ctx, void *p)
  #define is_ioremap_addr is_ioremap_addr
  static inline bool is_ioremap_addr(const void *x)
  {

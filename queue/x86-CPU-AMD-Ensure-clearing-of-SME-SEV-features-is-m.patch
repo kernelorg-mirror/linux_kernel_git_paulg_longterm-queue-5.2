@@ -1,4 +1,4 @@
-From a006483b2f97af685f0e60f3a547c9ad4c9b9e94 Mon Sep 17 00:00:00 2001
+From fb3cdc427a3a887909f36b797d51867f9553dfaa Mon Sep 17 00:00:00 2001
 From: Tom Lendacky <thomas.lendacky@amd.com>
 Date: Wed, 15 Jan 2020 16:05:16 -0600
 Subject: [PATCH] x86/CPU/AMD: Ensure clearing of SME/SEV features is
@@ -18,12 +18,13 @@ Signed-off-by: Tom Lendacky <thomas.lendacky@amd.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org> # 4.16.x-
 Link: https://lkml.kernel.org/r/226de90a703c3c0be5a49565047905ac4e94e8f3.1579125915.git.thomas.lendacky@amd.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/amd.c b/arch/x86/kernel/cpu/amd.c
-index 90f75e515876..62c30279be77 100644
+index 68c363c341bf..363fc23fcd98 100644
 --- a/arch/x86/kernel/cpu/amd.c
 +++ b/arch/x86/kernel/cpu/amd.c
-@@ -615,9 +615,9 @@ static void early_detect_mem_encrypt(struct cpuinfo_x86 *c)
+@@ -614,9 +614,9 @@ static void early_detect_mem_encrypt(struct cpuinfo_x86 *c)
  		return;
  
  clear_all:

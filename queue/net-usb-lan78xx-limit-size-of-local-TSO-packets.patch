@@ -1,4 +1,4 @@
-From f8d7408a4d7f60f8b2df0f81decdc882dd9c20dc Mon Sep 17 00:00:00 2001
+From 43bbc4924980f86b7cca628929e1674f8645e2f1 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 13 Jan 2020 09:27:11 -0800
 Subject: [PATCH] net: usb: lan78xx: limit size of local TSO packets
@@ -27,12 +27,13 @@ Cc: Stefan Wahren <stefan.wahren@i2se.com>
 Cc: Woojung Huh <woojung.huh@microchip.com>
 Cc: Microchip Linux Driver Support <UNGLinuxDriver@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index fb4781080d6d..75bdfae5f3e2 100644
+index 2999cae8654e..7dacffd98586 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -3750,6 +3750,7 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3757,6 +3757,7 @@ static int lan78xx_probe(struct usb_interface *intf,
  
  	/* MTU range: 68 - 9000 */
  	netdev->max_mtu = MAX_SINGLE_PACKET_SIZE;

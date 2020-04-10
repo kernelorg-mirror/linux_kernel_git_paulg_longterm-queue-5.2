@@ -1,4 +1,4 @@
-From 5a9ef19454cd5daec8041bc7c3c11deb7456d9a0 Mon Sep 17 00:00:00 2001
+From 26f2112f26e8c39b67b70a6282c5014514b6240b Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Thu, 16 Jan 2020 13:08:58 -0800
 Subject: [PATCH] net: systemport: Fixed queue mapping in internal ring map
@@ -25,12 +25,13 @@ number instead of SYSTEMPORT queue number.
 Fixes: 25c440704661 ("net: systemport: Simplify queue mapping logic")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bcmsysport.c b/drivers/net/ethernet/broadcom/bcmsysport.c
-index 825af709708e..d6b1a153f9df 100644
+index cae9b77ff44b..be2d1f41bc0c 100644
 --- a/drivers/net/ethernet/broadcom/bcmsysport.c
 +++ b/drivers/net/ethernet/broadcom/bcmsysport.c
-@@ -2323,7 +2323,7 @@ static int bcm_sysport_map_queues(struct notifier_block *nb,
+@@ -2324,7 +2324,7 @@ static int bcm_sysport_map_queues(struct notifier_block *nb,
  		ring->switch_queue = qp;
  		ring->switch_port = port;
  		ring->inspect = true;
@@ -39,7 +40,7 @@ index 825af709708e..d6b1a153f9df 100644
  		qp++;
  	}
  
-@@ -2338,7 +2338,7 @@ static int bcm_sysport_unmap_queues(struct notifier_block *nb,
+@@ -2339,7 +2339,7 @@ static int bcm_sysport_unmap_queues(struct notifier_block *nb,
  	struct net_device *slave_dev;
  	unsigned int num_tx_queues;
  	struct net_device *dev;
@@ -48,7 +49,7 @@ index 825af709708e..d6b1a153f9df 100644
  
  	priv = container_of(nb, struct bcm_sysport_priv, dsa_notifier);
  	if (priv->netdev != info->master)
-@@ -2364,7 +2364,8 @@ static int bcm_sysport_unmap_queues(struct notifier_block *nb,
+@@ -2365,7 +2365,8 @@ static int bcm_sysport_unmap_queues(struct notifier_block *nb,
  			continue;
  
  		ring->inspect = false;

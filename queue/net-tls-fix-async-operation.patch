@@ -1,4 +1,4 @@
-From db885e66d268884dc72967279b7e84f522556abc Mon Sep 17 00:00:00 2001
+From 290f3fae31cbe22cac05cef1697477a329f50a86 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Fri, 10 Jan 2020 04:38:32 -0800
 Subject: [PATCH] net/tls: fix async operation
@@ -18,12 +18,13 @@ Fixes: d10523d0b3d7 ("net/tls: free the record on encryption error")
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 1bf886269ede..5c7c00429f8e 100644
+index 98483c75f095..506cd1091967 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -770,7 +770,7 @@ static int bpf_exec_tx_verdict(struct sk_msg *msg, struct sock *sk,
+@@ -767,7 +767,7 @@ static int bpf_exec_tx_verdict(struct sk_msg *msg, struct sock *sk,
  	psock = sk_psock_get(sk);
  	if (!psock || !policy) {
  		err = tls_push_record(sk, flags, record_type);
@@ -32,7 +33,7 @@ index 1bf886269ede..5c7c00429f8e 100644
  			*copied -= sk_msg_free(sk, msg);
  			tls_free_open_rec(sk);
  		}
-@@ -799,7 +799,7 @@ static int bpf_exec_tx_verdict(struct sk_msg *msg, struct sock *sk,
+@@ -796,7 +796,7 @@ static int bpf_exec_tx_verdict(struct sk_msg *msg, struct sock *sk,
  	switch (psock->eval) {
  	case __SK_PASS:
  		err = tls_push_record(sk, flags, record_type);

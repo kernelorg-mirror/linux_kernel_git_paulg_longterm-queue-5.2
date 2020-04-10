@@ -1,4 +1,4 @@
-From 3c2659bd1db81ed6a264a9fc6262d51667d655ad Mon Sep 17 00:00:00 2001
+From 3d3fec0a5dd00618a10bb70737839d4e00a989b1 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Wed, 22 Jan 2020 12:37:25 -0800
 Subject: [PATCH] readdir: make user_access_begin() use the real access range
@@ -57,12 +57,13 @@ Link: https://lore.kernel.org/lkml/a02d3426f93f7eb04960a4d9140902d278cab0bb.1579
 Link: https://lore.kernel.org/lkml/408c90c4068b00ea8f1c41cca45b84ec23d4946b.1579783936.git.christophe.leroy@c-s.fr/
 Reported-and-tested-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/readdir.c b/fs/readdir.c
-index 03eedaf36134..de2eceffdee8 100644
+index d26d5ea4de7b..d5ee72280c82 100644
 --- a/fs/readdir.c
 +++ b/fs/readdir.c
-@@ -210,7 +210,7 @@ struct linux_dirent {
+@@ -206,7 +206,7 @@ struct linux_dirent {
  struct getdents_callback {
  	struct dir_context ctx;
  	struct linux_dirent __user * current_dir;
@@ -71,7 +72,7 @@ index 03eedaf36134..de2eceffdee8 100644
  	int count;
  	int error;
  };
-@@ -218,12 +218,13 @@ struct getdents_callback {
+@@ -214,12 +214,13 @@ struct getdents_callback {
  static int filldir(struct dir_context *ctx, const char *name, int namlen,
  		   loff_t offset, u64 ino, unsigned int d_type)
  {
@@ -86,7 +87,7 @@ index 03eedaf36134..de2eceffdee8 100644
  
  	buf->error = verify_dirent_name(name, namlen);
  	if (unlikely(buf->error))
-@@ -236,28 +237,24 @@ static int filldir(struct dir_context *ctx, const char *name, int namlen,
+@@ -232,28 +233,24 @@ static int filldir(struct dir_context *ctx, const char *name, int namlen,
  		buf->error = -EOVERFLOW;
  		return -EOVERFLOW;
  	}
@@ -125,7 +126,7 @@ index 03eedaf36134..de2eceffdee8 100644
  	buf->count -= reclen;
  	return 0;
  efault_end:
-@@ -271,7 +268,6 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
+@@ -267,7 +264,6 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
  		struct linux_dirent __user *, dirent, unsigned int, count)
  {
  	struct fd f;
@@ -133,7 +134,7 @@ index 03eedaf36134..de2eceffdee8 100644
  	struct getdents_callback buf = {
  		.ctx.actor = filldir,
  		.count = count,
-@@ -289,8 +285,10 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
+@@ -285,8 +281,10 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
  	error = iterate_dir(f.file, &buf.ctx);
  	if (error >= 0)
  		error = buf.error;
@@ -146,7 +147,7 @@ index 03eedaf36134..de2eceffdee8 100644
  		if (put_user(buf.ctx.pos, &lastdirent->d_off))
  			error = -EFAULT;
  		else
-@@ -303,7 +301,7 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
+@@ -299,7 +297,7 @@ SYSCALL_DEFINE3(getdents, unsigned int, fd,
  struct getdents_callback64 {
  	struct dir_context ctx;
  	struct linux_dirent64 __user * current_dir;
@@ -155,7 +156,7 @@ index 03eedaf36134..de2eceffdee8 100644
  	int count;
  	int error;
  };
-@@ -311,11 +309,12 @@ struct getdents_callback64 {
+@@ -307,11 +305,12 @@ struct getdents_callback64 {
  static int filldir64(struct dir_context *ctx, const char *name, int namlen,
  		     loff_t offset, u64 ino, unsigned int d_type)
  {
@@ -169,7 +170,7 @@ index 03eedaf36134..de2eceffdee8 100644
  
  	buf->error = verify_dirent_name(name, namlen);
  	if (unlikely(buf->error))
-@@ -323,30 +322,27 @@ static int filldir64(struct dir_context *ctx, const char *name, int namlen,
+@@ -319,30 +318,27 @@ static int filldir64(struct dir_context *ctx, const char *name, int namlen,
  	buf->error = -EINVAL;	/* only used if we fail.. */
  	if (reclen > buf->count)
  		return -EINVAL;
@@ -211,7 +212,7 @@ index 03eedaf36134..de2eceffdee8 100644
  efault_end:
  	user_access_end();
  efault:
-@@ -358,7 +354,6 @@ int ksys_getdents64(unsigned int fd, struct linux_dirent64 __user *dirent,
+@@ -354,7 +350,6 @@ int ksys_getdents64(unsigned int fd, struct linux_dirent64 __user *dirent,
  		    unsigned int count)
  {
  	struct fd f;
@@ -219,7 +220,7 @@ index 03eedaf36134..de2eceffdee8 100644
  	struct getdents_callback64 buf = {
  		.ctx.actor = filldir64,
  		.count = count,
-@@ -376,9 +371,11 @@ int ksys_getdents64(unsigned int fd, struct linux_dirent64 __user *dirent,
+@@ -372,9 +367,11 @@ int ksys_getdents64(unsigned int fd, struct linux_dirent64 __user *dirent,
  	error = iterate_dir(f.file, &buf.ctx);
  	if (error >= 0)
  		error = buf.error;

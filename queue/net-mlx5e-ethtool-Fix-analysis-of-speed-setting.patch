@@ -1,4 +1,4 @@
-From 3d7cadae51f1b7f28358e36d0a1ce3f0ae2eee60 Mon Sep 17 00:00:00 2001
+From cc51ff5d4aae8b7ed614f7f9d0855f1e48a5a115 Mon Sep 17 00:00:00 2001
 From: Aya Levin <ayal@mellanox.com>
 Date: Sun, 1 Dec 2019 16:33:55 +0200
 Subject: [PATCH] net/mlx5e: ethtool, Fix analysis of speed setting
@@ -15,12 +15,13 @@ Fixes: 4b95840a6ced ("net/mlx5e: Fix matching of speed to PRM link modes")
 Signed-off-by: Aya Levin <ayal@mellanox.com>
 Reviewed-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-index d5d80be1a6c7..c6776f308d5e 100644
+index 6f1216dc31da..2e177f3f403b 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-@@ -1027,18 +1027,11 @@ static bool ext_link_mode_requested(const unsigned long *adver)
+@@ -1006,18 +1006,11 @@ static bool ext_link_mode_requested(const unsigned long *adver)
  	return bitmap_intersects(modes, adver, __ETHTOOL_LINK_MODE_MASK_NBITS);
  }
  
@@ -41,7 +42,7 @@ index d5d80be1a6c7..c6776f308d5e 100644
  }
  
  int mlx5e_ethtool_set_link_ksettings(struct mlx5e_priv *priv,
-@@ -1065,8 +1058,8 @@ int mlx5e_ethtool_set_link_ksettings(struct mlx5e_priv *priv,
+@@ -1044,8 +1037,8 @@ int mlx5e_ethtool_set_link_ksettings(struct mlx5e_priv *priv,
  	autoneg = link_ksettings->base.autoneg;
  	speed = link_ksettings->base.speed;
  

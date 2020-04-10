@@ -1,4 +1,4 @@
-From 3e487d2e4aa466decd226353755c9d423e8fbacc Mon Sep 17 00:00:00 2001
+From 4455ac5a130d621971423be84d75e6a5458c4f29 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Wed, 18 Mar 2020 12:33:12 +0100
 Subject: [PATCH] PCI: pciehp: Fix indefinite wait on sysfs requests
@@ -71,12 +71,13 @@ Signed-off-by: Lukas Wunner <lukas@wunner.de>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Cc: stable@vger.kernel.org	# v4.19+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/hotplug/pciehp_hpc.c b/drivers/pci/hotplug/pciehp_hpc.c
-index e4627c68b30f..5f1a27bfcb19 100644
+index 9e2d7688e8cc..6647c1ddaaab 100644
 --- a/drivers/pci/hotplug/pciehp_hpc.c
 +++ b/drivers/pci/hotplug/pciehp_hpc.c
-@@ -663,17 +663,15 @@ static irqreturn_t pciehp_ist(int irq, void *dev_id)
+@@ -615,17 +615,15 @@ static irqreturn_t pciehp_ist(int irq, void *dev_id)
  	if (atomic_fetch_and(~RERUN_ISR, &ctrl->pending_events) & RERUN_ISR) {
  		ret = pciehp_isr(irq, dev_id);
  		enable_irq(irq);
@@ -98,7 +99,7 @@ index e4627c68b30f..5f1a27bfcb19 100644
  	}
  
  	/* Check Attention Button Pressed */
-@@ -702,10 +700,12 @@ static irqreturn_t pciehp_ist(int irq, void *dev_id)
+@@ -654,10 +652,12 @@ static irqreturn_t pciehp_ist(int irq, void *dev_id)
  		pciehp_handle_presence_or_link_change(ctrl, events);
  	up_read(&ctrl->reset_lock);
  

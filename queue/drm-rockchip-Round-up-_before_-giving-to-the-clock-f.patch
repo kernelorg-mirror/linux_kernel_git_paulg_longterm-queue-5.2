@@ -1,4 +1,4 @@
-From 287422a95fe28e05c1952de0472e0dfdffa6caae Mon Sep 17 00:00:00 2001
+From 4bfc497cf1a10b2c08b75afd6efa5702cd7b4e60 Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Thu, 3 Oct 2019 11:47:30 -0700
 Subject: [PATCH] drm/rockchip: Round up _before_ giving to the clock framework
@@ -53,12 +53,13 @@ Signed-off-by: Douglas Anderson <dianders@chromium.org>
 Reviewed-by: Sean Paul <seanpaul@chromium.org>
 Signed-off-by: Sean Paul <seanpaul@chromium.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191003114726.v2.1.Ib233b3e706cf6317858384264d5b0ed35657456e@changeid
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
-index 613404f86668..84e3decb17b1 100644
+index 46d933d80ba7..f66bdfce1a62 100644
 --- a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
 +++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
-@@ -1040,10 +1040,41 @@ static bool vop_crtc_mode_fixup(struct drm_crtc *crtc,
+@@ -1009,10 +1009,41 @@ static bool vop_crtc_mode_fixup(struct drm_crtc *crtc,
  				struct drm_display_mode *adjusted_mode)
  {
  	struct vop *vop = to_vop(crtc);

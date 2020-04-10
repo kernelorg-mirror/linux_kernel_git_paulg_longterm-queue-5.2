@@ -1,4 +1,4 @@
-From d341e9a8f2cffe4000c610225c629f62c7489c74 Mon Sep 17 00:00:00 2001
+From 6f127646cabebbd588b9de9d4af04d26c330f678 Mon Sep 17 00:00:00 2001
 From: Martin Wilck <mwilck@suse.com>
 Date: Fri, 22 Nov 2019 22:19:22 +0000
 Subject: [PATCH] scsi: qla2xxx: fix rports not being mark as lost in sync
@@ -16,12 +16,13 @@ Tested-by: David Bond <dbond@suse.com>
 Signed-off-by: Martin Wilck <mwilck@suse.com>
 Acked-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_init.c b/drivers/scsi/qla2xxx/qla_init.c
-index 1dbee8800218..6c28f38f8021 100644
+index fede4a959043..88d8350af114 100644
 --- a/drivers/scsi/qla2xxx/qla_init.c
 +++ b/drivers/scsi/qla2xxx/qla_init.c
-@@ -5898,8 +5898,7 @@ qla2x00_find_all_fabric_devs(scsi_qla_host_t *vha)
+@@ -5922,8 +5922,7 @@ qla2x00_find_all_fabric_devs(scsi_qla_host_t *vha)
  		if (test_bit(LOOP_RESYNC_NEEDED, &vha->dpc_flags))
  			break;
  
@@ -31,7 +32,7 @@ index 1dbee8800218..6c28f38f8021 100644
  			continue;
  
  		if (fcport->scan_state == QLA_FCPORT_SCAN) {
-@@ -5922,7 +5921,8 @@ qla2x00_find_all_fabric_devs(scsi_qla_host_t *vha)
+@@ -5946,7 +5945,8 @@ qla2x00_find_all_fabric_devs(scsi_qla_host_t *vha)
  			}
  		}
  

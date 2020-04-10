@@ -1,4 +1,4 @@
-From 216808c6ba6d00169fd2aa928ec3c0e63bef254f Mon Sep 17 00:00:00 2001
+From 686f0bf5f79c84fa2f29c7da48cbd2fbad14746b Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 12 Dec 2019 12:55:31 -0800
 Subject: [PATCH] tcp: refine rule to allow EPOLLOUT generation under mem
@@ -26,12 +26,13 @@ Cc: Jason Baron <jbaron@akamai.com>
 Cc: Neal Cardwell <ncardwell@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 8a39ee794891..716938313a32 100644
+index 7d233f802ab9..05159825d0be 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -1087,8 +1087,7 @@ do_error:
+@@ -1085,8 +1085,7 @@ ssize_t do_tcp_sendpages(struct sock *sk, struct page *page, int offset,
  		goto out;
  out_err:
  	/* make sure we wake any epoll edge trigger waiter */
@@ -41,7 +42,7 @@ index 8a39ee794891..716938313a32 100644
  		sk->sk_write_space(sk);
  		tcp_chrono_stop(sk, TCP_CHRONO_SNDBUF_LIMITED);
  	}
-@@ -1419,8 +1418,7 @@ out_err:
+@@ -1416,8 +1415,7 @@ int tcp_sendmsg_locked(struct sock *sk, struct msghdr *msg, size_t size)
  	sock_zerocopy_put_abort(uarg, true);
  	err = sk_stream_error(sk, flags, err);
  	/* make sure we wake any epoll edge trigger waiter */

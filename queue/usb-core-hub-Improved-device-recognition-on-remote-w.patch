@@ -1,4 +1,4 @@
-From 9c06ac4c83df6d6fbdbf7488fbad822b4002ba19 Mon Sep 17 00:00:00 2001
+From 86094b9cfac8da1500e6b495b2b490a6ce483be7 Mon Sep 17 00:00:00 2001
 From: Keiya Nobuta <nobuta.keiya@fujitsu.com>
 Date: Thu, 9 Jan 2020 14:14:48 +0900
 Subject: [PATCH] usb: core: hub: Improved device recognition on remote wakeup
@@ -46,12 +46,13 @@ Cc: stable <stable@vger.kernel.org>
 Acked-by: Alan Stern <stern@rowland.harvard.edu>
 Link: https://lore.kernel.org/r/20200109051448.28150-1-nobuta.keiya@fujitsu.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 8c4e5adbf820..3405b146edc9 100644
+index ea801737002a..1bde40aaaefa 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -1192,6 +1192,7 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
+@@ -1191,6 +1191,7 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
  			 * PORT_OVER_CURRENT is not. So check for any of them.
  			 */
  			if (udev || (portstatus & USB_PORT_STAT_CONNECTION) ||

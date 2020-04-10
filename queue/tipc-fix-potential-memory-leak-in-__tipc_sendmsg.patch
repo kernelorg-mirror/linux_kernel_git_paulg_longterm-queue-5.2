@@ -1,4 +1,4 @@
-From 2fe97a578d7bad3116a89dc8a6692a51e6fc1d9c Mon Sep 17 00:00:00 2001
+From 23e193bcbc149ab881587140e7c38a773320c926 Mon Sep 17 00:00:00 2001
 From: Tung Nguyen <tung.q.nguyen@dektech.com.au>
 Date: Thu, 28 Nov 2019 10:10:05 +0700
 Subject: [PATCH] tipc: fix potential memory leak in __tipc_sendmsg()
@@ -19,12 +19,13 @@ Signed-off-by: Tung Nguyen <tung.q.nguyen@dektech.com.au>
 Acked-by: Ying Xue <ying.xue@windriver.com>
 Acked-by: Jon Maloy <jon.maloy@ericsson.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tipc/socket.c b/net/tipc/socket.c
-index a1c8d722ca20..7baed2c2c93d 100644
+index f5f027cf9a22..911e14fcf118 100644
 --- a/net/tipc/socket.c
 +++ b/net/tipc/socket.c
-@@ -1447,8 +1447,10 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
+@@ -1396,8 +1396,10 @@ static int __tipc_sendmsg(struct socket *sock, struct msghdr *m, size_t dlen)
  	rc = tipc_msg_build(hdr, m, 0, dlen, mtu, &pkts);
  	if (unlikely(rc != dlen))
  		return rc;

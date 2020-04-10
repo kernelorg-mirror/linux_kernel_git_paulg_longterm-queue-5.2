@@ -1,4 +1,4 @@
-From bef69dd87828ef5d8ecdab8d857cd3a33cf98675 Mon Sep 17 00:00:00 2001
+From 734d3b56f4e82e0845d5e2df77f7df087ea05a27 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Mon, 18 Nov 2019 14:21:19 +0100
 Subject: [PATCH] sched/cpufreq: Move the cfs_rq_util_change() call to
@@ -54,12 +54,13 @@ Cc: xiezhipeng1@huawei.com
 Fixes: 039ae8bcf7a5 ("sched/fair: Fix O(nr_cgroups) in the load balancing path")
 Link: https://lkml.kernel.org/r/1574083279-799-1-git-send-email-vincent.guittot@linaro.org
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 209cad663adf..08a233e97a01 100644
+index fa3288bb0b07..fa7ecd667259 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -3508,9 +3508,6 @@ update_cfs_rq_load_avg(u64 now, struct cfs_rq *cfs_rq)
+@@ -3488,9 +3488,6 @@ update_cfs_rq_load_avg(u64 now, struct cfs_rq *cfs_rq)
  	cfs_rq->load_last_update_time_copy = sa->last_update_time;
  #endif
  
@@ -69,7 +70,7 @@ index 209cad663adf..08a233e97a01 100644
  	return decayed;
  }
  
-@@ -3620,8 +3617,12 @@ static inline void update_load_avg(struct cfs_rq *cfs_rq, struct sched_entity *s
+@@ -3596,8 +3593,12 @@ static inline void update_load_avg(struct cfs_rq *cfs_rq, struct sched_entity *s
  		attach_entity_load_avg(cfs_rq, se, SCHED_CPUFREQ_MIGRATION);
  		update_tg_load_avg(cfs_rq, 0);
  
@@ -84,7 +85,7 @@ index 209cad663adf..08a233e97a01 100644
  }
  
  #ifndef CONFIG_64BIT
-@@ -7482,6 +7483,28 @@ static inline bool others_have_blocked(struct rq *rq) { return false; }
+@@ -7738,6 +7739,28 @@ static inline bool others_have_blocked(struct rq *rq) { return false; }
  static inline void update_blocked_load_status(struct rq *rq, bool has_blocked) {}
  #endif
  
@@ -113,7 +114,7 @@ index 209cad663adf..08a233e97a01 100644
  #ifdef CONFIG_FAIR_GROUP_SCHED
  
  static inline bool cfs_rq_is_decayed(struct cfs_rq *cfs_rq)
-@@ -7501,29 +7524,11 @@ static inline bool cfs_rq_is_decayed(struct cfs_rq *cfs_rq)
+@@ -7757,29 +7780,11 @@ static inline bool cfs_rq_is_decayed(struct cfs_rq *cfs_rq)
  	return true;
  }
  
@@ -146,7 +147,7 @@ index 209cad663adf..08a233e97a01 100644
  
  	/*
  	 * Iterates the task_group tree in a bottom up fashion, see
-@@ -7532,9 +7537,13 @@ static void update_blocked_averages(int cpu)
+@@ -7788,9 +7793,13 @@ static void update_blocked_averages(int cpu)
  	for_each_leaf_cfs_rq_safe(rq, cfs_rq, pos) {
  		struct sched_entity *se;
  
@@ -161,7 +162,7 @@ index 209cad663adf..08a233e97a01 100644
  		/* Propagate pending load changes to the parent, if any: */
  		se = cfs_rq->tg->se[cpu];
  		if (se && !skip_blocked_update(se))
-@@ -7549,11 +7558,10 @@ static void update_blocked_averages(int cpu)
+@@ -7805,11 +7814,10 @@ static void update_blocked_averages(int cpu)
  
  		/* Don't need periodic decay once load/util_avg are null */
  		if (cfs_rq_has_blocked(cfs_rq))
@@ -175,7 +176,7 @@ index 209cad663adf..08a233e97a01 100644
  }
  
  /*
-@@ -7603,29 +7611,16 @@ static unsigned long task_h_load(struct task_struct *p)
+@@ -7859,29 +7867,16 @@ static unsigned long task_h_load(struct task_struct *p)
  			cfs_rq_load_avg(cfs_rq) + 1);
  }
  #else
@@ -211,7 +212,7 @@ index 209cad663adf..08a233e97a01 100644
  }
  
  static unsigned long task_h_load(struct task_struct *p)
-@@ -7634,6 +7629,24 @@ static unsigned long task_h_load(struct task_struct *p)
+@@ -7890,6 +7885,24 @@ static unsigned long task_h_load(struct task_struct *p)
  }
  #endif
  

@@ -1,4 +1,4 @@
-From 97d3d0f9a1cf132c63c0b8b8bd497b8a56283dd9 Mon Sep 17 00:00:00 2001
+From 2a25f099f10447d416cfb9deb6ff523b60d54446 Mon Sep 17 00:00:00 2001
 From: "Kirill A. Shutemov" <kirill@shutemov.name>
 Date: Mon, 13 Jan 2020 16:29:10 -0800
 Subject: [PATCH] mm/huge_memory.c: thp: fix conflict of above-47bit hint
@@ -54,12 +54,13 @@ Cc: "Bruggeman, Otto G" <otto.g.bruggeman@intel.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/huge_memory.c b/mm/huge_memory.c
-index 41a0fbddc96b..a88093213674 100644
+index 83236e22a8a8..2b90d4f85df5 100644
 --- a/mm/huge_memory.c
 +++ b/mm/huge_memory.c
-@@ -527,13 +527,13 @@ void prep_transhuge_page(struct page *page)
+@@ -508,13 +508,13 @@ void prep_transhuge_page(struct page *page)
  	set_compound_page_dtor(page, TRANSHUGE_PAGE_DTOR);
  }
  
@@ -76,7 +77,7 @@ index 41a0fbddc96b..a88093213674 100644
  
  	if (off_end <= off_align || (off_end - off_align) < size)
  		return 0;
-@@ -542,30 +542,40 @@ static unsigned long __thp_get_unmapped_area(struct file *filp, unsigned long le
+@@ -523,30 +523,40 @@ static unsigned long __thp_get_unmapped_area(struct file *filp, unsigned long le
  	if (len_pad < len || (off + len_pad) < off)
  		return 0;
  

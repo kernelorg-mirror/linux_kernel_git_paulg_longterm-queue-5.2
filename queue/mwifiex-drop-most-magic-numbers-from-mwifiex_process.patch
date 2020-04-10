@@ -1,4 +1,4 @@
-From 70e5b8f445fd27fde0c5583460e82539a7242424 Mon Sep 17 00:00:00 2001
+From f5b3c75a1a0b1d874bca7ae48d1b158b27f71db4 Mon Sep 17 00:00:00 2001
 From: Brian Norris <briannorris@chromium.org>
 Date: Fri, 6 Dec 2019 11:45:35 -0800
 Subject: [PATCH] mwifiex: drop most magic numbers from
@@ -39,12 +39,13 @@ there, just drop those conditions.
 Fixes: 1e58252e334d ("mwifiex: Fix heap overflow in mmwifiex_process_tdls_action_frame()")
 Signed-off-by: Brian Norris <briannorris@chromium.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/tdls.c b/drivers/net/wireless/marvell/mwifiex/tdls.c
-index 7caf1d26124a..f8f282ce39bd 100644
+index 6058c48d56dc..b6b7bbe168eb 100644
 --- a/drivers/net/wireless/marvell/mwifiex/tdls.c
 +++ b/drivers/net/wireless/marvell/mwifiex/tdls.c
-@@ -894,7 +894,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -897,7 +897,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  	u8 *peer, *pos, *end;
  	u8 i, action, basic;
  	u16 cap = 0;
@@ -53,7 +54,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  
  	if (len < (sizeof(struct ethhdr) + 3))
  		return;
-@@ -916,7 +916,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -919,7 +919,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  		pos = buf + sizeof(struct ethhdr) + 4;
  		/* payload 1+ category 1 + action 1 + dialog 1 */
  		cap = get_unaligned_le16(pos);
@@ -62,7 +63,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  		pos += 2;
  		break;
  
-@@ -926,7 +926,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -929,7 +929,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  		/* payload 1+ category 1 + action 1 + dialog 1 + status code 2*/
  		pos = buf + sizeof(struct ethhdr) + 6;
  		cap = get_unaligned_le16(pos);
@@ -71,7 +72,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  		pos += 2;
  		break;
  
-@@ -934,7 +934,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -937,7 +937,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  		if (len < (sizeof(struct ethhdr) + TDLS_CONFIRM_FIX_LEN))
  			return;
  		pos = buf + sizeof(struct ethhdr) + TDLS_CONFIRM_FIX_LEN;
@@ -80,7 +81,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  		break;
  	default:
  		mwifiex_dbg(priv->adapter, ERROR, "Unknown TDLS frame type.\n");
-@@ -947,33 +947,33 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -950,33 +950,33 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  
  	sta_ptr->tdls_cap.capab = cpu_to_le16(cap);
  
@@ -126,7 +127,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  				return;
  			/* copy the ie's value into ht_capb*/
  			memcpy((u8 *)&sta_ptr->tdls_cap.ht_capb, pos + 2,
-@@ -981,59 +981,45 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -984,59 +984,45 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  			sta_ptr->is_11n_enabled = 1;
  			break;
  		case WLAN_EID_HT_OPERATION:
@@ -196,7 +197,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  				    sizeof(struct ieee80211_vht_operation))
  					return;
  				/* copy the ie's value into vhtoper*/
-@@ -1043,10 +1029,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -1046,10 +1032,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  			break;
  		case WLAN_EID_VHT_CAPABILITY:
  			if (priv->adapter->is_hw_11ac_capable) {
@@ -208,7 +209,7 @@ index 7caf1d26124a..f8f282ce39bd 100644
  					return;
  				/* copy the ie's value into vhtcap*/
  				memcpy((u8 *)&sta_ptr->tdls_cap.vhtcap, pos + 2,
-@@ -1056,9 +1039,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
+@@ -1059,9 +1042,7 @@ void mwifiex_process_tdls_action_frame(struct mwifiex_private *priv,
  			break;
  		case WLAN_EID_AID:
  			if (priv->adapter->is_hw_11ac_capable) {

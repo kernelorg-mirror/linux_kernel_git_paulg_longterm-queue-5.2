@@ -1,4 +1,4 @@
-From 059efd847a4097c67817782d8ff65397e369e69b Mon Sep 17 00:00:00 2001
+From 18399f63fd6beed781d76657378991d9f6209a52 Mon Sep 17 00:00:00 2001
 From: Bean Huo <beanhuo@micron.com>
 Date: Tue, 29 Oct 2019 14:22:45 +0000
 Subject: [PATCH] scsi: ufs: delete redundant function ufshcd_def_desc_sizes()
@@ -15,12 +15,13 @@ Signed-off-by: Bean Huo <beanhuo@micron.com>
 Acked-by: Avri Altman <avri.altman.wdc.com>
 Reviewed-by: Can Guo <cang@codeaurora.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index c28c144d9b4a..21a7244882a1 100644
+index 50f5f7298e65..c007a13106c6 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -6778,23 +6778,13 @@ static void ufshcd_init_desc_sizes(struct ufs_hba *hba)
+@@ -6708,23 +6708,13 @@ static void ufshcd_init_desc_sizes(struct ufs_hba *hba)
  		&hba->desc_size.geom_desc);
  	if (err)
  		hba->desc_size.geom_desc = QUERY_DESC_GEOMETRY_DEF_SIZE;
@@ -45,7 +46,7 @@ index c28c144d9b4a..21a7244882a1 100644
  static struct ufs_ref_clk ufs_ref_clk_freqs[] = {
  	{19200000, REF_CLK_FREQ_19_2_MHZ},
  	{26000000, REF_CLK_FREQ_26_MHZ},
-@@ -8283,9 +8273,6 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8205,9 +8195,6 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  	hba->mmio_base = mmio_base;
  	hba->irq = irq;
  

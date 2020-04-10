@@ -1,4 +1,4 @@
-From b9258a2cece4ec1f020715fe3554bc2e360f6264 Mon Sep 17 00:00:00 2001
+From c98e522786c715546bd4e80bda3b65f9a8cc57c5 Mon Sep 17 00:00:00 2001
 From: Richard Palethorpe <rpalethorpe@suse.com>
 Date: Wed, 1 Apr 2020 12:06:39 +0200
 Subject: [PATCH] slcan: Don't transmit uninitialized stack data in padding
@@ -22,12 +22,13 @@ Cc: mkl@pengutronix.de
 Cc: davem@davemloft.net
 Acked-by: Marc Kleine-Budde <mkl@pengutronix.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/slcan.c b/drivers/net/can/slcan.c
-index 086dfb1b9d0b..91cdc0a2b1a7 100644
+index cf0769ad39cd..901c3ecc55cc 100644
 --- a/drivers/net/can/slcan.c
 +++ b/drivers/net/can/slcan.c
-@@ -148,7 +148,7 @@ static void slc_bump(struct slcan *sl)
+@@ -147,7 +147,7 @@ static void slc_bump(struct slcan *sl)
  	u32 tmpid;
  	char *cmd = sl->rbuff;
  
@@ -36,7 +37,7 @@ index 086dfb1b9d0b..91cdc0a2b1a7 100644
  
  	switch (*cmd) {
  	case 'r':
-@@ -187,8 +187,6 @@ static void slc_bump(struct slcan *sl)
+@@ -186,8 +186,6 @@ static void slc_bump(struct slcan *sl)
  	else
  		return;
  

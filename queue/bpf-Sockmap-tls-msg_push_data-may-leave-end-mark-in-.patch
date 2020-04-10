@@ -1,4 +1,4 @@
-From cf21e9ba1eb86c9333ca5b05b2f1cc94021bcaef Mon Sep 17 00:00:00 2001
+From b1afdc76c80513fb7a67494b03ee1f510c552bd5 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Sat, 11 Jan 2020 06:12:03 +0000
 Subject: [PATCH] bpf: Sockmap/tls, msg_push_data may leave end mark in place
@@ -21,12 +21,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Song Liu <songliubraving@fb.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/bpf/20200111061206.8028-6-john.fastabend@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/filter.c b/net/core/filter.c
-index ffa2278020d7..538f6a735a19 100644
+index 1b78e0646279..03236f795725 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -2415,6 +2415,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
+@@ -2414,6 +2414,7 @@ BPF_CALL_4(bpf_msg_push_data, struct sk_msg *, msg, u32, start,
  
  		sk_msg_iter_var_next(i);
  		sg_unmark_end(psge);

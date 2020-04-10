@@ -1,4 +1,4 @@
-From 49edd6a2c456150870ddcef5b7ed11b21d849e13 Mon Sep 17 00:00:00 2001
+From bef3a388809a2ad10edf95a8a39985a0452e21fa Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Thu, 16 Jan 2020 15:41:17 +0800
 Subject: [PATCH] net: hns: fix soft lockup when there is not enough memory
@@ -21,9 +21,10 @@ Fixes: 36eedfde1a36 ("net: hns: Optimize hns_nic_common_poll for better performa
 Fixes: b5996f11ea54 ("net: add Hisilicon Network Subsystem basic ethernet support")
 Signed-off-by: Yonglong Liu <liuyonglong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns/hns_enet.c b/drivers/net/ethernet/hisilicon/hns/hns_enet.c
-index 14ab20491fd0..eb69e5c81a4d 100644
+index dd0969a6cb20..7699fecc9de4 100644
 --- a/drivers/net/ethernet/hisilicon/hns/hns_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns/hns_enet.c
 @@ -565,7 +565,6 @@ static int hns_nic_poll_rx_skb(struct hns_nic_ring_data *ring_data,
@@ -42,7 +43,7 @@ index 14ab20491fd0..eb69e5c81a4d 100644
  	clean_complete += ring_data->poll_one(
  				ring_data, budget - clean_complete,
  				ring_data->ex_process);
-@@ -1066,7 +1064,7 @@ try_again:
+@@ -1066,7 +1064,7 @@ static int hns_nic_common_poll(struct napi_struct *napi, int budget)
  			napi_complete(napi);
  			ring->q->handle->dev->ops->toggle_ring_irq(ring, 0);
  		} else {

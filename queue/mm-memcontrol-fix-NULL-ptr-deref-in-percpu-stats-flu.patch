@@ -1,4 +1,4 @@
-From 4f81ee4f4f6ae74d495eed4fdeb714604f2413e6 Mon Sep 17 00:00:00 2001
+From ee8c9d7c815ba144b93b56b151ec1ce767ed886e Mon Sep 17 00:00:00 2001
 From: Shakeel Butt <shakeelb@google.com>
 Date: Tue, 5 Nov 2019 21:16:21 -0800
 Subject: [PATCH] mm: memcontrol: fix NULL-ptr deref in percpu stats flush
@@ -61,9 +61,10 @@ Cc: Vladimir Davydov <vdavydov.dev@gmail.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index d1debb6a5178..44c7cbe270f4 100644
+index d1debb6a5178..13cd83f5ceb4 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
 @@ -4622,12 +4622,6 @@ static void __mem_cgroup_free(struct mem_cgroup *memcg)

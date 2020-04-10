@@ -1,4 +1,4 @@
-From 0feba17bd7ee3b7e03d141f119049dcc23efa94e Mon Sep 17 00:00:00 2001
+From e022e3bb50f4b17aa894923519a7342cbe0d8a75 Mon Sep 17 00:00:00 2001
 From: Jin Yao <yao.jin@linux.intel.com>
 Date: Fri, 20 Dec 2019 09:37:19 +0800
 Subject: [PATCH] perf report: Fix incorrectly added dimensions as switch perf
@@ -32,12 +32,13 @@ Cc: Kan Liang <kan.liang@linux.intel.com>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/20191220013722.20592-1-yao.jin@linux.intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-report.c b/tools/perf/builtin-report.c
-index 387311c67264..de988589d99b 100644
+index abd6779435d8..1b63dc0d8257 100644
 --- a/tools/perf/builtin-report.c
 +++ b/tools/perf/builtin-report.c
-@@ -1076,6 +1076,7 @@ int cmd_report(int argc, const char **argv)
+@@ -1018,6 +1018,7 @@ int cmd_report(int argc, const char **argv)
  	struct stat st;
  	bool has_br_stack = false;
  	int branch_mode = -1;
@@ -45,7 +46,7 @@ index 387311c67264..de988589d99b 100644
  	bool branch_call_mode = false;
  #define CALLCHAIN_DEFAULT_OPT  "graph,0.5,caller,function,percent"
  	static const char report_callchain_help[] = "Display call graph (stack chain/backtrace):\n\n"
-@@ -1450,7 +1451,8 @@ repeat:
+@@ -1376,7 +1377,8 @@ int cmd_report(int argc, const char **argv)
  		sort_order = sort_tmp;
  	}
  
@@ -55,7 +56,7 @@ index 387311c67264..de988589d99b 100644
  		if (sort_order)
  			parse_options_usage(report_usage, options, "s", 1);
  		if (field_order)
-@@ -1530,6 +1532,7 @@ repeat:
+@@ -1451,6 +1453,7 @@ int cmd_report(int argc, const char **argv)
  	ret = __cmd_report(&report);
  	if (ret == K_SWITCH_INPUT_DATA) {
  		perf_session__delete(session);

@@ -1,4 +1,4 @@
-From 3dd4d40b420846dd35869ccc8f8627feef2cff32 Mon Sep 17 00:00:00 2001
+From d47876eb848178230837adf184487f90999eb8b5 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Wed, 23 Oct 2019 17:00:45 -0700
 Subject: [PATCH] xfs: Sanity check flags of Q_XQUOTARM call
@@ -14,12 +14,13 @@ Signed-off-by: Jan Kara <jack@suse.cz>
 Reviewed-by: Eric Sandeen <sandeen@redhat.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_quotaops.c b/fs/xfs/xfs_quotaops.c
-index cd6c7210a373..c7de17deeae6 100644
+index a7c0c657dfaf..13ca7c16bfc7 100644
 --- a/fs/xfs/xfs_quotaops.c
 +++ b/fs/xfs/xfs_quotaops.c
-@@ -201,6 +201,9 @@ xfs_fs_rm_xquota(
+@@ -202,6 +202,9 @@ xfs_fs_rm_xquota(
  	if (XFS_IS_QUOTA_ON(mp))
  		return -EINVAL;
  

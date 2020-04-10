@@ -1,4 +1,4 @@
-From fca3d33d8ad61eb53eca3ee4cac476d1e31b9008 Mon Sep 17 00:00:00 2001
+From bdb4fe359ed037674bec973980d462e65e37ffbc Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 6 Feb 2020 10:42:58 +0000
 Subject: [PATCH] arm64: ssbs: Fix context-switch when SSBS is present on all
@@ -21,12 +21,13 @@ Cc: Srinivas Ramana <sramana@codeaurora.org>
 Fixes: cbdf8a189a66 ("arm64: Force SSBS on context switch")
 Reviewed-by: Marc Zyngier <maz@kernel.org>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/process.c b/arch/arm64/kernel/process.c
-index a480b6760808..00626057a384 100644
+index 398601b29627..c6d7a2912e30 100644
 --- a/arch/arm64/kernel/process.c
 +++ b/arch/arm64/kernel/process.c
-@@ -466,6 +466,13 @@ static void ssbs_thread_switch(struct task_struct *next)
+@@ -455,6 +455,13 @@ static void ssbs_thread_switch(struct task_struct *next)
  	if (unlikely(next->flags & PF_KTHREAD))
  		return;
  

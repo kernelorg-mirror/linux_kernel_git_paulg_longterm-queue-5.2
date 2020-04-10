@@ -1,4 +1,4 @@
-From 423a716cd7be16fb08690760691befe3be97d3fc Mon Sep 17 00:00:00 2001
+From d67254a7a00e2627de55455001a51e6c1593c700 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Wed, 18 Dec 2019 17:20:29 -0500
 Subject: [PATCH] btrfs: do not delete mismatched root refs
@@ -15,12 +15,13 @@ CC: stable@vger.kernel.org # 4.4+
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/root-tree.c b/fs/btrfs/root-tree.c
-index 3b17b647d002..612411c74550 100644
+index 22124122728c..24a581030840 100644
 --- a/fs/btrfs/root-tree.c
 +++ b/fs/btrfs/root-tree.c
-@@ -376,11 +376,13 @@ again:
+@@ -374,11 +374,13 @@ int btrfs_del_root_ref(struct btrfs_trans_handle *trans, u64 root_id,
  		leaf = path->nodes[0];
  		ref = btrfs_item_ptr(leaf, path->slots[0],
  				     struct btrfs_root_ref);

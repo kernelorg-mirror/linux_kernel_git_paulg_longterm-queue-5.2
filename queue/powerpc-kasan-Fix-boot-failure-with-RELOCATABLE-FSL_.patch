@@ -1,4 +1,4 @@
-From 71eb40fc53371bc247c8066ae76ad9e22ae1e18d Mon Sep 17 00:00:00 2001
+From f6441429b8db1a33e0b58f92ff3a59e51feb8184 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 29 Nov 2019 14:26:41 +0000
 Subject: [PATCH] powerpc/kasan: Fix boot failure with RELOCATABLE && FSL_BOOKE
@@ -18,12 +18,13 @@ Fixes: 2edb16efc899 ("powerpc/32: Add KASAN support")
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/b58426f1664a4b344ff696d18cacf3b3e8962111.1575036985.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/head_fsl_booke.S b/arch/powerpc/kernel/head_fsl_booke.S
-index 838d9d4650c7..6f7a3a7162c5 100644
+index adf0505dbe02..519d49547e2f 100644
 --- a/arch/powerpc/kernel/head_fsl_booke.S
 +++ b/arch/powerpc/kernel/head_fsl_booke.S
-@@ -240,6 +240,9 @@ set_ivor:
+@@ -238,6 +238,9 @@ set_ivor:
  
  	bl	early_init
  
@@ -33,7 +34,7 @@ index 838d9d4650c7..6f7a3a7162c5 100644
  #ifdef CONFIG_RELOCATABLE
  	mr	r3,r30
  	mr	r4,r31
-@@ -266,9 +269,6 @@ set_ivor:
+@@ -264,9 +267,6 @@ set_ivor:
  /*
   * Decide what sort of machine this is and initialize the MMU.
   */

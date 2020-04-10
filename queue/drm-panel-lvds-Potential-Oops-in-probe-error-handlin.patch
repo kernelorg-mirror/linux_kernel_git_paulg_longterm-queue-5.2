@@ -1,4 +1,4 @@
-From fb2ee9bf084bcaeff1e5be100decc0eacb4af2d5 Mon Sep 17 00:00:00 2001
+From c084343f2a4a6b08db4f703a5684c77aafc4c810 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 11 Sep 2019 13:49:28 +0300
 Subject: [PATCH] drm: panel-lvds: Potential Oops in probe error handling
@@ -13,12 +13,13 @@ Fixes: 7c9dff5bd643 ("drm: panels: Add LVDS panel driver")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Sam Ravnborg <sam@ravnborg.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20190911104928.GA15930@mwanda
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/panel/panel-lvds.c b/drivers/gpu/drm/panel/panel-lvds.c
-index cab3fb4177e3..2405f26e5d31 100644
+index 3f6550e6b6a4..f69b9b290113 100644
 --- a/drivers/gpu/drm/panel/panel-lvds.c
 +++ b/drivers/gpu/drm/panel/panel-lvds.c
-@@ -197,7 +197,6 @@ static int panel_lvds_parse_dt(struct panel_lvds *lvds)
+@@ -195,7 +195,6 @@ static int panel_lvds_parse_dt(struct panel_lvds *lvds)
  static int panel_lvds_probe(struct platform_device *pdev)
  {
  	struct panel_lvds *lvds;
@@ -26,7 +27,7 @@ index cab3fb4177e3..2405f26e5d31 100644
  	int ret;
  
  	lvds = devm_kzalloc(&pdev->dev, sizeof(*lvds), GFP_KERNEL);
-@@ -243,14 +242,9 @@ static int panel_lvds_probe(struct platform_device *pdev)
+@@ -241,14 +240,9 @@ static int panel_lvds_probe(struct platform_device *pdev)
  		return ret;
  	}
  
@@ -44,7 +45,7 @@ index cab3fb4177e3..2405f26e5d31 100644
  
  	/*
  	 * TODO: Handle all power supplies specified in the DT node in a generic
-@@ -265,14 +259,10 @@ static int panel_lvds_probe(struct platform_device *pdev)
+@@ -264,14 +258,10 @@ static int panel_lvds_probe(struct platform_device *pdev)
  
  	ret = drm_panel_add(&lvds->panel);
  	if (ret < 0)
@@ -60,7 +61,7 @@ index cab3fb4177e3..2405f26e5d31 100644
  }
  
  static int panel_lvds_remove(struct platform_device *pdev)
-@@ -283,9 +273,6 @@ static int panel_lvds_remove(struct platform_device *pdev)
+@@ -282,9 +272,6 @@ static int panel_lvds_remove(struct platform_device *pdev)
  
  	panel_lvds_disable(&lvds->panel);
  

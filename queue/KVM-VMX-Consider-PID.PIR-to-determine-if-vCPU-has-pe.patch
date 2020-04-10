@@ -1,4 +1,4 @@
-From 9482ae458b7ae1b47c76333592bbe013d47e579f Mon Sep 17 00:00:00 2001
+From efb4e067450ad88970b392bffd09879a8db9a5fa Mon Sep 17 00:00:00 2001
 From: Joao Martins <joao.m.martins@oracle.com>
 Date: Mon, 11 Nov 2019 17:20:10 +0000
 Subject: [PATCH] KVM: VMX: Consider PID.PIR to determine if vCPU has pending
@@ -29,12 +29,13 @@ Co-developed-by: Liran Alon <liran.alon@oracle.com>
 Signed-off-by: Liran Alon <liran.alon@oracle.com>
 Signed-off-by: Joao Martins <joao.m.martins@oracle.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index f53b0c74f7c8..623914dc3a3e 100644
+index d3c8a2d9cfcf..a879f3b65df4 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -6167,7 +6167,11 @@ static int vmx_sync_pir_to_irr(struct kvm_vcpu *vcpu)
+@@ -6092,7 +6092,11 @@ static int vmx_sync_pir_to_irr(struct kvm_vcpu *vcpu)
  
  static bool vmx_dy_apicv_has_pending_interrupt(struct kvm_vcpu *vcpu)
  {

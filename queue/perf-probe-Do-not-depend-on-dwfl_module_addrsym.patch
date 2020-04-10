@@ -1,4 +1,4 @@
-From 1efde2754275dbd9d11c6e0132a4f09facf297ab Mon Sep 17 00:00:00 2001
+From 94c3b18a6cb7e5af45ae855f0e82846a303177b8 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Fri, 28 Feb 2020 00:42:01 +0900
 Subject: [PATCH] perf probe: Do not depend on dwfl_module_addrsym()
@@ -28,12 +28,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Sasha Levin <sashal@kernel.org>
 Link: http://lore.kernel.org/lkml/158281812176.476.14164573830975116234.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index 1c817add6ca4..e4cff49384f4 100644
+index 4bcea5b97f8a..c400133e9e69 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -637,14 +637,19 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
+@@ -609,14 +609,19 @@ static int convert_to_trace_point(Dwarf_Die *sp_die, Dwfl_Module *mod,
  		return -EINVAL;
  	}
  

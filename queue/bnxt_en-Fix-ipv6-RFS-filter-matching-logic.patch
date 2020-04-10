@@ -1,4 +1,4 @@
-From 6fc7caa84e713f7627e171ab1e7c4b5be0dc9b3d Mon Sep 17 00:00:00 2001
+From a21e86923f9e2f065879fe3ac71d25911c0bbfb8 Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Fri, 17 Jan 2020 00:32:46 -0500
 Subject: [PATCH] bnxt_en: Fix ipv6 RFS filter matching logic.
@@ -12,12 +12,13 @@ corrently on ipv6 filters.
 Fixes: c0c050c58d84 ("bnxt_en: New Broadcom ethernet driver.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index c779f9cf8822..b441da5b0e5c 100644
+index 83d94f16c96a..e4935a6752e4 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -11065,11 +11065,23 @@ static bool bnxt_fltr_match(struct bnxt_ntuple_filter *f1,
+@@ -9914,11 +9914,23 @@ static bool bnxt_fltr_match(struct bnxt_ntuple_filter *f1,
  	struct flow_keys *keys1 = &f1->fkeys;
  	struct flow_keys *keys2 = &f2->fkeys;
  

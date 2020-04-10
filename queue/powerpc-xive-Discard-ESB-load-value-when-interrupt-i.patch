@@ -1,4 +1,4 @@
-From 17328f218fb760c9c6accc5b52494889243a6b98 Mon Sep 17 00:00:00 2001
+From c7870159cd46c4dfb80576e28d3f128d5792eda6 Mon Sep 17 00:00:00 2001
 From: Frederic Barrat <fbarrat@linux.ibm.com>
 Date: Mon, 13 Jan 2020 14:01:18 +0100
 Subject: [PATCH] powerpc/xive: Discard ESB load value when interrupt is
@@ -24,6 +24,7 @@ Signed-off-by: Frederic Barrat <fbarrat@linux.ibm.com>
 Signed-off-by: Cédric Le Goater <clg@kaod.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200113130118.27969-1-clg@kaod.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/xive-regs.h b/arch/powerpc/include/asm/xive-regs.h
 index f2dfcd50a2d3..33aee7490cbb 100644
@@ -38,10 +39,10 @@ index f2dfcd50a2d3..33aee7490cbb 100644
  /*
   * Thread Management (aka "TM") registers
 diff --git a/arch/powerpc/sysdev/xive/common.c b/arch/powerpc/sysdev/xive/common.c
-index f5fadbd2533a..9651ca061828 100644
+index 723db3ceeaa8..c1d871d50a23 100644
 --- a/arch/powerpc/sysdev/xive/common.c
 +++ b/arch/powerpc/sysdev/xive/common.c
-@@ -972,12 +972,21 @@ static int xive_get_irqchip_state(struct irq_data *data,
+@@ -937,12 +937,21 @@ static int xive_get_irqchip_state(struct irq_data *data,
  				  enum irqchip_irq_state which, bool *state)
  {
  	struct xive_irq_data *xd = irq_data_get_irq_handler_data(data);

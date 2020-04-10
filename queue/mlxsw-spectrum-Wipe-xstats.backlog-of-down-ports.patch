@@ -1,4 +1,4 @@
-From ca7609ff3680c51d6c29897f3117aa2ad904f92a Mon Sep 17 00:00:00 2001
+From 4582f0d0826ed5baae0449d3c6fe5f7824bd4060 Mon Sep 17 00:00:00 2001
 From: Petr Machata <petrm@mellanox.com>
 Date: Wed, 15 Jan 2020 13:53:48 +0200
 Subject: [PATCH] mlxsw: spectrum: Wipe xstats.backlog of down ports
@@ -21,12 +21,13 @@ Signed-off-by: Petr Machata <petrm@mellanox.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-index 2394c425b47d..8ed15199eb4f 100644
+index da260149c0ad..cca5c9b5a79e 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-@@ -1209,6 +1209,9 @@ static void update_stats_cache(struct work_struct *work)
+@@ -1087,6 +1087,9 @@ static void update_stats_cache(struct work_struct *work)
  			     periodic_hw_stats.update_dw.work);
  
  	if (!netif_carrier_ok(mlxsw_sp_port->dev))
@@ -36,7 +37,7 @@ index 2394c425b47d..8ed15199eb4f 100644
  		goto out;
  
  	mlxsw_sp_port_get_hw_stats(mlxsw_sp_port->dev,
-@@ -4318,6 +4321,15 @@ static int mlxsw_sp_port_unsplit(struct mlxsw_core *mlxsw_core, u8 local_port,
+@@ -3906,6 +3909,15 @@ static int mlxsw_sp_port_unsplit(struct mlxsw_core *mlxsw_core, u8 local_port,
  	return 0;
  }
  
@@ -52,7 +53,7 @@ index 2394c425b47d..8ed15199eb4f 100644
  static void mlxsw_sp_pude_event_func(const struct mlxsw_reg_info *reg,
  				     char *pude_pl, void *priv)
  {
-@@ -4339,6 +4351,7 @@ static void mlxsw_sp_pude_event_func(const struct mlxsw_reg_info *reg,
+@@ -3926,6 +3938,7 @@ static void mlxsw_sp_pude_event_func(const struct mlxsw_reg_info *reg,
  	} else {
  		netdev_info(mlxsw_sp_port->dev, "link down\n");
  		netif_carrier_off(mlxsw_sp_port->dev);

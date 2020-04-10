@@ -1,4 +1,4 @@
-From 2fe20210fc5f5e62644678b8f927c49f2c6f42a7 Mon Sep 17 00:00:00 2001
+From 6639494327ff7400b1d3a0a24400a281c6d80bf8 Mon Sep 17 00:00:00 2001
 From: Adrian Huang <ahuang12@lenovo.com>
 Date: Mon, 13 Jan 2020 16:29:32 -0800
 Subject: [PATCH] mm: memcg/slab: call flush_memcg_workqueue() only if memcg
@@ -64,12 +64,13 @@ Cc: Johannes Weiner <hannes@cmpxchg.org>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slab_common.c b/mm/slab_common.c
-index f0ab6d4ceb4c..0d95ddea13b0 100644
+index 45f86ddc2637..6806442b77bb 100644
 --- a/mm/slab_common.c
 +++ b/mm/slab_common.c
-@@ -903,7 +903,8 @@ static void flush_memcg_workqueue(struct kmem_cache *s)
+@@ -877,7 +877,8 @@ static void flush_memcg_workqueue(struct kmem_cache *s)
  	 * deactivates the memcg kmem_caches through workqueue. Make sure all
  	 * previous workitems on workqueue are processed.
  	 */

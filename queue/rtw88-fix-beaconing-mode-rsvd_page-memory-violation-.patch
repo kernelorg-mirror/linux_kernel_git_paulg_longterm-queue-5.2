@@ -1,4 +1,4 @@
-From c3594559f49c601d410dee4b767c3536a5535bfd Mon Sep 17 00:00:00 2001
+From 05255779d9ce4e10730759e04c76f3a2189c8c35 Mon Sep 17 00:00:00 2001
 From: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Date: Wed, 2 Oct 2019 14:35:25 +0800
 Subject: [PATCH] rtw88: fix beaconing mode rsvd_page memory violation issue
@@ -27,12 +27,13 @@ actual pages it requires.
 Fixes: e3037485c68e ("rtw88: new Realtek 802.11ac driver")
 Signed-off-by: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtw88/fw.c b/drivers/net/wireless/realtek/rtw88/fw.c
-index 51649df7cc98..65594393dd1e 100644
+index 628477971213..2dd5c091b02c 100644
 --- a/drivers/net/wireless/realtek/rtw88/fw.c
 +++ b/drivers/net/wireless/realtek/rtw88/fw.c
-@@ -672,9 +672,6 @@ static void rtw_rsvd_page_list_to_buf(struct rtw_dev *rtwdev, u8 page_size,
+@@ -367,9 +367,6 @@ static void rtw_rsvd_page_list_to_buf(struct rtw_dev *rtwdev, u8 page_size,
  {
  	struct sk_buff *skb = rsvd_pkt->skb;
  
@@ -42,7 +43,7 @@ index 51649df7cc98..65594393dd1e 100644
  	if (page >= 1)
  		memcpy(buf + page_margin + page_size * (page - 1),
  		       skb->data, skb->len);
-@@ -799,16 +796,37 @@ static u8 *rtw_build_rsvd_page(struct rtw_dev *rtwdev,
+@@ -494,16 +491,37 @@ static u8 *rtw_build_rsvd_page(struct rtw_dev *rtwdev,
  	list_for_each_entry(rsvd_pkt, &rtwdev->rsvd_page_list, list) {
  		iter = rtw_get_rsvd_page_skb(hw, vif, rsvd_pkt->type);
  		if (!iter) {
@@ -83,7 +84,7 @@ index 51649df7cc98..65594393dd1e 100644
  	}
  
  	if (total_page > rtwdev->fifo.rsvd_drv_pg_num) {
-@@ -821,13 +839,24 @@ static u8 *rtw_build_rsvd_page(struct rtw_dev *rtwdev,
+@@ -516,13 +534,24 @@ static u8 *rtw_build_rsvd_page(struct rtw_dev *rtwdev,
  	if (!buf)
  		goto release_skb;
  
@@ -111,7 +112,7 @@ index 51649df7cc98..65594393dd1e 100644
  
  	return buf;
  
-@@ -880,6 +909,11 @@ int rtw_fw_download_rsvd_page(struct rtw_dev *rtwdev, struct ieee80211_vif *vif)
+@@ -575,6 +604,11 @@ int rtw_fw_download_rsvd_page(struct rtw_dev *rtwdev, struct ieee80211_vif *vif)
  		goto free;
  	}
  

@@ -1,4 +1,4 @@
-From 1d305ba40eb8081ff21eeb8ca6ba5c70fd920934 Mon Sep 17 00:00:00 2001
+From 8ca6ec23f9139028538d814d6c41dfa8122ad305 Mon Sep 17 00:00:00 2001
 From: Florian Westphal <fw@strlen.de>
 Date: Thu, 5 Mar 2020 11:15:36 +0100
 Subject: [PATCH] netfilter: nf_tables: fix infinite loop when expr is not
@@ -32,12 +32,13 @@ fails to load the expression.
 Fixes: eb014de4fd418 ("netfilter: nf_tables: autoload modules from the abort path")
 Signed-off-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index f9e60981bd36..38c680f28f15 100644
+index 503734ba81b8..4933b96fadf1 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -7388,13 +7388,8 @@ static void nf_tables_module_autoload(struct net *net)
+@@ -6836,13 +6836,8 @@ static void nf_tables_module_autoload(struct net *net)
  	list_splice_init(&net->nft.module_list, &module_list);
  	mutex_unlock(&net->nft.commit_mutex);
  	list_for_each_entry_safe(req, next, &module_list, list) {
@@ -53,7 +54,7 @@ index f9e60981bd36..38c680f28f15 100644
  	}
  	mutex_lock(&net->nft.commit_mutex);
  	list_splice(&module_list, &net->nft.module_list);
-@@ -8177,6 +8172,7 @@ static void __net_exit nf_tables_exit_net(struct net *net)
+@@ -7620,6 +7615,7 @@ static void __net_exit nf_tables_exit_net(struct net *net)
  	__nft_release_tables(net);
  	mutex_unlock(&net->nft.commit_mutex);
  	WARN_ON_ONCE(!list_empty(&net->nft.tables));
