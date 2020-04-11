@@ -1,4 +1,4 @@
-From d7cd206dbfb25efc5f06ea3c595074a51d48d00a Mon Sep 17 00:00:00 2001
+From 1db8c9217928b36555c247bcf91a4c648fe9ad2f Mon Sep 17 00:00:00 2001
 From: Petr Machata <petrm@mellanox.com>
 Date: Sun, 30 Jun 2019 09:04:52 +0300
 Subject: [PATCH] mlxsw: core: Add support for using SKB control buffer
@@ -17,12 +17,13 @@ Signed-off-by: Petr Machata <petrm@mellanox.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/core.h b/drivers/net/ethernet/mellanox/mlxsw/core.h
-index 6dbb0ede502e..06babcc58c7a 100644
+index e3832cb5bdda..685ed82b123f 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/core.h
 +++ b/drivers/net/ethernet/mellanox/mlxsw/core.h
-@@ -418,4 +418,13 @@ enum mlxsw_devlink_param_id {
+@@ -409,4 +409,13 @@ enum mlxsw_devlink_param_id {
  	MLXSW_DEVLINK_PARAM_ID_ACL_REGION_REHASH_INTERVAL,
  };
  
@@ -37,10 +38,10 @@ index 6dbb0ede502e..06babcc58c7a 100644
 +
  #endif
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-index 84f4077b4b37..a0376d4f94a8 100644
+index d51442e63aba..e1a9ce611387 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/spectrum.c
-@@ -790,6 +790,8 @@ static netdev_tx_t mlxsw_sp_port_xmit(struct sk_buff *skb,
+@@ -738,6 +738,8 @@ static netdev_tx_t mlxsw_sp_port_xmit(struct sk_buff *skb,
  	u64 len;
  	int err;
  
