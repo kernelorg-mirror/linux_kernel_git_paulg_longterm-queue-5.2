@@ -1,4 +1,4 @@
-From 731b82bb1750a906c1e7f070aedf5505995ebea7 Mon Sep 17 00:00:00 2001
+From c91a2c3cffbb8cd42febbff5ff1d2c757188bfc2 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Wed, 8 Jan 2020 13:08:07 +1000
 Subject: [PATCH] cifs: set correct max-buffer-size for smb2_ioctl_init()
@@ -14,10 +14,10 @@ Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index ccaff438b94d..2e532f053b8c 100644
+index 24a7618470ec..20360dc77f24 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -1523,7 +1523,9 @@ smb2_ioctl_query_info(const unsigned int xid,
+@@ -1449,7 +1449,9 @@ smb2_ioctl_query_info(const unsigned int xid,
  					     COMPOUND_FID, COMPOUND_FID,
  					     qi.info_type, true, buffer,
  					     qi.output_buffer_length,
@@ -26,9 +26,9 @@ index ccaff438b94d..2e532f053b8c 100644
 +					     MAX_SMB2_CREATE_RESPONSE_SIZE -
 +					     MAX_SMB2_CLOSE_RESPONSE_SIZE);
  		}
- 	} else if (qi.flags == PASSTHRU_SET_INFO) {
- 		/* Can eventually relax perm check since server enforces too */
-@@ -2769,7 +2771,10 @@ smb2_query_symlink(const unsigned int xid, struct cifs_tcon *tcon,
+ 	} else if (qi.flags == PASSTHRU_QUERY_INFO) {
+ 		memset(&qi_iov, 0, sizeof(qi_iov));
+@@ -2540,7 +2542,10 @@ smb2_query_symlink(const unsigned int xid, struct cifs_tcon *tcon,
  
  	rc = SMB2_ioctl_init(tcon, &rqst[1], fid.persistent_fid,
  			     fid.volatile_fid, FSCTL_GET_REPARSE_POINT,
