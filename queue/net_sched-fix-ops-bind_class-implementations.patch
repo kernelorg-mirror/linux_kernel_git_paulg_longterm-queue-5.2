@@ -1,4 +1,4 @@
-From 2e24cd755552350b94a7617617c6877b8cbcb701 Mon Sep 17 00:00:00 2001
+From 620ae3b188728258ede076fbb51e253e37a92e21 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Thu, 23 Jan 2020 16:26:18 -0800
 Subject: [PATCH] net_sched: fix ops->bind_class() implementations
@@ -31,10 +31,10 @@ Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/pkt_cls.h b/include/net/pkt_cls.h
-index ce036492986a..a972244ab193 100644
+index 514e3c80ecc1..bc692c7c893d 100644
 --- a/include/net/pkt_cls.h
 +++ b/include/net/pkt_cls.h
-@@ -141,31 +141,38 @@ __cls_set_class(unsigned long *clp, unsigned long cl)
+@@ -241,31 +241,38 @@ __cls_set_class(unsigned long *clp, unsigned long cl)
  	return xchg(clp, cl);
  }
  
@@ -84,7 +84,7 @@ index ce036492986a..a972244ab193 100644
  		q->ops->cl_ops->unbind_tcf(q, cl);
  }
  
-@@ -173,12 +180,10 @@ static inline void
+@@ -273,12 +280,10 @@ static inline void
  tcf_unbind_filter(struct tcf_proto *tp, struct tcf_result *r)
  {
  	struct Qdisc *q = tp->chain->block->q;
@@ -99,13 +99,13 @@ index ce036492986a..a972244ab193 100644
  
  struct tcf_exts {
 diff --git a/include/net/sch_generic.h b/include/net/sch_generic.h
-index fceddf89592a..151208704ed2 100644
+index 765a8b313d73..666d2ea202e8 100644
 --- a/include/net/sch_generic.h
 +++ b/include/net/sch_generic.h
-@@ -318,7 +318,8 @@ struct tcf_proto_ops {
- 					  void *type_data);
- 	void			(*hw_del)(struct tcf_proto *tp,
- 					  void *type_data);
+@@ -316,7 +316,8 @@ struct tcf_proto_ops {
+ 	int			(*reoffload)(struct tcf_proto *tp, bool add,
+ 					     tc_setup_cb_t *cb, void *cb_priv,
+ 					     struct netlink_ext_ack *extack);
 -	void			(*bind_class)(void *, u32, unsigned long);
 +	void			(*bind_class)(void *, u32, unsigned long,
 +					      void *, unsigned long);
@@ -116,7 +116,7 @@ diff --git a/net/sched/cls_basic.c b/net/sched/cls_basic.c
 index 4aafbe3d435c..f256a7c69093 100644
 --- a/net/sched/cls_basic.c
 +++ b/net/sched/cls_basic.c
-@@ -263,12 +263,17 @@ skip:
+@@ -263,12 +263,17 @@ static void basic_walk(struct tcf_proto *tp, struct tcf_walker *arg,
  	}
  }
  
@@ -138,10 +138,10 @@ index 4aafbe3d435c..f256a7c69093 100644
  
  static int basic_dump(struct net *net, struct tcf_proto *tp, void *fh,
 diff --git a/net/sched/cls_bpf.c b/net/sched/cls_bpf.c
-index 8229ed4a67be..6e3e63db0e01 100644
+index 691f71830134..64d8a219bf3c 100644
 --- a/net/sched/cls_bpf.c
 +++ b/net/sched/cls_bpf.c
-@@ -631,12 +631,17 @@ nla_put_failure:
+@@ -625,12 +625,17 @@ static int cls_bpf_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -163,10 +163,10 @@ index 8229ed4a67be..6e3e63db0e01 100644
  
  static void cls_bpf_walk(struct tcf_proto *tp, struct tcf_walker *arg,
 diff --git a/net/sched/cls_flower.c b/net/sched/cls_flower.c
-index b0f42e62dd76..f9c0d1e8d380 100644
+index eedd5786c084..dfd5856916bd 100644
 --- a/net/sched/cls_flower.c
 +++ b/net/sched/cls_flower.c
-@@ -2765,12 +2765,17 @@ nla_put_failure:
+@@ -2402,12 +2402,17 @@ static int fl_tmplt_dump(struct sk_buff *skb, struct net *net, void *tmplt_priv)
  	return -EMSGSIZE;
  }
  
@@ -186,12 +186,12 @@ index b0f42e62dd76..f9c0d1e8d380 100644
 +	}
  }
  
- static bool fl_delete_empty(struct tcf_proto *tp)
+ static struct tcf_proto_ops cls_fl_ops __read_mostly = {
 diff --git a/net/sched/cls_fw.c b/net/sched/cls_fw.c
-index c9496c920d6f..ec945294626a 100644
+index 4dab833f66cb..b6c36d60ffae 100644
 --- a/net/sched/cls_fw.c
 +++ b/net/sched/cls_fw.c
-@@ -419,12 +419,17 @@ nla_put_failure:
+@@ -432,12 +432,17 @@ static int fw_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -213,10 +213,10 @@ index c9496c920d6f..ec945294626a 100644
  
  static struct tcf_proto_ops cls_fw_ops __read_mostly = {
 diff --git a/net/sched/cls_matchall.c b/net/sched/cls_matchall.c
-index 7fc2eb62aa98..039cc86974f4 100644
+index 38c0a9f0f296..a75c230c67df 100644
 --- a/net/sched/cls_matchall.c
 +++ b/net/sched/cls_matchall.c
-@@ -393,12 +393,17 @@ nla_put_failure:
+@@ -391,12 +391,17 @@ static int mall_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -241,7 +241,7 @@ diff --git a/net/sched/cls_route.c b/net/sched/cls_route.c
 index 2d9e0b4484ea..6f8786b06bde 100644
 --- a/net/sched/cls_route.c
 +++ b/net/sched/cls_route.c
-@@ -641,12 +641,17 @@ nla_put_failure:
+@@ -641,12 +641,17 @@ static int route4_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -266,7 +266,7 @@ diff --git a/net/sched/cls_rsvp.h b/net/sched/cls_rsvp.h
 index 2f3c03b25d5d..c22624131949 100644
 --- a/net/sched/cls_rsvp.h
 +++ b/net/sched/cls_rsvp.h
-@@ -738,12 +738,17 @@ nla_put_failure:
+@@ -738,12 +738,17 @@ static int rsvp_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -291,7 +291,7 @@ diff --git a/net/sched/cls_tcindex.c b/net/sched/cls_tcindex.c
 index e573e5a5c794..3d4a1280352f 100644
 --- a/net/sched/cls_tcindex.c
 +++ b/net/sched/cls_tcindex.c
-@@ -654,12 +654,17 @@ nla_put_failure:
+@@ -654,12 +654,17 @@ static int tcindex_dump(struct net *net, struct tcf_proto *tp, void *fh,
  	return -1;
  }
  
@@ -313,10 +313,10 @@ index e573e5a5c794..3d4a1280352f 100644
  
  static struct tcf_proto_ops cls_tcindex_ops __read_mostly = {
 diff --git a/net/sched/cls_u32.c b/net/sched/cls_u32.c
-index a0e6fac613de..e15ff335953d 100644
+index c7727de5e073..0443ac3ecf1e 100644
 --- a/net/sched/cls_u32.c
 +++ b/net/sched/cls_u32.c
-@@ -1255,12 +1255,17 @@ static int u32_reoffload(struct tcf_proto *tp, bool add, flow_setup_cb_t *cb,
+@@ -1271,12 +1271,17 @@ static int u32_reoffload(struct tcf_proto *tp, bool add, tc_setup_cb_t *cb,
  	return 0;
  }
  
