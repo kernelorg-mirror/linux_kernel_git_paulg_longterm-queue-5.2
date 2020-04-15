@@ -1,4 +1,4 @@
-From 927d780ee371d7e121cea4fc7812f6ef2cea461c Mon Sep 17 00:00:00 2001
+From fd5133dc17d736aae1d75c985fd9cea925a6753b Mon Sep 17 00:00:00 2001
 From: Alex Sverdlin <alexander.sverdlin@nokia.com>
 Date: Wed, 8 Jan 2020 15:57:47 +0100
 Subject: [PATCH] ARM: 8950/1: ftrace/recordmcount: filter relocation types
@@ -81,10 +81,10 @@ Acked-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 
 diff --git a/scripts/recordmcount.c b/scripts/recordmcount.c
-index 612268eabef4..7225107a9aaf 100644
+index 8387a9bc064a..9660dc632b54 100644
 --- a/scripts/recordmcount.c
 +++ b/scripts/recordmcount.c
-@@ -38,6 +38,10 @@
+@@ -39,6 +39,10 @@
  #define R_AARCH64_ABS64	257
  #endif
  
@@ -95,7 +95,7 @@ index 612268eabef4..7225107a9aaf 100644
  static int fd_map;	/* File descriptor for file being modified. */
  static int mmap_failed; /* Boolean flag. */
  static char gpfx;	/* prefix for global symbol name (sometimes '_') */
-@@ -418,6 +422,18 @@ static char const *already_has_rel_mcount = "success"; /* our work here is done!
+@@ -414,6 +418,18 @@ is_mcounted_section_name(char const *const txtname)
  #define RECORD_MCOUNT_64
  #include "recordmcount.h"
  
@@ -114,14 +114,14 @@ index 612268eabef4..7225107a9aaf 100644
  /* 64-bit EM_MIPS has weird ELF64_Rela.r_info.
   * http://techpubs.sgi.com/library/manuals/4000/007-4658-001/pdf/007-4658-001.pdf
   * We interpret Table 29 Relocation Operation (Elf64_Rel, Elf64_Rela) [p.40]
-@@ -523,6 +539,7 @@ static int do_file(char const *const fname)
- 		altmcount = "__gnu_mcount_nc";
- 		make_nop = make_nop_arm;
- 		rel_type_nop = R_ARM_NONE;
-+		is_fake_mcount32 = arm_is_fake_mcount;
- 		gpfx = 0;
- 		break;
+@@ -515,6 +531,7 @@ do_file(char const *const fname)
+ 			 altmcount = "__gnu_mcount_nc";
+ 			 make_nop = make_nop_arm;
+ 			 rel_type_nop = R_ARM_NONE;
++			 is_fake_mcount32 = arm_is_fake_mcount;
+ 			 break;
  	case EM_AARCH64:
+ 			reltype = R_AARCH64_ABS64;
 -- 
 2.7.4
 
