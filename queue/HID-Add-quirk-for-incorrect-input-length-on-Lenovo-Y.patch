@@ -1,4 +1,4 @@
-From fd0913768701612fc2b8ab9c8a5c019133e8d978 Mon Sep 17 00:00:00 2001
+From 4b6809c50cf336d829ffc4f5f823a010cc5ce085 Mon Sep 17 00:00:00 2001
 From: Pavel Balan <admin@kryma.net>
 Date: Wed, 27 Nov 2019 03:23:29 +0000
 Subject: [PATCH] HID: Add quirk for incorrect input length on Lenovo Y720
@@ -35,10 +35,10 @@ Signed-off-by: Pavel Balan <admin@kryma.net>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 56fef74b9ec0..3a400ce603c4 100644
+index 6daa1617a698..c138a1f76e33 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -631,6 +631,7 @@
+@@ -630,6 +630,7 @@
  #define USB_VENDOR_ID_ITE               0x048d
  #define USB_DEVICE_ID_ITE_LENOVO_YOGA   0x8386
  #define USB_DEVICE_ID_ITE_LENOVO_YOGA2  0x8350
@@ -47,11 +47,11 @@ index 56fef74b9ec0..3a400ce603c4 100644
  #define USB_DEVICE_ID_ITE8595		0x8595
  
 diff --git a/drivers/hid/i2c-hid/i2c-hid-core.c b/drivers/hid/i2c-hid/i2c-hid-core.c
-index a358e61fbc82..009000c5d55c 100644
+index 44d6fcf46ffa..7a0f89aaf81b 100644
 --- a/drivers/hid/i2c-hid/i2c-hid-core.c
 +++ b/drivers/hid/i2c-hid/i2c-hid-core.c
-@@ -49,6 +49,8 @@
- #define I2C_HID_QUIRK_NO_IRQ_AFTER_RESET	BIT(1)
+@@ -52,6 +52,8 @@
+ #define I2C_HID_QUIRK_DELAY_AFTER_SLEEP		BIT(3)
  #define I2C_HID_QUIRK_BOGUS_IRQ			BIT(4)
  #define I2C_HID_QUIRK_RESET_ON_RESUME		BIT(5)
 +#define I2C_HID_QUIRK_BAD_INPUT_SIZE		BIT(6)
@@ -59,7 +59,7 @@ index a358e61fbc82..009000c5d55c 100644
  
  /* flags */
  #define I2C_HID_STARTED		0
-@@ -175,6 +177,8 @@ static const struct i2c_hid_quirks {
+@@ -189,6 +191,8 @@ static const struct i2c_hid_quirks {
  		 I2C_HID_QUIRK_BOGUS_IRQ },
  	{ USB_VENDOR_ID_ALPS_JP, HID_ANY_ID,
  		 I2C_HID_QUIRK_RESET_ON_RESUME },
@@ -68,7 +68,7 @@ index a358e61fbc82..009000c5d55c 100644
  	{ 0, 0 }
  };
  
-@@ -496,9 +500,15 @@ static void i2c_hid_get_input(struct i2c_hid *ihid)
+@@ -520,9 +524,15 @@ static void i2c_hid_get_input(struct i2c_hid *ihid)
  	}
  
  	if ((ret_size > size) || (ret_size < 2)) {
