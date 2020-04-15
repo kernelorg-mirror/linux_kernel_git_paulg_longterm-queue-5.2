@@ -1,4 +1,4 @@
-From 32c72165dbd0e246e69d16a3ad348a4851afd415 Mon Sep 17 00:00:00 2001
+From f8ef2d9486ca830f7f214b2bda745366e0bfe173 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Kadlecsik=20J=C3=B3zsef?= <kadlec@blackhole.kfki.hu>
 Date: Sun, 19 Jan 2020 22:06:49 +0100
 Subject: [PATCH] netfilter: ipset: use bitmap infrastructure completely
@@ -21,10 +21,10 @@ Signed-off-by: Jozsef Kadlecsik <kadlec@netfilter.org>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/include/linux/netfilter/ipset/ip_set.h b/include/linux/netfilter/ipset/ip_set.h
-index 4d8b1eaf7708..908d38dbcb91 100644
+index f5e03809cdb2..0d75c5c14d7a 100644
 --- a/include/linux/netfilter/ipset/ip_set.h
 +++ b/include/linux/netfilter/ipset/ip_set.h
-@@ -426,13 +426,6 @@ ip6addrptr(const struct sk_buff *skb, bool src, struct in6_addr *addr)
+@@ -445,13 +445,6 @@ ip6addrptr(const struct sk_buff *skb, bool src, struct in6_addr *addr)
  	       sizeof(*addr));
  }
  
@@ -35,14 +35,14 @@ index 4d8b1eaf7708..908d38dbcb91 100644
 -	return 4 * ((((b - a + 8) / 8) + 3) / 4);
 -}
 -
- /* How often should the gc be run by default */
- #define IPSET_GC_TIME			(3 * 60)
- 
+ #include <linux/netfilter/ipset/ip_set_timeout.h>
+ #include <linux/netfilter/ipset/ip_set_comment.h>
+ #include <linux/netfilter/ipset/ip_set_counter.h>
 diff --git a/net/netfilter/ipset/ip_set_bitmap_gen.h b/net/netfilter/ipset/ip_set_bitmap_gen.h
-index 077a2cb65fcb..26ab0e9612d8 100644
+index dc9fa0382291..ecb3d67b41bf 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_gen.h
 +++ b/net/netfilter/ipset/ip_set_bitmap_gen.h
-@@ -75,7 +75,7 @@ mtype_flush(struct ip_set *set)
+@@ -76,7 +76,7 @@ mtype_flush(struct ip_set *set)
  
  	if (set->extensions & IPSET_EXT_DESTROY)
  		mtype_ext_cleanup(set);
@@ -52,7 +52,7 @@ index 077a2cb65fcb..26ab0e9612d8 100644
  	set->ext_size = 0;
  }
 diff --git a/net/netfilter/ipset/ip_set_bitmap_ip.c b/net/netfilter/ipset/ip_set_bitmap_ip.c
-index abe8f77d7d23..0a2196f59106 100644
+index e3884b0cca91..6131a38eba41 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_ip.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_ip.c
 @@ -37,7 +37,7 @@ MODULE_ALIAS("ip_set_bitmap:ip");
@@ -73,7 +73,7 @@ index abe8f77d7d23..0a2196f59106 100644
  	if (!map->members)
  		return false;
  	map->first_ip = first_ip;
-@@ -322,7 +322,7 @@ bitmap_ip_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -310,7 +310,7 @@ bitmap_ip_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  	if (!map)
  		return -ENOMEM;
  
@@ -83,10 +83,10 @@ index abe8f77d7d23..0a2196f59106 100644
  	if (!init_map_ip(set, map, first_ip, last_ip,
  			 elements, hosts, netmask)) {
 diff --git a/net/netfilter/ipset/ip_set_bitmap_ipmac.c b/net/netfilter/ipset/ip_set_bitmap_ipmac.c
-index b618713297da..739e343efaf6 100644
+index cfe7b556775f..06d0fd4c9766 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_ipmac.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_ipmac.c
-@@ -42,7 +42,7 @@ enum {
+@@ -43,7 +43,7 @@ enum {
  
  /* Type structure */
  struct bitmap_ipmac {
@@ -95,7 +95,7 @@ index b618713297da..739e343efaf6 100644
  	u32 first_ip;		/* host byte order, included in range */
  	u32 last_ip;		/* host byte order, included in range */
  	u32 elements;		/* number of max elements in the set */
-@@ -299,7 +299,7 @@ static bool
+@@ -300,7 +300,7 @@ static bool
  init_map_ipmac(struct ip_set *set, struct bitmap_ipmac *map,
  	       u32 first_ip, u32 last_ip, u32 elements)
  {
@@ -104,7 +104,7 @@ index b618713297da..739e343efaf6 100644
  	if (!map->members)
  		return false;
  	map->first_ip = first_ip;
-@@ -360,7 +360,7 @@ bitmap_ipmac_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -361,7 +361,7 @@ bitmap_ipmac_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  	if (!map)
  		return -ENOMEM;
  
@@ -114,10 +114,10 @@ index b618713297da..739e343efaf6 100644
  	if (!init_map_ipmac(set, map, first_ip, last_ip, elements)) {
  		kfree(map);
 diff --git a/net/netfilter/ipset/ip_set_bitmap_port.c b/net/netfilter/ipset/ip_set_bitmap_port.c
-index 23d6095cb196..b49978dd810d 100644
+index d8c140553379..812ef41ff21a 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_port.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_port.c
-@@ -30,7 +30,7 @@ MODULE_ALIAS("ip_set_bitmap:port");
+@@ -31,7 +31,7 @@ MODULE_ALIAS("ip_set_bitmap:port");
  
  /* Type structure */
  struct bitmap_port {
@@ -126,7 +126,7 @@ index 23d6095cb196..b49978dd810d 100644
  	u16 first_port;		/* host byte order, included in range */
  	u16 last_port;		/* host byte order, included in range */
  	u32 elements;		/* number of max elements in the set */
-@@ -231,7 +231,7 @@ static bool
+@@ -205,7 +205,7 @@ static bool
  init_map_port(struct ip_set *set, struct bitmap_port *map,
  	      u16 first_port, u16 last_port)
  {
@@ -135,7 +135,7 @@ index 23d6095cb196..b49978dd810d 100644
  	if (!map->members)
  		return false;
  	map->first_port = first_port;
-@@ -271,7 +271,7 @@ bitmap_port_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -245,7 +245,7 @@ bitmap_port_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  		return -ENOMEM;
  
  	map->elements = elements;
