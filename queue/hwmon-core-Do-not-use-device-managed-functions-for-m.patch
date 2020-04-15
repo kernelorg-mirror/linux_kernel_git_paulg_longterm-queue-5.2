@@ -1,4 +1,4 @@
-From 3bf8bdcf3bada771eb12b57f2a30caee69e8ab8d Mon Sep 17 00:00:00 2001
+From 787a277429826eccee84c11bffdcbb63b85da112 Mon Sep 17 00:00:00 2001
 From: Guenter Roeck <linux@roeck-us.net>
 Date: Thu, 16 Jan 2020 10:44:17 -0800
 Subject: [PATCH] hwmon: (core) Do not use device managed functions for memory
@@ -28,7 +28,7 @@ Cc: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 
 diff --git a/drivers/hwmon/hwmon.c b/drivers/hwmon/hwmon.c
-index 1f3b30b085b9..d018b20089ec 100644
+index 05e120e01cb4..7dfb9c524b58 100644
 --- a/drivers/hwmon/hwmon.c
 +++ b/drivers/hwmon/hwmon.c
 @@ -51,6 +51,7 @@ struct hwmon_device_attribute {
@@ -219,8 +219,8 @@ index 1f3b30b085b9..d018b20089ec 100644
 +					err = hwmon_thermal_add_sensor(hdev, j);
  					if (err) {
  						device_unregister(hdev);
- 						/*
-@@ -667,7 +681,7 @@ __hwmon_device_register(struct device *dev, const char *name, void *drvdata,
+ 						goto ida_remove;
+@@ -661,7 +675,7 @@ __hwmon_device_register(struct device *dev, const char *name, void *drvdata,
  	return hdev;
  
  free_hwmon:
