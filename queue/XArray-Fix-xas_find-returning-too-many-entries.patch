@@ -1,4 +1,4 @@
-From c44aa5e8ab58b5f4cf473970ec784c3333496a2e Mon Sep 17 00:00:00 2001
+From 49841255e4509812d5f41bd5e93da4ee40550c7c Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Fri, 17 Jan 2020 22:13:21 -0500
 Subject: [PATCH] XArray: Fix xas_find returning too many entries
@@ -12,7 +12,7 @@ Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
 Cc: stable@vger.kernel.org
 
 diff --git a/lib/test_xarray.c b/lib/test_xarray.c
-index c8cc97ded0fa..55c14e8c8859 100644
+index 030034d5305a..03c3f42966ce 100644
 --- a/lib/test_xarray.c
 +++ b/lib/test_xarray.c
 @@ -2,6 +2,7 @@
@@ -45,7 +45,7 @@ index c8cc97ded0fa..55c14e8c8859 100644
  #endif
  }
 diff --git a/lib/xarray.c b/lib/xarray.c
-index 03300a0d6425..1d9fab7db8da 100644
+index 21b7e551bd4f..47e17d46e5f8 100644
 --- a/lib/xarray.c
 +++ b/lib/xarray.c
 @@ -1,7 +1,8 @@
@@ -58,16 +58,16 @@ index 03300a0d6425..1d9fab7db8da 100644
   * Author: Matthew Wilcox <willy@infradead.org>
   */
  
-@@ -1083,6 +1084,8 @@ void *xas_find(struct xa_state *xas, unsigned long max)
+@@ -1081,6 +1082,8 @@ void *xas_find(struct xa_state *xas, unsigned long max)
  
- 	if (xas_error(xas) || xas->xa_node == XAS_BOUNDS)
+ 	if (xas_error(xas))
  		return NULL;
 +	if (xas->xa_index > max)
 +		return set_bounds(xas);
  
  	if (!xas->xa_node) {
  		xas->xa_index = 1;
-@@ -1152,6 +1155,8 @@ void *xas_find_marked(struct xa_state *xas, unsigned long max, xa_mark_t mark)
+@@ -1150,6 +1153,8 @@ void *xas_find_marked(struct xa_state *xas, unsigned long max, xa_mark_t mark)
  
  	if (xas_error(xas))
  		return NULL;
@@ -76,7 +76,7 @@ index 03300a0d6425..1d9fab7db8da 100644
  
  	if (!xas->xa_node) {
  		xas->xa_index = 1;
-@@ -1869,7 +1874,8 @@ void *xa_find_after(struct xarray *xa, unsigned long *indexp,
+@@ -1867,7 +1872,8 @@ void *xa_find_after(struct xarray *xa, unsigned long *indexp,
  			entry = xas_find_marked(&xas, max, filter);
  		else
  			entry = xas_find(&xas, max);
