@@ -1,4 +1,4 @@
-From 45745363336ebc99424668ddf9e927f83b2d828f Mon Sep 17 00:00:00 2001
+From 2c7a810d1cf42580665c428f170457e103881122 Mon Sep 17 00:00:00 2001
 From: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Date: Thu, 6 Jun 2019 10:47:33 +0300
 Subject: [PATCH] iwlwifi: mvm: remove the d0i3 entry/exit flow
@@ -7,9 +7,10 @@ commit 45745363336ebc99424668ddf9e927f83b2d828f upstream.
 
 Signed-off-by: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/d3.c b/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
-index 7493cae70ea6..2ddc6cc56d1d 100644
+index 74a33c91ca20..ac4d15ef35d8 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
 @@ -1118,37 +1118,12 @@ static int __iwl_mvm_suspend(struct ieee80211_hw *hw,
@@ -163,7 +164,7 @@ index 7493cae70ea6..2ddc6cc56d1d 100644
  	mvm->trans->system_pm_mode = IWL_PLAT_PM_MODE_DISABLED;
  
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index d0cd992bf532..394662cdd700 100644
+index b1b276dc1f46..38b1921876cb 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 @@ -1128,19 +1128,6 @@ static int iwl_mvm_mac_start(struct ieee80211_hw *hw)
@@ -195,10 +196,10 @@ index d0cd992bf532..394662cdd700 100644
  	flush_work(&mvm->add_stream_wk);
  
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-index 6a79b6c49cd5..2cf5d31ad3ed 100644
+index 99abcc978774..bc256ff98577 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-@@ -1017,12 +1017,7 @@ struct iwl_mvm {
+@@ -1014,12 +1014,7 @@ struct iwl_mvm {
  
  	/* d0i3 */
  	u8 d0i3_ap_sta_id;
@@ -212,7 +213,7 @@ index 6a79b6c49cd5..2cf5d31ad3ed 100644
  	wait_queue_head_t rx_sync_waitq;
  
  	/* BT-Coex */
-@@ -1290,19 +1285,6 @@ static inline bool iwl_mvm_is_short_beacon_notif_supported(struct iwl_mvm *mvm)
+@@ -1282,19 +1277,6 @@ static inline bool iwl_mvm_is_short_beacon_notif_supported(struct iwl_mvm *mvm)
  			  IWL_UCODE_TLV_API_SHORT_BEACON_NOTIF);
  }
  
@@ -232,7 +233,7 @@ index 6a79b6c49cd5..2cf5d31ad3ed 100644
  static inline bool iwl_mvm_is_dqa_data_queue(struct iwl_mvm *mvm, u8 queue)
  {
  	return (queue >= IWL_MVM_DQA_MIN_DATA_QUEUE) &&
-@@ -1824,9 +1806,6 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
+@@ -1815,9 +1797,6 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
  				     struct ieee80211_vif *vif,
  				     bool host_awake,
  				     u32 cmd_flags);
@@ -242,7 +243,7 @@ index 6a79b6c49cd5..2cf5d31ad3ed 100644
  void iwl_mvm_set_last_nonqos_seq(struct iwl_mvm *mvm,
  				 struct ieee80211_vif *vif);
  #else
-@@ -1838,12 +1817,6 @@ static inline int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
+@@ -1829,12 +1808,6 @@ static inline int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
  	return 0;
  }
  
@@ -255,7 +256,7 @@ index 6a79b6c49cd5..2cf5d31ad3ed 100644
  static inline void
  iwl_mvm_set_last_nonqos_seq(struct iwl_mvm *mvm, struct ieee80211_vif *vif)
  {
-@@ -1857,12 +1830,6 @@ int iwl_mvm_send_proto_offload(struct iwl_mvm *mvm,
+@@ -1848,12 +1821,6 @@ int iwl_mvm_send_proto_offload(struct iwl_mvm *mvm,
  			       bool offload_ns,
  			       u32 cmd_flags);
  
@@ -269,10 +270,10 @@ index 6a79b6c49cd5..2cf5d31ad3ed 100644
  int iwl_mvm_send_bt_init_conf(struct iwl_mvm *mvm);
  void iwl_mvm_rx_bt_coex_notif(struct iwl_mvm *mvm,
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/ops.c b/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
-index e9b0aee38f35..efd694fd8b79 100644
+index 531ecf15abe3..f82a60ec4540 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
-@@ -516,9 +516,6 @@ static const struct iwl_hcmd_arr iwl_mvm_groups[] = {
+@@ -514,9 +514,6 @@ static const struct iwl_hcmd_arr iwl_mvm_groups[] = {
  
  /* this forward declaration can avoid to export the function */
  static void iwl_mvm_async_handlers_wk(struct work_struct *wk);
@@ -282,7 +283,7 @@ index e9b0aee38f35..efd694fd8b79 100644
  
  static u32 iwl_mvm_min_backoff(struct iwl_mvm *mvm)
  {
-@@ -695,7 +692,6 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
+@@ -692,7 +689,6 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
  	mvm->drop_bcn_ap_mode = true;
  
  	mutex_init(&mvm->mutex);
@@ -290,7 +291,7 @@ index e9b0aee38f35..efd694fd8b79 100644
  	spin_lock_init(&mvm->async_handlers_lock);
  	INIT_LIST_HEAD(&mvm->time_event_list);
  	INIT_LIST_HEAD(&mvm->aux_roc_te_list);
-@@ -705,15 +701,11 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
+@@ -702,15 +698,11 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
  
  	INIT_WORK(&mvm->async_handlers_wk, iwl_mvm_async_handlers_wk);
  	INIT_WORK(&mvm->roc_done_wk, iwl_mvm_roc_done_wk);
@@ -306,7 +307,7 @@ index e9b0aee38f35..efd694fd8b79 100644
  	init_waitqueue_head(&mvm->rx_sync_waitq);
  
  	atomic_set(&mvm->queue_sync_counter, 0);
-@@ -909,7 +901,6 @@ static void iwl_op_mode_mvm_stop(struct iwl_op_mode *op_mode)
+@@ -906,7 +898,6 @@ static void iwl_op_mode_mvm_stop(struct iwl_op_mode *op_mode)
  
  	iwl_fw_runtime_free(&mvm->fwrt);
  	mutex_destroy(&mvm->mutex);
@@ -314,7 +315,7 @@ index e9b0aee38f35..efd694fd8b79 100644
  
  	ieee80211_free_hw(mvm->hw);
  }
-@@ -1337,346 +1328,6 @@ static void iwl_mvm_cmd_queue_full(struct iwl_op_mode *op_mode)
+@@ -1335,346 +1326,6 @@ static void iwl_mvm_cmd_queue_full(struct iwl_op_mode *op_mode)
  	iwl_mvm_nic_restart(mvm, true);
  }
  
@@ -661,7 +662,7 @@ index e9b0aee38f35..efd694fd8b79 100644
  #define IWL_MVM_COMMON_OPS					\
  	/* these could be differentiated */			\
  	.async_cb = iwl_mvm_async_cb,				\
-@@ -1687,7 +1338,6 @@ int iwl_mvm_exit_d0i3(struct iwl_op_mode *op_mode)
+@@ -1685,7 +1336,6 @@ int iwl_mvm_exit_d0i3(struct iwl_op_mode *op_mode)
  	.nic_error = iwl_mvm_nic_error,				\
  	.cmd_queue_full = iwl_mvm_cmd_queue_full,		\
  	.nic_config = iwl_mvm_nic_config,			\

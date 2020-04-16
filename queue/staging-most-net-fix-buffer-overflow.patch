@@ -1,4 +1,4 @@
-From 4d1356ac12f4d5180d0df345d85ff0ee42b89c72 Mon Sep 17 00:00:00 2001
+From 9beecb18e4b2ed50868edf85baad83d9455c0f01 Mon Sep 17 00:00:00 2001
 From: Andrey Shvetsov <andrey.shvetsov@k2l.de>
 Date: Thu, 16 Jan 2020 18:22:39 +0100
 Subject: [PATCH] staging: most: net: fix buffer overflow
@@ -23,12 +23,13 @@ Signed-off-by: Andrey Shvetsov <andrey.shvetsov@k2l.de>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200116172238.6046-1-andrey.shvetsov@microchip.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/most/net/net.c b/drivers/staging/most/net/net.c
-index 8218c9a06cb5..5547e36e09de 100644
+index c8a64e209027..cc680c08c342 100644
 --- a/drivers/staging/most/net/net.c
 +++ b/drivers/staging/most/net/net.c
-@@ -82,6 +82,11 @@ static int skb_to_mamac(const struct sk_buff *skb, struct mbo *mbo)
+@@ -81,6 +81,11 @@ static int skb_to_mamac(const struct sk_buff *skb, struct mbo *mbo)
  	unsigned int payload_len = skb->len - ETH_HLEN;
  	unsigned int mdp_len = payload_len + MDP_HDR_LEN;
  
@@ -40,7 +41,7 @@ index 8218c9a06cb5..5547e36e09de 100644
  	if (mbo->buffer_length < mdp_len) {
  		pr_err("drop: too small buffer! (%d for %d)\n",
  		       mbo->buffer_length, mdp_len);
-@@ -129,6 +134,11 @@ static int skb_to_mep(const struct sk_buff *skb, struct mbo *mbo)
+@@ -128,6 +133,11 @@ static int skb_to_mep(const struct sk_buff *skb, struct mbo *mbo)
  	u8 *buff = mbo->virt_address;
  	unsigned int mep_len = skb->len + MEP_HDR_LEN;
  

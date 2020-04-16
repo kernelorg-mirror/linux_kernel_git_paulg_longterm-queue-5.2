@@ -1,4 +1,4 @@
-From 19b61392c5a852b4e8a0bf35aecb969983c5932d Mon Sep 17 00:00:00 2001
+From aba92fc854a6b16bbc252a11e63ec84f76dbde83 Mon Sep 17 00:00:00 2001
 From: "wuxu.wu" <wuxu.wu@huawei.com>
 Date: Wed, 1 Jan 2020 11:39:41 +0800
 Subject: [PATCH] spi: spi-dw: Add lock protect dw_spi rx/tx to prevent
@@ -37,9 +37,10 @@ instructions may out of order.
 Signed-off-by: wuxu.wu <wuxu.wu@huawei.com>
 Link: https://lore.kernel.org/r/1577849981-31489-1-git-send-email-wuxu.wu@huawei.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index 9387f60eb496..c547ae38ed69 100644
+index 45972056ed8c..11cac7e10663 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
 @@ -172,9 +172,11 @@ static inline u32 rx_max(struct dw_spi *dws)
@@ -103,7 +104,7 @@ index 9387f60eb496..c547ae38ed69 100644
  
  	spi_enable_chip(dws, 0);
  
-@@ -470,6 +478,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
+@@ -471,6 +479,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
  	dws->type = SSI_MOTO_SPI;
  	dws->dma_inited = 0;
  	dws->dma_addr = (dma_addr_t)(dws->paddr + DW_SPI_DR);
@@ -112,10 +113,10 @@ index 9387f60eb496..c547ae38ed69 100644
  	spi_controller_set_devdata(master, dws);
  
 diff --git a/drivers/spi/spi-dw.h b/drivers/spi/spi-dw.h
-index 38c7de1f0aa9..1bf5713e047d 100644
+index c9c15881e982..f3a2f157a2b1 100644
 --- a/drivers/spi/spi-dw.h
 +++ b/drivers/spi/spi-dw.h
-@@ -119,6 +119,7 @@ struct dw_spi {
+@@ -120,6 +120,7 @@ struct dw_spi {
  	size_t			len;
  	void			*tx;
  	void			*tx_end;

@@ -1,4 +1,4 @@
-From 3e1221acf6a8f8595b5ce354bab4327a69d54d18 Mon Sep 17 00:00:00 2001
+From ef4b07f3e631af5af9f626d6734e36b5c3789afc Mon Sep 17 00:00:00 2001
 From: Jisheng Zhang <Jisheng.Zhang@synaptics.com>
 Date: Fri, 3 Apr 2020 10:23:29 +0800
 Subject: [PATCH] net: stmmac: dwmac1000: fix out-of-bounds mac address reg
@@ -16,9 +16,10 @@ if (addr < perfect_addr_number)
 Fixes: 9463c4455900 ("net: stmmac: dwmac1000: Clear unused address entries")
 Signed-off-by: Jisheng Zhang <Jisheng.Zhang@synaptics.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac1000_core.c b/drivers/net/ethernet/stmicro/stmmac/dwmac1000_core.c
-index 542784300620..efc6ec1b8027 100644
+index 54f4ffb36d60..26bb1c15de1b 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac1000_core.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac1000_core.c
 @@ -207,7 +207,7 @@ static void dwmac1000_set_filter(struct mac_device_info *hw,

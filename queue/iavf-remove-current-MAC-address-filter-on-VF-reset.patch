@@ -1,4 +1,4 @@
-From 9e05229190380f6b8f702da39aaeb97a0fc80dc3 Mon Sep 17 00:00:00 2001
+From 194257f25dffea5042fa1820760e030fb93e0f07 Mon Sep 17 00:00:00 2001
 From: Stefan Assmann <sassmann@kpanic.de>
 Date: Tue, 17 Dec 2019 11:29:23 +0100
 Subject: [PATCH] iavf: remove current MAC address filter on VF reset
@@ -39,9 +39,10 @@ superfluous for the administratively set MAC case.
 Signed-off-by: Stefan Assmann <sassmann@kpanic.de>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/iavf/iavf.h b/drivers/net/ethernet/intel/iavf/iavf.h
-index 29de3ae96ef2..bd1b1ed323f4 100644
+index 272d76b733aa..4df14be14ce3 100644
 --- a/drivers/net/ethernet/intel/iavf/iavf.h
 +++ b/drivers/net/ethernet/intel/iavf/iavf.h
 @@ -415,4 +415,6 @@ void iavf_enable_channels(struct iavf_adapter *adapter);
@@ -52,10 +53,10 @@ index 29de3ae96ef2..bd1b1ed323f4 100644
 +					const u8 *macaddr);
  #endif /* _IAVF_H_ */
 diff --git a/drivers/net/ethernet/intel/iavf/iavf_main.c b/drivers/net/ethernet/intel/iavf/iavf_main.c
-index 821987da5698..8e16be960e96 100644
+index eeaa9125f25e..cd89cf39f984 100644
 --- a/drivers/net/ethernet/intel/iavf/iavf_main.c
 +++ b/drivers/net/ethernet/intel/iavf/iavf_main.c
-@@ -743,9 +743,8 @@ iavf_mac_filter *iavf_find_filter(struct iavf_adapter *adapter,
+@@ -761,9 +761,8 @@ iavf_mac_filter *iavf_find_filter(struct iavf_adapter *adapter,
   *
   * Returns ptr to the filter object or NULL when no memory available.
   **/
@@ -67,7 +68,7 @@ index 821987da5698..8e16be960e96 100644
  {
  	struct iavf_mac_filter *f;
  
-@@ -2065,9 +2064,9 @@ static void iavf_reset_task(struct work_struct *work)
+@@ -1825,9 +1824,9 @@ static void iavf_reset_task(struct work_struct *work)
  	struct virtchnl_vf_resource *vfres = adapter->vf_res;
  	struct net_device *netdev = adapter->netdev;
  	struct iavf_hw *hw = &adapter->hw;
@@ -78,7 +79,7 @@ index 821987da5698..8e16be960e96 100644
  	u32 reg_val;
  	int i = 0, err;
  	bool running;
-@@ -2181,6 +2180,16 @@ continue_reset:
+@@ -1941,6 +1940,16 @@ static void iavf_reset_task(struct work_struct *work)
  
  	spin_lock_bh(&adapter->mac_vlan_list_lock);
  
@@ -96,10 +97,10 @@ index 821987da5698..8e16be960e96 100644
  	list_for_each_entry(f, &adapter->mac_filter_list, list) {
  		f->add = true;
 diff --git a/drivers/net/ethernet/intel/iavf/iavf_virtchnl.c b/drivers/net/ethernet/intel/iavf/iavf_virtchnl.c
-index c46770eba320..1ab9cb339acb 100644
+index e64751da0921..418890a9b551 100644
 --- a/drivers/net/ethernet/intel/iavf/iavf_virtchnl.c
 +++ b/drivers/net/ethernet/intel/iavf/iavf_virtchnl.c
-@@ -1359,6 +1359,9 @@ void iavf_virtchnl_completion(struct iavf_adapter *adapter,
+@@ -1357,6 +1357,9 @@ void iavf_virtchnl_completion(struct iavf_adapter *adapter,
  			ether_addr_copy(netdev->perm_addr,
  					adapter->hw.mac.addr);
  		}

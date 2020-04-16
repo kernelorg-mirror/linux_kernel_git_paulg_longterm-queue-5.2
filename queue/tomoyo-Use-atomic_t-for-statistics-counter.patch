@@ -1,4 +1,4 @@
-From a8772fad0172aeae339144598b809fd8d4823331 Mon Sep 17 00:00:00 2001
+From 0be58e49ef4d194d2400248012bf4e25c5add262 Mon Sep 17 00:00:00 2001
 From: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Date: Thu, 2 Jan 2020 12:53:49 +0900
 Subject: [PATCH] tomoyo: Use atomic_t for statistics counter
@@ -13,12 +13,13 @@ was updated, convert to atomic_t because this is not a hot path.
 
 Reported-by: syzbot <syzbot+efea72d4a0a1d03596cd@syzkaller.appspotmail.com>
 Signed-off-by: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/tomoyo/common.c b/security/tomoyo/common.c
-index c36bafbcd77e..1b467381986f 100644
+index dd3d5942e669..adedd4dfb2be 100644
 --- a/security/tomoyo/common.c
 +++ b/security/tomoyo/common.c
-@@ -2322,9 +2322,9 @@ static const char * const tomoyo_memory_headers[TOMOYO_MAX_MEMORY_STAT] = {
+@@ -2320,9 +2320,9 @@ static const char * const tomoyo_memory_headers[TOMOYO_MAX_MEMORY_STAT] = {
  	[TOMOYO_MEMORY_QUERY]  = "query message:",
  };
  
@@ -30,7 +31,7 @@ index c36bafbcd77e..1b467381986f 100644
  static time64_t tomoyo_stat_modified[TOMOYO_MAX_POLICY_STAT];
  
  /**
-@@ -2336,10 +2336,7 @@ static time64_t tomoyo_stat_modified[TOMOYO_MAX_POLICY_STAT];
+@@ -2334,10 +2334,7 @@ static time64_t tomoyo_stat_modified[TOMOYO_MAX_POLICY_STAT];
   */
  void tomoyo_update_stat(const u8 index)
  {
@@ -42,7 +43,7 @@ index c36bafbcd77e..1b467381986f 100644
  	tomoyo_stat_modified[index] = ktime_get_real_seconds();
  }
  
-@@ -2360,7 +2357,7 @@ static void tomoyo_read_stat(struct tomoyo_io_buffer *head)
+@@ -2358,7 +2355,7 @@ static void tomoyo_read_stat(struct tomoyo_io_buffer *head)
  	for (i = 0; i < TOMOYO_MAX_POLICY_STAT; i++) {
  		tomoyo_io_printf(head, "Policy %-30s %10u",
  				 tomoyo_policy_headers[i],

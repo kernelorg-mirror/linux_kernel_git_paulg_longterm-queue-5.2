@@ -1,4 +1,4 @@
-From 11eb85ec42dc8c7a7ec519b90ccf2eeae9409de8 Mon Sep 17 00:00:00 2001
+From cbd7ef980dc3b20278d2925343d6ac486d8f0c3c Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 15 Jan 2020 20:49:04 +0300
 Subject: [PATCH] Bluetooth: Fix race condition in hci_release_sock()
@@ -15,12 +15,13 @@ after free.
 Reported-by: syzbot+eba992608adf3d796bcc@syzkaller.appspotmail.com
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Johan Hedberg <johan.hedberg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_sock.c b/net/bluetooth/hci_sock.c
-index 5756b124c2cb..9c4a093f8960 100644
+index d32077b28433..8159b344deef 100644
 --- a/net/bluetooth/hci_sock.c
 +++ b/net/bluetooth/hci_sock.c
-@@ -839,6 +839,8 @@ static int hci_sock_release(struct socket *sock)
+@@ -831,6 +831,8 @@ static int hci_sock_release(struct socket *sock)
  	if (!sk)
  		return 0;
  
@@ -29,7 +30,7 @@ index 5756b124c2cb..9c4a093f8960 100644
  	switch (hci_pi(sk)->channel) {
  	case HCI_CHANNEL_MONITOR:
  		atomic_dec(&monitor_promisc);
-@@ -886,6 +888,7 @@ static int hci_sock_release(struct socket *sock)
+@@ -878,6 +880,7 @@ static int hci_sock_release(struct socket *sock)
  	skb_queue_purge(&sk->sk_receive_queue);
  	skb_queue_purge(&sk->sk_write_queue);
  

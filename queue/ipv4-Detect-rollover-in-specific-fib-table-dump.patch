@@ -1,4 +1,4 @@
-From 9827c0634e461703abf81e8cc8b7adf5da5886d0 Mon Sep 17 00:00:00 2001
+From 7d4c6d5f5887e3978a6c80a332789c6c0300aed1 Mon Sep 17 00:00:00 2001
 From: David Ahern <dsahern@gmail.com>
 Date: Fri, 10 Jan 2020 09:03:58 -0800
 Subject: [PATCH] ipv4: Detect rollover in specific fib table dump
@@ -22,12 +22,13 @@ Fixes: effe67926624 ("net: Enable kernel side filtering of route dumps")
 Reported-by: Sven-Haegar Koch <haegar@sdinet.de>
 Signed-off-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_trie.c b/net/ipv4/fib_trie.c
-index b9df9c09b84e..195469a13371 100644
+index 868c74771fa9..e6261756057f 100644
 --- a/net/ipv4/fib_trie.c
 +++ b/net/ipv4/fib_trie.c
-@@ -2193,6 +2193,12 @@ int fib_table_dump(struct fib_table *tb, struct sk_buff *skb,
+@@ -2067,6 +2067,12 @@ int fib_table_dump(struct fib_table *tb, struct sk_buff *skb,
  	int count = cb->args[2];
  	t_key key = cb->args[3];
  

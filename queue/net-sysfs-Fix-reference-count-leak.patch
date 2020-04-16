@@ -1,4 +1,4 @@
-From cb626bf566eb4433318d35681286c494f04fedcc Mon Sep 17 00:00:00 2001
+From e3d57c17f8280b2c782ef0254c0d7439a0b76caf Mon Sep 17 00:00:00 2001
 From: Jouni Hogander <jouni.hogander@unikie.com>
 Date: Mon, 20 Jan 2020 09:51:03 +0200
 Subject: [PATCH] net-sysfs: Fix reference count leak
@@ -76,12 +76,13 @@ Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Cc: Lukas Bulwahn <lukas.bulwahn@gmail.com>
 Signed-off-by: Jouni Hogander <jouni.hogander@unikie.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 7e885d069707..e82e9b82dfd9 100644
+index 068365f1cd85..73fde53e4d7b 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -9302,8 +9302,10 @@ int register_netdevice(struct net_device *dev)
+@@ -8930,8 +8930,10 @@ int register_netdevice(struct net_device *dev)
  		goto err_uninit;
  
  	ret = netdev_register_kobject(dev);

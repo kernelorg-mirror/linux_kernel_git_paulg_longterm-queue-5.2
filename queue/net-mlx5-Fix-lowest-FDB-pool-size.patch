@@ -1,4 +1,4 @@
-From 93b8a7ecb7287cc9b0196f12a25b57c2462d11dc Mon Sep 17 00:00:00 2001
+From a2169ecb7ba4e1aff762e01d7fa00daf0e0e5419 Mon Sep 17 00:00:00 2001
 From: Paul Blakey <paulb@mellanox.com>
 Date: Tue, 31 Dec 2019 17:04:15 +0200
 Subject: [PATCH] net/mlx5: Fix lowest FDB pool size
@@ -17,12 +17,13 @@ Fixes: e52c28024008 ("net/mlx5: E-Switch, Add chains and priorities")
 Signed-off-by: Paul Blakey <paulb@mellanox.com>
 Reviewed-by: Roi Dayan <roid@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/eswitch_offloads.c b/drivers/net/ethernet/mellanox/mlx5/core/eswitch_offloads.c
-index 243a5440867e..b8fe44ea44c3 100644
+index aa093c8a498b..777658070d13 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/eswitch_offloads.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/eswitch_offloads.c
-@@ -866,7 +866,7 @@ out:
+@@ -759,7 +759,7 @@ static int esw_add_fdb_miss_rule(struct mlx5_eswitch *esw)
   */
  #define ESW_SIZE (16 * 1024 * 1024)
  const unsigned int ESW_POOLS[4] = { 4 * 1024 * 1024, 1 * 1024 * 1024,

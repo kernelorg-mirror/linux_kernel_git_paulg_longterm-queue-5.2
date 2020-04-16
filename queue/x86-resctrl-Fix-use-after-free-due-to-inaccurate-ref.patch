@@ -1,4 +1,4 @@
-From 074fadee59ee7a9d2b216e9854bd4efb5dad679f Mon Sep 17 00:00:00 2001
+From 8b21325429dceae8001af3ab249a04a6f3c4cfbb Mon Sep 17 00:00:00 2001
 From: Xiaochen Shen <xiaochen.shen@intel.com>
 Date: Thu, 9 Jan 2020 00:28:04 +0800
 Subject: [PATCH] x86/resctrl: Fix use-after-free due to inaccurate refcount of
@@ -96,12 +96,13 @@ Reviewed-by: Tony Luck <tony.luck@intel.com>
 Acked-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/1578500886-21771-3-git-send-email-xiaochen.shen@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index 23904ab55c65..caab397287ff 100644
+index 3ed7cbce8aa2..12131f7c33b6 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-@@ -2960,13 +2960,13 @@ static int rdtgroup_rmdir_ctrl(struct kernfs_node *kn, struct rdtgroup *rdtgrp,
+@@ -2961,13 +2961,13 @@ static int rdtgroup_rmdir_ctrl(struct kernfs_node *kn, struct rdtgroup *rdtgrp,
  	closid_free(rdtgrp->closid);
  	free_rmid(rdtgrp->mon.rmid);
  

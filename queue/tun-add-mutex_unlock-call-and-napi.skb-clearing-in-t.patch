@@ -1,4 +1,4 @@
-From 1efba987c48629c0c64703bb4ea76ca1a3771d17 Mon Sep 17 00:00:00 2001
+From 47a481532966d904cc890ef7163faf84898bb3aa Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 22 Jan 2020 09:07:35 -0800
 Subject: [PATCH] tun: add mutex_unlock() call and napi.skb clearing in
@@ -23,12 +23,13 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Petar Penkov <ppenkov@google.com>
 Cc: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/tun.c b/drivers/net/tun.c
-index 683d371e6e82..35e884a8242d 100644
+index 34b0e1416525..bead09f37ebd 100644
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -1936,6 +1936,10 @@ drop:
+@@ -1937,6 +1937,10 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
  			if (ret != XDP_PASS) {
  				rcu_read_unlock();
  				local_bh_enable();

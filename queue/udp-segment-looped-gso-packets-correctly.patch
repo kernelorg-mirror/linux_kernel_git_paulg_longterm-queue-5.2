@@ -1,4 +1,4 @@
-From 6cd021a58c18a1731f7e47f83e172c0c302d65e5 Mon Sep 17 00:00:00 2001
+From bbac07b46d9e372a4faf78fca7c7df0449acd086 Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Mon, 27 Jan 2020 15:40:31 -0500
 Subject: [PATCH] udp: segment looped gso packets correctly
@@ -22,9 +22,10 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Fixes: cf329aa42b66 ("udp: cope with UDP GRO packet misdirection")
 Signed-off-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/udp.h b/include/net/udp.h
-index 44e0e52b585c..4a180f2a13e3 100644
+index 79d141d2103b..3c1ffa95e733 100644
 --- a/include/net/udp.h
 +++ b/include/net/udp.h
 @@ -476,6 +476,9 @@ static inline struct sk_buff *udp_rcv_segment(struct sock *sk,

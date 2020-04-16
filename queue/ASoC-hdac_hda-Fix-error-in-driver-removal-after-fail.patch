@@ -1,4 +1,4 @@
-From 552b1a85da9f63856e7e341b81c16e0e078204f1 Mon Sep 17 00:00:00 2001
+From 55e901c53de8ac4ca5c81318baeb3dd6cce0b505 Mon Sep 17 00:00:00 2001
 From: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Date: Fri, 10 Jan 2020 17:57:51 -0600
 Subject: [PATCH] ASoC: hdac_hda: Fix error in driver removal after failed
@@ -32,12 +32,13 @@ Signed-off-by: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20200110235751.3404-9-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/codecs/hdac_hda.c b/sound/soc/codecs/hdac_hda.c
-index 6803d39e09a5..43110151e928 100644
+index 4570f662fb48..d78f4d856aaf 100644
 --- a/sound/soc/codecs/hdac_hda.c
 +++ b/sound/soc/codecs/hdac_hda.c
-@@ -588,7 +588,9 @@ static int hdac_hda_dev_remove(struct hdac_device *hdev)
+@@ -498,7 +498,9 @@ static int hdac_hda_dev_remove(struct hdac_device *hdev)
  	struct hdac_hda_priv *hda_pvt;
  
  	hda_pvt = dev_get_drvdata(&hdev->dev);

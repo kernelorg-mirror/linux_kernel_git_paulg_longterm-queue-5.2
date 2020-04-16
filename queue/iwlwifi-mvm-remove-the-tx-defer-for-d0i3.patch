@@ -1,4 +1,4 @@
-From 4d4183c45e677f28d1c8a956093658613ed7b97f Mon Sep 17 00:00:00 2001
+From 0a6ec065eb4c1a4e5559e649ba966781b0c44c4d Mon Sep 17 00:00:00 2001
 From: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Date: Thu, 6 Jun 2019 10:41:17 +0300
 Subject: [PATCH] iwlwifi: mvm: remove the tx defer for d0i3
@@ -9,9 +9,10 @@ This is not needed anymore
 
 Signed-off-by: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index c17f769b3451..d0cd992bf532 100644
+index ffa57e70420a..b1b276dc1f46 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 @@ -742,42 +742,6 @@ int iwl_mvm_mac_setup_register(struct iwl_mvm *mvm)
@@ -88,10 +89,10 @@ index c17f769b3451..d0cd992bf532 100644
  	if (ret)
  		IWL_ERR(mvm, "Failed to update quotas after restart (%d)\n",
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-index 245e8c721102..6a79b6c49cd5 100644
+index 7db0d6458473..99abcc978774 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-@@ -1019,12 +1019,9 @@ struct iwl_mvm {
+@@ -1016,12 +1016,9 @@ struct iwl_mvm {
  	u8 d0i3_ap_sta_id;
  	bool d0i3_offloading;
  	struct work_struct d0i3_exit_work;
@@ -104,7 +105,7 @@ index 245e8c721102..6a79b6c49cd5 100644
  	wait_queue_head_t d0i3_exit_waitq;
  	wait_queue_head_t rx_sync_waitq;
  
-@@ -1861,7 +1858,6 @@ int iwl_mvm_send_proto_offload(struct iwl_mvm *mvm,
+@@ -1852,7 +1849,6 @@ int iwl_mvm_send_proto_offload(struct iwl_mvm *mvm,
  			       u32 cmd_flags);
  
  #ifdef CONFIG_PM
@@ -113,10 +114,10 @@ index 245e8c721102..6a79b6c49cd5 100644
  int iwl_mvm_exit_d0i3(struct iwl_op_mode *op_mode);
  int _iwl_mvm_exit_d0i3(struct iwl_mvm *mvm);
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/ops.c b/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
-index 255b402f7b19..e9b0aee38f35 100644
+index ae9ced8757bd..531ecf15abe3 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/ops.c
-@@ -713,8 +713,6 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
+@@ -710,8 +710,6 @@ iwl_op_mode_mvm_start(struct iwl_trans *trans, const struct iwl_cfg *cfg,
  	INIT_WORK(&mvm->add_stream_wk, iwl_mvm_add_new_dqa_stream_wk);
  	INIT_LIST_HEAD(&mvm->add_stream_txqs);
  
@@ -125,7 +126,7 @@ index 255b402f7b19..e9b0aee38f35 100644
  	init_waitqueue_head(&mvm->d0i3_exit_waitq);
  	init_waitqueue_head(&mvm->rx_sync_waitq);
  
-@@ -1590,62 +1588,6 @@ static void iwl_mvm_d0i3_exit_work_iter(void *_data, u8 *mac,
+@@ -1588,62 +1586,6 @@ static void iwl_mvm_d0i3_exit_work_iter(void *_data, u8 *mac,
  		iwl_mvm_d0i3_update_keys(data->mvm, vif, data->status);
  }
  
@@ -188,7 +189,7 @@ index 255b402f7b19..e9b0aee38f35 100644
  static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
  {
  	struct iwl_mvm *mvm = container_of(wk, struct iwl_mvm, d0i3_exit_work);
-@@ -1655,7 +1597,6 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
+@@ -1653,7 +1595,6 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
  
  	struct iwl_wowlan_status *status;
  	u32 wakeup_reasons = 0;
@@ -196,7 +197,7 @@ index 255b402f7b19..e9b0aee38f35 100644
  
  	mutex_lock(&mvm->mutex);
  
-@@ -1667,7 +1608,6 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
+@@ -1665,7 +1606,6 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
  	}
  
  	wakeup_reasons = le32_to_cpu(status->wakeup_reasons);
@@ -204,7 +205,7 @@ index 255b402f7b19..e9b0aee38f35 100644
  
  	IWL_DEBUG_RPM(mvm, "wakeup reasons: 0x%x\n", wakeup_reasons);
  
-@@ -1678,12 +1618,9 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
+@@ -1676,12 +1616,9 @@ static void iwl_mvm_d0i3_exit_work(struct work_struct *wk)
  					    iwl_mvm_d0i3_exit_work_iter,
  					    &iter_data);
  out:

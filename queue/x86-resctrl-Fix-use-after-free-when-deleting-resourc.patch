@@ -1,4 +1,4 @@
-From b8511ccc75c033f6d54188ea4df7bf1e85778740 Mon Sep 17 00:00:00 2001
+From 84a52d552a0057e6cbe88e0636010ddeb6c898da Mon Sep 17 00:00:00 2001
 From: Xiaochen Shen <xiaochen.shen@intel.com>
 Date: Thu, 9 Jan 2020 00:28:03 +0800
 Subject: [PATCH] x86/resctrl: Fix use-after-free when deleting resource groups
@@ -182,12 +182,13 @@ Reviewed-by: Tony Luck <tony.luck@intel.com>
 Acked-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/1578500886-21771-2-git-send-email-xiaochen.shen@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index dac7209a0708..23904ab55c65 100644
+index 547c63e15fb0..3ed7cbce8aa2 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-@@ -2205,7 +2205,11 @@ static void free_all_child_rdtgrp(struct rdtgroup *rdtgrp)
+@@ -2206,7 +2206,11 @@ static void free_all_child_rdtgrp(struct rdtgroup *rdtgrp)
  	list_for_each_entry_safe(sentry, stmp, head, mon.crdtgrp_list) {
  		free_rmid(sentry->mon.rmid);
  		list_del(&sentry->mon.crdtgrp_list);
@@ -200,7 +201,7 @@ index dac7209a0708..23904ab55c65 100644
  	}
  }
  
-@@ -2243,7 +2247,11 @@ static void rmdir_all_sub(void)
+@@ -2244,7 +2248,11 @@ static void rmdir_all_sub(void)
  
  		kernfs_remove(rdtgrp->kn);
  		list_del(&rdtgrp->rdtgroup_list);

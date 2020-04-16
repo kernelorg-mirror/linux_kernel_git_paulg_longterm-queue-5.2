@@ -1,4 +1,4 @@
-From fa865ba183d61c1ec8cbcab8573159c3b72b89a4 Mon Sep 17 00:00:00 2001
+From 9374e24c9fd09b09da15d62924eaf2d0e6ccf2f7 Mon Sep 17 00:00:00 2001
 From: Wenwen Wang <wenwen@cs.uga.edu>
 Date: Sat, 25 Jan 2020 14:33:29 +0000
 Subject: [PATCH] firestream: fix memory leaks
@@ -17,9 +17,10 @@ To fix this issue, deallocate 'vcc' before the error code is returned.
 
 Signed-off-by: Wenwen Wang <wenwen@cs.uga.edu>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/atm/firestream.c b/drivers/atm/firestream.c
-index aad00d2b28f5..cc87004d5e2d 100644
+index 2bbab0230aeb..d287837ed755 100644
 --- a/drivers/atm/firestream.c
 +++ b/drivers/atm/firestream.c
 @@ -912,6 +912,7 @@ static int fs_open(struct atm_vcc *atm_vcc)

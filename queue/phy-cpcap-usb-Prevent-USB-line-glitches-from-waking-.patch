@@ -1,4 +1,4 @@
-From 63078b6ba09e842f09df052c5728857389fddcd2 Mon Sep 17 00:00:00 2001
+From ca66017a6555e2506ff59950e019dfd7fda2ca08 Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Sun, 22 Dec 2019 10:17:02 -0800
 Subject: [PATCH] phy: cpcap-usb: Prevent USB line glitches from waking up
@@ -26,9 +26,10 @@ Cc: Sebastian Reichel <sre@kernel.org>
 Acked-by: Pavel Machek <pavel@ucw.cz>
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/phy/motorola/phy-cpcap-usb.c b/drivers/phy/motorola/phy-cpcap-usb.c
-index 9a38741d3546..5baf64dfb24d 100644
+index 4ba3634009af..593c77dbde2e 100644
 --- a/drivers/phy/motorola/phy-cpcap-usb.c
 +++ b/drivers/phy/motorola/phy-cpcap-usb.c
 @@ -115,7 +115,7 @@ struct cpcap_usb_ints_state {
@@ -40,7 +41,7 @@ index 9a38741d3546..5baf64dfb24d 100644
  	CPCAP_OTG_DM_DP,
  };
  
-@@ -381,7 +381,8 @@ static int cpcap_usb_set_uart_mode(struct cpcap_phy_ddata *ddata)
+@@ -379,7 +379,8 @@ static int cpcap_usb_set_uart_mode(struct cpcap_phy_ddata *ddata)
  {
  	int error;
  
@@ -50,7 +51,7 @@ index 9a38741d3546..5baf64dfb24d 100644
  	if (error)
  		goto out_err;
  
-@@ -408,6 +409,11 @@ static int cpcap_usb_set_uart_mode(struct cpcap_phy_ddata *ddata)
+@@ -406,6 +407,11 @@ static int cpcap_usb_set_uart_mode(struct cpcap_phy_ddata *ddata)
  	if (error)
  		goto out_err;
  
@@ -62,7 +63,7 @@ index 9a38741d3546..5baf64dfb24d 100644
  	return 0;
  
  out_err:
-@@ -420,7 +426,8 @@ static int cpcap_usb_set_usb_mode(struct cpcap_phy_ddata *ddata)
+@@ -418,7 +424,8 @@ static int cpcap_usb_set_usb_mode(struct cpcap_phy_ddata *ddata)
  {
  	int error;
  
@@ -72,7 +73,7 @@ index 9a38741d3546..5baf64dfb24d 100644
  	if (error)
  		return error;
  
-@@ -460,6 +467,11 @@ static int cpcap_usb_set_usb_mode(struct cpcap_phy_ddata *ddata)
+@@ -458,6 +465,11 @@ static int cpcap_usb_set_usb_mode(struct cpcap_phy_ddata *ddata)
  	if (error)
  		goto out_err;
  

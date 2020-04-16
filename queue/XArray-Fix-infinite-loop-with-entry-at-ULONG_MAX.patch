@@ -1,4 +1,4 @@
-From 430f24f94c8a174d411a550d7b5529301922e67a Mon Sep 17 00:00:00 2001
+From 24931341c4fb597e6e398a8414bfc5407ec422e1 Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Fri, 17 Jan 2020 17:45:12 -0500
 Subject: [PATCH] XArray: Fix infinite loop with entry at ULONG_MAX
@@ -11,9 +11,10 @@ and terminate the loop by returning NULL.
 
 Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/test_xarray.c b/lib/test_xarray.c
-index c477f22a95cd..90584c63ca39 100644
+index 7df4f7f395bf..e8eaafeebb17 100644
 --- a/lib/test_xarray.c
 +++ b/lib/test_xarray.c
 @@ -1046,11 +1046,28 @@ static noinline void check_find_3(struct xarray *xa)
@@ -46,10 +47,10 @@ index c477f22a95cd..90584c63ca39 100644
  	check_multi_find_2(xa);
  }
 diff --git a/lib/xarray.c b/lib/xarray.c
-index bfaaa2c1f3fe..6ecf35c2e1da 100644
+index 1237c213f52b..ab842cff4634 100644
 --- a/lib/xarray.c
 +++ b/lib/xarray.c
-@@ -1849,6 +1849,9 @@ void *xa_find_after(struct xarray *xa, unsigned long *indexp,
+@@ -1847,6 +1847,9 @@ void *xa_find_after(struct xarray *xa, unsigned long *indexp,
  	XA_STATE(xas, xa, *indexp + 1);
  	void *entry;
  

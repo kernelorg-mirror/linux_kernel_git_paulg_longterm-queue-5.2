@@ -1,4 +1,4 @@
-From e825070f697abddf3b9b0a675ed0ff1884114818 Mon Sep 17 00:00:00 2001
+From 2549dc24035e5bcb20a6b67bcf6a3d7114c2d745 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Tue, 17 Dec 2019 19:10:38 +0200
 Subject: [PATCH] iio: st_gyro: Correct data for LSM9DS0 gyro
@@ -19,12 +19,13 @@ Cc: Lorenzo Bianconi <lorenzo.bianconi83@gmail.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/gyro/st_gyro_core.c b/drivers/iio/gyro/st_gyro_core.c
-index 57be68b291fa..26c50b24bc08 100644
+index e995dc77e30e..6c4e47ff4e3c 100644
 --- a/drivers/iio/gyro/st_gyro_core.c
 +++ b/drivers/iio/gyro/st_gyro_core.c
-@@ -138,7 +138,6 @@ static const struct st_sensor_settings st_gyro_sensors_settings[] = {
+@@ -140,7 +140,6 @@ static const struct st_sensor_settings st_gyro_sensors_settings[] = {
  			[2] = LSM330DLC_GYRO_DEV_NAME,
  			[3] = L3G4IS_GYRO_DEV_NAME,
  			[4] = LSM330_GYRO_DEV_NAME,
@@ -32,7 +33,7 @@ index 57be68b291fa..26c50b24bc08 100644
  		},
  		.ch = (struct iio_chan_spec *)st_gyro_16bit_channels,
  		.odr = {
-@@ -209,6 +208,80 @@ static const struct st_sensor_settings st_gyro_sensors_settings[] = {
+@@ -211,6 +210,80 @@ static const struct st_sensor_settings st_gyro_sensors_settings[] = {
  		.bootime = 2,
  	},
  	{

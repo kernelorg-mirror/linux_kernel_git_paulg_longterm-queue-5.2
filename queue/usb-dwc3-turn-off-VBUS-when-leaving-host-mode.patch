@@ -1,4 +1,4 @@
-From 09ed259fac621634d51cd986aa8d65f035662658 Mon Sep 17 00:00:00 2001
+From ab62c7a6c53b66bb325d64985b712aae0f0e7a6f Mon Sep 17 00:00:00 2001
 From: Bin Liu <b-liu@ti.com>
 Date: Wed, 11 Dec 2019 10:10:03 -0600
 Subject: [PATCH] usb: dwc3: turn off VBUS when leaving host mode
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/core.c b/drivers/usb/dwc3/core.c
-index f561c6c9e8a9..1d85c42b9c67 100644
+index 2e763fd618b3..c745eb1f3a6e 100644
 --- a/drivers/usb/dwc3/core.c
 +++ b/drivers/usb/dwc3/core.c
-@@ -1246,6 +1246,9 @@ static void dwc3_core_exit_mode(struct dwc3 *dwc)
+@@ -1200,6 +1200,9 @@ static void dwc3_core_exit_mode(struct dwc3 *dwc)
  		/* do nothing */
  		break;
  	}

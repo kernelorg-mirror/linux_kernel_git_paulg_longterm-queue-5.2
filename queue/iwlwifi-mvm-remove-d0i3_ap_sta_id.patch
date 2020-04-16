@@ -1,4 +1,4 @@
-From 99970e4afbab55628cdc49ca602386f6a48b1d28 Mon Sep 17 00:00:00 2001
+From 6bfddf2a31f256085ccc20713e4efee8bc6fcd98 Mon Sep 17 00:00:00 2001
 From: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Date: Thu, 6 Jun 2019 11:00:09 +0300
 Subject: [PATCH] iwlwifi: mvm: remove d0i3_ap_sta_id
@@ -9,9 +9,10 @@ This variable read, but never set. Remove it.
 
 Signed-off-by: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index 394662cdd700..4ace2761a19d 100644
+index 38b1921876cb..51b6ab79671e 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 @@ -1071,7 +1071,6 @@ static void iwl_mvm_restart_cleanup(struct iwl_mvm *mvm)
@@ -22,7 +23,7 @@ index 394662cdd700..4ace2761a19d 100644
  
  	iwl_mvm_reset_phy_ctxts(mvm);
  	memset(mvm->fw_key_table, 0, sizeof(mvm->fw_key_table));
-@@ -2335,9 +2334,6 @@ static void iwl_mvm_bss_info_changed_station(struct iwl_mvm *mvm,
+@@ -2330,9 +2329,6 @@ static void iwl_mvm_bss_info_changed_station(struct iwl_mvm *mvm,
  					IWL_ERR(mvm,
  						"failed to remove AP station\n");
  
@@ -33,10 +34,10 @@ index 394662cdd700..4ace2761a19d 100644
  			}
  
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-index 03f3faa02781..4a9e8ae99cac 100644
+index 468f54ce79e7..f1dd22ace27b 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-@@ -1015,9 +1015,6 @@ struct iwl_mvm {
+@@ -1012,9 +1012,6 @@ struct iwl_mvm {
  #endif
  #endif
  
@@ -47,10 +48,10 @@ index 03f3faa02781..4a9e8ae99cac 100644
  
  	/* BT-Coex */
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-index 4fae0cb22195..b0f92c9b20f0 100644
+index 22715cdb8317..4c8e48931f59 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-@@ -1887,10 +1887,6 @@ int iwl_mvm_rm_sta(struct iwl_mvm *mvm,
+@@ -1899,10 +1899,6 @@ int iwl_mvm_rm_sta(struct iwl_mvm *mvm,
  
  		/* unassoc - go ahead - remove the AP STA now */
  		mvmvif->ap_sta_id = IWL_MVM_INVALID_STA;

@@ -1,4 +1,4 @@
-From ce896476c65d72b4b99fa09c2f33436b4198f034 Mon Sep 17 00:00:00 2001
+From 688a17b41164c784d7ff9f08eaf98984e6fa536f Mon Sep 17 00:00:00 2001
 From: James Hughes <james.hughes@raspberrypi.org>
 Date: Mon, 20 Jan 2020 11:12:40 +0000
 Subject: [PATCH] net: usb: lan78xx: Add .ndo_features_check
@@ -15,9 +15,10 @@ and handled correctly.
 Signed-off-by: James Hughes <james.hughes@raspberrypi.org>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index 75bdfae5f3e2..c2a58f05b9a1 100644
+index 7dacffd98586..2f3ec2f985b9 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
 @@ -20,6 +20,7 @@
@@ -28,7 +29,7 @@ index 75bdfae5f3e2..c2a58f05b9a1 100644
  #include <linux/interrupt.h>
  #include <linux/irqdomain.h>
  #include <linux/irq.h>
-@@ -3668,6 +3669,19 @@ static void lan78xx_tx_timeout(struct net_device *net)
+@@ -3675,6 +3676,19 @@ static void lan78xx_tx_timeout(struct net_device *net)
  	tasklet_schedule(&dev->bh);
  }
  
@@ -48,7 +49,7 @@ index 75bdfae5f3e2..c2a58f05b9a1 100644
  static const struct net_device_ops lan78xx_netdev_ops = {
  	.ndo_open		= lan78xx_open,
  	.ndo_stop		= lan78xx_stop,
-@@ -3681,6 +3695,7 @@ static const struct net_device_ops lan78xx_netdev_ops = {
+@@ -3688,6 +3702,7 @@ static const struct net_device_ops lan78xx_netdev_ops = {
  	.ndo_set_features	= lan78xx_set_features,
  	.ndo_vlan_rx_add_vid	= lan78xx_vlan_rx_add_vid,
  	.ndo_vlan_rx_kill_vid	= lan78xx_vlan_rx_kill_vid,

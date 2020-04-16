@@ -1,4 +1,4 @@
-From 6dd4b4f3936e17fedea1308bc70e9716f68bf232 Mon Sep 17 00:00:00 2001
+From 83067ad0b46b268b888b2d2f76036ce36a7ff203 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sat, 25 Jan 2020 22:18:47 +0100
 Subject: [PATCH] mlxsw: minimal: Fix an error handling path in
@@ -15,12 +15,13 @@ Fixes: c100e47caa8e ("mlxsw: minimal: Add ethtool support")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Reviewed-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/minimal.c b/drivers/net/ethernet/mellanox/mlxsw/minimal.c
-index 2b543911ae00..c4caeeadcba9 100644
+index cf2114273b72..089de6548f9c 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/minimal.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/minimal.c
-@@ -213,8 +213,8 @@ mlxsw_m_port_create(struct mlxsw_m *mlxsw_m, u8 local_port, u8 module)
+@@ -186,8 +186,8 @@ mlxsw_m_port_create(struct mlxsw_m *mlxsw_m, u8 local_port, u8 module)
  
  err_register_netdev:
  	mlxsw_m->ports[local_port] = NULL;

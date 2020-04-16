@@ -1,4 +1,4 @@
-From 63963d0f9d17be83d0e419e03282847ecc2c3715 Mon Sep 17 00:00:00 2001
+From f84329cc4c9824c5954a10858ff5913b26f8220f Mon Sep 17 00:00:00 2001
 From: Ido Schimmel <idosch@mellanox.com>
 Date: Wed, 15 Jan 2020 13:53:46 +0200
 Subject: [PATCH] mlxsw: switchx2: Do not modify cloned SKBs during xmit
@@ -42,9 +42,10 @@ Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Reported-by: Shalom Toledo <shalomt@mellanox.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/switchx2.c b/drivers/net/ethernet/mellanox/mlxsw/switchx2.c
-index de6cb22f68b1..f0e98ec8f1ee 100644
+index bdab96f5bc70..3c498cd97c74 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/switchx2.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/switchx2.c
 @@ -299,22 +299,17 @@ static netdev_tx_t mlxsw_sx_port_xmit(struct sk_buff *skb,

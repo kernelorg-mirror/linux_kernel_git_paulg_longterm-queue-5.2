@@ -1,4 +1,4 @@
-From 00c0688cecadbf7ac2f5b4cdb36d912a2d3f0cca Mon Sep 17 00:00:00 2001
+From e0ce8284031e43b2d3ef9a8831cbdc6cbbc5e087 Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Sat, 4 Jan 2020 15:31:43 +0100
 Subject: [PATCH] net: wan: sdla: Fix cast from pointer to integer of different
@@ -19,12 +19,13 @@ testing on alpha architecture):
 
 Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wan/sdla.c b/drivers/net/wan/sdla.c
-index e2e679a01b65..77ccf3672ede 100644
+index a9ac3f37b904..af1798934f3b 100644
 --- a/drivers/net/wan/sdla.c
 +++ b/drivers/net/wan/sdla.c
-@@ -708,7 +708,7 @@ static netdev_tx_t sdla_transmit(struct sk_buff *skb,
+@@ -707,7 +707,7 @@ static netdev_tx_t sdla_transmit(struct sk_buff *skb,
  
  					spin_lock_irqsave(&sdla_lock, flags);
  					SDLA_WINDOW(dev, addr);

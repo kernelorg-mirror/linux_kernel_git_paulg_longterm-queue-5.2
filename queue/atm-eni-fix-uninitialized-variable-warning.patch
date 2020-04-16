@@ -1,4 +1,4 @@
-From 30780d086a83332adcd9362281201cee7c3d9d19 Mon Sep 17 00:00:00 2001
+From f95ab1c79ff24c8b49b5c4a92da2a30af373cdf5 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Tue, 7 Jan 2020 21:43:59 +0100
 Subject: [PATCH] atm: eni: fix uninitialized variable warning
@@ -18,9 +18,10 @@ Change the code to always write zeroes instead.
 
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/atm/eni.c b/drivers/atm/eni.c
-index b23d1e4bad33..9d0d65efcd94 100644
+index 79b718430cd1..d3067d8ea91b 100644
 --- a/drivers/atm/eni.c
 +++ b/drivers/atm/eni.c
 @@ -374,7 +374,7 @@ static int do_rx_dma(struct atm_vcc *vcc,struct sk_buff *skb,

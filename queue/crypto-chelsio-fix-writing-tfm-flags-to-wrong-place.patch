@@ -1,4 +1,4 @@
-From bd56cea012fc2d6381e8cd3209510ce09f9de8c9 Mon Sep 17 00:00:00 2001
+From f52b869701afb5d4126cde6a2265adc50a7a98b2 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 30 Dec 2019 21:19:31 -0600
 Subject: [PATCH] crypto: chelsio - fix writing tfm flags to wrong place
@@ -22,12 +22,13 @@ Cc: <stable@vger.kernel.org> # v4.9+
 Cc: Atul Gupta <atul.gupta@chelsio.com>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/chelsio/chcr_algo.c b/drivers/crypto/chelsio/chcr_algo.c
-index 586dbc69d0cd..5b7dbe7cdb17 100644
+index 177f572b9589..c40b4f3e14aa 100644
 --- a/drivers/crypto/chelsio/chcr_algo.c
 +++ b/drivers/crypto/chelsio/chcr_algo.c
-@@ -3196,9 +3196,6 @@ static int chcr_gcm_setauthsize(struct crypto_aead *tfm, unsigned int authsize)
+@@ -3206,9 +3206,6 @@ static int chcr_gcm_setauthsize(struct crypto_aead *tfm, unsigned int authsize)
  		aeadctx->mayverify = VERIFY_SW;
  		break;
  	default:
@@ -37,7 +38,7 @@ index 586dbc69d0cd..5b7dbe7cdb17 100644
  		return -EINVAL;
  	}
  	return crypto_aead_setauthsize(aeadctx->sw_cipher, authsize);
-@@ -3223,8 +3220,6 @@ static int chcr_4106_4309_setauthsize(struct crypto_aead *tfm,
+@@ -3233,8 +3230,6 @@ static int chcr_4106_4309_setauthsize(struct crypto_aead *tfm,
  		aeadctx->mayverify = VERIFY_HW;
  		break;
  	default:
@@ -46,7 +47,7 @@ index 586dbc69d0cd..5b7dbe7cdb17 100644
  		return -EINVAL;
  	}
  	return crypto_aead_setauthsize(aeadctx->sw_cipher, authsize);
-@@ -3265,8 +3260,6 @@ static int chcr_ccm_setauthsize(struct crypto_aead *tfm,
+@@ -3275,8 +3270,6 @@ static int chcr_ccm_setauthsize(struct crypto_aead *tfm,
  		aeadctx->mayverify = VERIFY_HW;
  		break;
  	default:
@@ -55,7 +56,7 @@ index 586dbc69d0cd..5b7dbe7cdb17 100644
  		return -EINVAL;
  	}
  	return crypto_aead_setauthsize(aeadctx->sw_cipher, authsize);
-@@ -3291,8 +3284,7 @@ static int chcr_ccm_common_setkey(struct crypto_aead *aead,
+@@ -3301,8 +3294,7 @@ static int chcr_ccm_common_setkey(struct crypto_aead *aead,
  		ck_size = CHCR_KEYCTX_CIPHER_KEY_SIZE_256;
  		mk_size = CHCR_KEYCTX_MAC_KEY_SIZE_256;
  	} else {
@@ -65,7 +66,7 @@ index 586dbc69d0cd..5b7dbe7cdb17 100644
  		aeadctx->enckey_len = 0;
  		return	-EINVAL;
  	}
-@@ -3330,8 +3322,7 @@ static int chcr_aead_rfc4309_setkey(struct crypto_aead *aead, const u8 *key,
+@@ -3340,8 +3332,7 @@ static int chcr_aead_rfc4309_setkey(struct crypto_aead *aead, const u8 *key,
  	int error;
  
  	if (keylen < 3) {
@@ -75,7 +76,7 @@ index 586dbc69d0cd..5b7dbe7cdb17 100644
  		aeadctx->enckey_len = 0;
  		return	-EINVAL;
  	}
-@@ -3381,8 +3372,7 @@ static int chcr_gcm_setkey(struct crypto_aead *aead, const u8 *key,
+@@ -3391,8 +3382,7 @@ static int chcr_gcm_setkey(struct crypto_aead *aead, const u8 *key,
  	} else if (keylen == AES_KEYSIZE_256) {
  		ck_size = CHCR_KEYCTX_CIPHER_KEY_SIZE_256;
  	} else {

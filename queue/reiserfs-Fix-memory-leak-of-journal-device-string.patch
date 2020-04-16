@@ -1,4 +1,4 @@
-From 5474ca7da6f34fa95e82edc747d5faa19cbdfb5c Mon Sep 17 00:00:00 2001
+From 63d6af164d6aaf120f37e4a4329dba3b3dcc2cd4 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Thu, 12 Dec 2019 11:30:03 +0100
 Subject: [PATCH] reiserfs: Fix memory leak of journal device string
@@ -13,9 +13,10 @@ Reported-by: syzbot+1c6756baf4b16b94d2a6@syzkaller.appspotmail.com
 Fixes: c3aa077648e1 ("reiserfs: Properly display mount options in /proc/mounts")
 CC: stable@vger.kernel.org
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/reiserfs/super.c b/fs/reiserfs/super.c
-index 3244037b1286..d127af64283e 100644
+index c00a34b801b4..4f20da6ec324 100644
 --- a/fs/reiserfs/super.c
 +++ b/fs/reiserfs/super.c
 @@ -629,6 +629,7 @@ static void reiserfs_put_super(struct super_block *s)
@@ -26,7 +27,7 @@ index 3244037b1286..d127af64283e 100644
  	kfree(s->s_fs_info);
  	s->s_fs_info = NULL;
  }
-@@ -2240,6 +2241,7 @@ error_unlocked:
+@@ -2237,6 +2238,7 @@ static int reiserfs_fill_super(struct super_block *s, void *data, int silent)
  			kfree(qf_names[j]);
  	}
  #endif

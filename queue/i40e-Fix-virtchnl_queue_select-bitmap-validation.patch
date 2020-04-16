@@ -1,4 +1,4 @@
-From d9d6a9aed3f66f8ce5fa3ca6ca26007d75032296 Mon Sep 17 00:00:00 2001
+From f2c3c1251760aa0fb553f98c6ff442d35100226b Mon Sep 17 00:00:00 2001
 From: Brett Creeley <brett.creeley@intel.com>
 Date: Wed, 13 Nov 2019 11:28:17 -0800
 Subject: [PATCH] i40e: Fix virtchnl_queue_select bitmap validation
@@ -21,12 +21,13 @@ Suggested-by: Arkady Gilinksky <arkady.gilinsky@harmonicinc.com>
 Signed-off-by: Brett Creeley <brett.creeley@intel.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/i40e/i40e_virtchnl_pf.c b/drivers/net/ethernet/intel/i40e/i40e_virtchnl_pf.c
-index 6a3f0fc56c3b..69523ac85639 100644
+index 479bc60c8f71..a49da7261758 100644
 --- a/drivers/net/ethernet/intel/i40e/i40e_virtchnl_pf.c
 +++ b/drivers/net/ethernet/intel/i40e/i40e_virtchnl_pf.c
-@@ -2322,6 +2322,22 @@ static int i40e_ctrl_vf_rx_rings(struct i40e_vsi *vsi, unsigned long q_map,
+@@ -2307,6 +2307,22 @@ static int i40e_ctrl_vf_rx_rings(struct i40e_vsi *vsi, unsigned long q_map,
  }
  
  /**
@@ -49,7 +50,7 @@ index 6a3f0fc56c3b..69523ac85639 100644
   * i40e_vc_enable_queues_msg
   * @vf: pointer to the VF info
   * @msg: pointer to the msg buffer
-@@ -2346,7 +2362,7 @@ static int i40e_vc_enable_queues_msg(struct i40e_vf *vf, u8 *msg)
+@@ -2332,7 +2348,7 @@ static int i40e_vc_enable_queues_msg(struct i40e_vf *vf, u8 *msg)
  		goto error_param;
  	}
  
@@ -58,7 +59,7 @@ index 6a3f0fc56c3b..69523ac85639 100644
  		aq_ret = I40E_ERR_PARAM;
  		goto error_param;
  	}
-@@ -2408,9 +2424,7 @@ static int i40e_vc_disable_queues_msg(struct i40e_vf *vf, u8 *msg)
+@@ -2389,9 +2405,7 @@ static int i40e_vc_disable_queues_msg(struct i40e_vf *vf, u8 *msg)
  		goto error_param;
  	}
  

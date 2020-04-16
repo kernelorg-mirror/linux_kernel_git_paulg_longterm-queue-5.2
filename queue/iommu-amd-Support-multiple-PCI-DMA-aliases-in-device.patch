@@ -1,4 +1,4 @@
-From 3332364e4ebc0581d133a334645a20fd13b580f1 Mon Sep 17 00:00:00 2001
+From 47d1e8f6b5c934f03630aab9af82b24f63ceeebb Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Tue, 22 Oct 2019 16:01:20 -0600
 Subject: [PATCH] iommu/amd: Support multiple PCI DMA aliases in device table
@@ -22,12 +22,13 @@ every time it is changed.
 
 Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/amd_iommu.c b/drivers/iommu/amd_iommu.c
-index 69458d309be0..bb2df2b304a9 100644
+index cbb110046156..9de9e3f20b74 100644
 --- a/drivers/iommu/amd_iommu.c
 +++ b/drivers/iommu/amd_iommu.c
-@@ -204,71 +204,61 @@ static struct iommu_dev_data *search_dev_data(u16 devid)
+@@ -226,71 +226,61 @@ static struct iommu_dev_data *search_dev_data(u16 devid)
  	return NULL;
  }
  
@@ -135,7 +136,7 @@ index 69458d309be0..bb2df2b304a9 100644
  }
  
  static struct iommu_dev_data *find_dev_data(u16 devid)
-@@ -406,7 +396,7 @@ static int iommu_init_device(struct device *dev)
+@@ -428,7 +418,7 @@ static int iommu_init_device(struct device *dev)
  	if (!dev_data)
  		return -ENOMEM;
  
@@ -144,7 +145,7 @@ index 69458d309be0..bb2df2b304a9 100644
  
  	/*
  	 * By default we use passthrough mode for IOMMUv2 capable device.
-@@ -431,20 +421,16 @@ static int iommu_init_device(struct device *dev)
+@@ -453,20 +443,16 @@ static int iommu_init_device(struct device *dev)
  
  static void iommu_ignore_device(struct device *dev)
  {
@@ -167,7 +168,7 @@ index 69458d309be0..bb2df2b304a9 100644
  }
  
  static void iommu_uninit_device(struct device *dev)
-@@ -1213,6 +1199,13 @@ static int device_flush_iotlb(struct iommu_dev_data *dev_data,
+@@ -1212,6 +1198,13 @@ static int device_flush_iotlb(struct iommu_dev_data *dev_data,
  	return iommu_queue_command(iommu, &cmd);
  }
  
@@ -181,7 +182,7 @@ index 69458d309be0..bb2df2b304a9 100644
  /*
   * Command send function for invalidating a device table entry
   */
-@@ -1223,14 +1216,22 @@ static int device_flush_dte(struct iommu_dev_data *dev_data)
+@@ -1222,14 +1215,22 @@ static int device_flush_dte(struct iommu_dev_data *dev_data)
  	int ret;
  
  	iommu = amd_iommu_rlookup_table[dev_data->devid];
@@ -208,7 +209,7 @@ index 69458d309be0..bb2df2b304a9 100644
  	if (dev_data->ats.enabled)
  		ret = device_flush_iotlb(dev_data, 0, ~0UL);
  
-@@ -1944,11 +1945,9 @@ static void do_attach(struct iommu_dev_data *dev_data,
+@@ -1961,11 +1962,9 @@ static void do_attach(struct iommu_dev_data *dev_data,
  		      struct protection_domain *domain)
  {
  	struct amd_iommu *iommu;
@@ -220,7 +221,7 @@ index 69458d309be0..bb2df2b304a9 100644
  	ats   = dev_data->ats.enabled;
  
  	/* Update data structures */
-@@ -1961,8 +1960,7 @@ static void do_attach(struct iommu_dev_data *dev_data,
+@@ -1978,8 +1977,7 @@ static void do_attach(struct iommu_dev_data *dev_data,
  
  	/* Update device table */
  	set_dte_entry(dev_data->devid, domain, ats, dev_data->iommu_v2);
@@ -230,7 +231,7 @@ index 69458d309be0..bb2df2b304a9 100644
  
  	device_flush_dte(dev_data);
  }
-@@ -1971,17 +1969,14 @@ static void do_detach(struct iommu_dev_data *dev_data)
+@@ -1988,17 +1986,14 @@ static void do_detach(struct iommu_dev_data *dev_data)
  {
  	struct protection_domain *domain = dev_data->domain;
  	struct amd_iommu *iommu;
@@ -249,7 +250,7 @@ index 69458d309be0..bb2df2b304a9 100644
  
  	/* Flush the DTE entry */
  	device_flush_dte(dev_data);
-@@ -2282,13 +2277,7 @@ static void update_device_table(struct protection_domain *domain)
+@@ -2334,13 +2329,7 @@ static void update_device_table(struct protection_domain *domain)
  	list_for_each_entry(dev_data, &domain->dev_list, list) {
  		set_dte_entry(dev_data->devid, domain, dev_data->ats.enabled,
  			      dev_data->iommu_v2);
@@ -265,10 +266,10 @@ index 69458d309be0..bb2df2b304a9 100644
  }
  
 diff --git a/drivers/iommu/amd_iommu_types.h b/drivers/iommu/amd_iommu_types.h
-index becbd3bd9180..b611459f369a 100644
+index 52c35d557fad..6db921d0450d 100644
 --- a/drivers/iommu/amd_iommu_types.h
 +++ b/drivers/iommu/amd_iommu_types.h
-@@ -638,8 +638,8 @@ struct iommu_dev_data {
+@@ -628,8 +628,8 @@ struct iommu_dev_data {
  	struct list_head list;		  /* For domain->dev_list */
  	struct llist_node dev_data_list;  /* For global dev_data_list */
  	struct protection_domain *domain; /* Domain the device is bound to */

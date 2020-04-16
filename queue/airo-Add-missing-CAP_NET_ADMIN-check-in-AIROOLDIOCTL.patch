@@ -1,4 +1,4 @@
-From 78f7a7566f5eb59321e99b55a6fdb16ea05b37d1 Mon Sep 17 00:00:00 2001
+From 71e63178fee00cb6ae65de581eebfaa4af39d8c8 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Wed, 22 Jan 2020 15:07:28 +1100
 Subject: [PATCH] airo: Add missing CAP_NET_ADMIN check in
@@ -36,12 +36,13 @@ required hardware.
 Reported-by: Ilja Van Sprundel <ivansprundel@ioactive.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/cisco/airo.c b/drivers/net/wireless/cisco/airo.c
-index d69c2ee7e206..c4c8f1b62e1e 100644
+index d0a5edf8bf3f..6ad3e21b1618 100644
 --- a/drivers/net/wireless/cisco/airo.c
 +++ b/drivers/net/wireless/cisco/airo.c
-@@ -7790,16 +7790,8 @@ static int readrids(struct net_device *dev, aironet_ioctl *comp) {
+@@ -7786,16 +7786,8 @@ static int readrids(struct net_device *dev, aironet_ioctl *comp) {
  	case AIROGVLIST:    ridcode = RID_APLIST;       break;
  	case AIROGDRVNAM:   ridcode = RID_DRVNAME;      break;
  	case AIROGEHTENC:   ridcode = RID_ETHERENCAP;   break;
@@ -60,7 +61,7 @@ index d69c2ee7e206..c4c8f1b62e1e 100644
  	case AIROGSTAT:     ridcode = RID_STATUS;       break;
  	case AIROGSTATSD32: ridcode = RID_STATSDELTA;   break;
  	case AIROGSTATSC32: ridcode = RID_STATS;        break;
-@@ -7813,6 +7805,12 @@ static int readrids(struct net_device *dev, aironet_ioctl *comp) {
+@@ -7809,6 +7801,12 @@ static int readrids(struct net_device *dev, aironet_ioctl *comp) {
  		return -EINVAL;
  	}
  

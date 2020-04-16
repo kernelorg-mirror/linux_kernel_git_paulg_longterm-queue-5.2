@@ -1,4 +1,4 @@
-From d971fdd3412f8342747778fb59b8803720ed82b1 Mon Sep 17 00:00:00 2001
+From 0612d45b8d4b0245afa965227f892befdc49331b Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Wed, 8 Jan 2020 21:40:58 +0000
 Subject: [PATCH] staging: vt6656: correct packet types for CTS protect, mode.
@@ -18,9 +18,10 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/9c1323ff-dbb3-0eaa-43e1-9453f7390dc0@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/device.h b/drivers/staging/vt6656/device.h
-index 6074ceda78bf..0a3f98f64916 100644
+index 50e1c8918040..e2fabe818b19 100644
 --- a/drivers/staging/vt6656/device.h
 +++ b/drivers/staging/vt6656/device.h
 @@ -52,6 +52,8 @@
@@ -33,7 +34,7 @@ index 6074ceda78bf..0a3f98f64916 100644
  /*
   * device specific
 diff --git a/drivers/staging/vt6656/rxtx.c b/drivers/staging/vt6656/rxtx.c
-index f9020a4f7bbf..39b557511b24 100644
+index 9def0748ffee..7ca5b41b5bba 100644
 --- a/drivers/staging/vt6656/rxtx.c
 +++ b/drivers/staging/vt6656/rxtx.c
 @@ -815,10 +815,14 @@ int vnt_tx_packet(struct vnt_private *priv, struct sk_buff *skb)

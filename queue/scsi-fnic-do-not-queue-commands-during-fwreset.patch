@@ -1,4 +1,4 @@
-From 0e2209629fec427ba75a6351486153a9feddd36b Mon Sep 17 00:00:00 2001
+From ba20da907f7ba0af3294ffff8dbccafafabf7db7 Mon Sep 17 00:00:00 2001
 From: Hannes Reinecke <hare@suse.de>
 Date: Thu, 16 Jan 2020 11:20:53 +0100
 Subject: [PATCH] scsi: fnic: do not queue commands during fwreset
@@ -22,9 +22,10 @@ So fix this by not queueing commands when fnic_cleanup_io is active.
 Link: https://lore.kernel.org/r/20200116102053.62755-1-hare@suse.de
 Signed-off-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/fnic/fnic_scsi.c b/drivers/scsi/fnic/fnic_scsi.c
-index 8ef150dfb6f7..b60795893994 100644
+index 80608b53897b..e3f5c91d5e4f 100644
 --- a/drivers/scsi/fnic/fnic_scsi.c
 +++ b/drivers/scsi/fnic/fnic_scsi.c
 @@ -439,6 +439,9 @@ static int fnic_queuecommand_lck(struct scsi_cmnd *sc, void (*done)(struct scsi_

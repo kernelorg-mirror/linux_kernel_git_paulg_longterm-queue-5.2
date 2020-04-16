@@ -1,4 +1,4 @@
-From 3bc0bb36fa30e95ca829e9cf480e1ef7f7638333 Mon Sep 17 00:00:00 2001
+From f04f1294a0acb81eae63ad9ce6784467626d188a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Michal=20Koutn=C3=BD?= <mkoutny@suse.com>
 Date: Thu, 9 Jan 2020 16:05:59 +0100
 Subject: [PATCH] cgroup: Prevent double killing of css when enabling threaded
@@ -35,12 +35,13 @@ Reported-by: syzbot+5493b2a54d31d6aea629@syzkaller.appspotmail.com
 Reported-by: Christian Brauner <christian.brauner@ubuntu.com>
 Signed-off-by: Michal Koutný <mkoutny@suse.com>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/cgroup.c b/kernel/cgroup/cgroup.c
-index 735af8f15f95..1e12e6928bca 100644
+index acc899797fef..cd443087fcd9 100644
 --- a/kernel/cgroup/cgroup.c
 +++ b/kernel/cgroup/cgroup.c
-@@ -3055,8 +3055,6 @@ static int cgroup_apply_control_enable(struct cgroup *cgrp)
+@@ -3068,8 +3068,6 @@ static int cgroup_apply_control_enable(struct cgroup *cgrp)
  		for_each_subsys(ss, ssid) {
  			struct cgroup_subsys_state *css = cgroup_css(dsct, ss);
  
@@ -49,7 +50,7 @@ index 735af8f15f95..1e12e6928bca 100644
  			if (!(cgroup_ss_mask(dsct) & (1 << ss->id)))
  				continue;
  
-@@ -3066,6 +3064,8 @@ static int cgroup_apply_control_enable(struct cgroup *cgrp)
+@@ -3079,6 +3077,8 @@ static int cgroup_apply_control_enable(struct cgroup *cgrp)
  					return PTR_ERR(css);
  			}
  
@@ -58,7 +59,7 @@ index 735af8f15f95..1e12e6928bca 100644
  			if (css_visible(css)) {
  				ret = css_populate_dir(css);
  				if (ret)
-@@ -3101,11 +3101,11 @@ static void cgroup_apply_control_disable(struct cgroup *cgrp)
+@@ -3114,11 +3114,11 @@ static void cgroup_apply_control_disable(struct cgroup *cgrp)
  		for_each_subsys(ss, ssid) {
  			struct cgroup_subsys_state *css = cgroup_css(dsct, ss);
  
@@ -72,7 +73,7 @@ index 735af8f15f95..1e12e6928bca 100644
  			if (css->parent &&
  			    !(cgroup_ss_mask(dsct) & (1 << ss->id))) {
  				kill_css(css);
-@@ -3392,7 +3392,8 @@ static ssize_t cgroup_type_write(struct kernfs_open_file *of, char *buf,
+@@ -3405,7 +3405,8 @@ static ssize_t cgroup_type_write(struct kernfs_open_file *of, char *buf,
  	if (strcmp(strstrip(buf), "threaded"))
  		return -EINVAL;
  

@@ -1,4 +1,4 @@
-From 8c17bbf6c8f70058a66305f2e1982552e6ea7f47 Mon Sep 17 00:00:00 2001
+From 685957ba7b0ff9a28d2129cfae1ce90aabacf42e Mon Sep 17 00:00:00 2001
 From: Shuah Khan <skhan@linuxfoundation.org>
 Date: Thu, 23 Jan 2020 15:32:14 -0700
 Subject: [PATCH] iommu/amd: Fix IOMMU perf counter clobbering during init
@@ -15,12 +15,13 @@ Fixes: 30861ddc9cca4 ("perf/x86/amd: Add IOMMU Performance Counter resource mana
 Reviewed-by: Suravee Suthikulpanit <suravee.suthikulpanit@amd.com>
 Tested-by: Suravee Suthikulpanit <suravee.suthikulpanit@amd.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/amd_iommu_init.c b/drivers/iommu/amd_iommu_init.c
-index 568c52317757..483f7bc379fa 100644
+index 6469f5128242..a0e6d1bb1437 100644
 --- a/drivers/iommu/amd_iommu_init.c
 +++ b/drivers/iommu/amd_iommu_init.c
-@@ -1655,27 +1655,39 @@ static int iommu_pc_get_set_reg(struct amd_iommu *iommu, u8 bank, u8 cntr,
+@@ -1650,27 +1650,39 @@ static int iommu_pc_get_set_reg(struct amd_iommu *iommu, u8 bank, u8 cntr,
  static void init_iommu_perf_ctr(struct amd_iommu *iommu)
  {
  	struct pci_dev *pdev = iommu->dev;

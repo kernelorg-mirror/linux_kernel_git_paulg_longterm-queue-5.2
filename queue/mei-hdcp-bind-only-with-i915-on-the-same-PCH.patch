@@ -1,4 +1,4 @@
-From 1e8d19d9b0dfcf11b61bac627203a290577e807a Mon Sep 17 00:00:00 2001
+From b8e6352a2edaa45efb4744e7e0a5a7621ef509e9 Mon Sep 17 00:00:00 2001
 From: Tomas Winkler <tomas.winkler@intel.com>
 Date: Thu, 12 Dec 2019 10:41:03 +0200
 Subject: [PATCH] mei: hdcp: bind only with i915 on the same PCH
@@ -21,12 +21,13 @@ Signed-off-by: Tomas Winkler <tomas.winkler@intel.com>
 Reviewed-by: Alexander Usyskin <alexander.usyskin@intel.com>
 Link: https://lore.kernel.org/r/20191212084103.2893-1-tomas.winkler@intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/misc/mei/hdcp/mei_hdcp.c b/drivers/misc/mei/hdcp/mei_hdcp.c
-index 93027fd96c71..4c596c646ac0 100644
+index b07000202d4a..778f9c4f3281 100644
 --- a/drivers/misc/mei/hdcp/mei_hdcp.c
 +++ b/drivers/misc/mei/hdcp/mei_hdcp.c
-@@ -757,11 +757,38 @@ static const struct component_master_ops mei_component_master_ops = {
+@@ -761,11 +761,38 @@ static const struct component_master_ops mei_component_master_ops = {
  	.unbind = mei_component_master_unbind,
  };
  
@@ -67,7 +68,7 @@ index 93027fd96c71..4c596c646ac0 100644
  }
  
  static int mei_hdcp_probe(struct mei_cl_device *cldev,
-@@ -785,7 +812,7 @@ static int mei_hdcp_probe(struct mei_cl_device *cldev,
+@@ -789,7 +816,7 @@ static int mei_hdcp_probe(struct mei_cl_device *cldev,
  
  	master_match = NULL;
  	component_match_add_typed(&cldev->dev, &master_match,

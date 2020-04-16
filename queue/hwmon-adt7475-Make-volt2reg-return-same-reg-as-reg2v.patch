@@ -1,4 +1,4 @@
-From cf3ca1877574a306c0207cbf7fdf25419d9229df Mon Sep 17 00:00:00 2001
+From 8c5dbbefb7b739adb5e941c44c9441dfa89cb702 Mon Sep 17 00:00:00 2001
 From: Luuk Paulussen <luuk.paulussen@alliedtelesis.co.nz>
 Date: Fri, 6 Dec 2019 12:16:59 +1300
 Subject: [PATCH] hwmon: (adt7475) Make volt2reg return same reg as reg2volt
@@ -20,12 +20,13 @@ Signed-off-by: Luuk Paulussen <luuk.paulussen@alliedtelesis.co.nz>
 Link: https://lore.kernel.org/r/20191205231659.1301-1-luuk.paulussen@alliedtelesis.co.nz
 cc: stable@vger.kernel.org
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwmon/adt7475.c b/drivers/hwmon/adt7475.c
-index 6c64d50c9aae..01c2eeb02aa9 100644
+index c3c6031a7285..e3831086bac5 100644
 --- a/drivers/hwmon/adt7475.c
 +++ b/drivers/hwmon/adt7475.c
-@@ -294,9 +294,10 @@ static inline u16 volt2reg(int channel, long volt, u8 bypass_attn)
+@@ -293,9 +293,10 @@ static inline u16 volt2reg(int channel, long volt, u8 bypass_attn)
  	long reg;
  
  	if (bypass_attn & (1 << channel))

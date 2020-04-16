@@ -1,4 +1,4 @@
-From 2fee1a7cc6b1ce6634bb0f025be2c94a58dfa34d Mon Sep 17 00:00:00 2001
+From c338fb0c1038ac073d5ccb30a9e968dd7ec7e35b Mon Sep 17 00:00:00 2001
 From: Chanwoo Choi <cw00.choi@samsung.com>
 Date: Tue, 5 Nov 2019 18:18:03 +0900
 Subject: [PATCH] PM / devfreq: Add new name attribute for sysfs
@@ -14,9 +14,10 @@ Add new name attribute in order to get device name.
 Cc: stable@vger.kernel.org
 Fixes: 4585fbcb5331 ("PM / devfreq: Modify the device name as devfreq(X) for sysfs")
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/ABI/testing/sysfs-class-devfreq b/Documentation/ABI/testing/sysfs-class-devfreq
-index 01196e19afca..75897e2fde43 100644
+index ee39acacf6f8..335595a79866 100644
 --- a/Documentation/ABI/testing/sysfs-class-devfreq
 +++ b/Documentation/ABI/testing/sysfs-class-devfreq
 @@ -7,6 +7,13 @@ Description:
@@ -34,10 +35,10 @@ index 01196e19afca..75897e2fde43 100644
  Date:		September 2011
  Contact:	MyungJoo Ham <myungjoo.ham@samsung.com>
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index 57f6944d65a6..07602083c743 100644
+index 94d4208c8abc..79651c2be752 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -1259,6 +1259,14 @@ err_out:
+@@ -1112,6 +1112,14 @@ int devfreq_remove_governor(struct devfreq_governor *governor)
  }
  EXPORT_SYMBOL(devfreq_remove_governor);
  
@@ -52,7 +53,7 @@ index 57f6944d65a6..07602083c743 100644
  static ssize_t governor_show(struct device *dev,
  			     struct device_attribute *attr, char *buf)
  {
-@@ -1592,6 +1600,7 @@ static ssize_t trans_stat_show(struct device *dev,
+@@ -1440,6 +1448,7 @@ static ssize_t trans_stat_show(struct device *dev,
  static DEVICE_ATTR_RO(trans_stat);
  
  static struct attribute *devfreq_attrs[] = {

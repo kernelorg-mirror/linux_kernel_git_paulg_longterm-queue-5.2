@@ -1,4 +1,4 @@
-From eed0f953b90e86e765197a1dad06bb48aedc27fe Mon Sep 17 00:00:00 2001
+From 94eb9616bd419ff28303600273c6a09cfabc534c Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Sun, 8 Dec 2019 13:12:49 +0000
 Subject: [PATCH] gfs2: Another gfs2_find_jhead fix
@@ -19,12 +19,13 @@ offset calculation logic and fix a variable name.
 Fixes: f4686c26ecc3 ("gfs2: read journal in large chunks")
 Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/lops.c b/fs/gfs2/lops.c
-index 55fed7daf2b1..aa0359b7e2ac 100644
+index 3434294c9556..03561b83c0a2 100644
 --- a/fs/gfs2/lops.c
 +++ b/fs/gfs2/lops.c
-@@ -259,7 +259,7 @@ static struct bio *gfs2_log_alloc_bio(struct gfs2_sbd *sdp, u64 blkno,
+@@ -264,7 +264,7 @@ static struct bio *gfs2_log_alloc_bio(struct gfs2_sbd *sdp, u64 blkno,
  	struct super_block *sb = sdp->sd_vfs;
  	struct bio *bio = bio_alloc(GFP_NOIO, BIO_MAX_PAGES);
  
@@ -33,7 +34,7 @@ index 55fed7daf2b1..aa0359b7e2ac 100644
  	bio_set_dev(bio, sb->s_bdev);
  	bio->bi_end_io = end_io;
  	bio->bi_private = sdp;
-@@ -472,6 +472,20 @@ static void gfs2_jhead_process_page(struct gfs2_jdesc *jd, unsigned long index,
+@@ -471,6 +471,20 @@ static void gfs2_jhead_process_page(struct gfs2_jdesc *jd, unsigned long index,
  	put_page(page); /* Once more for find_or_create_page */
  }
  
@@ -54,7 +55,7 @@ index 55fed7daf2b1..aa0359b7e2ac 100644
  /**
   * gfs2_find_jhead - find the head of a log
   * @jd: The journal descriptor
-@@ -488,15 +502,15 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -487,15 +501,15 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  	struct gfs2_sbd *sdp = GFS2_SB(jd->jd_inode);
  	struct address_space *mapping = jd->jd_inode->i_mapping;
  	unsigned int block = 0, blocks_submitted = 0, blocks_read = 0;
@@ -73,7 +74,7 @@ index 55fed7daf2b1..aa0359b7e2ac 100644
  	errseq_t since;
  
  	memset(head, 0, sizeof(*head));
-@@ -505,9 +519,9 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -504,9 +518,9 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  
  	since = filemap_sample_wb_err(mapping);
  	list_for_each_entry(je, &jd->extent_list, list) {
@@ -85,7 +86,7 @@ index 55fed7daf2b1..aa0359b7e2ac 100644
  			if (!page) {
  				page = find_or_create_page(mapping,
  						block >> shift, GFP_NOFS);
-@@ -516,35 +530,41 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -515,35 +529,41 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  					done = true;
  					goto out;
  				}

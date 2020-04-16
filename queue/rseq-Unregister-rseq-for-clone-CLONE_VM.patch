@@ -1,4 +1,4 @@
-From 463f550fb47bede3a5d7d5177f363a6c3b45d50b Mon Sep 17 00:00:00 2001
+From bc82e01017ca2e40714148ae69fbe18c15a19847 Mon Sep 17 00:00:00 2001
 From: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Date: Wed, 11 Dec 2019 11:17:12 -0500
 Subject: [PATCH] rseq: Unregister rseq for clone CLONE_VM
@@ -41,12 +41,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20191211161713.4490-3-mathieu.desnoyers@efficios.com
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/sched.h b/include/linux/sched.h
-index 467d26046416..716ad1d8d95e 100644
+index 1157f6e245af..dc9131d21f07 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
-@@ -1929,11 +1929,11 @@ static inline void rseq_migrate(struct task_struct *t)
+@@ -1857,11 +1857,11 @@ static inline void rseq_migrate(struct task_struct *t)
  
  /*
   * If parent process has a registered restartable sequences area, the

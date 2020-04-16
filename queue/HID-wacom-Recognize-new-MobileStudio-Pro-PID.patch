@@ -1,4 +1,4 @@
-From fe4e940f0f91b4a506f048b42e00386f5ad322b6 Mon Sep 17 00:00:00 2001
+From 9379b76b2cf5c05001a3b19670b991b7c46c2847 Mon Sep 17 00:00:00 2001
 From: Jason Gerecke <killertofu@gmail.com>
 Date: Mon, 16 Dec 2019 10:18:57 -0800
 Subject: [PATCH] HID: wacom: Recognize new MobileStudio Pro PID
@@ -10,12 +10,13 @@ list of devices that need special-casing in wacom_wac_pad_event.
 
 Signed-off-by: Jason Gerecke <jason.gerecke@wacom.com>
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/wacom_wac.c b/drivers/hid/wacom_wac.c
-index ccb74529bc78..d99a9d407671 100644
+index 4f4f9e77f2cb..d89e8dbd5128 100644
 --- a/drivers/hid/wacom_wac.c
 +++ b/drivers/hid/wacom_wac.c
-@@ -2096,14 +2096,16 @@ static void wacom_wac_pad_event(struct hid_device *hdev, struct hid_field *field
+@@ -2045,14 +2045,16 @@ static void wacom_wac_pad_event(struct hid_device *hdev, struct hid_field *field
  		    (hdev->product == 0x34d || hdev->product == 0x34e ||  /* MobileStudio Pro */
  		     hdev->product == 0x357 || hdev->product == 0x358 ||  /* Intuos Pro 2 */
  		     hdev->product == 0x392 ||				  /* Intuos Pro 2 */

@@ -1,4 +1,4 @@
-From 77fffa742285f2b587648d6c72b5c705633f146f Mon Sep 17 00:00:00 2001
+From 284f79603624faa2c69969fd171fd4ca9c8f3910 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Tue, 3 Dec 2019 19:13:03 +0800
 Subject: [PATCH] ASoC: fsl_audmix: add missed pm_runtime_disable
@@ -13,12 +13,13 @@ Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Acked-by: Nicolin Chen <nicoleotsuka@gmail.com>
 Link: https://lore.kernel.org/r/20191203111303.12933-1-hslester96@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/fsl/fsl_audmix.c b/sound/soc/fsl/fsl_audmix.c
-index a1db1bce330f..5faecbeb5497 100644
+index 3f69ce98bc4b..fe54b32b1eb0 100644
 --- a/sound/soc/fsl/fsl_audmix.c
 +++ b/sound/soc/fsl/fsl_audmix.c
-@@ -505,15 +505,20 @@ static int fsl_audmix_probe(struct platform_device *pdev)
+@@ -507,15 +507,20 @@ static int fsl_audmix_probe(struct platform_device *pdev)
  					      ARRAY_SIZE(fsl_audmix_dai));
  	if (ret) {
  		dev_err(dev, "failed to register ASoC DAI\n");
@@ -40,7 +41,7 @@ index a1db1bce330f..5faecbeb5497 100644
  	return ret;
  }
  
-@@ -521,6 +526,8 @@ static int fsl_audmix_remove(struct platform_device *pdev)
+@@ -523,6 +528,8 @@ static int fsl_audmix_remove(struct platform_device *pdev)
  {
  	struct fsl_audmix *priv = dev_get_drvdata(&pdev->dev);
  

@@ -1,4 +1,4 @@
-From ef9ffc1e5f1ac73ecd2fb3b70db2a3b2472ff2f7 Mon Sep 17 00:00:00 2001
+From 6b8a6da589c522c7b9901e0afe50431cbfe7ddf8 Mon Sep 17 00:00:00 2001
 From: Lubomir Rintel <lkundrak@v3.sk>
 Date: Mon, 18 Nov 2019 12:54:31 +0100
 Subject: [PATCH] component: do not dereference opaque pointer in debugfs
@@ -19,12 +19,13 @@ Cc: stable <stable@vger.kernel.org>
 Cc: Arnaud Pouliquen <arnaud.pouliquen@st.com>
 Link: https://lore.kernel.org/r/20191118115431.63626-1-lkundrak@v3.sk
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/component.c b/drivers/base/component.c
-index 3a09036e772a..c7879f5ae2fb 100644
+index 532a3a5d8f63..1fdbd6ff2058 100644
 --- a/drivers/base/component.c
 +++ b/drivers/base/component.c
-@@ -101,11 +101,11 @@ static int component_devices_show(struct seq_file *s, void *data)
+@@ -102,11 +102,11 @@ static int component_devices_show(struct seq_file *s, void *data)
  	seq_printf(s, "%-40s %20s\n", "device name", "status");
  	seq_puts(s, "-------------------------------------------------------------\n");
  	for (i = 0; i < match->num; i++) {

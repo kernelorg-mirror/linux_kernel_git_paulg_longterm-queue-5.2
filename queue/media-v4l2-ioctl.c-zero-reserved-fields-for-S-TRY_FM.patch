@@ -1,4 +1,4 @@
-From ee8951e56c0f960b9621636603a822811cef3158 Mon Sep 17 00:00:00 2001
+From d2f8bb4ed41431d56859e415aa6bfdadaa552f20 Mon Sep 17 00:00:00 2001
 From: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Date: Sun, 10 Nov 2019 07:27:04 +0100
 Subject: [PATCH] media: v4l2-ioctl.c: zero reserved fields for S/TRY_FMT
@@ -12,12 +12,13 @@ handle this in the core.
 
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/v4l2-core/v4l2-ioctl.c b/drivers/media/v4l2-core/v4l2-ioctl.c
-index 60453b21a855..4e700583659b 100644
+index 85bf87d20908..1f261eac4e0b 100644
 --- a/drivers/media/v4l2-core/v4l2-ioctl.c
 +++ b/drivers/media/v4l2-core/v4l2-ioctl.c
-@@ -1617,12 +1617,12 @@ static int v4l_s_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1575,12 +1575,12 @@ static int v4l_s_fmt(const struct v4l2_ioctl_ops *ops,
  	case V4L2_BUF_TYPE_VBI_CAPTURE:
  		if (unlikely(!ops->vidioc_s_fmt_vbi_cap))
  			break;
@@ -32,7 +33,7 @@ index 60453b21a855..4e700583659b 100644
  		return ops->vidioc_s_fmt_sliced_vbi_cap(file, fh, arg);
  	case V4L2_BUF_TYPE_VIDEO_OUTPUT:
  		if (unlikely(!ops->vidioc_s_fmt_vid_out))
-@@ -1648,22 +1648,22 @@ static int v4l_s_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1606,22 +1606,22 @@ static int v4l_s_fmt(const struct v4l2_ioctl_ops *ops,
  	case V4L2_BUF_TYPE_VBI_OUTPUT:
  		if (unlikely(!ops->vidioc_s_fmt_vbi_out))
  			break;
@@ -59,7 +60,7 @@ index 60453b21a855..4e700583659b 100644
  		return ops->vidioc_s_fmt_sdr_out(file, fh, arg);
  	case V4L2_BUF_TYPE_META_CAPTURE:
  		if (unlikely(!ops->vidioc_s_fmt_meta_cap))
-@@ -1719,12 +1719,12 @@ static int v4l_try_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1674,12 +1674,12 @@ static int v4l_try_fmt(const struct v4l2_ioctl_ops *ops,
  	case V4L2_BUF_TYPE_VBI_CAPTURE:
  		if (unlikely(!ops->vidioc_try_fmt_vbi_cap))
  			break;
@@ -74,7 +75,7 @@ index 60453b21a855..4e700583659b 100644
  		return ops->vidioc_try_fmt_sliced_vbi_cap(file, fh, arg);
  	case V4L2_BUF_TYPE_VIDEO_OUTPUT:
  		if (unlikely(!ops->vidioc_try_fmt_vid_out))
-@@ -1750,22 +1750,22 @@ static int v4l_try_fmt(const struct v4l2_ioctl_ops *ops,
+@@ -1705,22 +1705,22 @@ static int v4l_try_fmt(const struct v4l2_ioctl_ops *ops,
  	case V4L2_BUF_TYPE_VBI_OUTPUT:
  		if (unlikely(!ops->vidioc_try_fmt_vbi_out))
  			break;

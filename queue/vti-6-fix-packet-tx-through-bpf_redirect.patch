@@ -1,4 +1,4 @@
-From 95224166a9032ff5d08fca633d37113078ce7d01 Mon Sep 17 00:00:00 2001
+From c13cbed881dbdf02f75c546beb1e3d22245e0df4 Mon Sep 17 00:00:00 2001
 From: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Date: Mon, 13 Jan 2020 09:32:46 +0100
 Subject: [PATCH] vti[6]: fix packet tx through bpf_redirect()
@@ -21,9 +21,10 @@ python script (vti1 is an ip_vti interface):
 
 Signed-off-by: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/ip_vti.c b/net/ipv4/ip_vti.c
-index e90b600c7a25..37cddd18f282 100644
+index fb9f6d60c27c..79eef5db336a 100644
 --- a/net/ipv4/ip_vti.c
 +++ b/net/ipv4/ip_vti.c
 @@ -187,8 +187,17 @@ static netdev_tx_t vti_xmit(struct sk_buff *skb, struct net_device *dev,

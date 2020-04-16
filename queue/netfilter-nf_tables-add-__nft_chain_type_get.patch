@@ -1,4 +1,4 @@
-From 826035498ec14b77b62a44f0cb6b94d45530db6f Mon Sep 17 00:00:00 2001
+From 2f849b3a6d9ce9be111c98693b7a781a05a0c695 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Tue, 21 Jan 2020 16:07:00 +0100
 Subject: [PATCH] netfilter: nf_tables: add __nft_chain_type_get()
@@ -13,12 +13,13 @@ nft_chain_parse_hook().
 Fixes: 9370761c56b6 ("netfilter: nf_tables: convert built-in tables/chains to chain types")
 Reported-by: syzbot+156a04714799b1d480bc@syzkaller.appspotmail.com
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_tables_api.c b/net/netfilter/nf_tables_api.c
-index 65f51a2e9c2a..4aa01c1253b1 100644
+index 4933b96fadf1..0df9306d0495 100644
 --- a/net/netfilter/nf_tables_api.c
 +++ b/net/netfilter/nf_tables_api.c
-@@ -553,14 +553,27 @@ static inline u64 nf_tables_alloc_handle(struct nft_table *table)
+@@ -487,14 +487,27 @@ static inline u64 nf_tables_alloc_handle(struct nft_table *table)
  static const struct nft_chain_type *chain_type[NFPROTO_NUMPROTO][NFT_CHAIN_T_MAX];
  
  static const struct nft_chain_type *
@@ -49,7 +50,7 @@ index 65f51a2e9c2a..4aa01c1253b1 100644
  	}
  	return NULL;
  }
-@@ -1162,11 +1175,8 @@ static void nf_tables_table_destroy(struct nft_ctx *ctx)
+@@ -1102,11 +1115,8 @@ static void nf_tables_table_destroy(struct nft_ctx *ctx)
  
  void nft_register_chain_type(const struct nft_chain_type *ctype)
  {
@@ -62,7 +63,7 @@ index 65f51a2e9c2a..4aa01c1253b1 100644
  		nfnl_unlock(NFNL_SUBSYS_NFTABLES);
  		return;
  	}
-@@ -1768,7 +1778,10 @@ static int nft_chain_parse_hook(struct net *net,
+@@ -1564,7 +1574,10 @@ static int nft_chain_parse_hook(struct net *net,
  	hook->num = ntohl(nla_get_be32(ha[NFTA_HOOK_HOOKNUM]));
  	hook->priority = ntohl(nla_get_be32(ha[NFTA_HOOK_PRIORITY]));
  

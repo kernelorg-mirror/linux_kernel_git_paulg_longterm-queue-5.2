@@ -1,4 +1,4 @@
-From 101aa46bd221b768dfff8ef3745173fc8dbb85ee Mon Sep 17 00:00:00 2001
+From 1dc17a22079678691723ed2f2b7401a183b71a12 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Uwe=20Kleine-K=C3=B6nig?= <u.kleine-koenig@pengutronix.de>
 Date: Tue, 21 Jan 2020 08:17:02 +0100
 Subject: [PATCH] serial: imx: fix a race condition in receive path
@@ -39,12 +39,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Link: https://lore.kernel.org/r/20200121071702.20150-1-u.kleine-koenig@pengutronix.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/imx.c b/drivers/tty/serial/imx.c
-index 83c6e2ac0e8d..0c6c63166250 100644
+index e87e4b06a40d..8557a40abd95 100644
 --- a/drivers/tty/serial/imx.c
 +++ b/drivers/tty/serial/imx.c
-@@ -696,22 +696,33 @@ static void imx_uart_start_tx(struct uart_port *port)
+@@ -706,22 +706,33 @@ static void imx_uart_start_tx(struct uart_port *port)
  	}
  }
  
@@ -82,7 +83,7 @@ index 83c6e2ac0e8d..0c6c63166250 100644
  static irqreturn_t imx_uart_txint(int irq, void *dev_id)
  {
  	struct imx_port *sport = dev_id;
-@@ -722,14 +733,12 @@ static irqreturn_t imx_uart_txint(int irq, void *dev_id)
+@@ -732,14 +743,12 @@ static irqreturn_t imx_uart_txint(int irq, void *dev_id)
  	return IRQ_HANDLED;
  }
  
@@ -98,7 +99,7 @@ index 83c6e2ac0e8d..0c6c63166250 100644
  	while (imx_uart_readl(sport, USR2) & USR2_RDR) {
  		u32 usr2;
  
-@@ -786,11 +795,25 @@ static irqreturn_t imx_uart_rxint(int irq, void *dev_id)
+@@ -798,11 +807,25 @@ static irqreturn_t imx_uart_rxint(int irq, void *dev_id)
  	}
  
  out:
@@ -125,7 +126,7 @@ index 83c6e2ac0e8d..0c6c63166250 100644
  static void imx_uart_clear_rx_errors(struct imx_port *sport);
  
  /*
-@@ -849,6 +872,8 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
+@@ -861,6 +884,8 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
  	unsigned int usr1, usr2, ucr1, ucr2, ucr3, ucr4;
  	irqreturn_t ret = IRQ_NONE;
  
@@ -134,7 +135,7 @@ index 83c6e2ac0e8d..0c6c63166250 100644
  	usr1 = imx_uart_readl(sport, USR1);
  	usr2 = imx_uart_readl(sport, USR2);
  	ucr1 = imx_uart_readl(sport, UCR1);
-@@ -882,27 +907,25 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
+@@ -894,27 +919,25 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
  		usr2 &= ~USR2_ORE;
  
  	if (usr1 & (USR1_RRDY | USR1_AGTIM)) {
@@ -165,7 +166,7 @@ index 83c6e2ac0e8d..0c6c63166250 100644
  		ret = IRQ_HANDLED;
  	}
  
-@@ -917,6 +940,8 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
+@@ -929,6 +952,8 @@ static irqreturn_t imx_uart_int(int irq, void *dev_id)
  		ret = IRQ_HANDLED;
  	}
  

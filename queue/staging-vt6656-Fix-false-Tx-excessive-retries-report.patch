@@ -1,4 +1,4 @@
-From 9dd631fa99dc0a0dfbd191173bf355ba30ea786a Mon Sep 17 00:00:00 2001
+From e030bc4a7548990234a950416cb8c1df85be438a Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Wed, 8 Jan 2020 21:41:36 +0000
 Subject: [PATCH] staging: vt6656: Fix false Tx excessive retries reporting.
@@ -14,12 +14,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/340f1f7f-c310-dca5-476f-abc059b9cd97@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/int.c b/drivers/staging/vt6656/int.c
-index f40947955675..af215860be4c 100644
+index 504424b19fcf..af0060c74530 100644
 --- a/drivers/staging/vt6656/int.c
 +++ b/drivers/staging/vt6656/int.c
-@@ -99,9 +99,11 @@ static int vnt_int_report_rate(struct vnt_private *priv, u8 pkt_no, u8 tsr)
+@@ -97,9 +97,11 @@ static int vnt_int_report_rate(struct vnt_private *priv, u8 pkt_no, u8 tsr)
  
  	info->status.rates[0].count = tx_retry;
  

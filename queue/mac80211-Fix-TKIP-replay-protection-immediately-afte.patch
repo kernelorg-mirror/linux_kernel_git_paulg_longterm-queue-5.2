@@ -1,4 +1,4 @@
-From 6f601265215a421f425ba3a4850a35861d024643 Mon Sep 17 00:00:00 2001
+From 62506e0346de0976ecb5bfedfb340ac2e6b73de8 Mon Sep 17 00:00:00 2001
 From: Jouni Malinen <j@w1.fi>
 Date: Tue, 7 Jan 2020 17:35:45 +0200
 Subject: [PATCH] mac80211: Fix TKIP replay protection immediately after key
@@ -24,12 +24,13 @@ higher value when configuring the key (which may happen with GTK).
 Signed-off-by: Jouni Malinen <j@w1.fi>
 Link: https://lore.kernel.org/r/20200107153545.10934-1-j@w1.fi
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/tkip.c b/net/mac80211/tkip.c
-index 727dc9f3f3b3..e7f57bb18f6e 100644
+index 7914b8e3ce8c..2e7bd8b9f43c 100644
 --- a/net/mac80211/tkip.c
 +++ b/net/mac80211/tkip.c
-@@ -263,9 +263,21 @@ int ieee80211_tkip_decrypt_data(struct arc4_ctx *ctx,
+@@ -263,9 +263,21 @@ int ieee80211_tkip_decrypt_data(struct crypto_cipher *tfm,
  	if ((keyid >> 6) != key->conf.keyidx)
  		return TKIP_DECRYPT_INVALID_KEYIDX;
  

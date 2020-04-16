@@ -1,4 +1,4 @@
-From c54849ddd832ae0a45cab16bcd1ed2db7da090d7 Mon Sep 17 00:00:00 2001
+From c79173e5cc820921d95ae790ad242567e84bceb7 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Fri, 31 Jan 2020 05:52:51 +1000
 Subject: [PATCH] cifs: fix soft mounts hanging in the reconnect code
@@ -31,9 +31,10 @@ Signed-off-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 Reviewed-by: Paulo Alcantara (SUSE) <pc@cjr.nz>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2pdu.c b/fs/cifs/smb2pdu.c
-index 7edba3e6d5e6..14f209f7376f 100644
+index 7dc36e4c462a..5ee890c03699 100644
 --- a/fs/cifs/smb2pdu.c
 +++ b/fs/cifs/smb2pdu.c
 @@ -312,7 +312,7 @@ smb2_reconnect(__le16 smb2_command, struct cifs_tcon *tcon)

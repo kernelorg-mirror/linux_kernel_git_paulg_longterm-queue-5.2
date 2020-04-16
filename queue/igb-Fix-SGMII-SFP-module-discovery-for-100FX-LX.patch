@@ -1,4 +1,4 @@
-From 5365ec1aeff5b9f2962a9c9b31d63f9dad7e0e2d Mon Sep 17 00:00:00 2001
+From fb73188a4a20be3b610121a8c3ae927d81cc8b9a Mon Sep 17 00:00:00 2001
 From: Manfred Rudigier <manfred.rudigier@omicronenergy.com>
 Date: Wed, 4 Dec 2019 11:40:26 +0100
 Subject: [PATCH] igb: Fix SGMII SFP module discovery for 100FX/LX.
@@ -18,9 +18,10 @@ S.1303.10.G 100LX SGMII SFP modules.
 Signed-off-by: Manfred Rudigier <manfred.rudigier@omicronenergy.com>
 Tested-by: Aaron Brown <aaron.f.brown@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/igb/e1000_82575.c b/drivers/net/ethernet/intel/igb/e1000_82575.c
-index 8a6ef3514129..438b42ce2cd9 100644
+index bafdcf70a353..fdab974b245b 100644
 --- a/drivers/net/ethernet/intel/igb/e1000_82575.c
 +++ b/drivers/net/ethernet/intel/igb/e1000_82575.c
 @@ -530,7 +530,7 @@ static s32 igb_set_sfp_media_type_82575(struct e1000_hw *hw)
@@ -49,7 +50,7 @@ index 8a6ef3514129..438b42ce2cd9 100644
  		else
  			ctrl_ext |= E1000_CTRL_EXT_LINK_MODE_PCIE_SERDES;
 diff --git a/drivers/net/ethernet/intel/igb/igb_ethtool.c b/drivers/net/ethernet/intel/igb/igb_ethtool.c
-index 4690d6c87f39..445fbdce3e25 100644
+index c645d9e648e0..de95e96246b8 100644
 --- a/drivers/net/ethernet/intel/igb/igb_ethtool.c
 +++ b/drivers/net/ethernet/intel/igb/igb_ethtool.c
 @@ -181,7 +181,7 @@ static int igb_get_link_ksettings(struct net_device *netdev,

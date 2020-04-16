@@ -1,4 +1,4 @@
-From 47768297481184932844ab01a86752ba31a38861 Mon Sep 17 00:00:00 2001
+From fafdb431cbeb434d24853fc81fd7e4739da222c3 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 28 Nov 2019 18:22:02 +0100
 Subject: [PATCH] rsi: fix memory leak on failed URB submission
@@ -13,9 +13,10 @@ Cc: stable <stable@vger.kernel.org>     # 4.17
 Cc: Prameela Rani Garnepudi <prameela.j04cs@gmail.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/rsi/rsi_91x_usb.c b/drivers/net/wireless/rsi/rsi_91x_usb.c
-index 30bed719486e..2c869df1c62e 100644
+index e8957329c125..64c56ce94136 100644
 --- a/drivers/net/wireless/rsi/rsi_91x_usb.c
 +++ b/drivers/net/wireless/rsi/rsi_91x_usb.c
 @@ -338,8 +338,10 @@ static int rsi_rx_urb_submit(struct rsi_hw *adapter, u8 ep_num)

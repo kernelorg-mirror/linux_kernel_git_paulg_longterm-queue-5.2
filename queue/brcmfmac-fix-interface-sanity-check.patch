@@ -1,4 +1,4 @@
-From 3428fbcd6e6c0850b1a8b2a12082b7b2aabb3da3 Mon Sep 17 00:00:00 2001
+From 090aab62c096ba5f8f7c72f6f4b78b708d3a612c Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 10 Dec 2019 12:44:22 +0100
 Subject: [PATCH] brcmfmac: fix interface sanity check
@@ -16,12 +16,13 @@ Cc: stable <stable@vger.kernel.org>     # 3.4
 Cc: Arend van Spriel <arend@broadcom.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c
-index 06f3c01f10b3..7cdfde9b3dea 100644
+index 75fcd6752edc..cbc6004a0a56 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c
-@@ -1348,7 +1348,7 @@ brcmf_usb_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -1350,7 +1350,7 @@ brcmf_usb_probe(struct usb_interface *intf, const struct usb_device_id *id)
  		goto fail;
  	}
  
@@ -30,7 +31,7 @@ index 06f3c01f10b3..7cdfde9b3dea 100644
  	if ((desc->bInterfaceClass != USB_CLASS_VENDOR_SPEC) ||
  	    (desc->bInterfaceSubClass != 2) ||
  	    (desc->bInterfaceProtocol != 0xff)) {
-@@ -1361,7 +1361,7 @@ brcmf_usb_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -1363,7 +1363,7 @@ brcmf_usb_probe(struct usb_interface *intf, const struct usb_device_id *id)
  
  	num_of_eps = desc->bNumEndpoints;
  	for (ep = 0; ep < num_of_eps; ep++) {

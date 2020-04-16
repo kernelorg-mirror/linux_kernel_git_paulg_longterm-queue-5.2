@@ -1,4 +1,4 @@
-From 690afc165bb314354667f67157c1a1aea7dc797a Mon Sep 17 00:00:00 2001
+From 191ef5e4983d64395d2f179f9646ae19f0da6c17 Mon Sep 17 00:00:00 2001
 From: Niko Kortstrom <niko.kortstrom@nokia.com>
 Date: Thu, 16 Jan 2020 11:43:27 +0200
 Subject: [PATCH] net: ip6_gre: fix moving ip6gre between namespaces
@@ -17,9 +17,10 @@ Signed-off-by: Niko Kortstrom <niko.kortstrom@nokia.com>
 Acked-by: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Acked-by: William Tu <u9012063@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/ip6_gre.c b/net/ipv6/ip6_gre.c
-index ee968d980746..55bfc5149d0c 100644
+index 2d218973a219..d0510b4979d9 100644
 --- a/net/ipv6/ip6_gre.c
 +++ b/net/ipv6/ip6_gre.c
 @@ -1466,7 +1466,6 @@ static int ip6gre_tunnel_init_common(struct net_device *dev)
@@ -38,7 +39,7 @@ index ee968d980746..55bfc5149d0c 100644
  	dev->priv_flags &= ~IFF_TX_SKB_SHARING;
  	dev->priv_flags |= IFF_LIVE_ADDR_CHANGE;
  	netif_keep_dst(dev);
-@@ -2197,7 +2195,6 @@ static void ip6erspan_tap_setup(struct net_device *dev)
+@@ -2196,7 +2194,6 @@ static void ip6erspan_tap_setup(struct net_device *dev)
  	dev->needs_free_netdev = true;
  	dev->priv_destructor = ip6gre_dev_free;
  

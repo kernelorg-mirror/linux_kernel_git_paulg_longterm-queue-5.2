@@ -1,4 +1,4 @@
-From 66cdca01e047742682ba54e926c7731b16e65486 Mon Sep 17 00:00:00 2001
+From 00bca4382e39c5a3f1376973084154860d72064e Mon Sep 17 00:00:00 2001
 From: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Date: Thu, 6 Jun 2019 11:06:45 +0300
 Subject: [PATCH] iwlwifi: mvm: remove last leftovers of d0i3
@@ -10,9 +10,10 @@ other leftovers.
 
 Signed-off-by: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index 4ace2761a19d..73302fe1c66d 100644
+index 51b6ab79671e..9beebf200ab4 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 @@ -1079,9 +1079,6 @@ static void iwl_mvm_restart_cleanup(struct iwl_mvm *mvm)
@@ -26,10 +27,10 @@ index 4ace2761a19d..73302fe1c66d 100644
  	mvm->rx_ba_sessions = 0;
  	mvm->fwrt.dump.conf = FW_DBG_INVALID;
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-index 15780e994a30..ed52e2ea97d9 100644
+index fa1cce2ee54d..35962f6fc17b 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-@@ -588,11 +588,6 @@ struct iwl_mvm_frame_stats {
+@@ -585,11 +585,6 @@ struct iwl_mvm_frame_stats {
  	int last_frame_idx;
  };
  
@@ -41,7 +42,7 @@ index 15780e994a30..ed52e2ea97d9 100644
  #define IWL_MVM_DEBUG_SET_TEMPERATURE_DISABLE 0xff
  #define IWL_MVM_DEBUG_SET_TEMPERATURE_MIN -100
  #define IWL_MVM_DEBUG_SET_TEMPERATURE_MAX 200
-@@ -1157,7 +1152,6 @@ struct iwl_mvm {
+@@ -1155,7 +1150,6 @@ struct iwl_mvm {
   * @IWL_MVM_STATUS_ROC_RUNNING: remain-on-channel is running
   * @IWL_MVM_STATUS_HW_RESTART_REQUESTED: HW restart was requested
   * @IWL_MVM_STATUS_IN_HW_RESTART: HW restart is active
@@ -49,7 +50,7 @@ index 15780e994a30..ed52e2ea97d9 100644
   * @IWL_MVM_STATUS_ROC_AUX_RUNNING: AUX remain-on-channel is running
   * @IWL_MVM_STATUS_FIRMWARE_RUNNING: firmware is running
   * @IWL_MVM_STATUS_NEED_FLUSH_P2P: need to flush P2P bcast STA
-@@ -1168,7 +1162,6 @@ enum iwl_mvm_status {
+@@ -1166,7 +1160,6 @@ enum iwl_mvm_status {
  	IWL_MVM_STATUS_ROC_RUNNING,
  	IWL_MVM_STATUS_HW_RESTART_REQUESTED,
  	IWL_MVM_STATUS_IN_HW_RESTART,
@@ -58,10 +59,10 @@ index 15780e994a30..ed52e2ea97d9 100644
  	IWL_MVM_STATUS_FIRMWARE_RUNNING,
  	IWL_MVM_STATUS_NEED_FLUSH_P2P,
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-index b0f92c9b20f0..aa0a2a3e0875 100644
+index 4c8e48931f59..7272d846ad87 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-@@ -2759,13 +2759,6 @@ int iwl_mvm_sta_tx_agg_start(struct iwl_mvm *mvm, struct ieee80211_vif *vif,
+@@ -2771,13 +2771,6 @@ int iwl_mvm_sta_tx_agg_start(struct iwl_mvm *mvm, struct ieee80211_vif *vif,
  
  	spin_lock_bh(&mvmsta->lock);
  

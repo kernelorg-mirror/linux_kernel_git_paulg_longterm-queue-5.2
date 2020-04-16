@@ -1,4 +1,4 @@
-From d55966c4279bfc6a0cf0b32bf13f5df228a1eeb6 Mon Sep 17 00:00:00 2001
+From b2cbdc0e07d3bb7962038d3a84f90f34b3ef6ece Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 31 Jan 2020 09:31:05 -0500
 Subject: [PATCH] btrfs: do not zero f_bavail if we have available space
@@ -32,12 +32,13 @@ Tested-By: Martin Steigerwald <martin@lichtvoll.de>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/super.c b/fs/btrfs/super.c
-index a906315efd19..0616a5434793 100644
+index 0645ec428b4f..2b2040f14a79 100644
 --- a/fs/btrfs/super.c
 +++ b/fs/btrfs/super.c
-@@ -2135,7 +2135,15 @@ static int btrfs_statfs(struct dentry *dentry, struct kstatfs *buf)
+@@ -2113,7 +2113,15 @@ static int btrfs_statfs(struct dentry *dentry, struct kstatfs *buf)
  	 */
  	thresh = SZ_4M;
  

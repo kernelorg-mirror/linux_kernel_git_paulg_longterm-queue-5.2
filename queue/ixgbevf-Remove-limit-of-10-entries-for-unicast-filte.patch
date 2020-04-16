@@ -1,4 +1,4 @@
-From aa604651d523b1493988d0bf6710339f3ee60272 Mon Sep 17 00:00:00 2001
+From 442bf59a7039452c70d93e60b1d21b7ad42f84fd Mon Sep 17 00:00:00 2001
 From: Radoslaw Tyl <radoslawx.tyl@intel.com>
 Date: Mon, 25 Nov 2019 15:24:52 +0100
 Subject: [PATCH] ixgbevf: Remove limit of 10 entries for unicast filter list
@@ -14,12 +14,13 @@ Fixes: 46ec20ff7d ("ixgbevf: Add macvlan support in the set rx mode op")
 Signed-off-by: Radoslaw Tyl <radoslawx.tyl@intel.com>
 Acked-by: Paul Menzel <pmenzel@molgen.mpg.de>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ixgbevf/ixgbevf_main.c b/drivers/net/ethernet/intel/ixgbevf/ixgbevf_main.c
-index 076f2da36f27..64ec0e7c64b4 100644
+index ac6c18821958..e35195a38122 100644
 --- a/drivers/net/ethernet/intel/ixgbevf/ixgbevf_main.c
 +++ b/drivers/net/ethernet/intel/ixgbevf/ixgbevf_main.c
-@@ -2081,11 +2081,6 @@ static int ixgbevf_write_uc_addr_list(struct net_device *netdev)
+@@ -2078,11 +2078,6 @@ static int ixgbevf_write_uc_addr_list(struct net_device *netdev)
  	struct ixgbe_hw *hw = &adapter->hw;
  	int count = 0;
  

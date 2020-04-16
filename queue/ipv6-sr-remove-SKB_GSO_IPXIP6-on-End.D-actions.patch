@@ -1,4 +1,4 @@
-From 62ebaeaedee7591c257543d040677a60e35c7aec Mon Sep 17 00:00:00 2001
+From fb36cacba5d067ff045c7a6735161b23691b0c4f Mon Sep 17 00:00:00 2001
 From: Yuki Taguchi <tagyounit@gmail.com>
 Date: Mon, 20 Jan 2020 13:48:37 +0900
 Subject: [PATCH] ipv6: sr: remove SKB_GSO_IPXIP6 on End.D* actions
@@ -24,9 +24,10 @@ after the End.D* action is applied.
 Fixes: d7a669dd2f8b ("ipv6: sr: add helper functions for seg6local")
 Signed-off-by: Yuki Taguchi <tagyounit@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/seg6_local.c b/net/ipv6/seg6_local.c
-index 85a5447a3e8d..7cbc19731997 100644
+index 9d4f75e0d33a..af1091451316 100644
 --- a/net/ipv6/seg6_local.c
 +++ b/net/ipv6/seg6_local.c
 @@ -23,6 +23,7 @@
@@ -37,7 +38,7 @@ index 85a5447a3e8d..7cbc19731997 100644
  #ifdef CONFIG_IPV6_SEG6_HMAC
  #include <net/seg6_hmac.h>
  #endif
-@@ -135,7 +136,8 @@ static bool decap_and_validate(struct sk_buff *skb, int proto)
+@@ -130,7 +131,8 @@ static bool decap_and_validate(struct sk_buff *skb, int proto)
  
  	skb_reset_network_header(skb);
  	skb_reset_transport_header(skb);

@@ -1,4 +1,4 @@
-From 97e24b095348a15ec08c476423c3b3b939186ad7 Mon Sep 17 00:00:00 2001
+From ca646f39c7903903a9e45c4086db92e6dc43d065 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Fri, 10 Jan 2020 10:30:04 -0800
 Subject: [PATCH] Input: sun4i-ts - add a check for
@@ -12,9 +12,10 @@ Add a check to fix it.
 Fixes: e28d0c9cd381 ("input: convert sun4i-ts to use devm_thermal_zone_of_sensor_register")
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/sun4i-ts.c b/drivers/input/touchscreen/sun4i-ts.c
-index 0af0fe8c40d7..742a7e96c1b5 100644
+index 92f6e1ae23a2..b328066bed9a 100644
 --- a/drivers/input/touchscreen/sun4i-ts.c
 +++ b/drivers/input/touchscreen/sun4i-ts.c
 @@ -237,6 +237,7 @@ static int sun4i_ts_probe(struct platform_device *pdev)
@@ -25,7 +26,7 @@ index 0af0fe8c40d7..742a7e96c1b5 100644
  	int error;
  	u32 reg;
  	bool ts_attached;
-@@ -355,7 +356,10 @@ static int sun4i_ts_probe(struct platform_device *pdev)
+@@ -356,7 +357,10 @@ static int sun4i_ts_probe(struct platform_device *pdev)
  	if (IS_ERR(hwmon))
  		return PTR_ERR(hwmon);
  

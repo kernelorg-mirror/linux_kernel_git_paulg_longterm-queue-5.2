@@ -1,4 +1,4 @@
-From 4e4362d2bf2a49ff44dbbc9585207977ca3d71d0 Mon Sep 17 00:00:00 2001
+From 080dc1dd1d84e00e138f5f455d933e00b68184c9 Mon Sep 17 00:00:00 2001
 From: Ulrich Weber <ulrich.weber@gmail.com>
 Date: Wed, 15 Jan 2020 12:11:29 +0100
 Subject: [PATCH] xfrm: support output_mark for offload ESP packets
@@ -15,9 +15,10 @@ xfrm_smark_get() directly within these functions.
 Fixes: 9b42c1f179a6 ("xfrm: Extend the output_mark to support input direction and masking.")
 Signed-off-by: Ulrich Weber <ulrich.weber@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/esp4_offload.c b/net/ipv4/esp4_offload.c
-index 0e4a7cf6bc87..e2e219c7854a 100644
+index 2e5e377f50a1..c16472aa5423 100644
 --- a/net/ipv4/esp4_offload.c
 +++ b/net/ipv4/esp4_offload.c
 @@ -57,6 +57,8 @@ static struct sk_buff *esp4_gro_receive(struct list_head *head,
@@ -30,7 +31,7 @@ index 0e4a7cf6bc87..e2e219c7854a 100644
  		sp->olen++;
  
 diff --git a/net/ipv6/esp6_offload.c b/net/ipv6/esp6_offload.c
-index e31626ffccd1..fd535053245b 100644
+index d0d8528b294a..a7a64d4a0971 100644
 --- a/net/ipv6/esp6_offload.c
 +++ b/net/ipv6/esp6_offload.c
 @@ -79,6 +79,8 @@ static struct sk_buff *esp6_gro_receive(struct list_head *head,

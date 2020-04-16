@@ -1,4 +1,4 @@
-From 70a87287c821e9721b62463777f55ba588ac4623 Mon Sep 17 00:00:00 2001
+From 1be5fdffa57ad207af09e9df464d58a804d27d99 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Thu, 23 Jan 2020 10:11:08 +0300
 Subject: [PATCH] seq_tab_next() should increase position index
@@ -11,9 +11,10 @@ read after some lseek can generate unexpected output.
 https://bugzilla.kernel.org/show_bug.cgi?id=206283
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_debugfs.c b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_debugfs.c
-index aca9f7a20a2a..4144c230dc97 100644
+index c99c97aa174e..04b1ebd6d594 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_debugfs.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_debugfs.c
 @@ -70,8 +70,7 @@ static void *seq_tab_start(struct seq_file *seq, loff_t *pos)

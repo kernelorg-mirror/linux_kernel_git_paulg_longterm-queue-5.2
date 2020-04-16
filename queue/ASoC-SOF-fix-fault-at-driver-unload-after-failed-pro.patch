@@ -1,4 +1,4 @@
-From b06e46427f987bf83dcb6a69516b57276eb8ec0c Mon Sep 17 00:00:00 2001
+From fa1247ef5adc1e8be39534f4902d57ab4e6fbc86 Mon Sep 17 00:00:00 2001
 From: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Date: Tue, 17 Dec 2019 18:05:16 -0600
 Subject: [PATCH] ASoC: SOF: fix fault at driver unload after failed probe
@@ -23,12 +23,13 @@ Signed-off-by: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20191218000518.5830-2-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/sof/ipc.c b/sound/soc/sof/ipc.c
-index 5994e1073364..5fdfbaa8c4ed 100644
+index 666f7fe98693..88be1ef1bbb0 100644
 --- a/sound/soc/sof/ipc.c
 +++ b/sound/soc/sof/ipc.c
-@@ -826,6 +826,9 @@ void snd_sof_ipc_free(struct snd_sof_dev *sdev)
+@@ -830,6 +830,9 @@ void snd_sof_ipc_free(struct snd_sof_dev *sdev)
  {
  	struct snd_sof_ipc *ipc = sdev->ipc;
  

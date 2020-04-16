@@ -1,4 +1,4 @@
-From f1f27ad74557e39f67a8331a808b860f89254f2d Mon Sep 17 00:00:00 2001
+From 2b4123a60355add84ed2fc147b7213ec1412bfd8 Mon Sep 17 00:00:00 2001
 From: Vincent Whitchurch <vincent.whitchurch@axis.com>
 Date: Thu, 23 Jan 2020 17:09:06 +0100
 Subject: [PATCH] CIFS: Fix task struct use-after-free on reconnect
@@ -121,12 +121,13 @@ Signed-off-by: Steve French <stfrench@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
 Reviewed-by: Paulo Alcantara (SUSE) <pc@cjr.nz>
 Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/cifsglob.h b/fs/cifs/cifsglob.h
-index 40705e862451..239338d57086 100644
+index 507c5e6a6ffd..6ccff44dbd4b 100644
 --- a/fs/cifs/cifsglob.h
 +++ b/fs/cifs/cifsglob.h
-@@ -1588,6 +1588,7 @@ struct mid_q_entry {
+@@ -1521,6 +1521,7 @@ struct mid_q_entry {
  	mid_callback_t *callback; /* call completion callback */
  	mid_handle_t *handle; /* call handle mid callback */
  	void *callback_data;	  /* general purpose pointer for callback */
@@ -135,10 +136,10 @@ index 40705e862451..239338d57086 100644
  	unsigned int resp_buf_size;
  	int mid_state;	/* wish this were enum but can not pass to wait_event */
 diff --git a/fs/cifs/smb2transport.c b/fs/cifs/smb2transport.c
-index 387c88704c52..fe6acfce3390 100644
+index d1181572758b..b9ccef97406d 100644
 --- a/fs/cifs/smb2transport.c
 +++ b/fs/cifs/smb2transport.c
-@@ -685,6 +685,8 @@ smb2_mid_entry_alloc(const struct smb2_sync_hdr *shdr,
+@@ -597,6 +597,8 @@ smb2_mid_entry_alloc(const struct smb2_sync_hdr *shdr,
  	 * The default is for the mid to be synchronous, so the
  	 * default callback just wakes up the current task.
  	 */
@@ -148,7 +149,7 @@ index 387c88704c52..fe6acfce3390 100644
  	temp->callback_data = current;
  
 diff --git a/fs/cifs/transport.c b/fs/cifs/transport.c
-index 3d2e11f85cba..cb3ee916f527 100644
+index ff2dcb6663cf..953e2bbc0701 100644
 --- a/fs/cifs/transport.c
 +++ b/fs/cifs/transport.c
 @@ -76,6 +76,8 @@ AllocMidQEntry(const struct smb_hdr *smb_buffer, struct TCP_Server_Info *server)

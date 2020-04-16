@@ -1,4 +1,4 @@
-From dc76697d7e933d5e299116f219c890568785ea15 Mon Sep 17 00:00:00 2001
+From 16a8dbe272c25aff5c852b01ad80ac718161c28d Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Thu, 16 Jan 2020 13:14:01 +0100
 Subject: [PATCH] serial: 8250_bcm2835aux: Fix line mismatch on driver unbind
@@ -29,12 +29,13 @@ Reviewed-by: Nicolas Saenz Julienne <nsaenzjulienne@suse.de>
 Tested-by: Nicolas Saenz Julienne <nsaenzjulienne@suse.de>
 Link: https://lore.kernel.org/r/912ccf553c5258135c6d7e8f404a101ef320f0f4.1579175223.git.lukas@wunner.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_bcm2835aux.c b/drivers/tty/serial/8250/8250_bcm2835aux.c
-index 8ce700c1a7fc..4997c519ebb3 100644
+index bd53661103eb..3173d98cb42d 100644
 --- a/drivers/tty/serial/8250/8250_bcm2835aux.c
 +++ b/drivers/tty/serial/8250/8250_bcm2835aux.c
-@@ -113,7 +113,7 @@ static int bcm2835aux_serial_remove(struct platform_device *pdev)
+@@ -115,7 +115,7 @@ static int bcm2835aux_serial_remove(struct platform_device *pdev)
  {
  	struct bcm2835aux_data *data = platform_get_drvdata(pdev);
  

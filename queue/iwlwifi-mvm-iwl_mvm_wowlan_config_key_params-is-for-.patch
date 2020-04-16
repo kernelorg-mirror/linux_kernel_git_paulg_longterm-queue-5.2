@@ -1,4 +1,4 @@
-From 0ea933880a5f86b1416b3a99ed8a97c93a6f1fe4 Mon Sep 17 00:00:00 2001
+From 02cbd4f6414f9e970c464e72f7c9d0e29c3299e6 Mon Sep 17 00:00:00 2001
 From: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Date: Thu, 6 Jun 2019 10:58:46 +0300
 Subject: [PATCH] iwlwifi: mvm: iwl_mvm_wowlan_config_key_params is for wowlan
@@ -11,12 +11,13 @@ flows. Change its signature and make it static.
 
 Signed-off-by: Emmanuel Grumbach <emmanuel.grumbach@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/d3.c b/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
-index 2ddc6cc56d1d..89839a83d8c2 100644
+index ac4d15ef35d8..a6feb6ecc191 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/d3.c
-@@ -735,40 +735,16 @@ iwl_mvm_get_wowlan_config(struct iwl_mvm *mvm,
+@@ -736,40 +736,16 @@ iwl_mvm_get_wowlan_config(struct iwl_mvm *mvm,
  	return 0;
  }
  
@@ -61,7 +62,7 @@ index 2ddc6cc56d1d..89839a83d8c2 100644
  		.use_rsc_tsc = false,
  		.tkip = &tkip_cmd,
  		.use_tkip = false,
-@@ -784,25 +760,16 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
+@@ -785,25 +761,16 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
  	 * if we have to configure keys, call ieee80211_iter_keys(),
  	 * as we need non-atomic context in order to take the
  	 * required locks.
@@ -96,7 +97,7 @@ index 2ddc6cc56d1d..89839a83d8c2 100644
  
  	if (key_data.error) {
  		ret = -EIO;
-@@ -830,7 +797,7 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
+@@ -831,7 +798,7 @@ int iwl_mvm_wowlan_config_key_params(struct iwl_mvm *mvm,
  	}
  
  	/* configure rekey data only if offloaded rekey is supported (d3) */
@@ -105,7 +106,7 @@ index 2ddc6cc56d1d..89839a83d8c2 100644
  		memset(&kek_kck_cmd, 0, sizeof(kek_kck_cmd));
  		memcpy(kek_kck_cmd.kck, mvmvif->rekey_data.kck,
  		       NL80211_KCK_LEN);
-@@ -881,8 +848,7 @@ iwl_mvm_wowlan_config(struct iwl_mvm *mvm,
+@@ -882,8 +849,7 @@ iwl_mvm_wowlan_config(struct iwl_mvm *mvm,
  		 * that isn't really a problem though.
  		 */
  		mutex_unlock(&mvm->mutex);
@@ -116,10 +117,10 @@ index 2ddc6cc56d1d..89839a83d8c2 100644
  		if (ret)
  			return ret;
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-index 2cf5d31ad3ed..03f3faa02781 100644
+index bc256ff98577..468f54ce79e7 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mvm.h
-@@ -1802,21 +1802,9 @@ void iwl_mvm_set_default_unicast_key(struct ieee80211_hw *hw,
+@@ -1793,21 +1793,9 @@ void iwl_mvm_set_default_unicast_key(struct ieee80211_hw *hw,
  extern const struct file_operations iwl_dbgfs_d3_test_ops;
  struct iwl_wowlan_status *iwl_mvm_send_wowlan_get_status(struct iwl_mvm *mvm);
  #ifdef CONFIG_PM

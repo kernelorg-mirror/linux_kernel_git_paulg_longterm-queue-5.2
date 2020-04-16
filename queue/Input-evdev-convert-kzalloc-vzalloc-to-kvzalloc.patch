@@ -1,4 +1,4 @@
-From 7f439bc2d7e8c8cc4e1bab08ab7fe1bb73c9b268 Mon Sep 17 00:00:00 2001
+From e0e67dedd876116e81d3394ee252f067b7c93628 Mon Sep 17 00:00:00 2001
 From: Miles Chen <miles.chen@mediatek.com>
 Date: Thu, 2 Jan 2020 15:10:16 -0800
 Subject: [PATCH] Input: evdev - convert kzalloc()/vzalloc() to kvzalloc()
@@ -42,12 +42,13 @@ Kernel panic - not syncing: Out of memory and no killable processes...
 
 Signed-off-by: Miles Chen <miles.chen@mediatek.com>
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/evdev.c b/drivers/input/evdev.c
-index f918fca9ada3..cb6e3a5f509c 100644
+index 64189f3ebc99..257d579f1cc6 100644
 --- a/drivers/input/evdev.c
 +++ b/drivers/input/evdev.c
-@@ -484,10 +484,7 @@ static int evdev_open(struct inode *inode, struct file *file)
+@@ -503,10 +503,7 @@ static int evdev_open(struct inode *inode, struct file *file)
  	struct evdev_client *client;
  	int error;
  

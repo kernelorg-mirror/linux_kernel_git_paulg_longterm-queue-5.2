@@ -1,4 +1,4 @@
-From c7a91bc7c2e17e0a9c8b9745a2cb118891218fd1 Mon Sep 17 00:00:00 2001
+From 01fbab26857fe17301e98bc8769c93fc5861ac33 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Thu, 30 Jan 2020 22:11:07 -0800
 Subject: [PATCH] mm/mempolicy.c: fix out of bounds write in mpol_parse_str()
@@ -27,12 +27,13 @@ Cc: Hugh Dickins <hughd@google.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/mempolicy.c b/mm/mempolicy.c
-index b2920ae87a61..977c641f78cf 100644
+index ec80a36b324e..c8c8ec6e788a 100644
 --- a/mm/mempolicy.c
 +++ b/mm/mempolicy.c
-@@ -2821,6 +2821,9 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
+@@ -2792,6 +2792,9 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
  	char *flags = strchr(str, '=');
  	int err = 1, mode;
  
@@ -42,7 +43,7 @@ index b2920ae87a61..977c641f78cf 100644
  	if (nodelist) {
  		/* NUL-terminate mode or flags string */
  		*nodelist++ = '\0';
-@@ -2831,9 +2834,6 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
+@@ -2802,9 +2805,6 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
  	} else
  		nodes_clear(nodes);
  
