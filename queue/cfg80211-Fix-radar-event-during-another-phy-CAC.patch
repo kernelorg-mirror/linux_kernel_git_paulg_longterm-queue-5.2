@@ -1,4 +1,4 @@
-From 26ec17a1dc5ecdd8d91aba63ead6f8b5ad5dea0d Mon Sep 17 00:00:00 2001
+From 284d9a3938d287f9c20534d953fecde2339a91fe Mon Sep 17 00:00:00 2001
 From: Orr Mazor <orr.mazor@tandemg.com>
 Date: Sun, 22 Dec 2019 14:55:31 +0000
 Subject: [PATCH] cfg80211: Fix radar event during another phy CAC
@@ -29,10 +29,10 @@ Link: https://lore.kernel.org/r/20191222145449.15792-1-Orr.Mazor@tandemg.com
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 
 diff --git a/include/net/cfg80211.h b/include/net/cfg80211.h
-index 059524b87c4c..f22bd6c838a3 100644
+index 8b13bd05befa..73bfed327f68 100644
 --- a/include/net/cfg80211.h
 +++ b/include/net/cfg80211.h
-@@ -3548,6 +3548,9 @@ struct cfg80211_update_owe_info {
+@@ -3413,6 +3413,9 @@ struct cfg80211_update_owe_info {
   *
   * @start_radar_detection: Start radar detection in the driver.
   *
@@ -42,7 +42,7 @@ index 059524b87c4c..f22bd6c838a3 100644
   * @update_ft_ies: Provide updated Fast BSS Transition information to the
   *	driver. If the SME is in the driver/firmware, this information can be
   *	used in building Authentication and Reassociation Request frames.
-@@ -3874,6 +3877,8 @@ struct cfg80211_ops {
+@@ -3739,6 +3742,8 @@ struct cfg80211_ops {
  					 struct net_device *dev,
  					 struct cfg80211_chan_def *chandef,
  					 u32 cac_time_ms);
@@ -52,10 +52,10 @@ index 059524b87c4c..f22bd6c838a3 100644
  				 struct cfg80211_update_ft_ies_params *ftie);
  	int	(*crit_proto_start)(struct wiphy *wiphy,
 diff --git a/net/mac80211/cfg.c b/net/mac80211/cfg.c
-index 4fb7f1f12109..000c742d0527 100644
+index c4ac767e5ac9..76c06aab5caf 100644
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -2954,6 +2954,28 @@ static int ieee80211_start_radar_detection(struct wiphy *wiphy,
+@@ -2948,6 +2948,28 @@ static int ieee80211_start_radar_detection(struct wiphy *wiphy,
  	return err;
  }
  
@@ -84,7 +84,7 @@ index 4fb7f1f12109..000c742d0527 100644
  static struct cfg80211_beacon_data *
  cfg80211_beacon_dup(struct cfg80211_beacon_data *beacon)
  {
-@@ -4023,6 +4045,7 @@ const struct cfg80211_ops mac80211_config_ops = {
+@@ -4017,6 +4039,7 @@ const struct cfg80211_ops mac80211_config_ops = {
  #endif
  	.get_channel = ieee80211_cfg_get_channel,
  	.start_radar_detection = ieee80211_start_radar_detection,
@@ -93,10 +93,10 @@ index 4fb7f1f12109..000c742d0527 100644
  	.set_qos_map = ieee80211_set_qos_map,
  	.set_ap_chanwidth = ieee80211_set_ap_chanwidth,
 diff --git a/net/wireless/rdev-ops.h b/net/wireless/rdev-ops.h
-index e853a4fe6f97..663c0d3127a4 100644
+index 3dd9515c836b..e0d34f796d0b 100644
 --- a/net/wireless/rdev-ops.h
 +++ b/net/wireless/rdev-ops.h
-@@ -1167,6 +1167,16 @@ rdev_start_radar_detection(struct cfg80211_registered_device *rdev,
+@@ -1171,6 +1171,16 @@ rdev_start_radar_detection(struct cfg80211_registered_device *rdev,
  	return ret;
  }
  
@@ -114,12 +114,12 @@ index e853a4fe6f97..663c0d3127a4 100644
  rdev_set_mcast_rate(struct cfg80211_registered_device *rdev,
  		    struct net_device *dev,
 diff --git a/net/wireless/reg.c b/net/wireless/reg.c
-index 3c2070040277..fff9a74891fc 100644
+index 92fe4d78710c..a393df3c8952 100644
 --- a/net/wireless/reg.c
 +++ b/net/wireless/reg.c
-@@ -3892,6 +3892,25 @@ bool regulatory_pre_cac_allowed(struct wiphy *wiphy)
+@@ -3874,6 +3874,25 @@ bool regulatory_pre_cac_allowed(struct wiphy *wiphy)
+ 	return pre_cac_allowed;
  }
- EXPORT_SYMBOL(regulatory_pre_cac_allowed);
  
 +static void cfg80211_check_and_end_cac(struct cfg80211_registered_device *rdev)
 +{
@@ -143,7 +143,7 @@ index 3c2070040277..fff9a74891fc 100644
  void regulatory_propagate_dfs_state(struct wiphy *wiphy,
  				    struct cfg80211_chan_def *chandef,
  				    enum nl80211_dfs_state dfs_state,
-@@ -3918,8 +3937,10 @@ void regulatory_propagate_dfs_state(struct wiphy *wiphy,
+@@ -3900,8 +3919,10 @@ void regulatory_propagate_dfs_state(struct wiphy *wiphy,
  		cfg80211_set_dfs_state(&rdev->wiphy, chandef, dfs_state);
  
  		if (event == NL80211_RADAR_DETECTED ||
@@ -156,7 +156,7 @@ index 3c2070040277..fff9a74891fc 100644
  		nl80211_radar_notify(rdev, chandef, event, NULL, GFP_KERNEL);
  	}
 diff --git a/net/wireless/trace.h b/net/wireless/trace.h
-index d98ad2b3143b..8677d7ab7d69 100644
+index 2abfff925aac..08b0ee8bb590 100644
 --- a/net/wireless/trace.h
 +++ b/net/wireless/trace.h
 @@ -646,6 +646,11 @@ DEFINE_EVENT(wiphy_netdev_evt, rdev_flush_pmksa,
