@@ -1,4 +1,4 @@
-From 19813162895a696c5814d76e5f8fb6203d70f6e0 Mon Sep 17 00:00:00 2001
+From 2b599cd053728f53a6318594f5b073c2d5b7284b Mon Sep 17 00:00:00 2001
 From: Hayes Wang <hayeswang@realtek.com>
 Date: Wed, 22 Jan 2020 16:02:12 +0800
 Subject: [PATCH] r8152: avoid the MCU to clear the lanwake
@@ -13,10 +13,10 @@ Signed-off-by: Hayes Wang <hayeswang@realtek.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/usb/r8152.c b/drivers/net/usb/r8152.c
-index b1a00f29455b..c037fc7adcea 100644
+index 700a0914288a..881be35eba8d 100644
 --- a/drivers/net/usb/r8152.c
 +++ b/drivers/net/usb/r8152.c
-@@ -68,6 +68,7 @@
+@@ -59,6 +59,7 @@
  #define PLA_LED_FEATURE		0xdd92
  #define PLA_PHYAR		0xde00
  #define PLA_BOOT_CTRL		0xe004
@@ -24,7 +24,7 @@ index b1a00f29455b..c037fc7adcea 100644
  #define PLA_GPHY_INTR_IMR	0xe022
  #define PLA_EEE_CR		0xe040
  #define PLA_EEEP_CR		0xe080
-@@ -95,6 +96,7 @@
+@@ -86,6 +87,7 @@
  #define PLA_TALLYCNT		0xe890
  #define PLA_SFF_STS_7		0xe8de
  #define PLA_PHYSTATUS		0xe908
@@ -32,7 +32,7 @@ index b1a00f29455b..c037fc7adcea 100644
  #define PLA_BP_BA		0xfc26
  #define PLA_BP_0		0xfc28
  #define PLA_BP_1		0xfc2a
-@@ -300,6 +302,9 @@
+@@ -282,6 +284,9 @@
  #define LINK_ON_WAKE_EN		0x0010
  #define LINK_OFF_WAKE_EN	0x0008
  
@@ -42,17 +42,17 @@ index b1a00f29455b..c037fc7adcea 100644
  /* PLA_CONFIG5 */
  #define BWF_EN			0x0040
  #define MWF_EN			0x0020
-@@ -356,6 +361,9 @@
+@@ -338,6 +343,9 @@
  /* PLA_BOOT_CTRL */
  #define AUTOLOAD_DONE		0x0002
  
 +/* PLA_LWAKE_CTRL_REG */
 +#define LANWAKE_PIN		BIT(7)
 +
- /* PLA_SUSPEND_FLAG */
- #define LINK_CHG_EVENT		BIT(0)
- 
-@@ -4968,6 +4976,8 @@ static void rtl8152_down(struct r8152 *tp)
+ /* USB_USB2PHY */
+ #define USB2PHY_SUSPEND		0x0001
+ #define USB2PHY_L1		0x0002
+@@ -3716,6 +3724,8 @@ static void rtl8152_down(struct r8152 *tp)
  
  static void rtl8153_up(struct r8152 *tp)
  {
@@ -61,7 +61,7 @@ index b1a00f29455b..c037fc7adcea 100644
  	if (test_bit(RTL8152_UNPLUG, &tp->flags))
  		return;
  
-@@ -4975,6 +4985,15 @@ static void rtl8153_up(struct r8152 *tp)
+@@ -3723,6 +3733,15 @@ static void rtl8153_up(struct r8152 *tp)
  	r8153_u2p3en(tp, false);
  	r8153_aldps_en(tp, false);
  	r8153_first_init(tp);
@@ -77,7 +77,7 @@ index b1a00f29455b..c037fc7adcea 100644
  	r8153_aldps_en(tp, true);
  
  	switch (tp->version) {
-@@ -4993,11 +5012,17 @@ static void rtl8153_up(struct r8152 *tp)
+@@ -3741,11 +3760,17 @@ static void rtl8153_up(struct r8152 *tp)
  
  static void rtl8153_down(struct r8152 *tp)
  {
@@ -95,7 +95,7 @@ index b1a00f29455b..c037fc7adcea 100644
  	r8153_u1u2en(tp, false);
  	r8153_u2p3en(tp, false);
  	r8153_power_cut_en(tp, false);
-@@ -5458,6 +5483,14 @@ static void r8153_init(struct r8152 *tp)
+@@ -4172,6 +4197,14 @@ static void r8153_init(struct r8152 *tp)
  	r8153_mac_clk_spd(tp, false);
  	usb_enable_lpm(tp->udev);
  
