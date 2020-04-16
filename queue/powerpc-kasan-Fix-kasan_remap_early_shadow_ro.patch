@@ -1,4 +1,4 @@
-From af92bad615be75c6c0d1b1c5b48178360250a187 Mon Sep 17 00:00:00 2001
+From 78fba6d641b3e4b9ec81556016186fff8a1afdba Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 6 Mar 2020 15:09:40 +0000
 Subject: [PATCH] powerpc/kasan: Fix kasan_remap_early_shadow_ro()
@@ -18,16 +18,16 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/4e7b56865e01569058914c991143f5961b5d4719.1583507333.git.christophe.leroy@c-s.fr
 
 diff --git a/arch/powerpc/mm/kasan/kasan_init_32.c b/arch/powerpc/mm/kasan/kasan_init_32.c
-index f19526e7d3dc..1a29cf469903 100644
+index 0e6ed4413eea..1cfe57b51d7e 100644
 --- a/arch/powerpc/mm/kasan/kasan_init_32.c
 +++ b/arch/powerpc/mm/kasan/kasan_init_32.c
-@@ -101,7 +101,7 @@ static void __init kasan_remap_early_shadow_ro(void)
+@@ -117,7 +117,7 @@ static void __init kasan_remap_early_shadow_ro(void)
  
  	kasan_populate_pte(kasan_early_shadow_pte, prot);
  
 -	for (k_cur = k_start & PAGE_MASK; k_cur < k_end; k_cur += PAGE_SIZE) {
 +	for (k_cur = k_start & PAGE_MASK; k_cur != k_end; k_cur += PAGE_SIZE) {
- 		pmd_t *pmd = pmd_ptr_k(k_cur);
+ 		pmd_t *pmd = pmd_offset(pud_offset(pgd_offset_k(k_cur), k_cur), k_cur);
  		pte_t *ptep = pte_offset_kernel(pmd, k_cur);
  
 -- 
