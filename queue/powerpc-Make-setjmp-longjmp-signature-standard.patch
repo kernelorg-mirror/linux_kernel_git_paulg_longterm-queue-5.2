@@ -1,4 +1,4 @@
-From c17eb4dca5a353a9dbbb8ad6934fe57af7165e91 Mon Sep 17 00:00:00 2001
+From f08e2cc9be900343252f804940d2e7bcfee4be19 Mon Sep 17 00:00:00 2001
 From: Clement Courbet <courbet@google.com>
 Date: Mon, 30 Mar 2020 10:03:56 +0200
 Subject: [PATCH] powerpc: Make setjmp/longjmp signature standard
@@ -24,35 +24,35 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200330080400.124803-1-courbet@google.com
 
 diff --git a/arch/powerpc/include/asm/setjmp.h b/arch/powerpc/include/asm/setjmp.h
-index e9f81bb3f83b..f798e80e4106 100644
+index d995061f5f86..f7d9b9f5c7ff 100644
 --- a/arch/powerpc/include/asm/setjmp.h
 +++ b/arch/powerpc/include/asm/setjmp.h
 @@ -7,7 +7,9 @@
  
  #define JMP_BUF_LEN    23
  
--extern long setjmp(long *) __attribute__((returns_twice));
--extern void longjmp(long *, long) __attribute__((noreturn));
+-extern long setjmp(long *);
+-extern void longjmp(long *, long);
 +typedef long jmp_buf[JMP_BUF_LEN];
 +
-+extern int setjmp(jmp_buf env) __attribute__((returns_twice));
-+extern void longjmp(jmp_buf env, int val) __attribute__((noreturn));
++extern int setjmp(jmp_buf env);
++extern void longjmp(jmp_buf env, int val);
  
  #endif /* _ASM_POWERPC_SETJMP_H */
-diff --git a/arch/powerpc/kexec/Makefile b/arch/powerpc/kexec/Makefile
-index 378f6108a414..86380c69f5ce 100644
---- a/arch/powerpc/kexec/Makefile
-+++ b/arch/powerpc/kexec/Makefile
-@@ -3,9 +3,6 @@
- # Makefile for the linux kernel.
- #
+diff --git a/arch/powerpc/kernel/Makefile b/arch/powerpc/kernel/Makefile
+index 320f0ac641ed..ed8e44749e06 100644
+--- a/arch/powerpc/kernel/Makefile
++++ b/arch/powerpc/kernel/Makefile
+@@ -5,9 +5,6 @@
+ 
+ CFLAGS_ptrace.o		+= -DUTS_MACHINE='"$(UTS_MACHINE)"'
  
 -# Avoid clang warnings around longjmp/setjmp declarations
 -CFLAGS_crash.o += -ffreestanding
 -
- obj-y				+= core.o crash.o core_$(BITS).o
- 
- obj-$(CONFIG_PPC32)		+= relocate_32.o
+ ifdef CONFIG_PPC64
+ CFLAGS_prom_init.o	+= $(NO_MINIMAL_TOC)
+ endif
 diff --git a/arch/powerpc/xmon/Makefile b/arch/powerpc/xmon/Makefile
 index c3842dbeb1b7..6f9cccea54f3 100644
 --- a/arch/powerpc/xmon/Makefile
