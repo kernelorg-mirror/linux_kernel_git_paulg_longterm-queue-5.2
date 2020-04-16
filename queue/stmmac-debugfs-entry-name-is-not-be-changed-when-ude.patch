@@ -1,4 +1,4 @@
-From 481a7d154cbbd5ca355cc01cc8969876b240eded Mon Sep 17 00:00:00 2001
+From e31247f080eead132471c6d8218308bda5598c8a Mon Sep 17 00:00:00 2001
 From: Jiping Ma <jiping.ma2@windriver.com>
 Date: Tue, 7 Jan 2020 14:34:00 +0800
 Subject: [PATCH] stmmac: debugfs entry name is not be changed when udev rename
@@ -7,24 +7,23 @@ Subject: [PATCH] stmmac: debugfs entry name is not be changed when udev rename
 commit 481a7d154cbbd5ca355cc01cc8969876b240eded upstream.
 
 Add one notifier for udev changes net device name.
-Fixes: b6601323ef9e ("net: stmmac: debugfs entry name is not be changed when udev rename")
 
 Signed-off-by: Jiping Ma <jiping.ma2@windriver.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index 6f51a265459d..80d59b775907 100644
+index fd86f84e10e0..34e8aadb5e51 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -106,6 +106,7 @@ MODULE_PARM_DESC(chain_mode, "To use chain instead of ring mode");
+@@ -104,6 +104,7 @@ MODULE_PARM_DESC(chain_mode, "To use chain instead of ring mode");
  static irqreturn_t stmmac_interrupt(int irq, void *dev_id);
  
  #ifdef CONFIG_DEBUG_FS
 +static const struct net_device_ops stmmac_netdev_ops;
- static void stmmac_init_fs(struct net_device *dev);
+ static int stmmac_init_fs(struct net_device *dev);
  static void stmmac_exit_fs(struct net_device *dev);
  #endif
-@@ -4256,6 +4257,34 @@ static int stmmac_dma_cap_show(struct seq_file *seq, void *v)
+@@ -4053,6 +4054,34 @@ static int stmmac_dma_cap_show(struct seq_file *seq, void *v)
  }
  DEFINE_SHOW_ATTRIBUTE(stmmac_dma_cap);
  
@@ -56,18 +55,19 @@ index 6f51a265459d..80d59b775907 100644
 +	.notifier_call = stmmac_device_event,
 +};
 +
- static void stmmac_init_fs(struct net_device *dev)
+ static int stmmac_init_fs(struct net_device *dev)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
-@@ -4270,12 +4299,15 @@ static void stmmac_init_fs(struct net_device *dev)
- 	/* Entry to report the DMA HW features */
- 	debugfs_create_file("dma_cap", 0444, priv->dbgfs_dir, dev,
- 			    &stmmac_dma_cap_fops);
-+
+@@ -4091,6 +4120,8 @@ static int stmmac_init_fs(struct net_device *dev)
+ 		return -ENOMEM;
+ 	}
+ 
 +	register_netdevice_notifier(&stmmac_notifier);
++
+ 	return 0;
  }
  
- static void stmmac_exit_fs(struct net_device *dev)
+@@ -4098,6 +4129,7 @@ static void stmmac_exit_fs(struct net_device *dev)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
  
