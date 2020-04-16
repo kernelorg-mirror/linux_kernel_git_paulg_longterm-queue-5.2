@@ -1,4 +1,4 @@
-From dd836ddf4e4e1c7f1eb2ae44783ccd70872ef24e Mon Sep 17 00:00:00 2001
+From d6d17c567967c5cf78ee891ab887c78d8066bdad Mon Sep 17 00:00:00 2001
 From: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Date: Wed, 4 Dec 2019 15:04:47 -0600
 Subject: [PATCH] ASoC: topology: Prevent use-after-free in
@@ -19,10 +19,10 @@ Link: https://lore.kernel.org/r/20191204210447.11701-4-pierre-louis.bossart@linu
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index b28613149b0c..92e4f4d08bfa 100644
+index 85a23b0f99bb..e24a11010fe5 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -548,12 +548,12 @@ static void remove_link(struct snd_soc_component *comp,
+@@ -558,12 +558,12 @@ static void remove_link(struct snd_soc_component *comp,
  	if (dobj->ops && dobj->ops->link_unload)
  		dobj->ops->link_unload(comp, dobj);
  
@@ -31,7 +31,7 @@ index b28613149b0c..92e4f4d08bfa 100644
 +
  	kfree(link->name);
  	kfree(link->stream_name);
- 	kfree(link->cpus->dai_name);
+ 	kfree(link->cpu_dai_name);
 -
 -	list_del(&dobj->list);
 -	snd_soc_remove_dai_link(comp->card, link);
