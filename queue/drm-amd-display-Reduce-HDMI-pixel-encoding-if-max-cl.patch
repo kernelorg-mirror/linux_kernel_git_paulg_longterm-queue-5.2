@@ -1,4 +1,4 @@
-From 840c90fce6c78bc6b2c4cb9e836d70985ed32066 Mon Sep 17 00:00:00 2001
+From 6d1d18efcb1c7c48311e61d14cbc73d1bc1ade7d Mon Sep 17 00:00:00 2001
 From: Thomas Anderson <thomasanderson@google.com>
 Date: Mon, 2 Dec 2019 13:47:13 -0800
 Subject: [PATCH] drm/amd/display: Reduce HDMI pixel encoding if max clock is
@@ -20,10 +20,10 @@ Signed-off-by: Thomas Anderson <thomasanderson@google.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 7aac9568d3be..803e59d97411 100644
+index 6a743aaf2669..dda5d006ffec 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -3356,27 +3356,21 @@ get_output_color_space(const struct dc_crtc_timing *dc_crtc_timing)
+@@ -3054,27 +3054,21 @@ get_output_color_space(const struct dc_crtc_timing *dc_crtc_timing)
  	return color_space;
  }
  
@@ -58,7 +58,7 @@ index 7aac9568d3be..803e59d97411 100644
  		case COLOR_DEPTH_101010:
  			normalized_clk = (normalized_clk * 30) / 24;
  			break;
-@@ -3387,14 +3381,15 @@ static void adjust_colour_depth_from_display_info(struct dc_crtc_timing *timing_
+@@ -3085,14 +3079,15 @@ static void adjust_colour_depth_from_display_info(struct dc_crtc_timing *timing_
  			normalized_clk = (normalized_clk * 48) / 24;
  			break;
  		default:
@@ -80,8 +80,8 @@ index 7aac9568d3be..803e59d97411 100644
 +	return false;
  }
  
- static void fill_stream_properties_from_drm_display_mode(
-@@ -3474,8 +3469,14 @@ static void fill_stream_properties_from_drm_display_mode(
+ static void
+@@ -3157,8 +3152,14 @@ fill_stream_properties_from_drm_display_mode(struct dc_stream_state *stream,
  
  	stream->out_transfer_func->type = TF_TYPE_PREDEFINED;
  	stream->out_transfer_func->tf = TRANSFER_FUNCTION_SRGB;
