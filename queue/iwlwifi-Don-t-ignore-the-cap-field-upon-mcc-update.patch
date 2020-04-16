@@ -1,4 +1,4 @@
-From 2763bba6328c53c455d8f7f5302b80030551c31b Mon Sep 17 00:00:00 2001
+From 120f5bc54c9b7851d57ac2f7fddd05db5a4f19ff Mon Sep 17 00:00:00 2001
 From: Haim Dreyfuss <haim.dreyfuss@intel.com>
 Date: Wed, 27 Nov 2019 14:55:58 -0500
 Subject: [PATCH] iwlwifi: Don't ignore the cap field upon mcc update
@@ -15,10 +15,10 @@ Signed-off-by: Haim Dreyfuss <haim.dreyfuss@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/iwl-nvm-parse.c b/drivers/net/wireless/intel/iwlwifi/iwl-nvm-parse.c
-index 1e240a2a8329..068e4924c04e 100644
+index d87a6bb3e456..3307ade5d921 100644
 --- a/drivers/net/wireless/intel/iwlwifi/iwl-nvm-parse.c
 +++ b/drivers/net/wireless/intel/iwlwifi/iwl-nvm-parse.c
-@@ -224,6 +224,34 @@ enum iwl_nvm_channel_flags {
+@@ -225,6 +225,34 @@ enum iwl_nvm_channel_flags {
  	NVM_CHANNEL_DC_HIGH		= BIT(12),
  };
  
@@ -53,7 +53,7 @@ index 1e240a2a8329..068e4924c04e 100644
  static inline void iwl_nvm_print_channel_flags(struct device *dev, u32 level,
  					       int chan, u32 flags)
  {
-@@ -1038,6 +1066,7 @@ IWL_EXPORT_SYMBOL(iwl_parse_nvm_data);
+@@ -1025,6 +1053,7 @@ IWL_EXPORT_SYMBOL(iwl_parse_nvm_data);
  
  static u32 iwl_nvm_get_regdom_bw_flags(const u16 *nvm_chan,
  				       int ch_idx, u16 nvm_flags,
@@ -61,7 +61,7 @@ index 1e240a2a8329..068e4924c04e 100644
  				       const struct iwl_cfg *cfg)
  {
  	u32 flags = NL80211_RRF_NO_HT40;
-@@ -1076,13 +1105,27 @@ static u32 iwl_nvm_get_regdom_bw_flags(const u16 *nvm_chan,
+@@ -1063,6 +1092,20 @@ static u32 iwl_nvm_get_regdom_bw_flags(const u16 *nvm_chan,
  	    (flags & NL80211_RRF_NO_IR))
  		flags |= NL80211_RRF_GO_CONCURRENT;
  
@@ -82,6 +82,7 @@ index 1e240a2a8329..068e4924c04e 100644
  	return flags;
  }
  
+@@ -1074,7 +1117,7 @@ struct regdb_ptrs {
  struct ieee80211_regdomain *
  iwl_parse_nvm_mcc_info(struct device *dev, const struct iwl_cfg *cfg,
  		       int num_of_ch, __le32 *channels, u16 fw_mcc,
@@ -90,7 +91,7 @@ index 1e240a2a8329..068e4924c04e 100644
  {
  	int ch_idx;
  	u16 ch_flags;
-@@ -1140,7 +1183,8 @@ iwl_parse_nvm_mcc_info(struct device *dev, const struct iwl_cfg *cfg,
+@@ -1139,7 +1182,8 @@ iwl_parse_nvm_mcc_info(struct device *dev, const struct iwl_cfg *cfg,
  		}
  
  		reg_rule_flags = iwl_nvm_get_regdom_bw_flags(nvm_chan, ch_idx,
@@ -132,7 +133,7 @@ index b7e1ddf8f177..4eeedb41e9ac 100644
  /**
   * struct iwl_nvm_section - describes an NVM section in memory.
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index 481f1c9d814f..a46204b905d2 100644
+index 6b0c66f17056..512a8b5d7297 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 @@ -256,7 +256,8 @@ struct ieee80211_regdomain *iwl_mvm_get_regdomain(struct wiphy *wiphy,
