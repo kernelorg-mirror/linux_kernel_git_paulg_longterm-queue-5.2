@@ -1,4 +1,4 @@
-From 07bfd9bdf568a38d9440c607b72342036011f727 Mon Sep 17 00:00:00 2001
+From 576e54928e4fa030e4b93b4baffde14bfac1fd69 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Tue, 19 Nov 2019 17:41:31 +0800
 Subject: [PATCH] crypto: pcrypt - Fix user-after-free on module unload
@@ -15,17 +15,17 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/crypto/pcrypt.c b/crypto/pcrypt.c
-index 543792e0ebf0..81bbea7f2ba6 100644
+index 0edf5b54fc77..b3d2bc516824 100644
 --- a/crypto/pcrypt.c
 +++ b/crypto/pcrypt.c
-@@ -362,11 +362,12 @@ err:
+@@ -493,11 +493,12 @@ static int __init pcrypt_init(void)
  
  static void __exit pcrypt_exit(void)
  {
 +	crypto_unregister_template(&pcrypt_tmpl);
 +
- 	pcrypt_fini_padata(pencrypt);
- 	pcrypt_fini_padata(pdecrypt);
+ 	pcrypt_fini_padata(&pencrypt);
+ 	pcrypt_fini_padata(&pdecrypt);
  
  	kset_unregister(pcrypt_kset);
 -	crypto_unregister_template(&pcrypt_tmpl);
