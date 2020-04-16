@@ -1,4 +1,4 @@
-From 82a22311b7a68a78709699dc8c098953b70e4fd2 Mon Sep 17 00:00:00 2001
+From 8f73f2e761fd479fc939f02180a21b53ad82b74d Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Thu, 7 Nov 2019 22:49:11 -0500
 Subject: [PATCH] XArray: Fix xas_pause at ULONG_MAX
@@ -14,10 +14,10 @@ stop the iteration.
 Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
 
 diff --git a/lib/test_xarray.c b/lib/test_xarray.c
-index 7df4f7f395bf..c477f22a95cd 100644
+index 03c3f42966ce..55c14e8c8859 100644
 --- a/lib/test_xarray.c
 +++ b/lib/test_xarray.c
-@@ -1132,6 +1132,27 @@ static noinline void check_move_tiny(struct xarray *xa)
+@@ -1160,6 +1160,27 @@ static noinline void check_move_tiny(struct xarray *xa)
  	XA_BUG_ON(xa, !xa_empty(xa));
  }
  
@@ -45,7 +45,7 @@ index 7df4f7f395bf..c477f22a95cd 100644
  static noinline void check_move_small(struct xarray *xa, unsigned long idx)
  {
  	XA_STATE(xas, xa, 0);
-@@ -1240,6 +1261,7 @@ static noinline void check_move(struct xarray *xa)
+@@ -1268,6 +1289,7 @@ static noinline void check_move(struct xarray *xa)
  	xa_destroy(xa);
  
  	check_move_tiny(xa);
@@ -54,10 +54,10 @@ index 7df4f7f395bf..c477f22a95cd 100644
  	for (i = 0; i < 16; i++)
  		check_move_small(xa, 1UL << i);
 diff --git a/lib/xarray.c b/lib/xarray.c
-index 1237c213f52b..bfaaa2c1f3fe 100644
+index 47e17d46e5f8..1d9fab7db8da 100644
 --- a/lib/xarray.c
 +++ b/lib/xarray.c
-@@ -967,6 +967,7 @@ void xas_pause(struct xa_state *xas)
+@@ -968,6 +968,7 @@ void xas_pause(struct xa_state *xas)
  	if (xas_invalid(xas))
  		return;
  
@@ -65,7 +65,7 @@ index 1237c213f52b..bfaaa2c1f3fe 100644
  	if (node) {
  		unsigned int offset = xas->xa_offset;
  		while (++offset < XA_CHUNK_SIZE) {
-@@ -974,10 +975,11 @@ void xas_pause(struct xa_state *xas)
+@@ -975,10 +976,11 @@ void xas_pause(struct xa_state *xas)
  				break;
  		}
  		xas->xa_index += (offset - xas->xa_offset) << node->shift;
@@ -78,14 +78,16 @@ index 1237c213f52b..bfaaa2c1f3fe 100644
  }
  EXPORT_SYMBOL_GPL(xas_pause);
  
-@@ -1079,13 +1081,13 @@ void *xas_find(struct xa_state *xas, unsigned long max)
+@@ -1080,7 +1082,7 @@ void *xas_find(struct xa_state *xas, unsigned long max)
  {
  	void *entry;
  
 -	if (xas_error(xas))
 +	if (xas_error(xas) || xas->xa_node == XAS_BOUNDS)
  		return NULL;
- 
+ 	if (xas->xa_index > max)
+ 		return set_bounds(xas);
+@@ -1088,7 +1090,7 @@ void *xas_find(struct xa_state *xas, unsigned long max)
  	if (!xas->xa_node) {
  		xas->xa_index = 1;
  		return set_bounds(xas);
