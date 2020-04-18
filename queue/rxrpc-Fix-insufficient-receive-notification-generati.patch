@@ -1,4 +1,4 @@
-From f71dbf2fb28489a79bde0dca1c8adfb9cdb20a6b Mon Sep 17 00:00:00 2001
+From 7f1f7fadff37583d724e7edc5808b34e86057570 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 30 Jan 2020 21:50:36 +0000
 Subject: [PATCH] rxrpc: Fix insufficient receive notification generation
@@ -21,14 +21,14 @@ Fixes: 248f219cb8bc ("rxrpc: Rewrite the data and ack handling code")
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/net/rxrpc/input.c b/net/rxrpc/input.c
-index 96d54e5bf7bc..ef10fbf71b15 100644
+index 49e7f31c9506..3275b402ae8b 100644
 --- a/net/rxrpc/input.c
 +++ b/net/rxrpc/input.c
-@@ -599,10 +599,8 @@ ack:
+@@ -590,10 +590,8 @@ static void rxrpc_input_data(struct rxrpc_call *call, struct sk_buff *skb)
  				  false, true,
  				  rxrpc_propose_ack_input_data);
  
--	if (seq0 == READ_ONCE(call->rx_hard_ack) + 1) {
+-	if (sp->hdr.seq == READ_ONCE(call->rx_hard_ack) + 1) {
 -		trace_rxrpc_notify_socket(call->debug_id, serial);
 -		rxrpc_notify_socket(call);
 -	}
