@@ -1,4 +1,4 @@
-From 5273a191dca65a675dc0bcf3909e59c6933e2831 Mon Sep 17 00:00:00 2001
+From 241cfa32013104b1817638d693bd1c7bab18af46 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 30 Jan 2020 21:50:36 +0000
 Subject: [PATCH] rxrpc: Fix NULL pointer deref due to call->conn being cleared
@@ -21,10 +21,10 @@ Fixes: 8d94aa381dab ("rxrpc: Calls shouldn't hold socket refs")
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 94441fee85bc..7d730c438404 100644
+index a4b4cee73e6c..2a6eacc1e479 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
-@@ -490,6 +490,7 @@ enum rxrpc_call_flag {
+@@ -481,6 +481,7 @@ enum rxrpc_call_flag {
  	RXRPC_CALL_RX_HEARD,		/* The peer responded at least once to this call */
  	RXRPC_CALL_RX_UNDERRUN,		/* Got data underrun */
  	RXRPC_CALL_IS_INTR,		/* The call is interruptible */
@@ -33,19 +33,19 @@ index 94441fee85bc..7d730c438404 100644
  
  /*
 diff --git a/net/rxrpc/call_object.c b/net/rxrpc/call_object.c
-index a31c18c09894..dbdbc4f18b5e 100644
+index 217b12be9e08..bb920429580f 100644
 --- a/net/rxrpc/call_object.c
 +++ b/net/rxrpc/call_object.c
-@@ -493,7 +493,7 @@ void rxrpc_release_call(struct rxrpc_sock *rx, struct rxrpc_call *call)
+@@ -476,7 +476,7 @@ void rxrpc_release_call(struct rxrpc_sock *rx, struct rxrpc_call *call)
  
  	_debug("RELEASE CALL %p (%d CONN %p)", call, call->debug_id, conn);
  
 -	if (conn)
 +	if (conn && !test_bit(RXRPC_CALL_DISCONNECTED, &call->flags))
  		rxrpc_disconnect_call(call);
- 	if (call->security)
- 		call->security->free_call_crypto(call);
-@@ -569,6 +569,7 @@ static void rxrpc_rcu_destroy_call(struct rcu_head *rcu)
+ 
+ 	for (i = 0; i < RXRPC_RXTX_BUFF_SIZE; i++) {
+@@ -555,6 +555,7 @@ static void rxrpc_rcu_destroy_call(struct rcu_head *rcu)
  	struct rxrpc_call *call = container_of(rcu, struct rxrpc_call, rcu);
  	struct rxrpc_net *rxnet = call->rxnet;
  
@@ -53,19 +53,19 @@ index a31c18c09894..dbdbc4f18b5e 100644
  	rxrpc_put_peer(call->peer);
  	kfree(call->rxtx_buffer);
  	kfree(call->rxtx_annotations);
-@@ -590,7 +591,6 @@ void rxrpc_cleanup_call(struct rxrpc_call *call)
+@@ -578,7 +579,6 @@ void rxrpc_cleanup_call(struct rxrpc_call *call)
  
  	ASSERTCMP(call->state, ==, RXRPC_CALL_COMPLETE);
  	ASSERT(test_bit(RXRPC_CALL_RELEASED, &call->flags));
 -	ASSERTCMP(call->conn, ==, NULL);
  
- 	rxrpc_cleanup_ring(call);
- 	rxrpc_free_skb(call->tx_pending, rxrpc_skb_cleaned);
+ 	/* Clean up the Rx/Tx buffer */
+ 	for (i = 0; i < RXRPC_RXTX_BUFF_SIZE; i++)
 diff --git a/net/rxrpc/conn_client.c b/net/rxrpc/conn_client.c
-index 376370cd9285..ea7d4c21f889 100644
+index aea82f909c60..4d225f16ece1 100644
 --- a/net/rxrpc/conn_client.c
 +++ b/net/rxrpc/conn_client.c
-@@ -785,6 +785,7 @@ void rxrpc_disconnect_client_call(struct rxrpc_call *call)
+@@ -781,6 +781,7 @@ void rxrpc_disconnect_client_call(struct rxrpc_call *call)
  	u32 cid;
  
  	spin_lock(&conn->channel_lock);
@@ -73,7 +73,7 @@ index 376370cd9285..ea7d4c21f889 100644
  
  	cid = call->cid;
  	if (cid) {
-@@ -792,7 +793,6 @@ void rxrpc_disconnect_client_call(struct rxrpc_call *call)
+@@ -788,7 +789,6 @@ void rxrpc_disconnect_client_call(struct rxrpc_call *call)
  		chan = &conn->channels[channel];
  	}
  	trace_rxrpc_client(conn, channel, rxrpc_client_chan_disconnect);
@@ -81,7 +81,7 @@ index 376370cd9285..ea7d4c21f889 100644
  
  	/* Calls that have never actually been assigned a channel can simply be
  	 * discarded.  If the conn didn't get used either, it will follow
-@@ -908,7 +908,6 @@ out:
+@@ -904,7 +904,6 @@ void rxrpc_disconnect_client_call(struct rxrpc_call *call)
  	spin_unlock(&rxnet->client_conn_cache_lock);
  out_2:
  	spin_unlock(&conn->channel_lock);
@@ -90,7 +90,7 @@ index 376370cd9285..ea7d4c21f889 100644
  	return;
  
 diff --git a/net/rxrpc/conn_object.c b/net/rxrpc/conn_object.c
-index 38d718e90dc6..c0b3154f7a7e 100644
+index 434ef392212b..ae2b196fdc00 100644
 --- a/net/rxrpc/conn_object.c
 +++ b/net/rxrpc/conn_object.c
 @@ -171,6 +171,8 @@ void __rxrpc_disconnect_call(struct rxrpc_connection *conn,
@@ -113,7 +113,7 @@ index 38d718e90dc6..c0b3154f7a7e 100644
  
  /*
 diff --git a/net/rxrpc/output.c b/net/rxrpc/output.c
-index 935bb60fff56..bad3d2420344 100644
+index 9840b818d9a0..54e83388b282 100644
 --- a/net/rxrpc/output.c
 +++ b/net/rxrpc/output.c
 @@ -129,7 +129,7 @@ static size_t rxrpc_fill_out_ack(struct rxrpc_connection *conn,
@@ -156,7 +156,7 @@ index 935bb60fff56..bad3d2420344 100644
  	kfree(pkt);
  	return ret;
  }
-@@ -254,7 +249,7 @@ out:
+@@ -254,7 +249,7 @@ int rxrpc_send_ack_packet(struct rxrpc_call *call, bool ping,
   */
  int rxrpc_send_abort_packet(struct rxrpc_call *call)
  {
