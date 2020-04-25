@@ -1,4 +1,4 @@
-From 2b57067a7778484c10892fa191997bfda29fea13 Mon Sep 17 00:00:00 2001
+From 0a32208b551159cbe35f9e675b20718803e8fc18 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 9 Dec 2019 14:23:24 -0800
 Subject: [PATCH] ubifs: Fix FS_IOC_SETFLAGS unexpectedly clearing encrypt flag
@@ -37,12 +37,12 @@ Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
 
 diff --git a/fs/ubifs/ioctl.c b/fs/ubifs/ioctl.c
-index 5dc5abca11c7..eeb1be259888 100644
+index 4f1a397fda69..de65ba8a6ab4 100644
 --- a/fs/ubifs/ioctl.c
 +++ b/fs/ubifs/ioctl.c
-@@ -113,7 +113,8 @@ static int setflags(struct inode *inode, int flags)
- 	if (err)
- 		goto out_unlock;
+@@ -120,7 +120,8 @@ static int setflags(struct inode *inode, int flags)
+ 		}
+ 	}
  
 -	ui->flags = ioctl2ubifs(flags);
 +	ui->flags &= ~ioctl2ubifs(UBIFS_SUPPORTED_IOCTL_FLAGS);
