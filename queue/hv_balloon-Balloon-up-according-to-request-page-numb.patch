@@ -1,4 +1,4 @@
-From d33c240d47dab4fd15123d9e73fc8810cbc6ed6a Mon Sep 17 00:00:00 2001
+From b693416341b8e1e61d198b849cf3ce748a892493 Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Sat, 25 Jan 2020 16:50:47 -0500
 Subject: [PATCH] hv_balloon: Balloon up according to request page number
@@ -20,10 +20,10 @@ Reviewed-by: Michael Kelley <mikelley@microsoft.com>
 Signed-off-by: Sasha Levin <sashal@kernel.org>
 
 diff --git a/drivers/hv/hv_balloon.c b/drivers/hv/hv_balloon.c
-index b155d0052981..a02ce43d778d 100644
+index 6fb4ea5f0304..5803fb328a5a 100644
 --- a/drivers/hv/hv_balloon.c
 +++ b/drivers/hv/hv_balloon.c
-@@ -1217,10 +1217,7 @@ static unsigned int alloc_balloon_pages(struct hv_dynmem_device *dm,
+@@ -1213,10 +1213,7 @@ static unsigned int alloc_balloon_pages(struct hv_dynmem_device *dm,
  	unsigned int i, j;
  	struct page *pg;
  
@@ -33,9 +33,9 @@ index b155d0052981..a02ce43d778d 100644
 -	for (i = 0; (i * alloc_unit) < num_pages; i++) {
 +	for (i = 0; i < num_pages / alloc_unit; i++) {
  		if (bl_resp->hdr.size + sizeof(union dm_mem_page_range) >
- 			HV_HYP_PAGE_SIZE)
+ 			PAGE_SIZE)
  			return i * alloc_unit;
-@@ -1258,7 +1255,7 @@ static unsigned int alloc_balloon_pages(struct hv_dynmem_device *dm,
+@@ -1254,7 +1251,7 @@ static unsigned int alloc_balloon_pages(struct hv_dynmem_device *dm,
  
  	}
  
@@ -44,7 +44,7 @@ index b155d0052981..a02ce43d778d 100644
  }
  
  static void balloon_up(struct work_struct *dummy)
-@@ -1273,9 +1270,6 @@ static void balloon_up(struct work_struct *dummy)
+@@ -1269,9 +1266,6 @@ static void balloon_up(struct work_struct *dummy)
  	long avail_pages;
  	unsigned long floor;
  
@@ -53,8 +53,8 @@ index b155d0052981..a02ce43d778d 100644
 -
  	/*
  	 * We will attempt 2M allocations. However, if we fail to
- 	 * allocate 2M chunks, we will go back to PAGE_SIZE allocations.
-@@ -1285,14 +1279,13 @@ static void balloon_up(struct work_struct *dummy)
+ 	 * allocate 2M chunks, we will go back to 4k allocations.
+@@ -1281,14 +1275,13 @@ static void balloon_up(struct work_struct *dummy)
  	avail_pages = si_mem_available();
  	floor = compute_balloon_floor();
  
