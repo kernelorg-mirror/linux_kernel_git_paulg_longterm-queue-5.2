@@ -1,4 +1,4 @@
-From 9933819099c4600b41a042f27a074470a43cf6b9 Mon Sep 17 00:00:00 2001
+From 17d8e7f79b16bedf8a68c6e7fe1cf6a951c37d62 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Mon, 27 Jan 2020 10:42:04 +0000
 Subject: [PATCH] powerpc/32s: Fix CPU wake-up from sleep mode
@@ -33,19 +33,19 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/6d02c3ae6ad77af34392e98117e44c2bf6d13ba1.1580121710.git.christophe.leroy@c-s.fr
 
 diff --git a/arch/powerpc/kernel/entry_32.S b/arch/powerpc/kernel/entry_32.S
-index 3795654d15d1..ac27b6b136d0 100644
+index 85fdb6d879f1..2c609feceed9 100644
 --- a/arch/powerpc/kernel/entry_32.S
 +++ b/arch/powerpc/kernel/entry_32.S
-@@ -180,7 +180,7 @@ transfer_to_handler:
+@@ -179,7 +179,7 @@ transfer_to_handler:
  2:	/* if from kernel, check interrupted DOZE/NAP mode and
           * check for stack overflow
           */
 -	kuap_save_and_lock r11, r12, r9, r2, r0
 +	kuap_save_and_lock r11, r12, r9, r2, r6
  	addi	r2, r12, -THREAD
- #ifndef CONFIG_VMAP_STACK
  	lwz	r9,KSP_LIMIT(r12)
-@@ -288,6 +288,7 @@ reenable_mmu:
+ 	cmplw	r1,r9			/* if r1 <= ksp_limit */
+@@ -284,6 +284,7 @@ reenable_mmu:
  	rlwinm	r9,r9,0,~MSR_EE
  	lwz	r12,_LINK(r11)		/* and return to address in LR */
  	kuap_restore r11, r2, r3, r4, r5
