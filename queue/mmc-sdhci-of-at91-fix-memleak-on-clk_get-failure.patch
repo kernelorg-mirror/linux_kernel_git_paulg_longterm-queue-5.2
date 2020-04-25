@@ -1,4 +1,4 @@
-From a04184ce777b46e92c2b3c93c6dcb2754cb005e1 Mon Sep 17 00:00:00 2001
+From e801c3f11027c91f76664916f01af0d13d364019 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Thu, 2 Jan 2020 11:42:16 +0100
 Subject: [PATCH] mmc: sdhci-of-at91: fix memleak on clk_get failure
@@ -20,17 +20,16 @@ Link: https://lore.kernel.org/r/b2a44d5be2e06ff075f32477e466598bb0f07b36.1577961
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci-of-at91.c b/drivers/mmc/host/sdhci-of-at91.c
-index b2a8c45c9c23..ab2bd314a390 100644
+index 0ae986c42bc8..9378d5dc86c8 100644
 --- a/drivers/mmc/host/sdhci-of-at91.c
 +++ b/drivers/mmc/host/sdhci-of-at91.c
-@@ -345,20 +345,23 @@ static int sdhci_at91_probe(struct platform_device *pdev)
- 			priv->mainck = NULL;
- 		} else {
- 			dev_err(&pdev->dev, "failed to get baseclk\n");
--			return PTR_ERR(priv->mainck);
-+			ret = PTR_ERR(priv->mainck);
-+			goto sdhci_pltfm_free;
- 		}
+@@ -324,19 +324,22 @@ static int sdhci_at91_probe(struct platform_device *pdev)
+ 	priv->mainck = devm_clk_get(&pdev->dev, "baseclk");
+ 	if (IS_ERR(priv->mainck)) {
+ 		dev_err(&pdev->dev, "failed to get baseclk\n");
+-		return PTR_ERR(priv->mainck);
++		ret = PTR_ERR(priv->mainck);
++		goto sdhci_pltfm_free;
  	}
  
  	priv->hclock = devm_clk_get(&pdev->dev, "hclock");
