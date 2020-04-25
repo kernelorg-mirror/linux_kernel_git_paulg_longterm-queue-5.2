@@ -1,4 +1,4 @@
-From fbee6ba2dca30d302efe6bddb3a886f5e964a257 Mon Sep 17 00:00:00 2001
+From a2444ad39231077c736f4e95ac98b1b717e985cc Mon Sep 17 00:00:00 2001
 From: Pingfan Liu <kernelfans@gmail.com>
 Date: Fri, 10 Jan 2020 12:54:02 +0800
 Subject: [PATCH] powerpc/pseries: Advance pfn if section is not present in
@@ -17,7 +17,7 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/1578632042-12415-1-git-send-email-kernelfans@gmail.com
 
 diff --git a/arch/powerpc/platforms/pseries/hotplug-memory.c b/arch/powerpc/platforms/pseries/hotplug-memory.c
-index c126b94d1943..a4d40a3ceea3 100644
+index 46d0d35b9ca4..249664ce220c 100644
 --- a/arch/powerpc/platforms/pseries/hotplug-memory.c
 +++ b/arch/powerpc/platforms/pseries/hotplug-memory.c
 @@ -360,8 +360,10 @@ static bool lmb_is_removable(struct drmem_lmb *lmb)
@@ -30,7 +30,7 @@ index c126b94d1943..a4d40a3ceea3 100644
  			continue;
 +		}
  
- 		rc = rc && is_mem_section_removable(pfn, PAGES_PER_SECTION);
+ 		rc &= is_mem_section_removable(pfn, PAGES_PER_SECTION);
  		phys_addr += MIN_MEMORY_BLOCK_SIZE;
 -- 
 2.7.4
