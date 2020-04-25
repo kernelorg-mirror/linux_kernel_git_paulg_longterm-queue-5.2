@@ -1,4 +1,4 @@
-From d380dcde9a07ca5de4805dee11f58a98ec0ad6ff Mon Sep 17 00:00:00 2001
+From 8bd56af693acf394752333c3fb3b7a28f1eb382b Mon Sep 17 00:00:00 2001
 From: Tom Zanussi <zanussi@kernel.org>
 Date: Wed, 29 Jan 2020 21:18:18 -0500
 Subject: [PATCH] tracing: Fix now invalid var_ref_vals assumption in trace
@@ -27,10 +27,10 @@ Signed-off-by: Tom Zanussi <zanussi@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index 2e88c9805f4b..5b4e04780411 100644
+index 9d0118c756f2..bca7998a8069 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -476,11 +476,12 @@ struct action_data {
+@@ -465,11 +465,12 @@ struct action_data {
  	 * When a histogram trigger is hit, the values of any
  	 * references to variables, including variables being passed
  	 * as parameters to synthetic events, are collected into a
@@ -47,7 +47,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  	struct synth_event	*synth_event;
  	bool			use_trace_keyword;
  	char			*synth_event_name;
-@@ -884,14 +885,14 @@ static struct trace_event_functions synth_event_funcs = {
+@@ -855,14 +856,14 @@ static struct trace_event_functions synth_event_funcs = {
  
  static notrace void trace_event_raw_event_synth(void *__data,
  						u64 *var_ref_vals,
@@ -57,14 +57,14 @@ index 2e88c9805f4b..5b4e04780411 100644
  	struct trace_event_file *trace_file = __data;
  	struct synth_trace_event *entry;
  	struct trace_event_buffer fbuffer;
- 	struct trace_buffer *buffer;
+ 	struct ring_buffer *buffer;
  	struct synth_event *event;
 -	unsigned int i, n_u64;
 +	unsigned int i, n_u64, val_idx;
  	int fields_size = 0;
  
  	event = trace_file->event_call->data;
-@@ -914,15 +915,16 @@ static notrace void trace_event_raw_event_synth(void *__data,
+@@ -885,15 +886,16 @@ static notrace void trace_event_raw_event_synth(void *__data,
  		goto out;
  
  	for (i = 0, n_u64 = 0; i < event->n_fields; i++) {
@@ -83,7 +83,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  
  			switch (field->size) {
  			case 1:
-@@ -1122,10 +1124,10 @@ static struct tracepoint *alloc_synth_tracepoint(char *name)
+@@ -1093,10 +1095,10 @@ static struct tracepoint *alloc_synth_tracepoint(char *name)
  }
  
  typedef void (*synth_probe_func_t) (void *__data, u64 *var_ref_vals,
@@ -96,7 +96,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  {
  	struct tracepoint *tp = event->tp;
  
-@@ -3506,6 +3508,22 @@ static int init_var_ref(struct hist_field *ref_field,
+@@ -2627,6 +2629,22 @@ static int init_var_ref(struct hist_field *ref_field,
  	goto out;
  }
  
@@ -119,7 +119,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  /**
   * create_var_ref - Create a variable reference and attach it to trigger
   * @hist_data: The trigger that will be referencing the variable
-@@ -5071,11 +5089,11 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
+@@ -4196,11 +4214,11 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
  	struct trace_array *tr = hist_data->event_file->tr;
  	char *event_name, *param, *system = NULL;
  	struct hist_field *hist_field, *var_ref;
@@ -133,7 +133,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  
  	lockdep_assert_held(&event_mutex);
  
-@@ -5092,8 +5110,6 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
+@@ -4217,8 +4235,6 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
  
  	event->ref++;
  
@@ -142,7 +142,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  	for (i = 0; i < data->n_params; i++) {
  		char *p;
  
-@@ -5142,6 +5158,14 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
+@@ -4267,6 +4283,14 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
  				goto err;
  			}
  
@@ -157,7 +157,7 @@ index 2e88c9805f4b..5b4e04780411 100644
  			field_pos++;
  			kfree(p);
  			continue;
-@@ -5160,7 +5184,6 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
+@@ -4285,7 +4309,6 @@ static int trace_action_create(struct hist_trigger_data *hist_data,
  	}
  
  	data->synth_event = event;
