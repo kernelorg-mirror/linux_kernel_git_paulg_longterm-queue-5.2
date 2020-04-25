@@ -1,4 +1,4 @@
-From 37e97e6faeabda405d0c4319f8419dcc3da14b2b Mon Sep 17 00:00:00 2001
+From 3fd86b12924e258f40a0220ef2a86d95e219e57f Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Fri, 24 Jan 2020 15:36:20 -0600
 Subject: [PATCH] ASoC: SOF: core: free trace on errors
@@ -12,12 +12,14 @@ Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20200124213625.30186-3-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use 5.4.x-stable version.]
 
 diff --git a/sound/soc/sof/core.c b/sound/soc/sof/core.c
-index 44f9c04d54aa..f517ab448a1d 100644
+index 5beda47cdf9f..f4c868b6d19c 100644
 --- a/sound/soc/sof/core.c
 +++ b/sound/soc/sof/core.c
-@@ -224,12 +224,12 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+@@ -368,7 +368,7 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  	if (ret < 0) {
  		dev_err(sdev->dev,
  			"error: failed to register DSP DAI driver %d\n", ret);
@@ -25,14 +27,17 @@ index 44f9c04d54aa..f517ab448a1d 100644
 +		goto fw_trace_err;
  	}
  
- 	ret = snd_sof_machine_register(sdev, plat_data);
- 	if (ret < 0)
+ 	drv_name = plat_data->machine->drv_name;
+@@ -382,7 +382,7 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+ 
+ 	if (IS_ERR(plat_data->pdev_mach)) {
+ 		ret = PTR_ERR(plat_data->pdev_mach);
 -		goto fw_run_err;
 +		goto fw_trace_err;
+ 	}
  
- 	/*
- 	 * Some platforms in SOF, ex: BYT, may not have their platform PM
-@@ -245,6 +245,8 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+ 	dev_dbg(sdev->dev, "created machine %s\n",
+@@ -394,6 +394,8 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  	return 0;
  
  #if !IS_ENABLED(CONFIG_SND_SOC_SOF_PROBE_WORK_QUEUE)
@@ -41,7 +46,7 @@ index 44f9c04d54aa..f517ab448a1d 100644
  fw_run_err:
  	snd_sof_fw_unload(sdev);
  fw_load_err:
-@@ -262,6 +264,7 @@ dbg_err:
+@@ -411,6 +413,7 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  	 * snd_sof_device_remove() when the PCI/ACPI device is removed
  	 */
  
