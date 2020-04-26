@@ -1,4 +1,4 @@
-From 410e5e55c9c1c9c0d452ac5b9adb37b933a7747e Mon Sep 17 00:00:00 2001
+From 3de76cb077278029d032739d0b8c0b76bbd826d5 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Fri, 24 Jan 2020 15:36:21 -0600
 Subject: [PATCH] ASoC: SOF: core: release resources on errors in
@@ -30,10 +30,10 @@ Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org
 
 diff --git a/sound/soc/sof/core.c b/sound/soc/sof/core.c
-index f517ab448a1d..34cefbaf2d2a 100644
+index 7825a86fad27..3c1aa4f12427 100644
 --- a/sound/soc/sof/core.c
 +++ b/sound/soc/sof/core.c
-@@ -244,7 +244,6 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+@@ -440,7 +440,6 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  
  	return 0;
  
@@ -41,12 +41,12 @@ index f517ab448a1d..34cefbaf2d2a 100644
  fw_trace_err:
  	snd_sof_free_trace(sdev);
  fw_run_err:
-@@ -255,22 +254,10 @@ ipc_err:
+@@ -451,22 +450,10 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  	snd_sof_free_debug(sdev);
  dbg_err:
  	snd_sof_remove(sdev);
 -#else
- 
+-
 -	/*
 -	 * when the probe_continue is handled in a work queue, the
 -	 * probe does not fail so we don't release resources here.
@@ -59,7 +59,7 @@ index f517ab448a1d..34cefbaf2d2a 100644
 -fw_load_err:
 -ipc_err:
 -dbg_err:
--
+ 
 -#endif
 +	/* all resources freed, update state to match */
 +	sdev->fw_state = SOF_FW_BOOT_NOT_STARTED;
@@ -67,7 +67,7 @@ index f517ab448a1d..34cefbaf2d2a 100644
  
  	return ret;
  }
-@@ -353,10 +340,12 @@ int snd_sof_device_remove(struct device *dev)
+@@ -545,10 +532,12 @@ int snd_sof_device_remove(struct device *dev)
  	if (IS_ENABLED(CONFIG_SND_SOC_SOF_PROBE_WORK_QUEUE))
  		cancel_work_sync(&sdev->probe_work);
  
@@ -84,14 +84,7 @@ index f517ab448a1d..34cefbaf2d2a 100644
  
  	/*
  	 * Unregister machine driver. This will unbind the snd_card which
-@@ -364,13 +353,15 @@ int snd_sof_device_remove(struct device *dev)
- 	 * before freeing the snd_card.
- 	 */
- 	snd_sof_machine_unregister(sdev, pdata);
-+
- 	/*
- 	 * Unregistering the machine driver results in unloading the topology.
- 	 * Some widgets, ex: scheduler, attempt to power down the core they are
+@@ -564,7 +553,8 @@ int snd_sof_device_remove(struct device *dev)
  	 * scheduled on, when they are unloaded. Therefore, the DSP must be
  	 * removed only after the topology has been unloaded.
  	 */
@@ -102,10 +95,10 @@ index f517ab448a1d..34cefbaf2d2a 100644
  	/* release firmware */
  	release_firmware(pdata->fw);
 diff --git a/sound/soc/sof/pm.c b/sound/soc/sof/pm.c
-index 84290bbeebdd..a0cde053b61a 100644
+index df51ecafd4b8..c9c7c4fd3a24 100644
 --- a/sound/soc/sof/pm.c
 +++ b/sound/soc/sof/pm.c
-@@ -56,6 +56,10 @@ static int sof_resume(struct device *dev, bool runtime_resume)
+@@ -260,6 +260,10 @@ static int sof_resume(struct device *dev, bool runtime_resume)
  	if (!sof_ops(sdev)->resume || !sof_ops(sdev)->runtime_resume)
  		return 0;
  
