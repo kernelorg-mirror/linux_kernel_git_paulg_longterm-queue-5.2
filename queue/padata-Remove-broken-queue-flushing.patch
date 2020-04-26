@@ -1,4 +1,4 @@
-From 07928d9bfc81640bab36f5190e8725894d93b659 Mon Sep 17 00:00:00 2001
+From 1c248f3a380f5f8a39ebd2e3e28e4b6e4e6f9809 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Tue, 19 Nov 2019 13:17:31 +0800
 Subject: [PATCH] padata: Remove broken queue flushing
@@ -26,7 +26,7 @@ Reviewed-by: Daniel Jordan <daniel.m.jordan@oracle.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/kernel/padata.c b/kernel/padata.c
-index c3fec1413295..da56a235a255 100644
+index 15a8ad63f4ff..161bda8370a6 100644
 --- a/kernel/padata.c
 +++ b/kernel/padata.c
 @@ -35,6 +35,8 @@
@@ -38,7 +38,7 @@ index c3fec1413295..da56a235a255 100644
  static int padata_index_to_cpu(struct parallel_data *pd, int cpu_index)
  {
  	int cpu, target_cpu;
-@@ -283,6 +285,7 @@ static void padata_serial_worker(struct work_struct *serial_work)
+@@ -334,6 +336,7 @@ static void padata_serial_worker(struct work_struct *serial_work)
  	struct padata_serial_queue *squeue;
  	struct parallel_data *pd;
  	LIST_HEAD(local_list);
@@ -46,7 +46,7 @@ index c3fec1413295..da56a235a255 100644
  
  	local_bh_disable();
  	squeue = container_of(serial_work, struct padata_serial_queue, work);
-@@ -292,6 +295,8 @@ static void padata_serial_worker(struct work_struct *serial_work)
+@@ -343,6 +346,8 @@ static void padata_serial_worker(struct work_struct *serial_work)
  	list_replace_init(&squeue->serial.list, &local_list);
  	spin_unlock(&squeue->serial.lock);
  
@@ -55,7 +55,7 @@ index c3fec1413295..da56a235a255 100644
  	while (!list_empty(&local_list)) {
  		struct padata_priv *padata;
  
-@@ -301,9 +306,12 @@ static void padata_serial_worker(struct work_struct *serial_work)
+@@ -352,9 +357,12 @@ static void padata_serial_worker(struct work_struct *serial_work)
  		list_del_init(&padata->list);
  
  		padata->serial(padata);
@@ -69,16 +69,16 @@ index c3fec1413295..da56a235a255 100644
  }
  
  /**
-@@ -440,7 +448,7 @@ static struct parallel_data *padata_alloc_pd(struct padata_instance *pinst,
- 	padata_init_squeues(pd);
+@@ -501,7 +509,7 @@ static struct parallel_data *padata_alloc_pd(struct padata_instance *pinst,
+ 	timer_setup(&pd->timer, padata_reorder_timer, 0);
  	atomic_set(&pd->seq_nr, -1);
  	atomic_set(&pd->reorder_objects, 0);
 -	atomic_set(&pd->refcnt, 0);
 +	atomic_set(&pd->refcnt, 1);
+ 	pd->pinst = pinst;
  	spin_lock_init(&pd->lock);
- 	pd->cpu = cpumask_first(pd->cpumask.pcpu);
- 	INIT_WORK(&pd->reorder_work, invoke_padata_reorder);
-@@ -466,29 +474,6 @@ static void padata_free_pd(struct parallel_data *pd)
+ 
+@@ -526,31 +534,6 @@ static void padata_free_pd(struct parallel_data *pd)
  	kfree(pd);
  }
  
@@ -94,6 +94,8 @@ index c3fec1413295..da56a235a255 100644
 -		flush_work(&pqueue->work);
 -	}
 -
+-	del_timer_sync(&pd->timer);
+-
 -	if (atomic_read(&pd->reorder_objects))
 -		padata_reorder(pd);
 -
@@ -108,7 +110,7 @@ index c3fec1413295..da56a235a255 100644
  static void __padata_start(struct padata_instance *pinst)
  {
  	pinst->flags |= PADATA_INIT;
-@@ -502,10 +487,6 @@ static void __padata_stop(struct padata_instance *pinst)
+@@ -564,10 +547,6 @@ static void __padata_stop(struct padata_instance *pinst)
  	pinst->flags &= ~PADATA_INIT;
  
  	synchronize_rcu();
@@ -119,7 +121,7 @@ index c3fec1413295..da56a235a255 100644
  }
  
  /* Replace the internal control structure with a new one. */
-@@ -526,8 +507,8 @@ static void padata_replace(struct padata_instance *pinst,
+@@ -588,8 +567,8 @@ static void padata_replace(struct padata_instance *pinst,
  	if (!cpumask_equal(pd_old->cpumask.cbcpu, pd_new->cpumask.cbcpu))
  		notification_mask |= PADATA_CPU_SERIAL;
  
