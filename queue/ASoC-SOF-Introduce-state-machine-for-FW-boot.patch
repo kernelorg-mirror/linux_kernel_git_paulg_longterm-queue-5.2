@@ -1,4 +1,4 @@
-From 6ca5cecbd1c1758666ab79446f19e0e61ed11444 Mon Sep 17 00:00:00 2001
+From d75bbcd48e7a2731a0fbb0c91b7ed8777e353110 Mon Sep 17 00:00:00 2001
 From: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Date: Tue, 17 Dec 2019 18:26:09 -0600
 Subject: [PATCH] ASoC: SOF: Introduce state machine for FW boot
@@ -33,12 +33,12 @@ Link: https://lore.kernel.org/r/20191218002616.7652-2-pierre-louis.bossart@linux
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/sof/core.c b/sound/soc/sof/core.c
-index e258f6a8e7a5..44f9c04d54aa 100644
+index f4c868b6d19c..7825a86fad27 100644
 --- a/sound/soc/sof/core.c
 +++ b/sound/soc/sof/core.c
-@@ -92,6 +92,46 @@ out:
+@@ -288,6 +288,46 @@ static int sof_machine_check(struct snd_sof_dev *sdev)
+ #endif
  }
- EXPORT_SYMBOL(snd_sof_get_status);
  
 +/*
 + *			FW Boot State Transition Diagram
@@ -83,7 +83,7 @@ index e258f6a8e7a5..44f9c04d54aa 100644
  static int sof_probe_continue(struct snd_sof_dev *sdev)
  {
  	struct snd_sof_pdata *plat_data = sdev->pdata;
-@@ -104,6 +144,8 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+@@ -303,6 +343,8 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  		return ret;
  	}
  
@@ -92,7 +92,7 @@ index e258f6a8e7a5..44f9c04d54aa 100644
  	/* check machine info */
  	ret = sof_machine_check(sdev);
  	if (ret < 0) {
-@@ -143,7 +185,12 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
+@@ -342,7 +384,12 @@ static int sof_probe_continue(struct snd_sof_dev *sdev)
  		goto fw_load_err;
  	}
  
@@ -106,7 +106,7 @@ index e258f6a8e7a5..44f9c04d54aa 100644
  	ret = snd_sof_run_firmware(sdev);
  	if (ret < 0) {
  		dev_err(sdev->dev, "error: failed to boot DSP firmware %d\n",
-@@ -254,6 +301,7 @@ int snd_sof_device_probe(struct device *dev, struct snd_sof_pdata *plat_data)
+@@ -450,6 +497,7 @@ int snd_sof_device_probe(struct device *dev, struct snd_sof_pdata *plat_data)
  
  	sdev->pdata = plat_data;
  	sdev->first_boot = true;
@@ -115,10 +115,10 @@ index e258f6a8e7a5..44f9c04d54aa 100644
  
  	/* check all mandatory ops */
 diff --git a/sound/soc/sof/intel/hda-loader.c b/sound/soc/sof/intel/hda-loader.c
-index b1783360fe10..1782f5092639 100644
+index 65c2af3fcaab..356bb134ae93 100644
 --- a/sound/soc/sof/intel/hda-loader.c
 +++ b/sound/soc/sof/intel/hda-loader.c
-@@ -295,7 +295,6 @@ int hda_dsp_cl_boot_firmware(struct snd_sof_dev *sdev)
+@@ -278,7 +278,6 @@ int hda_dsp_cl_boot_firmware(struct snd_sof_dev *sdev)
  
  	/* init for booting wait */
  	init_waitqueue_head(&sdev->boot_wait);
@@ -127,10 +127,10 @@ index b1783360fe10..1782f5092639 100644
  	/* prepare DMA for code loader stream */
  	tag = cl_stream_prepare(sdev, 0x40, stripped_firmware.size,
 diff --git a/sound/soc/sof/intel/hda.c b/sound/soc/sof/intel/hda.c
-index 8d27846d9048..3335e0076180 100644
+index 3f645cfa8574..5c6cf188668e 100644
 --- a/sound/soc/sof/intel/hda.c
 +++ b/sound/soc/sof/intel/hda.c
-@@ -168,7 +168,7 @@ void hda_dsp_dump_skl(struct snd_sof_dev *sdev, u32 flags)
+@@ -151,7 +151,7 @@ void hda_dsp_dump_skl(struct snd_sof_dev *sdev, u32 flags)
  	panic = snd_sof_dsp_read(sdev, HDA_DSP_BAR,
  				 HDA_ADSP_ERROR_CODE_SKL + 0x4);
  
@@ -139,7 +139,7 @@ index 8d27846d9048..3335e0076180 100644
  		hda_dsp_get_registers(sdev, &xoops, &panic_info, stack,
  				      HDA_DSP_STACK_DUMP_SIZE);
  		snd_sof_get_status(sdev, status, panic, &xoops, &panic_info,
-@@ -195,7 +195,7 @@ void hda_dsp_dump(struct snd_sof_dev *sdev, u32 flags)
+@@ -178,7 +178,7 @@ void hda_dsp_dump(struct snd_sof_dev *sdev, u32 flags)
  				  HDA_DSP_SRAM_REG_FW_STATUS);
  	panic = snd_sof_dsp_read(sdev, HDA_DSP_BAR, HDA_DSP_SRAM_REG_FW_TRACEP);
  
@@ -149,10 +149,10 @@ index 8d27846d9048..3335e0076180 100644
  				      HDA_DSP_STACK_DUMP_SIZE);
  		snd_sof_get_status(sdev, status, panic, &xoops, &panic_info,
 diff --git a/sound/soc/sof/ipc.c b/sound/soc/sof/ipc.c
-index 293c5ae8e882..6186c7ff0447 100644
+index 88be1ef1bbb0..1a839c9a98e0 100644
 --- a/sound/soc/sof/ipc.c
 +++ b/sound/soc/sof/ipc.c
-@@ -347,19 +347,12 @@ void snd_sof_ipc_msgs_rx(struct snd_sof_dev *sdev)
+@@ -344,19 +344,12 @@ void snd_sof_ipc_msgs_rx(struct snd_sof_dev *sdev)
  		break;
  	case SOF_IPC_FW_READY:
  		/* check for FW boot completion */
@@ -178,18 +178,18 @@ index 293c5ae8e882..6186c7ff0447 100644
  			/* wake up firmware loader */
  			wake_up(&sdev->boot_wait);
 diff --git a/sound/soc/sof/loader.c b/sound/soc/sof/loader.c
-index 432d12bd4937..31847aa3975d 100644
+index 944b869cc30b..4cd6e2934922 100644
 --- a/sound/soc/sof/loader.c
 +++ b/sound/soc/sof/loader.c
-@@ -512,7 +512,6 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
+@@ -337,7 +337,6 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
  	int init_core_mask;
  
  	init_waitqueue_head(&sdev->boot_wait);
 -	sdev->boot_complete = false;
  
- 	/* create read-only fw_version debugfs to store boot version info */
+ 	/* create fw_version debugfs to store boot version info */
  	if (sdev->first_boot) {
-@@ -544,19 +543,27 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
+@@ -369,19 +368,27 @@ int snd_sof_run_firmware(struct snd_sof_dev *sdev)
  
  	init_core_mask = ret;
  
@@ -223,10 +223,10 @@ index 432d12bd4937..31847aa3975d 100644
  	/* perform post fw run operations */
  	ret = snd_sof_dsp_post_fw_run(sdev);
 diff --git a/sound/soc/sof/pm.c b/sound/soc/sof/pm.c
-index d1a7b98886d1..84290bbeebdd 100644
+index 8ef1d51025d8..df51ecafd4b8 100644
 --- a/sound/soc/sof/pm.c
 +++ b/sound/soc/sof/pm.c
-@@ -70,6 +70,8 @@ static int sof_resume(struct device *dev, bool runtime_resume)
+@@ -274,6 +274,8 @@ static int sof_resume(struct device *dev, bool runtime_resume)
  		return ret;
  	}
  
@@ -235,7 +235,7 @@ index d1a7b98886d1..84290bbeebdd 100644
  	/* load the firmware */
  	ret = snd_sof_load_firmware(sdev);
  	if (ret < 0) {
-@@ -79,7 +81,12 @@ static int sof_resume(struct device *dev, bool runtime_resume)
+@@ -283,7 +285,12 @@ static int sof_resume(struct device *dev, bool runtime_resume)
  		return ret;
  	}
  
@@ -249,7 +249,7 @@ index d1a7b98886d1..84290bbeebdd 100644
  	ret = snd_sof_run_firmware(sdev);
  	if (ret < 0) {
  		dev_err(sdev->dev,
-@@ -128,6 +135,9 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
+@@ -329,6 +336,9 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
  	if (!sof_ops(sdev)->suspend)
  		return 0;
  
@@ -259,8 +259,8 @@ index d1a7b98886d1..84290bbeebdd 100644
  	/* release trace */
  	snd_sof_release_trace(sdev);
  
-@@ -165,6 +175,12 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
- 			 ret);
+@@ -350,6 +360,12 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
+ 		return ret;
  	}
  
 +power_down:
@@ -271,8 +271,8 @@ index d1a7b98886d1..84290bbeebdd 100644
 +
  	/* power down all DSP cores */
  	if (runtime_suspend)
- 		ret = snd_sof_dsp_runtime_suspend(sdev);
-@@ -175,6 +191,9 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
+ 		ret = snd_sof_dsp_runtime_suspend(sdev, 0);
+@@ -360,6 +376,9 @@ static int sof_suspend(struct device *dev, bool runtime_suspend)
  			"error: failed to power down DSP during suspend %d\n",
  			ret);
  
@@ -283,11 +283,11 @@ index d1a7b98886d1..84290bbeebdd 100644
  }
  
 diff --git a/sound/soc/sof/sof-priv.h b/sound/soc/sof/sof-priv.h
-index 54dd6d4b4c12..220b35141c34 100644
+index 1e85d6f9c5c3..05fde6f3cbc3 100644
 --- a/sound/soc/sof/sof-priv.h
 +++ b/sound/soc/sof/sof-priv.h
-@@ -298,6 +298,15 @@ struct snd_sof_ipc_msg {
- 	bool ipc_complete;
+@@ -337,6 +337,15 @@ struct snd_sof_dai {
+ 	struct list_head list;	/* list in sdev dai list */
  };
  
 +enum snd_sof_fw_state {
@@ -302,7 +302,7 @@ index 54dd6d4b4c12..220b35141c34 100644
  /*
   * SOF Device Level.
   */
-@@ -319,7 +328,7 @@ struct snd_sof_dev {
+@@ -353,7 +362,7 @@ struct snd_sof_dev {
  
  	/* DSP firmware boot */
  	wait_queue_head_t boot_wait;
