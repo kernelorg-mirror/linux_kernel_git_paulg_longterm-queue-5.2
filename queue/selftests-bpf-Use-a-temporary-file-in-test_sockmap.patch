@@ -1,4 +1,4 @@
-From c31dbb1e41d1857b403f9bf58c87f5898519a0bc Mon Sep 17 00:00:00 2001
+From 60612c05187224ac9d282a29d6205a2eea5e1278 Mon Sep 17 00:00:00 2001
 From: Lorenz Bauer <lmb@cloudflare.com>
 Date: Fri, 24 Jan 2020 11:27:51 +0000
 Subject: [PATCH] selftests: bpf: Use a temporary file in test_sockmap
@@ -18,7 +18,7 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200124112754.19664-2-lmb@cloudflare.com
 
 diff --git a/tools/testing/selftests/bpf/test_sockmap.c b/tools/testing/selftests/bpf/test_sockmap.c
-index 4a851513c842..779e11da979c 100644
+index 8b838e91cfe5..3fe10daa8772 100644
 --- a/tools/testing/selftests/bpf/test_sockmap.c
 +++ b/tools/testing/selftests/bpf/test_sockmap.c
 @@ -331,7 +331,7 @@ static int msg_loop_sendpage(int fd, int iov_length, int cnt,
@@ -48,7 +48,7 @@ index 4a851513c842..779e11da979c 100644
 @@ -354,11 +349,11 @@ static int msg_loop_sendpage(int fd, int iov_length, int cnt,
  
  		if (!drop && sent < 0) {
- 			perror("send loop error");
+ 			perror("send loop error:");
 -			close(fp);
 +			fclose(file);
  			return sent;
