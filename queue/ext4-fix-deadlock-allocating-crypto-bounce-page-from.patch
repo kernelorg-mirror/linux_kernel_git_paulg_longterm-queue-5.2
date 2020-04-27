@@ -1,4 +1,4 @@
-From 547c556f4db7c09447ecf5f833ab6aaae0c5ab58 Mon Sep 17 00:00:00 2001
+From bf303a70b6d5f33fbe9757afe6e1e89ed9d8301f Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Tue, 31 Dec 2019 12:11:49 -0600
 Subject: [PATCH] ext4: fix deadlock allocating crypto bounce page from mempool
@@ -35,12 +35,12 @@ Link: https://lore.kernel.org/r/20191231181149.47619-1-ebiggers@kernel.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 
 diff --git a/fs/ext4/page-io.c b/fs/ext4/page-io.c
-index 24aeedb8fc75..68b39e75446a 100644
+index 4690618a92e9..6ef6f3134cc3 100644
 --- a/fs/ext4/page-io.c
 +++ b/fs/ext4/page-io.c
-@@ -512,17 +512,26 @@ int ext4_bio_write_page(struct ext4_io_submit *io,
+@@ -478,17 +478,26 @@ int ext4_bio_write_page(struct ext4_io_submit *io,
+ 	if (IS_ENCRYPTED(inode) && S_ISREG(inode->i_mode) && nr_to_submit) {
  		gfp_t gfp_flags = GFP_NOFS;
- 		unsigned int enc_bytes = round_up(len, i_blocksize(inode));
  
 +		/*
 +		 * Since bounce page allocation uses a mempool, we can only use
@@ -50,10 +50,10 @@ index 24aeedb8fc75..68b39e75446a 100644
 +		if (io->io_bio)
 +			gfp_flags = GFP_NOWAIT | __GFP_NOWARN;
  	retry_encrypt:
- 		bounce_page = fscrypt_encrypt_pagecache_blocks(page, enc_bytes,
- 							       0, gfp_flags);
- 		if (IS_ERR(bounce_page)) {
- 			ret = PTR_ERR(bounce_page);
+ 		data_page = fscrypt_encrypt_page(inode, page, PAGE_SIZE, 0,
+ 						page->index, gfp_flags);
+ 		if (IS_ERR(data_page)) {
+ 			ret = PTR_ERR(data_page);
 -			if (ret == -ENOMEM && wbc->sync_mode == WB_SYNC_ALL) {
 -				if (io->io_bio) {
 +			if (ret == -ENOMEM &&
@@ -69,7 +69,7 @@ index 24aeedb8fc75..68b39e75446a 100644
 +				congestion_wait(BLK_RW_ASYNC, HZ/50);
  				goto retry_encrypt;
  			}
- 
+ 			data_page = NULL;
 -- 
 2.7.4
 
