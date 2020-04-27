@@ -1,4 +1,4 @@
-From d62b23c94952e78211a383b7d90ef0afbd9a3717 Mon Sep 17 00:00:00 2001
+From 247fb5f1195825064f593e0375d79e704f6e8b39 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 17 Jan 2020 08:57:51 -0500
 Subject: [PATCH] btrfs: set trans->drity in btrfs_commit_transaction
@@ -71,12 +71,12 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/transaction.c b/fs/btrfs/transaction.c
-index 55d8fd68775a..33dcc88b428a 100644
+index 2db14fdd6bff..f48b8e91949f 100644
 --- a/fs/btrfs/transaction.c
 +++ b/fs/btrfs/transaction.c
-@@ -2015,6 +2015,14 @@ int btrfs_commit_transaction(struct btrfs_trans_handle *trans)
- 
- 	ASSERT(refcount_read(&trans->use_count) == 1);
+@@ -1929,6 +1929,14 @@ int btrfs_commit_transaction(struct btrfs_trans_handle *trans)
+ 	struct btrfs_transaction *prev_trans = NULL;
+ 	int ret;
  
 +	/*
 +	 * Some places just start a transaction to commit it.  We need to make
