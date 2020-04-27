@@ -1,4 +1,4 @@
-From f1c3656c6d9c147d07d16614455aceb34932bdeb Mon Sep 17 00:00:00 2001
+From ea427726ac0f93352ca4e25f90aa4590374737ce Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Fri, 17 Jan 2020 18:06:56 +0800
 Subject: [PATCH] selftests/bpf: Skip perf hw events test if the setup disabled
@@ -18,10 +18,10 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200117100656.10359-1-liuhangbin@gmail.com
 
 diff --git a/tools/testing/selftests/bpf/prog_tests/stacktrace_build_id_nmi.c b/tools/testing/selftests/bpf/prog_tests/stacktrace_build_id_nmi.c
-index 8974450a4bdb..f002e3090d92 100644
+index 1c1a2f75f3d8..0fea91b0afa4 100644
 --- a/tools/testing/selftests/bpf/prog_tests/stacktrace_build_id_nmi.c
 +++ b/tools/testing/selftests/bpf/prog_tests/stacktrace_build_id_nmi.c
-@@ -49,8 +49,12 @@ retry:
+@@ -42,8 +42,12 @@ void test_stacktrace_build_id_nmi(void)
  	pmu_fd = syscall(__NR_perf_event_open, &attr, -1 /* pid */,
  			 0 /* cpu 0 */, -1 /* group id */,
  			 0 /* flags */);
@@ -34,7 +34,7 @@ index 8974450a4bdb..f002e3090d92 100644
 +	}
 +	if (CHECK(pmu_fd < 0, "perf_event_open", "err %d errno %d\n",
  		  pmu_fd, errno))
- 		goto cleanup;
+ 		goto close_prog;
  
 -- 
 2.7.4
