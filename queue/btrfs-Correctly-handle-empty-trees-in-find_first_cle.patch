@@ -1,4 +1,4 @@
-From 5750c37523a2c8cbb450b9ef31e21c2ba876b05e Mon Sep 17 00:00:00 2001
+From 49daa0e70c6381368fcbfddc6c475b18a28a6e83 Mon Sep 17 00:00:00 2001
 From: Nikolay Borisov <nborisov@suse.com>
 Date: Mon, 27 Jan 2020 11:59:26 +0200
 Subject: [PATCH] btrfs: Correctly handle empty trees in
@@ -52,10 +52,10 @@ Signed-off-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index 8ff17bc30d5a..c467c664f600 100644
+index 50880b690749..d515ac56ea17 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -1593,21 +1593,25 @@ void find_first_clear_extent_bit(struct extent_io_tree *tree, u64 start,
+@@ -1562,21 +1562,25 @@ void find_first_clear_extent_bit(struct extent_io_tree *tree, u64 start,
  	/* Find first extent with bits cleared */
  	while (1) {
  		node = __etree_search(tree, start, &next, &prev, NULL, NULL);
@@ -96,11 +96,11 @@ index 8ff17bc30d5a..c467c664f600 100644
  		/*
  		 * At this point 'node' either contains 'start' or start is
 diff --git a/fs/btrfs/tests/extent-io-tests.c b/fs/btrfs/tests/extent-io-tests.c
-index 123d9a614357..df7ce874a74b 100644
+index f0ccfb6449d2..d4856a0f2b72 100644
 --- a/fs/btrfs/tests/extent-io-tests.c
 +++ b/fs/btrfs/tests/extent-io-tests.c
-@@ -441,8 +441,17 @@ static int test_find_first_clear_extent_bit(void)
- 	int ret = -EINVAL;
+@@ -438,8 +438,17 @@ static int test_find_first_clear_extent_bit(void)
+ 	u64 start, end;
  
  	test_msg("running find_first_clear_extent_bit test");
 +
