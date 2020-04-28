@@ -1,4 +1,4 @@
-From 670564559ca35b439c8d8861fc399451ddf95137 Mon Sep 17 00:00:00 2001
+From f156ce3b51cbcd1085456f52f88b22da612f721d Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:45 -0800
 Subject: [PATCH] KVM: x86: Protect ioapic_write_indirect() from
@@ -23,11 +23,11 @@ Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/ioapic.c b/arch/x86/kvm/ioapic.c
-index c5776febb517..26aa22cb9b29 100644
+index 1add1bc881e2..9f0698b0092f 100644
 --- a/arch/x86/kvm/ioapic.c
 +++ b/arch/x86/kvm/ioapic.c
 @@ -297,6 +297,7 @@ static void ioapic_write_indirect(struct kvm_ioapic *ioapic, u32 val)
- 
+ 		ioapic_debug("change redir index %x val %x\n", index, val);
  		if (index >= IOAPIC_NUM_PINS)
  			return;
 +		index = array_index_nospec(index, IOAPIC_NUM_PINS);
