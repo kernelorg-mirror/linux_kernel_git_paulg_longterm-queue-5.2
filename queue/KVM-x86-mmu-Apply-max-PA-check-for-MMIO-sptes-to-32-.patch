@@ -1,4 +1,4 @@
-From e30a7d623dccdb3f880fbcad980b0cb589a1da45 Mon Sep 17 00:00:00 2001
+From c499b1d42161a6876147932e721a6378f4e8b0a9 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 7 Jan 2020 16:12:10 -0800
 Subject: [PATCH] KVM: x86/mmu: Apply max PA check for MMIO sptes to 32-bit KVM
@@ -22,11 +22,11 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
-diff --git a/arch/x86/kvm/mmu/mmu.c b/arch/x86/kvm/mmu/mmu.c
-index 2992ff7b42a7..57e4dbddba72 100644
---- a/arch/x86/kvm/mmu/mmu.c
-+++ b/arch/x86/kvm/mmu/mmu.c
-@@ -6193,7 +6193,7 @@ static void kvm_set_mmio_spte_mask(void)
+diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
+index 36914337db51..8c427e2a774f 100644
+--- a/arch/x86/kvm/x86.c
++++ b/arch/x86/kvm/x86.c
+@@ -7044,7 +7044,7 @@ static void kvm_set_mmio_spte_mask(void)
  	 * If reserved bit is not supported, clear the present bit to disable
  	 * mmio page fault.
  	 */
@@ -34,7 +34,7 @@ index 2992ff7b42a7..57e4dbddba72 100644
 +	if (shadow_phys_bits == 52)
  		mask &= ~1ull;
  
- 	kvm_mmu_set_mmio_spte_mask(mask, mask, ACC_WRITE_MASK | ACC_USER_MASK);
+ 	kvm_mmu_set_mmio_spte_mask(mask, mask);
 -- 
 2.7.4
 
