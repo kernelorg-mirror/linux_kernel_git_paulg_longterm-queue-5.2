@@ -1,4 +1,4 @@
-From 2c1fb9d86f6820abbfaa38a6836157c76ccb4e7b Mon Sep 17 00:00:00 2001
+From d75a8a58e925cd306e35524672b9d6d9be0891f8 Mon Sep 17 00:00:00 2001
 From: Claudiu Beznea <claudiu.beznea@microchip.com>
 Date: Wed, 18 Dec 2019 14:28:25 +0200
 Subject: [PATCH] drm: atmel-hlcdc: enable clock before configuring timing
@@ -22,13 +22,13 @@ Cc: <stable@vger.kernel.org> # v4.0+
 Link: https://patchwork.freedesktop.org/patch/msgid/1576672109-22707-3-git-send-email-claudiu.beznea@microchip.com
 
 diff --git a/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c b/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
-index 5040ed8d0871..721fa88bf71d 100644
+index a128400593a9..ee10e77ab80f 100644
 --- a/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
 +++ b/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
-@@ -73,7 +73,11 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
+@@ -68,7 +68,11 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
+ 	struct videomode vm;
  	unsigned long prate;
- 	unsigned int mask = ATMEL_HLCDC_CLKDIV_MASK | ATMEL_HLCDC_CLKPOL;
- 	unsigned int cfg = 0;
+ 	unsigned int cfg;
 -	int div;
 +	int div, ret;
 +
@@ -38,7 +38,7 @@ index 5040ed8d0871..721fa88bf71d 100644
  
  	vm.vfront_porch = adj->crtc_vsync_start - adj->crtc_vdisplay;
  	vm.vback_porch = adj->crtc_vtotal - adj->crtc_vsync_end;
-@@ -147,6 +151,8 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
+@@ -143,6 +147,8 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
  			   ATMEL_HLCDC_VSPSU | ATMEL_HLCDC_VSPHO |
  			   ATMEL_HLCDC_GUARDTIME_MASK | ATMEL_HLCDC_MODE_MASK,
  			   cfg);
