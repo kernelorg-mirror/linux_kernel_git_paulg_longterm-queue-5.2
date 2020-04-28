@@ -1,4 +1,4 @@
-From 88d6f130e5632bbf419a2e184ec7adcbe241260b Mon Sep 17 00:00:00 2001
+From 34861113a7573341de9e0540e4a9a1090cef3dea Mon Sep 17 00:00:00 2001
 From: Martin KaFai Lau <kafai@fb.com>
 Date: Fri, 7 Feb 2020 00:18:10 -0800
 Subject: [PATCH] bpf: Improve bucket_log calculation logic
@@ -42,10 +42,10 @@ Reviewed-by: Luc Van Oostenryck <luc.vanoostenryck@gmail.com>
 Link: https://lore.kernel.org/bpf/20200207081810.3918919-1-kafai@fb.com
 
 diff --git a/net/core/bpf_sk_storage.c b/net/core/bpf_sk_storage.c
-index 458be6b3eda9..3ab23f698221 100644
+index d1c4e1f3be2c..e013639b23c7 100644
 --- a/net/core/bpf_sk_storage.c
 +++ b/net/core/bpf_sk_storage.c
-@@ -643,9 +643,10 @@ static struct bpf_map *bpf_sk_storage_map_alloc(union bpf_attr *attr)
+@@ -633,9 +633,10 @@ static struct bpf_map *bpf_sk_storage_map_alloc(union bpf_attr *attr)
  		return ERR_PTR(-ENOMEM);
  	bpf_map_init_from_attr(&smap->map, attr);
  
@@ -55,9 +55,9 @@ index 458be6b3eda9..3ab23f698221 100644
 -	nbuckets = 1U << smap->bucket_log;
 +	nbuckets = max_t(u32, 2, nbuckets);
 +	smap->bucket_log = ilog2(nbuckets);
- 	cost = sizeof(*smap->buckets) * nbuckets + sizeof(*smap);
- 
- 	ret = bpf_map_charge_init(&smap->map.memory, cost);
+ 	smap->buckets = kvcalloc(sizeof(*smap->buckets), nbuckets,
+ 				 GFP_USER | __GFP_NOWARN);
+ 	if (!smap->buckets) {
 -- 
 2.7.4
 
