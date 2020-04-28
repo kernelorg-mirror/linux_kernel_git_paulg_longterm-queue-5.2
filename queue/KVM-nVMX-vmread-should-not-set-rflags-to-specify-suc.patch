@@ -1,4 +1,4 @@
-From a4d956b9390418623ae5d07933e2679c68b6f83c Mon Sep 17 00:00:00 2001
+From 37aa5daee033417efda4a7cfeba7677a15b379fe Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Sat, 28 Dec 2019 14:25:24 +0800
 Subject: [PATCH] KVM: nVMX: vmread should not set rflags to specify success in
@@ -17,15 +17,15 @@ Reviewed-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index e038a331583c..ef2d53854d15 100644
+index 5e5104697fa3..5811a0bba0d7 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -4799,8 +4799,10 @@ static int handle_vmread(struct kvm_vcpu *vcpu)
- 					instr_info, true, len, &gva))
+@@ -4462,8 +4462,10 @@ static int handle_vmread(struct kvm_vcpu *vcpu)
+ 				vmx_instruction_info, true, len, &gva))
  			return 1;
  		/* _system ok, nested_vmx_check_permission has verified cpl=0 */
--		if (kvm_write_guest_virt_system(vcpu, gva, &value, len, &e))
-+		if (kvm_write_guest_virt_system(vcpu, gva, &value, len, &e)) {
+-		if (kvm_write_guest_virt_system(vcpu, gva, &field_value, len, &e))
++		if (kvm_write_guest_virt_system(vcpu, gva, &field_value, len, &e)) {
  			kvm_inject_page_fault(vcpu, &e);
 +			return 1;
 +		}
