@@ -1,4 +1,4 @@
-From c35947b8ff8acca33134ee39c31708233765c31a Mon Sep 17 00:00:00 2001
+From 7e466a2b588e33bab5b6a733ee68aad016b024ab Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Thu, 6 Feb 2020 10:14:39 +0100
 Subject: [PATCH] net: mvneta: move rx_dropped and rx_errors in per-cpu stats
@@ -15,10 +15,10 @@ Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index 037e054b01a2..98017e7d5dd0 100644
+index 269bd73be1a0..089e131e0605 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -401,6 +401,8 @@ struct mvneta_pcpu_stats {
+@@ -388,6 +388,8 @@ struct mvneta_pcpu_stats {
  	struct	u64_stats_sync syncp;
  	u64	rx_packets;
  	u64	rx_bytes;
@@ -27,7 +27,7 @@ index 037e054b01a2..98017e7d5dd0 100644
  	u64	tx_packets;
  	u64	tx_bytes;
  };
-@@ -738,6 +740,8 @@ mvneta_get_stats64(struct net_device *dev,
+@@ -705,6 +707,8 @@ mvneta_get_stats64(struct net_device *dev,
  		struct mvneta_pcpu_stats *cpu_stats;
  		u64 rx_packets;
  		u64 rx_bytes;
@@ -36,7 +36,7 @@ index 037e054b01a2..98017e7d5dd0 100644
  		u64 tx_packets;
  		u64 tx_bytes;
  
-@@ -746,19 +750,20 @@ mvneta_get_stats64(struct net_device *dev,
+@@ -713,19 +717,20 @@ mvneta_get_stats64(struct net_device *dev,
  			start = u64_stats_fetch_begin_irq(&cpu_stats->syncp);
  			rx_packets = cpu_stats->rx_packets;
  			rx_bytes   = cpu_stats->rx_bytes;
@@ -60,7 +60,7 @@ index 037e054b01a2..98017e7d5dd0 100644
  	stats->tx_dropped	= dev->stats.tx_dropped;
  }
  
-@@ -1736,8 +1741,14 @@ static u32 mvneta_txq_desc_csum(int l3_offs, int l3_proto,
+@@ -1702,8 +1707,14 @@ static u32 mvneta_txq_desc_csum(int l3_offs, int l3_proto,
  static void mvneta_rx_error(struct mvneta_port *pp,
  			    struct mvneta_rx_desc *rx_desc)
  {
@@ -75,27 +75,7 @@ index 037e054b01a2..98017e7d5dd0 100644
  	switch (status & MVNETA_RXD_ERR_CODE_MASK) {
  	case MVNETA_RXD_ERR_CRC:
  		netdev_err(pp->dev, "bad rx status %08x (crc error), size=%d\n",
-@@ -2179,11 +2190,15 @@ mvneta_swbm_rx_frame(struct mvneta_port *pp,
- 
- 	rxq->skb = build_skb(xdp->data_hard_start, PAGE_SIZE);
- 	if (unlikely(!rxq->skb)) {
--		netdev_err(dev,
--			   "Can't allocate skb on queue %d\n",
--			   rxq->id);
--		dev->stats.rx_dropped++;
-+		struct mvneta_pcpu_stats *stats = this_cpu_ptr(pp->stats);
-+
-+		netdev_err(dev, "Can't allocate skb on queue %d\n", rxq->id);
- 		rxq->skb_alloc_err++;
-+
-+		u64_stats_update_begin(&stats->syncp);
-+		stats->rx_dropped++;
-+		u64_stats_update_end(&stats->syncp);
-+
- 		return -ENOMEM;
- 	}
- 	page_pool_release_page(rxq->page_pool, page);
-@@ -2270,7 +2285,6 @@ static int mvneta_rx_swbm(struct napi_struct *napi,
+@@ -1964,7 +1975,6 @@ static int mvneta_rx_swbm(struct napi_struct *napi,
  			/* Check errors only for FIRST descriptor */
  			if (rx_status & MVNETA_RXD_ERR_SUMMARY) {
  				mvneta_rx_error(pp, rx_desc);
@@ -103,7 +83,26 @@ index 037e054b01a2..98017e7d5dd0 100644
  				/* leave the descriptor untouched */
  				continue;
  			}
-@@ -2372,7 +2386,6 @@ err_drop_frame_ret_pool:
+@@ -1975,11 +1985,17 @@ static int mvneta_rx_swbm(struct napi_struct *napi,
+ 			skb_size = max(rx_copybreak, rx_header_size);
+ 			rxq->skb = netdev_alloc_skb_ip_align(dev, skb_size);
+ 			if (unlikely(!rxq->skb)) {
++				struct mvneta_pcpu_stats *stats = this_cpu_ptr(pp->stats);
++
+ 				netdev_err(dev,
+ 					   "Can't allocate skb on queue %d\n",
+ 					   rxq->id);
+-				dev->stats.rx_dropped++;
+ 				rxq->skb_alloc_err++;
++
++				u64_stats_update_begin(&stats->syncp);
++				stats->rx_dropped++;
++				u64_stats_update_end(&stats->syncp);
++
+ 				continue;
+ 			}
+ 			copy_size = min(skb_size, rx_bytes);
+@@ -2136,7 +2152,6 @@ static int mvneta_rx_hwbm(struct napi_struct *napi,
  			mvneta_bm_pool_put_bp(pp->bm_priv, bm_pool,
  					      rx_desc->buf_phys_addr);
  err_drop_frame:
