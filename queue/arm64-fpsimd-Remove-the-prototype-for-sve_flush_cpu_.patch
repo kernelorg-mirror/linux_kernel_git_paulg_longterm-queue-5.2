@@ -1,0 +1,32 @@
+From 6fa9b41f6f15d79666e1fbcb7a8c122bea58d9cb Mon Sep 17 00:00:00 2001
+From: Julien Grall <julien.grall@arm.com>
+Date: Tue, 21 May 2019 18:21:37 +0100
+Subject: [PATCH] arm64/fpsimd: Remove the prototype for sve_flush_cpu_state()
+
+commit 6fa9b41f6f15d79666e1fbcb7a8c122bea58d9cb upstream.
+
+The function sve_flush_cpu_state() has been removed in commit 21cdd7fd76e3
+("KVM: arm64: Remove eager host SVE state saving").
+
+So remove the associated prototype in asm/fpsimd.h.
+
+Reviewed-by: Dave Martin <Dave.Martin@arm.com>
+Acked-by: Marc Zyngier <marc.zyngier@arm.com>
+Signed-off-by: Julien Grall <julien.grall@arm.com>
+Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+
+diff --git a/arch/arm64/include/asm/fpsimd.h b/arch/arm64/include/asm/fpsimd.h
+index df62bbd33a9a..b73d12fcc7f9 100644
+--- a/arch/arm64/include/asm/fpsimd.h
++++ b/arch/arm64/include/asm/fpsimd.h
+@@ -64,7 +64,6 @@ extern void fpsimd_bind_state_to_cpu(struct user_fpsimd_state *state,
+ 
+ extern void fpsimd_flush_task_state(struct task_struct *target);
+ extern void fpsimd_flush_cpu_state(void);
+-extern void sve_flush_cpu_state(void);
+ 
+ /* Maximum VL that SVE VL-agnostic software can transparently support */
+ #define SVE_VL_ARCH_MAX 0x100
+-- 
+2.7.4
+
