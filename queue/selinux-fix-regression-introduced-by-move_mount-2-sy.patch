@@ -1,4 +1,4 @@
-From 98aa00345de54b8340dc2ddcd87f446d33387b5e Mon Sep 17 00:00:00 2001
+From cc765e1f259b5dd421e467ec3e530a090faf6aa5 Mon Sep 17 00:00:00 2001
 From: Stephen Smalley <sds@tycho.nsa.gov>
 Date: Fri, 17 Jan 2020 15:24:07 -0500
 Subject: [PATCH] selinux: fix regression introduced by move_mount(2) syscall
@@ -22,10 +22,10 @@ Reviewed-by: Ondrej Mosnacek <omosnace@redhat.com>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
 
 diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
-index 61085eb3cd24..d9e8b2131a65 100644
+index 17dcfb1e2fc5..4cf05844c3de 100644
 --- a/security/selinux/hooks.c
 +++ b/security/selinux/hooks.c
-@@ -2724,6 +2724,14 @@ static int selinux_mount(const char *dev_name,
+@@ -2764,6 +2764,14 @@ static int selinux_mount(const char *dev_name,
  		return path_has_perm(cred, path, FILE__MOUNTON);
  }
  
@@ -40,9 +40,9 @@ index 61085eb3cd24..d9e8b2131a65 100644
  static int selinux_umount(struct vfsmount *mnt, int flags)
  {
  	const struct cred *cred = current_cred();
-@@ -6913,6 +6921,8 @@ static struct security_hook_list selinux_hooks[] __lsm_ro_after_init = {
- 	LSM_HOOK_INIT(sb_set_mnt_opts, selinux_set_mnt_opts),
+@@ -6789,6 +6797,8 @@ static struct security_hook_list selinux_hooks[] __lsm_ro_after_init = {
  	LSM_HOOK_INIT(sb_clone_mnt_opts, selinux_sb_clone_mnt_opts),
+ 	LSM_HOOK_INIT(sb_add_mnt_opt, selinux_add_mnt_opt),
  
 +	LSM_HOOK_INIT(move_mount, selinux_move_mount),
 +
