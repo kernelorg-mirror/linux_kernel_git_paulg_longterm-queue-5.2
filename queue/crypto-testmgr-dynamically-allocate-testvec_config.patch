@@ -1,4 +1,4 @@
-From 6b5ca646ca9d99611e30f3c8f6b4837b9890eb73 Mon Sep 17 00:00:00 2001
+From 61960b0952be196122d8e88c6808c4d79f0cc111 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Tue, 18 Jun 2019 11:21:52 +0200
 Subject: [PATCH] crypto: testmgr - dynamically allocate testvec_config
@@ -25,10 +25,10 @@ Reviewed-by: Eric Biggers <ebiggers@kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/crypto/testmgr.c b/crypto/testmgr.c
-index 5d163dd2ffac..ace4c260ea5d 100644
+index 292d28caf00f..bc39d40cdf96 100644
 --- a/crypto/testmgr.c
 +++ b/crypto/testmgr.c
-@@ -1570,7 +1570,7 @@ static int test_hash_vs_generic_impl(const char *driver,
+@@ -1352,7 +1352,7 @@ static int test_hash_vs_generic_impl(const char *driver,
  	unsigned int i;
  	struct hash_testvec vec = { 0 };
  	char vec_name[64];
@@ -37,7 +37,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	char cfgname[TESTVEC_CONFIG_NAMELEN];
  	int err;
  
-@@ -1600,6 +1600,12 @@ static int test_hash_vs_generic_impl(const char *driver,
+@@ -1382,6 +1382,12 @@ static int test_hash_vs_generic_impl(const char *driver,
  		return err;
  	}
  
@@ -50,7 +50,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	/* Check the algorithm properties for consistency. */
  
  	if (digestsize != crypto_shash_digestsize(generic_tfm)) {
-@@ -1634,9 +1640,9 @@ static int test_hash_vs_generic_impl(const char *driver,
+@@ -1416,9 +1422,9 @@ static int test_hash_vs_generic_impl(const char *driver,
  		generate_random_hash_testvec(generic_tfm, &vec,
  					     maxkeysize, maxdatasize,
  					     vec_name, sizeof(vec_name));
@@ -59,10 +59,10 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  
 -		err = test_hash_vec_cfg(driver, &vec, vec_name, &cfg,
 +		err = test_hash_vec_cfg(driver, &vec, vec_name, cfg,
- 					req, desc, tsgl, hashstate);
+ 					req, tsgl, hashstate);
  		if (err)
  			goto out;
-@@ -1644,6 +1650,7 @@ static int test_hash_vs_generic_impl(const char *driver,
+@@ -1426,6 +1432,7 @@ static int test_hash_vs_generic_impl(const char *driver,
  	}
  	err = 0;
  out:
@@ -70,7 +70,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	kfree(vec.key);
  	kfree(vec.plaintext);
  	kfree(vec.digest);
-@@ -2140,7 +2147,7 @@ static int test_aead_vs_generic_impl(const char *driver,
+@@ -1867,7 +1874,7 @@ static int test_aead_vs_generic_impl(const char *driver,
  	unsigned int i;
  	struct aead_testvec vec = { 0 };
  	char vec_name[64];
@@ -79,7 +79,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	char cfgname[TESTVEC_CONFIG_NAMELEN];
  	int err;
  
-@@ -2170,6 +2177,12 @@ static int test_aead_vs_generic_impl(const char *driver,
+@@ -1897,6 +1904,12 @@ static int test_aead_vs_generic_impl(const char *driver,
  		return err;
  	}
  
@@ -92,7 +92,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	generic_req = aead_request_alloc(generic_tfm, GFP_KERNEL);
  	if (!generic_req) {
  		err = -ENOMEM;
-@@ -2224,13 +2237,13 @@ static int test_aead_vs_generic_impl(const char *driver,
+@@ -1951,13 +1964,13 @@ static int test_aead_vs_generic_impl(const char *driver,
  		generate_random_aead_testvec(generic_req, &vec,
  					     maxkeysize, maxdatasize,
  					     vec_name, sizeof(vec_name));
@@ -109,7 +109,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  					req, tsgls);
  		if (err)
  			goto out;
-@@ -2238,6 +2251,7 @@ static int test_aead_vs_generic_impl(const char *driver,
+@@ -1965,6 +1978,7 @@ static int test_aead_vs_generic_impl(const char *driver,
  	}
  	err = 0;
  out:
@@ -117,7 +117,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	kfree(vec.key);
  	kfree(vec.iv);
  	kfree(vec.assoc);
-@@ -2687,7 +2701,7 @@ static int test_skcipher_vs_generic_impl(const char *driver,
+@@ -2414,7 +2428,7 @@ static int test_skcipher_vs_generic_impl(const char *driver,
  	unsigned int i;
  	struct cipher_testvec vec = { 0 };
  	char vec_name[64];
@@ -126,7 +126,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	char cfgname[TESTVEC_CONFIG_NAMELEN];
  	int err;
  
-@@ -2721,6 +2735,12 @@ static int test_skcipher_vs_generic_impl(const char *driver,
+@@ -2448,6 +2462,12 @@ static int test_skcipher_vs_generic_impl(const char *driver,
  		return err;
  	}
  
@@ -139,7 +139,7 @@ index 5d163dd2ffac..ace4c260ea5d 100644
  	generic_req = skcipher_request_alloc(generic_tfm, GFP_KERNEL);
  	if (!generic_req) {
  		err = -ENOMEM;
-@@ -2768,20 +2788,21 @@ static int test_skcipher_vs_generic_impl(const char *driver,
+@@ -2495,20 +2515,21 @@ static int test_skcipher_vs_generic_impl(const char *driver,
  	for (i = 0; i < fuzz_iterations * 8; i++) {
  		generate_random_cipher_testvec(generic_req, &vec, maxdatasize,
  					       vec_name, sizeof(vec_name));
