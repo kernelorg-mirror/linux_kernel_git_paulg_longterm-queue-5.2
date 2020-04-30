@@ -1,4 +1,4 @@
-From a70ed0f2e6262e723ae8d70accb984ba309eacc2 Mon Sep 17 00:00:00 2001
+From 097d0ce4068d67f5bbc1536ca75c7a628bdb36df Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Mon, 10 Feb 2020 08:10:26 -0500
 Subject: [PATCH] IB/hfi1: Acquire lock to release TID entries when user file
@@ -30,22 +30,22 @@ Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/user_exp_rcv.c b/drivers/infiniband/hw/hfi1/user_exp_rcv.c
-index f05742ac0949..2443423585b3 100644
+index 3592a9ec155e..10e6da739db4 100644
 --- a/drivers/infiniband/hw/hfi1/user_exp_rcv.c
 +++ b/drivers/infiniband/hw/hfi1/user_exp_rcv.c
-@@ -142,10 +142,12 @@ void hfi1_user_exp_rcv_free(struct hfi1_filedata *fd)
- {
- 	struct hfi1_ctxtdata *uctxt = fd->uctxt;
- 
-+	mutex_lock(&uctxt->exp_mutex);
- 	if (!EXP_TID_SET_EMPTY(uctxt->tid_full_list))
- 		unlock_exp_tids(uctxt, &uctxt->tid_full_list, fd);
- 	if (!EXP_TID_SET_EMPTY(uctxt->tid_used_list))
- 		unlock_exp_tids(uctxt, &uctxt->tid_used_list, fd);
-+	mutex_unlock(&uctxt->exp_mutex);
+@@ -165,10 +165,12 @@ void hfi1_user_exp_rcv_free(struct hfi1_filedata *fd)
+ 	if (fd->handler) {
+ 		hfi1_mmu_rb_unregister(fd->handler);
+ 	} else {
++		mutex_lock(&uctxt->exp_mutex);
+ 		if (!EXP_TID_SET_EMPTY(uctxt->tid_full_list))
+ 			unlock_exp_tids(uctxt, &uctxt->tid_full_list, fd);
+ 		if (!EXP_TID_SET_EMPTY(uctxt->tid_used_list))
+ 			unlock_exp_tids(uctxt, &uctxt->tid_used_list, fd);
++		mutex_unlock(&uctxt->exp_mutex);
+ 	}
  
  	kfree(fd->invalid_tids);
- 	fd->invalid_tids = NULL;
 -- 
 2.7.4
 
