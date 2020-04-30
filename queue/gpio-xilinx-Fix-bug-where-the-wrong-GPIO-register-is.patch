@@ -1,4 +1,4 @@
-From c3afa804c58e5c30ac63858b527fffadc88bce82 Mon Sep 17 00:00:00 2001
+From cf50a8f7ea572409778b1e555b198f3af144e4a5 Mon Sep 17 00:00:00 2001
 From: Paul Thomas <pthomas8589@gmail.com>
 Date: Sat, 25 Jan 2020 17:14:10 -0500
 Subject: [PATCH] gpio: xilinx: Fix bug where the wrong GPIO register is
@@ -18,25 +18,25 @@ Link: https://lore.kernel.org/r/20200125221410.8022-1-pthomas8589@gmail.com
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
 
 diff --git a/drivers/gpio/gpio-xilinx.c b/drivers/gpio/gpio-xilinx.c
-index a9748b5198e6..67f9f82e0db0 100644
+index 32944eb886c1..0852d8d5c389 100644
 --- a/drivers/gpio/gpio-xilinx.c
 +++ b/drivers/gpio/gpio-xilinx.c
-@@ -147,9 +147,10 @@ static void xgpio_set_multiple(struct gpio_chip *gc, unsigned long *mask,
+@@ -149,9 +149,10 @@ static void xgpio_set_multiple(struct gpio_chip *gc, unsigned long *mask,
  	for (i = 0; i < gc->ngpio; i++) {
  		if (*mask == 0)
  			break;
 +		/* Once finished with an index write it out to the register */
  		if (index !=  xgpio_index(chip, i)) {
- 			xgpio_writereg(chip->regs + XGPIO_DATA_OFFSET +
+ 			xgpio_writereg(mm_gc->regs + XGPIO_DATA_OFFSET +
 -				       xgpio_regoffset(chip, i),
 +				       index * XGPIO_CHANNEL_OFFSET,
  				       chip->gpio_state[index]);
  			spin_unlock_irqrestore(&chip->gpio_lock[index], flags);
  			index =  xgpio_index(chip, i);
-@@ -165,7 +166,7 @@ static void xgpio_set_multiple(struct gpio_chip *gc, unsigned long *mask,
+@@ -167,7 +168,7 @@ static void xgpio_set_multiple(struct gpio_chip *gc, unsigned long *mask,
  	}
  
- 	xgpio_writereg(chip->regs + XGPIO_DATA_OFFSET +
+ 	xgpio_writereg(mm_gc->regs + XGPIO_DATA_OFFSET +
 -		       xgpio_regoffset(chip, i), chip->gpio_state[index]);
 +		       index * XGPIO_CHANNEL_OFFSET, chip->gpio_state[index]);
  
