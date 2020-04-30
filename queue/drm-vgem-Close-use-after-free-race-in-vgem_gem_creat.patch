@@ -1,4 +1,4 @@
-From 4b848f20eda5974020f043ca14bacf7a7e634fc8 Mon Sep 17 00:00:00 2001
+From 1bb6d2339f327d3c69fb72435aefe2fe7e2b7e20 Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Sun, 2 Feb 2020 14:21:33 +0100
 Subject: [PATCH] drm/vgem: Close use-after-free race in vgem_gem_create
@@ -38,10 +38,10 @@ Signed-off-by: Daniel Vetter <daniel.vetter@intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200202132133.1891846-1-daniel.vetter@ffwll.ch
 
 diff --git a/drivers/gpu/drm/vgem/vgem_drv.c b/drivers/gpu/drm/vgem/vgem_drv.c
-index 5bd60ded3d81..909eba43664a 100644
+index 11a8f99ba18c..19d9ac82b62a 100644
 --- a/drivers/gpu/drm/vgem/vgem_drv.c
 +++ b/drivers/gpu/drm/vgem/vgem_drv.c
-@@ -196,9 +196,10 @@ static struct drm_gem_object *vgem_gem_create(struct drm_device *dev,
+@@ -189,9 +189,10 @@ static struct drm_gem_object *vgem_gem_create(struct drm_device *dev,
  		return ERR_CAST(obj);
  
  	ret = drm_gem_handle_create(file, &obj->base, handle);
@@ -54,14 +54,14 @@ index 5bd60ded3d81..909eba43664a 100644
  
  	return &obj->base;
  }
-@@ -221,7 +222,9 @@ static int vgem_gem_dumb_create(struct drm_file *file, struct drm_device *dev,
+@@ -214,7 +215,9 @@ static int vgem_gem_dumb_create(struct drm_file *file, struct drm_device *dev,
  	args->size = gem_object->size;
  	args->pitch = pitch;
  
--	DRM_DEBUG("Created object of size %lld\n", size);
+-	DRM_DEBUG_DRIVER("Created object of size %lld\n", size);
 +	drm_gem_object_put_unlocked(gem_object);
 +
-+	DRM_DEBUG("Created object of size %llu\n", args->size);
++	DRM_DEBUG_DRIVER("Created object of size %llu\n", args->size);
  
  	return 0;
  }
