@@ -1,4 +1,4 @@
-From f92e48718889b3d49cee41853402aa88cac84a6b Mon Sep 17 00:00:00 2001
+From a37bf4c2ec88dadb3ead864ddf1dd4e54701db44 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Mon, 10 Feb 2020 08:10:40 -0500
 Subject: [PATCH] IB/rdmavt: Reset all QPs when the device is shut down
@@ -77,11 +77,11 @@ Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/sw/rdmavt/qp.c b/drivers/infiniband/sw/rdmavt/qp.c
-index 3cdf75d0c7a4..7858d499db03 100644
+index cb9e171d7e7b..78809766fc5f 100644
 --- a/drivers/infiniband/sw/rdmavt/qp.c
 +++ b/drivers/infiniband/sw/rdmavt/qp.c
-@@ -61,6 +61,8 @@
- #define RVT_RWQ_COUNT_THRESHOLD 16
+@@ -59,6 +59,8 @@
+ #include "trace.h"
  
  static void rvt_rc_timeout(struct timer_list *t);
 +static void rvt_reset_qp(struct rvt_dev_info *rdi, struct rvt_qp *qp,
@@ -89,7 +89,7 @@ index 3cdf75d0c7a4..7858d499db03 100644
  
  /*
   * Convert the AETH RNR timeout code into the number of microseconds.
-@@ -452,40 +454,41 @@ no_qp_table:
+@@ -450,40 +452,41 @@ int rvt_driver_qp_init(struct rvt_dev_info *rdi)
  }
  
  /**
@@ -136,15 +136,15 @@ index 3cdf75d0c7a4..7858d499db03 100644
  
 -	if (!rdi->qp_dev)
 -		return qp_inuse;
--
++	rvt_qp_iter(rdi, (u64)&qp_inuse, rvt_free_qp_cb);
+ 
 -	ql = &rdi->qp_dev->qpt_lock;
 -	spin_lock_irqsave(ql, flags);
 -	for (n = 0; n < rdi->qp_dev->qp_table_size; n++) {
 -		qp = rcu_dereference_protected(rdi->qp_dev->qp_table[n],
 -					       lockdep_is_held(ql));
 -		RCU_INIT_POINTER(rdi->qp_dev->qp_table[n], NULL);
-+	rvt_qp_iter(rdi, (u64)&qp_inuse, rvt_free_qp_cb);
- 
+-
 -		for (; qp; qp = rcu_dereference_protected(qp->next,
 -							  lockdep_is_held(ql)))
 -			qp_inuse++;
@@ -154,7 +154,7 @@ index 3cdf75d0c7a4..7858d499db03 100644
  	return qp_inuse;
  }
  
-@@ -902,14 +905,14 @@ static void rvt_init_qp(struct rvt_dev_info *rdi, struct rvt_qp *qp,
+@@ -861,14 +864,14 @@ static void rvt_init_qp(struct rvt_dev_info *rdi, struct rvt_qp *qp,
  }
  
  /**
@@ -172,7 +172,7 @@ index 3cdf75d0c7a4..7858d499db03 100644
  	__must_hold(&qp->s_lock)
  	__must_hold(&qp->s_hlock)
  	__must_hold(&qp->r_lock)
-@@ -955,6 +958,27 @@ static void rvt_reset_qp(struct rvt_dev_info *rdi, struct rvt_qp *qp,
+@@ -914,6 +917,27 @@ static void rvt_reset_qp(struct rvt_dev_info *rdi, struct rvt_qp *qp,
  	lockdep_assert_held(&qp->s_lock);
  }
  
@@ -200,7 +200,7 @@ index 3cdf75d0c7a4..7858d499db03 100644
  /** rvt_free_qpn - Free a qpn from the bit map
   * @qpt: QP table
   * @qpn: queue pair number to free
-@@ -1546,7 +1570,7 @@ int rvt_modify_qp(struct ib_qp *ibqp, struct ib_qp_attr *attr,
+@@ -1465,7 +1489,7 @@ int rvt_modify_qp(struct ib_qp *ibqp, struct ib_qp_attr *attr,
  	switch (new_state) {
  	case IB_QPS_RESET:
  		if (qp->state != IB_QPS_RESET)
@@ -209,7 +209,7 @@ index 3cdf75d0c7a4..7858d499db03 100644
  		break;
  
  	case IB_QPS_RTR:
-@@ -1695,13 +1719,7 @@ int rvt_destroy_qp(struct ib_qp *ibqp, struct ib_udata *udata)
+@@ -1614,13 +1638,7 @@ int rvt_destroy_qp(struct ib_qp *ibqp, struct ib_udata *udata)
  	struct rvt_qp *qp = ibqp_to_rvtqp(ibqp);
  	struct rvt_dev_info *rdi = ib_to_rvt(ibqp->device);
  
