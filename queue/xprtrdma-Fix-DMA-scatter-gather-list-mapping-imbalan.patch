@@ -1,4 +1,4 @@
-From ca1c671302825182629d3c1a60363cee6f5455bb Mon Sep 17 00:00:00 2001
+From 39888848d3b280465dbed0d8a513b29a6f6c0e10 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Wed, 12 Feb 2020 11:12:30 -0500
 Subject: [PATCH] xprtrdma: Fix DMA scatter-gather list mapping imbalance
@@ -25,20 +25,20 @@ Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/net/sunrpc/xprtrdma/frwr_ops.c b/net/sunrpc/xprtrdma/frwr_ops.c
-index 095be887753e..125297c9aa3e 100644
+index 794ba4ca0994..7b1694c0a77e 100644
 --- a/net/sunrpc/xprtrdma/frwr_ops.c
 +++ b/net/sunrpc/xprtrdma/frwr_ops.c
-@@ -288,8 +288,8 @@ struct rpcrdma_mr_seg *frwr_map(struct rpcrdma_xprt *r_xprt,
- {
- 	struct rpcrdma_ia *ia = &r_xprt->rx_ia;
- 	struct ib_reg_wr *reg_wr;
-+	int i, n, dma_nents;
+@@ -381,8 +381,8 @@ struct rpcrdma_mr_seg *frwr_map(struct rpcrdma_xprt *r_xprt,
+ 	struct rpcrdma_frwr *frwr;
+ 	struct rpcrdma_mr *mr;
  	struct ib_mr *ibmr;
++	int i, n, dma_nents;
+ 	struct ib_reg_wr *reg_wr;
 -	int i, n;
  	u8 key;
  
- 	if (nsegs > ia->ri_max_frwr_depth)
-@@ -313,15 +313,16 @@ struct rpcrdma_mr_seg *frwr_map(struct rpcrdma_xprt *r_xprt,
+ 	mr = NULL;
+@@ -417,15 +417,16 @@ struct rpcrdma_mr_seg *frwr_map(struct rpcrdma_xprt *r_xprt,
  			break;
  	}
  	mr->mr_dir = rpcrdma_data_dir(writing);
@@ -52,7 +52,7 @@ index 095be887753e..125297c9aa3e 100644
 +	if (!dma_nents)
  		goto out_dmamap_err;
  
- 	ibmr = mr->frwr.fr_mr;
+ 	ibmr = frwr->fr_mr;
 -	n = ib_map_mr_sg(ibmr, mr->mr_sg, mr->mr_nents, NULL, PAGE_SIZE);
 -	if (unlikely(n != mr->mr_nents))
 +	n = ib_map_mr_sg(ibmr, mr->mr_sg, dma_nents, NULL, PAGE_SIZE);
