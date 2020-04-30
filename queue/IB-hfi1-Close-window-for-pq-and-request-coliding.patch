@@ -1,4 +1,4 @@
-From be8638344c70bf492963ace206a9896606b6922d Mon Sep 17 00:00:00 2001
+From a5e1baad865f9972c6117ec674a7dbbc4120ffb6 Mon Sep 17 00:00:00 2001
 From: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Date: Mon, 10 Feb 2020 08:10:33 -0500
 Subject: [PATCH] IB/hfi1: Close window for pq and request coliding
@@ -81,7 +81,7 @@ Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/file_ops.c b/drivers/infiniband/hw/hfi1/file_ops.c
-index bef6946861b2..259115886d35 100644
+index f9a7e9d29c8b..89e1dfd07a1b 100644
 --- a/drivers/infiniband/hw/hfi1/file_ops.c
 +++ b/drivers/infiniband/hw/hfi1/file_ops.c
 @@ -200,23 +200,24 @@ static int hfi1_file_open(struct inode *inode, struct file *fp)
@@ -168,7 +168,7 @@ index bef6946861b2..259115886d35 100644
  	return reqs;
  }
  
-@@ -707,6 +718,7 @@ done:
+@@ -707,6 +718,7 @@ static int hfi1_file_close(struct inode *inode, struct file *fp)
  	if (atomic_dec_and_test(&dd->user_refcount))
  		complete(&dd->user_comp);
  
@@ -177,10 +177,10 @@ index bef6946861b2..259115886d35 100644
  	return 0;
  }
 diff --git a/drivers/infiniband/hw/hfi1/hfi.h b/drivers/infiniband/hw/hfi1/hfi.h
-index 6365e8ffed9d..cae12f416ca0 100644
+index fa45350a9a1d..1af94650bd84 100644
 --- a/drivers/infiniband/hw/hfi1/hfi.h
 +++ b/drivers/infiniband/hw/hfi1/hfi.h
-@@ -1444,10 +1444,13 @@ struct mmu_rb_handler;
+@@ -1436,10 +1436,13 @@ struct mmu_rb_handler;
  
  /* Private data for file operations */
  struct hfi1_filedata {
@@ -196,11 +196,11 @@ index 6365e8ffed9d..cae12f416ca0 100644
  	/* for cpu affinity; -1 if none */
  	int rec_cpu_num;
 diff --git a/drivers/infiniband/hw/hfi1/user_exp_rcv.c b/drivers/infiniband/hw/hfi1/user_exp_rcv.c
-index 2443423585b3..4da03f823474 100644
+index 10e6da739db4..4d732353379d 100644
 --- a/drivers/infiniband/hw/hfi1/user_exp_rcv.c
 +++ b/drivers/infiniband/hw/hfi1/user_exp_rcv.c
-@@ -87,9 +87,6 @@ int hfi1_user_exp_rcv_init(struct hfi1_filedata *fd,
- {
+@@ -90,9 +90,6 @@ int hfi1_user_exp_rcv_init(struct hfi1_filedata *fd,
+ 	struct hfi1_devdata *dd = uctxt->dd;
  	int ret = 0;
  
 -	spin_lock_init(&fd->tid_lock);
