@@ -1,4 +1,4 @@
-From 6a66a7ded12baa6ebbb2e3e82f8cb91382814839 Mon Sep 17 00:00:00 2001
+From 03916c4607ae64d5651d20950d903e569a920843 Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Thu, 13 Feb 2020 14:38:20 +0800
 Subject: [PATCH] jbd2: move the clearing of b_modified flag to the
@@ -17,10 +17,10 @@ Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
 
 diff --git a/fs/jbd2/commit.c b/fs/jbd2/commit.c
-index 2494095e0340..6396fe70085b 100644
+index 5443697164d0..9177b3490ef1 100644
 --- a/fs/jbd2/commit.c
 +++ b/fs/jbd2/commit.c
-@@ -976,34 +976,21 @@ restart_loop:
+@@ -974,34 +974,21 @@ void jbd2_journal_commit_transaction(journal_t *journal)
  		 * it. */
  
  		/*
@@ -71,10 +71,10 @@ index 2494095e0340..6396fe70085b 100644
  
  		if (buffer_jbddirty(bh)) {
 diff --git a/fs/jbd2/transaction.c b/fs/jbd2/transaction.c
-index e77a5a0b4e46..2dd848a743ed 100644
+index 990e7b5062e7..c1b3999cceb1 100644
 --- a/fs/jbd2/transaction.c
 +++ b/fs/jbd2/transaction.c
-@@ -2329,14 +2329,16 @@ static int journal_unmap_buffer(journal_t *journal, struct buffer_head *bh,
+@@ -2293,14 +2293,16 @@ static int journal_unmap_buffer(journal_t *journal, struct buffer_head *bh,
  			return -EBUSY;
  		}
  		/*
@@ -92,9 +92,9 @@ index e77a5a0b4e46..2dd848a743ed 100644
  		if (journal->j_running_transaction && buffer_jbddirty(bh))
  			jh->b_next_transaction = journal->j_running_transaction;
 +		jh->b_modified = 0;
+ 		jbd2_journal_put_journal_head(jh);
  		spin_unlock(&journal->j_list_lock);
- 		spin_unlock(&jh->b_state_lock);
- 		write_unlock(&journal->j_state_lock);
+ 		jbd_unlock_bh_state(bh);
 -- 
 2.7.4
 
