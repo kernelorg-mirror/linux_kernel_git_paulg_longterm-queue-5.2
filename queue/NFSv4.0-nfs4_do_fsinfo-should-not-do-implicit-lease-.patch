@@ -1,4 +1,4 @@
-From 7dc2993a9e51dd2eee955944efec65bef90265b7 Mon Sep 17 00:00:00 2001
+From 63d05b3bed8e861af1758bf8b63b07fc488444d5 Mon Sep 17 00:00:00 2001
 From: Robert Milkowski <rmilkowski@gmail.com>
 Date: Thu, 30 Jan 2020 09:43:25 +0000
 Subject: [PATCH] NFSv4.0: nfs4_do_fsinfo() should not do implicit lease
@@ -34,10 +34,10 @@ Signed-off-by: Robert Milkowski <rmilkowski@gmail.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/fs/nfs/nfs4_fs.h b/fs/nfs/nfs4_fs.h
-index c3e669dcee0e..8be1ba7c62bb 100644
+index 235919156edd..c9113808e68e 100644
 --- a/fs/nfs/nfs4_fs.h
 +++ b/fs/nfs/nfs4_fs.h
-@@ -447,9 +447,7 @@ extern void nfs4_schedule_state_renewal(struct nfs_client *);
+@@ -439,9 +439,7 @@ extern void nfs4_schedule_state_renewal(struct nfs_client *);
  extern void nfs4_renewd_prepare_shutdown(struct nfs_server *);
  extern void nfs4_kill_renewd(struct nfs_client *);
  extern void nfs4_renew_state(struct work_struct *);
@@ -49,10 +49,10 @@ index c3e669dcee0e..8be1ba7c62bb 100644
  
  /* nfs4state.c */
 diff --git a/fs/nfs/nfs4proc.c b/fs/nfs/nfs4proc.c
-index a4ace14756ac..95d07a3dc5d1 100644
+index 11c0100d09e0..73729fa91026 100644
 --- a/fs/nfs/nfs4proc.c
 +++ b/fs/nfs/nfs4proc.c
-@@ -5053,16 +5053,13 @@ static int nfs4_do_fsinfo(struct nfs_server *server, struct nfs_fh *fhandle, str
+@@ -4942,16 +4942,13 @@ static int nfs4_do_fsinfo(struct nfs_server *server, struct nfs_fh *fhandle, str
  	struct nfs4_exception exception = {
  		.interruptible = true,
  	};
@@ -70,25 +70,25 @@ index a4ace14756ac..95d07a3dc5d1 100644
  			break;
  		}
  		err = nfs4_handle_exception(server, err, &exception);
-@@ -6126,6 +6123,7 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
+@@ -6008,6 +6005,7 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
  		.callback_data = &setclientid,
- 		.flags = RPC_TASK_TIMEOUT | RPC_TASK_NO_ROUND_ROBIN,
+ 		.flags = RPC_TASK_TIMEOUT,
  	};
 +	unsigned long now = jiffies;
  	int status;
  
  	/* nfs_client_id4 */
-@@ -6158,6 +6156,9 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
- 		clp->cl_acceptor = rpcauth_stringify_acceptor(setclientid.sc_cred);
+@@ -6045,6 +6043,9 @@ int nfs4_proc_setclientid(struct nfs_client *clp, u32 program,
  		put_rpccred(setclientid.sc_cred);
  	}
+ 	rpc_put_task(task);
 +
 +	if (status == 0)
 +		do_renew_lease(clp, now);
  out:
  	trace_nfs4_setclientid(clp, status);
  	dprintk("NFS reply setclientid: %d\n", status);
-@@ -8245,6 +8246,7 @@ static int _nfs4_proc_exchange_id(struct nfs_client *clp, const struct cred *cre
+@@ -8094,6 +8095,7 @@ static int _nfs4_proc_exchange_id(struct nfs_client *clp, const struct cred *cre
  	struct rpc_task *task;
  	struct nfs41_exchange_id_args *argp;
  	struct nfs41_exchange_id_res *resp;
@@ -96,7 +96,7 @@ index a4ace14756ac..95d07a3dc5d1 100644
  	int status;
  
  	task = nfs4_run_exchange_id(clp, cred, sp4_how, NULL);
-@@ -8265,6 +8267,8 @@ static int _nfs4_proc_exchange_id(struct nfs_client *clp, const struct cred *cre
+@@ -8114,6 +8116,8 @@ static int _nfs4_proc_exchange_id(struct nfs_client *clp, const struct cred *cre
  	if (status != 0)
  		goto out;
  
@@ -127,10 +127,10 @@ index 6ea431b067dd..ff876dda7f06 100644
  
  	/* Cap maximum reconnect timeout at 1/2 lease period */
 diff --git a/fs/nfs/nfs4state.c b/fs/nfs/nfs4state.c
-index 19b473bc560e..f7723d221945 100644
+index 0e69cd846afb..ca70d60ad540 100644
 --- a/fs/nfs/nfs4state.c
 +++ b/fs/nfs/nfs4state.c
-@@ -92,17 +92,15 @@ static int nfs4_setup_state_renewal(struct nfs_client *clp)
+@@ -290,17 +290,15 @@ static int nfs41_setup_state_renewal(struct nfs_client *clp)
  {
  	int status;
  	struct nfs_fsinfo fsinfo;
