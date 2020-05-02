@@ -1,4 +1,4 @@
-From b0151da52a6d4f3951ea24c083e7a95977621436 Mon Sep 17 00:00:00 2001
+From ade791706f121fc1c0fc840d07ebd74e8344a7ea Mon Sep 17 00:00:00 2001
 From: Reinette Chatre <reinette.chatre@intel.com>
 Date: Tue, 17 Mar 2020 09:26:45 -0700
 Subject: [PATCH] x86/resctrl: Fix invalid attempt at removing the default
@@ -50,12 +50,13 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Tested-by: Sai Praneeth Prakhya <sai.praneeth.prakhya@intel.com>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/884cbe1773496b5dbec1b6bd11bb50cffa83603d.1584461853.git.reinette.chatre@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index 064e9ef44cd6..9d4e73a9b5a9 100644
+index 12131f7c33b6..5bd770ed4b1c 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-@@ -3072,7 +3072,8 @@ static int rdtgroup_rmdir(struct kernfs_node *kn)
+@@ -2994,7 +2994,8 @@ static int rdtgroup_rmdir(struct kernfs_node *kn)
  	 * If the rdtgroup is a mon group and parent directory
  	 * is a valid "mon_groups" directory, remove the mon group.
  	 */

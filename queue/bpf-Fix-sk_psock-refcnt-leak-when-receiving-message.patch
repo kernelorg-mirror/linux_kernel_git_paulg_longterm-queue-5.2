@@ -1,4 +1,4 @@
-From 18f02ad19e2c2a1d9e1d55a4e1c0cbf51419151c Mon Sep 17 00:00:00 2001
+From 43dffe5e09bc44b04637208037a1457940303d68 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Sun, 26 Apr 2020 11:35:15 +0800
 Subject: [PATCH] bpf: Fix sk_psock refcnt leak when receiving message
@@ -25,12 +25,13 @@ Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Reviewed-by: Jakub Sitnicki <jakub@cloudflare.com>
 Link: https://lore.kernel.org/bpf/1587872115-42805-1-git-send-email-xiyuyang19@fudan.edu.cn
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_bpf.c b/net/ipv4/tcp_bpf.c
-index 5a05327f97c1..ff96466ea6da 100644
+index 8a01428f80c1..d85176d1e193 100644
 --- a/net/ipv4/tcp_bpf.c
 +++ b/net/ipv4/tcp_bpf.c
-@@ -262,14 +262,17 @@ static int tcp_bpf_recvmsg(struct sock *sk, struct msghdr *msg, size_t len,
+@@ -121,14 +121,17 @@ int tcp_bpf_recvmsg(struct sock *sk, struct msghdr *msg, size_t len,
  	struct sk_psock *psock;
  	int copied, ret;
  
