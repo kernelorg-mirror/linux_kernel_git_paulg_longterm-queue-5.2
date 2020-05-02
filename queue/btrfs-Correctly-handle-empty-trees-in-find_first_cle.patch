@@ -1,4 +1,4 @@
-From 49daa0e70c6381368fcbfddc6c475b18a28a6e83 Mon Sep 17 00:00:00 2001
+From f5763f01e9e2ce0fb5c01307956716d3e7a8cc8c Mon Sep 17 00:00:00 2001
 From: Nikolay Borisov <nborisov@suse.com>
 Date: Mon, 27 Jan 2020 11:59:26 +0200
 Subject: [PATCH] btrfs: Correctly handle empty trees in
@@ -50,6 +50,7 @@ Fixes: 45bfcfc168f8 ("btrfs: Implement find_first_clear_extent_bit")
 CC: stable@vger.kernel.org # 5.2+
 Signed-off-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
 index 50880b690749..d515ac56ea17 100644
@@ -96,11 +97,11 @@ index 50880b690749..d515ac56ea17 100644
  		/*
  		 * At this point 'node' either contains 'start' or start is
 diff --git a/fs/btrfs/tests/extent-io-tests.c b/fs/btrfs/tests/extent-io-tests.c
-index f0ccfb6449d2..d4856a0f2b72 100644
+index d9f042a0d676..a57213ec01c1 100644
 --- a/fs/btrfs/tests/extent-io-tests.c
 +++ b/fs/btrfs/tests/extent-io-tests.c
-@@ -438,8 +438,17 @@ static int test_find_first_clear_extent_bit(void)
- 	u64 start, end;
+@@ -439,8 +439,17 @@ static int test_find_first_clear_extent_bit(void)
+ 	int ret = -EINVAL;
  
  	test_msg("running find_first_clear_extent_bit test");
 +
