@@ -1,4 +1,4 @@
-From 6ec4c5eee1750d5d17951c4e1960d953376a0dda Mon Sep 17 00:00:00 2001
+From 916a69cf9c0a8e951ff5af52c493358b11c0a295 Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:49 -0800
 Subject: [PATCH] KVM: x86: Protect MSR-based index computations from
@@ -19,12 +19,13 @@ Reviewed-by: Andrew Honig <ahonig@google.com>
 Cc: stable@vger.kernel.org
 Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 985066e1bda5..913e55f6dca3 100644
+index a6e122562b0c..93494701a1d3 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -2545,7 +2545,10 @@ static int set_msr_mce(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -2381,7 +2381,10 @@ static int set_msr_mce(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  	default:
  		if (msr >= MSR_IA32_MC0_CTL &&
  		    msr < MSR_IA32_MCx_CTL(bank_num)) {
@@ -36,7 +37,7 @@ index 985066e1bda5..913e55f6dca3 100644
  			/* only 0 or all 1s can be written to IA32_MCi_CTL
  			 * some Linux kernels though clear bit 10 in bank 4 to
  			 * workaround a BIOS/GART TBL issue on AMD K8s, ignore
-@@ -2986,7 +2989,10 @@ static int get_msr_mce(struct kvm_vcpu *vcpu, u32 msr, u64 *pdata, bool host)
+@@ -2800,7 +2803,10 @@ static int get_msr_mce(struct kvm_vcpu *vcpu, u32 msr, u64 *pdata, bool host)
  	default:
  		if (msr >= MSR_IA32_MC0_CTL &&
  		    msr < MSR_IA32_MCx_CTL(bank_num)) {

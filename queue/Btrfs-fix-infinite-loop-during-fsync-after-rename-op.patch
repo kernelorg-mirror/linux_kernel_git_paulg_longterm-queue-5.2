@@ -1,4 +1,4 @@
-From b5e4ff9d465da1233a2d9a47ebce487c70d8f4ab Mon Sep 17 00:00:00 2001
+From 4af9ec8ab867dfc0744590ec94525a338df251ff Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 15 Jan 2020 13:21:35 +0000
 Subject: [PATCH] Btrfs: fix infinite loop during fsync after rename operations
@@ -77,12 +77,13 @@ CC: stable@vger.kernel.org # 5.1+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index a2bae5c230e1..7dd7552f53a4 100644
+index ad9fd1a2d757..2f68f10df5cd 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -4823,6 +4823,50 @@ static int log_conflicting_inodes(struct btrfs_trans_handle *trans,
+@@ -4856,6 +4856,50 @@ static int log_conflicting_inodes(struct btrfs_trans_handle *trans,
  			continue;
  		}
  		/*

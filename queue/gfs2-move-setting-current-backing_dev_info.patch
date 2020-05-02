@@ -1,4 +1,4 @@
-From 4c0e8dda608a51855225c611b5c6b442f95fbc56 Mon Sep 17 00:00:00 2001
+From 2c10f7525067ab722d86ed8c8ba9de2acbcf023c Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Wed, 15 Jan 2020 16:38:29 +0100
 Subject: [PATCH] gfs2: move setting current->backing_dev_info
@@ -12,12 +12,13 @@ Fixes: 967bcc91b044 ("gfs2: iomap direct I/O support")
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/file.c b/fs/gfs2/file.c
-index 9d58295ccf7a..21d032c4b077 100644
+index 9af9d4a8204d..13d3342ef03a 100644
 --- a/fs/gfs2/file.c
 +++ b/fs/gfs2/file.c
-@@ -867,18 +867,15 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
+@@ -837,18 +837,15 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
  	inode_lock(inode);
  	ret = generic_write_checks(iocb, from);
  	if (ret <= 0)
@@ -39,7 +40,7 @@ index 9d58295ccf7a..21d032c4b077 100644
  
  	if (iocb->ki_flags & IOCB_DIRECT) {
  		struct address_space *mapping = file->f_mapping;
-@@ -887,11 +884,13 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
+@@ -857,11 +854,13 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
  
  		written = gfs2_file_direct_write(iocb, from);
  		if (written < 0 || !iov_iter_count(from))
@@ -55,7 +56,7 @@ index 9d58295ccf7a..21d032c4b077 100644
  		buffered = ret;
  
  		/*
-@@ -915,14 +914,14 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
+@@ -885,14 +884,14 @@ static ssize_t gfs2_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
  			 */
  		}
  	} else {

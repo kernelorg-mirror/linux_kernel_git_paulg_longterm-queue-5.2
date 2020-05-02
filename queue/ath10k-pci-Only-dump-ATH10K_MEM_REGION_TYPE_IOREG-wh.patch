@@ -1,4 +1,4 @@
-From d239380196c4e27a26fa4bea73d2bf994c14ec2d Mon Sep 17 00:00:00 2001
+From da068a98f02888b00ed9570902d1c829ef62a968 Mon Sep 17 00:00:00 2001
 From: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
 Date: Thu, 19 Dec 2019 13:15:38 +0000
 Subject: [PATCH] ath10k: pci: Only dump ATH10K_MEM_REGION_TYPE_IOREG when safe
@@ -20,12 +20,13 @@ Tested-on: QCA9988 PCI 10.4-3.9.0.2-00044
 Fixes: 219cc084c6706 ("ath10k: add memory dump support QCA9984")
 Signed-off-by: Bryan O'Donoghue <bryan.odonoghue@linaro.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/ath10k/pci.c
-index bb44f5a0941b..4822a65f6f3c 100644
+index 7f7cb96dc1b5..5f9e7209a609 100644
 --- a/drivers/net/wireless/ath/ath10k/pci.c
 +++ b/drivers/net/wireless/ath/ath10k/pci.c
-@@ -1604,11 +1604,22 @@ static int ath10k_pci_dump_memory_reg(struct ath10k *ar,
+@@ -1608,11 +1608,22 @@ static int ath10k_pci_dump_memory_reg(struct ath10k *ar,
  {
  	struct ath10k_pci *ar_pci = ath10k_pci_priv(ar);
  	u32 i;
@@ -49,7 +50,7 @@ index bb44f5a0941b..4822a65f6f3c 100644
  }
  
  /* if an error happened returns < 0, otherwise the length */
-@@ -1704,7 +1715,11 @@ static void ath10k_pci_dump_memory(struct ath10k *ar,
+@@ -1708,7 +1719,11 @@ static void ath10k_pci_dump_memory(struct ath10k *ar,
  			count = ath10k_pci_dump_memory_sram(ar, current_region, buf);
  			break;
  		case ATH10K_MEM_REGION_TYPE_IOREG:

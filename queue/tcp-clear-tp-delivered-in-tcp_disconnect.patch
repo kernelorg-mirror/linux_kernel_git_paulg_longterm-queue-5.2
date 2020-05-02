@@ -1,4 +1,4 @@
-From 2fbdd56251b5c62f96589f39eded277260de7267 Mon Sep 17 00:00:00 2001
+From 2293ac1f016824bfb4de2e16752ff7f0d5354a36 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 31 Jan 2020 10:22:47 -0800
 Subject: [PATCH] tcp: clear tp->delivered in tcp_disconnect()
@@ -17,12 +17,13 @@ Acked-by: Yuchung Cheng <ycheng@google.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index dd57f1e36181..a8ffdfb61f42 100644
+index 00f67d18dbe5..c5080e8a1df3 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2622,6 +2622,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2608,6 +2608,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->snd_cwnd = TCP_INIT_CWND;
  	tp->snd_cwnd_cnt = 0;
  	tp->window_clamp = 0;

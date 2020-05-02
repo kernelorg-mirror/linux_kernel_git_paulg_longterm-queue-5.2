@@ -1,4 +1,4 @@
-From 5790b53390e18fdd21e70776e46d058c05eda2f2 Mon Sep 17 00:00:00 2001
+From ecf0a5b7072d2962badf67445aceb17815064457 Mon Sep 17 00:00:00 2001
 From: Daniel Verkamp <dverkamp@chromium.org>
 Date: Fri, 3 Jan 2020 10:40:43 -0800
 Subject: [PATCH] virtio-balloon: initialize all vq callbacks
@@ -20,12 +20,13 @@ Fixes: 86a559787e6f ("virtio-balloon: VIRTIO_BALLOON_F_FREE_PAGE_HINT")
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Signed-off-by: Daniel Verkamp <dverkamp@chromium.org>
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index 93f995f6cf36..8e400ece9273 100644
+index 848383ebe19f..d129e23cbd03 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -475,7 +475,9 @@ static int init_vqs(struct virtio_balloon *vb)
+@@ -473,7 +473,9 @@ static int init_vqs(struct virtio_balloon *vb)
  	names[VIRTIO_BALLOON_VQ_INFLATE] = "inflate";
  	callbacks[VIRTIO_BALLOON_VQ_DEFLATE] = balloon_ack;
  	names[VIRTIO_BALLOON_VQ_DEFLATE] = "deflate";

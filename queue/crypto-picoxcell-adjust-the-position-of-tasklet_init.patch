@@ -1,4 +1,4 @@
-From 7f8c36fe9be46862c4f3c5302f769378028a34fa Mon Sep 17 00:00:00 2001
+From c6cd7d998dce786c4bcbf9093e5953811a8fd8ae Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Tue, 10 Dec 2019 00:21:44 +0800
 Subject: [PATCH] crypto: picoxcell - adjust the position of tasklet_init and
@@ -15,12 +15,13 @@ function and uses devm_add_action to kill the tasklet automatically.
 Fixes: ce92136843cb ("crypto: picoxcell - add support for the picoxcell crypto engines")
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/picoxcell_crypto.c b/drivers/crypto/picoxcell_crypto.c
-index 29da449b3e9e..d187312b9864 100644
+index b985cb85c9bc..104eddfd800f 100644
 --- a/drivers/crypto/picoxcell_crypto.c
 +++ b/drivers/crypto/picoxcell_crypto.c
-@@ -1595,6 +1595,11 @@ static const struct of_device_id spacc_of_id_table[] = {
+@@ -1621,6 +1621,11 @@ static const struct of_device_id spacc_of_id_table[] = {
  MODULE_DEVICE_TABLE(of, spacc_of_id_table);
  #endif /* CONFIG_OF */
  
@@ -32,7 +33,7 @@ index 29da449b3e9e..d187312b9864 100644
  static int spacc_probe(struct platform_device *pdev)
  {
  	int i, err, ret;
-@@ -1637,6 +1642,14 @@ static int spacc_probe(struct platform_device *pdev)
+@@ -1664,6 +1669,14 @@ static int spacc_probe(struct platform_device *pdev)
  		return -ENXIO;
  	}
  
@@ -47,7 +48,7 @@ index 29da449b3e9e..d187312b9864 100644
  	if (devm_request_irq(&pdev->dev, irq->start, spacc_spacc_irq, 0,
  			     engine->name, engine)) {
  		dev_err(engine->dev, "failed to request IRQ\n");
-@@ -1694,8 +1707,6 @@ static int spacc_probe(struct platform_device *pdev)
+@@ -1721,8 +1734,6 @@ static int spacc_probe(struct platform_device *pdev)
  	INIT_LIST_HEAD(&engine->completed);
  	INIT_LIST_HEAD(&engine->in_progress);
  	engine->in_flight = 0;

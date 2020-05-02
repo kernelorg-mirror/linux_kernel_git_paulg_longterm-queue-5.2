@@ -1,4 +1,4 @@
-From a242c36951ecd24bc16086940dbe6b522205c461 Mon Sep 17 00:00:00 2001
+From 1ef5a17381cc08787b90d1bdc335a105ed8013ed Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?H=C3=A5kon=20Bugge?= <haakon.bugge@oracle.com>
 Date: Mon, 16 Dec 2019 13:04:36 +0100
 Subject: [PATCH] RDMA/netlink: Do not always generate an ACK for some netlink
@@ -39,9 +39,10 @@ Tested-by: Mark Haywood <mark.haywood@oracle.com>
 Reviewed-by: Leon Romanovsky <leonro@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/addr.c b/drivers/infiniband/core/addr.c
-index 606fa6d86685..1753a9801b70 100644
+index fca5025d5a1a..152b3069588a 100644
 --- a/drivers/infiniband/core/addr.c
 +++ b/drivers/infiniband/core/addr.c
 @@ -139,7 +139,7 @@ int ib_nl_handle_ip_res_resp(struct sk_buff *skb,
@@ -54,7 +55,7 @@ index 606fa6d86685..1753a9801b70 100644
  
  static int ib_nl_ip_send_msg(struct rdma_dev_addr *dev_addr,
 diff --git a/drivers/infiniband/core/sa_query.c b/drivers/infiniband/core/sa_query.c
-index 8917125ea16d..30d4c126a2db 100644
+index 7d8071c7e564..440b0e1cc6b2 100644
 --- a/drivers/infiniband/core/sa_query.c
 +++ b/drivers/infiniband/core/sa_query.c
 @@ -1068,7 +1068,7 @@ int ib_nl_handle_set_timeout(struct sk_buff *skb,

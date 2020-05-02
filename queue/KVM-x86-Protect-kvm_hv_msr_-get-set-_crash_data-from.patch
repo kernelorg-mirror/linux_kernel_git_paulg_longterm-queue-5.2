@@ -1,4 +1,4 @@
-From 8618793750071d66028584a83ed0b4fa7eb4f607 Mon Sep 17 00:00:00 2001
+From 1451375ff872c9f9518f511587d57396346864ff Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:42 -0800
 Subject: [PATCH] KVM: x86: Protect kvm_hv_msr_[get|set]_crash_data() from
@@ -18,12 +18,13 @@ Signed-off-by: Marios Pomonis <pomonis@google.com>
 Reviewed-by: Andrew Honig <ahonig@google.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/hyperv.c b/arch/x86/kvm/hyperv.c
-index b255b9e865e5..4df1c965bf1a 100644
+index 72200998687c..2d4c1fe5f380 100644
 --- a/arch/x86/kvm/hyperv.c
 +++ b/arch/x86/kvm/hyperv.c
-@@ -810,11 +810,12 @@ static int kvm_hv_msr_get_crash_data(struct kvm_vcpu *vcpu,
+@@ -808,11 +808,12 @@ static int kvm_hv_msr_get_crash_data(struct kvm_vcpu *vcpu,
  				     u32 index, u64 *pdata)
  {
  	struct kvm_hv *hv = &vcpu->kvm->arch.hyperv;
@@ -38,7 +39,7 @@ index b255b9e865e5..4df1c965bf1a 100644
  	return 0;
  }
  
-@@ -853,11 +854,12 @@ static int kvm_hv_msr_set_crash_data(struct kvm_vcpu *vcpu,
+@@ -851,11 +852,12 @@ static int kvm_hv_msr_set_crash_data(struct kvm_vcpu *vcpu,
  				     u32 index, u64 data)
  {
  	struct kvm_hv *hv = &vcpu->kvm->arch.hyperv;

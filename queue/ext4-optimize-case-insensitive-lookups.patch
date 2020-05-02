@@ -1,4 +1,4 @@
-From 3ae72562ad917df36a1b1247d749240e3b4865db Mon Sep 17 00:00:00 2001
+From 3fdd9b04272769730e7c33145af08fd33c2611e4 Mon Sep 17 00:00:00 2001
 From: Gabriel Krisman Bertazi <krisman@collabora.com>
 Date: Wed, 19 Jun 2019 23:45:09 -0400
 Subject: [PATCH] ext4: optimize case-insensitive lookups
@@ -12,12 +12,13 @@ the length of the string under lookup.
 
 Signed-off-by: Gabriel Krisman Bertazi <krisman@collabora.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/dir.c b/fs/ext4/dir.c
-index 1f7784bee42a..770a1e6d4672 100644
+index 83899b890e61..0dd7e67d572e 100644
 --- a/fs/ext4/dir.c
 +++ b/fs/ext4/dir.c
-@@ -677,7 +677,7 @@ static int ext4_d_compare(const struct dentry *dentry, unsigned int len,
+@@ -678,7 +678,7 @@ static int ext4_d_compare(const struct dentry *dentry, unsigned int len,
  		return memcmp(str, name->name, len);
  	}
  
@@ -27,10 +28,10 @@ index 1f7784bee42a..770a1e6d4672 100644
  
  static int ext4_d_hash(const struct dentry *dentry, struct qstr *str)
 diff --git a/fs/ext4/ext4.h b/fs/ext4/ext4.h
-index ceb74093e138..7215a2a2a0de 100644
+index 0014b1c5e6be..14540afaa64a 100644
 --- a/fs/ext4/ext4.h
 +++ b/fs/ext4/ext4.h
-@@ -2078,6 +2078,9 @@ struct ext4_filename {
+@@ -2085,6 +2085,9 @@ struct ext4_filename {
  #ifdef CONFIG_FS_ENCRYPTION
  	struct fscrypt_str crypto_buf;
  #endif
@@ -40,7 +41,7 @@ index ceb74093e138..7215a2a2a0de 100644
  };
  
  #define fname_name(p) ((p)->disk_name.name)
-@@ -2303,6 +2306,12 @@ extern unsigned ext4_free_clusters_after_init(struct super_block *sb,
+@@ -2310,6 +2313,12 @@ extern unsigned ext4_free_clusters_after_init(struct super_block *sb,
  					      struct ext4_group_desc *gdp);
  ext4_fsblk_t ext4_inode_to_goal_block(struct inode *);
  
@@ -53,7 +54,7 @@ index ceb74093e138..7215a2a2a0de 100644
  #ifdef CONFIG_FS_ENCRYPTION
  static inline void ext4_fname_from_fscrypt_name(struct ext4_filename *dst,
  						const struct fscrypt_name *src)
-@@ -2329,6 +2338,10 @@ static inline int ext4_fname_setup_filename(struct inode *dir,
+@@ -2336,6 +2345,10 @@ static inline int ext4_fname_setup_filename(struct inode *dir,
  		return err;
  
  	ext4_fname_from_fscrypt_name(fname, &name);
@@ -64,7 +65,7 @@ index ceb74093e138..7215a2a2a0de 100644
  	return 0;
  }
  
-@@ -2344,6 +2357,10 @@ static inline int ext4_fname_prepare_lookup(struct inode *dir,
+@@ -2351,6 +2364,10 @@ static inline int ext4_fname_prepare_lookup(struct inode *dir,
  		return err;
  
  	ext4_fname_from_fscrypt_name(fname, &name);
@@ -75,7 +76,7 @@ index ceb74093e138..7215a2a2a0de 100644
  	return 0;
  }
  
-@@ -2357,6 +2374,11 @@ static inline void ext4_fname_free_filename(struct ext4_filename *fname)
+@@ -2364,6 +2381,11 @@ static inline void ext4_fname_free_filename(struct ext4_filename *fname)
  	fname->crypto_buf.name = NULL;
  	fname->usr_fname = NULL;
  	fname->disk_name.name = NULL;
@@ -87,7 +88,7 @@ index ceb74093e138..7215a2a2a0de 100644
  }
  #else /* !CONFIG_FS_ENCRYPTION */
  static inline int ext4_fname_setup_filename(struct inode *dir,
-@@ -2367,6 +2389,11 @@ static inline int ext4_fname_setup_filename(struct inode *dir,
+@@ -2374,6 +2396,11 @@ static inline int ext4_fname_setup_filename(struct inode *dir,
  	fname->usr_fname = iname;
  	fname->disk_name.name = (unsigned char *) iname->name;
  	fname->disk_name.len = iname->len;
@@ -99,7 +100,7 @@ index ceb74093e138..7215a2a2a0de 100644
  	return 0;
  }
  
-@@ -2377,7 +2404,13 @@ static inline int ext4_fname_prepare_lookup(struct inode *dir,
+@@ -2384,7 +2411,13 @@ static inline int ext4_fname_prepare_lookup(struct inode *dir,
  	return ext4_fname_setup_filename(dir, &dentry->d_name, 1, fname);
  }
  
@@ -114,7 +115,7 @@ index ceb74093e138..7215a2a2a0de 100644
  #endif /* !CONFIG_FS_ENCRYPTION */
  
  /* dir.c */
-@@ -3120,8 +3153,8 @@ extern int ext4_handle_dirty_dirent_node(handle_t *handle,
+@@ -3127,8 +3160,8 @@ extern int ext4_handle_dirty_dirent_node(handle_t *handle,
  					 struct inode *inode,
  					 struct buffer_head *bh);
  extern int ext4_ci_compare(const struct inode *parent,
@@ -126,10 +127,10 @@ index ceb74093e138..7215a2a2a0de 100644
  #define S_SHIFT 12
  static const unsigned char ext4_type_by_mode[(S_IFMT >> S_SHIFT) + 1] = {
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index cd01c4a67ffb..4909ced4e672 100644
+index 0146ceb40631..2631fded446b 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -1259,19 +1259,24 @@ static void dx_insert_block(struct dx_frame *frame, u32 hash, ext4_lblk_t block)
+@@ -1272,19 +1272,24 @@ static void dx_insert_block(struct dx_frame *frame, u32 hash, ext4_lblk_t block)
  #ifdef CONFIG_UNICODE
  /*
   * Test whether a case-insensitive directory entry matches the filename
@@ -157,7 +158,7 @@ index cd01c4a67ffb..4909ced4e672 100644
  	if (ret < 0) {
  		/* Handle invalid character sequence as either an error
  		 * or as an opaque byte sequence.
-@@ -1287,6 +1292,27 @@ int ext4_ci_compare(const struct inode *parent, const struct qstr *name,
+@@ -1300,6 +1305,27 @@ int ext4_ci_compare(const struct inode *parent, const struct qstr *name,
  
  	return ret;
  }
@@ -185,7 +186,7 @@ index cd01c4a67ffb..4909ced4e672 100644
  #endif
  
  /*
-@@ -1313,8 +1339,15 @@ static inline bool ext4_match(const struct inode *parent,
+@@ -1326,8 +1352,15 @@ static inline bool ext4_match(const struct inode *parent,
  #endif
  
  #ifdef CONFIG_UNICODE

@@ -1,4 +1,4 @@
-From 6fb8852b1298200da39bd85788bc5755d1d56f32 Mon Sep 17 00:00:00 2001
+From 57c96e4e478cfd78cc89bf70545e8c43acb391f1 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sat, 1 Feb 2020 16:43:22 +0000
 Subject: [PATCH] netdevsim: fix stack-out-of-bounds in nsim_dev_debugfs_init()
@@ -45,12 +45,13 @@ Reviewed-by: Jakub Kicinski <kuba@kernel.org>
 Fixes: ab1d0cc004d7 ("netdevsim: change debugfs tree topology")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/netdevsim/dev.c b/drivers/net/netdevsim/dev.c
-index 06b178be3017..273a24245d0b 100644
+index 6825254eb882..3d770bf3d693 100644
 --- a/drivers/net/netdevsim/dev.c
 +++ b/drivers/net/netdevsim/dev.c
-@@ -73,7 +73,7 @@ static const struct file_operations nsim_dev_take_snapshot_fops = {
+@@ -29,7 +29,7 @@ static struct dentry *nsim_dev_ddir;
  
  static int nsim_dev_debugfs_init(struct nsim_dev *nsim_dev)
  {

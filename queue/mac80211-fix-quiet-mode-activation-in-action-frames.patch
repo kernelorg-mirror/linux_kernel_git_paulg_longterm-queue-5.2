@@ -1,4 +1,4 @@
-From 2bf973ff9b9aeceb8acda629ae65341820d4b35b Mon Sep 17 00:00:00 2001
+From d96e41bc568469f003d5407ca295e2342ad1bae1 Mon Sep 17 00:00:00 2001
 From: Sara Sharon <sara.sharon@intel.com>
 Date: Fri, 31 Jan 2020 13:12:51 +0200
 Subject: [PATCH] mac80211: fix quiet mode activation in action frames
@@ -15,9 +15,10 @@ Fixes: 7976b1e9e3bf ("mac80211: ignore quiet mode in probe")
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Link: https://lore.kernel.org/r/20200131111300.891737-15-luca@coelho.fi
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/mlme.c b/net/mac80211/mlme.c
-index 5fa13176036f..e041af2f021a 100644
+index e75f1b4b3ce3..932a5bc73967 100644
 --- a/net/mac80211/mlme.c
 +++ b/net/mac80211/mlme.c
 @@ -8,7 +8,7 @@
@@ -29,7 +30,7 @@ index 5fa13176036f..e041af2f021a 100644
   */
  
  #include <linux/delay.h>
-@@ -1311,7 +1311,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
+@@ -1310,7 +1310,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
  	if (!res) {
  		ch_switch.timestamp = timestamp;
  		ch_switch.device_timestamp = device_timestamp;
@@ -38,7 +39,7 @@ index 5fa13176036f..e041af2f021a 100644
  		ch_switch.chandef = csa_ie.chandef;
  		ch_switch.count = csa_ie.count;
  		ch_switch.delay = csa_ie.max_switch_time;
-@@ -1404,7 +1404,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
+@@ -1403,7 +1403,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
  
  	sdata->vif.csa_active = true;
  	sdata->csa_chandef = csa_ie.chandef;
@@ -47,7 +48,7 @@ index 5fa13176036f..e041af2f021a 100644
  	ifmgd->csa_ignored_same_chan = false;
  
  	if (sdata->csa_block_tx)
-@@ -1438,7 +1438,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
+@@ -1437,7 +1437,7 @@ ieee80211_sta_process_chanswitch(struct ieee80211_sub_if_data *sdata,
  	 * reset when the disconnection worker runs.
  	 */
  	sdata->vif.csa_active = true;

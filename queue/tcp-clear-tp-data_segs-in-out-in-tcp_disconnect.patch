@@ -1,4 +1,4 @@
-From db7ffee6f3eb3683cdcaeddecc0a630a14546fe3 Mon Sep 17 00:00:00 2001
+From d92f265830a28907fcd91e8b3c66dd55ca14c643 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 31 Jan 2020 10:32:41 -0800
 Subject: [PATCH] tcp: clear tp->data_segs{in|out} in tcp_disconnect()
@@ -17,12 +17,13 @@ Cc: Yuchung Cheng <ycheng@google.com>
 Cc: Neal Cardwell <ncardwell@google.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index a8ffdfb61f42..3b601823f69a 100644
+index c5080e8a1df3..0c4ca9db7fb3 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2643,6 +2643,8 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2629,6 +2629,8 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->bytes_acked = 0;
  	tp->bytes_received = 0;
  	tp->bytes_retrans = 0;

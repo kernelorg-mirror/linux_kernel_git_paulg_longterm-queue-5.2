@@ -1,4 +1,4 @@
-From d2450c6937018d40d4111fe830fa48d4ddceb8d0 Mon Sep 17 00:00:00 2001
+From 631ae1f3155eff19e29e2254098054cf776b1df1 Mon Sep 17 00:00:00 2001
 From: Peter Chen <peter.chen@nxp.com>
 Date: Thu, 12 Dec 2019 16:35:03 +0800
 Subject: [PATCH] usb: gadget: f_fs: set req->num_sgs as 0 for non-sg transfer
@@ -20,12 +20,13 @@ Fixes: 772a7a724f69 ("usb: gadget: f_fs: Allow scatter-gather buffers")
 Signed-off-by: Peter Chen <peter.chen@nxp.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/function/f_fs.c b/drivers/usb/gadget/function/f_fs.c
-index 0bbccac94d6c..6f8b67e61771 100644
+index 213ff03c8a9f..9a4707a934a6 100644
 --- a/drivers/usb/gadget/function/f_fs.c
 +++ b/drivers/usb/gadget/function/f_fs.c
-@@ -1062,6 +1062,7 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
+@@ -1061,6 +1061,7 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
  			req->num_sgs = io_data->sgt.nents;
  		} else {
  			req->buf = data;
@@ -33,7 +34,7 @@ index 0bbccac94d6c..6f8b67e61771 100644
  		}
  		req->length = data_len;
  
-@@ -1105,6 +1106,7 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
+@@ -1104,6 +1105,7 @@ static ssize_t ffs_epfile_io(struct file *file, struct ffs_io_data *io_data)
  			req->num_sgs = io_data->sgt.nents;
  		} else {
  			req->buf = data;

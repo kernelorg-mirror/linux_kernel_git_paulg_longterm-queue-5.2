@@ -1,4 +1,4 @@
-From 42ffb0bf584ae5b6b38f72259af1e0ee417ac77f Mon Sep 17 00:00:00 2001
+From fa01505449b16489c1ff0b34e38223df118ad8dc Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Thu, 23 Jan 2020 15:33:02 -0500
 Subject: [PATCH] btrfs: flush write bio if we loop in extent_write_cache_pages
@@ -75,12 +75,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index e2d30287e2d5..8ff17bc30d5a 100644
+index 9ea710982438..50880b690749 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -4166,7 +4166,16 @@ retry:
+@@ -4184,7 +4184,16 @@ static int extent_write_cache_pages(struct address_space *mapping,
  		 */
  		scanned = 1;
  		index = 0;

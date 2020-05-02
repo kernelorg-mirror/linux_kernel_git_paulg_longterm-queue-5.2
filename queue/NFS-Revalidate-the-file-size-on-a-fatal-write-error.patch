@@ -1,4 +1,4 @@
-From 0df68ced55443243951d02cc497be31fadf28173 Mon Sep 17 00:00:00 2001
+From 4774fcc8fc643722b0edcb6af2a523466895db68 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Mon, 6 Jan 2020 15:25:00 -0500
 Subject: [PATCH] NFS: Revalidate the file size on a fatal write error
@@ -12,12 +12,13 @@ the file size.
 Fixes: d2ceb7e57086 ("NFS: Don't use page_file_mapping after removing the page")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/write.c b/fs/nfs/write.c
-index 21787711e352..adedc16780c5 100644
+index 45013144ed31..1eb36e258e88 100644
 --- a/fs/nfs/write.c
 +++ b/fs/nfs/write.c
-@@ -243,7 +243,15 @@ out:
+@@ -243,7 +243,15 @@ static void nfs_grow_file(struct page *page, unsigned int offset, unsigned int c
  /* A writeback failed: mark the page as bad, and invalidate the page cache */
  static void nfs_set_pageerror(struct address_space *mapping)
  {

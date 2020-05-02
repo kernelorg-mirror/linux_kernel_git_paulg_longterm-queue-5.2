@@ -1,4 +1,4 @@
-From 2b73ea3796242608b4ccf019ff217156c92e92fe Mon Sep 17 00:00:00 2001
+From f7f5014279de479ab07123ded6eec95891d2ef2f Mon Sep 17 00:00:00 2001
 From: Steven Clarkson <sc@lambdal.com>
 Date: Thu, 30 Jan 2020 16:48:16 -0800
 Subject: [PATCH] x86/boot: Handle malformed SRAT tables during early ACPI
@@ -23,12 +23,13 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: linux-acpi@vger.kernel.org
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=206343
 Link: https://lkml.kernel.org/r/CAHKq8taGzj0u1E_i=poHUam60Bko5BpiJ9jn0fAupFUYexvdUQ@mail.gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/boot/compressed/acpi.c b/arch/x86/boot/compressed/acpi.c
-index 25019d42ae93..ef2ad7253cd5 100644
+index 15255f388a85..c4ff6580cfeb 100644
 --- a/arch/x86/boot/compressed/acpi.c
 +++ b/arch/x86/boot/compressed/acpi.c
-@@ -393,7 +393,13 @@ int count_immovable_mem_regions(void)
+@@ -386,7 +386,13 @@ int count_immovable_mem_regions(void)
  	table = table_addr + sizeof(struct acpi_table_srat);
  
  	while (table + sizeof(struct acpi_subtable_header) < table_end) {

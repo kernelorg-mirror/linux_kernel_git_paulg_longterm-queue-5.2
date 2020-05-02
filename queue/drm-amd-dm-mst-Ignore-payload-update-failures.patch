@@ -1,4 +1,4 @@
-From 58fe03d6dec908a1bec07eea7e94907af5c07eec Mon Sep 17 00:00:00 2001
+From 8ce3c1f06f078fb89556cf57eb1e1fc2475a4c33 Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Fri, 24 Jan 2020 14:10:46 -0500
 Subject: [PATCH] drm/amd/dm/mst: Ignore payload update failures
@@ -114,12 +114,13 @@ Signed-off-by: Lyude Paul <lyude@redhat.com>
 Acked-by: Harry Wentland <harry.wentland@amd.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
-index 069b7a6f5597..318b474ff20e 100644
+index e6cd67342df8..415ae97ef87c 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_helpers.c
-@@ -216,7 +216,8 @@ bool dm_helpers_dp_mst_write_payload_allocation_table(
+@@ -248,7 +248,8 @@ bool dm_helpers_dp_mst_write_payload_allocation_table(
  		drm_dp_mst_reset_vcpi_slots(mst_mgr, mst_port);
  	}
  
@@ -129,7 +130,7 @@ index 069b7a6f5597..318b474ff20e 100644
  
  	/* mst_mgr->->payloads are VC payload notify MST branch using DPCD or
  	 * AUX message. The sequence is slot 1-63 allocated sequence for each
-@@ -225,9 +226,6 @@ bool dm_helpers_dp_mst_write_payload_allocation_table(
+@@ -257,9 +258,6 @@ bool dm_helpers_dp_mst_write_payload_allocation_table(
  
  	get_payload_table(aconnector, proposed_table);
  
@@ -139,7 +140,7 @@ index 069b7a6f5597..318b474ff20e 100644
  	return true;
  }
  
-@@ -285,7 +283,6 @@ bool dm_helpers_dp_mst_send_payload_allocation(
+@@ -317,7 +315,6 @@ bool dm_helpers_dp_mst_send_payload_allocation(
  	struct amdgpu_dm_connector *aconnector;
  	struct drm_dp_mst_topology_mgr *mst_mgr;
  	struct drm_dp_mst_port *mst_port;
@@ -147,7 +148,7 @@ index 069b7a6f5597..318b474ff20e 100644
  
  	aconnector = (struct amdgpu_dm_connector *)stream->dm_stream_context;
  
-@@ -299,10 +296,8 @@ bool dm_helpers_dp_mst_send_payload_allocation(
+@@ -331,10 +328,8 @@ bool dm_helpers_dp_mst_send_payload_allocation(
  	if (!mst_mgr->mst_state)
  		return false;
  

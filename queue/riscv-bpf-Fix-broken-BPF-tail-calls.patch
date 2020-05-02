@@ -1,4 +1,4 @@
-From f1003b787c00fbaa4b11619c6b23a885bfce8f07 Mon Sep 17 00:00:00 2001
+From 7e157b4b1b85035d443687af4f73b94e9a91282e Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Bj=C3=B6rn=20T=C3=B6pel?= <bjorn.topel@gmail.com>
 Date: Mon, 16 Dec 2019 10:13:35 +0100
 Subject: [PATCH] riscv, bpf: Fix broken BPF tail calls
@@ -15,9 +15,10 @@ Fixes: 2353ecc6f91f ("bpf, riscv: add BPF JIT for RV64G")
 Signed-off-by: Björn Töpel <bjorn.topel@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20191216091343.23260-2-bjorn.topel@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/riscv/net/bpf_jit_comp.c b/arch/riscv/net/bpf_jit_comp.c
-index 5451ef3845f2..1606ebd49666 100644
+index 8783bb353224..18d5ca64d2d3 100644
 --- a/arch/riscv/net/bpf_jit_comp.c
 +++ b/arch/riscv/net/bpf_jit_comp.c
 @@ -120,6 +120,11 @@ static bool seen_reg(int reg, struct rv_jit_context *ctx)
@@ -42,7 +43,7 @@ index 5451ef3845f2..1606ebd49666 100644
  	emit(rv_jalr(RV_REG_ZERO, reg, 0), ctx);
  }
  
-@@ -1426,6 +1432,10 @@ static void build_prologue(struct rv_jit_context *ctx)
+@@ -1414,6 +1420,10 @@ static void build_prologue(struct rv_jit_context *ctx)
  {
  	int stack_adjust = 0, store_offset, bpf_stack_adjust;
  
@@ -53,7 +54,7 @@ index 5451ef3845f2..1606ebd49666 100644
  	if (seen_reg(RV_REG_RA, ctx))
  		stack_adjust += 8;
  	stack_adjust += 8; /* RV_REG_FP */
-@@ -1443,7 +1453,6 @@ static void build_prologue(struct rv_jit_context *ctx)
+@@ -1431,7 +1441,6 @@ static void build_prologue(struct rv_jit_context *ctx)
  		stack_adjust += 8;
  
  	stack_adjust = round_up(stack_adjust, 16);

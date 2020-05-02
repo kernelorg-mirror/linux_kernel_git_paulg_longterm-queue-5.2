@@ -1,4 +1,4 @@
-From 00fe717ee1ea3c2979db4f94b1533c57aed8dea9 Mon Sep 17 00:00:00 2001
+From 23a3efbc8d930bda4ae9779df4285e0986e34c80 Mon Sep 17 00:00:00 2001
 From: Arun Easi <aeasi@marvell.com>
 Date: Thu, 23 Jan 2020 20:50:14 -0800
 Subject: [PATCH] scsi: qla2xxx: Fix unbound NVME response length
@@ -18,12 +18,13 @@ Signed-off-by: Arun Easi <aeasi@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Reviewed-by: Ewan D. Milne <emilne@redhat.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_dbg.c b/drivers/scsi/qla2xxx/qla_dbg.c
-index e5500bba06ca..88a56e8480f7 100644
+index 9e80646722e2..d31c8657c894 100644
 --- a/drivers/scsi/qla2xxx/qla_dbg.c
 +++ b/drivers/scsi/qla2xxx/qla_dbg.c
-@@ -2519,12 +2519,6 @@ qla83xx_fw_dump_failed:
+@@ -2519,12 +2519,6 @@ qla83xx_fw_dump(scsi_qla_host_t *vha, int hardware_locked)
  /*                         Driver Debug Functions.                          */
  /****************************************************************************/
  
@@ -51,10 +52,10 @@ index bb01b680ce9f..433e95502808 100644
 +	return (level & ql2xextended_error_logging) == level;
 +}
 diff --git a/drivers/scsi/qla2xxx/qla_isr.c b/drivers/scsi/qla2xxx/qla_isr.c
-index e7bad0bfffda..e40705d38cea 100644
+index 7032c2bbc12a..18a70859a0b7 100644
 --- a/drivers/scsi/qla2xxx/qla_isr.c
 +++ b/drivers/scsi/qla2xxx/qla_isr.c
-@@ -1939,6 +1939,18 @@ static void qla24xx_nvme_iocb_entry(scsi_qla_host_t *vha, struct req_que *req,
+@@ -1899,6 +1899,18 @@ static void qla24xx_nvme_iocb_entry(scsi_qla_host_t *vha, struct req_que *req,
  		inbuf = (uint32_t *)&sts->nvme_ersp_data;
  		outbuf = (uint32_t *)fd->rspaddr;
  		iocb->u.nvme.rsp_pyld_len = le16_to_cpu(sts->nvme_rsp_pyld_len);

@@ -1,4 +1,4 @@
-From 5d3805af279c93ef49a64701f35254676d709622 Mon Sep 17 00:00:00 2001
+From 7da1308cdfd3b0dd783e674bdb47ca20a9ac345e Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Mon, 13 Jan 2020 16:23:46 +0300
 Subject: [PATCH] ubi: Fix an error pointer dereference in error handling code
@@ -14,9 +14,10 @@ which have been allocated successfully.
 Fixes: daef3dd1f0ae ("UBI: Fastmap: Add self check to detect absent PEBs")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/ubi/fastmap.c b/drivers/mtd/ubi/fastmap.c
-index ac78e7a0e06a..53f448e7433a 100644
+index b74888b5c2d6..604772fc4a96 100644
 --- a/drivers/mtd/ubi/fastmap.c
 +++ b/drivers/mtd/ubi/fastmap.c
 @@ -1137,7 +1137,7 @@ static int ubi_write_fastmap(struct ubi_device *ubi,

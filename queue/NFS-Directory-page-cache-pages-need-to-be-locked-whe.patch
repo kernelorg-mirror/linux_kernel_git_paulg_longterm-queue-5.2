@@ -1,4 +1,4 @@
-From 114de38225d9b300f027e2aec9afbb6e0def154b Mon Sep 17 00:00:00 2001
+From 048380c10a871390b793c41f62e6cb97f4eaee0c Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Sun, 2 Feb 2020 17:53:54 -0500
 Subject: [PATCH] NFS: Directory page cache pages need to be locked when read
@@ -15,12 +15,13 @@ Cc: stable@vger.kernel.org # v2.6.37+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Reviewed-by: Benjamin Coddington <bcodding@redhat.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/dir.c b/fs/nfs/dir.c
-index 451c48cdb1c2..d95c2c94bd87 100644
+index ee99f4b507cc..90d02dc8e15d 100644
 --- a/fs/nfs/dir.c
 +++ b/fs/nfs/dir.c
-@@ -702,8 +702,6 @@ int nfs_readdir_filler(void *data, struct page* page)
+@@ -698,8 +698,6 @@ int nfs_readdir_filler(void *data, struct page* page)
  static
  void cache_page_release(nfs_readdir_descriptor_t *desc)
  {
@@ -29,7 +30,7 @@ index 451c48cdb1c2..d95c2c94bd87 100644
  	put_page(desc->page);
  	desc->page = NULL;
  }
-@@ -717,19 +715,28 @@ struct page *get_cache_page(nfs_readdir_descriptor_t *desc)
+@@ -713,19 +711,28 @@ struct page *get_cache_page(nfs_readdir_descriptor_t *desc)
  
  /*
   * Returns 0 if desc->dir_cookie was found on page desc->page_index
@@ -62,7 +63,7 @@ index 451c48cdb1c2..d95c2c94bd87 100644
  	return res;
  }
  
-@@ -744,7 +751,7 @@ int readdir_search_pagecache(nfs_readdir_descriptor_t *desc)
+@@ -740,7 +747,7 @@ int readdir_search_pagecache(nfs_readdir_descriptor_t *desc)
  		desc->last_cookie = 0;
  	}
  	do {
@@ -71,7 +72,7 @@ index 451c48cdb1c2..d95c2c94bd87 100644
  	} while (res == -EAGAIN);
  	return res;
  }
-@@ -783,7 +790,6 @@ int nfs_do_filldir(nfs_readdir_descriptor_t *desc)
+@@ -779,7 +786,6 @@ int nfs_do_filldir(nfs_readdir_descriptor_t *desc)
  		desc->eof = true;
  
  	kunmap(desc->page);
@@ -79,7 +80,7 @@ index 451c48cdb1c2..d95c2c94bd87 100644
  	dfprintk(DIRCACHE, "NFS: nfs_do_filldir() filling ended @ cookie %Lu; returning = %d\n",
  			(unsigned long long)*desc->dir_cookie, res);
  	return res;
-@@ -829,13 +835,13 @@ int uncached_readdir(nfs_readdir_descriptor_t *desc)
+@@ -825,13 +831,13 @@ int uncached_readdir(nfs_readdir_descriptor_t *desc)
  
  	status = nfs_do_filldir(desc);
  
@@ -96,7 +97,7 @@ index 451c48cdb1c2..d95c2c94bd87 100644
  }
  
  /* The file offset position represents the dirent entry number.  A
-@@ -900,6 +906,8 @@ static int nfs_readdir(struct file *file, struct dir_context *ctx)
+@@ -896,6 +902,8 @@ static int nfs_readdir(struct file *file, struct dir_context *ctx)
  			break;
  
  		res = nfs_do_filldir(desc);

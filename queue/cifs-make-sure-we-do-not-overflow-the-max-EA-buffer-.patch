@@ -1,4 +1,4 @@
-From 85db6b7ae65f33be4bb44f1c28261a3faa126437 Mon Sep 17 00:00:00 2001
+From 444c9a450d980a16d6817ef6e8ec33d9828de301 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Thu, 13 Feb 2020 12:14:47 +1000
 Subject: [PATCH] cifs: make sure we do not overflow the max EA buffer size
@@ -16,12 +16,13 @@ anymore or delete them.
 Signed-off-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index aef33630e315..e47190cae163 100644
+index 20360dc77f24..597d50d23fbe 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -1116,7 +1116,8 @@ smb2_set_ea(const unsigned int xid, struct cifs_tcon *tcon,
+@@ -1078,7 +1078,8 @@ smb2_set_ea(const unsigned int xid, struct cifs_tcon *tcon,
  	void *data[1];
  	struct smb2_file_full_ea_info *ea = NULL;
  	struct kvec close_iov[1];
@@ -31,7 +32,7 @@ index aef33630e315..e47190cae163 100644
  
  	if (smb3_encryption_required(tcon))
  		flags |= CIFS_TRANSFORM_REQ;
-@@ -1139,6 +1140,38 @@ smb2_set_ea(const unsigned int xid, struct cifs_tcon *tcon,
+@@ -1101,6 +1102,38 @@ smb2_set_ea(const unsigned int xid, struct cifs_tcon *tcon,
  							     cifs_sb);
  			if (rc == -ENODATA)
  				goto sea_exit;

@@ -1,4 +1,4 @@
-From 148d735eb55d32848c3379e460ce365f2c1cbe4b Mon Sep 17 00:00:00 2001
+From bfb6cb93b81ede889000874783a3cbc3bab83f3f Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 7 Feb 2020 09:37:41 -0800
 Subject: [PATCH] KVM: nVMX: Use correct root level for nested EPT shadow page
@@ -16,12 +16,13 @@ Fixes: 855feb673640 ("KVM: MMU: Add 5 level EPT & Shadow page table support.")
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index d625b4b0e7b4..3be25ecae145 100644
+index 01fd05462edc..58ab535d4687 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -2947,6 +2947,9 @@ void vmx_set_cr0(struct kvm_vcpu *vcpu, unsigned long cr0)
+@@ -2829,6 +2829,9 @@ void vmx_set_cr0(struct kvm_vcpu *vcpu, unsigned long cr0)
  
  static int get_ept_level(struct kvm_vcpu *vcpu)
  {

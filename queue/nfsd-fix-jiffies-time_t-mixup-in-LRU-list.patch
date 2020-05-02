@@ -1,4 +1,4 @@
-From 9594497f2c78993cb66b696122f7c65528ace985 Mon Sep 17 00:00:00 2001
+From 8c9b4efda1ed14636aaaa8ea71d51de06111aaa0 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 4 Nov 2019 14:43:17 +0100
 Subject: [PATCH] nfsd: fix jiffies/time_t mixup in LRU list
@@ -20,12 +20,13 @@ for the next 49 days.
 Fixes: 7919d0a27f1e ("nfsd: add a LRU list for blocked locks")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4state.c b/fs/nfsd/nfs4state.c
-index 36bbb18abf77..f680b1530f38 100644
+index a9ca774ae7b1..5af868b8159d 100644
 --- a/fs/nfsd/nfs4state.c
 +++ b/fs/nfsd/nfs4state.c
-@@ -6700,7 +6700,7 @@ nfsd4_lock(struct svc_rqst *rqstp, struct nfsd4_compound_state *cstate,
+@@ -6138,7 +6138,7 @@ nfsd4_lock(struct svc_rqst *rqstp, struct nfsd4_compound_state *cstate,
  	}
  
  	if (fl_flags & FL_SLEEP) {
@@ -35,10 +36,10 @@ index 36bbb18abf77..f680b1530f38 100644
  		list_add_tail(&nbl->nbl_list, &lock_sop->lo_blocked);
  		list_add_tail(&nbl->nbl_lru, &nn->blocked_locks_lru);
 diff --git a/fs/nfsd/state.h b/fs/nfsd/state.h
-index 6cf442033786..df6bd2cb257f 100644
+index 0b74d371ed67..1bd2882d7860 100644
 --- a/fs/nfsd/state.h
 +++ b/fs/nfsd/state.h
-@@ -626,7 +626,7 @@ static inline bool nfsd4_stateid_generation_after(stateid_t *a, stateid_t *b)
+@@ -595,7 +595,7 @@ static inline bool nfsd4_stateid_generation_after(stateid_t *a, stateid_t *b)
  struct nfsd4_blocked_lock {
  	struct list_head	nbl_list;
  	struct list_head	nbl_lru;

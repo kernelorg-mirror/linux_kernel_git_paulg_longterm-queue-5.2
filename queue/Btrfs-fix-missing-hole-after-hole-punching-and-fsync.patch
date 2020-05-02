@@ -1,4 +1,4 @@
-From 0e56315ca147b3e60c7bf240233a301d3c7fb508 Mon Sep 17 00:00:00 2001
+From 37bbde06f3fe6a3d74f48705c50ec34ad3ee713b Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Tue, 19 Nov 2019 12:07:33 +0000
 Subject: [PATCH] Btrfs: fix missing hole after hole punching and fsync when
@@ -88,12 +88,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index d3f115909ff0..44480762003c 100644
+index 5c3de2b1a761..ad9fd1a2d757 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -3935,7 +3935,7 @@ static int log_csums(struct btrfs_trans_handle *trans,
+@@ -3953,7 +3953,7 @@ static int log_csums(struct btrfs_trans_handle *trans,
  static noinline int copy_items(struct btrfs_trans_handle *trans,
  			       struct btrfs_inode *inode,
  			       struct btrfs_path *dst_path,
@@ -102,7 +103,7 @@ index d3f115909ff0..44480762003c 100644
  			       int start_slot, int nr, int inode_only,
  			       u64 logged_isize)
  {
-@@ -3946,7 +3946,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -3964,7 +3964,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  	struct btrfs_file_extent_item *extent;
  	struct btrfs_inode_item *inode_item;
  	struct extent_buffer *src = src_path->nodes[0];
@@ -110,7 +111,7 @@ index d3f115909ff0..44480762003c 100644
  	int ret;
  	struct btrfs_key *ins_keys;
  	u32 *ins_sizes;
-@@ -3954,9 +3953,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -3972,9 +3971,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  	int i;
  	struct list_head ordered_sums;
  	int skip_csum = inode->flags & BTRFS_INODE_NODATASUM;
@@ -120,7 +121,7 @@ index d3f115909ff0..44480762003c 100644
  
  	INIT_LIST_HEAD(&ordered_sums);
  
-@@ -3965,8 +3961,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -3983,8 +3979,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  	if (!ins_data)
  		return -ENOMEM;
  
@@ -129,7 +130,7 @@ index d3f115909ff0..44480762003c 100644
  	ins_sizes = (u32 *)ins_data;
  	ins_keys = (struct btrfs_key *)(ins_data + nr * sizeof(u32));
  
-@@ -3987,9 +3981,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4005,9 +3999,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  
  		src_offset = btrfs_item_ptr_offset(src, start_slot + i);
  
@@ -139,7 +140,7 @@ index d3f115909ff0..44480762003c 100644
  		if (ins_keys[i].type == BTRFS_INODE_ITEM_KEY) {
  			inode_item = btrfs_item_ptr(dst_path->nodes[0],
  						    dst_path->slots[0],
-@@ -4003,20 +3994,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4021,20 +4012,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  					   src_offset, ins_sizes[i]);
  		}
  
@@ -160,7 +161,7 @@ index d3f115909ff0..44480762003c 100644
  		/* take a reference on file data extents so that truncates
  		 * or deletes of this inode don't have to relog the inode
  		 * again
-@@ -4082,167 +4059,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4100,167 +4077,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  		kfree(sums);
  	}
  
@@ -328,7 +329,7 @@ index d3f115909ff0..44480762003c 100644
  	return ret;
  }
  
-@@ -4407,7 +4223,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4426,7 +4242,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  	const u64 i_size = i_size_read(&inode->vfs_inode);
  	const u64 ino = btrfs_ino(inode);
  	struct btrfs_path *dst_path = NULL;
@@ -337,7 +338,7 @@ index d3f115909ff0..44480762003c 100644
  	int ins_nr = 0;
  	int start_slot;
  	int ret;
-@@ -4429,8 +4245,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4448,8 +4264,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  		if (slot >= btrfs_header_nritems(leaf)) {
  			if (ins_nr > 0) {
  				ret = copy_items(trans, inode, dst_path, path,
@@ -347,7 +348,7 @@ index d3f115909ff0..44480762003c 100644
  				if (ret < 0)
  					goto out;
  				ins_nr = 0;
-@@ -4454,8 +4269,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4473,8 +4288,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  			path->slots[0]++;
  			continue;
  		}
@@ -357,7 +358,7 @@ index d3f115909ff0..44480762003c 100644
  			/*
  			 * Avoid logging extent items logged in past fsync calls
  			 * and leading to duplicate keys in the log tree.
-@@ -4469,6 +4283,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4488,6 +4302,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  			} while (ret == -EAGAIN);
  			if (ret)
  				goto out;
@@ -365,7 +366,7 @@ index d3f115909ff0..44480762003c 100644
  		}
  		if (ins_nr == 0)
  			start_slot = slot;
-@@ -4483,7 +4298,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4502,7 +4317,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  		}
  	}
  	if (ins_nr > 0) {
@@ -374,7 +375,7 @@ index d3f115909ff0..44480762003c 100644
  				 start_slot, ins_nr, 1, 0);
  		if (ret > 0)
  			ret = 0;
-@@ -4670,13 +4485,8 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
+@@ -4689,13 +4504,8 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
  
  		if (slot >= nritems) {
  			if (ins_nr > 0) {
@@ -389,7 +390,7 @@ index d3f115909ff0..44480762003c 100644
  				if (ret < 0)
  					return ret;
  				ins_nr = 0;
-@@ -4700,13 +4510,8 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
+@@ -4719,13 +4529,8 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
  		cond_resched();
  	}
  	if (ins_nr > 0) {
@@ -404,7 +405,7 @@ index d3f115909ff0..44480762003c 100644
  		if (ret < 0)
  			return ret;
  	}
-@@ -4715,100 +4520,119 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
+@@ -4734,100 +4539,119 @@ static int btrfs_log_all_xattrs(struct btrfs_trans_handle *trans,
  }
  
  /*
@@ -591,7 +592,7 @@ index d3f115909ff0..44480762003c 100644
  }
  
  /*
-@@ -5110,7 +4934,6 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
+@@ -5130,7 +4954,6 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  	struct btrfs_key min_key;
  	struct btrfs_key max_key;
  	struct btrfs_root *log = root->log_root;
@@ -599,7 +600,7 @@ index d3f115909ff0..44480762003c 100644
  	int err = 0;
  	int ret;
  	int nritems;
-@@ -5288,7 +5111,7 @@ again:
+@@ -5308,7 +5131,7 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  					ins_start_slot = path->slots[0];
  				}
  				ret = copy_items(trans, inode, dst_path, path,
@@ -608,7 +609,7 @@ index d3f115909ff0..44480762003c 100644
  						 ins_nr, inode_only,
  						 logged_isize);
  				if (ret < 0) {
-@@ -5311,17 +5134,13 @@ again:
+@@ -5331,17 +5154,13 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  			if (ins_nr == 0)
  				goto next_slot;
  			ret = copy_items(trans, inode, dst_path, path,
@@ -627,7 +628,7 @@ index d3f115909ff0..44480762003c 100644
  			goto next_slot;
  		}
  
-@@ -5334,18 +5153,13 @@ again:
+@@ -5354,18 +5173,13 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  			goto next_slot;
  		}
  
@@ -647,7 +648,7 @@ index d3f115909ff0..44480762003c 100644
  		ins_nr = 1;
  		ins_start_slot = path->slots[0];
  next_slot:
-@@ -5359,13 +5173,12 @@ next_slot:
+@@ -5379,13 +5193,12 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  		}
  		if (ins_nr) {
  			ret = copy_items(trans, inode, dst_path, path,
@@ -662,7 +663,7 @@ index d3f115909ff0..44480762003c 100644
  			ins_nr = 0;
  		}
  		btrfs_release_path(path);
-@@ -5380,14 +5193,13 @@ next_key:
+@@ -5400,14 +5213,13 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  		}
  	}
  	if (ins_nr) {
@@ -678,7 +679,7 @@ index d3f115909ff0..44480762003c 100644
  		ins_nr = 0;
  	}
  
-@@ -5400,7 +5212,7 @@ next_key:
+@@ -5420,7 +5232,7 @@ static int btrfs_log_inode(struct btrfs_trans_handle *trans,
  	if (max_key.type >= BTRFS_EXTENT_DATA_KEY && !fast_search) {
  		btrfs_release_path(path);
  		btrfs_release_path(dst_path);

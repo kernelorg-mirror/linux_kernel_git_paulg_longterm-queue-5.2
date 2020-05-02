@@ -1,4 +1,4 @@
-From 14b41a2959fbaa50932699d32ceefd6643abacc6 Mon Sep 17 00:00:00 2001
+From 123fa7f848caacaadce6d939fbeda8415b766d1e Mon Sep 17 00:00:00 2001
 From: Nicolin Chen <nicoleotsuka@gmail.com>
 Date: Fri, 31 Jan 2020 18:01:24 -0800
 Subject: [PATCH] net: stmmac: Delete txtimer in suspend()
@@ -43,12 +43,13 @@ have del_timer_sync() in the suspend() as the counterpart.
 
 Signed-off-by: Nicolin Chen <nicoleotsuka@gmail.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index ff1cbfc834b0..5836b21edd7e 100644
+index 34e8aadb5e51..75696c62537e 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -4974,6 +4974,7 @@ int stmmac_suspend(struct device *dev)
+@@ -4542,6 +4542,7 @@ int stmmac_suspend(struct device *dev)
  {
  	struct net_device *ndev = dev_get_drvdata(dev);
  	struct stmmac_priv *priv = netdev_priv(ndev);
@@ -56,7 +57,7 @@ index ff1cbfc834b0..5836b21edd7e 100644
  
  	if (!ndev || !netif_running(ndev))
  		return 0;
-@@ -4987,6 +4988,9 @@ int stmmac_suspend(struct device *dev)
+@@ -4556,6 +4557,9 @@ int stmmac_suspend(struct device *dev)
  
  	stmmac_disable_all_queues(priv);
  

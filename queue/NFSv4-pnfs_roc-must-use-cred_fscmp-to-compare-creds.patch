@@ -1,4 +1,4 @@
-From 387122478775be5d9816c34aa29de53d0b926835 Mon Sep 17 00:00:00 2001
+From 015e91e6b22d2ebd70a1639e34808ead8c516820 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Sun, 26 Jan 2020 17:31:13 -0500
 Subject: [PATCH] NFSv4: pnfs_roc() must use cred_fscmp() to compare creds
@@ -11,12 +11,13 @@ filesystem access, we need to use cred_fscmp().
 Fixes: a52458b48af1 ("NFS/NFSD/SUNRPC: replace generic creds with 'struct cred'.")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pnfs.c b/fs/nfs/pnfs.c
-index 3ac6b4dea72d..542ea8dfd1bc 100644
+index 33c2ef416564..5308aade081b 100644
 --- a/fs/nfs/pnfs.c
 +++ b/fs/nfs/pnfs.c
-@@ -1425,7 +1425,7 @@ retry:
+@@ -1415,7 +1415,7 @@ bool pnfs_roc(struct inode *ino,
  	/* lo ref dropped in pnfs_roc_release() */
  	layoutreturn = pnfs_prepare_layoutreturn(lo, &stateid, &iomode);
  	/* If the creds don't match, we can't compound the layoutreturn */

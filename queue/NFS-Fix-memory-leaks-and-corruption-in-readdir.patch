@@ -1,4 +1,4 @@
-From 4b310319c6a8ce708f1033d57145e2aa027a883c Mon Sep 17 00:00:00 2001
+From ecbd6b6743445b68e82db9769b662112f6165db5 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Sun, 2 Feb 2020 17:53:53 -0500
 Subject: [PATCH] NFS: Fix memory leaks and corruption in readdir
@@ -17,12 +17,13 @@ Cc: stable@vger.kernel.org # v2.6.37+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Reviewed-by: Benjamin Coddington <bcodding@redhat.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/dir.c b/fs/nfs/dir.c
-index 6427a8a8d61a..451c48cdb1c2 100644
+index 3321cc7a7ead..ee99f4b507cc 100644
 --- a/fs/nfs/dir.c
 +++ b/fs/nfs/dir.c
-@@ -162,6 +162,17 @@ typedef struct {
+@@ -158,6 +158,17 @@ typedef struct {
  	bool eof;
  } nfs_readdir_descriptor_t;
  
@@ -40,7 +41,7 @@ index 6427a8a8d61a..451c48cdb1c2 100644
  /*
   * we are freeing strings created by nfs_add_to_readdir_array()
   */
-@@ -174,6 +185,7 @@ void nfs_readdir_clear_array(struct page *page)
+@@ -170,6 +181,7 @@ void nfs_readdir_clear_array(struct page *page)
  	array = kmap_atomic(page);
  	for (i = 0; i < array->size; i++)
  		kfree(array->array[i].string.name);
@@ -48,7 +49,7 @@ index 6427a8a8d61a..451c48cdb1c2 100644
  	kunmap_atomic(array);
  }
  
-@@ -610,6 +622,8 @@ int nfs_readdir_xdr_to_array(nfs_readdir_descriptor_t *desc, struct page *page,
+@@ -606,6 +618,8 @@ int nfs_readdir_xdr_to_array(nfs_readdir_descriptor_t *desc, struct page *page,
  	int status = -ENOMEM;
  	unsigned int array_size = ARRAY_SIZE(pages);
  
@@ -57,7 +58,7 @@ index 6427a8a8d61a..451c48cdb1c2 100644
  	entry.prev_cookie = 0;
  	entry.cookie = desc->last_cookie;
  	entry.eof = 0;
-@@ -626,8 +640,6 @@ int nfs_readdir_xdr_to_array(nfs_readdir_descriptor_t *desc, struct page *page,
+@@ -622,8 +636,6 @@ int nfs_readdir_xdr_to_array(nfs_readdir_descriptor_t *desc, struct page *page,
  	}
  
  	array = kmap(page);
@@ -66,7 +67,7 @@ index 6427a8a8d61a..451c48cdb1c2 100644
  
  	status = nfs_readdir_alloc_pages(pages, array_size);
  	if (status < 0)
-@@ -682,6 +694,7 @@ int nfs_readdir_filler(void *data, struct page* page)
+@@ -678,6 +690,7 @@ int nfs_readdir_filler(void *data, struct page* page)
  	unlock_page(page);
  	return 0;
   error:

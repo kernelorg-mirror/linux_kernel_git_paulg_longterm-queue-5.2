@@ -1,4 +1,4 @@
-From aff8c8242bc638ba57247ae1ec5f272ac3ed3b92 Mon Sep 17 00:00:00 2001
+From a06752b9cc7ea8daf80dc12d1df053e2b20ae649 Mon Sep 17 00:00:00 2001
 From: Tyrel Datwyler <tyreld@linux.vnet.ibm.com>
 Date: Mon, 20 Jan 2020 14:10:02 -0800
 Subject: [PATCH] powerpc/pseries/vio: Fix iommu_table use-after-free refcount
@@ -42,12 +42,13 @@ Signed-off-by: Tyrel Datwyler <tyreld@linux.ibm.com>
 Reviewed-by: Alexey Kardashevskiy <aik@ozlabs.ru>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/1579558202-26052-1-git-send-email-tyreld@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/pseries/vio.c b/arch/powerpc/platforms/pseries/vio.c
-index 79e2287991db..f682b7babc09 100644
+index ba758f4be328..63c8dc080770 100644
 --- a/arch/powerpc/platforms/pseries/vio.c
 +++ b/arch/powerpc/platforms/pseries/vio.c
-@@ -1176,6 +1176,8 @@ static struct iommu_table *vio_build_iommu_table(struct vio_dev *dev)
+@@ -1174,6 +1174,8 @@ static struct iommu_table *vio_build_iommu_table(struct vio_dev *dev)
  	if (tbl == NULL)
  		return NULL;
  

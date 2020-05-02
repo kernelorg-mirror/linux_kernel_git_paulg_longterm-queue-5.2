@@ -1,4 +1,4 @@
-From 080d89f522e2baddb4fbbd1af4b67b5f92537ef8 Mon Sep 17 00:00:00 2001
+From 67da6affcd51c3e7a5a541529566d68123c7ffe0 Mon Sep 17 00:00:00 2001
 From: Sean Young <sean@mess.org>
 Date: Thu, 21 Nov 2019 11:10:47 +0100
 Subject: [PATCH] media: rc: ensure lirc is initialized before registering
@@ -82,12 +82,13 @@ Tested-by: Nick French <nickfrench@gmail.com>
 Reported-by: Nick French <nickfrench@gmail.com>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/rc/rc-main.c b/drivers/media/rc/rc-main.c
-index 7741151606ef..6f80c251f641 100644
+index 3290a249eb3c..777876904afc 100644
 --- a/drivers/media/rc/rc-main.c
 +++ b/drivers/media/rc/rc-main.c
-@@ -1891,23 +1891,28 @@ int rc_register_device(struct rc_dev *dev)
+@@ -1893,23 +1893,28 @@ int rc_register_device(struct rc_dev *dev)
  
  	dev->registered = true;
  
@@ -125,7 +126,7 @@ index 7741151606ef..6f80c251f641 100644
  	}
  
  	dev_dbg(&dev->dev, "Registered rc%u (driver: %s)\n", dev->minor,
-@@ -1915,11 +1920,11 @@ int rc_register_device(struct rc_dev *dev)
+@@ -1917,11 +1922,11 @@ int rc_register_device(struct rc_dev *dev)
  
  	return 0;
  

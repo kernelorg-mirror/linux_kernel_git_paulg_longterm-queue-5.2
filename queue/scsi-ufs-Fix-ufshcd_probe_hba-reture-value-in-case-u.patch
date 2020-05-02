@@ -1,4 +1,4 @@
-From b9fc5320212efdfb4e08b825aaa007815fd11d16 Mon Sep 17 00:00:00 2001
+From 39c6fef26879aa47310f20dd08f9d3d57e3afc5b Mon Sep 17 00:00:00 2001
 From: Bean Huo <beanhuo@micron.com>
 Date: Mon, 20 Jan 2020 14:08:13 +0100
 Subject: [PATCH] scsi: ufs: Fix ufshcd_probe_hba() reture value in case
@@ -18,12 +18,13 @@ Reviewed-by: Alim Akhtar <alim.akhtar@samsung.com>
 Reviewed-by: Stanley Chu <stanley.chu@mediatek.com>
 Signed-off-by: Bean Huo <beanhuo@micron.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index 1168baf358ea..a2f17df9dc4c 100644
+index 2b41c710e69a..8058bc848836 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -7035,7 +7035,8 @@ static int ufshcd_probe_hba(struct ufs_hba *hba)
+@@ -6880,7 +6880,8 @@ static int ufshcd_probe_hba(struct ufs_hba *hba)
  			ufshcd_init_icc_levels(hba);
  
  		/* Add required well known logical units to scsi mid layer */

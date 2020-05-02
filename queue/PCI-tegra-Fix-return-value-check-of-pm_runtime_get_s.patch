@@ -1,4 +1,4 @@
-From 885199148442f56b880995d703d2ed03b6481a3c Mon Sep 17 00:00:00 2001
+From 7ab609a5f835d9afbf3d69aaad5030cc8a58a2d3 Mon Sep 17 00:00:00 2001
 From: David Engraf <david.engraf@sysgo.com>
 Date: Mon, 16 Dec 2019 12:18:25 +0100
 Subject: [PATCH] PCI: tegra: Fix return value check of pm_runtime_get_sync()
@@ -17,12 +17,13 @@ Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Andrew Murray <andrew.murray@arm.com>
 Cc: stable@vger.kernel.org	# v4.17+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/pci-tegra.c b/drivers/pci/controller/pci-tegra.c
-index 673a1725ef38..090b632965e2 100644
+index 03c42e8684f6..952f7cfebdf8 100644
 --- a/drivers/pci/controller/pci-tegra.c
 +++ b/drivers/pci/controller/pci-tegra.c
-@@ -2798,7 +2798,7 @@ static int tegra_pcie_probe(struct platform_device *pdev)
+@@ -2414,7 +2414,7 @@ static int tegra_pcie_probe(struct platform_device *pdev)
  
  	pm_runtime_enable(pcie->dev);
  	err = pm_runtime_get_sync(pcie->dev);

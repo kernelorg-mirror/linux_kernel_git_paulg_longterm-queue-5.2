@@ -1,4 +1,4 @@
-From 3837407c1aa1101ed5e214c7d6041e7a23335c6e Mon Sep 17 00:00:00 2001
+From 9c9a14e314b5e297d3ca93856a2ff3a76541837c Mon Sep 17 00:00:00 2001
 From: Eric Auger <eric.auger@redhat.com>
 Date: Fri, 24 Jan 2020 15:25:32 +0100
 Subject: [PATCH] KVM: arm64: pmu: Don't increment SW_INCR if PMCR.E is unset
@@ -18,12 +18,13 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Reviewed-by: Andrew Murray <andrew.murray@arm.com>
 Acked-by: Marc Zyngier <maz@kernel.org>
 Link: https://lore.kernel.org/r/20200124142535.29386-2-eric.auger@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/pmu.c b/virt/kvm/arm/pmu.c
-index 8731dfeced8b..c3f8b059881e 100644
+index da740764a7ee..87cde3c6701e 100644
 --- a/virt/kvm/arm/pmu.c
 +++ b/virt/kvm/arm/pmu.c
-@@ -486,6 +486,9 @@ void kvm_pmu_software_increment(struct kvm_vcpu *vcpu, u64 val)
+@@ -305,6 +305,9 @@ void kvm_pmu_software_increment(struct kvm_vcpu *vcpu, u64 val)
  	if (val == 0)
  		return;
  

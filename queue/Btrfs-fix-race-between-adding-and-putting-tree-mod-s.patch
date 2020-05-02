@@ -1,4 +1,4 @@
-From 7227ff4de55d931bbdc156c8ef0ce4f100c78a5b Mon Sep 17 00:00:00 2001
+From 1d7204aea3070f0efdee1b3628b4089ce4a5a91c Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 22 Jan 2020 12:23:20 +0000
 Subject: [PATCH] Btrfs: fix race between adding and putting tree mod seq
@@ -102,12 +102,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/ctree.c b/fs/btrfs/ctree.c
-index 24658b5a5787..f2ec1a9bae28 100644
+index 966d379c45bd..ebd2ab53e00d 100644
 --- a/fs/btrfs/ctree.c
 +++ b/fs/btrfs/ctree.c
-@@ -326,12 +326,10 @@ u64 btrfs_get_tree_mod_seq(struct btrfs_fs_info *fs_info,
+@@ -308,12 +308,10 @@ u64 btrfs_get_tree_mod_seq(struct btrfs_fs_info *fs_info,
  			   struct seq_list *elem)
  {
  	write_lock(&fs_info->tree_mod_log_lock);
@@ -120,7 +121,7 @@ index 24658b5a5787..f2ec1a9bae28 100644
  	write_unlock(&fs_info->tree_mod_log_lock);
  
  	return elem->seq;
-@@ -351,7 +349,7 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
+@@ -333,7 +331,7 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
  	if (!seq_putting)
  		return;
  
@@ -129,7 +130,7 @@ index 24658b5a5787..f2ec1a9bae28 100644
  	list_del(&elem->list);
  	elem->seq = 0;
  
-@@ -362,19 +360,17 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
+@@ -344,19 +342,17 @@ void btrfs_put_tree_mod_seq(struct btrfs_fs_info *fs_info,
  				 * blocker with lower sequence number exists, we
  				 * cannot remove anything from the log
  				 */
@@ -151,10 +152,10 @@ index 24658b5a5787..f2ec1a9bae28 100644
  	for (node = rb_first(tm_root); node; node = next) {
  		next = rb_next(node);
 diff --git a/fs/btrfs/ctree.h b/fs/btrfs/ctree.h
-index f90b82050d2d..36df977b64d9 100644
+index 9804bcc5ae52..5d8b7a9820e1 100644
 --- a/fs/btrfs/ctree.h
 +++ b/fs/btrfs/ctree.h
-@@ -714,14 +714,12 @@ struct btrfs_fs_info {
+@@ -939,14 +939,12 @@ struct btrfs_fs_info {
  	atomic_t nr_delayed_iputs;
  	wait_queue_head_t delayed_iputs_wait;
  
@@ -172,10 +173,10 @@ index f90b82050d2d..36df977b64d9 100644
  	atomic_t async_delalloc_pages;
  
 diff --git a/fs/btrfs/delayed-ref.c b/fs/btrfs/delayed-ref.c
-index df3bd880061d..dfdb7d4f8406 100644
+index a73fc23e2961..26aa22ce0c70 100644
 --- a/fs/btrfs/delayed-ref.c
 +++ b/fs/btrfs/delayed-ref.c
-@@ -492,7 +492,7 @@ void btrfs_merge_delayed_refs(struct btrfs_trans_handle *trans,
+@@ -318,7 +318,7 @@ void btrfs_merge_delayed_refs(struct btrfs_trans_handle *trans,
  	if (head->is_data)
  		return;
  
@@ -184,7 +185,7 @@ index df3bd880061d..dfdb7d4f8406 100644
  	if (!list_empty(&fs_info->tree_mod_seq_list)) {
  		struct seq_list *elem;
  
-@@ -500,7 +500,7 @@ void btrfs_merge_delayed_refs(struct btrfs_trans_handle *trans,
+@@ -326,7 +326,7 @@ void btrfs_merge_delayed_refs(struct btrfs_trans_handle *trans,
  					struct seq_list, list);
  		seq = elem->seq;
  	}
@@ -193,7 +194,7 @@ index df3bd880061d..dfdb7d4f8406 100644
  
  again:
  	for (node = rb_first_cached(&head->ref_tree); node;
-@@ -518,7 +518,7 @@ int btrfs_check_delayed_seq(struct btrfs_fs_info *fs_info, u64 seq)
+@@ -344,7 +344,7 @@ int btrfs_check_delayed_seq(struct btrfs_fs_info *fs_info, u64 seq)
  	struct seq_list *elem;
  	int ret = 0;
  
@@ -202,7 +203,7 @@ index df3bd880061d..dfdb7d4f8406 100644
  	if (!list_empty(&fs_info->tree_mod_seq_list)) {
  		elem = list_first_entry(&fs_info->tree_mod_seq_list,
  					struct seq_list, list);
-@@ -531,7 +531,7 @@ int btrfs_check_delayed_seq(struct btrfs_fs_info *fs_info, u64 seq)
+@@ -357,7 +357,7 @@ int btrfs_check_delayed_seq(struct btrfs_fs_info *fs_info, u64 seq)
  		}
  	}
  
@@ -212,10 +213,10 @@ index df3bd880061d..dfdb7d4f8406 100644
  }
  
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index aea48d6ddc0c..7fa9bb79ad08 100644
+index 9ee75a586ae4..f6a9eef07c1e 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -2697,7 +2697,6 @@ int __cold open_ctree(struct super_block *sb,
+@@ -2666,7 +2666,6 @@ int open_ctree(struct super_block *sb,
  	spin_lock_init(&fs_info->fs_roots_radix_lock);
  	spin_lock_init(&fs_info->delayed_iput_lock);
  	spin_lock_init(&fs_info->defrag_inodes_lock);
@@ -224,10 +225,10 @@ index aea48d6ddc0c..7fa9bb79ad08 100644
  	spin_lock_init(&fs_info->buffer_lock);
  	spin_lock_init(&fs_info->unused_bgs_lock);
 diff --git a/fs/btrfs/tests/btrfs-tests.c b/fs/btrfs/tests/btrfs-tests.c
-index c12b91ff5f56..84fb3fa940a6 100644
+index 41f41540382e..69971540797e 100644
 --- a/fs/btrfs/tests/btrfs-tests.c
 +++ b/fs/btrfs/tests/btrfs-tests.c
-@@ -142,7 +142,6 @@ struct btrfs_fs_info *btrfs_alloc_dummy_fs_info(u32 nodesize, u32 sectorsize)
+@@ -117,7 +117,6 @@ struct btrfs_fs_info *btrfs_alloc_dummy_fs_info(u32 nodesize, u32 sectorsize)
  	spin_lock_init(&fs_info->qgroup_lock);
  	spin_lock_init(&fs_info->super_lock);
  	spin_lock_init(&fs_info->fs_roots_radix_lock);

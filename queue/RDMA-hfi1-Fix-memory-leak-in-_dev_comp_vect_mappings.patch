@@ -1,4 +1,4 @@
-From 8a4f300b978edbbaa73ef9eca660e45eb9f13873 Mon Sep 17 00:00:00 2001
+From 6085321a5ad6786dfb32c1f6e019f7bc4d2f51bf Mon Sep 17 00:00:00 2001
 From: Kamal Heib <kamalheib1@gmail.com>
 Date: Wed, 5 Feb 2020 13:05:30 +0200
 Subject: [PATCH] RDMA/hfi1: Fix memory leak in _dev_comp_vect_mappings_create
@@ -30,9 +30,10 @@ Link: https://lore.kernel.org/r/20200205110530.12129-1-kamalheib1@gmail.com
 Signed-off-by: Kamal Heib <kamalheib1@gmail.com>
 Reviewed-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/affinity.c b/drivers/infiniband/hw/hfi1/affinity.c
-index c142b23bb401..1aeea5d65c01 100644
+index 4fe662c3bbc1..39c0067fe66a 100644
 --- a/drivers/infiniband/hw/hfi1/affinity.c
 +++ b/drivers/infiniband/hw/hfi1/affinity.c
 @@ -479,6 +479,8 @@ static int _dev_comp_vect_mappings_create(struct hfi1_devdata *dd,

@@ -1,4 +1,4 @@
-From 1ad6f58ea9364b0a5d8ae06249653ac9304a8578 Mon Sep 17 00:00:00 2001
+From be8da1a1359a90a7a612d7a43cf812571507ad5d Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Wed, 5 Feb 2020 17:34:01 +0100
 Subject: [PATCH] virtio_balloon: Fix memory leaks on errors in
@@ -16,12 +16,13 @@ Cc: Liang Li <liang.z.li@intel.com>
 Signed-off-by: David Hildenbrand <david@redhat.com>
 Link: https://lore.kernel.org/r/20200205163402.42627-3-david@redhat.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index 6d063eeaa08a..7bfe365d9372 100644
+index 11b94e9fdb1b..ef364fade45a 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -903,8 +903,7 @@ static int virtballoon_probe(struct virtio_device *vdev)
+@@ -899,8 +899,7 @@ static int virtballoon_probe(struct virtio_device *vdev)
  	vb->vb_dev_info.inode = alloc_anon_inode(balloon_mnt->mnt_sb);
  	if (IS_ERR(vb->vb_dev_info.inode)) {
  		err = PTR_ERR(vb->vb_dev_info.inode);
@@ -31,7 +32,7 @@ index 6d063eeaa08a..7bfe365d9372 100644
  	}
  	vb->vb_dev_info.inode->i_mapping->a_ops = &balloon_aops;
  #endif
-@@ -915,13 +914,13 @@ static int virtballoon_probe(struct virtio_device *vdev)
+@@ -911,13 +910,13 @@ static int virtballoon_probe(struct virtio_device *vdev)
  		 */
  		if (virtqueue_get_vring_size(vb->free_page_vq) < 2) {
  			err = -ENOSPC;
@@ -47,7 +48,7 @@ index 6d063eeaa08a..7bfe365d9372 100644
  		}
  		INIT_WORK(&vb->report_free_page_work, report_free_page_func);
  		vb->cmd_id_received_cache = VIRTIO_BALLOON_CMD_ID_STOP;
-@@ -955,6 +954,12 @@ static int virtballoon_probe(struct virtio_device *vdev)
+@@ -951,6 +950,12 @@ static int virtballoon_probe(struct virtio_device *vdev)
  out_del_balloon_wq:
  	if (virtio_has_feature(vdev, VIRTIO_BALLOON_F_FREE_PAGE_HINT))
  		destroy_workqueue(vb->balloon_wq);

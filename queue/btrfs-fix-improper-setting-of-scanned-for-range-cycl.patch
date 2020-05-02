@@ -1,4 +1,4 @@
-From 556755a8a99be8ca3cd9fbe36aaf9b3b0339a00d Mon Sep 17 00:00:00 2001
+From 6a18243d889fa2721d6832a171632a8c78720e9e Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 3 Jan 2020 10:38:44 -0500
 Subject: [PATCH] btrfs: fix improper setting of scanned for range cyclic write
@@ -37,12 +37,13 @@ Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ add comment ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index 394beb474a69..e2d30287e2d5 100644
+index 50bb700672f3..9ea710982438 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -3919,6 +3919,11 @@ int btree_write_cache_pages(struct address_space *mapping,
+@@ -3941,6 +3941,11 @@ int btree_write_cache_pages(struct address_space *mapping,
  	if (wbc->range_cyclic) {
  		index = mapping->writeback_index; /* Start from prev offset */
  		end = -1;
@@ -54,7 +55,7 @@ index 394beb474a69..e2d30287e2d5 100644
  	} else {
  		index = wbc->range_start >> PAGE_SHIFT;
  		end = wbc->range_end >> PAGE_SHIFT;
-@@ -3936,7 +3941,6 @@ retry:
+@@ -3958,7 +3963,6 @@ int btree_write_cache_pages(struct address_space *mapping,
  			tag))) {
  		unsigned i;
  
@@ -62,7 +63,7 @@ index 394beb474a69..e2d30287e2d5 100644
  		for (i = 0; i < nr_pages; i++) {
  			struct page *page = pvec.pages[i];
  
-@@ -4065,6 +4069,11 @@ static int extent_write_cache_pages(struct address_space *mapping,
+@@ -4083,6 +4087,11 @@ static int extent_write_cache_pages(struct address_space *mapping,
  	if (wbc->range_cyclic) {
  		index = mapping->writeback_index; /* Start from prev offset */
  		end = -1;
@@ -74,7 +75,7 @@ index 394beb474a69..e2d30287e2d5 100644
  	} else {
  		index = wbc->range_start >> PAGE_SHIFT;
  		end = wbc->range_end >> PAGE_SHIFT;
-@@ -4098,7 +4107,6 @@ retry:
+@@ -4116,7 +4125,6 @@ static int extent_write_cache_pages(struct address_space *mapping,
  						&index, end, tag))) {
  		unsigned i;
  

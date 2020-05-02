@@ -1,4 +1,4 @@
-From 9375646b4cf03aee81bc6c305aa18cc80b682796 Mon Sep 17 00:00:00 2001
+From f2205d8cec31aba58d15de487a129d0bf0eac4db Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Mon, 6 Jan 2020 12:03:27 -0700
 Subject: [PATCH] PCI/switchtec: Fix vep_vector_number ioread width
@@ -13,12 +13,13 @@ Link: https://lore.kernel.org/r/20200106190337.2428-3-logang@deltatee.com
 Reported-by: Doug Meyer <dmeyer@gigaio.com>
 Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/switch/switchtec.c b/drivers/pci/switch/switchtec.c
-index 2bf670977b9c..9c3ad09d3022 100644
+index 43d95280cf12..e0936fd24594 100644
 --- a/drivers/pci/switch/switchtec.c
 +++ b/drivers/pci/switch/switchtec.c
-@@ -1276,7 +1276,7 @@ static int switchtec_init_isr(struct switchtec_dev *stdev)
+@@ -1268,7 +1268,7 @@ static int switchtec_init_isr(struct switchtec_dev *stdev)
  	if (nvecs < 0)
  		return nvecs;
  

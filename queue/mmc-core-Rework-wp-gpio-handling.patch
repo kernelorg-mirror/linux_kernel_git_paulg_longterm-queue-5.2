@@ -1,4 +1,4 @@
-From 9073d10b098973519044f5fcdc25586810b435da Mon Sep 17 00:00:00 2001
+From 3b32cd44d63b9d2383ad8425b362f664801e9f18 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Wed, 11 Dec 2019 03:40:55 +0100
 Subject: [PATCH] mmc: core: Rework wp-gpio handling
@@ -15,12 +15,13 @@ after init in GPIO mode anyway. No functional changes intended.
 Signed-off-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Link: https://lore.kernel.org/r/a60f563f11bbff821da2fa2949ca82922b144860.1576031637.git.mirq-linux@rere.qmqm.pl
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpiolib-of.c b/drivers/gpio/gpiolib-of.c
-index dc27b1a88e93..b0b77e52e261 100644
+index 45bfa17403f2..4d894e004484 100644
 --- a/drivers/gpio/gpiolib-of.c
 +++ b/drivers/gpio/gpiolib-of.c
-@@ -120,10 +120,6 @@ static void of_gpio_flags_quirks(struct device_node *np,
+@@ -74,10 +74,6 @@ static void of_gpio_flags_quirks(struct device_node *np,
  			if (of_property_read_bool(np, "cd-inverted"))
  				*flags ^= OF_GPIO_ACTIVE_LOW;
  		}
@@ -108,10 +109,10 @@ index 024acc1b0a2e..b2bbcb09a49e 100644
  		if (host->pdata->init)
  			host->pdata->init(dev, pxamci_detect_irq, mmc);
 diff --git a/drivers/mmc/host/sdhci-esdhc-imx.c b/drivers/mmc/host/sdhci-esdhc-imx.c
-index 43628c9c05ac..3be9739fec30 100644
+index 776a94216248..2e2f829a09b6 100644
 --- a/drivers/mmc/host/sdhci-esdhc-imx.c
 +++ b/drivers/mmc/host/sdhci-esdhc-imx.c
-@@ -1379,13 +1379,14 @@ static int sdhci_esdhc_imx_probe_nondt(struct platform_device *pdev,
+@@ -1381,13 +1381,14 @@ static int sdhci_esdhc_imx_probe_nondt(struct platform_device *pdev,
  				host->mmc->parent->platform_data);
  	/* write_protect */
  	if (boarddata->wp_type == ESDHC_WP_GPIO) {

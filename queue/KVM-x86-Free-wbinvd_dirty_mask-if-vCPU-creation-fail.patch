@@ -1,4 +1,4 @@
-From 16be9ddea268ad841457a59109963fff8c9de38d Mon Sep 17 00:00:00 2001
+From 37fe59d714cf1d5dbd559e4a3a6b30b2761dada0 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Wed, 18 Dec 2019 13:54:48 -0800
 Subject: [PATCH] KVM: x86: Free wbinvd_dirty_mask if vCPU creation fails
@@ -16,12 +16,13 @@ Fixes: f5f48ee15c2ee ("KVM: VMX: Execute WBINVD to keep data consistency with as
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index b690c0d70793..a3eeeb5f303e 100644
+index 3ecd6aeca860..fbbd96550c5f 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -9243,7 +9243,7 @@ void kvm_arch_vcpu_destroy(struct kvm_vcpu *vcpu)
+@@ -9010,7 +9010,7 @@ void kvm_arch_vcpu_destroy(struct kvm_vcpu *vcpu)
  	kvm_mmu_unload(vcpu);
  	vcpu_put(vcpu);
  

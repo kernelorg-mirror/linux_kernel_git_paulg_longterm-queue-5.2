@@ -1,4 +1,4 @@
-From 6ec20aa2e510b6297906c45f009aa08b2d97269a Mon Sep 17 00:00:00 2001
+From f6629c58b006a9f0be2d793ef5265675fbbc9a4e Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 24 Jan 2020 11:54:40 +0000
 Subject: [PATCH] powerpc/32s: Fix bad_kuap_fault()
@@ -20,6 +20,7 @@ Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/f48244e9485ada0a304ed33ccbb8da271180c80d.1579866752.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/book3s/32/kup.h b/arch/powerpc/include/asm/book3s/32/kup.h
 index f9dc597b0b86..d88008c8eb85 100644
@@ -77,10 +78,10 @@ index 5b5e39643a27..812e66f31934 100644
  
  static inline void allow_read_from_user(const void __user *from, unsigned long size)
 diff --git a/arch/powerpc/include/asm/nohash/32/kup-8xx.h b/arch/powerpc/include/asm/nohash/32/kup-8xx.h
-index 1006a427e99c..f2fea603b929 100644
+index 1c3133b5f86a..9d1fe811aa5d 100644
 --- a/arch/powerpc/include/asm/nohash/32/kup-8xx.h
 +++ b/arch/powerpc/include/asm/nohash/32/kup-8xx.h
-@@ -46,7 +46,8 @@ static inline void prevent_user_access(void __user *to, const void __user *from,
+@@ -45,7 +45,8 @@ static inline void prevent_user_access(void __user *to, const void __user *from,
  	mtspr(SPRN_MD_AP, MD_APG_KUAP);
  }
  
@@ -91,10 +92,10 @@ index 1006a427e99c..f2fea603b929 100644
  	return WARN(!((regs->kuap ^ MD_APG_KUAP) & 0xf0000000),
  		    "Bug: fault blocked by AP register !");
 diff --git a/arch/powerpc/mm/fault.c b/arch/powerpc/mm/fault.c
-index b5047f9b5dec..1baeb045f7f4 100644
+index ec6b7ad70659..6aeb468ef955 100644
 --- a/arch/powerpc/mm/fault.c
 +++ b/arch/powerpc/mm/fault.c
-@@ -233,7 +233,7 @@ static bool bad_kernel_fault(struct pt_regs *regs, unsigned long error_code,
+@@ -254,7 +254,7 @@ static bool bad_kernel_fault(struct pt_regs *regs, unsigned long error_code,
  
  	// Read/write fault in a valid region (the exception table search passed
  	// above), but blocked by KUAP is bad, it can never succeed.

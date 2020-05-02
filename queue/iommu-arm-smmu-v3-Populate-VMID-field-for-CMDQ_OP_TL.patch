@@ -1,4 +1,4 @@
-From 935d43ba272e0001f8ef446a3eff15d8175cb11b Mon Sep 17 00:00:00 2001
+From b74a2c80e18a3b9b42a4bd1140ad8071bf8240c3 Mon Sep 17 00:00:00 2001
 From: Shameer Kolothum <shameerali.kolothum.thodi@huawei.com>
 Date: Wed, 13 Nov 2019 16:11:38 +0000
 Subject: [PATCH] iommu/arm-smmu-v3: Populate VMID field for CMDQ_OP_TLBI_NH_VA
@@ -12,12 +12,13 @@ for CMD_TLBI_S2_IPA"). Add it back.
 Fixes: 1c27df1c0a82 ("iommu/arm-smmu: Use correct address mask for CMD_TLBI_S2_IPA")
 Signed-off-by: Shameer Kolothum <shameerali.kolothum.thodi@huawei.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/arm-smmu-v3.c b/drivers/iommu/arm-smmu-v3.c
-index e82997a705a8..a4ee956b8968 100644
+index f04c13d52598..7c4cefdbfdee 100644
 --- a/drivers/iommu/arm-smmu-v3.c
 +++ b/drivers/iommu/arm-smmu-v3.c
-@@ -851,6 +851,7 @@ static int arm_smmu_cmdq_build_cmd(u64 *cmd, struct arm_smmu_cmdq_ent *ent)
+@@ -819,6 +819,7 @@ static int arm_smmu_cmdq_build_cmd(u64 *cmd, struct arm_smmu_cmdq_ent *ent)
  		cmd[1] |= FIELD_PREP(CMDQ_CFGI_1_RANGE, 31);
  		break;
  	case CMDQ_OP_TLBI_NH_VA:

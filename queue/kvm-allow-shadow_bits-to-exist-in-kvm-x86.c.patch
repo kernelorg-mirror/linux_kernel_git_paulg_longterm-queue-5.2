@@ -1,4 +1,4 @@
-From 9b3eb2a192b78ee4ad52b3db6fcddca166430f9e Mon Sep 17 00:00:00 2001
+From ec982acc2e9f754d321b07a3e391b8874e91dd22 Mon Sep 17 00:00:00 2001
 From: Paul Gortmaker <paul.gortmaker@windriver.com>
 Date: Sat, 2 May 2020 11:39:48 -0400
 Subject: [PATCH] kvm: allow shadow_bits to exist in kvm/x86.c
@@ -9,7 +9,7 @@ two files and not just one - hence it can't be static.
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 1b25b42c9844..8614dae82270 100644
+index 94efbbea2327..1df967ff7ac3 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
 @@ -288,7 +288,7 @@ static u64 __read_mostly shadow_nonpresent_or_rsvd_lower_gfn_mask;
@@ -22,10 +22,10 @@ index 1b25b42c9844..8614dae82270 100644
  static void mmu_spte_set(u64 *sptep, u64 spte);
  static union kvm_mmu_page_role
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 86f495cc455a..1c83722652e8 100644
+index 9b43d0976e2c..10e351ea89f6 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -7028,6 +7028,8 @@ static struct perf_guest_info_callbacks kvm_guest_cbs = {
+@@ -6981,6 +6981,8 @@ static struct perf_guest_info_callbacks kvm_guest_cbs = {
  	.handle_intel_pt_intr	= kvm_handle_intel_pt_intr,
  };
  

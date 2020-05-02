@@ -1,4 +1,4 @@
-From 641e0efddcbde52461e017136acd3ce7f2ef0c14 Mon Sep 17 00:00:00 2001
+From caf9a25f8959593e806e1698f99e2bbd5c2e9578 Mon Sep 17 00:00:00 2001
 From: Quinn Tran <qutran@marvell.com>
 Date: Tue, 17 Dec 2019 14:06:16 -0800
 Subject: [PATCH] scsi: qla2xxx: Fix mtcp dump collection failure
@@ -14,12 +14,13 @@ Link: https://lore.kernel.org/r/20191217220617.28084-14-hmadhani@marvell.com
 Signed-off-by: Quinn Tran <qutran@marvell.com>
 Signed-off-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_mbx.c b/drivers/scsi/qla2xxx/qla_mbx.c
-index b7c1108c48e2..9e09964f5c0e 100644
+index fea46fb3d3e2..a409d8974715 100644
 --- a/drivers/scsi/qla2xxx/qla_mbx.c
 +++ b/drivers/scsi/qla2xxx/qla_mbx.c
-@@ -6152,9 +6152,8 @@ qla2x00_dump_mctp_data(scsi_qla_host_t *vha, dma_addr_t req_dma, uint32_t addr,
+@@ -6140,9 +6140,8 @@ qla2x00_dump_mctp_data(scsi_qla_host_t *vha, dma_addr_t req_dma, uint32_t addr,
  	mcp->mb[7] = LSW(MSD(req_dma));
  	mcp->mb[8] = MSW(addr);
  	/* Setting RAM ID to valid */

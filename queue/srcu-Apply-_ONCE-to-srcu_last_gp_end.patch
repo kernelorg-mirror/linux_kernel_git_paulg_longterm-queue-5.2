@@ -1,4 +1,4 @@
-From 844a378de3372c923909681706d62336d702531e Mon Sep 17 00:00:00 2001
+From ff5d6176c88f139ea8820a5d4ad8aee9c06d87a2 Mon Sep 17 00:00:00 2001
 From: "Paul E. McKenney" <paulmck@kernel.org>
 Date: Mon, 4 Nov 2019 08:08:30 -0800
 Subject: [PATCH] srcu: Apply *_ONCE() to ->srcu_last_gp_end
@@ -12,9 +12,10 @@ READ_ONCE() and WRITE_ONCE().  This commit therefore makes that change.
 Reported-by: syzbot+08f3e9d26e5541e1ecf2@syzkaller.appspotmail.com
 Acked-by: Marco Elver <elver@google.com>
 Signed-off-by: Paul E. McKenney <paulmck@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/rcu/srcutree.c b/kernel/rcu/srcutree.c
-index 5dffade2d7cd..21acdff3bd27 100644
+index 9b761e546de8..58c178e2b394 100644
 --- a/kernel/rcu/srcutree.c
 +++ b/kernel/rcu/srcutree.c
 @@ -530,7 +530,7 @@ static void srcu_gp_end(struct srcu_struct *ssp)

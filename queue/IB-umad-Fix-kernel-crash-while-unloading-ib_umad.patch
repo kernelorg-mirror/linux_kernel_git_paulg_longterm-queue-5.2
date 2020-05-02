@@ -1,4 +1,4 @@
-From 9ea04d0df6e6541c6736b43bff45f1e54875a1db Mon Sep 17 00:00:00 2001
+From 58f8c2b3925361df70ed5cb18ac5a842a407e3cd Mon Sep 17 00:00:00 2001
 From: Yonatan Cohen <yonatanc@mellanox.com>
 Date: Wed, 12 Feb 2020 09:26:34 +0200
 Subject: [PATCH] IB/umad: Fix kernel crash while unloading ib_umad
@@ -47,12 +47,13 @@ Signed-off-by: Yonatan Cohen <yonatanc@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/user_mad.c b/drivers/infiniband/core/user_mad.c
-index d1407fa378e8..1235ffb2389b 100644
+index 025b6d86a61f..9b9fa953595b 100644
 --- a/drivers/infiniband/core/user_mad.c
 +++ b/drivers/infiniband/core/user_mad.c
-@@ -1312,6 +1312,9 @@ static void ib_umad_kill_port(struct ib_umad_port *port)
+@@ -1274,6 +1274,9 @@ static void ib_umad_kill_port(struct ib_umad_port *port)
  	struct ib_umad_file *file;
  	int id;
  
@@ -62,7 +63,7 @@ index d1407fa378e8..1235ffb2389b 100644
  	mutex_lock(&port->file_mutex);
  
  	/* Mark ib_dev NULL and block ioctl or other file ops to progress
-@@ -1331,8 +1334,6 @@ static void ib_umad_kill_port(struct ib_umad_port *port)
+@@ -1293,8 +1296,6 @@ static void ib_umad_kill_port(struct ib_umad_port *port)
  
  	mutex_unlock(&port->file_mutex);
  

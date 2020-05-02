@@ -1,4 +1,4 @@
-From b11306b53b2540c6ba068c4deddb6a17d9f8d95b Mon Sep 17 00:00:00 2001
+From f25586e00840ea22705c984f054b2602792e63ff Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 10 Dec 2019 14:44:13 -0800
 Subject: [PATCH] KVM: x86: Don't let userspace set host-reserved cr4 bits
@@ -52,12 +52,13 @@ Cc: stable@vger.kernel.org
 Cc: Jun Nakajima <jun.nakajima@intel.com>
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index e62d2688bfec..8a907cd7b1e1 100644
+index 276829469b9a..3ecd6aeca860 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -93,6 +93,8 @@ u64 __read_mostly efer_reserved_bits = ~((u64)(EFER_SCE | EFER_LME | EFER_LMA));
+@@ -90,6 +90,8 @@ u64 __read_mostly efer_reserved_bits = ~((u64)(EFER_SCE | EFER_LME | EFER_LMA));
  static u64 __read_mostly efer_reserved_bits = ~((u64)EFER_SCE);
  #endif
  
@@ -66,7 +67,7 @@ index e62d2688bfec..8a907cd7b1e1 100644
  #define VM_STAT(x, ...) offsetof(struct kvm, stat.x), KVM_STAT_VM, ## __VA_ARGS__
  #define VCPU_STAT(x, ...) offsetof(struct kvm_vcpu, stat.x), KVM_STAT_VCPU, ## __VA_ARGS__
  
-@@ -879,9 +881,38 @@ int kvm_set_xcr(struct kvm_vcpu *vcpu, u32 index, u64 xcr)
+@@ -881,9 +883,38 @@ int kvm_set_xcr(struct kvm_vcpu *vcpu, u32 index, u64 xcr)
  }
  EXPORT_SYMBOL_GPL(kvm_set_xcr);
  
@@ -106,7 +107,7 @@ index e62d2688bfec..8a907cd7b1e1 100644
  		return -EINVAL;
  
  	if (!guest_cpuid_has(vcpu, X86_FEATURE_XSAVE) && (cr4 & X86_CR4_OSXSAVE))
-@@ -9400,6 +9431,8 @@ int kvm_arch_hardware_setup(void)
+@@ -9171,6 +9202,8 @@ int kvm_arch_hardware_setup(void)
  	if (r != 0)
  		return r;
  

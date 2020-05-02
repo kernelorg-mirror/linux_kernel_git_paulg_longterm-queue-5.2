@@ -1,4 +1,4 @@
-From e822969cab48b786b64246aad1a3ba2a774f5d23 Mon Sep 17 00:00:00 2001
+From 4509cf95a90c7c9522fcc0154da3a0e76cdc303c Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Mon, 3 Feb 2020 17:33:48 -0800
 Subject: [PATCH] mm/page_alloc.c: fix uninitialized memmaps on a partially
@@ -95,12 +95,13 @@ Cc: Stephen Rothwell <sfr@canb.auug.org.au>
 Cc: <stable@vger.kernel.org>	[4.15+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index 15e908ad933b..10eeaaadf53a 100644
+index 30ca6634b3cd..8dcc62a77a57 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -6947,7 +6947,8 @@ static u64 zero_pfn_range(unsigned long spfn, unsigned long epfn)
+@@ -6848,7 +6848,8 @@ static u64 zero_pfn_range(unsigned long spfn, unsigned long epfn)
   * This function also addresses a similar issue where struct pages are left
   * uninitialized because the physical address range is not covered by
   * memblock.memory or memblock.reserved. That could happen when memblock
@@ -110,7 +111,7 @@ index 15e908ad933b..10eeaaadf53a 100644
   */
  void __init zero_resv_unavail(void)
  {
-@@ -6965,7 +6966,16 @@ void __init zero_resv_unavail(void)
+@@ -6866,7 +6867,16 @@ void __init zero_resv_unavail(void)
  			pgcnt += zero_pfn_range(PFN_DOWN(next), PFN_UP(start));
  		next = end;
  	}

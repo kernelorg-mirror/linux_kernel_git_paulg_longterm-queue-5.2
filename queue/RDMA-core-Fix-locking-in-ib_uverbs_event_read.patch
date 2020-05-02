@@ -1,4 +1,4 @@
-From 14e23bd6d22123f6f3b2747701fa6cd4c6d05873 Mon Sep 17 00:00:00 2001
+From 16d52e3fe1bffbbe8bdeac984e443033f71284f5 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Wed, 8 Jan 2020 19:22:03 +0200
 Subject: [PATCH] RDMA/core: Fix locking in ib_uverbs_event_read
@@ -19,12 +19,13 @@ Link: https://lore.kernel.org/r/1578504126-9400-12-git-send-email-yishaih@mellan
 Signed-off-by: Yishai Hadas <yishaih@mellanox.com>
 Reviewed-by: Håkon Bugge <haakon.bugge@oracle.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/uverbs_main.c b/drivers/infiniband/core/uverbs_main.c
-index 970d8e31dd65..8f5de4dcad97 100644
+index 84a5e9a6d483..50b6310cff5a 100644
 --- a/drivers/infiniband/core/uverbs_main.c
 +++ b/drivers/infiniband/core/uverbs_main.c
-@@ -220,7 +220,6 @@ void ib_uverbs_release_file(struct kref *ref)
+@@ -215,7 +215,6 @@ void ib_uverbs_release_file(struct kref *ref)
  }
  
  static ssize_t ib_uverbs_event_read(struct ib_uverbs_event_queue *ev_queue,
@@ -32,7 +33,7 @@ index 970d8e31dd65..8f5de4dcad97 100644
  				    struct file *filp, char __user *buf,
  				    size_t count, loff_t *pos,
  				    size_t eventsz)
-@@ -238,19 +237,16 @@ static ssize_t ib_uverbs_event_read(struct ib_uverbs_event_queue *ev_queue,
+@@ -233,19 +232,16 @@ static ssize_t ib_uverbs_event_read(struct ib_uverbs_event_queue *ev_queue,
  
  		if (wait_event_interruptible(ev_queue->poll_wait,
  					     (!list_empty(&ev_queue->event_list) ||
@@ -58,7 +59,7 @@ index 970d8e31dd65..8f5de4dcad97 100644
  	}
  
  	event = list_entry(ev_queue->event_list.next, struct ib_uverbs_event, list);
-@@ -285,8 +281,7 @@ static ssize_t ib_uverbs_async_event_read(struct file *filp, char __user *buf,
+@@ -280,8 +276,7 @@ static ssize_t ib_uverbs_async_event_read(struct file *filp, char __user *buf,
  {
  	struct ib_uverbs_async_event_file *file = filp->private_data;
  
@@ -68,7 +69,7 @@ index 970d8e31dd65..8f5de4dcad97 100644
  				    sizeof(struct ib_uverbs_async_event_desc));
  }
  
-@@ -296,9 +291,8 @@ static ssize_t ib_uverbs_comp_event_read(struct file *filp, char __user *buf,
+@@ -291,9 +286,8 @@ static ssize_t ib_uverbs_comp_event_read(struct file *filp, char __user *buf,
  	struct ib_uverbs_completion_event_file *comp_ev_file =
  		filp->private_data;
  
@@ -80,7 +81,7 @@ index 970d8e31dd65..8f5de4dcad97 100644
  				    sizeof(struct ib_uverbs_comp_event_desc));
  }
  
-@@ -321,7 +315,9 @@ static __poll_t ib_uverbs_event_poll(struct ib_uverbs_event_queue *ev_queue,
+@@ -316,7 +310,9 @@ static __poll_t ib_uverbs_event_poll(struct ib_uverbs_event_queue *ev_queue,
  static __poll_t ib_uverbs_async_event_poll(struct file *filp,
  					       struct poll_table_struct *wait)
  {
@@ -91,7 +92,7 @@ index 970d8e31dd65..8f5de4dcad97 100644
  }
  
  static __poll_t ib_uverbs_comp_event_poll(struct file *filp,
-@@ -335,9 +331,9 @@ static __poll_t ib_uverbs_comp_event_poll(struct file *filp,
+@@ -330,9 +326,9 @@ static __poll_t ib_uverbs_comp_event_poll(struct file *filp,
  
  static int ib_uverbs_async_event_fasync(int fd, struct file *filp, int on)
  {

@@ -1,4 +1,4 @@
-From 3c9053a2cae7ba2ba73766a34cea41baa70f57f7 Mon Sep 17 00:00:00 2001
+From b969ed0213e086a9ffd799eb988bd64d84088c23 Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:41 -0800
 Subject: [PATCH] KVM: x86: Protect x86_decode_insn from Spectre-v1/L1TF
@@ -18,12 +18,13 @@ Reviewed-by: Andrew Honig <ahonig@google.com>
 Cc: stable@vger.kernel.org
 Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/emulate.c b/arch/x86/kvm/emulate.c
-index e9833e345a5c..2d4faefe8dd4 100644
+index a71c2db5180e..14001d12dfc7 100644
 --- a/arch/x86/kvm/emulate.c
 +++ b/arch/x86/kvm/emulate.c
-@@ -5288,10 +5288,15 @@ done_prefixes:
+@@ -5278,10 +5278,15 @@ int x86_decode_insn(struct x86_emulate_ctxt *ctxt, void *insn, int insn_len)
  			}
  			break;
  		case Escape:

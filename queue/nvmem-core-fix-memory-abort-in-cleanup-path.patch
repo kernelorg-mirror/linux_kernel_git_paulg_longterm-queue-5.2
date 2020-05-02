@@ -1,4 +1,4 @@
-From 16bb7abc4a6b9defffa294e4dc28383e62a1dbcf Mon Sep 17 00:00:00 2001
+From 2a6f5cab743782e2cce3067b832e2d130ee86bfe Mon Sep 17 00:00:00 2001
 From: Bitan Biswas <bbiswas@nvidia.com>
 Date: Thu, 9 Jan 2020 10:40:17 +0000
 Subject: [PATCH] nvmem: core: fix memory abort in cleanup path
@@ -75,12 +75,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Link: https://lore.kernel.org/r/20200109104017.6249-5-srinivas.kandagatla@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvmem/core.c b/drivers/nvmem/core.c
-index 9f1ee9c766ec..1e4a798dce6e 100644
+index c7892c3da91f..a93e17f10e9b 100644
 --- a/drivers/nvmem/core.c
 +++ b/drivers/nvmem/core.c
-@@ -83,7 +83,7 @@ static void nvmem_cell_drop(struct nvmem_cell *cell)
+@@ -115,7 +115,7 @@ static void nvmem_cell_drop(struct nvmem_cell *cell)
  	list_del(&cell->node);
  	mutex_unlock(&nvmem_mutex);
  	of_node_put(cell->np);
@@ -89,7 +90,7 @@ index 9f1ee9c766ec..1e4a798dce6e 100644
  	kfree(cell);
  }
  
-@@ -110,7 +110,9 @@ static int nvmem_cell_info_to_nvmem_cell(struct nvmem_device *nvmem,
+@@ -142,7 +142,9 @@ static int nvmem_cell_info_to_nvmem_cell(struct nvmem_device *nvmem,
  	cell->nvmem = nvmem;
  	cell->offset = info->offset;
  	cell->bytes = info->bytes;
@@ -100,7 +101,7 @@ index 9f1ee9c766ec..1e4a798dce6e 100644
  
  	cell->bit_offset = info->bit_offset;
  	cell->nbits = info->nbits;
-@@ -300,7 +302,7 @@ static int nvmem_add_cells_from_of(struct nvmem_device *nvmem)
+@@ -332,7 +334,7 @@ static int nvmem_add_cells_from_of(struct nvmem_device *nvmem)
  			dev_err(dev, "cell %s unaligned to nvmem stride %d\n",
  				cell->name, nvmem->stride);
  			/* Cells already added will be freed later. */

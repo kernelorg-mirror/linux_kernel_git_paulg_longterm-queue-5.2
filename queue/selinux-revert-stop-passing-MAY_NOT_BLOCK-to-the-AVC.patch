@@ -1,4 +1,4 @@
-From 1a37079c236d55fb31ebbf4b59945dab8ec8764c Mon Sep 17 00:00:00 2001
+From 7fcac0b7d688ae02e2cd970cd51e52b40f80f297 Mon Sep 17 00:00:00 2001
 From: Stephen Smalley <sds@tycho.nsa.gov>
 Date: Fri, 22 Nov 2019 12:22:44 -0500
 Subject: [PATCH] selinux: revert "stop passing MAY_NOT_BLOCK to the AVC upon
@@ -15,6 +15,7 @@ Fixes: e46e01eebbbc ("selinux: stop passing MAY_NOT_BLOCK to the AVC upon follow
 Reported-by: Will Deacon <will@kernel.org>
 Signed-off-by: Stephen Smalley <sds@tycho.nsa.gov>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/avc.c b/security/selinux/avc.c
 index ecd3829996aa..74c43ebe34bb 100644
@@ -59,10 +60,10 @@ index ecd3829996aa..74c43ebe34bb 100644
  {
  	return state->avc->avc_cache.latest_notif;
 diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
-index 9e1c4780dc20..ed64cb4cd4c5 100644
+index c106167423a1..17dcfb1e2fc5 100644
 --- a/security/selinux/hooks.c
 +++ b/security/selinux/hooks.c
-@@ -3004,8 +3004,9 @@ static int selinux_inode_follow_link(struct dentry *dentry, struct inode *inode,
+@@ -3006,8 +3006,9 @@ static int selinux_inode_follow_link(struct dentry *dentry, struct inode *inode,
  	if (IS_ERR(isec))
  		return PTR_ERR(isec);
  

@@ -1,4 +1,4 @@
-From d5b90e99e1d51b7b5d2b74fbc4c2db236a510913 Mon Sep 17 00:00:00 2001
+From d956d5e1ec3f27bda09a051d2f31941f16fed82a Mon Sep 17 00:00:00 2001
 From: Jacob Keller <jacob.e.keller@intel.com>
 Date: Tue, 4 Feb 2020 15:59:50 -0800
 Subject: [PATCH] devlink: report 0 after hitting end in region read
@@ -31,12 +31,13 @@ Fixes: fdd41ec21e15 ("devlink: Return right error code in case of errors for reg
 Signed-off-by: Jacob Keller <jacob.e.keller@intel.com>
 Acked-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/devlink.c b/net/core/devlink.c
-index ca1df0ec3c97..549ee56b7a21 100644
+index 132f4b757963..599e17e9b346 100644
 --- a/net/core/devlink.c
 +++ b/net/core/devlink.c
-@@ -3986,6 +3986,12 @@ static int devlink_nl_cmd_region_read_dumpit(struct sk_buff *skb,
+@@ -3700,6 +3700,12 @@ static int devlink_nl_cmd_region_read_dumpit(struct sk_buff *skb,
  		goto out_unlock;
  	}
  

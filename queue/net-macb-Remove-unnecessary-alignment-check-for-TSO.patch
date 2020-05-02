@@ -1,4 +1,4 @@
-From 41c1ef978c8d0259c6636e6d2d854777e92650eb Mon Sep 17 00:00:00 2001
+From d74a9ede9ebd2abb83d157441f3eb2248145c975 Mon Sep 17 00:00:00 2001
 From: Harini Katakam <harini.katakam@xilinx.com>
 Date: Wed, 5 Feb 2020 18:08:11 +0530
 Subject: [PATCH] net: macb: Remove unnecessary alignment check for TSO
@@ -16,12 +16,13 @@ TCP when calculating header length.
 Fixes: 1629dd4f763c ("cadence: Add LSO support.")
 Signed-off-by: Harini Katakam <harini.katakam@xilinx.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index 7a2fe63d1136..11311923e166 100644
+index a947050c4443..cdce24e56b79 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -1791,16 +1791,14 @@ static netdev_features_t macb_features_check(struct sk_buff *skb,
+@@ -1655,16 +1655,14 @@ static netdev_features_t macb_features_check(struct sk_buff *skb,
  
  	/* Validate LSO compatibility */
  

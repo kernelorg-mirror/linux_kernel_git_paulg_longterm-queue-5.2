@@ -1,4 +1,4 @@
-From 197288d5ba8a5289f22d3aeb4fca3824bfd9b4af Mon Sep 17 00:00:00 2001
+From ac1b56d13d1c5fcf7aa117c7e4717e984a1b9035 Mon Sep 17 00:00:00 2001
 From: Luca Coelho <luciano.coelho@intel.com>
 Date: Fri, 31 Jan 2020 15:45:25 +0200
 Subject: [PATCH] iwlwifi: don't throw error when trying to remove IGTK
@@ -20,12 +20,13 @@ gracefully if the station ID is invalid.
 Cc: stable@vger.kernel.org # 4.12+
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-index 7b35f416404c..64ef3f3ba23b 100644
+index 7272d846ad87..8d042f1f4bb6 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-@@ -3320,6 +3320,10 @@ static int iwl_mvm_send_sta_igtk(struct iwl_mvm *mvm,
+@@ -3307,6 +3307,10 @@ static int iwl_mvm_send_sta_igtk(struct iwl_mvm *mvm,
  	igtk_cmd.sta_id = cpu_to_le32(sta_id);
  
  	if (remove_key) {
@@ -36,7 +37,7 @@ index 7b35f416404c..64ef3f3ba23b 100644
  		igtk_cmd.ctrl_flags |= cpu_to_le32(STA_KEY_NOT_VALID);
  	} else {
  		struct ieee80211_key_seq seq;
-@@ -3574,9 +3578,9 @@ int iwl_mvm_remove_sta_key(struct iwl_mvm *mvm,
+@@ -3561,9 +3565,9 @@ int iwl_mvm_remove_sta_key(struct iwl_mvm *mvm,
  	IWL_DEBUG_WEP(mvm, "mvm remove dynamic key: idx=%d sta=%d\n",
  		      keyconf->keyidx, sta_id);
  

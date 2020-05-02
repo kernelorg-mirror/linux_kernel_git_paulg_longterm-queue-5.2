@@ -1,4 +1,4 @@
-From 820d366736c949ffe698d3b3fe1266a91da1766d Mon Sep 17 00:00:00 2001
+From e33b3fb87fbc2db8b952c111f42d3130c3eb0baa Mon Sep 17 00:00:00 2001
 From: Jaegeuk Kim <jaegeuk@kernel.org>
 Date: Fri, 13 Dec 2019 18:32:16 -0800
 Subject: [PATCH] f2fs: free sysfs kobject
@@ -9,12 +9,13 @@ Detected kmemleak.
 
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/sysfs.c b/fs/f2fs/sysfs.c
-index 70945ceb9c0c..5963316f391a 100644
+index 729f46a3c9ee..1c2554ede908 100644
 --- a/fs/f2fs/sysfs.c
 +++ b/fs/f2fs/sysfs.c
-@@ -786,4 +786,5 @@ void f2fs_unregister_sysfs(struct f2fs_sb_info *sbi)
+@@ -732,4 +732,5 @@ void f2fs_unregister_sysfs(struct f2fs_sb_info *sbi)
  		remove_proc_entry(sbi->sb->s_id, f2fs_proc_root);
  	}
  	kobject_del(&sbi->s_kobj);

@@ -1,4 +1,4 @@
-From 780f66e59231fcf882f36c63f287252ee47cc75a Mon Sep 17 00:00:00 2001
+From a3e36b81dfd7290fd7b6167880eae72ac16d9ebd Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Mon, 17 Feb 2020 19:27:06 +0800
 Subject: [PATCH] jbd2: improve comments about freeing data buffers whose page
@@ -16,12 +16,13 @@ Suggested-by: Jan Kara <jack@suse.cz>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/commit.c b/fs/jbd2/commit.c
-index 27373f5792a4..e855d8260433 100644
+index d55c373daa80..a3a43c09a9ff 100644
 --- a/fs/jbd2/commit.c
 +++ b/fs/jbd2/commit.c
-@@ -997,9 +997,10 @@ void jbd2_journal_commit_transaction(journal_t *journal)
+@@ -995,9 +995,10 @@ void jbd2_journal_commit_transaction(journal_t *journal)
  			 * journalled data) we need to unmap buffer and clear
  			 * more bits. We also need to be careful about the check
  			 * because the data page mapping can get cleared under

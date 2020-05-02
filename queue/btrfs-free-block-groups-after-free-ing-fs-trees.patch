@@ -1,4 +1,4 @@
-From 4e19443da1941050b346f8fc4c368aa68413bc88 Mon Sep 17 00:00:00 2001
+From c221171b4a470dbc9a8cf2ce35068a52392081df Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Tue, 21 Jan 2020 09:17:06 -0500
 Subject: [PATCH] btrfs: free block groups after free'ing fs trees
@@ -20,12 +20,13 @@ CC: stable@vger.kernel.org # 4.9+
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 5ce2801f8388..aea48d6ddc0c 100644
+index 3feddd97e0c5..c7b06fd00fb4 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -4030,11 +4030,18 @@ void __cold close_ctree(struct btrfs_fs_info *fs_info)
+@@ -4034,11 +4034,18 @@ void close_ctree(struct btrfs_fs_info *fs_info)
  	invalidate_inode_pages2(fs_info->btree_inode->i_mapping);
  	btrfs_stop_all_workers(fs_info);
  

@@ -1,4 +1,4 @@
-From 10a3a3edc5b89a8cd095bc63495fb1e0f42047d9 Mon Sep 17 00:00:00 2001
+From 453258f41fd393d92016ceeb7973a08dd30b5f09 Mon Sep 17 00:00:00 2001
 From: David Sterba <dsterba@suse.com>
 Date: Wed, 5 Feb 2020 17:12:28 +0100
 Subject: [PATCH] btrfs: log message when rw remount is attempted with unclean
@@ -17,12 +17,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Anand Jain <anand.jain@oracle.com>
 Reviewed-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/super.c b/fs/btrfs/super.c
-index 0616a5434793..67c63858812a 100644
+index 2b2040f14a79..620a9b3962a8 100644
 --- a/fs/btrfs/super.c
 +++ b/fs/btrfs/super.c
-@@ -1834,6 +1834,8 @@ static int btrfs_remount(struct super_block *sb, int *flags, char *data)
+@@ -1803,6 +1803,8 @@ static int btrfs_remount(struct super_block *sb, int *flags, char *data)
  		}
  
  		if (btrfs_super_log_root(fs_info->super_copy) != 0) {

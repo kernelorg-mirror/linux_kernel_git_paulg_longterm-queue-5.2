@@ -1,4 +1,4 @@
-From 1eaebb341d2b4183d0112b76e31ccff3e1fe3092 Mon Sep 17 00:00:00 2001
+From e2d01dbbadc91c772247dd8aa4a0bbb1d7c68b2f Mon Sep 17 00:00:00 2001
 From: Nikolay Borisov <nborisov@suse.com>
 Date: Mon, 3 Jun 2019 13:06:02 +0300
 Subject: [PATCH] btrfs: Don't trim returned range based on input value in
@@ -22,9 +22,10 @@ since they were missing up until now.
 Reviewed-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: Nikolay Borisov <nborisov@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index 9591ecfaa57e..105b3d2e86f2 100644
+index 5be8b876990f..50bb700672f3 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
 @@ -1537,8 +1537,8 @@ int find_first_extent_bit(struct extent_io_tree *tree, u64 start,

@@ -1,4 +1,4 @@
-From 69503e585192fdd84b240f18a0873d20e18a2e0a Mon Sep 17 00:00:00 2001
+From 4378b0786acf856b357227d9e50b70053858006a Mon Sep 17 00:00:00 2001
 From: Vladis Dronov <vdronov@redhat.com>
 Date: Wed, 8 Jan 2020 13:53:47 +0100
 Subject: [PATCH] watchdog: fix UAF in reboot notifier handling in watchdog
@@ -69,12 +69,13 @@ Reviewed-by: Guenter Roeck <linux@roeck-us.net>
 Link: https://lore.kernel.org/r/20200108125347.6067-1-vdronov@redhat.com
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/watchdog_core.c b/drivers/watchdog/watchdog_core.c
-index 21e8085b848b..861daf4f37b2 100644
+index 62be9e52a4de..9bfeae3cc90e 100644
 --- a/drivers/watchdog/watchdog_core.c
 +++ b/drivers/watchdog/watchdog_core.c
-@@ -147,6 +147,25 @@ int watchdog_init_timeout(struct watchdog_device *wdd,
+@@ -152,6 +152,25 @@ int watchdog_init_timeout(struct watchdog_device *wdd,
  }
  EXPORT_SYMBOL_GPL(watchdog_init_timeout);
  
@@ -100,7 +101,7 @@ index 21e8085b848b..861daf4f37b2 100644
  static int watchdog_restart_notifier(struct notifier_block *nb,
  				     unsigned long action, void *data)
  {
-@@ -235,6 +254,19 @@ static int __watchdog_register_device(struct watchdog_device *wdd)
+@@ -240,6 +259,19 @@ static int __watchdog_register_device(struct watchdog_device *wdd)
  		}
  	}
  
@@ -120,7 +121,7 @@ index 21e8085b848b..861daf4f37b2 100644
  	if (wdd->ops->restart) {
  		wdd->restart_nb.notifier_call = watchdog_restart_notifier;
  
-@@ -289,6 +321,9 @@ static void __watchdog_unregister_device(struct watchdog_device *wdd)
+@@ -285,6 +317,9 @@ static void __watchdog_unregister_device(struct watchdog_device *wdd)
  	if (wdd->ops->restart)
  		unregister_restart_handler(&wdd->restart_nb);
  
@@ -131,10 +132,10 @@ index 21e8085b848b..861daf4f37b2 100644
  	ida_simple_remove(&watchdog_ida, wdd->id);
  }
 diff --git a/drivers/watchdog/watchdog_dev.c b/drivers/watchdog/watchdog_dev.c
-index 4b2a85438478..8b5c742f24e8 100644
+index ac76f36e447a..c63e9c0dc25b 100644
 --- a/drivers/watchdog/watchdog_dev.c
 +++ b/drivers/watchdog/watchdog_dev.c
-@@ -38,7 +38,6 @@
+@@ -42,7 +42,6 @@
  #include <linux/miscdevice.h>	/* For handling misc devices */
  #include <linux/module.h>	/* For module stuff/... */
  #include <linux/mutex.h>	/* For mutexes */
@@ -142,7 +143,7 @@ index 4b2a85438478..8b5c742f24e8 100644
  #include <linux/slab.h>		/* For memory functions */
  #include <linux/types.h>	/* For standard types (like size_t) */
  #include <linux/watchdog.h>	/* For watchdog specific items */
-@@ -1097,25 +1096,6 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
+@@ -1048,25 +1047,6 @@ static void watchdog_cdev_unregister(struct watchdog_device *wdd)
  	put_device(&wd_data->dev);
  }
  
@@ -168,7 +169,7 @@ index 4b2a85438478..8b5c742f24e8 100644
  /*
   *	watchdog_dev_register: register a watchdog device
   *	@wdd: watchdog device
-@@ -1134,22 +1114,8 @@ int watchdog_dev_register(struct watchdog_device *wdd)
+@@ -1085,22 +1065,8 @@ int watchdog_dev_register(struct watchdog_device *wdd)
  		return ret;
  
  	ret = watchdog_register_pretimeout(wdd);

@@ -1,4 +1,4 @@
-From 7582026f6f3588ecebd281965c8a71aff6fb6158 Mon Sep 17 00:00:00 2001
+From 2a3ca8e5514609696476c7158dc0109b5005e9ee Mon Sep 17 00:00:00 2001
 From: Abhi Das <adas@redhat.com>
 Date: Tue, 4 Feb 2020 14:14:56 -0600
 Subject: [PATCH] gfs2: fix gfs2_find_jhead that returns uninitialized jhead
@@ -18,12 +18,13 @@ Fixes: f4686c26ecc3 ("gfs2: read journal in large chunks")
 Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Abhi Das <adas@redhat.com>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/lops.c b/fs/gfs2/lops.c
-index d9431724b788..c090d5ad3f22 100644
+index 03561b83c0a2..4b39d229b200 100644
 --- a/fs/gfs2/lops.c
 +++ b/fs/gfs2/lops.c
-@@ -422,7 +422,7 @@ static bool gfs2_jhead_pg_srch(struct gfs2_jdesc *jd,
+@@ -421,7 +421,7 @@ static bool gfs2_jhead_pg_srch(struct gfs2_jdesc *jd,
  
  	for (offset = 0; offset < PAGE_SIZE; offset += sdp->sd_sb.sb_bsize) {
  		if (!__get_log_header(sdp, kaddr + offset, 0, &lh)) {

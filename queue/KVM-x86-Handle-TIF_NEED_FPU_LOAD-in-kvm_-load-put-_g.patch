@@ -1,4 +1,4 @@
-From c9aef3b85f425d1f6635382ec210ee5a7ef55d7d Mon Sep 17 00:00:00 2001
+From a4b22c68e37d494d9cd58e43c65f386e7c645bbd Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 17 Jan 2020 11:30:49 -0800
 Subject: [PATCH] KVM: x86: Handle TIF_NEED_FPU_LOAD in
@@ -18,12 +18,13 @@ Fixes: 5f409e20b7945 ("x86/fpu: Defer FPU state load until return to userspace")
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 603a1f778dbe..4b1c9d1c3786 100644
+index 1913ffa97d1b..f95ff4940a0d 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -8558,12 +8558,26 @@ static int complete_emulated_mmio(struct kvm_vcpu *vcpu)
+@@ -8330,12 +8330,26 @@ static int complete_emulated_mmio(struct kvm_vcpu *vcpu)
  	return 0;
  }
  
@@ -51,7 +52,7 @@ index 603a1f778dbe..4b1c9d1c3786 100644
  	/* PKRU is separately restored in kvm_x86_ops->run.  */
  	__copy_kernel_to_fpregs(&vcpu->arch.guest_fpu->state,
  				~XFEATURE_MASK_PKRU);
-@@ -8579,7 +8593,8 @@ static void kvm_put_guest_fpu(struct kvm_vcpu *vcpu)
+@@ -8351,7 +8365,8 @@ static void kvm_put_guest_fpu(struct kvm_vcpu *vcpu)
  {
  	fpregs_lock();
  

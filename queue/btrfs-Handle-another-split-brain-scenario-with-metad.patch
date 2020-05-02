@@ -1,4 +1,4 @@
-From 05840710149c7d1a78ea85a2db5723f706e97d8f Mon Sep 17 00:00:00 2001
+From 4d472ad9a44758b0af14ed0dc10fd6d98f4931ee Mon Sep 17 00:00:00 2001
 From: Nikolay Borisov <nborisov@suse.com>
 Date: Fri, 10 Jan 2020 14:11:34 +0200
 Subject: [PATCH] btrfs: Handle another split brain scenario with metadata uuid
@@ -29,12 +29,13 @@ Reported-by: Su Yue <Damenly_Su@gmx.com>
 Signed-off-by: Nikolay Borisov <nborisov@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index d48274451452..7a30dd8ffdb5 100644
+index 7e7d0ecc3842..8eb6178b1d16 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -710,17 +710,28 @@ static struct btrfs_fs_devices *find_fsid_changed(
+@@ -889,17 +889,28 @@ static struct btrfs_fs_devices *find_fsid_changed(
  	/*
  	 * Handles the case where scanned device is part of an fs that had
  	 * multiple successful changes of FSID but curently device didn't

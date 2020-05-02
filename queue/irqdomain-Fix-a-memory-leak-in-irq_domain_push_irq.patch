@@ -1,4 +1,4 @@
-From 0f394daef89b38d58c91118a2b08b8a1b316703b Mon Sep 17 00:00:00 2001
+From 2d2731ae1e1d7838b5a1833def134b87fb7672e3 Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Mon, 20 Jan 2020 12:35:47 +0800
 Subject: [PATCH] irqdomain: Fix a memory leak in irq_domain_push_irq()
@@ -34,12 +34,13 @@ Signed-off-by: Kevin Hao <haokexin@gmail.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200120043547.22271-1-haokexin@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/irq/irqdomain.c b/kernel/irq/irqdomain.c
-index 7a8808c8dfec..7527e5ef6fe5 100644
+index a453e229f99c..4e0801c020c9 100644
 --- a/kernel/irq/irqdomain.c
 +++ b/kernel/irq/irqdomain.c
-@@ -1476,6 +1476,7 @@ int irq_domain_push_irq(struct irq_domain *domain, int virq, void *arg)
+@@ -1457,6 +1457,7 @@ int irq_domain_push_irq(struct irq_domain *domain, int virq, void *arg)
  	if (rv) {
  		/* Restore the original irq_data. */
  		*root_irq_data = *child_irq_data;

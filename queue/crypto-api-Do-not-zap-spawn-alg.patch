@@ -1,4 +1,4 @@
-From 4f87ee118d16b4b2116a477229573ed5003b0d78 Mon Sep 17 00:00:00 2001
+From e1407664d12daac2379d0bca0f516418e1536b30 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Sat, 7 Dec 2019 22:15:17 +0800
 Subject: [PATCH] crypto: api - Do not zap spawn->alg
@@ -14,12 +14,13 @@ adding a new spawn->dead field to indicate that a spawn is going
 away.
 
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/algapi.c b/crypto/algapi.c
-index 54e844ad9364..e858946adeed 100644
+index 07ba983bf9c7..849a8312690b 100644
 --- a/crypto/algapi.c
 +++ b/crypto/algapi.c
-@@ -93,15 +93,17 @@ static struct list_head *crypto_more_spawns(struct crypto_alg *alg,
+@@ -107,15 +107,17 @@ static struct list_head *crypto_more_spawns(struct crypto_alg *alg,
  	if (!spawn)
  		return NULL;
  
@@ -43,7 +44,7 @@ index 54e844ad9364..e858946adeed 100644
  }
  
  static void crypto_remove_instance(struct crypto_instance *inst,
-@@ -160,7 +162,7 @@ void crypto_remove_spawns(struct crypto_alg *alg, struct list_head *list,
+@@ -174,7 +176,7 @@ void crypto_remove_spawns(struct crypto_alg *alg, struct list_head *list,
  			if (&inst->alg == nalg)
  				break;
  
@@ -52,7 +53,7 @@ index 54e844ad9364..e858946adeed 100644
  			spawns = &inst->alg.cra_users;
  
  			/*
-@@ -179,7 +181,7 @@ void crypto_remove_spawns(struct crypto_alg *alg, struct list_head *list,
+@@ -193,7 +195,7 @@ void crypto_remove_spawns(struct crypto_alg *alg, struct list_head *list,
  					      &secondary_spawns)));
  
  	list_for_each_entry_safe(spawn, n, &secondary_spawns, list) {
@@ -61,7 +62,7 @@ index 54e844ad9364..e858946adeed 100644
  			list_move(&spawn->list, &spawn->alg->cra_users);
  		else
  			crypto_remove_instance(spawn->inst, list);
-@@ -670,7 +672,7 @@ EXPORT_SYMBOL_GPL(crypto_grab_spawn);
+@@ -702,7 +704,7 @@ EXPORT_SYMBOL_GPL(crypto_grab_spawn);
  void crypto_drop_spawn(struct crypto_spawn *spawn)
  {
  	down_write(&crypto_alg_sem);
@@ -70,7 +71,7 @@ index 54e844ad9364..e858946adeed 100644
  		list_del(&spawn->list);
  	up_write(&crypto_alg_sem);
  }
-@@ -682,7 +684,7 @@ static struct crypto_alg *crypto_spawn_alg(struct crypto_spawn *spawn)
+@@ -714,7 +716,7 @@ static struct crypto_alg *crypto_spawn_alg(struct crypto_spawn *spawn)
  
  	down_read(&crypto_alg_sem);
  	alg = spawn->alg;
@@ -80,7 +81,7 @@ index 54e844ad9364..e858946adeed 100644
  		alg = NULL;
  	}
 diff --git a/include/crypto/algapi.h b/include/crypto/algapi.h
-index 5cd846defdd6..771a295ac755 100644
+index 743d626479ef..890329abaa5f 100644
 --- a/include/crypto/algapi.h
 +++ b/include/crypto/algapi.h
 @@ -70,6 +70,7 @@ struct crypto_spawn {

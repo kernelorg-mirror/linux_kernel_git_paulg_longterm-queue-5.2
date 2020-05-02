@@ -1,4 +1,4 @@
-From 85b8ac01a421791d66c3a458a7f83cfd173fe3fa Mon Sep 17 00:00:00 2001
+From 3d4ad3d6c35f19ea817bf1b6d98ba4a81e158d90 Mon Sep 17 00:00:00 2001
 From: Lorenz Bauer <lmb@cloudflare.com>
 Date: Fri, 7 Feb 2020 10:37:12 +0000
 Subject: [PATCH] bpf, sockmap: Check update requirements after locking
@@ -28,12 +28,13 @@ Signed-off-by: Lorenz Bauer <lmb@cloudflare.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Reviewed-by: Jakub Sitnicki <jakub@cloudflare.com>
 Link: https://lore.kernel.org/bpf/20200207103713.28175-1-lmb@cloudflare.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index 8998e356f423..36a2433e183f 100644
+index 53bf40ecc884..45c09b87092e 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -416,14 +416,16 @@ static int sock_map_update_elem(struct bpf_map *map, void *key,
+@@ -422,14 +422,16 @@ static int sock_map_update_elem(struct bpf_map *map, void *key,
  		ret = -EINVAL;
  		goto out;
  	}
@@ -53,7 +54,7 @@ index 8998e356f423..36a2433e183f 100644
  	sock_map_sk_release(sk);
  out:
  	fput(sock->file);
-@@ -739,14 +741,16 @@ static int sock_hash_update_elem(struct bpf_map *map, void *key,
+@@ -745,14 +747,16 @@ static int sock_hash_update_elem(struct bpf_map *map, void *key,
  		ret = -EINVAL;
  		goto out;
  	}

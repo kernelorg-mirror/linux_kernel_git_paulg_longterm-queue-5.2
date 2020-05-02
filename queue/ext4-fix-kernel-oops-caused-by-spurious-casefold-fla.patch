@@ -1,4 +1,4 @@
-From 6456ca6520ab6c9aec589b4640169cd6da378c68 Mon Sep 17 00:00:00 2001
+From 8f955bdf8e3aedf9d60a64d5e7409354c13dadf4 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Tue, 3 Sep 2019 01:43:17 -0400
 Subject: [PATCH] ext4: fix kernel oops caused by spurious casefold flag
@@ -13,12 +13,13 @@ casefold flag when the casefold feature is not enable will cause the
 file system to be declared corrupted.
 
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/dir.c b/fs/ext4/dir.c
-index 86054f31fe4d..9fdd2b269d61 100644
+index 0dd7e67d572e..2770af6d06b1 100644
 --- a/fs/ext4/dir.c
 +++ b/fs/ext4/dir.c
-@@ -668,14 +668,15 @@ static int ext4_d_compare(const struct dentry *dentry, unsigned int len,
+@@ -671,14 +671,15 @@ static int ext4_d_compare(const struct dentry *dentry, unsigned int len,
  			  const char *str, const struct qstr *name)
  {
  	struct qstr qstr = {.name = str, .len = len };
@@ -36,7 +37,7 @@ index 86054f31fe4d..9fdd2b269d61 100644
  }
  
  static int ext4_d_hash(const struct dentry *dentry, struct qstr *str)
-@@ -685,7 +686,7 @@ static int ext4_d_hash(const struct dentry *dentry, struct qstr *str)
+@@ -688,7 +689,7 @@ static int ext4_d_hash(const struct dentry *dentry, struct qstr *str)
  	unsigned char *norm;
  	int len, ret = 0;
  
@@ -59,10 +60,10 @@ index d358bfcb6b3f..3e133793a5a3 100644
  		if (!buff)
  			return -ENOMEM;
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index e567f0229d4e..4e271b509af1 100644
+index 3092b2ef0614..83a25d4244c6 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -5067,6 +5067,9 @@ struct inode *__ext4_iget(struct super_block *sb, unsigned long ino,
+@@ -5137,6 +5137,9 @@ struct inode *__ext4_iget(struct super_block *sb, unsigned long ino,
  				 "iget: bogus i_mode (%o)", inode->i_mode);
  		goto bad_inode;
  	}
@@ -73,10 +74,10 @@ index e567f0229d4e..4e271b509af1 100644
  
  	unlock_new_inode(inode);
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index 129029534075..a427d2031a8d 100644
+index 8d2935e9de30..8c4128a45359 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -1312,7 +1312,7 @@ void ext4_fname_setup_ci_filename(struct inode *dir, const struct qstr *iname,
+@@ -1311,7 +1311,7 @@ void ext4_fname_setup_ci_filename(struct inode *dir, const struct qstr *iname,
  {
  	int len;
  
@@ -85,7 +86,7 @@ index 129029534075..a427d2031a8d 100644
  		cf_name->name = NULL;
  		return;
  	}
-@@ -2183,7 +2183,7 @@ static int ext4_add_entry(handle_t *handle, struct dentry *dentry,
+@@ -2192,7 +2192,7 @@ static int ext4_add_entry(handle_t *handle, struct dentry *dentry,
  
  #ifdef CONFIG_UNICODE
  	if (ext4_has_strict_mode(sbi) && IS_CASEFOLDED(dir) &&

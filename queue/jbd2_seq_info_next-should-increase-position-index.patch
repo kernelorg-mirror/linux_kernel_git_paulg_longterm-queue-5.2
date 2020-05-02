@@ -1,4 +1,4 @@
-From 1a8e9cf40c9a6a2e40b1e924b13ed303aeea4418 Mon Sep 17 00:00:00 2001
+From 14ddbb711759ee54a1fee18180a48defb2074f00 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Thu, 23 Jan 2020 12:05:10 +0300
 Subject: [PATCH] jbd2_seq_info_next should increase position index
@@ -19,12 +19,13 @@ Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/d13805e5-695e-8ac3-b678-26ca2313629f@virtuozzo.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/journal.c b/fs/jbd2/journal.c
-index 1c61491fd86f..5f9edb12f11a 100644
+index e0382067c824..057e9cacab14 100644
 --- a/fs/jbd2/journal.c
 +++ b/fs/jbd2/journal.c
-@@ -982,6 +982,7 @@ static void *jbd2_seq_info_start(struct seq_file *seq, loff_t *pos)
+@@ -986,6 +986,7 @@ static void *jbd2_seq_info_start(struct seq_file *seq, loff_t *pos)
  
  static void *jbd2_seq_info_next(struct seq_file *seq, void *v, loff_t *pos)
  {

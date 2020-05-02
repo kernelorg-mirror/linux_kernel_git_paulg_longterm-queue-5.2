@@ -1,4 +1,4 @@
-From 8c58be34494b7f1b2adb446e2d8beeb90e5de65b Mon Sep 17 00:00:00 2001
+From d400ef89d8b06ecfbd412c480d24d3b367458b6f Mon Sep 17 00:00:00 2001
 From: Eric Auger <eric.auger@redhat.com>
 Date: Fri, 13 Dec 2019 10:42:37 +0100
 Subject: [PATCH] KVM: arm/arm64: vgic-its: Fix restoration of unmapped
@@ -17,12 +17,13 @@ Signed-off-by: Eric Auger <eric.auger@redhat.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Reviewed-by: Zenghui Yu <yuzenghui@huawei.com>
 Link: https://lore.kernel.org/r/20191213094237.19627-1-eric.auger@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/vgic/vgic-its.c b/virt/kvm/arm/vgic/vgic-its.c
-index 98c7360d9fb7..17920d1b350a 100644
+index 482036612adf..21a18ad58e7e 100644
 --- a/virt/kvm/arm/vgic/vgic-its.c
 +++ b/virt/kvm/arm/vgic/vgic-its.c
-@@ -2475,7 +2475,8 @@ static int vgic_its_restore_cte(struct vgic_its *its, gpa_t gpa, int esz)
+@@ -2265,7 +2265,8 @@ static int vgic_its_restore_cte(struct vgic_its *its, gpa_t gpa, int esz)
  	target_addr = (u32)(val >> KVM_ITS_CTE_RDBASE_SHIFT);
  	coll_id = val & KVM_ITS_CTE_ICID_MASK;
  

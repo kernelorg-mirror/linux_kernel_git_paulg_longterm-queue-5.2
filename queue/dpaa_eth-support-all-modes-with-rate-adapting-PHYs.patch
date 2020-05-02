@@ -1,4 +1,4 @@
-From 73a21fa817f0cc8022dc6226250a86bca727a56d Mon Sep 17 00:00:00 2001
+From 3bd2ad911f19692b4573472c578594942179c8f2 Mon Sep 17 00:00:00 2001
 From: Madalin Bucur <madalin.bucur@oss.nxp.com>
 Date: Tue, 4 Feb 2020 12:08:58 +0200
 Subject: [PATCH] dpaa_eth: support all modes with rate adapting PHYs
@@ -23,12 +23,13 @@ Reported-by: Mian Yousaf Kaukab <ykaukab@suse.de>
 Signed-off-by: Madalin Bucur <madalin.bucur@oss.nxp.com>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c b/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
-index 09dbcd819d84..fd93d542f497 100644
+index cb1694478745..2ee645d5e4bd 100644
 --- a/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
 +++ b/drivers/net/ethernet/freescale/dpaa/dpaa_eth.c
-@@ -2453,6 +2453,9 @@ static void dpaa_adjust_link(struct net_device *net_dev)
+@@ -2483,6 +2483,9 @@ static void dpaa_adjust_link(struct net_device *net_dev)
  	mac_dev->adjust_link(mac_dev);
  }
  
@@ -38,7 +39,7 @@ index 09dbcd819d84..fd93d542f497 100644
  static int dpaa_phy_init(struct net_device *net_dev)
  {
  	__ETHTOOL_DECLARE_LINK_MODE_MASK(mask) = { 0, };
-@@ -2471,9 +2474,14 @@ static int dpaa_phy_init(struct net_device *net_dev)
+@@ -2501,9 +2504,14 @@ static int dpaa_phy_init(struct net_device *net_dev)
  		return -ENODEV;
  	}
  

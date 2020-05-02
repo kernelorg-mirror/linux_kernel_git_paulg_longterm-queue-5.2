@@ -1,4 +1,4 @@
-From 2bbb3375d967155bccc86a5887d4a6e29c56b683 Mon Sep 17 00:00:00 2001
+From 1c6f7381b6a4731d613c41354c26af8460ec741c Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Wed, 11 Dec 2019 10:50:11 +0800
 Subject: [PATCH] crypto: api - fix unexpectedly getting generic implementation
@@ -31,12 +31,13 @@ Reported-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 Reviewed-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/algapi.c b/crypto/algapi.c
-index cd643e294664..9589b3f0041b 100644
+index b679ce675289..a34baf66cff6 100644
 --- a/crypto/algapi.c
 +++ b/crypto/algapi.c
-@@ -284,6 +284,7 @@ void crypto_alg_tested(const char *name, int err)
+@@ -271,6 +271,7 @@ void crypto_alg_tested(const char *name, int err)
  	struct crypto_alg *alg;
  	struct crypto_alg *q;
  	LIST_HEAD(list);
@@ -44,7 +45,7 @@ index cd643e294664..9589b3f0041b 100644
  
  	down_write(&crypto_alg_sem);
  	list_for_each_entry(q, &crypto_alg_list, cra_list) {
-@@ -307,6 +308,21 @@ found:
+@@ -294,6 +295,21 @@ void crypto_alg_tested(const char *name, int err)
  
  	alg->cra_flags |= CRYPTO_ALG_TESTED;
  
@@ -66,7 +67,7 @@ index cd643e294664..9589b3f0041b 100644
  	list_for_each_entry(q, &crypto_alg_list, cra_list) {
  		if (q == alg)
  			continue;
-@@ -330,10 +346,12 @@ found:
+@@ -317,10 +333,12 @@ void crypto_alg_tested(const char *name, int err)
  				continue;
  			if ((q->cra_flags ^ alg->cra_flags) & larval->mask)
  				continue;
@@ -83,7 +84,7 @@ index cd643e294664..9589b3f0041b 100644
  		}
  
 diff --git a/crypto/api.c b/crypto/api.c
-index 676d54ffada8..7d71a9b10e5f 100644
+index d8ba54142620..9f99d0e70384 100644
 --- a/crypto/api.c
 +++ b/crypto/api.c
 @@ -97,7 +97,7 @@ static void crypto_larval_destroy(struct crypto_alg *alg)

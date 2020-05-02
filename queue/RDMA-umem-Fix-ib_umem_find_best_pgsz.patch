@@ -1,4 +1,4 @@
-From 36798d5ae1af62e830c5e045b2e41ce038690c61 Mon Sep 17 00:00:00 2001
+From 0ef87c84455f409856528cc309e42e6e1dd560b8 Mon Sep 17 00:00:00 2001
 From: Artemy Kovalyov <artemyko@mellanox.com>
 Date: Tue, 28 Jan 2020 15:56:12 +0200
 Subject: [PATCH] RDMA/umem: Fix ib_umem_find_best_pgsz()
@@ -16,12 +16,13 @@ Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Tested-by: Gal Pressman <galpress@amazon.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/umem.c b/drivers/infiniband/core/umem.c
-index 146f98fbf22b..ac4738d2e0dd 100644
+index e7ea819fcb11..b9f1dfb2a37a 100644
 --- a/drivers/infiniband/core/umem.c
 +++ b/drivers/infiniband/core/umem.c
-@@ -166,10 +166,13 @@ unsigned long ib_umem_find_best_pgsz(struct ib_umem *umem,
+@@ -168,10 +168,13 @@ unsigned long ib_umem_find_best_pgsz(struct ib_umem *umem,
  		 * for any address.
  		 */
  		mask |= (sg_dma_address(sg) + pgoff) ^ va;

@@ -1,4 +1,4 @@
-From 5b74d1d16e2f5753fcbdecd6771b2d8370dda414 Mon Sep 17 00:00:00 2001
+From f86e35424e86955f21b362ad830452a6064c3569 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Tue, 10 Dec 2019 10:57:51 +0100
 Subject: [PATCH] ACPI / battery: Use design-cap for capacity calculations if
@@ -25,9 +25,10 @@ Fixes: b41901a2cf06 ("ACPI / battery: Do not export energy_full[_design] on devi
 Cc: 4.19+ <stable@vger.kernel.org> # 4.19+
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/battery.c b/drivers/acpi/battery.c
-index 0862d38e51fa..85a6c3c3631c 100644
+index 9c0d7c577cb9..6132401f27d7 100644
 --- a/drivers/acpi/battery.c
 +++ b/drivers/acpi/battery.c
 @@ -217,7 +217,7 @@ static int acpi_battery_get_property(struct power_supply *psy,

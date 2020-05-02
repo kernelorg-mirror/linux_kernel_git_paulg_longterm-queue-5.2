@@ -1,4 +1,4 @@
-From 66061740f1a487f4ed54fde75e724709f805da53 Mon Sep 17 00:00:00 2001
+From 6d68375f52218c99a3c1e9ab9a4ff2cff535feb6 Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:53 -0800
 Subject: [PATCH] KVM: x86: Protect pmu_intel.c from Spectre-v1/L1TF attacks
@@ -20,12 +20,13 @@ Reviewed-by: Andrew Honig <ahonig@google.com>
 Cc: stable@vger.kernel.org
 Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/pmu_intel.c b/arch/x86/kvm/vmx/pmu_intel.c
-index 7023138b1cb0..34a3a17bb6d7 100644
+index 68d231d49c7a..cb3d9872a88d 100644
 --- a/arch/x86/kvm/vmx/pmu_intel.c
 +++ b/arch/x86/kvm/vmx/pmu_intel.c
-@@ -86,10 +86,14 @@ static unsigned intel_find_arch_event(struct kvm_pmu *pmu,
+@@ -84,10 +84,14 @@ static unsigned intel_find_arch_event(struct kvm_pmu *pmu,
  
  static unsigned intel_find_fixed_event(int idx)
  {
@@ -42,7 +43,7 @@ index 7023138b1cb0..34a3a17bb6d7 100644
  }
  
  /* check if a PMC is enabled by comparing it with globl_ctrl bits. */
-@@ -130,16 +134,20 @@ static struct kvm_pmc *intel_rdpmc_ecx_to_pmc(struct kvm_vcpu *vcpu,
+@@ -128,16 +132,20 @@ static struct kvm_pmc *intel_msr_idx_to_pmc(struct kvm_vcpu *vcpu,
  	struct kvm_pmu *pmu = vcpu_to_pmu(vcpu);
  	bool fixed = idx & (1u << 30);
  	struct kvm_pmc *counters;

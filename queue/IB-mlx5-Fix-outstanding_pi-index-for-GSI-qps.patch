@@ -1,4 +1,4 @@
-From b5671afe5e39ed71e94eae788bacdcceec69db09 Mon Sep 17 00:00:00 2001
+From 7ecc829ce0ab9429d0a9fd9dde5037e83d593142 Mon Sep 17 00:00:00 2001
 From: Prabhath Sajeepa <psajeepa@purestorage.com>
 Date: Thu, 12 Dec 2019 17:11:29 -0700
 Subject: [PATCH] IB/mlx5: Fix outstanding_pi index for GSI qps
@@ -18,9 +18,10 @@ Link: https://lore.kernel.org/r/1576195889-23527-1-git-send-email-psajeepa@pures
 Signed-off-by: Prabhath Sajeepa <psajeepa@purestorage.com>
 Acked-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/gsi.c b/drivers/infiniband/hw/mlx5/gsi.c
-index ac4d8d1b9a07..1ae6fd95acaa 100644
+index 4950df3f71b6..5c73c0a790fa 100644
 --- a/drivers/infiniband/hw/mlx5/gsi.c
 +++ b/drivers/infiniband/hw/mlx5/gsi.c
 @@ -507,8 +507,7 @@ int mlx5_ib_gsi_post_send(struct ib_qp *qp, const struct ib_send_wr *wr,

@@ -1,4 +1,4 @@
-From 5c83e8ec4d51ac4cc58482ed04297e6882b32a09 Mon Sep 17 00:00:00 2001
+From 89f579b0b263bfe41dc27ea4ae3b5b3f576ac90e Mon Sep 17 00:00:00 2001
 From: Ofir Drang <ofir.drang@arm.com>
 Date: Thu, 16 Jan 2020 12:14:42 +0200
 Subject: [PATCH] crypto: ccree - fix FDE descriptor sequence
@@ -11,12 +11,13 @@ that the the XEX key will be loaded after Key1.
 Signed-off-by: Ofir Drang <ofir.drang@arm.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccree/cc_cipher.c b/drivers/crypto/ccree/cc_cipher.c
-index 03aa4fb8e6cb..7d6252d892d7 100644
+index 5b58226ea24d..67ac87d25aea 100644
 --- a/drivers/crypto/ccree/cc_cipher.c
 +++ b/drivers/crypto/ccree/cc_cipher.c
-@@ -520,6 +520,7 @@ static void cc_setup_readiv_desc(struct crypto_tfm *tfm,
+@@ -534,6 +534,7 @@ static void cc_setup_readiv_desc(struct crypto_tfm *tfm,
  	}
  }
  
@@ -24,7 +25,7 @@ index 03aa4fb8e6cb..7d6252d892d7 100644
  static void cc_setup_state_desc(struct crypto_tfm *tfm,
  				 struct cipher_req_ctx *req_ctx,
  				 unsigned int ivsize, unsigned int nbytes,
-@@ -531,8 +532,6 @@ static void cc_setup_state_desc(struct crypto_tfm *tfm,
+@@ -545,8 +546,6 @@ static void cc_setup_state_desc(struct crypto_tfm *tfm,
  	int cipher_mode = ctx_p->cipher_mode;
  	int flow_mode = ctx_p->flow_mode;
  	int direction = req_ctx->gen_ctx.op_type;
@@ -33,7 +34,7 @@ index 03aa4fb8e6cb..7d6252d892d7 100644
  	dma_addr_t iv_dma_addr = req_ctx->gen_ctx.iv_dma_addr;
  	unsigned int du_size = nbytes;
  
-@@ -568,6 +567,47 @@ static void cc_setup_state_desc(struct crypto_tfm *tfm,
+@@ -582,6 +581,47 @@ static void cc_setup_state_desc(struct crypto_tfm *tfm,
  	case DRV_CIPHER_XTS:
  	case DRV_CIPHER_ESSIV:
  	case DRV_CIPHER_BITLOCKER:
@@ -81,7 +82,7 @@ index 03aa4fb8e6cb..7d6252d892d7 100644
  		/* load XEX key */
  		hw_desc_init(&desc[*seq_size]);
  		set_cipher_mode(&desc[*seq_size], cipher_mode);
-@@ -877,12 +917,14 @@ static int cc_cipher_process(struct skcipher_request *req,
+@@ -892,12 +932,14 @@ static int cc_cipher_process(struct skcipher_request *req,
  
  	/* STAT_PHASE_2: Create sequence */
  

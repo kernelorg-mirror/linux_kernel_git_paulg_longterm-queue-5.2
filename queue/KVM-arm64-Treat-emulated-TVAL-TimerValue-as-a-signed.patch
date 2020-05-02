@@ -1,4 +1,4 @@
-From 4a267aa707953a9a73d1f5dc7f894dd9024a92be Mon Sep 17 00:00:00 2001
+From 0fd514412641bfb951e5b834ad2e55e06778ba33 Mon Sep 17 00:00:00 2001
 From: Alexandru Elisei <alexandru.elisei@arm.com>
 Date: Mon, 27 Jan 2020 10:36:52 +0000
 Subject: [PATCH] KVM: arm64: Treat emulated TVAL TimerValue as a signed 32-bit
@@ -29,9 +29,10 @@ Signed-off-by: Alexandru Elisei <alexandru.elisei@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Fixes: 8fa761624871 ("KVM: arm/arm64: arch_timer: Fix CNTP_TVAL calculation")
 Link: https://lore.kernel.org/r/20200127103652.2326-1-alexandru.elisei@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/arch_timer.c b/virt/kvm/arm/arch_timer.c
-index f182b2380345..c6c2a9dde00c 100644
+index 1be486d5d7cb..ca90c0974ae8 100644
 --- a/virt/kvm/arm/arch_timer.c
 +++ b/virt/kvm/arm/arch_timer.c
 @@ -805,6 +805,7 @@ static u64 kvm_arm_timer_read(struct kvm_vcpu *vcpu,

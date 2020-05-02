@@ -1,4 +1,4 @@
-From 7559950aef1ab8792c50797c6c5c7c5150a02460 Mon Sep 17 00:00:00 2001
+From 1fe5277781e90930537fe5fb0eefaf7c018863cf Mon Sep 17 00:00:00 2001
 From: Suzuki K Poulose <suzuki.poulose@arm.com>
 Date: Mon, 13 Jan 2020 23:30:20 +0000
 Subject: [PATCH] arm64: cpufeature: Set the FP/SIMD compat HWCAP bits properly
@@ -19,9 +19,10 @@ Reviewed-by: Ard Biesheuvel <ardb@kernel.org>
 Reviewed-by: Catalin Marinas <catalin.marinas@arm.com>
 Signed-off-by: Suzuki K Poulose <suzuki.poulose@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/cpufeature.c b/arch/arm64/kernel/cpufeature.c
-index 2fc9f18e2d2d..c008164b0848 100644
+index 751db3ea9fdd..0a3e9c6b9d3c 100644
 --- a/arch/arm64/kernel/cpufeature.c
 +++ b/arch/arm64/kernel/cpufeature.c
 @@ -32,9 +32,7 @@ static unsigned long elf_hwcap __read_mostly;
@@ -35,7 +36,7 @@ index 2fc9f18e2d2d..c008164b0848 100644
  				 COMPAT_HWCAP_LPAE)
  unsigned int compat_elf_hwcap __read_mostly = COMPAT_ELF_HWCAP_DEFAULT;
  unsigned int compat_elf_hwcap2 __read_mostly;
-@@ -1597,6 +1595,12 @@ static const struct arm64_cpu_capabilities arm64_features[] = {
+@@ -1589,6 +1587,12 @@ static const struct arm64_cpu_capabilities arm64_features[] = {
  		.match_list = list,						\
  	}
  
@@ -48,7 +49,7 @@ index 2fc9f18e2d2d..c008164b0848 100644
  #ifdef CONFIG_ARM64_PTR_AUTH
  static const struct arm64_cpu_capabilities ptr_auth_hwcap_addr_matches[] = {
  	{
-@@ -1670,8 +1674,35 @@ static const struct arm64_cpu_capabilities arm64_elf_hwcaps[] = {
+@@ -1660,8 +1664,35 @@ static const struct arm64_cpu_capabilities arm64_elf_hwcaps[] = {
  	{},
  };
  

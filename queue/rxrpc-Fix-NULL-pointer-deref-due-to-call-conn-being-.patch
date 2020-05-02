@@ -1,4 +1,4 @@
-From 241cfa32013104b1817638d693bd1c7bab18af46 Mon Sep 17 00:00:00 2001
+From 71ad8f1c1186c6053c11f9a25d633e0ddf14a0cf Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 30 Jan 2020 21:50:36 +0000
 Subject: [PATCH] rxrpc: Fix NULL pointer deref due to call->conn being cleared
@@ -19,6 +19,7 @@ checked and a ref taken under spinlock as this is now redundant.
 
 Fixes: 8d94aa381dab ("rxrpc: Calls shouldn't hold socket refs")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
 index a4b4cee73e6c..2a6eacc1e479 100644

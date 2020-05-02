@@ -1,4 +1,4 @@
-From a425372e733177eb0779748956bc16c85167af48 Mon Sep 17 00:00:00 2001
+From a78de277195f3f8566846f152580c1cb32d1a33c Mon Sep 17 00:00:00 2001
 From: Mark Rutland <mark.rutland@arm.com>
 Date: Wed, 8 Jan 2020 13:43:22 +0000
 Subject: [PATCH] KVM: arm64: Correct PSTATE on exception entry
@@ -23,9 +23,10 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Reviewed-by: Alexandru Elisei <alexandru.elisei@arm.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200108134324.46500-2-mark.rutland@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/uapi/asm/ptrace.h b/arch/arm64/include/uapi/asm/ptrace.h
-index 7ed9294e2004..d1bb5b69f1ce 100644
+index e932284993d4..b1296c839a3e 100644
 --- a/arch/arm64/include/uapi/asm/ptrace.h
 +++ b/arch/arm64/include/uapi/asm/ptrace.h
 @@ -49,6 +49,7 @@
@@ -37,7 +38,7 @@ index 7ed9294e2004..d1bb5b69f1ce 100644
  #define PSR_C_BIT	0x20000000
  #define PSR_Z_BIT	0x40000000
 diff --git a/arch/arm64/kvm/inject_fault.c b/arch/arm64/kvm/inject_fault.c
-index ccdb6a051ab2..6aafc2825c1c 100644
+index a9d25a305af5..a364a4ad5479 100644
 --- a/arch/arm64/kvm/inject_fault.c
 +++ b/arch/arm64/kvm/inject_fault.c
 @@ -14,9 +14,6 @@

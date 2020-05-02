@@ -1,4 +1,4 @@
-From 0552e05fdfea191a2cf3a0abd33574b5ef9ca818 Mon Sep 17 00:00:00 2001
+From 70212c496a23b88c40a7fc8a864251b446deae4c Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Thu, 23 Jan 2020 00:11:24 +0100
 Subject: [PATCH] PM: core: Fix handling of devices deleted during system-wide
@@ -40,9 +40,10 @@ Reported-by: Chanho Min <chanho.min@lge.com>
 Cc: All applicable <stable@vger.kernel.org>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Acked-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
-index 134a8af51511..0e99a760aebd 100644
+index dcfc0a36c8f7..3f53ca20d634 100644
 --- a/drivers/base/power/main.c
 +++ b/drivers/base/power/main.c
 @@ -273,10 +273,38 @@ static void dpm_wait_for_suppliers(struct device *dev, bool async)
@@ -86,7 +87,7 @@ index 134a8af51511..0e99a760aebd 100644
  }
  
  static void dpm_wait_for_consumers(struct device *dev, bool async)
-@@ -621,7 +649,8 @@ static int device_resume_noirq(struct device *dev, pm_message_t state, bool asyn
+@@ -636,7 +664,8 @@ static int device_resume_noirq(struct device *dev, pm_message_t state, bool asyn
  	if (!dev->power.is_noirq_suspended)
  		goto Out;
  
@@ -96,7 +97,7 @@ index 134a8af51511..0e99a760aebd 100644
  
  	skip_resume = dev_pm_may_skip_resume(dev);
  
-@@ -829,7 +858,8 @@ static int device_resume_early(struct device *dev, pm_message_t state, bool asyn
+@@ -845,7 +874,8 @@ static int device_resume_early(struct device *dev, pm_message_t state, bool asyn
  	if (!dev->power.is_late_suspended)
  		goto Out;
  
@@ -106,7 +107,7 @@ index 134a8af51511..0e99a760aebd 100644
  
  	callback = dpm_subsys_resume_early_cb(dev, state, &info);
  
-@@ -944,7 +974,9 @@ static int device_resume(struct device *dev, pm_message_t state, bool async)
+@@ -960,7 +990,9 @@ static int device_resume(struct device *dev, pm_message_t state, bool async)
  		goto Complete;
  	}
  

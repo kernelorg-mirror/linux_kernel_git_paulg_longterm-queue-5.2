@@ -1,4 +1,4 @@
-From 0d0d9a388a858e271bb70e71e99e7fe2a6fd6f64 Mon Sep 17 00:00:00 2001
+From 4f535fa783fa08e7f60c7733111aa83cbf64746d Mon Sep 17 00:00:00 2001
 From: Ridge Kennedy <ridge.kennedy@alliedtelesis.co.nz>
 Date: Tue, 4 Feb 2020 12:24:00 +1300
 Subject: [PATCH] l2tp: Allow duplicate session creation with UDP
@@ -21,12 +21,13 @@ Fixes: dbdbc73b4478 ("l2tp: fix duplicate session creation")
 Signed-off-by: Ridge Kennedy <ridge.kennedy@alliedtelesis.co.nz>
 Acked-by: James Chapman <jchapman@katalix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/l2tp/l2tp_core.c b/net/l2tp/l2tp_core.c
-index c99223cb3338..fcb53ed1c4fb 100644
+index 105e5a7092e7..f5648c4e44c5 100644
 --- a/net/l2tp/l2tp_core.c
 +++ b/net/l2tp/l2tp_core.c
-@@ -320,8 +320,13 @@ int l2tp_session_register(struct l2tp_session *session,
+@@ -322,8 +322,13 @@ int l2tp_session_register(struct l2tp_session *session,
  
  		spin_lock_bh(&pn->l2tp_session_hlist_lock);
  

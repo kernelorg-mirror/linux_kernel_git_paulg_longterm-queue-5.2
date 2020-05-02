@@ -1,4 +1,4 @@
-From ea660ad7c1c476fd6e5e3b17780d47159db71dea Mon Sep 17 00:00:00 2001
+From f8124b7738873357266bd0a9eaa5df1871147cd3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?H=C3=A5kon=20Bugge?= <haakon.bugge@oracle.com>
 Date: Thu, 23 Jan 2020 16:55:21 +0100
 Subject: [PATCH] IB/mlx4: Fix leak in id_map_find_del
@@ -60,12 +60,13 @@ Signed-off-by: Manjunath Patil <manjunath.b.patil@oracle.com>
 Reviewed-by: Rama Nichanamatlu <rama.nichanamatlu@oracle.com>
 Reviewed-by: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx4/cm.c b/drivers/infiniband/hw/mlx4/cm.c
 index ecd6cadd529a..b591861934b3 100644
 --- a/drivers/infiniband/hw/mlx4/cm.c
 +++ b/drivers/infiniband/hw/mlx4/cm.c
-@@ -186,23 +186,6 @@ out:
+@@ -186,23 +186,6 @@ static void id_map_ent_timeout(struct work_struct *work)
  	kfree(ent);
  }
  
@@ -98,7 +99,7 @@ index ecd6cadd529a..b591861934b3 100644
  		id->scheduled_delete = 1;
  		schedule_delayed_work(&id->timeout, CM_CLEANUP_CACHE_TIMEOUT);
  	}
-@@ -341,9 +324,6 @@ cont:
+@@ -341,9 +324,6 @@ int mlx4_ib_multiplex_cm_handler(struct ib_device *ibdev, int port, int slave_id
  
  	if (mad->mad_hdr.attr_id == CM_DREQ_ATTR_ID)
  		schedule_delayed(ibdev, id);

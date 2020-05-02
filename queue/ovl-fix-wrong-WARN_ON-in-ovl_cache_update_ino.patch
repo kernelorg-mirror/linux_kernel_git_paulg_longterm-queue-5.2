@@ -1,4 +1,4 @@
-From 4c37e71b713ecffe81f8e6273c6835e54306d412 Mon Sep 17 00:00:00 2001
+From 30c9c8ce24684add1f2efe2c3f6fb585ac4adb0e Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Sun, 22 Dec 2019 22:47:54 +0200
 Subject: [PATCH] ovl: fix wrong WARN_ON() in ovl_cache_update_ino()
@@ -16,12 +16,13 @@ Fixes: adbf4f7ea834 ("ovl: consistent d_ino for non-samefs with xino")
 Cc: <stable@vger.kernel.org> # v4.17+
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/overlayfs/readdir.c b/fs/overlayfs/readdir.c
 index 47a91c9733a5..7255e6a5838f 100644
 --- a/fs/overlayfs/readdir.c
 +++ b/fs/overlayfs/readdir.c
-@@ -504,7 +504,13 @@ get:
+@@ -504,7 +504,13 @@ static int ovl_cache_update_ino(struct path *path, struct ovl_cache_entry *p)
  		if (err)
  			goto fail;
  

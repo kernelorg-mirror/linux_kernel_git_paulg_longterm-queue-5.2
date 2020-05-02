@@ -1,4 +1,4 @@
-From 5984fabb6e82d9ab4e6305cb99694c85d46de8ae Mon Sep 17 00:00:00 2001
+From a297a8665167243a392d6bb967178508fff9fbfc Mon Sep 17 00:00:00 2001
 From: Yang Shi <yang.shi@linux.alibaba.com>
 Date: Thu, 30 Jan 2020 22:11:24 -0800
 Subject: [PATCH] mm: move_pages: report the number of non-attempted pages
@@ -40,12 +40,13 @@ Reviewed-by: Wei Yang <richardw.yang@linux.intel.com>
 Cc: <stable@vger.kernel.org>    [4.17+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/migrate.c b/mm/migrate.c
-index 430fdccc733e..b3b5d3bf0aab 100644
+index 812c18c48704..8631d8d3730c 100644
 --- a/mm/migrate.c
 +++ b/mm/migrate.c
-@@ -1627,8 +1627,19 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
+@@ -1637,8 +1637,19 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
  			start = i;
  		} else if (node != current_node) {
  			err = do_move_pages_to_node(mm, &pagelist, current_node);
@@ -66,7 +67,7 @@ index 430fdccc733e..b3b5d3bf0aab 100644
  			err = store_status(status, start, current_node, i - start);
  			if (err)
  				goto out;
-@@ -1659,8 +1670,11 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
+@@ -1669,8 +1680,11 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
  			goto out_flush;
  
  		err = do_move_pages_to_node(mm, &pagelist, current_node);
@@ -79,7 +80,7 @@ index 430fdccc733e..b3b5d3bf0aab 100644
  		if (i > start) {
  			err = store_status(status, start, current_node, i - start);
  			if (err)
-@@ -1674,6 +1688,13 @@ out_flush:
+@@ -1684,6 +1698,13 @@ static int do_pages_move(struct mm_struct *mm, nodemask_t task_nodes,
  
  	/* Make sure we do not overwrite the existing error */
  	err1 = do_move_pages_to_node(mm, &pagelist, current_node);

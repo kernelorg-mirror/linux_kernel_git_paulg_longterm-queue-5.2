@@ -1,4 +1,4 @@
-From ec772f01307a2c06ebf6cdd221e6b518a71ddae7 Mon Sep 17 00:00:00 2001
+From 1e3ffe05a462e72db16df6f8677147ce419c2645 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Thu, 23 Jan 2020 20:12:34 -0800
 Subject: [PATCH] ext4: fix race conditions in ->d_compare() and ->d_hash()
@@ -40,9 +40,10 @@ Cc: <stable@vger.kernel.org> # v5.2+
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Link: https://lore.kernel.org/r/20200124041234.159740-1-ebiggers@kernel.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/dir.c b/fs/ext4/dir.c
-index 8964778aabef..0129d1462988 100644
+index 2770af6d06b1..37081ffb8952 100644
 --- a/fs/ext4/dir.c
 +++ b/fs/ext4/dir.c
 @@ -671,9 +671,11 @@ static int ext4_d_compare(const struct dentry *dentry, unsigned int len,

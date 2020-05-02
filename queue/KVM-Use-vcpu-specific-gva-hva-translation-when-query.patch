@@ -1,4 +1,4 @@
-From df2b063102b2712f69a7d090ad02c487097afd13 Mon Sep 17 00:00:00 2001
+From 2b93f62e75e794eac9a24e40df01835a4847177c Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Wed, 8 Jan 2020 12:24:37 -0800
 Subject: [PATCH] KVM: Use vcpu-specific gva->hva translation when querying
@@ -13,6 +13,7 @@ Fixes: 54bf36aac520 ("KVM: x86: use vcpu-specific functions to read/write/transl
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_xive_native.c b/arch/powerpc/kvm/book3s_xive_native.c
 index 5a3373e06e60..235d57d6c205 100644
@@ -28,7 +29,7 @@ index 5a3373e06e60..235d57d6c205 100644
  		srcu_read_unlock(&kvm->srcu, srcu_idx);
  		pr_warn("Incompatible host page size %lx!\n", page_size);
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index b675630edc8d..1b25b42c9844 100644
+index eafb78590030..8614dae82270 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
 @@ -1246,12 +1246,12 @@ static bool mmu_gfn_lpage_is_disallowed(struct kvm_vcpu *vcpu, gfn_t gfn,

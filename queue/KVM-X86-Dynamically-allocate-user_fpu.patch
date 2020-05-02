@@ -1,4 +1,4 @@
-From d9a710e5fc4941944d565b013414e9fdc66242b5 Mon Sep 17 00:00:00 2001
+From a83aba98d4c28f12183b5b032139fd6604abdda4 Mon Sep 17 00:00:00 2001
 From: Wanpeng Li <wanpengli@tencent.com>
 Date: Mon, 22 Jul 2019 12:26:21 +0800
 Subject: [PATCH] KVM: X86: Dynamically allocate user_fpu
@@ -23,12 +23,13 @@ Cc: Paolo Bonzini <pbonzini@redhat.com>
 Cc: Radim Krčmář <rkrcmar@redhat.com>
 Signed-off-by: Wanpeng Li <wanpengli@tencent.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index b2f1ffb937af..e74f0711eaaf 100644
+index e1746d22a202..aed4681ef0d7 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -616,7 +616,7 @@ struct kvm_vcpu_arch {
+@@ -621,7 +621,7 @@ struct kvm_vcpu_arch {
  	 * "guest_fpu" state here contains the guest FPU context, with the
  	 * host PRKU bits.
  	 */
@@ -38,10 +39,10 @@ index b2f1ffb937af..e74f0711eaaf 100644
  
  	u64 xcr0;
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index 19f69df96758..7eafc6907861 100644
+index 0c6d1c297ac7..1705e93cdb5a 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -2143,12 +2143,20 @@ static struct kvm_vcpu *svm_create_vcpu(struct kvm *kvm, unsigned int id)
+@@ -2140,12 +2140,20 @@ static struct kvm_vcpu *svm_create_vcpu(struct kvm *kvm, unsigned int id)
  		goto out;
  	}
  
@@ -63,7 +64,7 @@ index 19f69df96758..7eafc6907861 100644
  	}
  
  	err = kvm_vcpu_init(&svm->vcpu, kvm, id);
-@@ -2211,6 +2219,8 @@ static struct kvm_vcpu *svm_create_vcpu(struct kvm *kvm, unsigned int id)
+@@ -2208,6 +2216,8 @@ static struct kvm_vcpu *svm_create_vcpu(struct kvm *kvm, unsigned int id)
  	kvm_vcpu_uninit(&svm->vcpu);
  free_svm:
  	kmem_cache_free(x86_fpu_cache, svm->vcpu.arch.guest_fpu);
@@ -72,7 +73,7 @@ index 19f69df96758..7eafc6907861 100644
  free_partial_svm:
  	kmem_cache_free(kvm_vcpu_cache, svm);
  out:
-@@ -2241,6 +2251,7 @@ static void svm_free_vcpu(struct kvm_vcpu *vcpu)
+@@ -2238,6 +2248,7 @@ static void svm_free_vcpu(struct kvm_vcpu *vcpu)
  	__free_page(virt_to_page(svm->nested.hsave));
  	__free_pages(virt_to_page(svm->nested.msrpm), MSRPM_ALLOC_ORDER);
  	kvm_vcpu_uninit(vcpu);
@@ -81,10 +82,10 @@ index 19f69df96758..7eafc6907861 100644
  	kmem_cache_free(kvm_vcpu_cache, svm);
  }
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index a279447eb75b..074385c86c09 100644
+index 45e4c479d322..01fd05462edc 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -6598,6 +6598,7 @@ static void vmx_free_vcpu(struct kvm_vcpu *vcpu)
+@@ -6579,6 +6579,7 @@ static void vmx_free_vcpu(struct kvm_vcpu *vcpu)
  	free_loaded_vmcs(vmx->loaded_vmcs);
  	kfree(vmx->guest_msrs);
  	kvm_vcpu_uninit(vcpu);
@@ -92,7 +93,7 @@ index a279447eb75b..074385c86c09 100644
  	kmem_cache_free(x86_fpu_cache, vmx->vcpu.arch.guest_fpu);
  	kmem_cache_free(kvm_vcpu_cache, vmx);
  }
-@@ -6613,12 +6614,20 @@ static struct kvm_vcpu *vmx_create_vcpu(struct kvm *kvm, unsigned int id)
+@@ -6594,12 +6595,20 @@ static struct kvm_vcpu *vmx_create_vcpu(struct kvm *kvm, unsigned int id)
  	if (!vmx)
  		return ERR_PTR(-ENOMEM);
  
@@ -114,7 +115,7 @@ index a279447eb75b..074385c86c09 100644
  	}
  
  	vmx->vpid = allocate_vpid();
-@@ -6721,6 +6730,8 @@ static struct kvm_vcpu *vmx_create_vcpu(struct kvm *kvm, unsigned int id)
+@@ -6696,6 +6705,8 @@ static struct kvm_vcpu *vmx_create_vcpu(struct kvm *kvm, unsigned int id)
  free_vcpu:
  	free_vpid(vmx->vpid);
  	kmem_cache_free(x86_fpu_cache, vmx->vcpu.arch.guest_fpu);
@@ -124,10 +125,10 @@ index a279447eb75b..074385c86c09 100644
  	kmem_cache_free(kvm_vcpu_cache, vmx);
  	return ERR_PTR(err);
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 7eb56f8e2ea8..01e18caac825 100644
+index fbbd96550c5f..1913ffa97d1b 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -8273,7 +8273,7 @@ static void kvm_load_guest_fpu(struct kvm_vcpu *vcpu)
+@@ -8335,7 +8335,7 @@ static void kvm_load_guest_fpu(struct kvm_vcpu *vcpu)
  {
  	fpregs_lock();
  
@@ -136,7 +137,7 @@ index 7eb56f8e2ea8..01e18caac825 100644
  	/* PKRU is separately restored in kvm_x86_ops->run.  */
  	__copy_kernel_to_fpregs(&vcpu->arch.guest_fpu->state,
  				~XFEATURE_MASK_PKRU);
-@@ -8290,7 +8290,7 @@ static void kvm_put_guest_fpu(struct kvm_vcpu *vcpu)
+@@ -8352,7 +8352,7 @@ static void kvm_put_guest_fpu(struct kvm_vcpu *vcpu)
  	fpregs_lock();
  
  	copy_fpregs_to_fpstate(vcpu->arch.guest_fpu);

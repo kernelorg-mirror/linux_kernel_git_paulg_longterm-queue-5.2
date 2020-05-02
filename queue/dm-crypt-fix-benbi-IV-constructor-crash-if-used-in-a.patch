@@ -1,4 +1,4 @@
-From 4ea9471fbd1addb25a4d269991dc724e200ca5b5 Mon Sep 17 00:00:00 2001
+From 433dde116fd9cd6f9d5abbecdcc51186d1a9d987 Mon Sep 17 00:00:00 2001
 From: Milan Broz <gmazyland@gmail.com>
 Date: Mon, 6 Jan 2020 10:11:47 +0100
 Subject: [PATCH] dm crypt: fix benbi IV constructor crash if used in
@@ -26,12 +26,13 @@ Link: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=941051
 Reported-by: Jerad Simpson <jbsimpson@gmail.com>
 Signed-off-by: Milan Broz <gmazyland@gmail.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-crypt.c b/drivers/md/dm-crypt.c
-index 2190f2f55151..c6a529873d0f 100644
+index e78e4d3d3352..c47f495adce7 100644
 --- a/drivers/md/dm-crypt.c
 +++ b/drivers/md/dm-crypt.c
-@@ -343,8 +343,14 @@ static int crypt_iv_essiv_gen(struct crypt_config *cc, u8 *iv,
+@@ -481,8 +481,14 @@ static int crypt_iv_essiv_gen(struct crypt_config *cc, u8 *iv,
  static int crypt_iv_benbi_ctr(struct crypt_config *cc, struct dm_target *ti,
  			      const char *opts)
  {

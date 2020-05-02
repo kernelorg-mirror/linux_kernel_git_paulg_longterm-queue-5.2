@@ -1,4 +1,4 @@
-From 8ac0e6641c7ca14833a2a8c6f13d8e0a435e535c Mon Sep 17 00:00:00 2001
+From 9cc0f84ee9314a65625ee0d2f3640a199e54c833 Mon Sep 17 00:00:00 2001
 From: Zhu Yanjun <yanjunz@mellanox.com>
 Date: Wed, 12 Feb 2020 09:26:33 +0200
 Subject: [PATCH] RDMA/rxe: Fix soft lockup problem due to using tasklets in
@@ -36,9 +36,10 @@ Link: https://lore.kernel.org/r/20200212072635.682689-8-leon@kernel.org
 Signed-off-by: Zhu Yanjun <yanjunz@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/sw/rxe/rxe_comp.c b/drivers/infiniband/sw/rxe/rxe_comp.c
-index 116cafc9afcf..4bc88708b355 100644
+index 00eb99d3df86..7c5999ada61d 100644
 --- a/drivers/infiniband/sw/rxe/rxe_comp.c
 +++ b/drivers/infiniband/sw/rxe/rxe_comp.c
 @@ -329,7 +329,7 @@ static inline enum comp_state check_ack(struct rxe_qp *qp,

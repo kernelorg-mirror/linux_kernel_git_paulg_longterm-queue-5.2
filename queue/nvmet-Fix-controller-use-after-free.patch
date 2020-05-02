@@ -1,4 +1,4 @@
-From 1a3f540d63152b8db0a12de508bfa03776217d83 Mon Sep 17 00:00:00 2001
+From ae6f046255fbb400743395eb76f8f65af2063901 Mon Sep 17 00:00:00 2001
 From: Israel Rukshin <israelr@mellanox.com>
 Date: Tue, 4 Feb 2020 14:38:10 +0200
 Subject: [PATCH] nvmet: Fix controller use after free
@@ -34,12 +34,13 @@ Signed-off-by: Israel Rukshin <israelr@mellanox.com>
 Reviewed-by: Max Gurtovoy <maxg@mellanox.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/target/fabrics-cmd.c b/drivers/nvme/target/fabrics-cmd.c
-index 45ebc2e20458..feef15c38ec9 100644
+index 1c119eef3e3b..129f11a8a522 100644
 --- a/drivers/nvme/target/fabrics-cmd.c
 +++ b/drivers/nvme/target/fabrics-cmd.c
-@@ -109,6 +109,7 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
+@@ -105,6 +105,7 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
  	u16 qid = le16_to_cpu(c->qid);
  	u16 sqsize = le16_to_cpu(c->sqsize);
  	struct nvmet_ctrl *old;
@@ -47,7 +48,7 @@ index 45ebc2e20458..feef15c38ec9 100644
  
  	old = cmpxchg(&req->sq->ctrl, NULL, ctrl);
  	if (old) {
-@@ -119,7 +120,8 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
+@@ -115,7 +116,8 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
  	if (!sqsize) {
  		pr_warn("queue size zero!\n");
  		req->error_loc = offsetof(struct nvmf_connect_command, sqsize);
@@ -57,7 +58,7 @@ index 45ebc2e20458..feef15c38ec9 100644
  	}
  
  	/* note: convert queue size from 0's-based value to 1's-based value */
-@@ -132,16 +134,19 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
+@@ -128,16 +130,19 @@ static u16 nvmet_install_queue(struct nvmet_ctrl *ctrl, struct nvmet_req *req)
  	}
  
  	if (ctrl->ops->install_queue) {

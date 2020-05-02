@@ -1,4 +1,4 @@
-From 18e4960c18f484ac288f41b43d0e6c4c88e6ea78 Mon Sep 17 00:00:00 2001
+From f2127ce3441e20b66d8c2451dce6d541eeb2073e Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Sun, 2 Feb 2020 02:41:38 -0500
 Subject: [PATCH] bnxt_en: Fix TC queue mapping.
@@ -14,12 +14,13 @@ This bug can cause warnings when the number of TCs is changed back to 1.
 Fixes: 7809592d3e2e ("bnxt_en: Enable MSIX early in bnxt_init_one().")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index cea603372cff..597e6fd5bfea 100644
+index ee1fe9d89c94..2fa84597803d 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -7893,7 +7893,7 @@ static void bnxt_setup_msix(struct bnxt *bp)
+@@ -7391,7 +7391,7 @@ static void bnxt_setup_msix(struct bnxt *bp)
  	int tcs, i;
  
  	tcs = netdev_get_num_tc(dev);

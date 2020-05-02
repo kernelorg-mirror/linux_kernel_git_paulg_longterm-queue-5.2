@@ -1,4 +1,4 @@
-From 8c86405f606ca8508b8d9280680166ca26723695 Mon Sep 17 00:00:00 2001
+From 6abb389f09130e992144b8e91bd89ede785551dc Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:44 -0800
 Subject: [PATCH] KVM: x86: Protect ioapic_read_indirect() from Spectre-v1/L1TF
@@ -18,9 +18,10 @@ Reviewed-by: Andrew Honig <ahonig@google.com>
 Cc: stable@vger.kernel.org
 Reviewed-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/ioapic.c b/arch/x86/kvm/ioapic.c
-index 7312aab33298..c5776febb517 100644
+index 9f0698b0092f..9446613625e1 100644
 --- a/arch/x86/kvm/ioapic.c
 +++ b/arch/x86/kvm/ioapic.c
 @@ -36,6 +36,7 @@
@@ -31,7 +32,7 @@ index 7312aab33298..c5776febb517 100644
  #include <asm/processor.h>
  #include <asm/page.h>
  #include <asm/current.h>
-@@ -68,13 +69,14 @@ static unsigned long ioapic_read_indirect(struct kvm_ioapic *ioapic,
+@@ -73,13 +74,14 @@ static unsigned long ioapic_read_indirect(struct kvm_ioapic *ioapic,
  	default:
  		{
  			u32 redir_index = (ioapic->ioregsel - 0x10) >> 1;

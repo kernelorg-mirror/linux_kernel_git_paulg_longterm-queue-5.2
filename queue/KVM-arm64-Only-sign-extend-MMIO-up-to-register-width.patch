@@ -1,4 +1,4 @@
-From b6ae256afd32f96bec0117175b329d0dd617655e Mon Sep 17 00:00:00 2001
+From c1626b1e5e3fc8e57c9c542bd7d96bccef998eaf Mon Sep 17 00:00:00 2001
 From: Christoffer Dall <christoffer.dall@arm.com>
 Date: Thu, 12 Dec 2019 20:50:55 +0100
 Subject: [PATCH] KVM: arm64: Only sign-extend MMIO up to register width
@@ -20,12 +20,13 @@ Signed-off-by: Christoffer Dall <christoffer.dall@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20191212195055.5541-1-christoffer.dall@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/include/asm/kvm_emulate.h b/arch/arm/include/asm/kvm_emulate.h
-index 9b118516d2db..fe55d8737a11 100644
+index ca3ca44dd029..468e5b5e8be6 100644
 --- a/arch/arm/include/asm/kvm_emulate.h
 +++ b/arch/arm/include/asm/kvm_emulate.h
-@@ -182,6 +182,11 @@ static inline bool kvm_vcpu_dabt_issext(struct kvm_vcpu *vcpu)
+@@ -194,6 +194,11 @@ static inline bool kvm_vcpu_dabt_issext(struct kvm_vcpu *vcpu)
  	return kvm_vcpu_get_hsr(vcpu) & HSR_SSE;
  }
  
@@ -51,10 +52,10 @@ index 7c0eddb0adb2..32fbf82e3ebc 100644
  
  void kvm_mmio_write_buf(void *buf, unsigned int len, unsigned long data);
 diff --git a/arch/arm64/include/asm/kvm_emulate.h b/arch/arm64/include/asm/kvm_emulate.h
-index 5efe5ca8fecf..f407b6bdad2e 100644
+index bb665043a322..19d690184f6a 100644
 --- a/arch/arm64/include/asm/kvm_emulate.h
 +++ b/arch/arm64/include/asm/kvm_emulate.h
-@@ -283,6 +283,11 @@ static inline bool kvm_vcpu_dabt_issext(const struct kvm_vcpu *vcpu)
+@@ -295,6 +295,11 @@ static inline bool kvm_vcpu_dabt_issext(const struct kvm_vcpu *vcpu)
  	return !!(kvm_vcpu_get_hsr(vcpu) & ESR_ELx_SSE);
  }
  
@@ -87,7 +88,7 @@ index 02b5c48fd467..b204501a0c39 100644
  
  void kvm_mmio_write_buf(void *buf, unsigned int len, unsigned long data);
 diff --git a/virt/kvm/arm/mmio.c b/virt/kvm/arm/mmio.c
-index 70d3b449692c..1bb71acd53f2 100644
+index 6af5c91337f2..f274fabb4301 100644
 --- a/virt/kvm/arm/mmio.c
 +++ b/virt/kvm/arm/mmio.c
 @@ -105,6 +105,9 @@ int kvm_handle_mmio_return(struct kvm_vcpu *vcpu, struct kvm_run *run)

@@ -1,4 +1,4 @@
-From c96dceeabf765d0b1b1f29c3bf50a5c01315b820 Mon Sep 17 00:00:00 2001
+From 0aa678b0d45423315f67e93355254ee38d9c23a8 Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Thu, 13 Feb 2020 14:38:21 +0800
 Subject: [PATCH] jbd2: do not clear the BH_Mapped flag when forgetting a
@@ -45,12 +45,13 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/commit.c b/fs/jbd2/commit.c
-index 6396fe70085b..27373f5792a4 100644
+index 9177b3490ef1..d55c373daa80 100644
 --- a/fs/jbd2/commit.c
 +++ b/fs/jbd2/commit.c
-@@ -985,12 +985,29 @@ restart_loop:
+@@ -983,12 +983,29 @@ void jbd2_journal_commit_transaction(journal_t *journal)
  		 * pagesize and it is attached to the last partial page.
  		 */
  		if (buffer_freed(bh) && !jh->b_next_transaction) {

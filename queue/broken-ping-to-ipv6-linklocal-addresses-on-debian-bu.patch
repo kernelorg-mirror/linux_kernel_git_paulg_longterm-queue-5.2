@@ -1,4 +1,4 @@
-From 87fbfffcc89b92a4281b0aa53bd06af714087889 Mon Sep 17 00:00:00 2001
+From aca5ad1ab3e07d0c2f00a6c4d34c71bb3d811e3d Mon Sep 17 00:00:00 2001
 From: Casey Schaufler <casey@schaufler-ca.com>
 Date: Mon, 3 Feb 2020 09:15:00 -0800
 Subject: [PATCH] broken ping to ipv6 linklocal addresses on debian buster
@@ -39,12 +39,13 @@ Signed-off-by: Casey Schaufler <casey@schaufler-ca.com>
 
  security/smack/smack_lsm.c | 41 +++++++++++++++++++----------------------
  1 file changed, 19 insertions(+), 22 deletions(-)
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/smack/smack_lsm.c b/security/smack/smack_lsm.c
-index ecea41ce919b..8bc7b04769a8 100644
+index 36b6b9d4cbaf..260811de3c58 100644
 --- a/security/smack/smack_lsm.c
 +++ b/security/smack/smack_lsm.c
-@@ -2831,42 +2831,39 @@ static int smack_socket_connect(struct socket *sock, struct sockaddr *sap,
+@@ -2835,42 +2835,39 @@ static int smack_socket_connect(struct socket *sock, struct sockaddr *sap,
  				int addrlen)
  {
  	int rc = 0;

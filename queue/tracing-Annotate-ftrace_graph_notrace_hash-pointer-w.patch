@@ -1,4 +1,4 @@
-From fd0e6852c407dd9aefc594f54ddcc21d84803d3b Mon Sep 17 00:00:00 2001
+From ed4cd8b79ff97ecc484771785d69315b9a0295fe Mon Sep 17 00:00:00 2001
 From: Amol Grover <frextrite@gmail.com>
 Date: Wed, 5 Feb 2020 11:27:02 +0530
 Subject: [PATCH] tracing: Annotate ftrace_graph_notrace_hash pointer with
@@ -18,12 +18,13 @@ Link: http://lkml.kernel.org/r/20200205055701.30195-1-frextrite@gmail.com
 
 Signed-off-by: Amol Grover <frextrite@gmail.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/ftrace.c b/kernel/trace/ftrace.c
-index 01d2ecd66161..481ede3eac13 100644
+index 212cf8a339fc..31e9c97aac06 100644
 --- a/kernel/trace/ftrace.c
 +++ b/kernel/trace/ftrace.c
-@@ -5592,7 +5592,7 @@ static const struct file_operations ftrace_notrace_fops = {
+@@ -5086,7 +5086,7 @@ static const struct file_operations ftrace_notrace_fops = {
  static DEFINE_MUTEX(graph_lock);
  
  struct ftrace_hash __rcu *ftrace_graph_hash = EMPTY_HASH;
@@ -33,10 +34,10 @@ index 01d2ecd66161..481ede3eac13 100644
  enum graph_filter_type {
  	GRAPH_FILTER_NOTRACE	= 0,
 diff --git a/kernel/trace/trace.h b/kernel/trace/trace.h
-index 18ceab59a5ba..022def96d307 100644
+index 662947ce7246..f88b22c9f8ed 100644
 --- a/kernel/trace/trace.h
 +++ b/kernel/trace/trace.h
-@@ -965,7 +965,7 @@ extern void __trace_graph_return(struct trace_array *tr,
+@@ -932,7 +932,7 @@ extern void __trace_graph_return(struct trace_array *tr,
  
  #ifdef CONFIG_DYNAMIC_FTRACE
  extern struct ftrace_hash __rcu *ftrace_graph_hash;
@@ -45,7 +46,7 @@ index 18ceab59a5ba..022def96d307 100644
  
  static inline int ftrace_graph_addr(struct ftrace_graph_ent *trace)
  {
-@@ -1018,10 +1018,14 @@ static inline void ftrace_graph_addr_finish(struct ftrace_graph_ret *trace)
+@@ -985,10 +985,14 @@ static inline void ftrace_graph_addr_finish(struct ftrace_graph_ret *trace)
  static inline int ftrace_graph_notrace_addr(unsigned long addr)
  {
  	int ret = 0;

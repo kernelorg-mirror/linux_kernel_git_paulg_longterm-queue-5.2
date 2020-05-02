@@ -1,4 +1,4 @@
-From b70261a288ea4d2f4ac7cd04be08a9f0f2de4f4d Mon Sep 17 00:00:00 2001
+From bf6d829d235da64bfb891041d3cb1c85adf2e305 Mon Sep 17 00:00:00 2001
 From: Qing Xu <m1s5p6688@gmail.com>
 Date: Thu, 2 Jan 2020 10:39:27 +0800
 Subject: [PATCH] mwifiex: Fix possible buffer overflows in
@@ -14,12 +14,13 @@ Fix it by putting the length check before calling memcpy().
 
 Signed-off-by: Qing Xu <m1s5p6688@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/scan.c b/drivers/net/wireless/marvell/mwifiex/scan.c
-index 98f942b797f7..a7968a84aaf8 100644
+index dd02bbd9544e..85d6d5f3dce5 100644
 --- a/drivers/net/wireless/marvell/mwifiex/scan.c
 +++ b/drivers/net/wireless/marvell/mwifiex/scan.c
-@@ -2884,6 +2884,13 @@ mwifiex_cmd_append_vsie_tlv(struct mwifiex_private *priv,
+@@ -2894,6 +2894,13 @@ mwifiex_cmd_append_vsie_tlv(struct mwifiex_private *priv,
  			vs_param_set->header.len =
  				cpu_to_le16((((u16) priv->vs_ie[id].ie[1])
  				& 0x00FF) + 2);

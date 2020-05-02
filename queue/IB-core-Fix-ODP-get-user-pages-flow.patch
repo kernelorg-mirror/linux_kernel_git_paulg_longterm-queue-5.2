@@ -1,4 +1,4 @@
-From d07de8bd1709a80a282963ad7b2535148678a9e4 Mon Sep 17 00:00:00 2001
+From 8f4333e05dacf61d0582488c07efe8aa7eb0b7e2 Mon Sep 17 00:00:00 2001
 From: Yishai Hadas <yishaih@mellanox.com>
 Date: Sun, 22 Dec 2019 14:46:48 +0200
 Subject: [PATCH] IB/core: Fix ODP get user pages flow
@@ -16,12 +16,13 @@ Reviewed-by: Artemy Kovalyov <artemyko@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/umem_odp.c b/drivers/infiniband/core/umem_odp.c
-index e42d44e501fd..2e9ee7adab13 100644
+index 5e5f7dd82c50..bab412516b07 100644
 --- a/drivers/infiniband/core/umem_odp.c
 +++ b/drivers/infiniband/core/umem_odp.c
-@@ -440,7 +440,7 @@ int ib_umem_odp_map_dma_pages(struct ib_umem_odp *umem_odp, u64 user_virt,
+@@ -626,7 +626,7 @@ int ib_umem_odp_map_dma_pages(struct ib_umem_odp *umem_odp, u64 user_virt,
  
  	while (bcnt > 0) {
  		const size_t gup_num_pages = min_t(size_t,

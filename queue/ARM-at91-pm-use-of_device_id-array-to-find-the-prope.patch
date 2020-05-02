@@ -1,4 +1,4 @@
-From ec6e618c8c018c1361d77789a100a5f6f6317178 Mon Sep 17 00:00:00 2001
+From d24ab50851b8eac06d725668908d7777bfd8684b Mon Sep 17 00:00:00 2001
 From: Claudiu Beznea <claudiu.beznea@microchip.com>
 Date: Wed, 11 Dec 2019 13:04:08 +0200
 Subject: [PATCH] ARM: at91: pm: use of_device_id array to find the proper
@@ -15,12 +15,13 @@ Fixes: eaedc0d379da ("ARM: at91: pm: add ULP1 support for SAM9X60")
 Signed-off-by: Claudiu Beznea <claudiu.beznea@microchip.com>
 Link: https://lore.kernel.org/r/1576062248-18514-3-git-send-email-claudiu.beznea@microchip.com
 Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mach-at91/pm.c b/arch/arm/mach-at91/pm.c
-index 62c170fbd339..374b9d155558 100644
+index e8ccc509bb4e..6550a6231f6b 100644
 --- a/arch/arm/mach-at91/pm.c
 +++ b/arch/arm/mach-at91/pm.c
-@@ -691,6 +691,12 @@ static void __init at91_pm_use_default_mode(int pm_mode)
+@@ -690,6 +690,12 @@ static void __init at91_pm_use_default_mode(int pm_mode)
  		soc_pm.data.suspend_mode = AT91_PM_ULP0;
  }
  
@@ -33,7 +34,7 @@ index 62c170fbd339..374b9d155558 100644
  static void __init at91_pm_modes_init(void)
  {
  	struct device_node *np;
-@@ -700,7 +706,7 @@ static void __init at91_pm_modes_init(void)
+@@ -699,7 +705,7 @@ static void __init at91_pm_modes_init(void)
  	    !at91_is_pm_mode_active(AT91_PM_ULP1))
  		return;
  

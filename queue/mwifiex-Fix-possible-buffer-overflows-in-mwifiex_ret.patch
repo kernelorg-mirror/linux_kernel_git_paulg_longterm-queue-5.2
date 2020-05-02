@@ -1,4 +1,4 @@
-From 3a9b153c5591548612c3955c9600a98150c81875 Mon Sep 17 00:00:00 2001
+From 9da65b843f2a503240032db46c0379e7260a361a Mon Sep 17 00:00:00 2001
 From: Qing Xu <m1s5p6688@gmail.com>
 Date: Thu, 2 Jan 2020 10:39:26 +0800
 Subject: [PATCH] mwifiex: Fix possible buffer overflows in
@@ -14,12 +14,13 @@ Fix it by putting the length check before calling memcpy().
 
 Signed-off-by: Qing Xu <m1s5p6688@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/wmm.c b/drivers/net/wireless/marvell/mwifiex/wmm.c
-index 41f0231376c0..132f9e8ed68c 100644
+index 64916ba15df5..429ea2752e6a 100644
 --- a/drivers/net/wireless/marvell/mwifiex/wmm.c
 +++ b/drivers/net/wireless/marvell/mwifiex/wmm.c
-@@ -970,6 +970,10 @@ int mwifiex_ret_wmm_get_status(struct mwifiex_private *priv,
+@@ -977,6 +977,10 @@ int mwifiex_ret_wmm_get_status(struct mwifiex_private *priv,
  				    "WMM Parameter Set Count: %d\n",
  				    wmm_param_ie->qos_info_bitmap & mask);
  

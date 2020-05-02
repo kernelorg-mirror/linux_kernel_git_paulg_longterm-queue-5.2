@@ -1,4 +1,4 @@
-From 44d8ebf436399a40fcd10dd31b29d37823d62fcc Mon Sep 17 00:00:00 2001
+From fd4c067372e97f1aa1bf3a0a9a23211ac1b476e6 Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Mon, 13 Jan 2020 11:18:51 -0500
 Subject: [PATCH] dm thin metadata: use pool locking at end of
@@ -20,9 +20,10 @@ In addition, verify that the pool is locked in __commit_transaction().
 Fixes: 873f258becca ("dm thin metadata: do not write metadata if no changes occurred")
 Cc: stable@vger.kernel.org
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-thin-metadata.c b/drivers/md/dm-thin-metadata.c
-index 4e44274adad3..fc9947d6210c 100644
+index b88d6d701f5b..8bb723f1a569 100644
 --- a/drivers/md/dm-thin-metadata.c
 +++ b/drivers/md/dm-thin-metadata.c
 @@ -387,16 +387,15 @@ static int subtree_equal(void *context, const void *value1_le, const void *value

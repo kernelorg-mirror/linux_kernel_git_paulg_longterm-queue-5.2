@@ -1,4 +1,4 @@
-From 909110c060f22e65756659ec6fa957ae75777e00 Mon Sep 17 00:00:00 2001
+From 42e60e98b3c2232b143ef7494eb67d012e54eace Mon Sep 17 00:00:00 2001
 From: Chengguang Xu <cgxu519@mykernel.net>
 Date: Mon, 25 Nov 2019 11:20:36 +0800
 Subject: [PATCH] f2fs: choose hardlimit when softlimit is larger than
@@ -42,12 +42,13 @@ Filesystem Size Used Avail Use% Mounted on
 Signed-off-by: Chengguang Xu <cgxu519@mykernel.net>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index c02a47ce551b..75a3b7220ecb 100644
+index 6f15d43ad937..241a57372201 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1213,9 +1213,13 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1191,9 +1191,13 @@ static int f2fs_statfs_project(struct super_block *sb,
  		return PTR_ERR(dquot);
  	spin_lock(&dquot->dq_dqb_lock);
  
@@ -64,7 +65,7 @@ index c02a47ce551b..75a3b7220ecb 100644
  	if (limit && buf->f_blocks > limit) {
  		curblock = dquot->dq_dqb.dqb_curspace >> sb->s_blocksize_bits;
  		buf->f_blocks = limit;
-@@ -1224,9 +1228,13 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1202,9 +1206,13 @@ static int f2fs_statfs_project(struct super_block *sb,
  			 (buf->f_blocks - curblock) : 0;
  	}
  

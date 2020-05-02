@@ -1,4 +1,4 @@
-From c499b1d42161a6876147932e721a6378f4e8b0a9 Mon Sep 17 00:00:00 2001
+From 0edfebbef0ddef7b2db1a26b9092ae4267040094 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 7 Jan 2020 16:12:10 -0800
 Subject: [PATCH] KVM: x86/mmu: Apply max PA check for MMIO sptes to 32-bit KVM
@@ -21,12 +21,13 @@ Fixes: ce88decffd17 ("KVM: MMU: mmio page fault support")
 Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 36914337db51..8c427e2a774f 100644
+index f95ff4940a0d..6eeac7e5d2b2 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -7044,7 +7044,7 @@ static void kvm_set_mmio_spte_mask(void)
+@@ -7046,7 +7046,7 @@ static void kvm_set_mmio_spte_mask(void)
  	 * If reserved bit is not supported, clear the present bit to disable
  	 * mmio page fault.
  	 */

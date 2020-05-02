@@ -1,4 +1,4 @@
-From aa9509209c5ac2f0b35d01a922bf9ae072d0c2fc Mon Sep 17 00:00:00 2001
+From 36acd81f53aa3317996d38c0a79171874f613fc2 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 8 Jan 2020 10:46:05 -0500
 Subject: [PATCH] dm writecache: fix incorrect flush sequence when doing SSD
@@ -29,12 +29,13 @@ Fixes: 48debafe4f2f ("dm: add writecache target")
 Cc: stable@vger.kernel.org # 4.18+
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-writecache.c b/drivers/md/dm-writecache.c
-index 7d727a72aa13..9b0a3bf6a4a1 100644
+index 8507b719ca87..90c3bf95b287 100644
 --- a/drivers/md/dm-writecache.c
 +++ b/drivers/md/dm-writecache.c
-@@ -442,7 +442,13 @@ static void writecache_notify_io(unsigned long error, void *context)
+@@ -443,7 +443,13 @@ static void writecache_notify_io(unsigned long error, void *context)
  		complete(&endio->c);
  }
  
@@ -49,7 +50,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  {
  	struct dm_io_region region;
  	struct dm_io_request req;
-@@ -488,17 +494,20 @@ static void ssd_commit_flushed(struct dm_writecache *wc)
+@@ -489,17 +495,20 @@ static void ssd_commit_flushed(struct dm_writecache *wc)
  	writecache_notify_io(0, &endio);
  	wait_for_completion_io(&endio.c);
  
@@ -72,7 +73,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  }
  
  static void writecache_disk_flush(struct dm_writecache *wc, struct dm_dev *dev)
-@@ -522,12 +531,6 @@ static void writecache_disk_flush(struct dm_writecache *wc, struct dm_dev *dev)
+@@ -523,12 +532,6 @@ static void writecache_disk_flush(struct dm_writecache *wc, struct dm_dev *dev)
  		writecache_error(wc, r, "error flushing metadata: %d", r);
  }
  
@@ -85,7 +86,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  #define WFE_RETURN_FOLLOWING	1
  #define WFE_LOWEST_SEQ		2
  
-@@ -724,15 +727,12 @@ static void writecache_flush(struct dm_writecache *wc)
+@@ -725,15 +728,12 @@ static void writecache_flush(struct dm_writecache *wc)
  		e = e2;
  		cond_resched();
  	}
@@ -103,7 +104,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  
  	wc->overwrote_committed = false;
  
-@@ -756,7 +756,7 @@ static void writecache_flush(struct dm_writecache *wc)
+@@ -757,7 +757,7 @@ static void writecache_flush(struct dm_writecache *wc)
  	}
  
  	if (need_flush_after_free)
@@ -112,7 +113,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  }
  
  static void writecache_flush_work(struct work_struct *work)
-@@ -809,7 +809,7 @@ static void writecache_discard(struct dm_writecache *wc, sector_t start, sector_
+@@ -810,7 +810,7 @@ static void writecache_discard(struct dm_writecache *wc, sector_t start, sector_
  	}
  
  	if (discarded_something)
@@ -121,7 +122,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  }
  
  static bool writecache_wait_for_writeback(struct dm_writecache *wc)
-@@ -958,7 +958,7 @@ erase_this:
+@@ -959,7 +959,7 @@ static void writecache_resume(struct dm_target *ti)
  
  	if (need_flush) {
  		writecache_flush_all_metadata(wc);
@@ -130,7 +131,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  	}
  
  	wc_unlock(wc);
-@@ -1342,7 +1342,7 @@ static void __writecache_endio_pmem(struct dm_writecache *wc, struct list_head *
+@@ -1343,7 +1343,7 @@ static void __writecache_endio_pmem(struct dm_writecache *wc, struct list_head *
  			wc->writeback_size--;
  			n_walked++;
  			if (unlikely(n_walked >= ENDIO_LATENCY)) {
@@ -139,7 +140,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  				wc_unlock(wc);
  				wc_lock(wc);
  				n_walked = 0;
-@@ -1423,7 +1423,7 @@ pop_from_list:
+@@ -1424,7 +1424,7 @@ static int writecache_endio_thread(void *data)
  			writecache_wait_for_ios(wc, READ);
  		}
  
@@ -148,7 +149,7 @@ index 7d727a72aa13..9b0a3bf6a4a1 100644
  
  		wc_unlock(wc);
  	}
-@@ -1766,10 +1766,10 @@ static int init_memory(struct dm_writecache *wc)
+@@ -1754,10 +1754,10 @@ static int init_memory(struct dm_writecache *wc)
  		write_original_sector_seq_count(wc, &wc->entries[b], -1, -1);
  
  	writecache_flush_all_metadata(wc);

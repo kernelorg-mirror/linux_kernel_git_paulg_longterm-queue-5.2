@@ -1,4 +1,4 @@
-From 9db8dc6d0785225c42a37be7b44d1b07b31b8957 Mon Sep 17 00:00:00 2001
+From d28c7f4c1a1011bde0cb16183762097370c2b670 Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Wed, 8 Jan 2020 14:32:08 -0700
 Subject: [PATCH] PCI: Don't disable bridge BARs when assigning bus resources
@@ -57,12 +57,13 @@ Link: https://lore.kernel.org/r/20200108213208.4612-1-logang@deltatee.com
 Reported-by: Kit Chow <kchow@gigaio.com>
 Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/setup-bus.c b/drivers/pci/setup-bus.c
-index f279826204eb..591161ce0f51 100644
+index 0cdd5ff389de..6bbfcc825199 100644
 --- a/drivers/pci/setup-bus.c
 +++ b/drivers/pci/setup-bus.c
-@@ -1803,12 +1803,18 @@ again:
+@@ -1780,12 +1780,18 @@ void pci_assign_unassigned_root_bus_resources(struct pci_bus *bus)
  	/* Restore size and flags */
  	list_for_each_entry(fail_res, &fail_head, list) {
  		struct resource *res = fail_res->res;
@@ -83,7 +84,7 @@ index f279826204eb..591161ce0f51 100644
  	}
  	free_list(&fail_head);
  
-@@ -2055,12 +2061,18 @@ again:
+@@ -2031,12 +2037,18 @@ void pci_assign_unassigned_bridge_resources(struct pci_dev *bridge)
  	/* Restore size and flags */
  	list_for_each_entry(fail_res, &fail_head, list) {
  		struct resource *res = fail_res->res;

@@ -1,4 +1,4 @@
-From 3d96208c30f84d6edf9ab4fac813306ac0d20c10 Mon Sep 17 00:00:00 2001
+From 16f3124af7ce68547dee863dcb0b4d1999c6cbf2 Mon Sep 17 00:00:00 2001
 From: Roberto Bergantinos Corpas <rbergant@redhat.com>
 Date: Tue, 4 Feb 2020 11:32:56 +0100
 Subject: [PATCH] sunrpc: expiry_time should be seconds not timeval
@@ -24,12 +24,13 @@ Cc: stable@vger.kernel.org
 Fixes: 030d794bf498 "SUNRPC: Use gssproxy upcall for server..."
 Tested-By: Frank Sorenson <sorenson@redhat.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index c62d1f10978b..cff77f096647 100644
+index 908b60a72d95..ed20fa8a6f70 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -1248,6 +1248,7 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
+@@ -1245,6 +1245,7 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
  		dprintk("RPC:       No creds found!\n");
  		goto out;
  	} else {
@@ -37,7 +38,7 @@ index c62d1f10978b..cff77f096647 100644
  
  		/* steal creds */
  		rsci.cred = ud->creds;
-@@ -1268,6 +1269,9 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
+@@ -1265,6 +1266,9 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
  						&expiry, GFP_KERNEL);
  		if (status)
  			goto out;

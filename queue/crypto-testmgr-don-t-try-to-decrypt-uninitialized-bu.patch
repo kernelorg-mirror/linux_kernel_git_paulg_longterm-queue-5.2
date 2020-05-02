@@ -1,4 +1,4 @@
-From eb455dbd02cb1074b37872ffca30a81cb2a18eaa Mon Sep 17 00:00:00 2001
+From ce38599d4cff9b07080428a19a0236b68412d512 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Sun, 1 Dec 2019 13:53:26 -0800
 Subject: [PATCH] crypto: testmgr - don't try to decrypt uninitialized buffers
@@ -23,12 +23,13 @@ Fixes: d435e10e67be ("crypto: testmgr - fuzz skciphers against their generic imp
 Fixes: 40153b10d91c ("crypto: testmgr - fuzz AEADs against their generic implementation")
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/testmgr.c b/crypto/testmgr.c
-index 85d720a57bb0..a8940415512f 100644
+index bc39d40cdf96..768332ffebce 100644
 --- a/crypto/testmgr.c
 +++ b/crypto/testmgr.c
-@@ -2102,6 +2102,7 @@ static void generate_random_aead_testvec(struct aead_request *req,
+@@ -1827,6 +1827,7 @@ static void generate_random_aead_testvec(struct aead_request *req,
  	 * If the key or authentication tag size couldn't be set, no need to
  	 * continue to encrypt.
  	 */
@@ -36,7 +37,7 @@ index 85d720a57bb0..a8940415512f 100644
  	if (vec->setkey_error || vec->setauthsize_error)
  		goto done;
  
-@@ -2245,10 +2246,12 @@ static int test_aead_vs_generic_impl(const char *driver,
+@@ -1970,10 +1971,12 @@ static int test_aead_vs_generic_impl(const char *driver,
  					req, tsgls);
  		if (err)
  			goto out;
@@ -53,7 +54,7 @@ index 85d720a57bb0..a8940415512f 100644
  		cond_resched();
  	}
  	err = 0;
-@@ -2678,6 +2681,15 @@ static void generate_random_cipher_testvec(struct skcipher_request *req,
+@@ -2403,6 +2406,15 @@ static void generate_random_cipher_testvec(struct skcipher_request *req,
  	skcipher_request_set_callback(req, 0, crypto_req_done, &wait);
  	skcipher_request_set_crypt(req, &src, &dst, vec->len, iv);
  	vec->crypt_error = crypto_wait_req(crypto_skcipher_encrypt(req), &wait);

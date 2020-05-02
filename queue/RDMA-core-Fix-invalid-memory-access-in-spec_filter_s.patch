@@ -1,4 +1,4 @@
-From a72f4ac1d778f7bde93dfee69bfc23377ec3d74f Mon Sep 17 00:00:00 2001
+From 7dc189d97bc61f1940e13e2fd4fb2c530ca621c0 Mon Sep 17 00:00:00 2001
 From: Avihai Horon <avihaih@mellanox.com>
 Date: Sun, 26 Jan 2020 19:15:00 +0200
 Subject: [PATCH] RDMA/core: Fix invalid memory access in spec_filter_size
@@ -61,12 +61,13 @@ Signed-off-by: Avihai Horon <avihaih@mellanox.com>
 Reviewed-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/uverbs_cmd.c b/drivers/infiniband/core/uverbs_cmd.c
-index c8693f5231dd..025933752e1d 100644
+index df8e8ac2c16b..dc6637128114 100644
 --- a/drivers/infiniband/core/uverbs_cmd.c
 +++ b/drivers/infiniband/core/uverbs_cmd.c
-@@ -2745,12 +2745,6 @@ static int kern_spec_to_ib_spec_action(struct uverbs_attr_bundle *attrs,
+@@ -2716,12 +2716,6 @@ static int kern_spec_to_ib_spec_action(struct uverbs_attr_bundle *attrs,
  	return 0;
  }
  
@@ -79,7 +80,7 @@ index c8693f5231dd..025933752e1d 100644
  static ssize_t spec_filter_size(const void *kern_spec_filter, u16 kern_filter_size,
  				u16 ib_real_filter_sz)
  {
-@@ -2894,11 +2888,16 @@ int ib_uverbs_kern_spec_to_ib_spec_filter(enum ib_flow_spec_type type,
+@@ -2865,11 +2859,16 @@ int ib_uverbs_kern_spec_to_ib_spec_filter(enum ib_flow_spec_type type,
  static int kern_spec_to_ib_spec_filter(struct ib_uverbs_flow_spec *kern_spec,
  				       union ib_flow_spec *ib_spec)
  {

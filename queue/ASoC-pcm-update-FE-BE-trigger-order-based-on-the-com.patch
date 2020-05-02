@@ -1,4 +1,4 @@
-From acbf27746ecfa96b290b54cc7f05273482ea128a Mon Sep 17 00:00:00 2001
+From 02751cd04c89621be9bdfc0d8e8dc5d4a724d32c Mon Sep 17 00:00:00 2001
 From: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Date: Mon, 4 Nov 2019 14:48:11 -0800
 Subject: [PATCH] ASoC: pcm: update FE/BE trigger order based on the command
@@ -40,12 +40,13 @@ Signed-off-by: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20191104224812.3393-2-ranjani.sridharan@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-pcm.c b/sound/soc/soc-pcm.c
-index 8655df6a6089..1c00119b72e3 100644
+index b994d27478e2..e1526548cfe8 100644
 --- a/sound/soc/soc-pcm.c
 +++ b/sound/soc/soc-pcm.c
-@@ -2322,42 +2322,81 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
+@@ -2375,42 +2375,81 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
  }
  EXPORT_SYMBOL_GPL(dpcm_be_dai_trigger);
  
@@ -150,7 +151,7 @@ index 8655df6a6089..1c00119b72e3 100644
  		break;
  	case SND_SOC_DPCM_TRIGGER_BESPOKE:
  		/* bespoke trigger() - handles both FE and BEs */
-@@ -2366,10 +2405,6 @@ static int dpcm_fe_dai_do_trigger(struct snd_pcm_substream *substream, int cmd)
+@@ -2419,10 +2458,6 @@ static int dpcm_fe_dai_do_trigger(struct snd_pcm_substream *substream, int cmd)
  				fe->dai_link->name, cmd);
  
  		ret = soc_pcm_bespoke_trigger(substream, cmd);
@@ -161,7 +162,7 @@ index 8655df6a6089..1c00119b72e3 100644
  		break;
  	default:
  		dev_err(fe->dev, "ASoC: invalid trigger cmd %d for %s\n", cmd,
-@@ -2378,6 +2413,12 @@ static int dpcm_fe_dai_do_trigger(struct snd_pcm_substream *substream, int cmd)
+@@ -2431,6 +2466,12 @@ static int dpcm_fe_dai_do_trigger(struct snd_pcm_substream *substream, int cmd)
  		goto out;
  	}
  

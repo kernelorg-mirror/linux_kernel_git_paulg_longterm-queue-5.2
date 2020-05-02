@@ -1,4 +1,4 @@
-From 6935c3983b246d5fbfebd3b891c825e65c118f2d Mon Sep 17 00:00:00 2001
+From ed65714037a9e30a6341b4100fc46c696d478380 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 9 Oct 2019 14:21:54 -0700
 Subject: [PATCH] rcu: Avoid data-race in rcu_gp_fqs_check_wake()
@@ -49,12 +49,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 [ paulmck:  Added another READ_ONCE() for RCU CPU stall warnings. ]
 Signed-off-by: Paul E. McKenney <paulmck@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/rcu/tree_plugin.h b/kernel/rcu/tree_plugin.h
-index 758bfe1de536..fe5f44811761 100644
+index 1102765f91fd..8df9df6e018c 100644
 --- a/kernel/rcu/tree_plugin.h
 +++ b/kernel/rcu/tree_plugin.h
-@@ -220,7 +220,7 @@ static void rcu_preempt_ctxt_queue(struct rcu_node *rnp, struct rcu_data *rdp)
+@@ -240,7 +240,7 @@ static void rcu_preempt_ctxt_queue(struct rcu_node *rnp, struct rcu_data *rdp)
  	 * blocked tasks.
  	 */
  	if (!rnp->gp_tasks && (blkd_state & RCU_GP_BLKD)) {
@@ -63,7 +64,7 @@ index 758bfe1de536..fe5f44811761 100644
  		WARN_ON_ONCE(rnp->completedqs == rnp->gp_seq);
  	}
  	if (!rnp->exp_tasks && (blkd_state & RCU_EXP_BLKD))
-@@ -340,7 +340,7 @@ EXPORT_SYMBOL_GPL(rcu_note_context_switch);
+@@ -371,7 +371,7 @@ EXPORT_SYMBOL_GPL(rcu_note_context_switch);
   */
  static int rcu_preempt_blocked_readers_cgp(struct rcu_node *rnp)
  {
@@ -72,7 +73,7 @@ index 758bfe1de536..fe5f44811761 100644
  }
  
  /* Bias and limit values for ->rcu_read_lock_nesting. */
-@@ -493,7 +493,7 @@ rcu_preempt_deferred_qs_irqrestore(struct task_struct *t, unsigned long flags)
+@@ -523,7 +523,7 @@ rcu_preempt_deferred_qs_irqrestore(struct task_struct *t, unsigned long flags)
  		trace_rcu_unlock_preempted_task(TPS("rcu_preempt"),
  						rnp->gp_seq, t->pid);
  		if (&t->rcu_node_entry == rnp->gp_tasks)
@@ -81,7 +82,7 @@ index 758bfe1de536..fe5f44811761 100644
  		if (&t->rcu_node_entry == rnp->exp_tasks)
  			rnp->exp_tasks = np;
  		if (IS_ENABLED(CONFIG_RCU_BOOST)) {
-@@ -663,7 +663,7 @@ static void rcu_preempt_check_blocked_tasks(struct rcu_node *rnp)
+@@ -661,7 +661,7 @@ static void rcu_preempt_check_blocked_tasks(struct rcu_node *rnp)
  		dump_blkd_tasks(rnp, 10);
  	if (rcu_preempt_has_tasks(rnp) &&
  	    (rnp->qsmaskinit || rnp->wait_blkd_tasks)) {
@@ -90,7 +91,7 @@ index 758bfe1de536..fe5f44811761 100644
  		t = container_of(rnp->gp_tasks, struct task_struct,
  				 rcu_node_entry);
  		trace_rcu_unlock_preempted_task(TPS("rcu_preempt-GPS"),
-@@ -757,7 +757,8 @@ dump_blkd_tasks(struct rcu_node *rnp, int ncheck)
+@@ -755,7 +755,8 @@ dump_blkd_tasks(struct rcu_node *rnp, int ncheck)
  		pr_info("%s: %d:%d ->qsmask %#lx ->qsmaskinit %#lx ->qsmaskinitnext %#lx\n",
  			__func__, rnp1->grplo, rnp1->grphi, rnp1->qsmask, rnp1->qsmaskinit, rnp1->qsmaskinitnext);
  	pr_info("%s: ->gp_tasks %p ->boost_tasks %p ->exp_tasks %p\n",

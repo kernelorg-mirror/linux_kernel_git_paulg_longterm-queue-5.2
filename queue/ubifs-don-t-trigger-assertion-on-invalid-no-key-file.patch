@@ -1,4 +1,4 @@
-From f0d07a98a070bb5e443df19c3aa55693cbca9341 Mon Sep 17 00:00:00 2001
+From 795c5528b0e3f490fbd38de86079f69bf40f68ed Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 20 Jan 2020 14:31:59 -0800
 Subject: [PATCH] ubifs: don't trigger assertion on invalid no-key filename
@@ -28,9 +28,10 @@ Fixes: f4f61d2cc6d8 ("ubifs: Implement encrypted filenames")
 Cc: <stable@vger.kernel.org> # v4.10+
 Link: https://lore.kernel.org/r/20200120223201.241390-5-ebiggers@kernel.org
 Signed-off-by: Eric Biggers <ebiggers@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/dir.c b/fs/ubifs/dir.c
-index 636c3222c230..5f937226976a 100644
+index 0b98e3c8b461..6c0e19f7a21f 100644
 --- a/fs/ubifs/dir.c
 +++ b/fs/ubifs/dir.c
 @@ -228,6 +228,8 @@ static struct dentry *ubifs_lookup(struct inode *dir, struct dentry *dentry,

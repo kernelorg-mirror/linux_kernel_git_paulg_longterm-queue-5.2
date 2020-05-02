@@ -1,4 +1,4 @@
-From 96fcaf86c3cb9340015fb475d79ef0a6fcf858ed Mon Sep 17 00:00:00 2001
+From c230b67f61d93c0ce9e591ca00600877b1724198 Mon Sep 17 00:00:00 2001
 From: Gabriel Krisman Bertazi <krisman@collabora.com>
 Date: Tue, 2 Jul 2019 17:53:22 -0400
 Subject: [PATCH] ext4: fix coverity warning on error path of filename setup
@@ -14,12 +14,13 @@ Fixes: 3ae72562ad91 ("ext4: optimize case-insensitive lookups")
 Signed-off-by: Gabriel Krisman Bertazi <krisman@collabora.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index c9568fee9e11..129029534075 100644
+index 2631fded446b..8d2935e9de30 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -1310,6 +1310,8 @@ int ext4_ci_compare(const struct inode *parent, const struct qstr *name,
+@@ -1309,6 +1309,8 @@ int ext4_ci_compare(const struct inode *parent, const struct qstr *name,
  void ext4_fname_setup_ci_filename(struct inode *dir, const struct qstr *iname,
  				  struct fscrypt_str *cf_name)
  {
@@ -28,7 +29,7 @@ index c9568fee9e11..129029534075 100644
  	if (!IS_CASEFOLDED(dir)) {
  		cf_name->name = NULL;
  		return;
-@@ -1319,13 +1321,16 @@ void ext4_fname_setup_ci_filename(struct inode *dir, const struct qstr *iname,
+@@ -1318,13 +1320,16 @@ void ext4_fname_setup_ci_filename(struct inode *dir, const struct qstr *iname,
  	if (!cf_name->name)
  		return;
  

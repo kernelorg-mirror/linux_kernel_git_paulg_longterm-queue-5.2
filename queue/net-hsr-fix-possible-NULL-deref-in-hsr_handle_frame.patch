@@ -1,4 +1,4 @@
-From 2b5b8251bc9fe2f9118411f037862ee17cf81e97 Mon Sep 17 00:00:00 2001
+From 9c57b14d6bcf06d1758f8021913342124498baa2 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 3 Feb 2020 10:15:07 -0800
 Subject: [PATCH] net: hsr: fix possible NULL deref in hsr_handle_frame()
@@ -42,9 +42,10 @@ Fixes: c5a759117210 ("net/hsr: Use list_head (and rcu) instead of array for slav
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_slave.c b/net/hsr/hsr_slave.c
-index ee561297d8a7..fbfd0db182b7 100644
+index 88b6705ded83..b0e3e482b734 100644
 --- a/net/hsr/hsr_slave.c
 +++ b/net/hsr/hsr_slave.c
 @@ -27,6 +27,8 @@ static rx_handler_result_t hsr_handle_frame(struct sk_buff **pskb)

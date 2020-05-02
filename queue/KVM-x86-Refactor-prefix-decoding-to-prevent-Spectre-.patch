@@ -1,4 +1,4 @@
-From 125ffc5e0a56a3eded608dc51e09d5ebf72cf652 Mon Sep 17 00:00:00 2001
+From 85a41b7b667d6b79da0f9c0a9023b55a0d27a9e0 Mon Sep 17 00:00:00 2001
 From: Marios Pomonis <pomonis@google.com>
 Date: Wed, 11 Dec 2019 12:47:50 -0800
 Subject: [PATCH] KVM: x86: Refactor prefix decoding to prevent Spectre-v1/L1TF
@@ -15,12 +15,13 @@ prevents the attack.
 
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/emulate.c b/arch/x86/kvm/emulate.c
-index 2d4faefe8dd4..20c0cbdff1be 100644
+index 2fe9912aeed7..a71c2db5180e 100644
 --- a/arch/x86/kvm/emulate.c
 +++ b/arch/x86/kvm/emulate.c
-@@ -5195,16 +5195,28 @@ int x86_decode_insn(struct x86_emulate_ctxt *ctxt, void *insn, int insn_len)
+@@ -5173,16 +5173,28 @@ int x86_decode_insn(struct x86_emulate_ctxt *ctxt, void *insn, int insn_len)
  				ctxt->ad_bytes = def_ad_bytes ^ 6;
  			break;
  		case 0x26:	/* ES override */

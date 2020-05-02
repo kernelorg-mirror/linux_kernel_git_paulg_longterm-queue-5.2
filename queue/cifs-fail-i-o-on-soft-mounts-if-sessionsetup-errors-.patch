@@ -1,4 +1,4 @@
-From b0dd940e582b6a60296b9847a54012a4b080dc72 Mon Sep 17 00:00:00 2001
+From b08f8a718cb8acaae6282c86daec743a679af7f2 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Wed, 5 Feb 2020 11:08:01 +1000
 Subject: [PATCH] cifs: fail i/o on soft mounts if sessionsetup errors out
@@ -14,9 +14,10 @@ and return an error back to the application.
 Signed-off-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2pdu.c b/fs/cifs/smb2pdu.c
-index 14f209f7376f..7996d81230aa 100644
+index 5ee890c03699..d25eb3004bef 100644
 --- a/fs/cifs/smb2pdu.c
 +++ b/fs/cifs/smb2pdu.c
 @@ -350,9 +350,14 @@ smb2_reconnect(__le16 smb2_command, struct cifs_tcon *tcon)
@@ -36,7 +37,7 @@ index 14f209f7376f..7996d81230aa 100644
  	if (rc || !tcon->need_reconnect) {
  		mutex_unlock(&tcon->ses->session_mutex);
  		goto out;
-@@ -397,6 +402,7 @@ out:
+@@ -397,6 +402,7 @@ smb2_reconnect(__le16 smb2_command, struct cifs_tcon *tcon)
  	case SMB2_SET_INFO:
  		rc = -EAGAIN;
  	}

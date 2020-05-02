@@ -1,4 +1,4 @@
-From b39962950339912978484cdac50069258545d753 Mon Sep 17 00:00:00 2001
+From a0c9254ab7af696e37fb3b1ec44e475c68bf93db Mon Sep 17 00:00:00 2001
 From: Dmitry Fomichev <dmitry.fomichev@wdc.com>
 Date: Mon, 23 Dec 2019 17:05:46 -0800
 Subject: [PATCH] dm zoned: support zone sizes smaller than 128MiB
@@ -21,12 +21,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Dmitry Fomichev <dmitry.fomichev@wdc.com>
 Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-zoned-metadata.c b/drivers/md/dm-zoned-metadata.c
-index 22b3cb0050a7..516c7b671d25 100644
+index c2c17149d968..086a870087cf 100644
 --- a/drivers/md/dm-zoned-metadata.c
 +++ b/drivers/md/dm-zoned-metadata.c
-@@ -134,6 +134,7 @@ struct dmz_metadata {
+@@ -132,6 +132,7 @@ struct dmz_metadata {
  
  	sector_t		zone_bitmap_size;
  	unsigned int		zone_nr_bitmap_blocks;
@@ -34,7 +35,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  
  	unsigned int		nr_bitmap_blocks;
  	unsigned int		nr_map_blocks;
-@@ -1161,7 +1162,10 @@ static int dmz_init_zones(struct dmz_metadata *zmd)
+@@ -1165,7 +1166,10 @@ static int dmz_init_zones(struct dmz_metadata *zmd)
  
  	/* Init */
  	zmd->zone_bitmap_size = dev->zone_nr_blocks >> 3;
@@ -46,7 +47,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  
  	/* Allocate zone array */
  	zmd->zones = kcalloc(dev->nr_zones, sizeof(struct dm_zone), GFP_KERNEL);
-@@ -1956,7 +1960,7 @@ int dmz_copy_valid_blocks(struct dmz_metadata *zmd, struct dm_zone *from_zone,
+@@ -1982,7 +1986,7 @@ int dmz_copy_valid_blocks(struct dmz_metadata *zmd, struct dm_zone *from_zone,
  		dmz_release_mblock(zmd, to_mblk);
  		dmz_release_mblock(zmd, from_mblk);
  
@@ -55,7 +56,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  	}
  
  	to_zone->weight = from_zone->weight;
-@@ -2017,7 +2021,7 @@ int dmz_validate_blocks(struct dmz_metadata *zmd, struct dm_zone *zone,
+@@ -2043,7 +2047,7 @@ int dmz_validate_blocks(struct dmz_metadata *zmd, struct dm_zone *zone,
  
  		/* Set bits */
  		bit = chunk_block & DMZ_BLOCK_MASK_BITS;
@@ -64,7 +65,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  
  		count = dmz_set_bits((unsigned long *)mblk->data, bit, nr_bits);
  		if (count) {
-@@ -2096,7 +2100,7 @@ int dmz_invalidate_blocks(struct dmz_metadata *zmd, struct dm_zone *zone,
+@@ -2122,7 +2126,7 @@ int dmz_invalidate_blocks(struct dmz_metadata *zmd, struct dm_zone *zone,
  
  		/* Clear bits */
  		bit = chunk_block & DMZ_BLOCK_MASK_BITS;
@@ -73,7 +74,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  
  		count = dmz_clear_bits((unsigned long *)mblk->data,
  				       bit, nr_bits);
-@@ -2156,6 +2160,7 @@ static int dmz_to_next_set_block(struct dmz_metadata *zmd, struct dm_zone *zone,
+@@ -2182,6 +2186,7 @@ static int dmz_to_next_set_block(struct dmz_metadata *zmd, struct dm_zone *zone,
  {
  	struct dmz_mblock *mblk;
  	unsigned int bit, set_bit, nr_bits;
@@ -81,7 +82,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  	unsigned long *bitmap;
  	int n = 0;
  
-@@ -2170,15 +2175,15 @@ static int dmz_to_next_set_block(struct dmz_metadata *zmd, struct dm_zone *zone,
+@@ -2196,15 +2201,15 @@ static int dmz_to_next_set_block(struct dmz_metadata *zmd, struct dm_zone *zone,
  		/* Get offset */
  		bitmap = (unsigned long *) mblk->data;
  		bit = chunk_block & DMZ_BLOCK_MASK_BITS;
@@ -101,7 +102,7 @@ index 22b3cb0050a7..516c7b671d25 100644
  			break;
  
  		nr_blocks -= nr_bits;
-@@ -2281,7 +2286,7 @@ static void dmz_get_zone_weight(struct dmz_metadata *zmd, struct dm_zone *zone)
+@@ -2307,7 +2312,7 @@ static void dmz_get_zone_weight(struct dmz_metadata *zmd, struct dm_zone *zone)
  		/* Count bits in this block */
  		bitmap = mblk->data;
  		bit = chunk_block & DMZ_BLOCK_MASK_BITS;

@@ -1,4 +1,4 @@
-From 433480c1afd44f3e1e664b85063d98cefeefa0ed Mon Sep 17 00:00:00 2001
+From 01bf2652c255943dcc30b3d46d75b3ef36ef8fbc Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Ville=20Syrj=C3=A4l=C3=A4?= <ville.syrjala@linux.intel.com>
 Date: Fri, 22 Nov 2019 19:56:20 +0200
 Subject: [PATCH] drm/rect: Avoid division by zero
@@ -21,12 +21,13 @@ Signed-off-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191122175623.13565-2-ville.syrjala@linux.intel.com
 Reviewed-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Reviewed-by: Benjamin Gaignard <benjamin.gaignard@st.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_rect.c b/drivers/gpu/drm/drm_rect.c
-index b8363aaa9032..818738e83d06 100644
+index 66c41b12719c..70f0dc83d1d7 100644
 --- a/drivers/gpu/drm/drm_rect.c
 +++ b/drivers/gpu/drm/drm_rect.c
-@@ -54,7 +54,12 @@ EXPORT_SYMBOL(drm_rect_intersect);
+@@ -52,7 +52,12 @@ EXPORT_SYMBOL(drm_rect_intersect);
  
  static u32 clip_scaled(u32 src, u32 dst, u32 clip)
  {

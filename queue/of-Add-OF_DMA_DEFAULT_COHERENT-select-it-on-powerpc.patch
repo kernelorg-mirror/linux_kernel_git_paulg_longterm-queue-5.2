@@ -1,4 +1,4 @@
-From dabf6b36b83a18d57e3d4b9d50544ed040d86255 Mon Sep 17 00:00:00 2001
+From c5f2d53c0abd896e399c7b790b410518f216fef6 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Sun, 26 Jan 2020 22:52:47 +1100
 Subject: [PATCH] of: Add OF_DMA_DEFAULT_COHERENT & select it on powerpc
@@ -27,12 +27,13 @@ Tested-by: Christian Zigotzky <chzigotzky@xenosoft.de>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Reviewed-by: Ulf Hansson <ulf.hansson@linaro.org>
 Signed-off-by: Rob Herring <robh@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 1ec34e16ed65..19f5aa8ac9a3 100644
+index c8d228846ab6..798d862e1b33 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -238,6 +238,7 @@ config PPC
+@@ -230,6 +230,7 @@ config PPC
  	select NEED_DMA_MAP_STATE		if PPC64 || NOT_COHERENT_CACHE
  	select NEED_SG_DMA_LENGTH
  	select OF
@@ -54,10 +55,10 @@ index 37c2ccbefecd..d91618641be6 100644
 +
  endif # OF
 diff --git a/drivers/of/address.c b/drivers/of/address.c
-index 99c1b8058559..e8a39c3ec4d4 100644
+index 978427a9d5e6..8f74c4626e0e 100644
 --- a/drivers/of/address.c
 +++ b/drivers/of/address.c
-@@ -995,12 +995,16 @@ out:
+@@ -998,12 +998,16 @@ EXPORT_SYMBOL_GPL(of_dma_get_range);
   * @np:	device node
   *
   * It returns true if "dma-coherent" property was found

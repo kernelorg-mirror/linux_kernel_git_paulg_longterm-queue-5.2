@@ -1,4 +1,4 @@
-From f822e9c4ffa511a5c681cf866287d9383a3b6f1b Mon Sep 17 00:00:00 2001
+From 0f5f581b69f4fa42fcd06ee18d0c8f91331f610f Mon Sep 17 00:00:00 2001
 From: Harini Katakam <harini.katakam@xilinx.com>
 Date: Wed, 5 Feb 2020 18:08:12 +0530
 Subject: [PATCH] net: macb: Limit maximum GEM TX length in TSO
@@ -17,12 +17,13 @@ functionality was added. Hence limit the max length to 0x3FC0 (rounded).
 
 Signed-off-by: Harini Katakam <harini.katakam@xilinx.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index 11311923e166..4508f0d150da 100644
+index cdce24e56b79..daa9a3216c36 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -73,7 +73,11 @@ struct sifive_fu540_macb_mgmt {
+@@ -65,7 +65,11 @@
  /* Max length of transmit frame must be a multiple of 8 bytes */
  #define MACB_TX_LEN_ALIGN	8
  #define MACB_MAX_TX_LEN		((unsigned int)((1 << MACB_TX_FRMLEN_SIZE) - 1) & ~((unsigned int)(MACB_TX_LEN_ALIGN - 1)))

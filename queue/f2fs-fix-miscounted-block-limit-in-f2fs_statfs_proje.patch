@@ -1,4 +1,4 @@
-From acdf2172172a511f97fa21ed0ee7609a6d3b3a07 Mon Sep 17 00:00:00 2001
+From ceaed84646818ed9974c89c9dc8c6d22ddacf2a2 Mon Sep 17 00:00:00 2001
 From: Chengguang Xu <cgxu519@mykernel.net>
 Date: Sat, 4 Jan 2020 22:20:03 +0800
 Subject: [PATCH] f2fs: fix miscounted block limit in f2fs_statfs_project()
@@ -53,12 +53,13 @@ Fixes: 909110c060f2 ("f2fs: choose hardlimit when softlimit is larger than hardl
 Signed-off-by: Chengguang Xu <cgxu519@mykernel.net>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index 9d491f8fad4f..904b5fbd5662 100644
+index 241a57372201..a76b24f551fb 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1288,6 +1288,8 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1197,6 +1197,8 @@ static int f2fs_statfs_project(struct super_block *sb,
  	if (dquot->dq_dqb.dqb_bhardlimit &&
  			(!limit || dquot->dq_dqb.dqb_bhardlimit < limit))
  		limit = dquot->dq_dqb.dqb_bhardlimit;

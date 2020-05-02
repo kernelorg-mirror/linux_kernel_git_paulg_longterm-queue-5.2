@@ -1,4 +1,4 @@
-From 32706d9f35879d273906b85442c02552fc13564c Mon Sep 17 00:00:00 2001
+From 61cf7b214395ac16e32f8b38b83c5765943e5038 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Wed, 4 Dec 2019 15:50:27 +0100
 Subject: [PATCH] KVM: x86: use CPUID to locate host page table reserved bits
@@ -12,9 +12,10 @@ available, it is simplest and works even if memory is not encrypted.
 Cc: stable@vger.kernel.org
 Reported-by: Tom Lendacky <thomas.lendacky@amd.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 94efbbea2327..6be968584099 100644
+index 1df967ff7ac3..59ed4e57b617 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
 @@ -504,16 +504,20 @@ EXPORT_SYMBOL_GPL(kvm_mmu_set_mask_ptes);

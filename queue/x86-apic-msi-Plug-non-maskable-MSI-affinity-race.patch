@@ -1,4 +1,4 @@
-From 6f1a4891a5928a5969c87fa5a584844c983ec823 Mon Sep 17 00:00:00 2001
+From c3edb90cefde5e51a11719df5041a5aade3e3919 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 31 Jan 2020 15:26:52 +0100
 Subject: [PATCH] x86/apic/msi: Plug non-maskable MSI affinity race
@@ -97,12 +97,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Tested-by: Evan Green <evgreen@chromium.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/87imkr4s7n.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/apic.h b/arch/x86/include/asm/apic.h
-index be0b9cf941c4..19e94af9cc5d 100644
+index 2e599384abd8..7604edce76a5 100644
 --- a/arch/x86/include/asm/apic.h
 +++ b/arch/x86/include/asm/apic.h
-@@ -454,6 +454,14 @@ static inline void ack_APIC_irq(void)
+@@ -448,6 +448,14 @@ static inline void ack_APIC_irq(void)
  	apic_eoi();
  }
  
@@ -118,7 +119,7 @@ index be0b9cf941c4..19e94af9cc5d 100644
  {
  	unsigned int ver = GET_APIC_VERSION(apic_read(APIC_LVR));
 diff --git a/arch/x86/kernel/apic/msi.c b/arch/x86/kernel/apic/msi.c
-index 7f7533462474..159bd0cb8548 100644
+index dad0dd759de2..e0c3c57ed7c0 100644
 --- a/arch/x86/kernel/apic/msi.c
 +++ b/arch/x86/kernel/apic/msi.c
 @@ -23,10 +23,8 @@
@@ -279,7 +280,7 @@ index 7f7533462474..159bd0cb8548 100644
  
  #ifdef CONFIG_IRQ_REMAP
 diff --git a/include/linux/irq.h b/include/linux/irq.h
-index 7853eb9301f2..3ed5a055b5f4 100644
+index fb301cf29148..f8755e5fcd74 100644
 --- a/include/linux/irq.h
 +++ b/include/linux/irq.h
 @@ -209,6 +209,8 @@ struct irq_data {
@@ -322,10 +323,10 @@ index 7853eb9301f2..3ed5a055b5f4 100644
  
  static inline irq_hw_number_t irqd_to_hwirq(struct irq_data *d)
 diff --git a/include/linux/irqdomain.h b/include/linux/irqdomain.h
-index 3c340dbc5a1f..4da8df57618a 100644
+index 07ec8b390161..7427c5ed98c0 100644
 --- a/include/linux/irqdomain.h
 +++ b/include/linux/irqdomain.h
-@@ -207,6 +207,13 @@ enum {
+@@ -206,6 +206,13 @@ enum {
  	IRQ_DOMAIN_FLAG_MSI_REMAP	= (1 << 5),
  
  	/*

@@ -1,4 +1,4 @@
-From 54b8c7cbc57c1ce21f4e35101f2609092c4af49a Mon Sep 17 00:00:00 2001
+From 49fd0bc0c1a598ece68d7f1e77da4835652690e8 Mon Sep 17 00:00:00 2001
 From: Julien Grall <julien.grall@arm.com>
 Date: Tue, 21 May 2019 18:21:38 +0100
 Subject: [PATCH] arm64/fpsimd: Introduce fpsimd_save_and_flush_cpu_state() and
@@ -24,12 +24,13 @@ Reviewed-by: Dave Martin <Dave.Martin@arm.com>
 Acked-by: Marc Zyngier <marc.zyngier@arm.com>
 Signed-off-by: Julien Grall <julien.grall@arm.com>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/fpsimd.h b/arch/arm64/include/asm/fpsimd.h
-index b73d12fcc7f9..4154851c21ab 100644
+index 5b34cff5151b..b6a2c352f4c3 100644
 --- a/arch/arm64/include/asm/fpsimd.h
 +++ b/arch/arm64/include/asm/fpsimd.h
-@@ -48,8 +48,6 @@ struct task_struct;
+@@ -37,8 +37,6 @@ struct task_struct;
  extern void fpsimd_save_state(struct user_fpsimd_state *state);
  extern void fpsimd_load_state(struct user_fpsimd_state *state);
  
@@ -38,7 +39,7 @@ index b73d12fcc7f9..4154851c21ab 100644
  extern void fpsimd_thread_switch(struct task_struct *next);
  extern void fpsimd_flush_thread(void);
  
-@@ -63,7 +61,7 @@ extern void fpsimd_bind_state_to_cpu(struct user_fpsimd_state *state,
+@@ -52,7 +50,7 @@ extern void fpsimd_bind_state_to_cpu(struct user_fpsimd_state *state,
  				     void *sve_state, unsigned int sve_vl);
  
  extern void fpsimd_flush_task_state(struct task_struct *target);
@@ -48,10 +49,10 @@ index b73d12fcc7f9..4154851c21ab 100644
  /* Maximum VL that SVE VL-agnostic software can transparently support */
  #define SVE_VL_ARCH_MAX 0x100
 diff --git a/arch/arm64/kernel/fpsimd.c b/arch/arm64/kernel/fpsimd.c
-index a38bf74bcca8..6448921a2f59 100644
+index 0cfcf5c237c5..1041c6a8f072 100644
 --- a/arch/arm64/kernel/fpsimd.c
 +++ b/arch/arm64/kernel/fpsimd.c
-@@ -246,7 +246,7 @@ static void task_fpsimd_load(void)
+@@ -236,7 +236,7 @@ static void task_fpsimd_load(void)
   *
   * Softirqs (and preemption) must be disabled.
   */
@@ -60,7 +61,7 @@ index a38bf74bcca8..6448921a2f59 100644
  {
  	struct fpsimd_last_state_struct const *last =
  		this_cpu_ptr(&fpsimd_last_state);
-@@ -1122,12 +1122,22 @@ void fpsimd_flush_task_state(struct task_struct *t)
+@@ -1135,12 +1135,22 @@ void fpsimd_flush_task_state(struct task_struct *t)
   * Invalidate any task's FPSIMD state that is present on this cpu.
   * This function must be called with softirqs disabled.
   */
@@ -84,7 +85,7 @@ index a38bf74bcca8..6448921a2f59 100644
  #ifdef CONFIG_KERNEL_MODE_NEON
  
  DEFINE_PER_CPU(bool, kernel_neon_busy);
-@@ -1284,8 +1294,7 @@ static int fpsimd_cpu_pm_notifier(struct notifier_block *self,
+@@ -1297,8 +1307,7 @@ static int fpsimd_cpu_pm_notifier(struct notifier_block *self,
  {
  	switch (cmd) {
  	case CPU_PM_ENTER:

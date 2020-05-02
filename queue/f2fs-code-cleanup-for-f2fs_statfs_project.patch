@@ -1,4 +1,4 @@
-From bf2cbd3c57159c2b639ee8797b52ab5af180bf83 Mon Sep 17 00:00:00 2001
+From 960aee0b3b5e7e4e405ddc35bd196055287af17e Mon Sep 17 00:00:00 2001
 From: Chengguang Xu <cgxu519@mykernel.net>
 Date: Sat, 4 Jan 2020 22:20:04 +0800
 Subject: [PATCH] f2fs: code cleanup for f2fs_statfs_project()
@@ -11,12 +11,13 @@ limit comparison in f2fs_statfs_project().
 Signed-off-by: Chengguang Xu <cgxu519@mykernel.net>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index 904b5fbd5662..593dc3d2b80b 100644
+index a76b24f551fb..715b8b2161dd 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1282,12 +1282,8 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1191,12 +1191,8 @@ static int f2fs_statfs_project(struct super_block *sb,
  		return PTR_ERR(dquot);
  	spin_lock(&dquot->dq_dqb_lock);
  
@@ -31,7 +32,7 @@ index 904b5fbd5662..593dc3d2b80b 100644
  	if (limit)
  		limit >>= sb->s_blocksize_bits;
  
-@@ -1299,12 +1295,8 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1208,12 +1204,8 @@ static int f2fs_statfs_project(struct super_block *sb,
  			 (buf->f_blocks - curblock) : 0;
  	}
  

@@ -1,4 +1,4 @@
-From 4feaef830de7ffdd8352e1fe14ad3bf13c9688f8 Mon Sep 17 00:00:00 2001
+From 26ecfac8e4b66c689707a7d9c7ea70ecb3c20dae Mon Sep 17 00:00:00 2001
 From: Joe Thornber <ejt@redhat.com>
 Date: Tue, 7 Jan 2020 11:58:42 +0000
 Subject: [PATCH] dm space map common: fix to ensure new block isn't already in
@@ -34,12 +34,13 @@ Reported-by: Eric Wheeler <dm-devel@lists.ewheeler.net>
 Cc: stable@vger.kernel.org
 Signed-off-by: Joe Thornber <ejt@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/persistent-data/dm-space-map-common.c b/drivers/md/persistent-data/dm-space-map-common.c
-index bd68f6fef694..d8b4125e338c 100644
+index b8a62188f6be..f4fffe5e4f20 100644
 --- a/drivers/md/persistent-data/dm-space-map-common.c
 +++ b/drivers/md/persistent-data/dm-space-map-common.c
-@@ -380,6 +380,33 @@ int sm_ll_find_free_block(struct ll_disk *ll, dm_block_t begin,
+@@ -384,6 +384,33 @@ int sm_ll_find_free_block(struct ll_disk *ll, dm_block_t begin,
  	return -ENOSPC;
  }
  

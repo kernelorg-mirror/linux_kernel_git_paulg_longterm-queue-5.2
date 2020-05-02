@@ -1,4 +1,4 @@
-From db3fa271022dacb9f741b96ea4714461a8911bb9 Mon Sep 17 00:00:00 2001
+From c688212678cf93b498025dde137251e4173b8bca Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 7 Feb 2020 07:16:37 -0800
 Subject: [PATCH] ipv6/addrconf: fix potential NULL deref in
@@ -115,12 +115,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Bisected-and-reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Maxim Mikityanskiy <maximmi@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index 39d861d00377..cb493e15959c 100644
+index 9f2c4bc260ef..ef566ddd6384 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
-@@ -5718,6 +5718,9 @@ static int inet6_set_link_af(struct net_device *dev, const struct nlattr *nla)
+@@ -5717,6 +5717,9 @@ static int inet6_set_link_af(struct net_device *dev, const struct nlattr *nla)
  	struct nlattr *tb[IFLA_INET6_MAX + 1];
  	int err;
  

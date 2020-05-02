@@ -1,4 +1,4 @@
-From d21a91629f4b8e794fc4c0e0c17c85cedf1d806c Mon Sep 17 00:00:00 2001
+From a703813b025e94d1f79a1c0f9722c7cddd37abf3 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Tue, 17 Dec 2019 20:08:11 +0100
 Subject: [PATCH] ACPI: video: Do not export a non working backlight interface
@@ -21,12 +21,13 @@ Cc: All applicable <stable@vger.kernel.org>
 BugLink: https://bugzilla.redhat.com/show_bug.cgi?id=1783786
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/video_detect.c b/drivers/acpi/video_detect.c
-index 13ce1bb9facf..419f814d596a 100644
+index 31014c7d3793..e63fd7bfd3a5 100644
 --- a/drivers/acpi/video_detect.c
 +++ b/drivers/acpi/video_detect.c
-@@ -352,6 +352,11 @@ static const struct dmi_system_id video_detect_dmi_table[] = {
+@@ -336,6 +336,11 @@ static const struct dmi_system_id video_detect_dmi_table[] = {
  		DMI_MATCH(DMI_PRODUCT_NAME, "Precision 7510"),
  		},
  	},
@@ -38,7 +39,7 @@ index 13ce1bb9facf..419f814d596a 100644
  	{
  	 .callback = video_detect_force_none,
  	 .ident = "Dell OptiPlex 9020M",
-@@ -360,6 +365,14 @@ static const struct dmi_system_id video_detect_dmi_table[] = {
+@@ -344,6 +349,14 @@ static const struct dmi_system_id video_detect_dmi_table[] = {
  		DMI_MATCH(DMI_PRODUCT_NAME, "OptiPlex 9020M"),
  		},
  	},

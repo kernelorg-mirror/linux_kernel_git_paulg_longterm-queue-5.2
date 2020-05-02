@@ -1,4 +1,4 @@
-From e8294f2f6aa6208ed0923aa6d70cea3be178309a Mon Sep 17 00:00:00 2001
+From e728017a1a947de15d2e923302781f41a4c4c96e Mon Sep 17 00:00:00 2001
 From: David Sterba <dsterba@suse.com>
 Date: Wed, 5 Feb 2020 17:12:16 +0100
 Subject: [PATCH] btrfs: print message when tree-log replay starts
@@ -14,12 +14,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Anand Jain <anand.jain@oracle.com>
 Reviewed-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 7fa9bb79ad08..89422aa8e9d1 100644
+index c7b06fd00fb4..e1ce2c00a1fe 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -3164,6 +3164,7 @@ int __cold open_ctree(struct super_block *sb,
+@@ -3160,6 +3160,7 @@ int open_ctree(struct super_block *sb,
  	/* do not make disk changes in broken FS or nologreplay is given */
  	if (btrfs_super_log_root(disk_super) != 0 &&
  	    !btrfs_test_opt(fs_info, NOLOGREPLAY)) {

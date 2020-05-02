@@ -1,4 +1,4 @@
-From 51a19d150b520f6cb42143f3bdffacd3c33d7ac5 Mon Sep 17 00:00:00 2001
+From 24f010973df0eb54e2d4b59d3a41d2dcf48d4738 Mon Sep 17 00:00:00 2001
 From: Peter Rosin <peda@axentia.se>
 Date: Wed, 18 Dec 2019 14:28:28 +0200
 Subject: [PATCH] drm: atmel-hlcdc: prefer a lower pixel-clock than requested
@@ -20,12 +20,13 @@ Tested-by: Claudiu Beznea <claudiu.beznea@microchip.com>
 Cc: Boris Brezillon <boris.brezillon@bootlin.com>
 Cc: <stable@vger.kernel.org> # v4.20+
 Link: https://patchwork.freedesktop.org/patch/msgid/1576672109-22707-6-git-send-email-claudiu.beznea@microchip.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c b/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
-index 721fa88bf71d..10985134ce0b 100644
+index ee10e77ab80f..ea14f363b81e 100644
 --- a/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
 +++ b/drivers/gpu/drm/atmel-hlcdc/atmel_hlcdc_crtc.c
-@@ -121,8 +121,8 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
+@@ -113,8 +113,8 @@ static void atmel_hlcdc_crtc_mode_set_nofb(struct drm_crtc *c)
  		int div_low = prate / mode_rate;
  
  		if (div_low >= 2 &&

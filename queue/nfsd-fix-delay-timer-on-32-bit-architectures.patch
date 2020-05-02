@@ -1,4 +1,4 @@
-From 2561c92b12f4f4e386d453556685f75775c0938b Mon Sep 17 00:00:00 2001
+From 59cb1d01ef48a961b77761213f08f207cac358cd Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Sun, 3 Nov 2019 22:32:20 +0100
 Subject: [PATCH] nfsd: fix delay timer on 32-bit architectures
@@ -19,9 +19,10 @@ of the type of nfsd4_lease.
 Fixes: 6b9b21073d3b ("nfsd: give up on CB_LAYOUTRECALLs after two lease periods")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4layouts.c b/fs/nfsd/nfs4layouts.c
-index 2681c70283ce..e12409eca7cc 100644
+index a79e24b79095..8ff07b13f685 100644
 --- a/fs/nfsd/nfs4layouts.c
 +++ b/fs/nfsd/nfs4layouts.c
 @@ -675,7 +675,7 @@ nfsd4_cb_layout_done(struct nfsd4_callback *cb, struct rpc_task *task)

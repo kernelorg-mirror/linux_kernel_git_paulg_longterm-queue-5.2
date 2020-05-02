@@ -1,4 +1,4 @@
-From 6c22dc61c76b7e7d355f1697ba0ecf26d1334ba6 Mon Sep 17 00:00:00 2001
+From 372dacd09ca4c0567cebdd680ca86baa734dbdef Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Wed, 5 Feb 2020 17:34:00 +0100
 Subject: [PATCH] virtio-balloon: Fix memory leak when unloading while hinting
@@ -17,12 +17,13 @@ Cc: Liang Li <liang.z.li@intel.com>
 Signed-off-by: David Hildenbrand <david@redhat.com>
 Link: https://lore.kernel.org/r/20200205163402.42627-2-david@redhat.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index 2457c54b6185..6d063eeaa08a 100644
+index d129e23cbd03..11b94e9fdb1b 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -970,6 +970,10 @@ static void remove_common(struct virtio_balloon *vb)
+@@ -966,6 +966,10 @@ static void remove_common(struct virtio_balloon *vb)
  		leak_balloon(vb, vb->num_pages);
  	update_balloon_size(vb);
  

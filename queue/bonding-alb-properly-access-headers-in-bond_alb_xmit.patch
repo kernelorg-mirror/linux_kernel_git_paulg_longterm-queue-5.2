@@ -1,4 +1,4 @@
-From 38f88c45404293bbc027b956def6c10cbd45c616 Mon Sep 17 00:00:00 2001
+From 9117e1afcdc3e97f6d049b343d532db2af40ab08 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 4 Feb 2020 19:26:05 -0800
 Subject: [PATCH] bonding/alb: properly access headers in bond_alb_xmit()
@@ -55,9 +55,10 @@ Cc: Jay Vosburgh <j.vosburgh@gmail.com>
 Cc: Veaceslav Falico <vfalico@gmail.com>
 Cc: Andy Gospodarek <andy@greyhouse.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_alb.c b/drivers/net/bonding/bond_alb.c
-index 4f2e6910c623..1cc2cd894f87 100644
+index 790e41c6fdd0..1903b23d01d8 100644
 --- a/drivers/net/bonding/bond_alb.c
 +++ b/drivers/net/bonding/bond_alb.c
 @@ -1383,26 +1383,31 @@ netdev_tx_t bond_alb_xmit(struct sk_buff *skb, struct net_device *bond_dev)

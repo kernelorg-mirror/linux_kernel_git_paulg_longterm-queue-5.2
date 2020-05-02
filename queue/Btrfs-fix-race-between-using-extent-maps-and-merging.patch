@@ -1,4 +1,4 @@
-From ac05ca913e9f3871126d61da275bfe8516ff01ca Mon Sep 17 00:00:00 2001
+From ad61e34ad173e04d5b7f1c4126caa27d2908be73 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 31 Jan 2020 14:06:07 +0000
 Subject: [PATCH] Btrfs: fix race between using extent maps and merging them
@@ -98,12 +98,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_map.c b/fs/btrfs/extent_map.c
-index 6f417ff68980..bd6229fb2b6f 100644
+index 9558d79faf1e..11f39d975525 100644
 --- a/fs/btrfs/extent_map.c
 +++ b/fs/btrfs/extent_map.c
-@@ -237,6 +237,17 @@ static void try_merge_map(struct extent_map_tree *tree, struct extent_map *em)
+@@ -233,6 +233,17 @@ static void try_merge_map(struct extent_map_tree *tree, struct extent_map *em)
  	struct extent_map *merge = NULL;
  	struct rb_node *rb;
  

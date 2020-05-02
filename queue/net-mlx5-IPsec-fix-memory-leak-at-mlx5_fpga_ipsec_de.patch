@@ -1,4 +1,4 @@
-From 08db2cf577487f5123aebcc2f913e0b8a2c14b43 Mon Sep 17 00:00:00 2001
+From 99b0c286a6889839839173723dc8397bd67d9bd7 Mon Sep 17 00:00:00 2001
 From: Raed Salem <raeds@mellanox.com>
 Date: Wed, 23 Oct 2019 16:41:21 +0300
 Subject: [PATCH] net/mlx5: IPsec, fix memory leak at
@@ -17,12 +17,13 @@ Fixes: d6c4f0298cec ("net/mlx5: Refactor accel IPSec code")
 Signed-off-by: Raed Salem <raeds@mellanox.com>
 Reviewed-by: Boris Pismenny <borisp@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/fpga/ipsec.c b/drivers/net/ethernet/mellanox/mlx5/core/fpga/ipsec.c
-index 4ed4d4d8e073..4c61d25d2e88 100644
+index 6cf6a2f533dc..f7d46393c1a2 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/fpga/ipsec.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/fpga/ipsec.c
-@@ -850,6 +850,7 @@ void mlx5_fpga_ipsec_delete_sa_ctx(void *context)
+@@ -848,6 +848,7 @@ void mlx5_fpga_ipsec_delete_sa_ctx(void *context)
  	mutex_lock(&fpga_xfrm->lock);
  	if (!--fpga_xfrm->num_rules) {
  		mlx5_fpga_ipsec_release_sa_ctx(fpga_xfrm->sa_ctx);

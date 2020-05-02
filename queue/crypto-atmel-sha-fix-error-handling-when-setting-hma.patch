@@ -1,4 +1,4 @@
-From b529f1983b2dcc46354f311feda92e07b6e9e2da Mon Sep 17 00:00:00 2001
+From 92a73c650a6bdaabf5b0014796a196b593f173c9 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 30 Dec 2019 21:19:33 -0600
 Subject: [PATCH] crypto: atmel-sha - fix error handling when setting hmac key
@@ -17,12 +17,13 @@ Cc: Ludovic Desroches <ludovic.desroches@microchip.com>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reviewed-by: Tudor Ambarus <tudor.ambarus@microchip.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/atmel-sha.c b/drivers/crypto/atmel-sha.c
-index e8e4200c1ab3..d3bcd14201c2 100644
+index c3599c3f1c5d..47c291cb2aa9 100644
 --- a/drivers/crypto/atmel-sha.c
 +++ b/drivers/crypto/atmel-sha.c
-@@ -1853,12 +1853,7 @@ static int atmel_sha_hmac_setkey(struct crypto_ahash *tfm, const u8 *key,
+@@ -1918,12 +1918,7 @@ static int atmel_sha_hmac_setkey(struct crypto_ahash *tfm, const u8 *key,
  {
  	struct atmel_sha_hmac_ctx *hmac = crypto_ahash_ctx(tfm);
  

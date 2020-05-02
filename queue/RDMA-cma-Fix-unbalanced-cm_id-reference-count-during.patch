@@ -1,4 +1,4 @@
-From b4fb4cc5ba83b20dae13cef116c33648e81d2f44 Mon Sep 17 00:00:00 2001
+From 10e87b1a4dae0c5c5232fad2543690efda8be3ad Mon Sep 17 00:00:00 2001
 From: Parav Pandit <parav@mellanox.com>
 Date: Sun, 26 Jan 2020 16:26:46 +0200
 Subject: [PATCH] RDMA/cma: Fix unbalanced cm_id reference count during address
@@ -28,12 +28,13 @@ Signed-off-by: Parav Pandit <parav@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/cma.c b/drivers/infiniband/core/cma.c
-index 55a9afacfedd..72f032160c4b 100644
+index 61bb59468da9..8e56a6d76f22 100644
 --- a/drivers/infiniband/core/cma.c
 +++ b/drivers/infiniband/core/cma.c
-@@ -3148,6 +3148,7 @@ static int cma_resolve_loopback(struct rdma_id_private *id_priv)
+@@ -3091,6 +3091,7 @@ static int cma_resolve_loopback(struct rdma_id_private *id_priv)
  	rdma_addr_get_sgid(&id_priv->id.route.addr.dev_addr, &gid);
  	rdma_addr_set_dgid(&id_priv->id.route.addr.dev_addr, &gid);
  
@@ -41,7 +42,7 @@ index 55a9afacfedd..72f032160c4b 100644
  	cma_init_resolve_addr_work(work, id_priv);
  	queue_work(cma_wq, &work->work);
  	return 0;
-@@ -3174,6 +3175,7 @@ static int cma_resolve_ib_addr(struct rdma_id_private *id_priv)
+@@ -3117,6 +3118,7 @@ static int cma_resolve_ib_addr(struct rdma_id_private *id_priv)
  	rdma_addr_set_dgid(&id_priv->id.route.addr.dev_addr, (union ib_gid *)
  		&(((struct sockaddr_ib *) &id_priv->id.route.addr.dst_addr)->sib_addr));
  

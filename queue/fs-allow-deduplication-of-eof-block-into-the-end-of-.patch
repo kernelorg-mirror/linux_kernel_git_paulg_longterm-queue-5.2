@@ -1,4 +1,4 @@
-From a5e6ea18e3d132be4716eb5fdd520c2c234e3003 Mon Sep 17 00:00:00 2001
+From 8142b5f6c513803877ded25fd196259658df140a Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 16 Dec 2019 18:26:55 +0000
 Subject: [PATCH] fs: allow deduplication of eof block into the end of the
@@ -33,12 +33,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/read_write.c b/fs/read_write.c
-index 5bbf587f5bc1..7458fccc59e1 100644
+index e8b0f1192a3a..35ea7a676484 100644
 --- a/fs/read_write.c
 +++ b/fs/read_write.c
-@@ -1777,10 +1777,9 @@ static int remap_verify_area(struct file *file, loff_t pos, loff_t len,
+@@ -1742,10 +1742,9 @@ static int remap_verify_area(struct file *file, loff_t pos, loff_t len,
   * else.  Assume that the offsets have already been checked for block
   * alignment.
   *
@@ -52,7 +53,7 @@ index 5bbf587f5bc1..7458fccc59e1 100644
   *
   * Shorten the request if possible.
   */
-@@ -1796,8 +1795,7 @@ static int generic_remap_check_len(struct inode *inode_in,
+@@ -1761,8 +1760,7 @@ static int generic_remap_check_len(struct inode *inode_in,
  	if ((*len & blkmask) == 0)
  		return 0;
  

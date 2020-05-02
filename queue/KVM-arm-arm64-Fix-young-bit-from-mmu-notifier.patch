@@ -1,4 +1,4 @@
-From cf2d23e0bac9f6b5cd1cba8898f5f05ead40e530 Mon Sep 17 00:00:00 2001
+From d130ea7ff3df2c20980142ffd2f5ce837677ef67 Mon Sep 17 00:00:00 2001
 From: Gavin Shan <gshan@redhat.com>
 Date: Tue, 21 Jan 2020 16:56:59 +1100
 Subject: [PATCH] KVM: arm/arm64: Fix young bit from mmu notifier
@@ -18,12 +18,13 @@ Fixes: 35307b9a5f7e ("arm/arm64: KVM: Implement Stage-2 page aging")
 Signed-off-by: Gavin Shan <gshan@redhat.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Link: https://lore.kernel.org/r/20200121055659.19560-1-gshan@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/mmu.c b/virt/kvm/arm/mmu.c
-index a4fa81d75e84..8a9db95d1e42 100644
+index 0569ae328294..1aa8523082a5 100644
 --- a/virt/kvm/arm/mmu.c
 +++ b/virt/kvm/arm/mmu.c
-@@ -2144,7 +2144,8 @@ int kvm_test_age_hva(struct kvm *kvm, unsigned long hva)
+@@ -2147,7 +2147,8 @@ int kvm_test_age_hva(struct kvm *kvm, unsigned long hva)
  	if (!kvm->arch.pgd)
  		return 0;
  	trace_kvm_test_age_hva(hva);

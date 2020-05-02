@@ -1,4 +1,4 @@
-From 47ace7e012b9f7ad71d43ac9063d335ea3d6820b Mon Sep 17 00:00:00 2001
+From e195f039c885b1dabd790e2538325660ed2aa27b Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Mon, 27 Jan 2020 14:07:23 -0500
 Subject: [PATCH] dm: fix potential for q->make_request_fn NULL pointer
@@ -22,12 +22,13 @@ Fixes: ff36ab34583a ("dm: remove request-based logic from make_request_fn wrappe
 Depends-on: c12c9a3c3860c ("dm: various cleanups to md->queue initialization code")
 Cc: stable@vger.kernel.org
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm.c b/drivers/md/dm.c
-index e8f9661a10a1..b89f07ee2eff 100644
+index 5475081dcbd6..f9a62e7eae47 100644
 --- a/drivers/md/dm.c
 +++ b/drivers/md/dm.c
-@@ -1859,6 +1859,7 @@ static void dm_init_normal_md_queue(struct mapped_device *md)
+@@ -1882,6 +1882,7 @@ static void dm_init_normal_md_queue(struct mapped_device *md)
  	/*
  	 * Initialize aspects of queue that aren't relevant for blk-mq
  	 */
@@ -35,7 +36,7 @@ index e8f9661a10a1..b89f07ee2eff 100644
  	md->queue->backing_dev_info->congested_fn = dm_any_congested;
  }
  
-@@ -1949,7 +1950,12 @@ static struct mapped_device *alloc_dev(int minor)
+@@ -1972,7 +1973,12 @@ static struct mapped_device *alloc_dev(int minor)
  	if (!md->queue)
  		goto bad;
  	md->queue->queuedata = md;
@@ -49,7 +50,7 @@ index e8f9661a10a1..b89f07ee2eff 100644
  
  	md->disk = alloc_disk_node(1, md->numa_node_id);
  	if (!md->disk)
-@@ -2264,7 +2270,6 @@ int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
+@@ -2286,7 +2292,6 @@ int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
  	case DM_TYPE_DAX_BIO_BASED:
  	case DM_TYPE_NVME_BIO_BASED:
  		dm_init_normal_md_queue(md);

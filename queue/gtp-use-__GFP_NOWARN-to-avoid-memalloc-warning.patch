@@ -1,4 +1,4 @@
-From bd5cd35b782abf5437fbd01dfaee12437d20e832 Mon Sep 17 00:00:00 2001
+From 82938fcc760867c75854aceeb43d110d537eef7c Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 4 Feb 2020 03:24:59 +0000
 Subject: [PATCH] gtp: use __GFP_NOWARN to avoid memalloc warning
@@ -41,9 +41,10 @@ Splat looks like:
 Fixes: 459aa660eb1d ("gtp: add initial driver for datapath of GPRS Tunneling Protocol (GTP-U)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index 7032a2405e1a..af07ea760b35 100644
+index 9b3ba98726d7..3a53d222bfcc 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
 @@ -767,12 +767,12 @@ static int gtp_hashtable_new(struct gtp_dev *gtp, int hsize)

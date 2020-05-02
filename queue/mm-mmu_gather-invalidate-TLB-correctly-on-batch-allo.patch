@@ -1,4 +1,4 @@
-From 0ed1325967ab5f7a4549a2641c6ebe115f76e228 Mon Sep 17 00:00:00 2001
+From fef8df4cfff763c6b0de3129a672ad0e0e824ad0 Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Mon, 3 Feb 2020 17:36:49 -0800
 Subject: [PATCH] mm/mmu_gather: invalidate TLB correctly on batch allocation
@@ -33,12 +33,13 @@ Acked-by: Michael Ellerman <mpe@ellerman.id.au>	[powerpc]
 Cc: <stable@vger.kernel.org>	[4.14+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/Kconfig b/arch/Kconfig
-index 48b5e103bdb0..208aad121630 100644
+index c47b328eada0..fa9af80defb6 100644
 --- a/arch/Kconfig
 +++ b/arch/Kconfig
-@@ -396,9 +396,6 @@ config HAVE_ARCH_JUMP_LABEL_RELATIVE
+@@ -394,9 +394,6 @@ config HAVE_ARCH_JUMP_LABEL_RELATIVE
  config HAVE_RCU_TABLE_FREE
  	bool
  
@@ -49,10 +50,10 @@ index 48b5e103bdb0..208aad121630 100644
  	bool
  
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 54b7f2af7cb1..c22ed1fe275d 100644
+index 798d862e1b33..b06de3830ed3 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -223,7 +223,6 @@ config PPC
+@@ -215,7 +215,6 @@ config PPC
  	select HAVE_PERF_REGS
  	select HAVE_PERF_USER_STACK_DUMP
  	select HAVE_RCU_TABLE_FREE
@@ -83,10 +84,10 @@ index b2c0be93929d..7f3a8b902325 100644
  /* Get the generic bits... */
  #include <asm-generic/tlb.h>
 diff --git a/arch/sparc/Kconfig b/arch/sparc/Kconfig
-index e8c3ea01c12f..7b9b3a954a76 100644
+index 26ab6f5bbaaf..4dcb8cd8f612 100644
 --- a/arch/sparc/Kconfig
 +++ b/arch/sparc/Kconfig
-@@ -65,7 +65,6 @@ config SPARC64
+@@ -64,7 +64,6 @@ config SPARC64
  	select HAVE_KRETPROBES
  	select HAVE_KPROBES
  	select HAVE_RCU_TABLE_FREE if SMP
@@ -115,7 +116,7 @@ index a2f3fa61ee36..8cb8f3833239 100644
  
  #endif /* _SPARC64_TLB_H */
 diff --git a/include/asm-generic/tlb.h b/include/asm-generic/tlb.h
-index 2b10036fefd0..9e22ac369d1d 100644
+index 04c0644006fd..c716ea81e653 100644
 --- a/include/asm-generic/tlb.h
 +++ b/include/asm-generic/tlb.h
 @@ -137,13 +137,6 @@
@@ -157,7 +158,7 @@ index 2b10036fefd0..9e22ac369d1d 100644
  /*
   * If we can't allocate a page to make a big batch of page pointers
 diff --git a/mm/mmu_gather.c b/mm/mmu_gather.c
-index 7d70e5c78f97..7c1b8f67af7b 100644
+index 8c943a6e1696..a490ff445644 100644
 --- a/mm/mmu_gather.c
 +++ b/mm/mmu_gather.c
 @@ -102,14 +102,14 @@ bool __tlb_remove_page_size(struct mmu_gather *tlb, struct page *page, int page_

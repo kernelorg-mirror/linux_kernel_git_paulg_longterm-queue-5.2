@@ -1,4 +1,4 @@
-From 01d7a356872eec22ef34a33a5f9cfa917d145468 Mon Sep 17 00:00:00 2001
+From b7a2a016a7ed67be73c81bfebf4be4686f9204f5 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Mon, 3 Feb 2020 10:33:42 -0700
 Subject: [PATCH] aio: prevent potential eventfd recursion on poll
@@ -17,12 +17,13 @@ safe, as it takes us out-of-line in terms of stack and locking context.
 Cc: stable@vger.kernel.org # 4.19+
 Reviewed-by: Jeff Moyer <jmoyer@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/aio.c b/fs/aio.c
-index a9fbad2ce5e6..5f3d3d814928 100644
+index 53ce4bffc289..31f2ff3c507b 100644
 --- a/fs/aio.c
 +++ b/fs/aio.c
-@@ -1610,6 +1610,14 @@ static int aio_fsync(struct fsync_iocb *req, const struct iocb *iocb,
+@@ -1611,6 +1611,14 @@ static int aio_fsync(struct fsync_iocb *req, const struct iocb *iocb,
  	return 0;
  }
  
@@ -37,7 +38,7 @@ index a9fbad2ce5e6..5f3d3d814928 100644
  static void aio_poll_complete_work(struct work_struct *work)
  {
  	struct poll_iocb *req = container_of(work, struct poll_iocb, work);
-@@ -1674,6 +1682,8 @@ static int aio_poll_wake(struct wait_queue_entry *wait, unsigned mode, int sync,
+@@ -1675,6 +1683,8 @@ static int aio_poll_wake(struct wait_queue_entry *wait, unsigned mode, int sync,
  	list_del_init(&req->wait.entry);
  
  	if (mask && spin_trylock_irqsave(&iocb->ki_ctx->ctx_lock, flags)) {
@@ -46,7 +47,7 @@ index a9fbad2ce5e6..5f3d3d814928 100644
  		/*
  		 * Try to complete the iocb inline if we can. Use
  		 * irqsave/irqrestore because not all filesystems (e.g. fuse)
-@@ -1683,8 +1693,14 @@ static int aio_poll_wake(struct wait_queue_entry *wait, unsigned mode, int sync,
+@@ -1684,8 +1694,14 @@ static int aio_poll_wake(struct wait_queue_entry *wait, unsigned mode, int sync,
  		list_del(&iocb->ki_list);
  		iocb->ki_res.res = mangle_poll(mask);
  		req->done = true;

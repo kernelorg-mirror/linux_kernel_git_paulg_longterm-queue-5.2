@@ -1,4 +1,4 @@
-From 1d8f739b07bd538f272f60bf53f10e7e6248d295 Mon Sep 17 00:00:00 2001
+From ee9925a899e02843810a99f75e974400da732a53 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 24 Jan 2020 11:54:41 +0000
 Subject: [PATCH] powerpc/kuap: Fix set direction in
@@ -60,6 +60,7 @@ Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 [mpe: Spell out the directions, s/KUAP_R/KUAP_READ/ etc.]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/f4e88ec4941d5facb35ce75026b0112f980086c3.1579866752.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/book3s/32/kup.h b/arch/powerpc/include/asm/book3s/32/kup.h
 index d88008c8eb85..91c8f1d9bcee 100644
@@ -200,10 +201,10 @@ index 812e66f31934..94f24928916a 100644
 -#endif /* _ASM_POWERPC_KUP_H_ */
 +#endif /* _ASM_POWERPC_KUAP_H_ */
 diff --git a/arch/powerpc/include/asm/nohash/32/kup-8xx.h b/arch/powerpc/include/asm/nohash/32/kup-8xx.h
-index f2fea603b929..1d70c80366fd 100644
+index 9d1fe811aa5d..6fe97465e350 100644
 --- a/arch/powerpc/include/asm/nohash/32/kup-8xx.h
 +++ b/arch/powerpc/include/asm/nohash/32/kup-8xx.h
-@@ -35,13 +35,13 @@
+@@ -34,13 +34,13 @@
  #include <asm/reg.h>
  
  static inline void allow_user_access(void __user *to, const void __user *from,
@@ -220,7 +221,7 @@ index f2fea603b929..1d70c80366fd 100644
  	mtspr(SPRN_MD_AP, MD_APG_KUAP);
  }
 diff --git a/arch/powerpc/include/asm/uaccess.h b/arch/powerpc/include/asm/uaccess.h
-index c92fe7fe9692..cafad1960e76 100644
+index f2d3c29185fd..d02ac21558b4 100644
 --- a/arch/powerpc/include/asm/uaccess.h
 +++ b/arch/powerpc/include/asm/uaccess.h
 @@ -313,9 +313,9 @@ raw_copy_in_user(void __user *to, const void __user *from, unsigned long n)

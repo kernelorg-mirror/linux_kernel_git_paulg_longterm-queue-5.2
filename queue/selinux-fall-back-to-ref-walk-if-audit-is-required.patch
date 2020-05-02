@@ -1,4 +1,4 @@
-From 0188d5c025ca8fe756ba3193bd7d150139af5a88 Mon Sep 17 00:00:00 2001
+From 30343996a6ee27371978cb7246c8fba6fb730f60 Mon Sep 17 00:00:00 2001
 From: Stephen Smalley <sds@tycho.nsa.gov>
 Date: Fri, 22 Nov 2019 12:22:45 -0500
 Subject: [PATCH] selinux: fall back to ref-walk if audit is required
@@ -19,6 +19,7 @@ Reported-by: Will Deacon <will@kernel.org>
 Suggested-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Stephen Smalley <sds@tycho.nsa.gov>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/avc.c b/security/selinux/avc.c
 index 74c43ebe34bb..23dc888ae305 100644
@@ -82,10 +83,10 @@ index 74c43ebe34bb..23dc888ae305 100644
  	if (flags & AVC_NONBLOCKING)
  		return 0;
 diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
-index ed64cb4cd4c5..328d455ec293 100644
+index 4cf05844c3de..69e96a75c054 100644
 --- a/security/selinux/hooks.c
 +++ b/security/selinux/hooks.c
-@@ -3011,8 +3011,7 @@ static int selinux_inode_follow_link(struct dentry *dentry, struct inode *inode,
+@@ -3021,8 +3021,7 @@ static int selinux_inode_follow_link(struct dentry *dentry, struct inode *inode,
  
  static noinline int audit_inode_permission(struct inode *inode,
  					   u32 perms, u32 audited, u32 denied,
@@ -95,7 +96,7 @@ index ed64cb4cd4c5..328d455ec293 100644
  {
  	struct common_audit_data ad;
  	struct inode_security_struct *isec = selinux_inode(inode);
-@@ -3023,7 +3022,7 @@ static noinline int audit_inode_permission(struct inode *inode,
+@@ -3033,7 +3032,7 @@ static noinline int audit_inode_permission(struct inode *inode,
  
  	rc = slow_avc_audit(&selinux_state,
  			    current_sid(), isec->sid, isec->sclass, perms,
@@ -104,7 +105,7 @@ index ed64cb4cd4c5..328d455ec293 100644
  	if (rc)
  		return rc;
  	return 0;
-@@ -3070,7 +3069,11 @@ static int selinux_inode_permission(struct inode *inode, int mask)
+@@ -3080,7 +3079,11 @@ static int selinux_inode_permission(struct inode *inode, int mask)
  	if (likely(!audited))
  		return rc;
  

@@ -1,4 +1,4 @@
-From d3a5bcb4a17f1ad072484bb92c42519ff3aba6e1 Mon Sep 17 00:00:00 2001
+From 0dcb8b6a014055f4cdfc1d2f3edc47da809613e1 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Wed, 11 Dec 2019 03:40:55 +0100
 Subject: [PATCH] gpio: add gpiod_toggle_active_low()
@@ -16,12 +16,13 @@ Acked-by: Linus Walleij <linus.walleij@linaro.org>
 Signed-off-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Link: https://lore.kernel.org/r/7ce0338e01ad17fa5a227176813941b41a7c35c1.1576031637.git.mirq-linux@rere.qmqm.pl
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpiolib.c b/drivers/gpio/gpiolib.c
-index 9913886ede90..6130691e2047 100644
+index e64059f10542..8d27c632e41d 100644
 --- a/drivers/gpio/gpiolib.c
 +++ b/drivers/gpio/gpiolib.c
-@@ -3363,6 +3363,17 @@ int gpiod_is_active_low(const struct gpio_desc *desc)
+@@ -2878,6 +2878,17 @@ int gpiod_is_active_low(const struct gpio_desc *desc)
  }
  EXPORT_SYMBOL_GPL(gpiod_is_active_low);
  
@@ -40,7 +41,7 @@ index 9913886ede90..6130691e2047 100644
   * "is this a valid GPIO" error checks should already have been done.
   *
 diff --git a/include/linux/gpio/consumer.h b/include/linux/gpio/consumer.h
-index 5215fdba6b9a..bf2d017dd7b7 100644
+index a7f08fb0f865..ae6c80c49443 100644
 --- a/include/linux/gpio/consumer.h
 +++ b/include/linux/gpio/consumer.h
 @@ -158,6 +158,7 @@ int gpiod_set_raw_array_value_cansleep(unsigned int array_size,
@@ -51,7 +52,7 @@ index 5215fdba6b9a..bf2d017dd7b7 100644
  
  int gpiod_is_active_low(const struct gpio_desc *desc);
  int gpiod_cansleep(const struct gpio_desc *desc);
-@@ -483,6 +484,12 @@ static inline int gpiod_set_transitory(struct gpio_desc *desc, bool transitory)
+@@ -489,6 +490,12 @@ static inline int gpiod_set_transitory(struct gpio_desc *desc, bool transitory)
  	return -ENOSYS;
  }
  

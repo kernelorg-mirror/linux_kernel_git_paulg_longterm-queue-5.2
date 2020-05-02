@@ -1,4 +1,4 @@
-From febac332a819f0e764aa4da62757ba21d18c182b Mon Sep 17 00:00:00 2001
+From 39bee03872746f12344759c1adb4f2f1b9290c7c Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Fri, 31 Jan 2020 19:08:59 +0300
 Subject: [PATCH] clocksource: Prevent double add_timer_on() for watchdog_timer
@@ -66,9 +66,10 @@ Signed-off-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/158048693917.4378.13823603769948933793.stgit@buzz
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/clocksource.c b/kernel/time/clocksource.c
-index fff5f64981c6..428beb69426a 100644
+index 3bcc19ceb073..cf74160e79c7 100644
 --- a/kernel/time/clocksource.c
 +++ b/kernel/time/clocksource.c
 @@ -293,8 +293,15 @@ static void clocksource_watchdog(struct timer_list *unused)

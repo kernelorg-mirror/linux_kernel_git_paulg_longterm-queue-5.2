@@ -1,4 +1,4 @@
-From ff90bdfb206e49c8b418811efbdd0c77380fa8c2 Mon Sep 17 00:00:00 2001
+From 6bb83d5a31ded90b138f5e1ae61a8269fa355de6 Mon Sep 17 00:00:00 2001
 From: Quanyang Wang <quanyang.wang@windriver.com>
 Date: Tue, 14 Jan 2020 13:43:11 +0800
 Subject: [PATCH] ubifs: Fix memory leak from c->sup_node
@@ -28,12 +28,13 @@ Free it in ubifs_umount and in the error path of mount_ubifs.
 Fixes: fd6150051bec ("ubifs: Store read superblock node")
 Signed-off-by: Quanyang Wang <quanyang.wang@windriver.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/super.c b/fs/ubifs/super.c
-index 5e1e8ec0589e..7fc2f3f07c16 100644
+index 6cfc494050be..4ccb448d29a6 100644
 --- a/fs/ubifs/super.c
 +++ b/fs/ubifs/super.c
-@@ -1599,6 +1599,7 @@ out_free:
+@@ -1564,6 +1564,7 @@ static int mount_ubifs(struct ubifs_info *c)
  	vfree(c->ileb_buf);
  	vfree(c->sbuf);
  	kfree(c->bottom_up_buf);
@@ -41,7 +42,7 @@ index 5e1e8ec0589e..7fc2f3f07c16 100644
  	ubifs_debugging_exit(c);
  	return err;
  }
-@@ -1641,6 +1642,7 @@ static void ubifs_umount(struct ubifs_info *c)
+@@ -1606,6 +1607,7 @@ static void ubifs_umount(struct ubifs_info *c)
  	vfree(c->ileb_buf);
  	vfree(c->sbuf);
  	kfree(c->bottom_up_buf);

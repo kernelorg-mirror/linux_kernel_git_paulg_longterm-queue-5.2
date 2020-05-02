@@ -1,4 +1,4 @@
-From c9d66999f064947e6b577ceacc1eb2fbca6a8d3c Mon Sep 17 00:00:00 2001
+From 3af9ca0bc8c3168bbacc775986c390b90a4de377 Mon Sep 17 00:00:00 2001
 From: Suzuki K Poulose <suzuki.poulose@arm.com>
 Date: Mon, 13 Jan 2020 23:30:21 +0000
 Subject: [PATCH] arm64: ptrace: nofpsimd: Fail FP/SIMD regset operations
@@ -15,9 +15,10 @@ Reviewed-by: Ard Biesheuvel <ardb@kernel.org>
 Reviewed-by: Catalin Marinas <catalin.marinas@arm.com>
 Signed-off-by: Suzuki K Poulose <suzuki.poulose@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/ptrace.c b/arch/arm64/kernel/ptrace.c
-index 6771c399d40c..cd6e5fa48b9c 100644
+index da2441d7b066..9b4edc23a442 100644
 --- a/arch/arm64/kernel/ptrace.c
 +++ b/arch/arm64/kernel/ptrace.c
 @@ -615,6 +615,13 @@ static int gpr_set(struct task_struct *target, const struct user_regset *regset,
