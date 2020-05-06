@@ -1,4 +1,4 @@
-From f629afe3369e9885fd6e9cc7a4f514b6a65cf9e9 Mon Sep 17 00:00:00 2001
+From 9659bdfb2555ca5030f1d4aebbc20e3a9ffb838a Mon Sep 17 00:00:00 2001
 From: Ritesh Harjani <riteshh@linux.ibm.com>
 Date: Thu, 12 Dec 2019 11:25:55 +0530
 Subject: [PATCH] ext4: fix ext4_dax_read/write inode locking sequence for
@@ -20,10 +20,10 @@ Link: https://lore.kernel.org/r/20191212055557.11151-2-riteshh@linux.ibm.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 
 diff --git a/fs/ext4/file.c b/fs/ext4/file.c
-index 6a7293a5cda2..977ac58dc718 100644
+index f4a24a46245e..52d155b4e733 100644
 --- a/fs/ext4/file.c
 +++ b/fs/ext4/file.c
-@@ -88,9 +88,10 @@ static ssize_t ext4_dax_read_iter(struct kiocb *iocb, struct iov_iter *to)
+@@ -40,9 +40,10 @@ static ssize_t ext4_dax_read_iter(struct kiocb *iocb, struct iov_iter *to)
  	struct inode *inode = file_inode(iocb->ki_filp);
  	ssize_t ret;
  
@@ -36,9 +36,9 @@ index 6a7293a5cda2..977ac58dc718 100644
  		inode_lock_shared(inode);
  	}
  	/*
-@@ -487,9 +488,10 @@ ext4_dax_write_iter(struct kiocb *iocb, struct iov_iter *from)
- 	bool extend = false;
+@@ -190,9 +191,10 @@ ext4_dax_write_iter(struct kiocb *iocb, struct iov_iter *from)
  	struct inode *inode = file_inode(iocb->ki_filp);
+ 	ssize_t ret;
  
 -	if (!inode_trylock(inode)) {
 -		if (iocb->ki_flags & IOCB_NOWAIT)
@@ -48,7 +48,7 @@ index 6a7293a5cda2..977ac58dc718 100644
 +	} else {
  		inode_lock(inode);
  	}
- 
+ 	ret = ext4_write_checks(iocb, from);
 -- 
 2.7.4
 
