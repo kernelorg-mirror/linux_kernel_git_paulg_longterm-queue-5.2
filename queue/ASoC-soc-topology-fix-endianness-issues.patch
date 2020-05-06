@@ -1,4 +1,4 @@
-From 72bbeda0222bcd382ee33b3aff71346074410c21 Mon Sep 17 00:00:00 2001
+From f07dea16a9c21493c30fa963b73a6f7a2475fb69 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Thu, 2 Jan 2020 13:59:52 -0600
 Subject: [PATCH] ASoC: soc-topology: fix endianness issues
@@ -12,10 +12,10 @@ Link: https://lore.kernel.org/r/20200102195952.9465-3-pierre-louis.bossart@linux
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 69d6a52d0066..107ba3ed5440 100644
+index e24a11010fe5..aff5f395b99b 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -605,9 +605,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
+@@ -614,9 +614,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
  		ext_ops = tplg->bytes_ext_ops;
  		num_ops = tplg->bytes_ext_ops_count;
  		for (i = 0; i < num_ops; i++) {
@@ -29,7 +29,7 @@ index 69d6a52d0066..107ba3ed5440 100644
  				sbe->get = ext_ops[i].get;
  		}
  
-@@ -622,11 +624,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
+@@ -631,11 +633,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
  	num_ops = tplg->io_ops_count;
  	for (i = 0; i < num_ops; i++) {
  
@@ -44,7 +44,7 @@ index 69d6a52d0066..107ba3ed5440 100644
  			k->info = ops[i].info;
  	}
  
-@@ -639,11 +641,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
+@@ -648,11 +650,11 @@ static int soc_tplg_kcontrol_bind_io(struct snd_soc_tplg_ctl_hdr *hdr,
  	num_ops = ARRAY_SIZE(io_ops);
  	for (i = 0; i < num_ops; i++) {
  
@@ -59,7 +59,7 @@ index 69d6a52d0066..107ba3ed5440 100644
  			k->info = ops[i].info;
  	}
  
-@@ -932,7 +934,7 @@ static int soc_tplg_denum_create_texts(struct soc_enum *se,
+@@ -941,7 +943,7 @@ static int soc_tplg_denum_create_texts(struct soc_enum *se,
  	if (se->dobj.control.dtexts == NULL)
  		return -ENOMEM;
  
@@ -68,16 +68,16 @@ index 69d6a52d0066..107ba3ed5440 100644
  
  		if (strnlen(ec->texts[i], SNDRV_CTL_ELEM_ID_NAME_MAXLEN) ==
  			SNDRV_CTL_ELEM_ID_NAME_MAXLEN) {
-@@ -1326,7 +1328,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dmixer_create(
- 		if (kc[i].name == NULL)
- 			goto err_sm;
+@@ -1321,7 +1323,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dmixer_create(
+ 			goto err_str;
+ 		kc[i].private_value = (long)sm;
  		kc[i].iface = SNDRV_CTL_ELEM_IFACE_MIXER;
 -		kc[i].access = mc->hdr.access;
 +		kc[i].access = le32_to_cpu(mc->hdr.access);
  
  		/* we only support FL/FR channel mapping atm */
  		sm->reg = tplc_chan_get_reg(tplg, mc->channel,
-@@ -1338,10 +1340,10 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dmixer_create(
+@@ -1333,10 +1335,10 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dmixer_create(
  		sm->rshift = tplc_chan_get_shift(tplg, mc->channel,
  			SNDRV_CHMAP_FR);
  
@@ -92,8 +92,8 @@ index 69d6a52d0066..107ba3ed5440 100644
  		sm->dobj.index = tplg->index;
  		INIT_LIST_HEAD(&sm->dobj.list);
  
-@@ -1402,7 +1404,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
- 			goto err_se;
+@@ -1399,7 +1401,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
+ 			goto err;
  
  		tplg->pos += (sizeof(struct snd_soc_tplg_enum_control) +
 -				ec->priv.size);
@@ -101,16 +101,16 @@ index 69d6a52d0066..107ba3ed5440 100644
  
  		dev_dbg(tplg->dev, " adding DAPM widget enum control %s\n",
  			ec->hdr.name);
-@@ -1412,7 +1414,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
- 		if (kc[i].name == NULL)
- 			goto err_se;
+@@ -1411,7 +1413,7 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
+ 		}
+ 		kc[i].private_value = (long)se;
  		kc[i].iface = SNDRV_CTL_ELEM_IFACE_MIXER;
 -		kc[i].access = ec->hdr.access;
 +		kc[i].access = le32_to_cpu(ec->hdr.access);
  
  		/* we only support FL/FR channel mapping atm */
  		se->reg = tplc_chan_get_reg(tplg, ec->channel, SNDRV_CHMAP_FL);
-@@ -1421,8 +1423,8 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
+@@ -1420,8 +1422,8 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_denum_create(
  		se->shift_r = tplc_chan_get_shift(tplg, ec->channel,
  						  SNDRV_CHMAP_FR);
  
@@ -121,9 +121,9 @@ index 69d6a52d0066..107ba3ed5440 100644
  		se->dobj.index = tplg->index;
  
  		switch (le32_to_cpu(ec->hdr.ops.info)) {
-@@ -1524,9 +1526,9 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dbytes_create(
- 		if (kc[i].name == NULL)
- 			goto err_sbe;
+@@ -1528,9 +1530,9 @@ static struct snd_kcontrol_new *soc_tplg_dapm_widget_dbytes_create(
+ 		}
+ 		kc[i].private_value = (long)sbe;
  		kc[i].iface = SNDRV_CTL_ELEM_IFACE_MIXER;
 -		kc[i].access = be->hdr.access;
 +		kc[i].access = le32_to_cpu(be->hdr.access);
