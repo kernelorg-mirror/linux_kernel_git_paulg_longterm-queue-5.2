@@ -1,4 +1,4 @@
-From 8c8e60fb86a90a30721bbd797f58f96b3980dcc1 Mon Sep 17 00:00:00 2001
+From b14f79b4c778686dffb7ab3a3c5e77656b6dd163 Mon Sep 17 00:00:00 2001
 From: Jean-Philippe Brucker <jean-philippe@linaro.org>
 Date: Thu, 26 Dec 2019 10:20:33 +0100
 Subject: [PATCH] brcmfmac: sdio: Fix OOB interrupt initialization on brcm43362
@@ -27,10 +27,10 @@ Reviewed-by: Arend van Spriel <arend.vanspriel@broadcom.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-index f9df95bc7fa1..f9047db6a11d 100644
+index d27ca0db1934..cf6179b00e4c 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-@@ -4243,6 +4243,12 @@ static void brcmf_sdio_firmware_callback(struct device *dev, int err,
+@@ -4237,6 +4237,12 @@ static void brcmf_sdio_firmware_callback(struct device *dev, int err,
  	}
  
  	if (err == 0) {
@@ -43,7 +43,7 @@ index f9df95bc7fa1..f9047db6a11d 100644
  		/* Allow full data communication using DPC from now on. */
  		brcmf_sdiod_change_state(bus->sdiodev, BRCMF_SDIOD_DATA);
  
-@@ -4259,12 +4265,6 @@ static void brcmf_sdio_firmware_callback(struct device *dev, int err,
+@@ -4253,12 +4259,6 @@ static void brcmf_sdio_firmware_callback(struct device *dev, int err,
  
  	sdio_release_host(sdiod->func1);
  
@@ -53,9 +53,9 @@ index f9df95bc7fa1..f9047db6a11d 100644
 -	sdiod->bus_if->chip = bus->ci->chip;
 -	sdiod->bus_if->chiprev = bus->ci->chiprev;
 -
- 	err = brcmf_alloc(sdiod->dev, sdiod->settings);
- 	if (err) {
- 		brcmf_err("brcmf_alloc failed\n");
+ 	/* Attach to the common layer, reserve hdr space */
+ 	err = brcmf_attach(sdiod->dev, sdiod->settings);
+ 	if (err != 0) {
 -- 
 2.7.4
 
