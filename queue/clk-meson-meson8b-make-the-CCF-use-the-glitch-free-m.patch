@@ -1,4 +1,4 @@
-From 8daeaea99caabe24a0929fac17977ebfb882fa86 Mon Sep 17 00:00:00 2001
+From e0a6f14994b9dc0161d423bc5914412cc206e0ec Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Thu, 26 Dec 2019 20:12:23 +0100
 Subject: [PATCH] clk: meson: meson8b: make the CCF use the glitch-free mali
@@ -20,10 +20,10 @@ Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 
 diff --git a/drivers/clk/meson/meson8b.c b/drivers/clk/meson/meson8b.c
-index 3408297bff65..9fd31f23b2a9 100644
+index 62cd3a7f1f65..173ac8835de0 100644
 --- a/drivers/clk/meson/meson8b.c
 +++ b/drivers/clk/meson/meson8b.c
-@@ -1772,8 +1772,11 @@ static struct clk_regmap meson8b_hdmi_sys = {
+@@ -1576,8 +1576,11 @@ static struct clk_regmap meson8b_hdmi_sys = {
  
  /*
   * The MALI IP is clocked by two identical clocks (mali_0 and mali_1)
@@ -35,20 +35,20 @@ index 3408297bff65..9fd31f23b2a9 100644
 + * CLK_SET_RATE_GATE is set.
 + * Meson8 only has mali_0 and no glitch-free mux.
   */
- static const struct clk_parent_data meson8b_mali_0_1_parent_data[] = {
- 	{ .fw_name = "xtal", .name = "xtal", .index = -1, },
-@@ -1838,7 +1841,7 @@ static struct clk_regmap meson8b_mali_0 = {
- 			&meson8b_mali_0_div.hw
- 		},
+ static const char * const meson8b_mali_0_1_parent_names[] = {
+ 	"xtal", "mpll2", "mpll1", "fclk_div7", "fclk_div4", "fclk_div3",
+@@ -1633,7 +1636,7 @@ static struct clk_regmap meson8b_mali_0 = {
+ 		.ops = &clk_regmap_gate_ops,
+ 		.parent_names = (const char *[]){ "mali_0_div" },
  		.num_parents = 1,
 -		.flags = CLK_SET_RATE_PARENT,
 +		.flags = CLK_SET_RATE_GATE | CLK_SET_RATE_PARENT,
  	},
  };
  
-@@ -1893,7 +1896,7 @@ static struct clk_regmap meson8b_mali_1 = {
- 			&meson8b_mali_1_div.hw
- 		},
+@@ -1684,7 +1687,7 @@ static struct clk_regmap meson8b_mali_1 = {
+ 		.ops = &clk_regmap_gate_ops,
+ 		.parent_names = (const char *[]){ "mali_1_div" },
  		.num_parents = 1,
 -		.flags = CLK_SET_RATE_PARENT,
 +		.flags = CLK_SET_RATE_GATE | CLK_SET_RATE_PARENT,
