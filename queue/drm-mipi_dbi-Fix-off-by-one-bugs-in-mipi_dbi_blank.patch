@@ -1,4 +1,4 @@
-From 2ce18249af5a28031b3f909cfafccc88ea966c9d Mon Sep 17 00:00:00 2001
+From d98b9de9553fe15bcc3c04cd0f9c323fa8dc7280 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Mon, 30 Dec 2019 14:06:04 +0100
 Subject: [PATCH] drm/mipi_dbi: Fix off-by-one bugs in mipi_dbi_blank()
@@ -24,21 +24,21 @@ Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Noralf Trønnes <noralf@tronnes.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191230130604.31006-1-geert+renesas@glider.be
 
-diff --git a/drivers/gpu/drm/drm_mipi_dbi.c b/drivers/gpu/drm/drm_mipi_dbi.c
-index e34058c721be..16bff1be4b8a 100644
---- a/drivers/gpu/drm/drm_mipi_dbi.c
-+++ b/drivers/gpu/drm/drm_mipi_dbi.c
-@@ -367,9 +367,9 @@ static void mipi_dbi_blank(struct mipi_dbi_dev *dbidev)
- 	memset(dbidev->tx_buf, 0, len);
+diff --git a/drivers/gpu/drm/tinydrm/mipi-dbi.c b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+index e33b309ba016..eea15c07c554 100644
+--- a/drivers/gpu/drm/tinydrm/mipi-dbi.c
++++ b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+@@ -362,9 +362,9 @@ static void mipi_dbi_blank(struct mipi_dbi *mipi)
+ 	memset(mipi->tx_buf, 0, len);
  
- 	mipi_dbi_command(dbi, MIPI_DCS_SET_COLUMN_ADDRESS, 0, 0,
+ 	mipi_dbi_command(mipi, MIPI_DCS_SET_COLUMN_ADDRESS, 0, 0,
 -			 (width >> 8) & 0xFF, (width - 1) & 0xFF);
 +			 ((width - 1) >> 8) & 0xFF, (width - 1) & 0xFF);
- 	mipi_dbi_command(dbi, MIPI_DCS_SET_PAGE_ADDRESS, 0, 0,
+ 	mipi_dbi_command(mipi, MIPI_DCS_SET_PAGE_ADDRESS, 0, 0,
 -			 (height >> 8) & 0xFF, (height - 1) & 0xFF);
 +			 ((height - 1) >> 8) & 0xFF, (height - 1) & 0xFF);
- 	mipi_dbi_command_buf(dbi, MIPI_DCS_WRITE_MEMORY_START,
- 			     (u8 *)dbidev->tx_buf, len);
+ 	mipi_dbi_command_buf(mipi, MIPI_DCS_WRITE_MEMORY_START,
+ 			     (u8 *)mipi->tx_buf, len);
  
 -- 
 2.7.4
