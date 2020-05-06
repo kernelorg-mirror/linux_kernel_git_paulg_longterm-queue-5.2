@@ -1,4 +1,4 @@
-From 1162f844030ac1ac7321b5e8f6c9badc7a11428f Mon Sep 17 00:00:00 2001
+From a63803ff74a60068727b32e770f2ddd54fc793cb Mon Sep 17 00:00:00 2001
 From: Hechao Li <hechaol@fb.com>
 Date: Mon, 23 Dec 2019 17:17:42 -0800
 Subject: [PATCH] bpf: Print error message for bpftool cgroup show
@@ -28,10 +28,10 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20191224011742.3714301-1-hechaol@fb.com
 
 diff --git a/tools/bpf/bpftool/cgroup.c b/tools/bpf/bpftool/cgroup.c
-index 1ef45e55039e..2f017caa678d 100644
+index 73ec8ea33fb4..b35fbf420b56 100644
 --- a/tools/bpf/bpftool/cgroup.c
 +++ b/tools/bpf/bpftool/cgroup.c
-@@ -117,6 +117,25 @@ static int count_attached_bpf_progs(int cgroup_fd, enum bpf_attach_type type)
+@@ -111,6 +111,25 @@ static int count_attached_bpf_progs(int cgroup_fd, enum bpf_attach_type type)
  	return prog_cnt;
  }
  
@@ -57,15 +57,15 @@ index 1ef45e55039e..2f017caa678d 100644
  static int show_attached_bpf_progs(int cgroup_fd, enum bpf_attach_type type,
  				   int level)
  {
-@@ -161,6 +180,7 @@ static int show_attached_bpf_progs(int cgroup_fd, enum bpf_attach_type type,
+@@ -155,6 +174,7 @@ static int show_attached_bpf_progs(int cgroup_fd, enum bpf_attach_type type,
  static int do_show(int argc, char **argv)
  {
  	enum bpf_attach_type type;
 +	int has_attached_progs;
- 	const char *path;
  	int cgroup_fd;
  	int ret = -1;
-@@ -192,6 +212,16 @@ static int do_show(int argc, char **argv)
+ 
+@@ -172,6 +192,16 @@ static int do_show(int argc, char **argv)
  		goto exit;
  	}
  
@@ -82,7 +82,7 @@ index 1ef45e55039e..2f017caa678d 100644
  	if (json_output)
  		jsonw_start_array(json_wtr);
  	else
-@@ -212,6 +242,7 @@ static int do_show(int argc, char **argv)
+@@ -192,6 +222,7 @@ static int do_show(int argc, char **argv)
  	if (json_output)
  		jsonw_end_array(json_wtr);
  
@@ -90,7 +90,7 @@ index 1ef45e55039e..2f017caa678d 100644
  	close(cgroup_fd);
  exit:
  	return ret;
-@@ -228,7 +259,7 @@ static int do_show_tree_fn(const char *fpath, const struct stat *sb,
+@@ -208,7 +239,7 @@ static int do_show_tree_fn(const char *fpath, const struct stat *sb,
  			   int typeflag, struct FTW *ftw)
  {
  	enum bpf_attach_type type;
@@ -99,7 +99,7 @@ index 1ef45e55039e..2f017caa678d 100644
  	int cgroup_fd;
  
  	if (typeflag != FTW_D)
-@@ -240,22 +271,13 @@ static int do_show_tree_fn(const char *fpath, const struct stat *sb,
+@@ -220,22 +251,13 @@ static int do_show_tree_fn(const char *fpath, const struct stat *sb,
  		return SHOW_TREE_FN_ERR;
  	}
  
