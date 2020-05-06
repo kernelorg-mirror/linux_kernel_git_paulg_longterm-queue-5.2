@@ -1,4 +1,4 @@
-From 25f3c5021985e885292980d04a1423fd83c967bb Mon Sep 17 00:00:00 2001
+From b6e879e01db15b674af53077bc5b3958a83f6e10 Mon Sep 17 00:00:00 2001
 From: Chris Mason <clm@fb.com>
 Date: Tue, 21 Jan 2020 11:51:42 -0500
 Subject: [PATCH] Btrfs: keep pages dirty when using
@@ -44,10 +44,10 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 6d2bb58d277a..1f7a280481e4 100644
+index e0f97af3122a..18ec650a9041 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -2202,17 +2202,27 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2139,17 +2139,27 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	struct inode *inode;
  	u64 page_start;
  	u64 page_end;
@@ -79,7 +79,7 @@ index 6d2bb58d277a..1f7a280481e4 100644
  	inode = page->mapping->host;
  	page_start = page_offset(page);
  	page_end = page_offset(page) + PAGE_SIZE - 1;
-@@ -2237,24 +2247,22 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2174,24 +2184,22 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  
  	ret = btrfs_delalloc_reserve_space(inode, &data_reserved, page_start,
  					   PAGE_SIZE);
@@ -92,7 +92,7 @@ index 6d2bb58d277a..1f7a280481e4 100644
 -	 }
  
  	ret = btrfs_set_extent_delalloc(inode, page_start, page_end, 0,
- 					&cached_state);
+ 					&cached_state, 0);
 -	if (ret) {
 -		mapping_set_error(page->mapping, ret);
 -		end_extent_writepage(page, ret, page_start, page_end);
@@ -114,7 +114,7 @@ index 6d2bb58d277a..1f7a280481e4 100644
  out_reserved:
  	btrfs_delalloc_release_extents(BTRFS_I(inode), PAGE_SIZE);
  	if (ret)
-@@ -2264,6 +2272,17 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2201,6 +2209,17 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	unlock_extent_cached(&BTRFS_I(inode)->io_tree, page_start, page_end,
  			     &cached_state);
  out_page:
@@ -132,7 +132,7 @@ index 6d2bb58d277a..1f7a280481e4 100644
  	unlock_page(page);
  	put_page(page);
  	kfree(fixup);
-@@ -2291,6 +2310,13 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
+@@ -2228,6 +2247,13 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
  	if (TestClearPagePrivate2(page))
  		return 0;
  
@@ -146,7 +146,7 @@ index 6d2bb58d277a..1f7a280481e4 100644
  	if (PageChecked(page))
  		return -EAGAIN;
  
-@@ -2303,7 +2329,8 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
+@@ -2240,7 +2266,8 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
  	btrfs_init_work(&fixup->work, btrfs_writepage_fixup_worker, NULL, NULL);
  	fixup->page = page;
  	btrfs_queue_work(fs_info->fixup_workers, &fixup->work);
