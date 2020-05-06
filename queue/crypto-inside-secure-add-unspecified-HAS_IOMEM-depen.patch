@@ -1,4 +1,4 @@
-From 6dc0e310623fdcb27a1486eb436f0118c45e95a5 Mon Sep 17 00:00:00 2001
+From 214ccae0f5c89e2463b4956098071825ab302eb2 Mon Sep 17 00:00:00 2001
 From: Brendan Higgins <brendanhiggins@google.com>
 Date: Wed, 11 Dec 2019 11:27:39 -0800
 Subject: [PATCH] crypto: inside-secure - add unspecified HAS_IOMEM dependency
@@ -19,18 +19,18 @@ Signed-off-by: Brendan Higgins <brendanhiggins@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/drivers/crypto/Kconfig b/drivers/crypto/Kconfig
-index d02e79ac81c0..30eb2be6b7bf 100644
+index 0af08081e305..1de2349f1be6 100644
 --- a/drivers/crypto/Kconfig
 +++ b/drivers/crypto/Kconfig
-@@ -716,7 +716,7 @@ source "drivers/crypto/stm32/Kconfig"
- 
+@@ -700,7 +700,7 @@ source "drivers/crypto/stm32/Kconfig"
  config CRYPTO_DEV_SAFEXCEL
  	tristate "Inside Secure's SafeXcel cryptographic engine driver"
--	depends on OF || PCI || COMPILE_TEST
-+	depends on (OF || PCI || COMPILE_TEST) && HAS_IOMEM
- 	select CRYPTO_LIB_AES
+ 	depends on OF
+-	depends on (ARM64 && ARCH_MVEBU) || (COMPILE_TEST && 64BIT)
++	depends on (ARM64 && ARCH_MVEBU) || (COMPILE_TEST && 64BIT) && HAS_IOMEM
+ 	select CRYPTO_AES
  	select CRYPTO_AUTHENC
- 	select CRYPTO_SKCIPHER
+ 	select CRYPTO_BLKCIPHER
 -- 
 2.7.4
 
