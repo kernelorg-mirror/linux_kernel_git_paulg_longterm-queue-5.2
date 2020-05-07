@@ -1,4 +1,4 @@
-From 0a29275b6300f39f78a87f2038bbfe5bdbaeca47 Mon Sep 17 00:00:00 2001
+From 76f6e39bb4921fd3ff8f7e053b4e8aa730fd97e6 Mon Sep 17 00:00:00 2001
 From: Li RongQing <lirongqing@baidu.com>
 Date: Fri, 10 Jan 2020 09:04:37 +0800
 Subject: [PATCH] bpf: Return -EBADRQC for invalid map type in __bpf_tx_xdp_map
@@ -22,12 +22,12 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/1578618277-18085-1-git-send-email-lirongqing@baidu.com
 
 diff --git a/net/core/filter.c b/net/core/filter.c
-index a702761ef369..d6f58dc4e1c4 100644
+index 1a4b72e1e7b5..afcaba2e051f 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -3522,7 +3522,7 @@ static int __bpf_tx_xdp_map(struct net_device *dev_rx, void *fwd,
- 	case BPF_MAP_TYPE_XSKMAP:
- 		return __xsk_map_redirect(fwd, xdp);
+@@ -3543,7 +3543,7 @@ static int __bpf_tx_xdp_map(struct net_device *dev_rx, void *fwd,
+ 		return err;
+ 	}
  	default:
 -		break;
 +		return -EBADRQC;
