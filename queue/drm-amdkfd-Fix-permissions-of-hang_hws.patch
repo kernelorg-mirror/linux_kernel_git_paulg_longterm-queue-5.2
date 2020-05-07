@@ -1,4 +1,4 @@
-From 2bdac179e217a0c0b548a8c60524977586621b19 Mon Sep 17 00:00:00 2001
+From 69f8110fd109bbb3a94a3121e0a4d8193b8e5db9 Mon Sep 17 00:00:00 2001
 From: Felix Kuehling <Felix.Kuehling@amd.com>
 Date: Thu, 19 Dec 2019 22:36:55 -0500
 Subject: [PATCH] drm/amdkfd: Fix permissions of hang_hws
@@ -14,17 +14,17 @@ Reviewed-by: shaoyunl  <shaoyun.liu@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/amdkfd/kfd_debugfs.c b/drivers/gpu/drm/amd/amdkfd/kfd_debugfs.c
-index 15c523027285..511712c2e382 100644
+index ab37d36d9cd6..dcc01de77926 100644
 --- a/drivers/gpu/drm/amd/amdkfd/kfd_debugfs.c
 +++ b/drivers/gpu/drm/amd/amdkfd/kfd_debugfs.c
-@@ -93,7 +93,7 @@ void kfd_debugfs_init(void)
- 			    kfd_debugfs_hqds_by_device, &kfd_debugfs_fops);
- 	debugfs_create_file("rls", S_IFREG | 0444, debugfs_root,
- 			    kfd_debugfs_rls_by_device, &kfd_debugfs_fops);
--	debugfs_create_file("hang_hws", S_IFREG | 0644, debugfs_root,
-+	debugfs_create_file("hang_hws", S_IFREG | 0200, debugfs_root,
- 			    NULL, &kfd_debugfs_hang_hws_fops);
- }
+@@ -109,7 +109,7 @@ void kfd_debugfs_init(void)
+ 				  kfd_debugfs_rls_by_device,
+ 				  &kfd_debugfs_fops);
+ 
+-	ent = debugfs_create_file("hang_hws", S_IFREG | 0644, debugfs_root,
++	ent = debugfs_create_file("hang_hws", S_IFREG | 0200, debugfs_root,
+ 				  NULL,
+ 				  &kfd_debugfs_hang_hws_fops);
  
 -- 
 2.7.4
