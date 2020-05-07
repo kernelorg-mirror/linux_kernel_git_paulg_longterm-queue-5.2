@@ -1,4 +1,4 @@
-From 4cebc1de506fa753301266a5a23bb21bca52ad3a Mon Sep 17 00:00:00 2001
+From 6ba093c9656736685711696edc52bfa3cb683555 Mon Sep 17 00:00:00 2001
 From: Yongqiang Niu <yongqiang.niu@mediatek.com>
 Date: Fri, 13 Dec 2019 15:28:51 +0800
 Subject: [PATCH] drm/mediatek: Add gamma property according to hardware
@@ -16,10 +16,10 @@ Signed-off-by: Hsin-Yi Wang <hsinyi@chromium.org>
 Signed-off-by: CK Hu <ck.hu@mediatek.com>
 
 diff --git a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-index baa66d1a2cf6..c2003e36524c 100644
+index b64f943af809..86f055805b88 100644
 --- a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
 +++ b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-@@ -730,6 +730,7 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
+@@ -535,6 +535,7 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
  	int pipe = priv->num_pipes;
  	int ret;
  	int i;
@@ -27,7 +27,7 @@ index baa66d1a2cf6..c2003e36524c 100644
  
  	if (!path)
  		return 0;
-@@ -780,6 +781,9 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
+@@ -585,6 +586,9 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
  		}
  
  		mtk_crtc->ddp_comp[i] = comp;
@@ -36,8 +36,8 @@ index baa66d1a2cf6..c2003e36524c 100644
 +			gamma_lut_size = MTK_LUT_SIZE;
  	}
  
- 	for (i = 0; i < mtk_crtc->ddp_comp_nr; i++)
-@@ -800,8 +804,10 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
+ 	mtk_crtc->layer_nr = mtk_ddp_comp_layer_nr(mtk_crtc->ddp_comp[0]);
+@@ -607,8 +611,10 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
  				NULL, pipe);
  	if (ret < 0)
  		return ret;
@@ -48,8 +48,8 @@ index baa66d1a2cf6..c2003e36524c 100644
 +		drm_mode_crtc_set_gamma_size(&mtk_crtc->base, gamma_lut_size);
 +	drm_crtc_enable_color_mgmt(&mtk_crtc->base, 0, false, gamma_lut_size);
  	priv->num_pipes++;
- 	mutex_init(&mtk_crtc->hw_lock);
  
+ 	return 0;
 -- 
 2.7.4
 
