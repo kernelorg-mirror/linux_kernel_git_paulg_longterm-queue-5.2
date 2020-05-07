@@ -1,4 +1,4 @@
-From 42ae1a5c76691928ed217c7e40269db27f5225e9 Mon Sep 17 00:00:00 2001
+From e6dbe3dcada793d5ac0c689a09dfdc1c836e9eb9 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Sat, 4 Jan 2020 22:51:44 +0100
 Subject: [PATCH] mlx5: work around high stack usage with gcc
@@ -22,11 +22,11 @@ Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c b/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
-index 9f09253f9f46..a05158472ed1 100644
+index 483d321d2151..d12eb51e9d37 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_stats.c
-@@ -297,6 +297,9 @@ static void mlx5e_grp_sw_update_stats(struct mlx5e_priv *priv)
- 			s->tx_tls_drop_bypass_req   += sq_stats->tls_drop_bypass_req;
+@@ -220,6 +220,9 @@ static void mlx5e_grp_sw_update_stats(struct mlx5e_priv *priv)
+ 			s->tx_tls_resync_bytes	+= sq_stats->tls_resync_bytes;
  #endif
  			s->tx_cqes		+= sq_stats->cqes;
 +
