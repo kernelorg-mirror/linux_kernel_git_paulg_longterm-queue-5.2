@@ -1,4 +1,4 @@
-From ea92c32bd336efba89c5b09cf609e6e26e963796 Mon Sep 17 00:00:00 2001
+From d7c7c487669851caab471cee63579c90e98b0915 Mon Sep 17 00:00:00 2001
 From: Stanley Chu <stanley.chu@mediatek.com>
 Date: Sat, 11 Jan 2020 15:11:47 +0800
 Subject: [PATCH] scsi: ufs-mediatek: add apply_dev_quirks variant operation
@@ -22,10 +22,10 @@ Signed-off-by: Stanley Chu <stanley.chu@mediatek.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/ufs/ufs-mediatek.c b/drivers/scsi/ufs/ufs-mediatek.c
-index 41f80eeada46..8d999c0e60fe 100644
+index 0f6ff33ce52e..d4a8be5ffd52 100644
 --- a/drivers/scsi/ufs/ufs-mediatek.c
 +++ b/drivers/scsi/ufs/ufs-mediatek.c
-@@ -16,6 +16,7 @@
+@@ -13,6 +13,7 @@
  
  #include "ufshcd.h"
  #include "ufshcd-pltfrm.h"
@@ -33,7 +33,7 @@ index 41f80eeada46..8d999c0e60fe 100644
  #include "unipro.h"
  #include "ufs-mediatek.h"
  
-@@ -405,6 +406,15 @@ static int ufs_mtk_resume(struct ufs_hba *hba, enum ufs_pm_op pm_op)
+@@ -286,6 +287,15 @@ static int ufs_mtk_resume(struct ufs_hba *hba, enum ufs_pm_op pm_op)
  	return 0;
  }
  
@@ -49,14 +49,14 @@ index 41f80eeada46..8d999c0e60fe 100644
  /**
   * struct ufs_hba_mtk_vops - UFS MTK specific variant operations
   *
-@@ -417,6 +427,7 @@ static struct ufs_hba_variant_ops ufs_hba_mtk_vops = {
+@@ -298,6 +308,7 @@ static struct ufs_hba_variant_ops ufs_hba_mtk_vops = {
  	.setup_clocks        = ufs_mtk_setup_clocks,
  	.link_startup_notify = ufs_mtk_link_startup_notify,
  	.pwr_change_notify   = ufs_mtk_pwr_change_notify,
 +	.apply_dev_quirks    = ufs_mtk_apply_dev_quirks,
  	.suspend             = ufs_mtk_suspend,
  	.resume              = ufs_mtk_resume,
- 	.device_reset        = ufs_mtk_device_reset,
+ };
 -- 
 2.7.4
 
