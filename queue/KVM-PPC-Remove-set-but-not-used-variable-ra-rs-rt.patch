@@ -1,4 +1,4 @@
-From 4de0a8355463e068e443b48eb5ae32370155368b Mon Sep 17 00:00:00 2001
+From b353c7f46e136f75633b0aa0dd515bbd294adb73 Mon Sep 17 00:00:00 2001
 From: zhengbin <zhengbin13@huawei.com>
 Date: Tue, 19 Nov 2019 14:27:40 +0800
 Subject: [PATCH] KVM: PPC: Remove set but not used variable 'ra', 'rs', 'rt'
@@ -22,7 +22,7 @@ Signed-off-by: zhengbin <zhengbin13@huawei.com>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
 
 diff --git a/arch/powerpc/kvm/emulate_loadstore.c b/arch/powerpc/kvm/emulate_loadstore.c
-index 2e496eb86e94..1139bc56e004 100644
+index 9208c82ed08d..88f62cf2dbb9 100644
 --- a/arch/powerpc/kvm/emulate_loadstore.c
 +++ b/arch/powerpc/kvm/emulate_loadstore.c
 @@ -73,7 +73,6 @@ int kvmppc_emulate_loadstore(struct kvm_vcpu *vcpu)
@@ -41,9 +41,9 @@ index 2e496eb86e94..1139bc56e004 100644
 -	rs = get_rs(inst);
 -	rt = get_rt(inst);
 -
- 	vcpu->arch.mmio_vsx_copy_nums = 0;
- 	vcpu->arch.mmio_vsx_offset = 0;
- 	vcpu->arch.mmio_copy_type = KVMPPC_VSX_COPY_NONE;
+ 	/*
+ 	 * if mmio_vsx_tx_sx_enabled == 0, copy data between
+ 	 * VSR[0..31] and memory
 -- 
 2.7.4
 
