@@ -1,4 +1,4 @@
-From 50246693f81fe887f4db78bf7089051d7f1894cc Mon Sep 17 00:00:00 2001
+From 2f40245af1eb5bb68b58fde8be972ece3ff4415a Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Fri, 24 Jan 2020 01:01:28 +0800
 Subject: [PATCH] bcache: rework error unwinding in register_bcache
@@ -15,10 +15,10 @@ Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index 3045f27e0d67..e8013e1b0a14 100644
+index 8e6800408b74..27af2bbd7841 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -2375,29 +2375,33 @@ static bool bch_is_open(struct block_device *bdev)
+@@ -2300,29 +2300,33 @@ static bool bch_is_open(struct block_device *bdev)
  static ssize_t register_bcache(struct kobject *k, struct kobj_attribute *attr,
  			       const char *buffer, size_t size)
  {
@@ -61,7 +61,7 @@ index 3045f27e0d67..e8013e1b0a14 100644
  	err = "failed to open device";
  	bdev = blkdev_get_by_path(strim(path),
  				  FMODE_READ|FMODE_WRITE|FMODE_EXCL,
-@@ -2414,57 +2418,68 @@ static ssize_t register_bcache(struct kobject *k, struct kobj_attribute *attr,
+@@ -2339,57 +2343,68 @@ static ssize_t register_bcache(struct kobject *k, struct kobj_attribute *attr,
  			if (!IS_ERR(bdev))
  				bdput(bdev);
  			if (attr == &ksysfs_register_quiet)
@@ -150,7 +150,7 @@ index 3045f27e0d67..e8013e1b0a14 100644
 +	return ret;
  }
  
- 
+ static int bcache_reboot(struct notifier_block *n, unsigned long code, void *x)
 -- 
 2.7.4
 
