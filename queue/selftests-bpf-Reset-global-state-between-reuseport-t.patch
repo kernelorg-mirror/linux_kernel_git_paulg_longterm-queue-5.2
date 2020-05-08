@@ -1,4 +1,4 @@
-From 51bad0f05616c43d6d34b0a19bcc9bdab8e8fb39 Mon Sep 17 00:00:00 2001
+From 9463cd3bef3fa41a338a4b4958a9c7f4a2b36cfe Mon Sep 17 00:00:00 2001
 From: Lorenz Bauer <lmb@cloudflare.com>
 Date: Fri, 24 Jan 2020 11:27:54 +0000
 Subject: [PATCH] selftests: bpf: Reset global state between reuseport test
@@ -20,22 +20,22 @@ Acked-by: Martin KaFai Lau <kafai@fb.com>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200124112754.19664-5-lmb@cloudflare.com
 
-diff --git a/tools/testing/selftests/bpf/prog_tests/select_reuseport.c b/tools/testing/selftests/bpf/prog_tests/select_reuseport.c
-index e7e56929751c..098bcae5f827 100644
---- a/tools/testing/selftests/bpf/prog_tests/select_reuseport.c
-+++ b/tools/testing/selftests/bpf/prog_tests/select_reuseport.c
-@@ -33,7 +33,7 @@
+diff --git a/tools/testing/selftests/bpf/test_select_reuseport.c b/tools/testing/selftests/bpf/test_select_reuseport.c
+index 75646d9b34aa..cdbbdab2725f 100644
+--- a/tools/testing/selftests/bpf/test_select_reuseport.c
++++ b/tools/testing/selftests/bpf/test_select_reuseport.c
+@@ -30,7 +30,7 @@
  #define REUSEPORT_ARRAY_SIZE 32
  
  static int result_map, tmp_index_ovr_map, linum_map, data_check_map;
 -static enum result expected_results[NR_RESULTS];
 +static __u32 expected_results[NR_RESULTS];
  static int sk_fds[REUSEPORT_ARRAY_SIZE];
- static int reuseport_array = -1, outer_map = -1;
+ static int reuseport_array, outer_map;
  static int select_by_skb_data_prog;
-@@ -697,7 +697,19 @@ static void setup_per_test(int type, sa_family_t family, bool inany,
+@@ -610,7 +610,19 @@ static void setup_per_test(int type, unsigned short family, bool inany)
  
- static void cleanup_per_test(bool no_inner_map)
+ static void cleanup_per_test(void)
  {
 -	int i, err;
 +	int i, err, zero = 0;
