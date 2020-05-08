@@ -1,4 +1,4 @@
-From 17cdec960cf776b20b1fb08c622221babe591d51 Mon Sep 17 00:00:00 2001
+From ae61a5519c41378a6a53cc26317662ad3191ae98 Mon Sep 17 00:00:00 2001
 From: Niklas Schnelle <schnelle@linux.ibm.com>
 Date: Tue, 17 Dec 2019 09:34:46 +0100
 Subject: [PATCH] s390/pci: Recover handle in clp_set_pci_fn()
@@ -33,10 +33,10 @@ Reviewed-by: Peter Oberparleiter <oberpar@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/include/asm/pci.h b/arch/s390/include/asm/pci.h
-index 3a06c264ea53..b05187ce5dbd 100644
+index 305befd55326..0cca0e2d2a35 100644
 --- a/arch/s390/include/asm/pci.h
 +++ b/arch/s390/include/asm/pci.h
-@@ -180,7 +180,7 @@ void zpci_remove_reserved_devices(void);
+@@ -183,7 +183,7 @@ void zpci_remove_reserved_devices(void);
  /* CLP */
  int clp_scan_pci_devices(void);
  int clp_rescan_pci_devices(void);
@@ -46,10 +46,10 @@ index 3a06c264ea53..b05187ce5dbd 100644
  int clp_enable_fh(struct zpci_dev *, u8);
  int clp_disable_fh(struct zpci_dev *);
 diff --git a/arch/s390/pci/pci.c b/arch/s390/pci/pci.c
-index 8e872951c07b..bc61ea18e88d 100644
+index 86ca7f88fb22..a61348b96ad2 100644
 --- a/arch/s390/pci/pci.c
 +++ b/arch/s390/pci/pci.c
-@@ -939,5 +939,5 @@ subsys_initcall_sync(pci_base_init);
+@@ -931,5 +931,5 @@ subsys_initcall_sync(pci_base_init);
  void zpci_rescan(void)
  {
  	if (zpci_is_enabled())
@@ -57,7 +57,7 @@ index 8e872951c07b..bc61ea18e88d 100644
 +		clp_rescan_pci_devices_simple(NULL);
  }
 diff --git a/arch/s390/pci/pci_clp.c b/arch/s390/pci/pci_clp.c
-index 4c613e569fe0..0d3d8f170ea4 100644
+index d03631dba7c2..ff5a46e22839 100644
 --- a/arch/s390/pci/pci_clp.c
 +++ b/arch/s390/pci/pci_clp.c
 @@ -240,12 +240,14 @@ int clp_add_pci_device(u32 fid, u32 fh, int configured)
@@ -123,7 +123,7 @@ index 4c613e569fe0..0d3d8f170ea4 100644
  		goto out;
  
 -	zdev->fh = fh;
- 	if (zpci_use_mio(zdev)) {
+ 	if (zdev->mio_capable) {
 -		rc = clp_set_pci_fn(&fh, nr_dma_as, CLP_SET_ENABLE_MIO);
 -		zpci_dbg(3, "ena mio fid:%x, fh:%x, rc:%d\n", zdev->fid, fh, rc);
 +		rc = clp_set_pci_fn(zdev, nr_dma_as, CLP_SET_ENABLE_MIO);
