@@ -1,4 +1,4 @@
-From f4b1363cae43fef7c86c993b7ca7fe7d546b3c68 Mon Sep 17 00:00:00 2001
+From b41409893d0d5d17ac22733167e9384038247f1a Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Tue, 21 Jan 2020 14:34:52 -0500
 Subject: [PATCH] btrfs: do not do delalloc reservation under page lock
@@ -60,10 +60,10 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 1f7a280481e4..5b3ec93ff911 100644
+index 18ec650a9041..fb2424d866af 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -2189,6 +2189,7 @@ int btrfs_set_extent_delalloc(struct inode *inode, u64 start, u64 end,
+@@ -2126,6 +2126,7 @@ int btrfs_set_extent_delalloc(struct inode *inode, u64 start, u64 end,
  /* see btrfs_writepage_start_hook for details on why this is required */
  struct btrfs_writepage_fixup {
  	struct page *page;
@@ -71,7 +71,7 @@ index 1f7a280481e4..5b3ec93ff911 100644
  	struct btrfs_work work;
  };
  
-@@ -2203,9 +2204,20 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2140,9 +2141,20 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	u64 page_start;
  	u64 page_end;
  	int ret = 0;
@@ -92,7 +92,7 @@ index 1f7a280481e4..5b3ec93ff911 100644
  again:
  	lock_page(page);
  
-@@ -2214,25 +2226,48 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2151,25 +2163,48 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	 * page->mapping may go NULL, but it shouldn't be moved to a different
  	 * address space.
  	 */
@@ -150,7 +150,7 @@ index 1f7a280481e4..5b3ec93ff911 100644
  
  	ordered = btrfs_lookup_ordered_range(BTRFS_I(inode), page_start,
  					PAGE_SIZE);
-@@ -2245,11 +2280,6 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2182,11 +2217,6 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  		goto again;
  	}
  
@@ -160,9 +160,9 @@ index 1f7a280481e4..5b3ec93ff911 100644
 -		goto out;
 -
  	ret = btrfs_set_extent_delalloc(inode, page_start, page_end, 0,
- 					&cached_state);
+ 					&cached_state, 0);
  	if (ret)
-@@ -2263,12 +2293,12 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2200,12 +2230,12 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	 * The page was dirty when we started, nothing should have cleaned it.
  	 */
  	BUG_ON(!PageDirty(page));
@@ -177,7 +177,7 @@ index 1f7a280481e4..5b3ec93ff911 100644
  	unlock_extent_cached(&BTRFS_I(inode)->io_tree, page_start, page_end,
  			     &cached_state);
  out_page:
-@@ -2287,6 +2317,12 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
+@@ -2224,6 +2254,12 @@ static void btrfs_writepage_fixup_worker(struct btrfs_work *work)
  	put_page(page);
  	kfree(fixup);
  	extent_changeset_free(data_reserved);
@@ -190,7 +190,7 @@ index 1f7a280481e4..5b3ec93ff911 100644
  }
  
  /*
-@@ -2324,10 +2360,18 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
+@@ -2261,10 +2297,18 @@ int btrfs_writepage_cow_fixup(struct page *page, u64 start, u64 end)
  	if (!fixup)
  		return -EAGAIN;
  
