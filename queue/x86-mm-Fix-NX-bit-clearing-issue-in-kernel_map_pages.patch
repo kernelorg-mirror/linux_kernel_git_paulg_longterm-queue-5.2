@@ -1,4 +1,4 @@
-From 75fbef0a8b6b4bb19b9a91b5214f846c2dc5139e Mon Sep 17 00:00:00 2001
+From 6804eb4c77f94ed489d6f930f9601f136d78763e Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Mon, 13 Jan 2020 18:22:36 +0100
 Subject: [PATCH] x86/mm: Fix NX bit clearing issue in kernel_map_pages_in_pgd
@@ -25,11 +25,11 @@ Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Link: https://lore.kernel.org/r/20200113172245.27925-5-ardb@kernel.org
 
-diff --git a/arch/x86/mm/pat/set_memory.c b/arch/x86/mm/pat/set_memory.c
-index 20823392f4f2..62a8ebe72a52 100644
---- a/arch/x86/mm/pat/set_memory.c
-+++ b/arch/x86/mm/pat/set_memory.c
-@@ -2215,7 +2215,7 @@ int __init kernel_map_pages_in_pgd(pgd_t *pgd, u64 pfn, unsigned long address,
+diff --git a/arch/x86/mm/pageattr.c b/arch/x86/mm/pageattr.c
+index e14e95ea7338..d93ac926ea20 100644
+--- a/arch/x86/mm/pageattr.c
++++ b/arch/x86/mm/pageattr.c
+@@ -2325,7 +2325,7 @@ int __init kernel_map_pages_in_pgd(pgd_t *pgd, u64 pfn, unsigned long address,
  		.pgd = pgd,
  		.numpages = numpages,
  		.mask_set = __pgprot(0),
@@ -38,7 +38,7 @@ index 20823392f4f2..62a8ebe72a52 100644
  		.flags = 0,
  	};
  
-@@ -2224,12 +2224,6 @@ int __init kernel_map_pages_in_pgd(pgd_t *pgd, u64 pfn, unsigned long address,
+@@ -2334,12 +2334,6 @@ int __init kernel_map_pages_in_pgd(pgd_t *pgd, u64 pfn, unsigned long address,
  	if (!(__supported_pte_mask & _PAGE_NX))
  		goto out;
  
