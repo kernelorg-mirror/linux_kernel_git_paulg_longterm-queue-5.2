@@ -1,4 +1,4 @@
-From 1362089d2ad7e20d16371b39d3c11990d4ec23e4 Mon Sep 17 00:00:00 2001
+From 2acc8f221a9f151ebf54a893ed33fc6345918008 Mon Sep 17 00:00:00 2001
 From: Nikolay Borisov <nborisov@suse.com>
 Date: Fri, 10 Jan 2020 14:11:35 +0200
 Subject: [PATCH] btrfs: Fix split-brain handling when changing FSID to
@@ -29,10 +29,10 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 7a30dd8ffdb5..9cfc668f91f4 100644
+index 548fc697adfa..d36576a6869a 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -736,6 +736,32 @@ static struct btrfs_fs_devices *find_fsid_changed(
+@@ -915,6 +915,32 @@ static struct btrfs_fs_devices *find_fsid_changed(
  
  	return NULL;
  }
@@ -65,9 +65,9 @@ index 7a30dd8ffdb5..9cfc668f91f4 100644
  /*
   * Add new device to list of registered devices
   *
-@@ -765,7 +791,9 @@ static noinline struct btrfs_device *device_list_add(const char *path,
- 	} else if (has_metadata_uuid) {
- 		fs_devices = find_fsid_with_metadata_uuid(disk_super);
+@@ -954,7 +980,9 @@ static noinline struct btrfs_device *device_list_add(const char *path,
+ 		fs_devices = find_fsid(disk_super->fsid,
+ 				       disk_super->metadata_uuid);
  	} else {
 -		fs_devices = find_fsid(disk_super->fsid, NULL);
 +		fs_devices = find_fsid_reverted_metadata(disk_super);
@@ -76,7 +76,7 @@ index 7a30dd8ffdb5..9cfc668f91f4 100644
  	}
  
  
-@@ -795,12 +823,18 @@ static noinline struct btrfs_device *device_list_add(const char *path,
+@@ -984,12 +1012,18 @@ static noinline struct btrfs_device *device_list_add(const char *path,
  		 * a device which had the CHANGING_FSID_V2 flag then replace the
  		 * metadata_uuid/fsid values of the fs_devices.
  		 */
