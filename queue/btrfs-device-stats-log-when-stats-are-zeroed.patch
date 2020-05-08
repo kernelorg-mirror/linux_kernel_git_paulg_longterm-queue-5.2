@@ -1,4 +1,4 @@
-From a69976bc69308aa475d0ba3b8b3efd1d013c0460 Mon Sep 17 00:00:00 2001
+From 71857cb7508298c6aa61fe5b68b6f33e86c03d6d Mon Sep 17 00:00:00 2001
 From: Anand Jain <anand.jain@oracle.com>
 Date: Fri, 10 Jan 2020 12:26:34 +0800
 Subject: [PATCH] btrfs: device stats, log when stats are zeroed
@@ -24,12 +24,12 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index d184a994c392..9658c53eec7b 100644
+index 8eb6178b1d16..548fc697adfa 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -7329,6 +7329,8 @@ int btrfs_get_dev_stats(struct btrfs_fs_info *fs_info,
+@@ -7523,6 +7523,8 @@ int btrfs_get_dev_stats(struct btrfs_fs_info *fs_info,
  			else
- 				btrfs_dev_stat_set(dev, i, 0);
+ 				btrfs_dev_stat_reset(dev, i);
  		}
 +		btrfs_info(fs_info, "device stats zeroed by %s (%d)",
 +			   current->comm, task_pid_nr(current));
