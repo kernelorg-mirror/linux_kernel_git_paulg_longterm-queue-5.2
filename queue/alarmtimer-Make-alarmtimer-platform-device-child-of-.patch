@@ -1,4 +1,4 @@
-From c79108bd19a8490315847e0c95ac6526fcd8e770 Mon Sep 17 00:00:00 2001
+From 191478c89ef773a2912d552dae9e24f03ed4104e Mon Sep 17 00:00:00 2001
 From: Stephen Boyd <swboyd@chromium.org>
 Date: Thu, 23 Jan 2020 21:58:46 -0800
 Subject: [PATCH] alarmtimer: Make alarmtimer platform device child of RTC
@@ -27,10 +27,10 @@ Reviewed-by: Douglas Anderson <dianders@chromium.org>
 Link: https://lore.kernel.org/r/20200124055849.154411-2-swboyd@chromium.org
 
 diff --git a/kernel/time/alarmtimer.c b/kernel/time/alarmtimer.c
-index 564ff5df2b0b..f0469ccc84ee 100644
+index fe94d6f8dbc1..15f20dd30bd8 100644
 --- a/kernel/time/alarmtimer.c
 +++ b/kernel/time/alarmtimer.c
-@@ -89,6 +89,7 @@ static int alarmtimer_rtc_add_device(struct device *dev,
+@@ -88,6 +88,7 @@ static int alarmtimer_rtc_add_device(struct device *dev,
  	unsigned long flags;
  	struct rtc_device *rtc = to_rtc_device(dev);
  	struct wakeup_source *__ws;
@@ -38,10 +38,10 @@ index 564ff5df2b0b..f0469ccc84ee 100644
  	int ret = 0;
  
  	if (rtcdev)
-@@ -100,9 +101,11 @@ static int alarmtimer_rtc_add_device(struct device *dev,
+@@ -99,9 +100,11 @@ static int alarmtimer_rtc_add_device(struct device *dev,
  		return -1;
  
- 	__ws = wakeup_source_register(dev, "alarmtimer");
+ 	__ws = wakeup_source_register("alarmtimer");
 +	pdev = platform_device_register_data(dev, "alarmtimer",
 +					     PLATFORM_DEVID_AUTO, NULL, 0);
  
@@ -51,7 +51,7 @@ index 564ff5df2b0b..f0469ccc84ee 100644
  		if (!try_module_get(rtc->owner)) {
  			ret = -1;
  			goto unlock;
-@@ -113,10 +116,14 @@ static int alarmtimer_rtc_add_device(struct device *dev,
+@@ -112,10 +115,14 @@ static int alarmtimer_rtc_add_device(struct device *dev,
  		get_device(dev);
  		ws = __ws;
  		__ws = NULL;
@@ -66,7 +66,7 @@ index 564ff5df2b0b..f0469ccc84ee 100644
  	wakeup_source_unregister(__ws);
  
  	return ret;
-@@ -903,8 +910,7 @@ static void get_boottime_timespec(struct timespec64 *tp)
+@@ -863,8 +870,7 @@ static struct platform_driver alarmtimer_driver = {
   */
  static int __init alarmtimer_init(void)
  {
@@ -76,7 +76,7 @@ index 564ff5df2b0b..f0469ccc84ee 100644
  	int i;
  
  	alarmtimer_rtc_timer_init();
-@@ -929,15 +935,7 @@ static int __init alarmtimer_init(void)
+@@ -887,15 +893,7 @@ static int __init alarmtimer_init(void)
  	if (error)
  		goto out_if;
  
