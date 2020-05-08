@@ -1,4 +1,4 @@
-From d4bd30532688558a7de70f0c8edd2a7a25c3963f Mon Sep 17 00:00:00 2001
+From a95769ffa23589ee7eef769b7a53f3d094d30ede Mon Sep 17 00:00:00 2001
 From: Nicola Lunghi <nick83ola@gmail.com>
 Date: Sun, 7 Jul 2019 09:27:34 +0100
 Subject: [PATCH] ALSA: usb-audio: fix Line6 Helix audio format rates
@@ -16,10 +16,10 @@ Signed-off-by: Nicola Lunghi <nick83ola@gmail.com>
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/usb/format.c b/sound/usb/format.c
-index 3ee7d6f853b7..c391ae03a07b 100644
+index 9e021b1e150e..25668ba5e68e 100644
 --- a/sound/usb/format.c
 +++ b/sound/usb/format.c
-@@ -298,6 +298,33 @@ static int parse_uac2_sample_rate_range(struct snd_usb_audio *chip,
+@@ -285,6 +285,33 @@ static int parse_uac2_sample_rate_range(struct snd_usb_audio *chip,
  	return nr_rates;
  }
  
@@ -53,16 +53,16 @@ index 3ee7d6f853b7..c391ae03a07b 100644
  /*
   * parse the format descriptor and stores the possible sample rates
   * on the audioformat table (audio class v2 and v3).
-@@ -307,7 +334,7 @@ static int parse_audio_format_rates_v2v3(struct snd_usb_audio *chip,
+@@ -294,7 +321,7 @@ static int parse_audio_format_rates_v2v3(struct snd_usb_audio *chip,
  {
  	struct usb_device *dev = chip->dev;
  	unsigned char tmp[2], *data;
 -	int nr_triplets, data_size, ret = 0;
 +	int nr_triplets, data_size, ret = 0, ret_l6;
- 	int clock = snd_usb_clock_find_source(chip, fp->protocol,
- 					      fp->clock, false);
+ 	int clock = snd_usb_clock_find_source(chip, fp, false);
  
-@@ -326,9 +353,22 @@ static int parse_audio_format_rates_v2v3(struct snd_usb_audio *chip,
+ 	if (clock < 0) {
+@@ -312,9 +339,22 @@ static int parse_audio_format_rates_v2v3(struct snd_usb_audio *chip,
  			      tmp, sizeof(tmp));
  
  	if (ret < 0) {
