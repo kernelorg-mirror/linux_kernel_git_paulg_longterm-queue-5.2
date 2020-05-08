@@ -1,4 +1,4 @@
-From 2f1398291bf35fe027914ae7a9610d8e601fbfde Mon Sep 17 00:00:00 2001
+From b83ccae9073c21304b28516fe3a9a32225a4e3c8 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Thu, 6 Feb 2020 16:39:28 +0100
 Subject: [PATCH] fuse: don't overflow LLONG_MAX with end offset
@@ -15,10 +15,10 @@ Reported-by: Xiao Yang <ice_yangxiao@163.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
 
 diff --git a/fs/fuse/file.c b/fs/fuse/file.c
-index 695369f46f92..3dd37a998ea9 100644
+index 36530c98b8ca..0a4f57363563 100644
 --- a/fs/fuse/file.c
 +++ b/fs/fuse/file.c
-@@ -803,6 +803,10 @@ static int fuse_do_readpage(struct file *file, struct page *page)
+@@ -752,6 +752,10 @@ static int fuse_do_readpage(struct file *file, struct page *page)
  
  	attr_ver = fuse_get_attr_version(fc);
  
@@ -26,13 +26,13 @@ index 695369f46f92..3dd37a998ea9 100644
 +	if (pos + (desc.length - 1) == LLONG_MAX)
 +		desc.length--;
 +
- 	fuse_read_args_fill(&ia, file, pos, desc.length, FUSE_READ);
- 	res = fuse_simple_request(fc, &ia.ap.args);
- 	if (res < 0)
-@@ -888,6 +892,14 @@ static void fuse_send_readpages(struct fuse_io_args *ia, struct file *file)
- 	ap->args.out_pages = true;
- 	ap->args.page_zeroing = true;
- 	ap->args.page_replace = true;
+ 	req->out.page_zeroing = 1;
+ 	req->out.argpages = 1;
+ 	req->num_pages = 1;
+@@ -838,6 +842,14 @@ static void fuse_send_readpages(struct fuse_req *req, struct file *file)
+ 	req->out.argpages = 1;
+ 	req->out.page_zeroing = 1;
+ 	req->out.page_replace = 1;
 +
 +	/* Don't overflow end offset */
 +	if (pos + (count - 1) == LLONG_MAX) {
@@ -41,8 +41,8 @@ index 695369f46f92..3dd37a998ea9 100644
 +	}
 +	WARN_ON((loff_t) (pos + count) < 0);
 +
- 	fuse_read_args_fill(ia, file, pos, count, FUSE_READ);
- 	ia->read.attr_ver = fuse_get_attr_version(fc);
+ 	fuse_read_fill(req, file, pos, count, FUSE_READ);
+ 	req->misc.read.attr_ver = fuse_get_attr_version(fc);
  	if (fc->async_read) {
 -- 
 2.7.4
