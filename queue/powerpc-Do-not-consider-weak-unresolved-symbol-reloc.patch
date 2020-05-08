@@ -1,4 +1,4 @@
-From 43e76cd368fbb67e767da5363ffeaa3989993c8c Mon Sep 17 00:00:00 2001
+From 49d7c166712677e53ff6db03ac64e8d158f274e2 Mon Sep 17 00:00:00 2001
 From: Alexandre Ghiti <alex@ghiti.fr>
 Date: Sat, 18 Jan 2020 12:03:35 -0500
 Subject: [PATCH] powerpc: Do not consider weak unresolved symbol relocations
@@ -28,7 +28,7 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200118170335.21440-1-alex@ghiti.fr
 
 diff --git a/arch/powerpc/Makefile.postlink b/arch/powerpc/Makefile.postlink
-index 134f12f89b92..2268396ff4bb 100644
+index 83f8e5ba2722..1dc88ad66867 100644
 --- a/arch/powerpc/Makefile.postlink
 +++ b/arch/powerpc/Makefile.postlink
 @@ -17,11 +17,11 @@ quiet_cmd_head_check = CHKHEAD $@
@@ -37,7 +37,7 @@ index 134f12f89b92..2268396ff4bb 100644
        cmd_relocs_check =						\
 -	$(CONFIG_SHELL) $(srctree)/arch/powerpc/tools/relocs_check.sh "$(OBJDUMP)" "$@" ; \
 +	$(CONFIG_SHELL) $(srctree)/arch/powerpc/tools/relocs_check.sh "$(OBJDUMP)" "$(NM)" "$@" ; \
- 	$(BASH) $(srctree)/arch/powerpc/tools/unrel_branch_check.sh "$(OBJDUMP)" "$@"
+ 	$(CONFIG_SHELL) $(srctree)/arch/powerpc/tools/unrel_branch_check.sh "$(OBJDUMP)" "$@"
  else
        cmd_relocs_check =						\
 -	$(CONFIG_SHELL) $(srctree)/arch/powerpc/tools/relocs_check.sh "$(OBJDUMP)" "$@"
