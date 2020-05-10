@@ -1,0 +1,40 @@
+From cf6b58ab2d55f5a143c88c219c8e66ff0720fa69 Mon Sep 17 00:00:00 2001
+From: Masahiro Yamada <masahiroy@kernel.org>
+Date: Wed, 4 Dec 2019 11:51:48 +0900
+Subject: [PATCH] kbuild: fix 'No such file or directory' warning when cleaning
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+commit cf6b58ab2d55f5a143c88c219c8e66ff0720fa69 upstream.
+
+Since commit fcbb8461fd23 ("kbuild: remove header compile test"),
+'make clean' with O= option in the pristine source tree emits
+'No such file or directory' warning.
+
+$ git clean -d -f -x
+$ make O=foo clean
+make[1]: Entering directory '/home/masahiro/linux/foo'
+find: ‘usr/include’: No such file or directory
+make[1]: Leaving directory '/home/masahiro/linux/foo'
+
+Fixes: fcbb8461fd23 ("kbuild: remove header compile test")
+Reported-by: kbuild test robot <lkp@intel.com>
+Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+
+diff --git a/usr/include/Makefile b/usr/include/Makefile
+index 4a753a48767b..84598469e6ff 100644
+--- a/usr/include/Makefile
++++ b/usr/include/Makefile
+@@ -91,7 +91,7 @@ endif
+ # asm-generic/*.h is used by asm/*.h, and should not be included directly
+ header-test- += asm-generic/%
+ 
+-extra-y := $(patsubst $(obj)/%.h,%.hdrtest, $(shell find $(obj) -name '*.h'))
++extra-y := $(patsubst $(obj)/%.h,%.hdrtest, $(shell find $(obj) -name '*.h' 2>/dev/null))
+ 
+ quiet_cmd_hdrtest = HDRTEST $<
+       cmd_hdrtest = \
+-- 
+2.17.1
+
