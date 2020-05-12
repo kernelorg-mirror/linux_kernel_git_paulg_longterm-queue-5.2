@@ -1,4 +1,4 @@
-From a4443267800af240072280c44521caab61924e55 Mon Sep 17 00:00:00 2001
+From 75a0491204e239402a08ebde9b8e7c433faa148f Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Thu, 20 Feb 2020 18:22:04 +0100
 Subject: [PATCH] KVM: nVMX: clear PIN_BASED_POSTED_INTR from nested
@@ -29,7 +29,7 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/capabilities.h b/arch/x86/kvm/vmx/capabilities.h
-index 283bdb7071af..f486e2606247 100644
+index f6cd554ff2e8..7cd3f8683b8c 100644
 --- a/arch/x86/kvm/vmx/capabilities.h
 +++ b/arch/x86/kvm/vmx/capabilities.h
 @@ -12,6 +12,7 @@ extern bool __read_mostly enable_ept;
@@ -41,10 +41,10 @@ index 283bdb7071af..f486e2606247 100644
  
  #define PT_MODE_SYSTEM		0
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index a5757b0b80f9..2b3ba7d27be4 100644
+index 736ceceb2ebe..8e1ee1dfceb1 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -5949,8 +5949,7 @@ void nested_vmx_set_vmcs_shadowing_bitmap(void)
+@@ -5569,8 +5569,7 @@ void nested_vmx_vcpu_setup(void)
   * bit in the high half is on if the corresponding bit in the control field
   * may be on. See also vmx_control_verify().
   */
@@ -54,7 +54,7 @@ index a5757b0b80f9..2b3ba7d27be4 100644
  {
  	/*
  	 * Note that as a general rule, the high half of the MSRs (bits in
-@@ -5977,7 +5976,7 @@ void nested_vmx_setup_ctls_msrs(struct nested_vmx_msrs *msrs, u32 ept_caps,
+@@ -5597,7 +5596,7 @@ void nested_vmx_setup_ctls_msrs(struct nested_vmx_msrs *msrs, u32 ept_caps,
  		PIN_BASED_EXT_INTR_MASK |
  		PIN_BASED_NMI_EXITING |
  		PIN_BASED_VIRTUAL_NMIS |
@@ -64,11 +64,11 @@ index a5757b0b80f9..2b3ba7d27be4 100644
  		PIN_BASED_ALWAYSON_WITHOUT_TRUE_MSR |
  		PIN_BASED_VMX_PREEMPTION_TIMER;
 diff --git a/arch/x86/kvm/vmx/nested.h b/arch/x86/kvm/vmx/nested.h
-index fc874d4ead0f..1c5fbff45d69 100644
+index bbec76bb4f1a..161c305de3f3 100644
 --- a/arch/x86/kvm/vmx/nested.h
 +++ b/arch/x86/kvm/vmx/nested.h
-@@ -17,8 +17,7 @@ enum nvmx_vmentry_status {
- };
+@@ -7,8 +7,7 @@
+ #include "vmx.h"
  
  void vmx_leave_nested(struct kvm_vcpu *vcpu);
 -void nested_vmx_setup_ctls_msrs(struct nested_vmx_msrs *msrs, u32 ept_caps,
@@ -76,9 +76,9 @@ index fc874d4ead0f..1c5fbff45d69 100644
 +void nested_vmx_setup_ctls_msrs(struct nested_vmx_msrs *msrs, u32 ept_caps);
  void nested_vmx_hardware_unsetup(void);
  __init int nested_vmx_hardware_setup(int (*exit_handlers[])(struct kvm_vcpu *));
- void nested_vmx_set_vmcs_shadowing_bitmap(void);
+ void nested_vmx_vcpu_setup(void);
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 63ccc435a602..404dafedd778 100644
+index 28fb937f5b9e..0e59cc11097b 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
 @@ -95,7 +95,7 @@ module_param(emulate_invalid_guest_state, bool, S_IRUGO);
@@ -90,19 +90,19 @@ index 63ccc435a602..404dafedd778 100644
  module_param(enable_apicv, bool, S_IRUGO);
  
  /*
-@@ -6769,8 +6769,7 @@ static int vmx_create_vcpu(struct kvm_vcpu *vcpu)
+@@ -6676,8 +6676,7 @@ static struct kvm_vcpu *vmx_create_vcpu(struct kvm *kvm, unsigned int id)
  
  	if (nested)
  		nested_vmx_setup_ctls_msrs(&vmx->nested.msrs,
 -					   vmx_capability.ept,
--					   kvm_vcpu_apicv_active(vcpu));
+-					   kvm_vcpu_apicv_active(&vmx->vcpu));
 +					   vmx_capability.ept);
  	else
  		memset(&vmx->nested.msrs, 0, sizeof(vmx->nested.msrs));
  
-@@ -6851,8 +6850,7 @@ static int __init vmx_check_processor_compat(void)
+@@ -6760,8 +6759,7 @@ static void __init vmx_check_processor_compat(void *rtn)
  	if (setup_vmcs_config(&vmcs_conf, &vmx_cap) < 0)
- 		return -EIO;
+ 		*(int *)rtn = -EIO;
  	if (nested)
 -		nested_vmx_setup_ctls_msrs(&vmcs_conf.nested, vmx_cap.ept,
 -					   enable_apicv);
@@ -110,7 +110,7 @@ index 63ccc435a602..404dafedd778 100644
  	if (memcmp(&vmcs_config, &vmcs_conf, sizeof(struct vmcs_config)) != 0) {
  		printk(KERN_ERR "kvm: CPU %d feature inconsistency!\n",
  				smp_processor_id());
-@@ -7714,7 +7712,7 @@ static __init int hardware_setup(void)
+@@ -7632,7 +7630,7 @@ static __init int hardware_setup(void)
  
  	if (nested) {
  		nested_vmx_setup_ctls_msrs(&vmcs_config.nested,
