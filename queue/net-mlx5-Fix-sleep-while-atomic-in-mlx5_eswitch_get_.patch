@@ -1,4 +1,4 @@
-From 3d9c5e023a0dbf3e117bb416cfefd9405bf5af0c Mon Sep 17 00:00:00 2001
+From 6d4df4173a49b52d78ff25757a32d780acd99dda Mon Sep 17 00:00:00 2001
 From: Huy Nguyen <huyn@mellanox.com>
 Date: Mon, 3 Feb 2020 16:32:18 -0600
 Subject: [PATCH] net/mlx5: Fix sleep while atomic in mlx5_eswitch_get_vepa
@@ -22,10 +22,10 @@ Reviewed-by: Mark Bloch <markb@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-index 5acf60b1bbfe..564d42605892 100644
+index 580292749ad6..76ffde866979 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-@@ -2452,25 +2452,17 @@ int mlx5_eswitch_set_vepa(struct mlx5_eswitch *esw, u8 setting)
+@@ -2181,25 +2181,17 @@ int mlx5_eswitch_set_vepa(struct mlx5_eswitch *esw, u8 setting)
  
  int mlx5_eswitch_get_vepa(struct mlx5_eswitch *esw, u8 *setting)
  {
@@ -38,11 +38,11 @@ index 5acf60b1bbfe..564d42605892 100644
  		return -EPERM;
  
 -	mutex_lock(&esw->state_lock);
--	if (esw->mode != MLX5_ESWITCH_LEGACY) {
+-	if (esw->mode != SRIOV_LEGACY) {
 -		err = -EOPNOTSUPP;
 -		goto out;
 -	}
-+	if (esw->mode != MLX5_ESWITCH_LEGACY)
++	if (esw->mode != SRIOV_LEGACY)
 +		return -EOPNOTSUPP;
  
  	*setting = esw->fdb_table.legacy.vepa_uplink_rule ? 1 : 0;
