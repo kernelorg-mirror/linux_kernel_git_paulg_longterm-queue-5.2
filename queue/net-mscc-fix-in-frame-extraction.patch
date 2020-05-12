@@ -1,4 +1,4 @@
-From a81541041ceb55bcec9a8bb8ad3482263f0a205a Mon Sep 17 00:00:00 2001
+From 79ef3e9fe265d4824d9d2ecfbb2ce2042d3b8d10 Mon Sep 17 00:00:00 2001
 From: Horatiu Vultur <horatiu.vultur@microchip.com>
 Date: Mon, 17 Feb 2020 09:31:33 +0100
 Subject: [PATCH] net: mscc: fix in frame extraction
@@ -26,10 +26,10 @@ Acked-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/mscc/ocelot_board.c b/drivers/net/ethernet/mscc/ocelot_board.c
-index b38820849faa..1135a18019c7 100644
+index e7f90101d2e0..7eb7c2619d7c 100644
 --- a/drivers/net/ethernet/mscc/ocelot_board.c
 +++ b/drivers/net/ethernet/mscc/ocelot_board.c
-@@ -114,6 +114,14 @@ static irqreturn_t ocelot_xtr_irq_handler(int irq, void *arg)
+@@ -108,6 +108,14 @@ static irqreturn_t ocelot_xtr_irq_handler(int irq, void *arg)
  		if (err != 4)
  			break;
  
@@ -43,7 +43,7 @@ index b38820849faa..1135a18019c7 100644
 +
  		ocelot_parse_ifh(ifh, &info);
  
- 		ocelot_port = ocelot->ports[info.port];
+ 		dev = ocelot->ports[info.port]->dev;
 -- 
 2.7.4
 
