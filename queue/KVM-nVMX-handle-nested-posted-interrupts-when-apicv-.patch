@@ -1,4 +1,4 @@
-From 91a5f413af596ad01097e59bf487eb07cb3f1331 Mon Sep 17 00:00:00 2001
+From 4650b2a3a72ed865473ea5ac2581db4b46be449e Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Thu, 20 Feb 2020 18:22:05 +0100
 Subject: [PATCH] KVM: nVMX: handle nested posted interrupts when apicv is
@@ -17,10 +17,10 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index 40a0c0fd95ca..a84e8c5acda8 100644
+index f20a12fc8aec..2a3a84f859e1 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -1146,7 +1146,7 @@ struct kvm_x86_ops {
+@@ -1095,7 +1095,7 @@ struct kvm_x86_ops {
  	void (*load_eoi_exitmap)(struct kvm_vcpu *vcpu, u64 *eoi_exit_bitmap);
  	void (*set_virtual_apic_mode)(struct kvm_vcpu *vcpu);
  	void (*set_apic_access_page_addr)(struct kvm_vcpu *vcpu, hpa_t hpa);
@@ -30,11 +30,11 @@ index 40a0c0fd95ca..a84e8c5acda8 100644
  	int (*set_tss_addr)(struct kvm *kvm, unsigned int addr);
  	int (*set_identity_map_addr)(struct kvm *kvm, u64 ident_addr);
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index afcd30d44cbb..cc8ee8125712 100644
+index e7d9c68b6bcd..5601899ebeee 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -1046,11 +1046,8 @@ static int __apic_accept_irq(struct kvm_lapic *apic, int delivery_mode,
- 						       apic->regs + APIC_TMR);
+@@ -1063,11 +1063,8 @@ static int __apic_accept_irq(struct kvm_lapic *apic, int delivery_mode,
+ 				apic_clear_vector(vector, apic->regs + APIC_TMR);
  		}
  
 -		if (vcpu->arch.apicv_active)
@@ -47,10 +47,10 @@ index afcd30d44cbb..cc8ee8125712 100644
  			kvm_vcpu_kick(vcpu);
  		}
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index a391b29138f0..8787a123b8e7 100644
+index cc6a142cbffe..484df6211d60 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -5258,8 +5258,11 @@ static void svm_load_eoi_exitmap(struct kvm_vcpu *vcpu, u64 *eoi_exit_bitmap)
+@@ -5171,8 +5171,11 @@ static void svm_load_eoi_exitmap(struct kvm_vcpu *vcpu, u64 *eoi_exit_bitmap)
  	return;
  }
  
@@ -63,9 +63,9 @@ index a391b29138f0..8787a123b8e7 100644
  	kvm_lapic_set_irr(vec, vcpu->arch.apic);
  	smp_mb__after_atomic();
  
-@@ -5271,6 +5274,8 @@ static void svm_deliver_avic_intr(struct kvm_vcpu *vcpu, int vec)
- 		put_cpu();
- 	} else
+@@ -5181,6 +5184,8 @@ static void svm_deliver_avic_intr(struct kvm_vcpu *vcpu, int vec)
+ 		       kvm_cpu_get_apicid(vcpu->cpu));
+ 	else
  		kvm_vcpu_wake_up(vcpu);
 +
 +	return 0;
@@ -73,10 +73,10 @@ index a391b29138f0..8787a123b8e7 100644
  
  static bool svm_dy_apicv_has_pending_interrupt(struct kvm_vcpu *vcpu)
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index dafe4df893c8..63ccc435a602 100644
+index 0e59cc11097b..5001776fd959 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -3822,24 +3822,29 @@ static int vmx_deliver_nested_posted_interrupt(struct kvm_vcpu *vcpu,
+@@ -3707,24 +3707,29 @@ static int vmx_deliver_nested_posted_interrupt(struct kvm_vcpu *vcpu,
   * 2. If target vcpu isn't running(root mode), kick it to pick up the
   * interrupt from PIR in next vmentry.
   */
