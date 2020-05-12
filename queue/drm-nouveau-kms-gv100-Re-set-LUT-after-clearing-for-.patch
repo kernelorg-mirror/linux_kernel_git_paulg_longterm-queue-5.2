@@ -1,4 +1,4 @@
-From f287d3d19769b1d22cba4e51fa0487f2697713c9 Mon Sep 17 00:00:00 2001
+From 91fd378de2636070533bfb2a638ad684fcf3ff77 Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Wed, 12 Feb 2020 18:11:49 -0500
 Subject: [PATCH] drm/nouveau/kms/gv100-: Re-set LUT after clearing for
@@ -25,18 +25,18 @@ Cc: <stable@vger.kernel.org> # v4.18+
 Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
 
 diff --git a/drivers/gpu/drm/nouveau/dispnv50/wndw.c b/drivers/gpu/drm/nouveau/dispnv50/wndw.c
-index 890315291b01..bb737f9281e6 100644
+index 15c8e6c3d1e4..dbb1444ab4e9 100644
 --- a/drivers/gpu/drm/nouveau/dispnv50/wndw.c
 +++ b/drivers/gpu/drm/nouveau/dispnv50/wndw.c
-@@ -458,6 +458,8 @@ nv50_wndw_atomic_check(struct drm_plane *plane, struct drm_plane_state *state)
+@@ -412,6 +412,8 @@ nv50_wndw_atomic_check(struct drm_plane *plane, struct drm_plane_state *state)
  		asyw->clr.ntfy = armw->ntfy.handle != 0;
  		asyw->clr.sema = armw->sema.handle != 0;
  		asyw->clr.xlut = armw->xlut.handle != 0;
 +		if (asyw->clr.xlut && asyw->visible)
 +			asyw->set.xlut = asyw->xlut.handle != 0;
- 		asyw->clr.csc  = armw->csc.valid;
  		if (wndw->func->image_clr)
  			asyw->clr.image = armw->image.handle[0] != 0;
+ 	}
 -- 
 2.7.4
 
