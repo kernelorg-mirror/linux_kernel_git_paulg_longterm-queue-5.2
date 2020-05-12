@@ -1,4 +1,4 @@
-From 8a9093c79863b58cc2f9874d7ae788f0d622a596 Mon Sep 17 00:00:00 2001
+From 21badf080c5302299bf56c604272732843cad1ae Mon Sep 17 00:00:00 2001
 From: Jason Baron <jbaron@akamai.com>
 Date: Mon, 17 Feb 2020 15:38:09 -0500
 Subject: [PATCH] net: sched: correct flower port blocking
@@ -26,7 +26,7 @@ Signed-off-by: Jason Baron <jbaron@akamai.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/flow_dissector.h b/include/net/flow_dissector.h
-index e9391e877f9a..628383915827 100644
+index 441577a78636..457ac35050cf 100644
 --- a/include/net/flow_dissector.h
 +++ b/include/net/flow_dissector.h
 @@ -5,6 +5,7 @@
@@ -36,8 +36,8 @@ index e9391e877f9a..628383915827 100644
 +#include <linux/string.h>
  #include <uapi/linux/if_ether.h>
  
- struct sk_buff;
-@@ -348,4 +349,12 @@ struct bpf_flow_dissector {
+ /**
+@@ -314,4 +315,12 @@ struct bpf_flow_dissector {
  	void			*data_end;
  };
  
@@ -51,17 +51,17 @@ index e9391e877f9a..628383915827 100644
 +
  #endif
 diff --git a/net/sched/cls_flower.c b/net/sched/cls_flower.c
-index 7e54d2ab5254..d32d4233d337 100644
+index a9ef122916fd..295401c6f73e 100644
 --- a/net/sched/cls_flower.c
 +++ b/net/sched/cls_flower.c
-@@ -305,6 +305,7 @@ static int fl_classify(struct sk_buff *skb, const struct tcf_proto *tp,
- 	struct cls_fl_filter *f;
+@@ -282,6 +282,7 @@ static int fl_classify(struct sk_buff *skb, const struct tcf_proto *tp,
+ 	struct fl_flow_key skb_mkey;
  
  	list_for_each_entry_rcu(mask, &head->masks, list) {
 +		flow_dissector_init_keys(&skb_key.control, &skb_key.basic);
  		fl_clear_masked_range(&skb_key, mask);
  
- 		skb_flow_dissect_meta(skb, &mask->dissector, &skb_key);
+ 		skb_key.indev_ifindex = skb->skb_iif;
 -- 
 2.7.4
 
