@@ -1,4 +1,4 @@
-From 06f5201c6392f998a49ca9c9173e2930c8eb51d8 Mon Sep 17 00:00:00 2001
+From b901277a0f1dc58c8caed614408e6a33ff824f4c Mon Sep 17 00:00:00 2001
 From: Rohit Maheshwari <rohitm@chelsio.com>
 Date: Wed, 19 Feb 2020 09:40:22 +0530
 Subject: [PATCH] net/tls: Fix to avoid gettig invalid tls record
@@ -26,10 +26,10 @@ Reviewed-by: Jakub Kicinski <kuba@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/tls/tls_device.c b/net/tls/tls_device.c
-index 1ba5a92832bb..1c5574e2e058 100644
+index 08994beaa2fc..3b850a02ca00 100644
 --- a/net/tls/tls_device.c
 +++ b/net/tls/tls_device.c
-@@ -593,7 +593,7 @@ struct tls_record_info *tls_get_record(struct tls_offload_context_tx *context,
+@@ -509,7 +509,7 @@ struct tls_record_info *tls_get_record(struct tls_offload_context_tx *context,
  				       u32 seq, u64 *p_record_sn)
  {
  	u64 record_sn = context->hint_record_sn;
@@ -38,10 +38,10 @@ index 1ba5a92832bb..1c5574e2e058 100644
  
  	info = context->retransmit_hint;
  	if (!info ||
-@@ -605,6 +605,24 @@ struct tls_record_info *tls_get_record(struct tls_offload_context_tx *context,
- 						struct tls_record_info, list);
- 		if (!info)
- 			return NULL;
+@@ -519,6 +519,24 @@ struct tls_record_info *tls_get_record(struct tls_offload_context_tx *context,
+ 		 */
+ 		info = list_first_entry(&context->records_list,
+ 					struct tls_record_info, list);
 +		/* send the start_marker record if seq number is before the
 +		 * tls offload start marker sequence number. This record is
 +		 * required to handle TCP packets which are before TLS offload
