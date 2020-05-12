@@ -1,4 +1,4 @@
-From e71237d3ff1abf9f3388337cfebf53b96df2020d Mon Sep 17 00:00:00 2001
+From 05dd6bd449db2cf603e084a195bfd315c89d1470 Mon Sep 17 00:00:00 2001
 From: Oliver Upton <oupton@google.com>
 Date: Tue, 4 Feb 2020 15:26:30 -0800
 Subject: [PATCH] KVM: nVMX: Refactor IO bitmap checks into helper function
@@ -14,10 +14,10 @@ Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index 50d8dbb3616d..f979832c394d 100644
+index 5811a0bba0d7..95ab9d7b1960 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -5312,24 +5312,17 @@ static int handle_vmfunc(struct kvm_vcpu *vcpu)
+@@ -4894,24 +4894,17 @@ static int handle_vmfunc(struct kvm_vcpu *vcpu)
  	return 1;
  }
  
@@ -49,7 +49,7 @@ index 50d8dbb3616d..f979832c394d 100644
  	last_bitmap = (gpa_t)-1;
  	b = -1;
  
-@@ -5356,6 +5349,24 @@ static bool nested_vmx_exit_handled_io(struct kvm_vcpu *vcpu,
+@@ -4938,6 +4931,24 @@ static bool nested_vmx_exit_handled_io(struct kvm_vcpu *vcpu,
  	return false;
  }
  
@@ -72,16 +72,16 @@ index 50d8dbb3616d..f979832c394d 100644
 +}
 +
  /*
-  * Return 1 if we should exit from L2 to L1 to handle an MSR access,
+  * Return 1 if we should exit from L2 to L1 to handle an MSR access access,
   * rather than handle it ourselves in L0. I.e., check whether L1 expressed
 diff --git a/arch/x86/kvm/vmx/nested.h b/arch/x86/kvm/vmx/nested.h
-index 1db388f2a444..9aeda46f473e 100644
+index 29d205bb4e4f..bbec76bb4f1a 100644
 --- a/arch/x86/kvm/vmx/nested.h
 +++ b/arch/x86/kvm/vmx/nested.h
-@@ -33,6 +33,8 @@ int vmx_get_vmx_msr(struct nested_vmx_msrs *msrs, u32 msr_index, u64 *pdata);
+@@ -22,6 +22,8 @@ int vmx_set_vmx_msr(struct kvm_vcpu *vcpu, u32 msr_index, u64 data);
+ int vmx_get_vmx_msr(struct nested_vmx_msrs *msrs, u32 msr_index, u64 *pdata);
  int get_vmx_mem_address(struct kvm_vcpu *vcpu, unsigned long exit_qualification,
  			u32 vmx_instruction_info, bool wr, int len, gva_t *ret);
- void nested_vmx_pmu_entry_exit_ctls_update(struct kvm_vcpu *vcpu);
 +bool nested_vmx_check_io_bitmaps(struct kvm_vcpu *vcpu, unsigned int port,
 +				 int size);
  
