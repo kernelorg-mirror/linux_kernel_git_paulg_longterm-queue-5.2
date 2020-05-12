@@ -1,4 +1,4 @@
-From 0d1c3de7b8c78a5e44b74b62ede4a63629f5d811 Mon Sep 17 00:00:00 2001
+From 5a508541c0188ec5990f8a2106b1970c926afaa9 Mon Sep 17 00:00:00 2001
 From: Arthur Kiyanovski <akiyano@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:43 +0000
 Subject: [PATCH] net: ena: fix incorrect default RSS key
@@ -27,11 +27,11 @@ Signed-off-by: Arthur Kiyanovski <akiyano@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.c b/drivers/net/ethernet/amazon/ena/ena_com.c
-index e54c44fdcaa7..d6b894b06fa3 100644
+index 3d884c8c637c..152870e6865d 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.c
-@@ -1041,6 +1041,19 @@ static int ena_com_get_feature(struct ena_com_dev *ena_dev,
- 				      feature_ver);
+@@ -1021,6 +1021,19 @@ static int ena_com_get_feature(struct ena_com_dev *ena_dev,
+ 				      0);
  }
  
 +static void ena_com_hash_key_fill_default_key(struct ena_com_dev *ena_dev)
@@ -50,7 +50,7 @@ index e54c44fdcaa7..d6b894b06fa3 100644
  static int ena_com_hash_key_allocate(struct ena_com_dev *ena_dev)
  {
  	struct ena_rss *rss = &ena_dev->rss;
-@@ -2631,6 +2644,8 @@ int ena_com_rss_init(struct ena_com_dev *ena_dev, u16 indr_tbl_log_size)
+@@ -2595,6 +2608,8 @@ int ena_com_rss_init(struct ena_com_dev *ena_dev, u16 indr_tbl_log_size)
  	if (unlikely(rc))
  		goto err_hash_key;
  
@@ -60,7 +60,7 @@ index e54c44fdcaa7..d6b894b06fa3 100644
  	if (unlikely(rc))
  		goto err_hash_ctrl;
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.h b/drivers/net/ethernet/amazon/ena/ena_com.h
-index 0ce37d54ed10..9b5bd28ed0ac 100644
+index 25e160b3889d..947540837df3 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.h
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.h
 @@ -44,6 +44,7 @@
