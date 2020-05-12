@@ -1,4 +1,4 @@
-From 2a6e5fa2f4c25b66c763428a3e65363214946931 Mon Sep 17 00:00:00 2001
+From 899b19bd08a0580062e303dc8e5020e30d89243e Mon Sep 17 00:00:00 2001
 From: Arthur Kiyanovski <akiyano@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:41 +0000
 Subject: [PATCH] net: ena: fix uses of round_jiffies()
@@ -41,10 +41,10 @@ Signed-off-by: Arthur Kiyanovski <akiyano@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_netdev.c b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-index 894e8c1a8cf1..0b2fd96b93d7 100644
+index ae0e145d8af1..803d735f2889 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_netdev.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-@@ -3706,8 +3706,8 @@ static void check_for_missing_keep_alive(struct ena_adapter *adapter)
+@@ -2921,8 +2921,8 @@ static void check_for_missing_keep_alive(struct ena_adapter *adapter)
  	if (adapter->keep_alive_timeout == ENA_HW_HINTS_NO_TIMEOUT)
  		return;
  
@@ -55,7 +55,7 @@ index 894e8c1a8cf1..0b2fd96b93d7 100644
  	if (unlikely(time_is_before_jiffies(keep_alive_expired))) {
  		netif_err(adapter, drv, adapter->netdev,
  			  "Keep alive watchdog timeout.\n");
-@@ -3809,7 +3809,7 @@ static void ena_timer_service(struct timer_list *t)
+@@ -3024,7 +3024,7 @@ static void ena_timer_service(struct timer_list *t)
  	}
  
  	/* Reset the timer */
@@ -63,7 +63,7 @@ index 894e8c1a8cf1..0b2fd96b93d7 100644
 +	mod_timer(&adapter->timer_service, round_jiffies(jiffies + HZ));
  }
  
- static int ena_calc_max_io_queue_num(struct pci_dev *pdev,
+ static int ena_calc_io_queue_num(struct pci_dev *pdev,
 -- 
 2.7.4
 
