@@ -1,4 +1,4 @@
-From 305e519ce48e935702c32241f07d393c3c8fed3e Mon Sep 17 00:00:00 2001
+From d4a751676b380fc1922bc3f44b47c3ae9a1dda00 Mon Sep 17 00:00:00 2001
 From: Alexander Potapenko <glider@google.com>
 Date: Thu, 20 Feb 2020 20:04:30 -0800
 Subject: [PATCH] lib/stackdepot.c: fix global out-of-bounds in stack_slabs
@@ -26,7 +26,7 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/lib/stackdepot.c b/lib/stackdepot.c
-index ed717dd08ff3..81c69c08d1d1 100644
+index 66cab785bea0..aae3577b0392 100644
 --- a/lib/stackdepot.c
 +++ b/lib/stackdepot.c
 @@ -83,15 +83,19 @@ static bool init_stack_slab(void **prealloc)
@@ -43,7 +43,7 @@ index ed717dd08ff3..81c69c08d1d1 100644
 +		}
  		/*
  		 * This smp_store_release pairs with smp_load_acquire() from
- 		 * |next_slab_inited| above and in stack_depot_save().
+ 		 * |next_slab_inited| above and in depot_save_stack().
  		 */
  		smp_store_release(&next_slab_inited, 1);
  	}
