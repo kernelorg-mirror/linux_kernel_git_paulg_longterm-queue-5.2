@@ -1,4 +1,4 @@
-From 2a4b03ffc69f2dedc6388e9a6438b5f4c133a40d Mon Sep 17 00:00:00 2001
+From 900a59c1d7b47655fa19dbd1a83864f47c8eb006 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Tue, 14 Jan 2020 15:13:56 +0100
 Subject: [PATCH] sched/fair: Prevent unlimited runtime on throttled group
@@ -34,16 +34,16 @@ Acked-by: Ben Segall <bsegall@google.com>
 Link: https://lkml.kernel.org/r/1579011236-31256-1-git-send-email-vincent.guittot@linaro.org
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index a8a5d5b6f5cf..89e54f3ed571 100644
+index d5a45c112773..1ffd4103fbf4 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -7072,8 +7072,15 @@ void sched_move_task(struct task_struct *tsk)
+@@ -6434,8 +6434,15 @@ void sched_move_task(struct task_struct *tsk)
  
  	if (queued)
  		enqueue_task(rq, tsk, queue_flags);
 -	if (running)
 +	if (running) {
- 		set_next_task(rq, tsk);
+ 		set_curr_task(rq, tsk);
 +		/*
 +		 * After changing group, the running task may have joined a
 +		 * throttled one but it's still the running task. Trigger a
