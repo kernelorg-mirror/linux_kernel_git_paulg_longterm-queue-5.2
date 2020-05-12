@@ -1,4 +1,4 @@
-From 23520b2def95205f132e167cf5b25c609975e959 Mon Sep 17 00:00:00 2001
+From 1bf343c827ed5e2b1812f9291036c222ba345687 Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Fri, 21 Feb 2020 22:04:46 +0800
 Subject: [PATCH] KVM: apic: avoid calculating pending eoi from an
@@ -16,16 +16,16 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index cc8ee8125712..e3099c642fec 100644
+index 5601899ebeee..fefbda4bbc84 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -627,9 +627,11 @@ static inline bool pv_eoi_enabled(struct kvm_vcpu *vcpu)
+@@ -635,9 +635,11 @@ static inline bool pv_eoi_enabled(struct kvm_vcpu *vcpu)
  static bool pv_eoi_get_pending(struct kvm_vcpu *vcpu)
  {
  	u8 val;
 -	if (pv_eoi_get_user(vcpu, &val) < 0)
 +	if (pv_eoi_get_user(vcpu, &val) < 0) {
- 		printk(KERN_WARNING "Can't read EOI MSR value: 0x%llx\n",
+ 		apic_debug("Can't read EOI MSR value: 0x%llx\n",
  			   (unsigned long long)vcpu->arch.pv_eoi.msr_val);
 +		return false;
 +	}
