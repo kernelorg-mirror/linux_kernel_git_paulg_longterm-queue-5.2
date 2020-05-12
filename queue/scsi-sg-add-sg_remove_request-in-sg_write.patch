@@ -1,4 +1,4 @@
-From 83c6f2390040f188cc25b270b4befeb5628c1aee Mon Sep 17 00:00:00 2001
+From 822d36ba05882991215b909dac10fe0cd6abb8f5 Mon Sep 17 00:00:00 2001
 From: Wu Bo <wubo40@huawei.com>
 Date: Tue, 14 Apr 2020 10:13:28 +0800
 Subject: [PATCH] scsi: sg: add sg_remove_request in sg_write
@@ -14,15 +14,15 @@ Signed-off-by: Wu Bo <wubo40@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/sg.c b/drivers/scsi/sg.c
-index 9c0ee192f0f9..20472aaaf630 100644
+index cce757506383..d586d5943747 100644
 --- a/drivers/scsi/sg.c
 +++ b/drivers/scsi/sg.c
-@@ -685,8 +685,10 @@ sg_write(struct file *filp, const char __user *buf, size_t count, loff_t * ppos)
+@@ -689,8 +689,10 @@ sg_write(struct file *filp, const char __user *buf, size_t count, loff_t * ppos)
  	hp->flags = input_size;	/* structure abuse ... */
  	hp->pack_id = old_hdr.pack_id;
  	hp->usr_ptr = NULL;
--	if (copy_from_user(cmnd, buf, cmd_size))
-+	if (copy_from_user(cmnd, buf, cmd_size)) {
+-	if (__copy_from_user(cmnd, buf, cmd_size))
++	if (__copy_from_user(cmnd, buf, cmd_size)) {
 +		sg_remove_request(sfp, srp);
  		return -EFAULT;
 +	}
