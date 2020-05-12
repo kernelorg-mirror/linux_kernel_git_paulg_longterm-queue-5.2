@@ -1,4 +1,4 @@
-From bbd55937de8f2754adc5792b0f8e5ff7d9c0420e Mon Sep 17 00:00:00 2001
+From 0fa2e2ba25fdc61cd61351cf986199206efd8766 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Wed, 19 Feb 2020 10:30:46 -0800
 Subject: [PATCH] ext4: rename s_journal_flag_rwsem to s_writepages_rwsem
@@ -17,23 +17,23 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Cc: stable@kernel.org
 
 diff --git a/fs/ext4/ext4.h b/fs/ext4/ext4.h
-index 614fefa7dc7a..4b986ad42b9d 100644
+index 9ecfedbda349..05e103b25b5f 100644
 --- a/fs/ext4/ext4.h
 +++ b/fs/ext4/ext4.h
-@@ -1553,7 +1553,7 @@ struct ext4_sb_info {
+@@ -1532,7 +1532,7 @@ struct ext4_sb_info {
  	struct ratelimit_state s_msg_ratelimit_state;
  
  	/* Barrier between changing inodes' journal flags and writepages ops. */
 -	struct percpu_rw_semaphore s_journal_flag_rwsem;
 +	struct percpu_rw_semaphore s_writepages_rwsem;
  	struct dax_device *s_daxdev;
- #ifdef CONFIG_EXT4_DEBUG
- 	unsigned long s_simulate_fail;
+ };
+ 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index 6e1d81ed44ad..fa0ff78dc033 100644
+index 16ab90172805..ac4d3c9fbd79 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -2628,7 +2628,7 @@ static int ext4_writepages(struct address_space *mapping,
+@@ -2752,7 +2752,7 @@ static int ext4_writepages(struct address_space *mapping,
  	if (unlikely(ext4_forced_shutdown(EXT4_SB(inode->i_sb))))
  		return -EIO;
  
@@ -42,7 +42,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  	trace_ext4_writepages(inode, wbc);
  
  	/*
-@@ -2849,7 +2849,7 @@ static int ext4_writepages(struct address_space *mapping,
+@@ -2973,7 +2973,7 @@ static int ext4_writepages(struct address_space *mapping,
  out_writepages:
  	trace_ext4_writepages_result(inode, wbc, ret,
  				     nr_to_write - wbc->nr_to_write);
@@ -51,7 +51,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  	return ret;
  }
  
-@@ -2864,13 +2864,13 @@ static int ext4_dax_writepages(struct address_space *mapping,
+@@ -2988,13 +2988,13 @@ static int ext4_dax_writepages(struct address_space *mapping,
  	if (unlikely(ext4_forced_shutdown(EXT4_SB(inode->i_sb))))
  		return -EIO;
  
@@ -59,7 +59,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
 +	percpu_down_read(&sbi->s_writepages_rwsem);
  	trace_ext4_writepages(inode, wbc);
  
- 	ret = dax_writeback_mapping_range(mapping, sbi->s_daxdev, wbc);
+ 	ret = dax_writeback_mapping_range(mapping, inode->i_sb->s_bdev, wbc);
  	trace_ext4_writepages_result(inode, wbc, ret,
  				     nr_to_write - wbc->nr_to_write);
 -	percpu_up_read(&sbi->s_journal_flag_rwsem);
@@ -67,7 +67,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  	return ret;
  }
  
-@@ -5861,7 +5861,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
+@@ -6205,7 +6205,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
  		}
  	}
  
@@ -76,7 +76,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  	jbd2_journal_lock_updates(journal);
  
  	/*
-@@ -5878,7 +5878,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
+@@ -6222,7 +6222,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
  		err = jbd2_journal_flush(journal);
  		if (err < 0) {
  			jbd2_journal_unlock_updates(journal);
@@ -85,7 +85,7 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  			return err;
  		}
  		ext4_clear_inode_flag(inode, EXT4_INODE_JOURNAL_DATA);
-@@ -5886,7 +5886,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
+@@ -6230,7 +6230,7 @@ int ext4_change_inode_journal_flag(struct inode *inode, int val)
  	ext4_set_aops(inode);
  
  	jbd2_journal_unlock_updates(journal);
@@ -95,10 +95,10 @@ index 6e1d81ed44ad..fa0ff78dc033 100644
  	if (val)
  		up_write(&EXT4_I(inode)->i_mmap_sem);
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index 6b7e628b7903..6928fc229799 100644
+index 93c098bec738..6a82443f1e81 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -1064,7 +1064,7 @@ static void ext4_put_super(struct super_block *sb)
+@@ -1018,7 +1018,7 @@ static void ext4_put_super(struct super_block *sb)
  	percpu_counter_destroy(&sbi->s_freeinodes_counter);
  	percpu_counter_destroy(&sbi->s_dirs_counter);
  	percpu_counter_destroy(&sbi->s_dirtyclusters_counter);
@@ -107,7 +107,7 @@ index 6b7e628b7903..6928fc229799 100644
  #ifdef CONFIG_QUOTA
  	for (i = 0; i < EXT4_MAXQUOTAS; i++)
  		kfree(get_qf_name(sb, sbi, i));
-@@ -4626,7 +4626,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -4563,7 +4563,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  		err = percpu_counter_init(&sbi->s_dirtyclusters_counter, 0,
  					  GFP_KERNEL);
  	if (!err)
@@ -116,7 +116,7 @@ index 6b7e628b7903..6928fc229799 100644
  
  	if (err) {
  		ext4_msg(sb, KERN_ERR, "insufficient memory");
-@@ -4726,7 +4726,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -4663,7 +4663,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	percpu_counter_destroy(&sbi->s_freeinodes_counter);
  	percpu_counter_destroy(&sbi->s_dirs_counter);
  	percpu_counter_destroy(&sbi->s_dirtyclusters_counter);
