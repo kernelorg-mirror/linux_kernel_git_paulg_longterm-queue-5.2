@@ -1,4 +1,4 @@
-From cf5b4059ba7197d6cef9c0e024979d178ed8c8ec Mon Sep 17 00:00:00 2001
+From 747aae58a29bfaaec9c80af5ec0ed2a43e1e3116 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Wed, 5 Feb 2020 09:01:53 -0500
 Subject: [PATCH] NFSv4: Fix races between open and dentry revalidation
@@ -18,10 +18,10 @@ Tested-by: Benjamin Coddington <bcodding@gmail.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
 
 diff --git a/fs/nfs/nfs4file.c b/fs/nfs/nfs4file.c
-index be4eb720d5b6..1297919e0fce 100644
+index 336643b82188..49544e706c18 100644
 --- a/fs/nfs/nfs4file.c
 +++ b/fs/nfs/nfs4file.c
-@@ -87,7 +87,6 @@ nfs4_file_open(struct inode *inode, struct file *filp)
+@@ -86,7 +86,6 @@ nfs4_file_open(struct inode *inode, struct file *filp)
  	if (inode != d_inode(dentry))
  		goto out_drop;
  
@@ -30,13 +30,13 @@ index be4eb720d5b6..1297919e0fce 100644
  	nfs_fscache_open_file(inode, filp);
  	err = 0;
 diff --git a/fs/nfs/nfs4proc.c b/fs/nfs/nfs4proc.c
-index 95d07a3dc5d1..6616a575711e 100644
+index e4259c15f158..690699aab2fb 100644
 --- a/fs/nfs/nfs4proc.c
 +++ b/fs/nfs/nfs4proc.c
-@@ -2974,10 +2974,13 @@ static int _nfs4_open_and_get_state(struct nfs4_opendata *opendata,
+@@ -2929,10 +2929,13 @@ static int _nfs4_open_and_get_state(struct nfs4_opendata *opendata,
+ 	struct nfs_server *server = sp->so_server;
  	struct dentry *dentry;
  	struct nfs4_state *state;
- 	fmode_t acc_mode = _nfs4_ctx_to_accessmode(ctx);
 +	struct inode *dir = d_inode(opendata->dir);
 +	unsigned long dir_verifier;
  	unsigned int seq;
@@ -47,7 +47,7 @@ index 95d07a3dc5d1..6616a575711e 100644
  
  	ret = _nfs4_proc_open(opendata, ctx);
  	if (ret != 0)
-@@ -3005,8 +3008,19 @@ static int _nfs4_open_and_get_state(struct nfs4_opendata *opendata,
+@@ -2960,8 +2963,19 @@ static int _nfs4_open_and_get_state(struct nfs4_opendata *opendata,
  			dput(ctx->dentry);
  			ctx->dentry = dentry = alias;
  		}
