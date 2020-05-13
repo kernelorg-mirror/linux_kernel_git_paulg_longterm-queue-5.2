@@ -1,4 +1,4 @@
-From ba1ed9e17b581c9a204ec1d72d40472dd8557edd Mon Sep 17 00:00:00 2001
+From 668adcbd30400909f97b9994cc0dd539752048ee Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Thu, 9 Apr 2020 13:05:26 +0100
 Subject: [PATCH] KVM: arm: vgic-v2: Only use the virtual state when userspace
@@ -20,11 +20,11 @@ Reviewed-by: James Morse <james.morse@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 
 diff --git a/virt/kvm/arm/vgic/vgic-mmio-v2.c b/virt/kvm/arm/vgic/vgic-mmio-v2.c
-index f51c6e939c76..a016f07adc28 100644
+index 5945f062d749..f5f758a05fad 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio-v2.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio-v2.c
-@@ -417,10 +417,12 @@ static const struct vgic_register_region vgic_v2_dist_registers[] = {
- 		NULL, vgic_uaccess_write_cenable, 1,
+@@ -415,10 +415,12 @@ static const struct vgic_register_region vgic_v2_dist_registers[] = {
+ 		vgic_mmio_read_enable, vgic_mmio_write_cenable, NULL, NULL, 1,
  		VGIC_ACCESS_32bit),
  	REGISTER_DESC_WITH_BITS_PER_IRQ(GIC_DIST_PENDING_SET,
 -		vgic_mmio_read_pending, vgic_mmio_write_spending, NULL, NULL, 1,
@@ -39,11 +39,11 @@ index f51c6e939c76..a016f07adc28 100644
  	REGISTER_DESC_WITH_BITS_PER_IRQ(GIC_DIST_ACTIVE_SET,
  		vgic_mmio_read_active, vgic_mmio_write_sactive,
 diff --git a/virt/kvm/arm/vgic/vgic-mmio.c b/virt/kvm/arm/vgic/vgic-mmio.c
-index 6e30034d1464..b2d73fc0d1ef 100644
+index b249220025bc..00f3f84c77d3 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio.c
-@@ -261,17 +261,6 @@ unsigned long vgic_mmio_read_pending(struct kvm_vcpu *vcpu,
- 	return value;
+@@ -184,17 +184,6 @@ static struct kvm_vcpu *vgic_get_mmio_requester_vcpu(void)
+ 	return vcpu;
  }
  
 -/* Must be called with irq->irq_lock held */
@@ -60,18 +60,18 @@ index 6e30034d1464..b2d73fc0d1ef 100644
  static bool is_vgic_v2_sgi(struct kvm_vcpu *vcpu, struct vgic_irq *irq)
  {
  	return (vgic_irq_is_sgi(irq->intid) &&
-@@ -282,7 +271,6 @@ void vgic_mmio_write_spending(struct kvm_vcpu *vcpu,
+@@ -205,7 +194,6 @@ void vgic_mmio_write_spending(struct kvm_vcpu *vcpu,
  			      gpa_t addr, unsigned int len,
  			      unsigned long val)
  {
--	bool is_uaccess = !kvm_get_running_vcpu();
+-	bool is_uaccess = !vgic_get_mmio_requester_vcpu();
  	u32 intid = VGIC_ADDR_TO_INTID(addr, 1);
  	int i;
  	unsigned long flags;
-@@ -312,22 +300,48 @@ void vgic_mmio_write_spending(struct kvm_vcpu *vcpu,
- 			continue;
+@@ -220,22 +208,48 @@ void vgic_mmio_write_spending(struct kvm_vcpu *vcpu,
  		}
  
+ 		raw_spin_lock_irqsave(&irq->irq_lock, flags);
 +		irq->pending_latch = true;
  		if (irq->hw)
 -			vgic_hw_irq_spending(vcpu, irq, is_uaccess);
@@ -99,7 +99,7 @@ index 6e30034d1464..b2d73fc0d1ef 100644
 +
 +	for_each_set_bit(i, &val, len * 8) {
 +		struct vgic_irq *irq = vgic_get_irq(vcpu->kvm, vcpu, intid + i);
- 
++
 +		raw_spin_lock_irqsave(&irq->irq_lock, flags);
 +		irq->pending_latch = true;
 +
@@ -118,23 +118,23 @@ index 6e30034d1464..b2d73fc0d1ef 100644
 +
 +	return 0;
 +}
-+
+ 
 +/* Must be called with irq->irq_lock held */
 +static void vgic_hw_irq_cpending(struct kvm_vcpu *vcpu, struct vgic_irq *irq)
 +{
  	irq->pending_latch = false;
  
  	/*
-@@ -350,7 +364,6 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
+@@ -258,7 +272,6 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
  			      gpa_t addr, unsigned int len,
  			      unsigned long val)
  {
--	bool is_uaccess = !kvm_get_running_vcpu();
+-	bool is_uaccess = !vgic_get_mmio_requester_vcpu();
  	u32 intid = VGIC_ADDR_TO_INTID(addr, 1);
  	int i;
  	unsigned long flags;
-@@ -381,7 +394,7 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
- 		}
+@@ -275,7 +288,7 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
+ 		raw_spin_lock_irqsave(&irq->irq_lock, flags);
  
  		if (irq->hw)
 -			vgic_hw_irq_cpending(vcpu, irq, is_uaccess);
@@ -142,8 +142,8 @@ index 6e30034d1464..b2d73fc0d1ef 100644
  		else
  			irq->pending_latch = false;
  
-@@ -390,6 +403,35 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
- 	}
+@@ -355,6 +368,36 @@ static void vgic_mmio_change_active(struct kvm_vcpu *vcpu, struct vgic_irq *irq,
+ 		raw_spin_unlock_irqrestore(&irq->irq_lock, flags);
  }
  
 +int vgic_uaccess_write_cpending(struct kvm_vcpu *vcpu,
@@ -175,14 +175,15 @@ index 6e30034d1464..b2d73fc0d1ef 100644
 +
 +	return 0;
 +}
- 
++
  /*
   * If we are fiddling with an IRQ's active state, we have to make sure the IRQ
+  * is not queued on some running VCPU's LRs, because then the change to the
 diff --git a/virt/kvm/arm/vgic/vgic-mmio.h b/virt/kvm/arm/vgic/vgic-mmio.h
-index 327d0a6938e4..fefcca2b14dc 100644
+index 836f418f1ee8..5088058ea113 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio.h
 +++ b/virt/kvm/arm/vgic/vgic-mmio.h
-@@ -157,6 +157,14 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
+@@ -154,6 +154,14 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
  			      gpa_t addr, unsigned int len,
  			      unsigned long val);
  
