@@ -1,4 +1,4 @@
-From c4a3922d2d20c710f827d3a115ee338e8d0467df Mon Sep 17 00:00:00 2001
+From d8633a25b0cb76fac33252162cff29f509701c46 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Sun, 2 Feb 2020 20:30:52 -0800
 Subject: [PATCH] netfilter: xt_hashlimit: reduce hashlimit_mutex scope for
@@ -19,18 +19,18 @@ Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/net/netfilter/xt_hashlimit.c b/net/netfilter/xt_hashlimit.c
-index bccd47cd7190..cc475a608f81 100644
+index 94e37d024b1f..3cf399838294 100644
 --- a/net/netfilter/xt_hashlimit.c
 +++ b/net/netfilter/xt_hashlimit.c
 @@ -36,6 +36,7 @@
  #include <linux/netfilter_ipv6/ip6_tables.h>
+ #include <linux/netfilter/xt_hashlimit.h>
  #include <linux/mutex.h>
- #include <linux/kernel.h>
 +#include <linux/refcount.h>
- #include <uapi/linux/netfilter/xt_hashlimit.h>
+ #include <linux/kernel.h>
  
- #define XT_HASHLIMIT_ALL (XT_HASHLIMIT_HASH_DIP | XT_HASHLIMIT_HASH_DPT | \
-@@ -114,7 +115,7 @@ struct dsthash_ent {
+ MODULE_LICENSE("GPL");
+@@ -109,7 +110,7 @@ struct dsthash_ent {
  
  struct xt_hashlimit_htable {
  	struct hlist_node node;		/* global list of all htables */
@@ -39,7 +39,7 @@ index bccd47cd7190..cc475a608f81 100644
  	u_int8_t family;
  	bool rnd_initialized;
  
-@@ -315,7 +316,7 @@ static int htable_create(struct net *net, struct hashlimit_cfg3 *cfg,
+@@ -310,7 +311,7 @@ static int htable_create(struct net *net, struct hashlimit_cfg3 *cfg,
  	for (i = 0; i < hinfo->cfg.size; i++)
  		INIT_HLIST_HEAD(&hinfo->hash[i]);
  
@@ -48,7 +48,7 @@ index bccd47cd7190..cc475a608f81 100644
  	hinfo->count = 0;
  	hinfo->family = family;
  	hinfo->rnd_initialized = false;
-@@ -420,7 +421,7 @@ static struct xt_hashlimit_htable *htable_find_get(struct net *net,
+@@ -429,7 +430,7 @@ static struct xt_hashlimit_htable *htable_find_get(struct net *net,
  	hlist_for_each_entry(hinfo, &hashlimit_net->htables, node) {
  		if (!strcmp(name, hinfo->name) &&
  		    hinfo->family == family) {
@@ -57,7 +57,7 @@ index bccd47cd7190..cc475a608f81 100644
  			return hinfo;
  		}
  	}
-@@ -429,12 +430,11 @@ static struct xt_hashlimit_htable *htable_find_get(struct net *net,
+@@ -438,12 +439,11 @@ static struct xt_hashlimit_htable *htable_find_get(struct net *net,
  
  static void htable_put(struct xt_hashlimit_htable *hinfo)
  {
