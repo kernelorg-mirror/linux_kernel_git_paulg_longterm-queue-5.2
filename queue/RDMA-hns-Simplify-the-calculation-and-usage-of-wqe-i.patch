@@ -1,4 +1,4 @@
-From 4768820243d71d49f1044b3f911ac3d52bdb79af Mon Sep 17 00:00:00 2001
+From 01f4c4fe63013d3894f43463944c97410742519f Mon Sep 17 00:00:00 2001
 From: Yixian Liu <liuyixian@huawei.com>
 Date: Tue, 10 Dec 2019 20:45:02 +0800
 Subject: [PATCH] RDMA/hns: Simplify the calculation and usage of wqe idx for
@@ -17,34 +17,34 @@ Signed-off-by: Weihang Li <liweihang@hisilicon.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_device.h b/drivers/infiniband/hw/hns/hns_roce_device.h
-index 5617434cbfb4..416341ada172 100644
+index 563cf39df6d5..9cc2e72093be 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_device.h
 +++ b/drivers/infiniband/hw/hns/hns_roce_device.h
-@@ -423,7 +423,7 @@ struct hns_roce_mr_table {
+@@ -381,7 +381,7 @@ struct hns_roce_mr_table {
  struct hns_roce_wq {
  	u64		*wrid;     /* Work request ID */
  	spinlock_t	lock;
 -	int		wqe_cnt;  /* WQE num */
 +	u32		wqe_cnt;  /* WQE num */
+ 	u32		max_post;
  	int		max_gs;
  	int		offset;
- 	int		wqe_shift;	/* WQE size */
-@@ -647,7 +647,6 @@ struct hns_roce_qp {
+@@ -613,7 +613,6 @@ struct hns_roce_qp {
  	u8			sdb_en;
  	u32			doorbell_qpn;
- 	u32			sq_signal_bits;
+ 	__le32			sq_signal_bits;
 -	u32			sq_next_wqe;
+ 	int			sq_max_wqes_per_wr;
+ 	int			sq_spare_wqes;
  	struct hns_roce_wq	sq;
- 
- 	struct ib_umem		*umem;
 diff --git a/drivers/infiniband/hw/hns/hns_roce_hw_v1.c b/drivers/infiniband/hw/hns/hns_roce_hw_v1.c
-index 2a2b2112f886..a31a21433f65 100644
+index 9496c69fff3a..902e74555654 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_hw_v1.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_hw_v1.c
 @@ -74,8 +74,8 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
  	unsigned long flags = 0;
  	void *wqe = NULL;
- 	__le32 doorbell[2];
+ 	u32 doorbell[2];
 +	u32 wqe_idx = 0;
  	int nreq = 0;
 -	u32 ind = 0;
@@ -81,7 +81,7 @@ index 2a2b2112f886..a31a21433f65 100644
  
  		/* Corresponding to the RC and RD type wqe process separately */
  		if (ibqp->qp_type == IB_QPT_GSI) {
-@@ -210,7 +211,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
+@@ -213,7 +214,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
  				       cpu_to_le32((wr->sg_list[1].addr) >> 32);
  			ud_sq_wqe->l_key1 =
  				       cpu_to_le32(wr->sg_list[1].lkey);
@@ -89,7 +89,7 @@ index 2a2b2112f886..a31a21433f65 100644
  		} else if (ibqp->qp_type == IB_QPT_RC) {
  			u32 tmp_len = 0;
  
-@@ -308,7 +308,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
+@@ -311,7 +311,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
  				ctrl->flag |= cpu_to_le32(wr->num_sge <<
  					      HNS_ROCE_WQE_SGE_NUM_BIT);
  			}
@@ -97,15 +97,15 @@ index 2a2b2112f886..a31a21433f65 100644
  		}
  	}
  
-@@ -336,7 +335,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
- 		doorbell[1] = sq_db.u32_8;
+@@ -339,7 +338,6 @@ static int hns_roce_v1_post_send(struct ib_qp *ibqp,
+ 		doorbell[1] = le32_to_cpu(sq_db.u32_8);
  
- 		hns_roce_write64_k(doorbell, qp->sq.db_reg_l);
+ 		hns_roce_write64_k((__le32 *)doorbell, qp->sq.db_reg_l);
 -		qp->sq_next_wqe = ind;
  	}
  
  	spin_unlock_irqrestore(&qp->sq.lock, flags);
-@@ -348,12 +346,6 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
+@@ -351,12 +349,6 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
  				 const struct ib_recv_wr *wr,
  				 const struct ib_recv_wr **bad_wr)
  {
@@ -118,10 +118,10 @@ index 2a2b2112f886..a31a21433f65 100644
  	struct hns_roce_rq_wqe_ctrl *ctrl = NULL;
  	struct hns_roce_wqe_data_seg *scat = NULL;
  	struct hns_roce_qp *hr_qp = to_hr_qp(ibqp);
-@@ -361,9 +353,14 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
+@@ -364,9 +356,14 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
  	struct device *dev = &hr_dev->pdev->dev;
  	struct hns_roce_rq_db rq_db;
- 	__le32 doorbell[2] = {0};
+ 	uint32_t doorbell[2] = {0};
 +	unsigned long flags = 0;
 +	unsigned int wqe_idx;
 +	int ret = 0;
@@ -134,7 +134,7 @@ index 2a2b2112f886..a31a21433f65 100644
  
  	for (nreq = 0; wr; ++nreq, wr = wr->next) {
  		if (hns_roce_wq_overflow(&hr_qp->rq, nreq,
-@@ -373,6 +370,8 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
+@@ -376,6 +373,8 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
  			goto out;
  		}
  
@@ -143,7 +143,7 @@ index 2a2b2112f886..a31a21433f65 100644
  		if (unlikely(wr->num_sge > hr_qp->rq.max_gs)) {
  			dev_err(dev, "rq:num_sge=%d > qp->sq.max_gs=%d\n",
  				wr->num_sge, hr_qp->rq.max_gs);
-@@ -381,7 +380,7 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
+@@ -384,7 +383,7 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
  			goto out;
  		}
  
@@ -152,7 +152,7 @@ index 2a2b2112f886..a31a21433f65 100644
  
  		roce_set_field(ctrl->rwqe_byte_12,
  			       RQ_WQE_CTRL_RWQE_BYTE_12_RWQE_SGE_NUM_M,
-@@ -393,9 +392,7 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
+@@ -396,9 +395,7 @@ static int hns_roce_v1_post_recv(struct ib_qp *ibqp,
  		for (i = 0; i < wr->num_sge; i++)
  			set_data_seg(scat + i, wr->sg_list + i);
  
@@ -180,14 +180,14 @@ index 2a2b2112f886..a31a21433f65 100644
  out:
  	kfree(context);
 diff --git a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
-index cb8071a3e0d5..45ff44dfabc3 100644
+index a57211d78a63..c587a390fa78 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
 @@ -239,10 +239,10 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  	struct device *dev = hr_dev->dev;
  	struct hns_roce_v2_db sq_db;
  	struct ib_qp_attr attr;
--	unsigned int sge_ind;
+-	unsigned int sge_ind = 0;
  	unsigned int owner_bit;
 +	unsigned int sge_idx;
 +	unsigned int wqe_idx;
@@ -237,7 +237,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  
  			roce_set_field(ud_sq_wqe->byte_24,
  				       V2_UD_SEND_WQE_BYTE_24_UDPSPN_M,
-@@ -423,8 +422,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -426,8 +425,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  			memcpy(&ud_sq_wqe->dgid[0], &ah->av.dgid[0],
  			       GID_LEN_V2);
  
@@ -247,7 +247,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  		} else if (ibqp->qp_type == IB_QPT_RC) {
  			rc_sq_wqe = wqe;
  			memset(rc_sq_wqe, 0, sizeof(*rc_sq_wqe));
-@@ -553,12 +551,10 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -556,12 +554,10 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  					       wr->num_sge);
  			} else if (wr->opcode != IB_WR_REG_MR) {
  				ret = set_rwqe_data_seg(ibqp, wr, rc_sq_wqe,
@@ -261,7 +261,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  		} else {
  			dev_err(dev, "Illegal qp_type(0x%x)\n", ibqp->qp_type);
  			spin_unlock_irqrestore(&qp->sq.lock, flags);
-@@ -588,8 +584,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -591,8 +587,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  
  		hns_roce_write64(hr_dev, (__le32 *)&sq_db, qp->sq.db_reg_l);
  
@@ -271,7 +271,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  
  		if (qp->state == IB_QPS_ERR) {
  			attr_mask = IB_QP_STATE;
-@@ -623,13 +618,12 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
+@@ -626,13 +621,12 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
  	unsigned long flags;
  	void *wqe = NULL;
  	int attr_mask;
@@ -286,7 +286,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  
  	if (hr_qp->state == IB_QPS_RESET) {
  		spin_unlock_irqrestore(&hr_qp->rq.lock, flags);
-@@ -645,6 +639,8 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
+@@ -648,6 +642,8 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
  			goto out;
  		}
  
@@ -295,7 +295,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  		if (unlikely(wr->num_sge > hr_qp->rq.max_gs)) {
  			dev_err(dev, "rq:num_sge=%d > qp->sq.max_gs=%d\n",
  				wr->num_sge, hr_qp->rq.max_gs);
-@@ -653,7 +649,7 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
+@@ -656,7 +652,7 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
  			goto out;
  		}
  
@@ -304,7 +304,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  		dseg = (struct hns_roce_v2_wqe_data_seg *)wqe;
  		for (i = 0; i < wr->num_sge; i++) {
  			if (!wr->sg_list[i].length)
-@@ -669,8 +665,8 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
+@@ -672,8 +668,8 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
  
  		/* rq support inline data */
  		if (hr_dev->caps.flags & HNS_ROCE_CAP_FLAG_RQ_INLINE) {
@@ -315,7 +315,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  							       (u32)wr->num_sge;
  			for (i = 0; i < wr->num_sge; i++) {
  				sge_list[i].addr =
-@@ -679,9 +675,7 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
+@@ -682,9 +678,7 @@ static int hns_roce_v2_post_recv(struct ib_qp *ibqp,
  			}
  		}
  
@@ -326,7 +326,7 @@ index cb8071a3e0d5..45ff44dfabc3 100644
  	}
  
  out:
-@@ -4464,7 +4458,6 @@ static int hns_roce_v2_modify_qp(struct ib_qp *ibqp,
+@@ -4260,7 +4254,6 @@ static int hns_roce_v2_modify_qp(struct ib_qp *ibqp,
  		hr_qp->rq.tail = 0;
  		hr_qp->sq.head = 0;
  		hr_qp->sq.tail = 0;
