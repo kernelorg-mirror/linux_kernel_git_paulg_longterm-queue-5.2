@@ -1,4 +1,4 @@
-From 9e661cedcc0a072d91a32cb88e0515ea26e35711 Mon Sep 17 00:00:00 2001
+From 2ad63ba1283bd67499e3b83f876127b39ff2ecd8 Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa@the-dreams.de>
 Date: Wed, 12 Feb 2020 10:35:30 +0100
 Subject: [PATCH] i2c: jz4780: silence log flood on txabrt
@@ -16,12 +16,12 @@ Tested-by: H. Nikolaus Schaller <hns@goldelico.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
 
 diff --git a/drivers/i2c/busses/i2c-jz4780.c b/drivers/i2c/busses/i2c-jz4780.c
-index 16a67a64284a..b426fc956938 100644
+index 25dcd73acd63..8f0e1f802f2d 100644
 --- a/drivers/i2c/busses/i2c-jz4780.c
 +++ b/drivers/i2c/busses/i2c-jz4780.c
-@@ -78,25 +78,6 @@
- 
- #define X1000_I2C_DC_STOP		BIT(9)
+@@ -73,25 +73,6 @@
+ #define JZ4780_I2C_STA_TFNF		BIT(1)
+ #define JZ4780_I2C_STA_ACT		BIT(0)
  
 -static const char * const jz4780_i2c_abrt_src[] = {
 -	"ABRT_7B_ADDR_NOACK",
@@ -45,7 +45,7 @@ index 16a67a64284a..b426fc956938 100644
  #define JZ4780_I2C_INTST_IGC		BIT(11)
  #define JZ4780_I2C_INTST_ISTT		BIT(10)
  #define JZ4780_I2C_INTST_ISTP		BIT(9)
-@@ -576,21 +557,8 @@ static irqreturn_t jz4780_i2c_irq(int irqno, void *dev_id)
+@@ -529,21 +510,8 @@ static irqreturn_t jz4780_i2c_irq(int irqno, void *dev_id)
  
  static void jz4780_i2c_txabrt(struct jz4780_i2c *i2c, int src)
  {
