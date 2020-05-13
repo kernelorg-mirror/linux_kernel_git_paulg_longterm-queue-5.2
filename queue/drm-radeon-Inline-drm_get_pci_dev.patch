@@ -1,4 +1,4 @@
-From eb12c957735b582607e5842a06d1f4c62e185c1d Mon Sep 17 00:00:00 2001
+From 20198b9baf7b53d7469563add7188e6d896c3467 Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Sat, 22 Feb 2020 18:54:32 +0100
 Subject: [PATCH] drm/radeon: Inline drm_get_pci_dev
@@ -31,18 +31,18 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/gpu/drm/radeon/radeon_drv.c b/drivers/gpu/drm/radeon/radeon_drv.c
-index fd74e2611185..8696af1ee14d 100644
+index 5502e3428868..c7f208d1be08 100644
 --- a/drivers/gpu/drm/radeon/radeon_drv.c
 +++ b/drivers/gpu/drm/radeon/radeon_drv.c
-@@ -37,6 +37,7 @@
- #include <linux/vga_switcheroo.h>
- #include <linux/mmu_notifier.h>
+@@ -42,6 +42,7 @@
+ #include <drm/drm_gem.h>
+ #include <drm/drm_fb_helper.h>
  
 +#include <drm/drm_agpsupport.h>
  #include <drm/drm_crtc_helper.h>
- #include <drm/drm_drv.h>
- #include <drm/drm_fb_helper.h>
-@@ -325,6 +326,7 @@ static int radeon_pci_probe(struct pci_dev *pdev,
+ #include <drm/drm_probe_helper.h>
+ 
+@@ -321,6 +322,7 @@ static int radeon_pci_probe(struct pci_dev *pdev,
  			    const struct pci_device_id *ent)
  {
  	unsigned long flags = 0;
@@ -50,7 +50,7 @@ index fd74e2611185..8696af1ee14d 100644
  	int ret;
  
  	if (!ent)
-@@ -365,7 +367,44 @@ static int radeon_pci_probe(struct pci_dev *pdev,
+@@ -361,7 +363,44 @@ static int radeon_pci_probe(struct pci_dev *pdev,
  	if (ret)
  		return ret;
  
@@ -96,28 +96,28 @@ index fd74e2611185..8696af1ee14d 100644
  }
  
  static void
-@@ -575,7 +614,7 @@ radeon_get_crtc_scanout_position(struct drm_device *dev, unsigned int pipe,
+@@ -565,7 +604,7 @@ radeon_get_crtc_scanout_position(struct drm_device *dev, unsigned int pipe,
  
  static struct drm_driver kms_driver = {
  	.driver_features =
--	    DRIVER_USE_AGP | DRIVER_GEM | DRIVER_RENDER,
-+	    DRIVER_GEM | DRIVER_RENDER,
+-	    DRIVER_USE_AGP | DRIVER_GEM | DRIVER_PRIME | DRIVER_RENDER,
++	    DRIVER_GEM | DRIVER_PRIME | DRIVER_RENDER,
  	.load = radeon_driver_load_kms,
  	.open = radeon_driver_open_kms,
  	.postclose = radeon_driver_postclose_kms,
 diff --git a/drivers/gpu/drm/radeon/radeon_kms.c b/drivers/gpu/drm/radeon/radeon_kms.c
-index d24f23a81656..dd2f19b8022b 100644
+index 3ff835767ac5..250e8495970e 100644
 --- a/drivers/gpu/drm/radeon/radeon_kms.c
 +++ b/drivers/gpu/drm/radeon/radeon_kms.c
-@@ -32,6 +32,7 @@
- #include <linux/uaccess.h>
- #include <linux/vga_switcheroo.h>
- 
+@@ -26,6 +26,7 @@
+  *          Jerome Glisse
+  */
+ #include <drm/drmP.h>
 +#include <drm/drm_agpsupport.h>
  #include <drm/drm_fb_helper.h>
- #include <drm/drm_file.h>
- #include <drm/drm_ioctl.h>
-@@ -77,6 +78,11 @@ void radeon_driver_unload_kms(struct drm_device *dev)
+ #include "radeon.h"
+ #include <drm/radeon_drm.h>
+@@ -72,6 +73,11 @@ void radeon_driver_unload_kms(struct drm_device *dev)
  	radeon_modeset_fini(rdev);
  	radeon_device_fini(rdev);
  
