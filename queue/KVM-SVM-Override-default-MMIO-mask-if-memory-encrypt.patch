@@ -1,4 +1,4 @@
-From 52918ed5fcf05d97d257f4131e19479da18f5d16 Mon Sep 17 00:00:00 2001
+From 7b52d832bfe2816e251e17711dabe4cd32fb2e81 Mon Sep 17 00:00:00 2001
 From: Tom Lendacky <thomas.lendacky@amd.com>
 Date: Thu, 9 Jan 2020 17:42:16 -0600
 Subject: [PATCH] KVM: SVM: Override default MMIO mask if memory encryption is
@@ -23,11 +23,11 @@ Signed-off-by: Tom Lendacky <thomas.lendacky@amd.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index 31d6a98f5eda..b7c5369c7998 100644
+index 484df6211d60..148913b5303e 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -1307,6 +1307,47 @@ static void shrink_ple_window(struct kvm_vcpu *vcpu)
- 	}
+@@ -1295,6 +1295,47 @@ static void shrink_ple_window(struct kvm_vcpu *vcpu)
+ 				    control->pause_filter_count, old);
  }
  
 +/*
@@ -74,7 +74,7 @@ index 31d6a98f5eda..b7c5369c7998 100644
  static __init int svm_hardware_setup(void)
  {
  	int cpu;
-@@ -1361,6 +1402,8 @@ static __init int svm_hardware_setup(void)
+@@ -1349,6 +1390,8 @@ static __init int svm_hardware_setup(void)
  		}
  	}
  
