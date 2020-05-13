@@ -1,4 +1,4 @@
-From 474a31e13a4e9749fb3ee55794d69d0f17ee0998 Mon Sep 17 00:00:00 2001
+From cabba78c1aefdd5f24e6c7607c31f97c2135b722 Mon Sep 17 00:00:00 2001
 From: Aaro Koskinen <aaro.koskinen@nokia.com>
 Date: Wed, 26 Feb 2020 18:49:01 +0200
 Subject: [PATCH] net: stmmac: fix notifier registration
@@ -14,10 +14,10 @@ Signed-off-by: Aaro Koskinen <aaro.koskinen@nokia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index 5836b21edd7e..7da18c9afa01 100644
+index 75696c62537e..0a8dc66e00e6 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -4405,6 +4405,8 @@ static void stmmac_init_fs(struct net_device *dev)
+@@ -4086,6 +4086,8 @@ static int stmmac_init_fs(struct net_device *dev)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
  
@@ -26,15 +26,16 @@ index 5836b21edd7e..7da18c9afa01 100644
  	/* Create per netdev entries */
  	priv->dbgfs_dir = debugfs_create_dir(dev->name, stmmac_fs_dir);
  
-@@ -4416,14 +4418,13 @@ static void stmmac_init_fs(struct net_device *dev)
- 	debugfs_create_file("dma_cap", 0444, priv->dbgfs_dir, dev,
- 			    &stmmac_dma_cap_fops);
+@@ -4120,7 +4122,7 @@ static int stmmac_init_fs(struct net_device *dev)
+ 		return -ENOMEM;
+ 	}
  
 -	register_netdevice_notifier(&stmmac_notifier);
 +	rtnl_unlock();
- }
  
- static void stmmac_exit_fs(struct net_device *dev)
+ 	return 0;
+ }
+@@ -4129,7 +4131,6 @@ static void stmmac_exit_fs(struct net_device *dev)
  {
  	struct stmmac_priv *priv = netdev_priv(dev);
  
@@ -42,7 +43,7 @@ index 5836b21edd7e..7da18c9afa01 100644
  	debugfs_remove_recursive(priv->dbgfs_dir);
  }
  #endif /* CONFIG_DEBUG_FS */
-@@ -4940,14 +4941,14 @@ int stmmac_dvr_remove(struct device *dev)
+@@ -4507,14 +4508,14 @@ int stmmac_dvr_remove(struct device *dev)
  
  	netdev_info(priv->dev, "%s: removing driver", __func__);
  
@@ -57,18 +58,18 @@ index 5836b21edd7e..7da18c9afa01 100644
 +#ifdef CONFIG_DEBUG_FS
 +	stmmac_exit_fs(ndev);
 +#endif
- 	phylink_destroy(priv->phylink);
  	if (priv->plat->stmmac_rst)
  		reset_control_assert(priv->plat->stmmac_rst);
-@@ -5166,6 +5167,7 @@ static int __init stmmac_init(void)
- 	/* Create debugfs main directory if it doesn't exist yet */
- 	if (!stmmac_fs_dir)
- 		stmmac_fs_dir = debugfs_create_dir(STMMAC_RESOURCE_NAME, NULL);
+ 	clk_disable_unprepare(priv->plat->pclk);
+@@ -4734,6 +4735,7 @@ static int __init stmmac_init(void)
+ 			return -ENOMEM;
+ 		}
+ 	}
 +	register_netdevice_notifier(&stmmac_notifier);
  #endif
  
  	return 0;
-@@ -5174,6 +5176,7 @@ static int __init stmmac_init(void)
+@@ -4742,6 +4744,7 @@ static int __init stmmac_init(void)
  static void __exit stmmac_exit(void)
  {
  #ifdef CONFIG_DEBUG_FS
