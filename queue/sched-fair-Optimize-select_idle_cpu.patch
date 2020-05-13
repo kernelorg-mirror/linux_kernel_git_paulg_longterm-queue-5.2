@@ -1,4 +1,4 @@
-From 60588bfa223ff675b95f866249f90616613fbe31 Mon Sep 17 00:00:00 2001
+From 5aa96ad19ccc400a5d726b5bea991883f21c7f5f Mon Sep 17 00:00:00 2001
 From: Cheng Jian <cj.chengjian@huawei.com>
 Date: Fri, 13 Dec 2019 10:45:30 +0800
 Subject: [PATCH] sched/fair: Optimize select_idle_cpu
@@ -29,10 +29,10 @@ Reviewed-by: Valentin Schneider <valentin.schneider@arm.com>
 Link: https://lkml.kernel.org/r/20191213024530.28052-1-cj.chengjian@huawei.com
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 846f50bd0c0b..280d54ccb4be 100644
+index fa7ecd667259..74a551258f65 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -5828,6 +5828,7 @@ static inline int select_idle_smt(struct task_struct *p, int target)
+@@ -6187,6 +6187,7 @@ static inline int select_idle_smt(struct task_struct *p, int target)
   */
  static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, int target)
  {
@@ -40,21 +40,21 @@ index 846f50bd0c0b..280d54ccb4be 100644
  	struct sched_domain *this_sd;
  	u64 avg_cost, avg_idle;
  	u64 time, cost;
-@@ -5859,11 +5860,11 @@ static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, int t
+@@ -6217,11 +6218,11 @@ static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, int t
  
- 	time = cpu_clock(this);
+ 	time = local_clock();
  
 -	for_each_cpu_wrap(cpu, sched_domain_span(sd), target) {
 +	cpumask_and(cpus, sched_domain_span(sd), p->cpus_ptr);
 +
 +	for_each_cpu_wrap(cpu, cpus, target) {
  		if (!--nr)
- 			return si_cpu;
--		if (!cpumask_test_cpu(cpu, p->cpus_ptr))
+ 			return -1;
+-		if (!cpumask_test_cpu(cpu, &p->cpus_allowed))
 -			continue;
  		if (available_idle_cpu(cpu))
  			break;
- 		if (si_cpu == -1 && sched_idle_cpu(cpu))
+ 	}
 -- 
 2.7.4
 
