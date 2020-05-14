@@ -1,4 +1,4 @@
-From 4af7715110a2617fc40ac2c1232f664019269f3a Mon Sep 17 00:00:00 2001
+From 0d8851a6941bb54e3dfc847ee569fcca4bbef1fc Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Thu, 1 Aug 2019 13:35:22 -0700
 Subject: [PATCH] KVM: x86/mmu: Add explicit access mask for MMIO SPTEs
@@ -36,12 +36,13 @@ EPT has no (known) functional impact.
 Fixes: ce88decffd17 ("KVM: MMU: mmio page fault support")
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+[PG: use older x86 file path for v5.2.x code base.]
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 218b277bfda3..546afb29389f 100644
+index 8614dae82270..da4f08252d47 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
-@@ -214,6 +214,7 @@ static u64 __read_mostly shadow_accessed_mask;
+@@ -242,6 +242,7 @@ static u64 __read_mostly shadow_accessed_mask;
  static u64 __read_mostly shadow_dirty_mask;
  static u64 __read_mostly shadow_mmio_mask;
  static u64 __read_mostly shadow_mmio_value;
@@ -49,7 +50,7 @@ index 218b277bfda3..546afb29389f 100644
  static u64 __read_mostly shadow_present_mask;
  static u64 __read_mostly shadow_me_mask;
  
-@@ -299,11 +300,13 @@ static void kvm_flush_remote_tlbs_with_address(struct kvm *kvm,
+@@ -323,11 +324,13 @@ static void kvm_flush_remote_tlbs_with_address(struct kvm *kvm,
  	kvm_flush_remote_tlbs_with_range(kvm, &range);
  }
  
@@ -64,7 +65,7 @@ index 218b277bfda3..546afb29389f 100644
  }
  EXPORT_SYMBOL_GPL(kvm_mmu_set_mmio_spte_mask);
  
-@@ -389,7 +392,7 @@ static void mark_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, u64 gfn,
+@@ -418,7 +421,7 @@ static void mark_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, u64 gfn,
  	u64 mask = generation_mmio_spte_mask(gen);
  	u64 gpa = gfn << PAGE_SHIFT;
  
@@ -73,7 +74,7 @@ index 218b277bfda3..546afb29389f 100644
  	mask |= shadow_mmio_value | access;
  	mask |= gpa | shadow_nonpresent_or_rsvd_mask;
  	mask |= (gpa & shadow_nonpresent_or_rsvd_mask)
-@@ -418,8 +421,7 @@ static gfn_t get_mmio_spte_gfn(u64 spte)
+@@ -445,8 +448,7 @@ static gfn_t get_mmio_spte_gfn(u64 spte)
  
  static unsigned get_mmio_spte_access(u64 spte)
  {
@@ -83,7 +84,7 @@ index 218b277bfda3..546afb29389f 100644
  }
  
  static bool set_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, gfn_t gfn,
-@@ -3290,7 +3292,8 @@ static bool handle_abnormal_pfn(struct kvm_vcpu *vcpu, gva_t gva, gfn_t gfn,
+@@ -3389,7 +3391,8 @@ static bool handle_abnormal_pfn(struct kvm_vcpu *vcpu, gva_t gva, gfn_t gfn,
  	}
  
  	if (unlikely(is_noslot_pfn(pfn)))
@@ -93,17 +94,8 @@ index 218b277bfda3..546afb29389f 100644
  
  	return false;
  }
-@@ -5997,7 +6000,7 @@ static void kvm_set_mmio_spte_mask(void)
- 	if (IS_ENABLED(CONFIG_X86_64) && shadow_phys_bits == 52)
- 		mask &= ~1ull;
- 
--	kvm_mmu_set_mmio_spte_mask(mask, mask);
-+	kvm_mmu_set_mmio_spte_mask(mask, mask, ACC_WRITE_MASK | ACC_USER_MASK);
- }
- 
- int kvm_mmu_module_init(void)
 diff --git a/arch/x86/kvm/mmu.h b/arch/x86/kvm/mmu.h
-index 54c2a377795b..11f8ec89433b 100644
+index 4610230ddaea..d55674f44a18 100644
 --- a/arch/x86/kvm/mmu.h
 +++ b/arch/x86/kvm/mmu.h
 @@ -51,7 +51,7 @@ static inline u64 rsvd_bits(int s, int e)
@@ -116,10 +108,10 @@ index 54c2a377795b..11f8ec89433b 100644
  void
  reset_shadow_zero_bits_mask(struct kvm_vcpu *vcpu, struct kvm_mmu *context);
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 26cf4fe2ff5c..bf70c0292e70 100644
+index 58ab535d4687..c05805a752a8 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -4036,7 +4036,7 @@ static void ept_set_mmio_spte_mask(void)
+@@ -4002,7 +4002,7 @@ static void ept_set_mmio_spte_mask(void)
  	 * of an EPT paging-structure entry is 110b (write/execute).
  	 */
  	kvm_mmu_set_mmio_spte_mask(VMX_EPT_RWX_MASK,
@@ -128,6 +120,19 @@ index 26cf4fe2ff5c..bf70c0292e70 100644
  }
  
  #define VMX_XSS_EXIT_BITMAP 0
+diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
+index 1c83722652e8..9273af4e36a4 100644
+--- a/arch/x86/kvm/x86.c
++++ b/arch/x86/kvm/x86.c
+@@ -7055,7 +7055,7 @@ static void kvm_set_mmio_spte_mask(void)
+ 	if (shadow_phys_bits == 52)
+ 		mask &= ~1ull;
+ 
+-	kvm_mmu_set_mmio_spte_mask(mask, mask);
++	kvm_mmu_set_mmio_spte_mask(mask, mask, ACC_WRITE_MASK | ACC_USER_MASK);
+ }
+ 
+ #ifdef CONFIG_X86_64
 -- 
 2.7.4
 
