@@ -1,4 +1,4 @@
-From 7455a8327674e1a7c9a1f5dd1b0743ab6713f6d1 Mon Sep 17 00:00:00 2001
+From daac569f8101df5027559c92d4328a5ef391960e Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Fri, 14 Feb 2020 10:32:38 +0800
 Subject: [PATCH] KVM: x86: don't notify userspace IOAPIC on edge-triggered
@@ -20,18 +20,18 @@ Signed-off-by: Miaohe Lin <linmiaohe@huawei.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/irq_comm.c b/arch/x86/kvm/irq_comm.c
-index 79afa0bb5f41..c47d2acec529 100644
+index 924b3bd5a7b7..e3ab10d6b12e 100644
 --- a/arch/x86/kvm/irq_comm.c
 +++ b/arch/x86/kvm/irq_comm.c
-@@ -417,7 +417,7 @@ void kvm_scan_ioapic_routes(struct kvm_vcpu *vcpu,
+@@ -416,7 +416,7 @@ void kvm_scan_ioapic_routes(struct kvm_vcpu *vcpu,
  
  			kvm_set_msi_irq(vcpu->kvm, entry, &irq);
  
--			if (irq.level &&
-+			if (irq.trig_mode &&
- 			    kvm_apic_match_dest(vcpu, NULL, APIC_DEST_NOSHORT,
+-			if (irq.level && kvm_apic_match_dest(vcpu, NULL, 0,
++			if (irq.trig_mode && kvm_apic_match_dest(vcpu, NULL, 0,
  						irq.dest_id, irq.dest_mode))
  				__set_bit(irq.vector, ioapic_handled_vectors);
+ 		}
 -- 
 2.7.4
 
