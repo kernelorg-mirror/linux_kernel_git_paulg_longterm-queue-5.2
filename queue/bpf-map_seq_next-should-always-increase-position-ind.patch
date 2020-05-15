@@ -1,4 +1,4 @@
-From 90435a7891a2259b0f74c5a1bc5600d0d64cba8f Mon Sep 17 00:00:00 2001
+From e9eeeb4ebea8ec9c50dd0a1682619b60cd4b71a4 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Sat, 25 Jan 2020 12:10:02 +0300
 Subject: [PATCH] bpf: map_seq_next should always increase position index
@@ -15,12 +15,13 @@ v1 -> v2: removed missed increment in end of function
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/eca84fdd-c374-a154-d874-6c7b55fc3bc4@virtuozzo.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/inode.c b/kernel/bpf/inode.c
-index e11059b99f18..bd2fd8eab470 100644
+index cc0d0cf114e3..482e259ffcfb 100644
 --- a/kernel/bpf/inode.c
 +++ b/kernel/bpf/inode.c
-@@ -196,6 +196,7 @@ static void *map_seq_next(struct seq_file *m, void *v, loff_t *pos)
+@@ -195,6 +195,7 @@ static void *map_seq_next(struct seq_file *m, void *v, loff_t *pos)
  	void *key = map_iter(m)->key;
  	void *prev_key;
  
@@ -28,7 +29,7 @@ index e11059b99f18..bd2fd8eab470 100644
  	if (map_iter(m)->done)
  		return NULL;
  
-@@ -208,8 +209,6 @@ static void *map_seq_next(struct seq_file *m, void *v, loff_t *pos)
+@@ -207,8 +208,6 @@ static void *map_seq_next(struct seq_file *m, void *v, loff_t *pos)
  		map_iter(m)->done = true;
  		return NULL;
  	}

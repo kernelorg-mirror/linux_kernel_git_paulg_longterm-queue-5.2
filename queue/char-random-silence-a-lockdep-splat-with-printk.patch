@@ -1,4 +1,4 @@
-From 1b710b1b10eff9d46666064ea25f079f70bc67a8 Mon Sep 17 00:00:00 2001
+From 501a0240c16e04d003457baa6d1e2ab3050754e8 Mon Sep 17 00:00:00 2001
 From: Sergey Senozhatsky <sergey.senozhatsky.work@gmail.com>
 Date: Wed, 13 Nov 2019 16:16:25 -0500
 Subject: [PATCH] char/random: silence a lockdep splat with printk()
@@ -250,9 +250,10 @@ Reviewed-by: Sergey Senozhatsky <sergey.senozhatsky.work@gmail.com>
 Signed-off-by: Qian Cai <cai@lca.pw>
 Link: https://lore.kernel.org/r/1573679785-21068-1-git-send-email-cai@lca.pw
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/random.c b/drivers/char/random.c
-index cda12933a17d..ea1973d35843 100644
+index 5d5ea4ce1442..e416cbe993cd 100644
 --- a/drivers/char/random.c
 +++ b/drivers/char/random.c
 @@ -1687,8 +1687,9 @@ static void _warn_unseeded_randomness(const char *func_name, void *caller,

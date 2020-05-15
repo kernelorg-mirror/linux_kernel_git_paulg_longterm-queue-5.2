@@ -1,4 +1,4 @@
-From 78041c0c9e935d9ce4086feeff6c569ed88ddfd4 Mon Sep 17 00:00:00 2001
+From 0c3bf440a6cc86006708a74afd7371aaef85947f Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Thu, 20 Feb 2020 15:38:01 -0500
 Subject: [PATCH] tracing: Disable trace_printk() on post poned tests
@@ -23,12 +23,13 @@ trace_printk() was added and executed during their run.
 Cc: stable@vger.kernel.org
 Fixes: 9afecfbb95198 ("tracing: Postpone tracer start-up tests till the system is more robust")
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 183b031a3828..a89c562ffb8f 100644
+index 74fa91ab7608..1c7188e95541 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -1837,6 +1837,7 @@ static __init int init_trace_selftests(void)
+@@ -1726,6 +1726,7 @@ static __init int init_trace_selftests(void)
  
  	pr_info("Running postponed tracer tests:\n");
  
@@ -36,7 +37,7 @@ index 183b031a3828..a89c562ffb8f 100644
  	list_for_each_entry_safe(p, n, &postponed_selftests, list) {
  		/* This loop can take minutes when sanitizers are enabled, so
  		 * lets make sure we allow RCU processing.
-@@ -1859,6 +1860,7 @@ static __init int init_trace_selftests(void)
+@@ -1748,6 +1749,7 @@ static __init int init_trace_selftests(void)
  		list_del(&p->list);
  		kfree(p);
  	}

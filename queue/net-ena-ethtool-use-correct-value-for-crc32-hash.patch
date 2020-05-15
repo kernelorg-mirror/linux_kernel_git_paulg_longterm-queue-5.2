@@ -1,4 +1,4 @@
-From 886d2089276e40d460731765083a741c5c762461 Mon Sep 17 00:00:00 2001
+From f55b1089b35e2be4d4ee5cecd01f6854a9e12198 Mon Sep 17 00:00:00 2001
 From: Sameeh Jubran <sameehj@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:50 +0000
 Subject: [PATCH] net: ena: ethtool: use correct value for crc32 hash
@@ -11,12 +11,13 @@ thus the xor enum was used for supporting crc32.
 Fixes: 1738cd3ed342 ("net: ena: Add a driver for Amazon Elastic Network Adapters (ENA)")
 Signed-off-by: Sameeh Jubran <sameehj@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_ethtool.c b/drivers/net/ethernet/amazon/ena/ena_ethtool.c
-index 452b0e770370..ced1d577b62a 100644
+index f9dd9aea6d98..8f8331971f26 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_ethtool.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_ethtool.c
-@@ -693,7 +693,7 @@ static int ena_get_rxfh(struct net_device *netdev, u32 *indir, u8 *key,
+@@ -708,7 +708,7 @@ static int ena_get_rxfh(struct net_device *netdev, u32 *indir, u8 *key,
  		func = ETH_RSS_HASH_TOP;
  		break;
  	case ENA_ADMIN_CRC32:
@@ -25,7 +26,7 @@ index 452b0e770370..ced1d577b62a 100644
  		break;
  	default:
  		netif_err(adapter, drv, netdev,
-@@ -742,7 +742,7 @@ static int ena_set_rxfh(struct net_device *netdev, const u32 *indir,
+@@ -754,7 +754,7 @@ static int ena_set_rxfh(struct net_device *netdev, const u32 *indir,
  	case ETH_RSS_HASH_TOP:
  		func = ENA_ADMIN_TOEPLITZ;
  		break;

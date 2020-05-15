@@ -1,4 +1,4 @@
-From bab5417f5f0118ce914bc5b2f8381e959e891155 Mon Sep 17 00:00:00 2001
+From f4d6f3585a62ccd21f905d8f08eeb2ba3260a596 Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Fri, 14 Feb 2020 08:11:48 -0800
 Subject: [PATCH] USB: misc: iowarrior: add support for the 100 device
@@ -13,9 +13,10 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Link: https://lore.kernel.org/r/20200214161148.GA3963518@kroah.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/iowarrior.c b/drivers/usb/misc/iowarrior.c
-index d20b60acfe8a..dce20301e367 100644
+index 4ef669ac40f5..a0b9f9cfbfc3 100644
 --- a/drivers/usb/misc/iowarrior.c
 +++ b/drivers/usb/misc/iowarrior.c
 @@ -36,6 +36,7 @@
@@ -26,7 +27,7 @@ index d20b60acfe8a..dce20301e367 100644
  
  /* OEMed devices */
  #define USB_DEVICE_ID_CODEMERCS_IOW24SAG	0x158a
-@@ -144,6 +145,7 @@ static const struct usb_device_id iowarrior_ids[] = {
+@@ -148,6 +149,7 @@ static const struct usb_device_id iowarrior_ids[] = {
  	{USB_DEVICE(USB_VENDOR_ID_CODEMERCS, USB_DEVICE_ID_CODEMERCS_IOW56AM)},
  	{USB_DEVICE(USB_VENDOR_ID_CODEMERCS, USB_DEVICE_ID_CODEMERCS_IOW28)},
  	{USB_DEVICE(USB_VENDOR_ID_CODEMERCS, USB_DEVICE_ID_CODEMERCS_IOW28L)},
@@ -34,7 +35,7 @@ index d20b60acfe8a..dce20301e367 100644
  	{}			/* Terminating entry */
  };
  MODULE_DEVICE_TABLE(usb, iowarrior_ids);
-@@ -386,6 +388,7 @@ static ssize_t iowarrior_write(struct file *file,
+@@ -390,6 +392,7 @@ static ssize_t iowarrior_write(struct file *file,
  	case USB_DEVICE_ID_CODEMERCS_IOW56AM:
  	case USB_DEVICE_ID_CODEMERCS_IOW28:
  	case USB_DEVICE_ID_CODEMERCS_IOW28L:
@@ -42,7 +43,7 @@ index d20b60acfe8a..dce20301e367 100644
  		/* The IOW56 uses asynchronous IO and more urbs */
  		if (atomic_read(&dev->write_busy) == MAX_WRITES_IN_FLIGHT) {
  			/* Wait until we are below the limit for submitted urbs */
-@@ -786,7 +789,8 @@ static int iowarrior_probe(struct usb_interface *interface,
+@@ -801,7 +804,8 @@ static int iowarrior_probe(struct usb_interface *interface,
  	if ((dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW56) ||
  	    (dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW56AM) ||
  	    (dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW28) ||
@@ -52,7 +53,7 @@ index d20b60acfe8a..dce20301e367 100644
  		res = usb_find_last_int_out_endpoint(iface_desc,
  				&dev->int_out_endpoint);
  		if (res) {
-@@ -802,7 +806,8 @@ static int iowarrior_probe(struct usb_interface *interface,
+@@ -817,7 +821,8 @@ static int iowarrior_probe(struct usb_interface *interface,
  	    ((dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW56) ||
  	     (dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW56AM) ||
  	     (dev->product_id == USB_DEVICE_ID_CODEMERCS_IOW28) ||

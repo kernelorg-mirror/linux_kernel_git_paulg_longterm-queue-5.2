@@ -1,4 +1,4 @@
-From 2e3df204f9af42a47823ee955c08950373417420 Mon Sep 17 00:00:00 2001
+From 2eb3a65ce2770cb10caee2534bb506113c63fda5 Mon Sep 17 00:00:00 2001
 From: Adam Ford <aford173@gmail.com>
 Date: Tue, 29 Oct 2019 13:42:11 +0100
 Subject: [PATCH] media: ov5640: Fix check for PLL1 exceeding max allowed rate
@@ -17,12 +17,13 @@ Fixes: aa2882481cad ("media: ov5640: Adjust the clock based on the expected rate
 Signed-off-by: Adam Ford <aford173@gmail.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/ov5640.c b/drivers/media/i2c/ov5640.c
-index 19e10c59860b..854031f0b64a 100644
+index 75b7cfeaf0eb..2312412dcc51 100644
 --- a/drivers/media/i2c/ov5640.c
 +++ b/drivers/media/i2c/ov5640.c
-@@ -885,7 +885,7 @@ static unsigned long ov5640_calc_sys_clk(struct ov5640_dev *sensor,
+@@ -874,7 +874,7 @@ static unsigned long ov5640_calc_sys_clk(struct ov5640_dev *sensor,
  			 * We have reached the maximum allowed PLL1 output,
  			 * increase sysdiv.
  			 */

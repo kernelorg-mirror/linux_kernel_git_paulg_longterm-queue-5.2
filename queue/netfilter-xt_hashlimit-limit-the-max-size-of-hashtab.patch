@@ -1,4 +1,4 @@
-From 8d0015a7ab76b8b1e89a3e5f5710a6e5103f2dd5 Mon Sep 17 00:00:00 2001
+From 15e098ef1fea07f6570a233f9d30732c66f16123 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Sun, 2 Feb 2020 20:30:53 -0800
 Subject: [PATCH] netfilter: xt_hashlimit: limit the max size of hashtable
@@ -16,12 +16,13 @@ Reported-and-tested-by: syzbot+adf6c6c2be1c3a718121@syzkaller.appspotmail.com
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Reviewed-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/xt_hashlimit.c b/net/netfilter/xt_hashlimit.c
-index cc475a608f81..7a2c4b8408c4 100644
+index 2d2691dd51e0..94e37d024b1f 100644
 --- a/net/netfilter/xt_hashlimit.c
 +++ b/net/netfilter/xt_hashlimit.c
-@@ -837,6 +837,8 @@ hashlimit_mt(const struct sk_buff *skb, struct xt_action_param *par)
+@@ -846,6 +846,8 @@ hashlimit_mt(const struct sk_buff *skb, struct xt_action_param *par)
  	return hashlimit_mt_common(skb, par, hinfo, &info->cfg, 3);
  }
  
@@ -30,7 +31,7 @@ index cc475a608f81..7a2c4b8408c4 100644
  static int hashlimit_mt_check_common(const struct xt_mtchk_param *par,
  				     struct xt_hashlimit_htable **hinfo,
  				     struct hashlimit_cfg3 *cfg,
-@@ -847,6 +849,14 @@ static int hashlimit_mt_check_common(const struct xt_mtchk_param *par,
+@@ -856,6 +858,14 @@ static int hashlimit_mt_check_common(const struct xt_mtchk_param *par,
  
  	if (cfg->gc_interval == 0 || cfg->expire == 0)
  		return -EINVAL;

@@ -1,4 +1,4 @@
-From bdf03299248916640a835a05d32841bb3d31912d Mon Sep 17 00:00:00 2001
+From aff5121b9fa34b4785ef1903ab2f969e7f32cbca Mon Sep 17 00:00:00 2001
 From: Jaegeuk Kim <jaegeuk@kernel.org>
 Date: Tue, 3 Dec 2019 15:53:16 -0800
 Subject: [PATCH] f2fs: call f2fs_balance_fs outside of locked page
@@ -24,12 +24,13 @@ move_data_block in GC.
 Fixes: 39a8695824510 ("f2fs: refactor ->page_mkwrite() flow")
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/file.c b/fs/f2fs/file.c
-index e7fcbd8c23f4..6cebc6681487 100644
+index 3d4ec1615bfa..bffdca9a10d6 100644
 --- a/fs/f2fs/file.c
 +++ b/fs/f2fs/file.c
-@@ -50,7 +50,7 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
+@@ -49,7 +49,7 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
  	struct page *page = vmf->page;
  	struct inode *inode = file_inode(vmf->vma->vm_file);
  	struct f2fs_sb_info *sbi = F2FS_I_SB(inode);
@@ -38,7 +39,7 @@ index e7fcbd8c23f4..6cebc6681487 100644
  	int err;
  
  	if (unlikely(f2fs_cp_error(sbi))) {
-@@ -63,6 +63,9 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
+@@ -57,6 +57,9 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
  		goto err;
  	}
  
@@ -48,7 +49,7 @@ index e7fcbd8c23f4..6cebc6681487 100644
  	sb_start_pagefault(inode->i_sb);
  
  	f2fs_bug_on(sbi, f2fs_has_inline_data(inode));
-@@ -120,8 +123,6 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
+@@ -114,8 +117,6 @@ static vm_fault_t f2fs_vm_page_mkwrite(struct vm_fault *vmf)
  out_sem:
  	up_read(&F2FS_I(inode)->i_mmap_sem);
  

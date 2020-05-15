@@ -1,4 +1,4 @@
-From 2464cc4c345699adea52c7aef75707207cb8a2f6 Mon Sep 17 00:00:00 2001
+From f222311ef9248b03048d7b322fcd5399fdce7419 Mon Sep 17 00:00:00 2001
 From: Gustavo Luiz Duarte <gustavold@linux.ibm.com>
 Date: Tue, 11 Feb 2020 00:38:29 -0300
 Subject: [PATCH] powerpc/tm: Fix clearing MSR[TS] in current when reclaiming
@@ -95,6 +95,7 @@ Signed-off-by: Gustavo Luiz Duarte <gustavold@linux.ibm.com>
 Acked-by: Michael Neuling <mikey@neuling.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200211033831.11165-1-gustavold@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/signal.c b/arch/powerpc/kernel/signal.c
 index e6c30cee6abf..d215f9554553 100644
@@ -131,7 +132,7 @@ index e6c30cee6abf..d215f9554553 100644
 +	return ret;
  }
 diff --git a/arch/powerpc/kernel/signal_32.c b/arch/powerpc/kernel/signal_32.c
-index 98600b276f76..1b090a76b444 100644
+index ebb78effd280..6c18d58eca11 100644
 --- a/arch/powerpc/kernel/signal_32.c
 +++ b/arch/powerpc/kernel/signal_32.c
 @@ -489,19 +489,11 @@ static int save_user_regs(struct pt_regs *regs, struct mcontext __user *frame,
@@ -207,7 +208,7 @@ index 98600b276f76..1b090a76b444 100644
  	}
  	else
 diff --git a/arch/powerpc/kernel/signal_64.c b/arch/powerpc/kernel/signal_64.c
-index 117515564ec7..84ed2e77ef9c 100644
+index bee704f32f96..daac21472abd 100644
 --- a/arch/powerpc/kernel/signal_64.c
 +++ b/arch/powerpc/kernel/signal_64.c
 @@ -192,7 +192,8 @@ static long setup_sigcontext(struct sigcontext __user *sc,

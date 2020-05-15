@@ -1,4 +1,4 @@
-From 342993f96ab24d5864ab1216f46c0b199c2baf8e Mon Sep 17 00:00:00 2001
+From 1907a2769cfcea56df18d0dffb7b433a17461c93 Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Tue, 3 Mar 2020 15:33:15 +0100
 Subject: [PATCH] KVM: x86: clear stale x86_emulate_ctxt->intercept value
@@ -30,12 +30,13 @@ Suggested-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Reviewed-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/emulate.c b/arch/x86/kvm/emulate.c
-index dd19fb3539e0..bc00642e5d3b 100644
+index 1da44a42cb83..5560ac478135 100644
 --- a/arch/x86/kvm/emulate.c
 +++ b/arch/x86/kvm/emulate.c
-@@ -5173,6 +5173,7 @@ int x86_decode_insn(struct x86_emulate_ctxt *ctxt, void *insn, int insn_len)
+@@ -5158,6 +5158,7 @@ int x86_decode_insn(struct x86_emulate_ctxt *ctxt, void *insn, int insn_len)
  	ctxt->fetch.ptr = ctxt->fetch.data;
  	ctxt->fetch.end = ctxt->fetch.data + insn_len;
  	ctxt->opcode_len = 1;

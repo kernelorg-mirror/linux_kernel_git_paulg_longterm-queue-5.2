@@ -1,4 +1,4 @@
-From c2f9a4e4a5abfc84c01b738496b3fd2d471e0b18 Mon Sep 17 00:00:00 2001
+From da730de07cec7b237adb909bab37eb446715a6b1 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Sun, 26 Jan 2020 00:09:54 +0000
 Subject: [PATCH] iwlegacy: ensure loop counter addr does not wrap and cause an
@@ -17,9 +17,10 @@ Fixes: be663ab67077 ("iwlwifi: split the drivers for agn and legacy devices 3945
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Acked-by: Stanislaw Gruszka <stf_xl@wp.pl>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlegacy/common.c b/drivers/net/wireless/intel/iwlegacy/common.c
-index d966b29b45ee..348c17ce72f5 100644
+index 4a88e35d58d7..4f0bdf152938 100644
 --- a/drivers/net/wireless/intel/iwlegacy/common.c
 +++ b/drivers/net/wireless/intel/iwlegacy/common.c
 @@ -699,7 +699,7 @@ il_eeprom_init(struct il_priv *il)

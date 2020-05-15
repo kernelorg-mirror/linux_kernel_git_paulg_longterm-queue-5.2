@@ -1,4 +1,4 @@
-From 51f57b01e4a3c7d7bdceffd84de35144e8c538e7 Mon Sep 17 00:00:00 2001
+From f4ebfe0419803a25217be05f94490d0a4582658c Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Wed, 4 Dec 2019 20:46:12 +0800
 Subject: [PATCH] ext4, jbd2: ensure panic when aborting with zero errno
@@ -17,9 +17,10 @@ Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191204124614.45424-3-yi.zhang@huawei.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/checkpoint.c b/fs/jbd2/checkpoint.c
-index 8fff6677a5da..96bf33986d03 100644
+index a1909066bde6..62cf497f18eb 100644
 --- a/fs/jbd2/checkpoint.c
 +++ b/fs/jbd2/checkpoint.c
 @@ -164,7 +164,7 @@ void __jbd2_log_wait_for_space(journal_t *journal)
@@ -32,10 +33,10 @@ index 8fff6677a5da..96bf33986d03 100644
  			write_lock(&journal->j_state_lock);
  		} else {
 diff --git a/fs/jbd2/journal.c b/fs/jbd2/journal.c
-index 5f9edb12f11a..9e9275540071 100644
+index 14ca083635c0..18e0e8e26e8b 100644
 --- a/fs/jbd2/journal.c
 +++ b/fs/jbd2/journal.c
-@@ -2156,12 +2156,10 @@ static void __journal_abort_soft (journal_t *journal, int errno)
+@@ -2128,12 +2128,10 @@ static void __journal_abort_soft (journal_t *journal, int errno)
  
  	__jbd2_journal_abort_hard(journal);
  
@@ -52,7 +53,7 @@ index 5f9edb12f11a..9e9275540071 100644
  }
  
  /**
-@@ -2203,11 +2201,6 @@ static void __journal_abort_soft (journal_t *journal, int errno)
+@@ -2175,11 +2173,6 @@ static void __journal_abort_soft (journal_t *journal, int errno)
   * failure to disk.  ext3_error, for example, now uses this
   * functionality.
   *

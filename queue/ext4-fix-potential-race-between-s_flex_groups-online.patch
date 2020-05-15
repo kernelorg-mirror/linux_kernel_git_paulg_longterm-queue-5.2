@@ -1,4 +1,4 @@
-From 7c990728b99ed6fbe9c75fc202fce1172d9916da Mon Sep 17 00:00:00 2001
+From bb1db78a5ec134af5fc537e2da37fc1d3b6ad6c6 Mon Sep 17 00:00:00 2001
 From: Suraj Jitindar Singh <surajjs@amazon.com>
 Date: Tue, 18 Feb 2020 19:08:51 -0800
 Subject: [PATCH] ext4: fix potential race between s_flex_groups online
@@ -23,12 +23,13 @@ Link: https://lore.kernel.org/r/20200221053458.730016-4-tytso@mit.edu
 Signed-off-by: Suraj Jitindar Singh <surajjs@amazon.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/ext4.h b/fs/ext4/ext4.h
-index b1ece5329738..614fefa7dc7a 100644
+index 8c37b54308f4..9ecfedbda349 100644
 --- a/fs/ext4/ext4.h
 +++ b/fs/ext4/ext4.h
-@@ -1512,7 +1512,7 @@ struct ext4_sb_info {
+@@ -1491,7 +1491,7 @@ struct ext4_sb_info {
  	unsigned int s_extent_max_zeroout_kb;
  
  	unsigned int s_log_groups_per_flex;
@@ -38,10 +39,10 @@ index b1ece5329738..614fefa7dc7a 100644
  
  	/* workqueue for reserved extent conversions (buffered io) */
 diff --git a/fs/ext4/ialloc.c b/fs/ext4/ialloc.c
-index c66e8f9451a2..f95ee99091e4 100644
+index 764ff4c56233..65416fab4b07 100644
 --- a/fs/ext4/ialloc.c
 +++ b/fs/ext4/ialloc.c
-@@ -328,11 +328,13 @@ void ext4_free_inode(handle_t *handle, struct inode *inode)
+@@ -330,11 +330,13 @@ void ext4_free_inode(handle_t *handle, struct inode *inode)
  
  	percpu_counter_inc(&sbi->s_freeinodes_counter);
  	if (sbi->s_log_groups_per_flex) {
@@ -58,7 +59,7 @@ index c66e8f9451a2..f95ee99091e4 100644
  	}
  	BUFFER_TRACE(bh2, "call ext4_handle_dirty_metadata");
  	fatal = ext4_handle_dirty_metadata(handle, NULL, bh2);
-@@ -368,12 +370,13 @@ static void get_orlov_stats(struct super_block *sb, ext4_group_t g,
+@@ -370,12 +372,13 @@ static void get_orlov_stats(struct super_block *sb, ext4_group_t g,
  			    int flex_size, struct orlov_stats *stats)
  {
  	struct ext4_group_desc *desc;
@@ -76,7 +77,7 @@ index c66e8f9451a2..f95ee99091e4 100644
  		return;
  	}
  
-@@ -1054,7 +1057,8 @@ struct inode *__ext4_new_inode(handle_t *handle, struct inode *dir,
+@@ -1056,7 +1059,8 @@ struct inode *__ext4_new_inode(handle_t *handle, struct inode *dir,
  		if (sbi->s_log_groups_per_flex) {
  			ext4_group_t f = ext4_flex_group(sbi, group);
  
@@ -86,7 +87,7 @@ index c66e8f9451a2..f95ee99091e4 100644
  		}
  	}
  	if (ext4_has_group_desc_csum(sb)) {
-@@ -1077,7 +1081,8 @@ struct inode *__ext4_new_inode(handle_t *handle, struct inode *dir,
+@@ -1079,7 +1083,8 @@ struct inode *__ext4_new_inode(handle_t *handle, struct inode *dir,
  
  	if (sbi->s_log_groups_per_flex) {
  		flex_group = ext4_flex_group(sbi, group);
@@ -97,7 +98,7 @@ index c66e8f9451a2..f95ee99091e4 100644
  
  	inode->i_ino = ino + group * EXT4_INODES_PER_GROUP(sb);
 diff --git a/fs/ext4/mballoc.c b/fs/ext4/mballoc.c
-index 1b46fb63692a..51a78eb65f3c 100644
+index 61cb0d814798..0b701b45886e 100644
 --- a/fs/ext4/mballoc.c
 +++ b/fs/ext4/mballoc.c
 @@ -3038,7 +3038,8 @@ ext4_mb_mark_diskspace_used(struct ext4_allocation_context *ac,
@@ -110,7 +111,7 @@ index 1b46fb63692a..51a78eb65f3c 100644
  	}
  
  	err = ext4_handle_dirty_metadata(handle, NULL, bitmap_bh);
-@@ -4936,7 +4937,8 @@ void ext4_free_blocks(handle_t *handle, struct inode *inode,
+@@ -4931,7 +4932,8 @@ void ext4_free_blocks(handle_t *handle, struct inode *inode,
  	if (sbi->s_log_groups_per_flex) {
  		ext4_group_t flex_group = ext4_flex_group(sbi, block_group);
  		atomic64_add(count_clusters,
@@ -120,7 +121,7 @@ index 1b46fb63692a..51a78eb65f3c 100644
  	}
  
  	/*
-@@ -5093,7 +5095,8 @@ int ext4_group_add_blocks(handle_t *handle, struct super_block *sb,
+@@ -5088,7 +5090,8 @@ int ext4_group_add_blocks(handle_t *handle, struct super_block *sb,
  	if (sbi->s_log_groups_per_flex) {
  		ext4_group_t flex_group = ext4_flex_group(sbi, block_group);
  		atomic64_add(clusters_freed,
@@ -131,10 +132,10 @@ index 1b46fb63692a..51a78eb65f3c 100644
  
  	ext4_mb_unload_buddy(&e4b);
 diff --git a/fs/ext4/resize.c b/fs/ext4/resize.c
-index 536cc9f38091..a50b51270ea9 100644
+index a5285b4b72fd..080e25f6ef56 100644
 --- a/fs/ext4/resize.c
 +++ b/fs/ext4/resize.c
-@@ -1430,11 +1430,14 @@ static void ext4_update_super(struct super_block *sb,
+@@ -1452,11 +1452,14 @@ static void ext4_update_super(struct super_block *sb,
  		   percpu_counter_read(&sbi->s_freeclusters_counter));
  	if (ext4_has_feature_flex_bg(sb) && sbi->s_log_groups_per_flex) {
  		ext4_group_t flex_group;
@@ -152,10 +153,10 @@ index 536cc9f38091..a50b51270ea9 100644
  
  	/*
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index e00bcc19099f..6b7e628b7903 100644
+index 52e1d03dbfaf..4de59cb75369 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -1015,6 +1015,7 @@ static void ext4_put_super(struct super_block *sb)
+@@ -971,6 +971,7 @@ static void ext4_put_super(struct super_block *sb)
  	struct ext4_sb_info *sbi = EXT4_SB(sb);
  	struct ext4_super_block *es = sbi->s_es;
  	struct buffer_head **group_desc;
@@ -163,7 +164,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	int aborted = 0;
  	int i, err;
  
-@@ -1052,8 +1053,13 @@ static void ext4_put_super(struct super_block *sb)
+@@ -1006,8 +1007,13 @@ static void ext4_put_super(struct super_block *sb)
  	for (i = 0; i < sbi->s_gdb_count; i++)
  		brelse(group_desc[i]);
  	kvfree(group_desc);
@@ -178,7 +179,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	percpu_counter_destroy(&sbi->s_freeclusters_counter);
  	percpu_counter_destroy(&sbi->s_freeinodes_counter);
  	percpu_counter_destroy(&sbi->s_dirs_counter);
-@@ -2384,8 +2390,8 @@ static int ext4_setup_super(struct super_block *sb, struct ext4_super_block *es,
+@@ -2325,8 +2331,8 @@ static int ext4_setup_super(struct super_block *sb, struct ext4_super_block *es,
  int ext4_alloc_flex_bg_array(struct super_block *sb, ext4_group_t ngroup)
  {
  	struct ext4_sb_info *sbi = EXT4_SB(sb);
@@ -189,7 +190,7 @@ index e00bcc19099f..6b7e628b7903 100644
  
  	if (!sbi->s_log_groups_per_flex)
  		return 0;
-@@ -2394,22 +2400,37 @@ int ext4_alloc_flex_bg_array(struct super_block *sb, ext4_group_t ngroup)
+@@ -2335,22 +2341,37 @@ int ext4_alloc_flex_bg_array(struct super_block *sb, ext4_group_t ngroup)
  	if (size <= sbi->s_flex_groups_allocated)
  		return 0;
  
@@ -239,7 +240,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	return 0;
  }
  
-@@ -2417,6 +2438,7 @@ static int ext4_fill_flex_info(struct super_block *sb)
+@@ -2358,6 +2379,7 @@ static int ext4_fill_flex_info(struct super_block *sb)
  {
  	struct ext4_sb_info *sbi = EXT4_SB(sb);
  	struct ext4_group_desc *gdp = NULL;
@@ -247,7 +248,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	ext4_group_t flex_group;
  	int i, err;
  
-@@ -2434,12 +2456,11 @@ static int ext4_fill_flex_info(struct super_block *sb)
+@@ -2375,12 +2397,11 @@ static int ext4_fill_flex_info(struct super_block *sb)
  		gdp = ext4_get_group_desc(sb, i, NULL);
  
  		flex_group = ext4_flex_group(sbi, i);
@@ -264,7 +265,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	}
  
  	return 1;
-@@ -3641,6 +3662,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -3582,6 +3603,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	struct buffer_head *bh, **group_desc;
  	struct ext4_super_block *es = NULL;
  	struct ext4_sb_info *sbi = kzalloc(sizeof(*sbi), GFP_KERNEL);
@@ -272,7 +273,7 @@ index e00bcc19099f..6b7e628b7903 100644
  	ext4_fsblk_t block;
  	ext4_fsblk_t sb_block = get_sb_block(&data);
  	ext4_fsblk_t logical_sb_block;
-@@ -4692,8 +4714,14 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -4629,8 +4651,14 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	ext4_unregister_li_request(sb);
  failed_mount6:
  	ext4_mb_release(sb);

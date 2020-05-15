@@ -1,4 +1,4 @@
-From 963485d436ccc2810177a7b08af22336ec2af67b Mon Sep 17 00:00:00 2001
+From d6a2d598292c8d9430bcfa17b4a60f7a4ee73398 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 6 Feb 2020 13:57:40 +0000
 Subject: [PATCH] rxrpc: Fix call RCU cleanup using non-bh-safe locks
@@ -35,12 +35,13 @@ Reported-by: syzbot+3f1fd6b8cbf8702d134e@syzkaller.appspotmail.com
 Signed-off-by: David Howells <dhowells@redhat.com>
 cc: Hillf Danton <hdanton@sina.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/call_object.c b/net/rxrpc/call_object.c
-index dbdbc4f18b5e..c9f34b0a11df 100644
+index bb920429580f..871dc0cc0149 100644
 --- a/net/rxrpc/call_object.c
 +++ b/net/rxrpc/call_object.c
-@@ -562,11 +562,11 @@ void rxrpc_put_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
+@@ -548,11 +548,11 @@ void rxrpc_put_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
  }
  
  /*
@@ -55,7 +56,7 @@ index dbdbc4f18b5e..c9f34b0a11df 100644
  	struct rxrpc_net *rxnet = call->rxnet;
  
  	rxrpc_put_connection(call->conn);
-@@ -579,6 +579,22 @@ static void rxrpc_rcu_destroy_call(struct rcu_head *rcu)
+@@ -565,6 +565,22 @@ static void rxrpc_rcu_destroy_call(struct rcu_head *rcu)
  }
  
  /*

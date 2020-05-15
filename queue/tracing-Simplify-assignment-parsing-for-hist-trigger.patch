@@ -1,4 +1,4 @@
-From b527b638fd63ba791dc90a0a6e9a3035b10df52b Mon Sep 17 00:00:00 2001
+From dd58504c50969dbb928b1a66ab6bdb2f8e40b6cb Mon Sep 17 00:00:00 2001
 From: Tom Zanussi <zanussi@kernel.org>
 Date: Fri, 28 Jun 2019 12:40:20 -0500
 Subject: [PATCH] tracing: Simplify assignment parsing for hist triggers
@@ -27,12 +27,13 @@ Reported-by: Masami Hiramatsu <mhiramat@kernel.org>
 Reviewed-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Tom Zanussi <zanussi@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index 117a1202a6b9..bf2bcb8d7725 100644
+index bca7998a8069..d1dc4384b0ad 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -2039,12 +2039,6 @@ static int parse_map_size(char *str)
+@@ -2009,12 +2009,6 @@ static int parse_map_size(char *str)
  	unsigned long size, map_bits;
  	int ret;
  
@@ -45,7 +46,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  	ret = kstrtoul(str, 0, &size);
  	if (ret)
  		goto out;
-@@ -2104,25 +2098,25 @@ static int parse_action(char *str, struct hist_trigger_attrs *attrs)
+@@ -2074,25 +2068,25 @@ static int parse_action(char *str, struct hist_trigger_attrs *attrs)
  static int parse_assignment(struct trace_array *tr,
  			    char *str, struct hist_trigger_attrs *attrs)
  {
@@ -81,7 +82,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  		if (!attrs->sort_key_str) {
  			ret = -ENOMEM;
  			goto out;
-@@ -2133,12 +2127,8 @@ static int parse_assignment(struct trace_array *tr,
+@@ -2103,12 +2097,8 @@ static int parse_assignment(struct trace_array *tr,
  			ret = -ENOMEM;
  			goto out;
  		}
@@ -96,7 +97,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  
  		str = strstrip(str);
  		attrs->clock = kstrdup(str, GFP_KERNEL);
-@@ -2146,8 +2136,8 @@ static int parse_assignment(struct trace_array *tr,
+@@ -2116,8 +2106,8 @@ static int parse_assignment(struct trace_array *tr,
  			ret = -ENOMEM;
  			goto out;
  		}
@@ -107,7 +108,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  
  		if (map_bits < 0) {
  			ret = map_bits;
-@@ -2187,8 +2177,14 @@ parse_hist_trigger_attrs(struct trace_array *tr, char *trigger_str)
+@@ -2157,8 +2147,14 @@ parse_hist_trigger_attrs(struct trace_array *tr, char *trigger_str)
  
  	while (trigger_str) {
  		char *str = strsep(&trigger_str, ":");
@@ -123,7 +124,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  			ret = parse_assignment(tr, str, attrs);
  			if (ret)
  				goto free;
-@@ -4522,10 +4518,6 @@ static int create_val_fields(struct hist_trigger_data *hist_data,
+@@ -4527,10 +4523,6 @@ static int create_val_fields(struct hist_trigger_data *hist_data,
  	if (!fields_str)
  		goto out;
  
@@ -134,7 +135,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  	for (i = 0, j = 1; i < TRACING_MAP_VALS_MAX &&
  		     j < TRACING_MAP_VALS_MAX; i++) {
  		field_str = strsep(&fields_str, ",");
-@@ -4620,10 +4612,6 @@ static int create_key_fields(struct hist_trigger_data *hist_data,
+@@ -4625,10 +4617,6 @@ static int create_key_fields(struct hist_trigger_data *hist_data,
  	if (!fields_str)
  		goto out;
  
@@ -145,7 +146,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  	for (i = n_vals; i < n_vals + TRACING_MAP_KEYS_MAX; i++) {
  		field_str = strsep(&fields_str, ",");
  		if (!field_str)
-@@ -4781,12 +4769,6 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
+@@ -4786,12 +4774,6 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
  	if (!fields_str)
  		goto out;
  
@@ -158,7 +159,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  	for (i = 0; i < TRACING_MAP_SORT_KEYS_MAX; i++) {
  		struct hist_field *hist_field;
  		char *field_str, *field_name;
-@@ -4795,9 +4777,11 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
+@@ -4800,9 +4782,11 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
  		sort_key = &hist_data->sort_keys[i];
  
  		field_str = strsep(&fields_str, ",");
@@ -173,7 +174,7 @@ index 117a1202a6b9..bf2bcb8d7725 100644
  			break;
  		}
  
-@@ -4807,7 +4791,7 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
+@@ -4812,7 +4796,7 @@ static int create_sort_keys(struct hist_trigger_data *hist_data)
  		}
  
  		field_name = strsep(&field_str, ".");

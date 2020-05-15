@@ -1,4 +1,4 @@
-From 756125289285f6e55a03861bf4b6257aa3d19a93 Mon Sep 17 00:00:00 2001
+From ec25ccdf0f8be45cfb09da4f48769224930878c6 Mon Sep 17 00:00:00 2001
 From: Paul Moore <paul@paul-moore.com>
 Date: Mon, 24 Feb 2020 16:38:57 -0500
 Subject: [PATCH] audit: always check the netlink payload length in
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Reported-by: syzbot+399c44bf1f43b8747403@syzkaller.appspotmail.com
 Reported-by: syzbot+e4b12d8d202701f08b6d@syzkaller.appspotmail.com
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/audit.c b/kernel/audit.c
-index 17b0d523afb3..9ddfe2aa6671 100644
+index 486c968214d9..4be0f0786556 100644
 --- a/kernel/audit.c
 +++ b/kernel/audit.c
-@@ -1101,13 +1101,11 @@ static void audit_log_feature_change(int which, u32 old_feature, u32 new_feature
+@@ -1100,13 +1100,11 @@ static void audit_log_feature_change(int which, u32 old_feature, u32 new_feature
  	audit_log_end(ab);
  }
  
@@ -34,7 +35,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  
  	/* if there is ever a version 2 we should handle that here */
  
-@@ -1175,6 +1173,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1174,6 +1172,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  {
  	u32			seq;
  	void			*data;
@@ -42,7 +43,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  	int			err;
  	struct audit_buffer	*ab;
  	u16			msg_type = nlh->nlmsg_type;
-@@ -1188,6 +1187,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1187,6 +1186,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  
  	seq  = nlh->nlmsg_seq;
  	data = nlmsg_data(nlh);
@@ -50,7 +51,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  
  	switch (msg_type) {
  	case AUDIT_GET: {
-@@ -1211,7 +1211,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1210,7 +1210,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  		struct audit_status	s;
  		memset(&s, 0, sizeof(s));
  		/* guard against past and future API changes */
@@ -59,7 +60,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  		if (s.mask & AUDIT_STATUS_ENABLED) {
  			err = audit_set_enabled(s.enabled);
  			if (err < 0)
-@@ -1315,7 +1315,9 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1314,7 +1314,9 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  			return err;
  		break;
  	case AUDIT_SET_FEATURE:
@@ -70,7 +71,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  		if (err)
  			return err;
  		break;
-@@ -1327,6 +1329,8 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1326,6 +1328,8 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  
  		err = audit_filter(msg_type, AUDIT_FILTER_USER);
  		if (err == 1) { /* match or error */
@@ -79,7 +80,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  			err = 0;
  			if (msg_type == AUDIT_USER_TTY) {
  				err = tty_audit_push();
-@@ -1334,26 +1338,24 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1333,26 +1337,24 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  					break;
  			}
  			audit_log_user_recv_msg(&ab, msg_type);
@@ -115,7 +116,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  			return -EINVAL;
  		if (audit_enabled == AUDIT_LOCKED) {
  			audit_log_common_recv_msg(audit_context(), &ab,
-@@ -1365,7 +1367,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1364,7 +1366,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  			audit_log_end(ab);
  			return -EPERM;
  		}
@@ -124,7 +125,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  		break;
  	case AUDIT_LIST_RULES:
  		err = audit_list_rules_send(skb, seq);
-@@ -1380,7 +1382,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1379,7 +1381,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  	case AUDIT_MAKE_EQUIV: {
  		void *bufp = data;
  		u32 sizes[2];
@@ -133,7 +134,7 @@ index 17b0d523afb3..9ddfe2aa6671 100644
  		char *old, *new;
  
  		err = -EINVAL;
-@@ -1456,7 +1458,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1455,7 +1457,7 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  
  		memset(&s, 0, sizeof(s));
  		/* guard against past and future API changes */

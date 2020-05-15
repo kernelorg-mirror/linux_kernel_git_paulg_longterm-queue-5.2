@@ -1,4 +1,4 @@
-From fcfbc617547fc6d9552cb6c1c563b6a90ee98085 Mon Sep 17 00:00:00 2001
+From d5f6b6378e0a0f524b8f43af961ae2522f268118 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Thu, 9 Jan 2020 15:56:18 -0800
 Subject: [PATCH] KVM: Check for a bad hva before dropping into the ghc slow
@@ -34,12 +34,13 @@ Cc: Jim Mattson <jmattson@google.com>
 Cc: Andrew Honig <ahonig@google.com>
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index 7837fd524296..e8be79db2e0a 100644
+index c4ad8846d762..e13f8793f8e1 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
-@@ -2180,12 +2180,12 @@ int kvm_write_guest_offset_cached(struct kvm *kvm, struct gfn_to_hva_cache *ghc,
+@@ -2258,12 +2258,12 @@ int kvm_write_guest_offset_cached(struct kvm *kvm, struct gfn_to_hva_cache *ghc,
  	if (slots->generation != ghc->generation)
  		__kvm_gfn_to_hva_cache_init(slots, ghc, ghc->gpa, ghc->len);
  
@@ -55,7 +56,7 @@ index 7837fd524296..e8be79db2e0a 100644
  	r = __copy_to_user((void __user *)ghc->hva + offset, data, len);
  	if (r)
  		return -EFAULT;
-@@ -2213,12 +2213,12 @@ int kvm_read_guest_cached(struct kvm *kvm, struct gfn_to_hva_cache *ghc,
+@@ -2291,12 +2291,12 @@ int kvm_read_guest_cached(struct kvm *kvm, struct gfn_to_hva_cache *ghc,
  	if (slots->generation != ghc->generation)
  		__kvm_gfn_to_hva_cache_init(slots, ghc, ghc->gpa, ghc->len);
  

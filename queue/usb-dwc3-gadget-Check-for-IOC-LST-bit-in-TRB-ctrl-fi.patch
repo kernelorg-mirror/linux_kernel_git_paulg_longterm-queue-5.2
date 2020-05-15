@@ -1,4 +1,4 @@
-From 5ee858975b13a9b40db00f456989a689fdbb296c Mon Sep 17 00:00:00 2001
+From 1211eb6fd52b86078bdcc07add8cb2401b9bae05 Mon Sep 17 00:00:00 2001
 From: Anurag Kumar Vulisha <anurag.kumar.vulisha@xilinx.com>
 Date: Mon, 27 Jan 2020 19:30:46 +0000
 Subject: [PATCH] usb: dwc3: gadget: Check for IOC/LST bit in TRB->ctrl fields
@@ -48,12 +48,13 @@ Signed-off-by: Anurag Kumar Vulisha <anurag.kumar.vulisha@xilinx.com>
  to only check trb->ctrl as suggested by Felipe]
 Signed-off-by: John Stultz <john.stultz@linaro.org>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index 1b8014ab0b25..1b7d2f9cb673 100644
+index 989388505650..c34202029724 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -2429,7 +2429,8 @@ static int dwc3_gadget_ep_reclaim_completed_trb(struct dwc3_ep *dep,
+@@ -2388,7 +2388,8 @@ static int dwc3_gadget_ep_reclaim_completed_trb(struct dwc3_ep *dep,
  	if (event->status & DEPEVT_STATUS_SHORT && !chain)
  		return 1;
  

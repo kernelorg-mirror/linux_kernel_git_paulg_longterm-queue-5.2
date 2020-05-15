@@ -1,4 +1,4 @@
-From 76073c646f5f4999d763f471df9e38a5a912d70d Mon Sep 17 00:00:00 2001
+From a4ec3f14326cd96782209979ead8b8c0afa79dc0 Mon Sep 17 00:00:00 2001
 From: Gavin Shan <gshan@redhat.com>
 Date: Thu, 20 Feb 2020 20:04:24 -0800
 Subject: [PATCH] mm/vmscan.c: don't round up scan size for online memory
@@ -58,12 +58,13 @@ Acked-by: Roman Gushchin <guro@fb.com>
 Cc: <stable@vger.kernel.org>	[4.20+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/vmscan.c b/mm/vmscan.c
-index c05eb9efec07..876370565455 100644
+index 1b1b42de1ee8..fdd307634c08 100644
 --- a/mm/vmscan.c
 +++ b/mm/vmscan.c
-@@ -2415,10 +2415,13 @@ static void get_scan_count(struct lruvec *lruvec, struct scan_control *sc,
+@@ -2379,10 +2379,13 @@ static void get_scan_count(struct lruvec *lruvec, struct mem_cgroup *memcg,
  			/*
  			 * Scan types proportional to swappiness and
  			 * their relative recent reclaim efficiency.

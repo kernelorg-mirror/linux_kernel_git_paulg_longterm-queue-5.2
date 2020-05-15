@@ -1,4 +1,4 @@
-From 66d0e797bf095d407479c89952d42b1d96ef0a7f Mon Sep 17 00:00:00 2001
+From 8236be259e33b1495fbc84b16d8f97bdf1127eb8 Mon Sep 17 00:00:00 2001
 From: Orson Zhai <orson.unisoc@gmail.com>
 Date: Fri, 21 Feb 2020 01:37:04 +0800
 Subject: [PATCH] Revert "PM / devfreq: Modify the device name as devfreq(X)
@@ -25,12 +25,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Orson Zhai <orson.unisoc@gmail.com>
 Acked-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index cceee8bc3c2f..7dcf2093e531 100644
+index 79651c2be752..12dc78477194 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -738,7 +738,6 @@ struct devfreq *devfreq_add_device(struct device *dev,
+@@ -613,7 +613,6 @@ struct devfreq *devfreq_add_device(struct device *dev,
  {
  	struct devfreq *devfreq;
  	struct devfreq_governor *governor;
@@ -38,7 +39,7 @@ index cceee8bc3c2f..7dcf2093e531 100644
  	int err = 0;
  
  	if (!dev || !profile || !governor_name) {
-@@ -800,8 +799,7 @@ struct devfreq *devfreq_add_device(struct device *dev,
+@@ -677,8 +676,7 @@ struct devfreq *devfreq_add_device(struct device *dev,
  	devfreq->suspend_freq = dev_pm_opp_get_suspend_opp_freq(dev);
  	atomic_set(&devfreq->suspend_count, 0);
  

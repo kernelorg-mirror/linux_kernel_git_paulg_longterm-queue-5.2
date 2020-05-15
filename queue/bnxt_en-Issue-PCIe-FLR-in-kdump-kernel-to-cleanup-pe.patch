@@ -1,4 +1,4 @@
-From 8743db4a9acfd51f805ac0c87bcaae92c42d1061 Mon Sep 17 00:00:00 2001
+From 65e766206b1c914b7674e005ba46b9946e041006 Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Thu, 20 Feb 2020 17:26:35 -0500
 Subject: [PATCH] bnxt_en: Issue PCIe FLR in kdump kernel to cleanup pending
@@ -14,12 +14,13 @@ Fixes: d629522e1d66 ("bnxt_en: Reduce memory usage when running in kdump kernel.
 Signed-off-by: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 2ad007e5ee7f..fd6e0e48cd51 100644
+index 2fa84597803d..8535d6f54516 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -11786,6 +11786,14 @@ static int bnxt_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -10627,6 +10627,14 @@ static int bnxt_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
  	if (version_printed++ == 0)
  		pr_info("%s", version);
  

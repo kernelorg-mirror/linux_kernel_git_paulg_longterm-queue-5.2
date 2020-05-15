@@ -1,4 +1,4 @@
-From 86f7e90ce840aa1db407d3ea6e9b3a52b2ce923c Mon Sep 17 00:00:00 2001
+From b5f253c75628fa491fb805793e68ba7aac9bc6ca Mon Sep 17 00:00:00 2001
 From: Oliver Upton <oupton@google.com>
 Date: Sat, 29 Feb 2020 11:30:14 -0800
 Subject: [PATCH] KVM: VMX: check descriptor table exits on instruction
@@ -21,12 +21,13 @@ Cc: Paolo Bonzini <pbonzini@redhat.com>
 Cc: Jim Mattson <jmattson@google.com>
 Signed-off-by: Oliver Upton <oupton@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index ce70a71037ed..40b1e6138cd5 100644
+index 053235096c51..e814351ec049 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -7177,6 +7177,7 @@ static int vmx_check_intercept_io(struct kvm_vcpu *vcpu,
+@@ -7042,6 +7042,7 @@ static int vmx_check_intercept_io(struct kvm_vcpu *vcpu,
  	else
  		intercept = nested_vmx_check_io_bitmaps(vcpu, port, size);
  
@@ -34,7 +35,7 @@ index ce70a71037ed..40b1e6138cd5 100644
  	return intercept ? X86EMUL_UNHANDLEABLE : X86EMUL_CONTINUE;
  }
  
-@@ -7206,6 +7207,20 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
+@@ -7071,6 +7072,20 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
  	case x86_intercept_outs:
  		return vmx_check_intercept_io(vcpu, info);
  

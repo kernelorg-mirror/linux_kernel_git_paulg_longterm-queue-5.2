@@ -1,4 +1,4 @@
-From e4add247789e4ba5e08ad8256183ce2e211877d4 Mon Sep 17 00:00:00 2001
+From c36c92c7aa145f95d5d7c1e348deabc58f07e804 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 7 Jan 2020 23:42:24 +0900
 Subject: [PATCH] kprobes: Fix optimize_kprobe()/unoptimize_kprobe()
@@ -52,9 +52,10 @@ Cc: bristot@redhat.com
 Fixes: f66c0447cca1 ("kprobes: Set unoptimized flag after unoptimizing code")
 Link: https://lkml.kernel.org/r/157840814418.7181.13478003006386303481.stgit@devnote2
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/kprobes.c b/kernel/kprobes.c
-index 34e28b236d68..2625c241ac00 100644
+index eec2e8e695fa..10f80184097f 100644
 --- a/kernel/kprobes.c
 +++ b/kernel/kprobes.c
 @@ -612,6 +612,18 @@ void wait_for_kprobe_optimizer(void)

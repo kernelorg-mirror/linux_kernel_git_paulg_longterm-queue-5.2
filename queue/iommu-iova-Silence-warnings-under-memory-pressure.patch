@@ -1,4 +1,4 @@
-From 944c9175397476199d4dd1028d87ddc582c35ee8 Mon Sep 17 00:00:00 2001
+From 381e3454e63fad96994910af5f5a494211af4cd8 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Fri, 22 Nov 2019 14:16:54 -0500
 Subject: [PATCH] iommu/iova: Silence warnings under memory pressure
@@ -121,12 +121,13 @@ order: 0, min order: 0
 
 Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/intel-iommu.c b/drivers/iommu/intel-iommu.c
-index 42966611a192..9bac568c7f62 100644
+index 1ad24367373f..7dc4d09e963d 100644
 --- a/drivers/iommu/intel-iommu.c
 +++ b/drivers/iommu/intel-iommu.c
-@@ -3406,7 +3406,8 @@ static unsigned long intel_alloc_iova(struct device *dev,
+@@ -3558,7 +3558,8 @@ static unsigned long intel_alloc_iova(struct device *dev,
  	iova_pfn = alloc_iova_fast(&domain->iovad, nrpages,
  				   IOVA_PFN(dma_mask), true);
  	if (unlikely(!iova_pfn)) {

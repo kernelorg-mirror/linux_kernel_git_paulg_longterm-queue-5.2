@@ -1,4 +1,4 @@
-From 3918e0667bbac99400b44fa5aef3f8be2eeada4a Mon Sep 17 00:00:00 2001
+From e3d91b495953a3280bf40c8cc5e154d4da7bdc69 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Sun, 23 Feb 2020 14:54:58 -0500
 Subject: [PATCH] dm thin metadata: fix lockdep complaint
@@ -30,9 +30,10 @@ freeing the whole metadata pool structure.
 Fixes: 44d8ebf436399a4 ("dm thin metadata: use pool locking at end of dm_pool_metadata_close")
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-thin-metadata.c b/drivers/md/dm-thin-metadata.c
-index fc9947d6210c..76b6b323bf4b 100644
+index 8bb723f1a569..4cd8868f8004 100644
 --- a/drivers/md/dm-thin-metadata.c
 +++ b/drivers/md/dm-thin-metadata.c
 @@ -960,9 +960,9 @@ int dm_pool_metadata_close(struct dm_pool_metadata *pmd)

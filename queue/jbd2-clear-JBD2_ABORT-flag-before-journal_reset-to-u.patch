@@ -1,4 +1,4 @@
-From a09decff5c32060639a685581c380f51b14e1fc2 Mon Sep 17 00:00:00 2001
+From 81551cc8d3a297d3c12ca1df547fe6dcc24a604d Mon Sep 17 00:00:00 2001
 From: Kai Li <li.kai4@h3c.com>
 Date: Sat, 11 Jan 2020 10:25:42 +0800
 Subject: [PATCH] jbd2: clear JBD2_ABORT flag before journal_reset to update
@@ -20,12 +20,13 @@ Fixes: 85e0c4e89c1b ("jbd2: if the journal is aborted then don't allow update of
 Signed-off-by: Kai Li <li.kai4@h3c.com>
 Link: https://lore.kernel.org/r/20200111022542.5008-1-li.kai4@h3c.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/journal.c b/fs/jbd2/journal.c
-index 5e408ee24a1a..069b22eba795 100644
+index 057e9cacab14..14ca083635c0 100644
 --- a/fs/jbd2/journal.c
 +++ b/fs/jbd2/journal.c
-@@ -1710,6 +1710,11 @@ int jbd2_journal_load(journal_t *journal)
+@@ -1687,6 +1687,11 @@ int jbd2_journal_load(journal_t *journal)
  		       journal->j_devname);
  		return -EFSCORRUPTED;
  	}
@@ -37,7 +38,7 @@ index 5e408ee24a1a..069b22eba795 100644
  
  	/* OK, we've finished with the dynamic journal bits:
  	 * reinitialise the dynamic contents of the superblock in memory
-@@ -1717,7 +1722,6 @@ int jbd2_journal_load(journal_t *journal)
+@@ -1694,7 +1699,6 @@ int jbd2_journal_load(journal_t *journal)
  	if (journal_reset(journal))
  		goto recovery_error;
  

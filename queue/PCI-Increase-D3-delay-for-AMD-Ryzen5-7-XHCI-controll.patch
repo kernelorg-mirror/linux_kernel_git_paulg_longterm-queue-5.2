@@ -1,4 +1,4 @@
-From 3030df209aa8cf831b9963829bd9f94900ee8032 Mon Sep 17 00:00:00 2001
+From 6f68fdcb7861ce4ea536907b40d882c774e257f2 Mon Sep 17 00:00:00 2001
 From: Daniel Drake <drake@endlessm.com>
 Date: Wed, 27 Nov 2019 13:38:36 +0800
 Subject: [PATCH] PCI: Increase D3 delay for AMD Ryzen5/7 XHCI controllers
@@ -30,12 +30,13 @@ Link: https://lore.kernel.org/r/20191127053836.31624-2-drake@endlessm.com
 Signed-off-by: Daniel Drake <drake@endlessm.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 92e08dd7d692..1ca383f7ece6 100644
+index c61986c87843..42d30861b482 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -1889,6 +1889,22 @@ static void quirk_radeon_pm(struct pci_dev *dev)
+@@ -1890,6 +1890,22 @@ static void quirk_radeon_pm(struct pci_dev *dev)
  }
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_ATI, 0x6741, quirk_radeon_pm);
  

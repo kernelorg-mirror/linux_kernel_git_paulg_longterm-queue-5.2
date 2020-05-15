@@ -1,4 +1,4 @@
-From 75a0491204e239402a08ebde9b8e7c433faa148f Mon Sep 17 00:00:00 2001
+From b70d66c82c3fa1ef671aaf27bae935c5c2ed5649 Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Thu, 20 Feb 2020 18:22:04 +0100
 Subject: [PATCH] KVM: nVMX: clear PIN_BASED_POSTED_INTR from nested
@@ -27,6 +27,7 @@ PIN_BASED_POSTED_INTR control based on global 'enable_apicv' setting.
 Signed-off-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/capabilities.h b/arch/x86/kvm/vmx/capabilities.h
 index f6cd554ff2e8..7cd3f8683b8c 100644
@@ -78,7 +79,7 @@ index bbec76bb4f1a..161c305de3f3 100644
  __init int nested_vmx_hardware_setup(int (*exit_handlers[])(struct kvm_vcpu *));
  void nested_vmx_vcpu_setup(void);
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 28fb937f5b9e..0e59cc11097b 100644
+index c6b597e13f46..4c414f5213e5 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
 @@ -95,7 +95,7 @@ module_param(emulate_invalid_guest_state, bool, S_IRUGO);

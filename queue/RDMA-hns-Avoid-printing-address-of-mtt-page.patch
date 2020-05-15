@@ -1,4 +1,4 @@
-From eca44507c3e908b7362696a4d6a11d90371334c6 Mon Sep 17 00:00:00 2001
+From 7b0b019a3bc706f2925e65d67d5f5050fac36102 Mon Sep 17 00:00:00 2001
 From: Wenpeng Liang <liangwenpeng@huawei.com>
 Date: Mon, 6 Jan 2020 20:21:10 +0800
 Subject: [PATCH] RDMA/hns: Avoid printing address of mtt page
@@ -11,12 +11,13 @@ Link: https://lore.kernel.org/r/1578313276-29080-2-git-send-email-liweihang@huaw
 Signed-off-by: Wenpeng Liang <liangwenpeng@huawei.com>
 Signed-off-by: Weihang Li <liweihang@huawei.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_mr.c b/drivers/infiniband/hw/hns/hns_roce_mr.c
-index 9ad19170c3f9..95765560c1cf 100644
+index 6110ec408626..c68527f77418 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_mr.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_mr.c
-@@ -1064,8 +1064,8 @@ int hns_roce_ib_umem_write_mtt(struct hns_roce_dev *hr_dev,
+@@ -1018,8 +1018,8 @@ int hns_roce_ib_umem_write_mtt(struct hns_roce_dev *hr_dev,
  		if (!(npage % (1 << (mtt->page_shift - PAGE_SHIFT)))) {
  			if (page_addr & ((1 << mtt->page_shift) - 1)) {
  				dev_err(dev,

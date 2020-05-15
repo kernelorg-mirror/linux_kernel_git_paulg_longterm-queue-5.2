@@ -1,4 +1,4 @@
-From 679aac5ead2f18d223554a52b543e1195e181811 Mon Sep 17 00:00:00 2001
+From 70b3396ae4409907f68455e2e1c2755eeb33191b Mon Sep 17 00:00:00 2001
 From: satya priya <skakit@codeaurora.org>
 Date: Tue, 11 Feb 2020 15:43:02 +0530
 Subject: [PATCH] tty: serial: qcom_geni_serial: Fix RX cancel command failure
@@ -17,12 +17,13 @@ Signed-off-by: satya priya <skakit@codeaurora.org>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1581415982-8793-1-git-send-email-skakit@codeaurora.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/qcom_geni_serial.c b/drivers/tty/serial/qcom_geni_serial.c
-index 191abb18fc2a..0bd1684cabb3 100644
+index 35e5f9c5d5be..6b34833bb3d0 100644
 --- a/drivers/tty/serial/qcom_geni_serial.c
 +++ b/drivers/tty/serial/qcom_geni_serial.c
-@@ -129,6 +129,7 @@ static int handle_rx_console(struct uart_port *uport, u32 bytes, bool drop);
+@@ -125,6 +125,7 @@ static int handle_rx_console(struct uart_port *uport, u32 bytes, bool drop);
  static int handle_rx_uart(struct uart_port *uport, u32 bytes, bool drop);
  static unsigned int qcom_geni_serial_tx_empty(struct uart_port *port);
  static void qcom_geni_serial_stop_rx(struct uart_port *uport);
@@ -30,7 +31,7 @@ index 191abb18fc2a..0bd1684cabb3 100644
  
  static const unsigned long root_freq[] = {7372800, 14745600, 19200000, 29491200,
  					32000000, 48000000, 64000000, 80000000,
-@@ -599,7 +600,7 @@ static void qcom_geni_serial_stop_rx(struct uart_port *uport)
+@@ -617,7 +618,7 @@ static void qcom_geni_serial_stop_rx(struct uart_port *uport)
  	u32 irq_en;
  	u32 status;
  	struct qcom_geni_serial_port *port = to_dev_port(uport, uport);
@@ -39,7 +40,7 @@ index 191abb18fc2a..0bd1684cabb3 100644
  
  	irq_en = readl(uport->membase + SE_GENI_S_IRQ_EN);
  	irq_en &= ~(S_RX_FIFO_WATERMARK_EN | S_RX_FIFO_LAST_EN);
-@@ -615,10 +616,19 @@ static void qcom_geni_serial_stop_rx(struct uart_port *uport)
+@@ -633,10 +634,19 @@ static void qcom_geni_serial_stop_rx(struct uart_port *uport)
  		return;
  
  	geni_se_cancel_s_cmd(&port->se);

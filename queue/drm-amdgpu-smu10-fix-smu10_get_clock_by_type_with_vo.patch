@@ -1,4 +1,4 @@
-From 1064ad4aeef94f51ca230ac639a9e996fb7867a0 Mon Sep 17 00:00:00 2001
+From e9b2e9a83b4adf75064a6ba31e7f516e8fcb71ff Mon Sep 17 00:00:00 2001
 From: Alex Deucher <alexander.deucher@amd.com>
 Date: Wed, 29 Jan 2020 12:42:57 -0500
 Subject: [PATCH] drm/amdgpu/smu10: fix smu10_get_clock_by_type_with_voltage
@@ -10,9 +10,10 @@ Cull out 0 clocks to avoid a warning in DC.
 Bug: https://gitlab.freedesktop.org/drm/amd/issues/963
 Reviewed-by: Evan Quan <evan.quan@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/hwmgr/smu10_hwmgr.c b/drivers/gpu/drm/amd/powerplay/hwmgr/smu10_hwmgr.c
-index 273126cfc37d..689072a312a7 100644
+index 6d00bec5ce06..61e5a5006bbb 100644
 --- a/drivers/gpu/drm/amd/powerplay/hwmgr/smu10_hwmgr.c
 +++ b/drivers/gpu/drm/amd/powerplay/hwmgr/smu10_hwmgr.c
 @@ -1080,9 +1080,11 @@ static int smu10_get_clock_by_type_with_voltage(struct pp_hwmgr *hwmgr,

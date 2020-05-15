@@ -1,4 +1,4 @@
-From 2ad3e17ebf94b7b7f3f64c050ff168f9915345eb Mon Sep 17 00:00:00 2001
+From 9ab6f16368bef1879bd79bec13b6fef3fab6d110 Mon Sep 17 00:00:00 2001
 From: Paul Moore <paul@paul-moore.com>
 Date: Sat, 22 Feb 2020 20:36:47 -0500
 Subject: [PATCH] audit: fix error handling in audit_data_to_entry()
@@ -31,12 +31,13 @@ Cc: stable@vger.kernel.org
 Fixes: 219ca39427bf ("audit: use union for audit_field values since they are mutually exclusive")
 Reported-by: syzbot+1f4d90ead370d72e450b@syzkaller.appspotmail.com
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/auditfilter.c b/kernel/auditfilter.c
-index b0126e9c0743..026e34da4ace 100644
+index 9f8e190e3bea..50f83e319da0 100644
 --- a/kernel/auditfilter.c
 +++ b/kernel/auditfilter.c
-@@ -456,6 +456,7 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -439,6 +439,7 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  	bufp = data->buf;
  	for (i = 0; i < data->field_count; i++) {
  		struct audit_field *f = &entry->rule.fields[i];
@@ -44,7 +45,7 @@ index b0126e9c0743..026e34da4ace 100644
  
  		err = -EINVAL;
  
-@@ -464,12 +465,12 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -447,12 +448,12 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  			goto exit_free;
  
  		f->type = data->fields[i];
@@ -60,7 +61,7 @@ index b0126e9c0743..026e34da4ace 100644
  			entry->rule.pflags |= AUDIT_LOGINUID_LEGACY;
  		}
  
-@@ -485,7 +486,7 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -468,7 +469,7 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  		case AUDIT_SUID:
  		case AUDIT_FSUID:
  		case AUDIT_OBJ_UID:
@@ -69,7 +70,7 @@ index b0126e9c0743..026e34da4ace 100644
  			if (!uid_valid(f->uid))
  				goto exit_free;
  			break;
-@@ -494,11 +495,12 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -477,11 +478,12 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  		case AUDIT_SGID:
  		case AUDIT_FSGID:
  		case AUDIT_OBJ_GID:
@@ -83,7 +84,7 @@ index b0126e9c0743..026e34da4ace 100644
  			entry->rule.arch_f = f;
  			break;
  		case AUDIT_SUBJ_USER:
-@@ -511,11 +513,13 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -494,11 +496,13 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  		case AUDIT_OBJ_TYPE:
  		case AUDIT_OBJ_LEV_LOW:
  		case AUDIT_OBJ_LEV_HIGH:
@@ -101,7 +102,7 @@ index b0126e9c0743..026e34da4ace 100644
  			err = security_audit_rule_init(f->type, f->op, str,
  						       (void **)&f->lsm_rule);
  			/* Keep currently invalid fields around in case they
-@@ -524,68 +528,71 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
+@@ -507,68 +511,71 @@ static struct audit_entry *audit_data_to_entry(struct audit_rule_data *data,
  				pr_warn("audit rule for LSM \'%s\' is invalid\n",
  					str);
  				err = 0;

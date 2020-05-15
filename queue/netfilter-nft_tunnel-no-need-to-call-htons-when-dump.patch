@@ -1,4 +1,4 @@
-From cf3e204a1ca5442190018a317d9ec181b4639bd6 Mon Sep 17 00:00:00 2001
+From 1085da4eb0db9bfbbc34d6c71e0544c2462476ec Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Fri, 13 Dec 2019 16:53:05 +0800
 Subject: [PATCH] netfilter: nft_tunnel: no need to call htons() when dumping
@@ -13,12 +13,13 @@ Fixes: af308b94a2a4 ("netfilter: nf_tables: add tunnel support")
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Reviewed-by: Simon Horman <simon.horman@netronome.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nft_tunnel.c b/net/netfilter/nft_tunnel.c
-index 3d4c2ae605a8..ef2065dd4f8a 100644
+index f8d2919cf9fd..037e8fce9b30 100644
 --- a/net/netfilter/nft_tunnel.c
 +++ b/net/netfilter/nft_tunnel.c
-@@ -501,8 +501,8 @@ static int nft_tunnel_opts_dump(struct sk_buff *skb,
+@@ -505,8 +505,8 @@ static int nft_tunnel_opts_dump(struct sk_buff *skb,
  static int nft_tunnel_ports_dump(struct sk_buff *skb,
  				 struct ip_tunnel_info *info)
  {

@@ -1,4 +1,4 @@
-From c8ab422553c81a0eb070329c63725df1cd1425bc Mon Sep 17 00:00:00 2001
+From 512a78bd4286aca7d13cec6c72b37434db53a68f Mon Sep 17 00:00:00 2001
 From: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Date: Tue, 4 Feb 2020 19:30:20 +0800
 Subject: [PATCH] brd: check and limit max_part par
@@ -57,12 +57,13 @@ Signed-off-by: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Reviewed-by: Bob Liu <bob.liu@oracle.com>
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/brd.c b/drivers/block/brd.c
-index a8730cc4db10..220c5e18aba0 100644
+index c548a5a6c1a0..79f18cfa7049 100644
 --- a/drivers/block/brd.c
 +++ b/drivers/block/brd.c
-@@ -473,6 +473,25 @@ static struct kobject *brd_probe(dev_t dev, int *part, void *data)
+@@ -470,6 +470,25 @@ static struct kobject *brd_probe(dev_t dev, int *part, void *data)
  	return kobj;
  }
  
@@ -88,7 +89,7 @@ index a8730cc4db10..220c5e18aba0 100644
  static int __init brd_init(void)
  {
  	struct brd_device *brd, *next;
-@@ -496,8 +515,7 @@ static int __init brd_init(void)
+@@ -493,8 +512,7 @@ static int __init brd_init(void)
  	if (register_blkdev(RAMDISK_MAJOR, "ramdisk"))
  		return -EIO;
  

@@ -1,4 +1,4 @@
-From f6fa75ca912be6021335de63a32aa4d295f3c524 Mon Sep 17 00:00:00 2001
+From 52f54387c643cc78476a5f67c8a39fb850538a41 Mon Sep 17 00:00:00 2001
 From: Jerome Brunet <jbrunet@baylibre.com>
 Date: Tue, 24 Sep 2019 14:39:52 +0200
 Subject: [PATCH] clk: actually call the clock init before any other callback
@@ -13,12 +13,13 @@ Fixes: 541debae0adf ("clk: call the clock init() callback before any other ops c
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 Link: https://lkml.kernel.org/r/20190924123954.31561-2-jbrunet@baylibre.com
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index b68e200829f2..676e40deefcf 100644
+index 2c5a21a96935..eb51f3df171d 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3312,6 +3312,21 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3276,6 +3276,21 @@ static int __clk_core_init(struct clk_core *core)
  		goto out;
  	}
  
@@ -40,7 +41,7 @@ index b68e200829f2..676e40deefcf 100644
  	core->parent = __clk_init_parent(core);
  
  	/*
-@@ -3337,17 +3352,6 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3301,17 +3316,6 @@ static int __clk_core_init(struct clk_core *core)
  	}
  
  	/*

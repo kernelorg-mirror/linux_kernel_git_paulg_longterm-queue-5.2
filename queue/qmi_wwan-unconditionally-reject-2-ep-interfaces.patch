@@ -1,4 +1,4 @@
-From 00516d13d4cfa56ce39da144db2dbf08b09b9357 Mon Sep 17 00:00:00 2001
+From a980b31cb0f625383c1577e9d5111294da3ec613 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Bj=C3=B8rn=20Mork?= <bjorn@mork.no>
 Date: Sat, 8 Feb 2020 16:55:04 +0100
 Subject: [PATCH] qmi_wwan: unconditionally reject 2 ep interfaces
@@ -32,9 +32,10 @@ Cc: Kristian Evensen <kristian.evensen@gmail.com>
 Cc: Aleksander Morgado <aleksander@aleksander.es>
 Signed-off-by: Bjørn Mork <bjorn@mork.no>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/qmi_wwan.c b/drivers/net/usb/qmi_wwan.c
-index 839cef720cf6..3b7a3b8a5e06 100644
+index 681d95d73588..68baf45b6cb0 100644
 --- a/drivers/net/usb/qmi_wwan.c
 +++ b/drivers/net/usb/qmi_wwan.c
 @@ -61,7 +61,6 @@ enum qmi_wwan_flags {
@@ -101,7 +102,7 @@ index 839cef720cf6..3b7a3b8a5e06 100644
  
  	/* 3. Combined interface devices matching on interface number */
  	{QMI_FIXED_INTF(0x0408, 0xea42, 4)},	/* Yota / Megafon M100-1 */
-@@ -1455,7 +1448,6 @@ static int qmi_wwan_probe(struct usb_interface *intf,
+@@ -1453,7 +1446,6 @@ static int qmi_wwan_probe(struct usb_interface *intf,
  {
  	struct usb_device_id *id = (struct usb_device_id *)prod;
  	struct usb_interface_descriptor *desc = &intf->cur_altsetting->desc;
@@ -109,7 +110,7 @@ index 839cef720cf6..3b7a3b8a5e06 100644
  
  	/* Workaround to enable dynamic IDs.  This disables usbnet
  	 * blacklisting functionality.  Which, if required, can be
-@@ -1491,12 +1483,8 @@ static int qmi_wwan_probe(struct usb_interface *intf,
+@@ -1489,12 +1481,8 @@ static int qmi_wwan_probe(struct usb_interface *intf,
  	 * different. Ignore the current interface if the number of endpoints
  	 * equals the number for the diag interface (two).
  	 */

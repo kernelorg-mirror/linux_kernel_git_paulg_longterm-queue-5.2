@@ -1,4 +1,4 @@
-From 81f7eb00ff5bb8326e82503a32809421d14abb8a Mon Sep 17 00:00:00 2001
+From b9203cd86debefd718d325a4b85e0e918e264c90 Mon Sep 17 00:00:00 2001
 From: Jeff Mahoney <jeffm@suse.com>
 Date: Tue, 11 Feb 2020 15:25:37 +0800
 Subject: [PATCH] btrfs: destroy qgroup extent records on transaction abort
@@ -20,12 +20,13 @@ Signed-off-by: Jeff Mahoney <jeffm@suse.com>
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 89422aa8e9d1..d7fec89974cb 100644
+index e1ce2c00a1fe..88e4c579cb4d 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -4276,6 +4276,7 @@ static int btrfs_destroy_delayed_refs(struct btrfs_transaction *trans,
+@@ -4280,6 +4280,7 @@ static int btrfs_destroy_delayed_refs(struct btrfs_transaction *trans,
  		cond_resched();
  		spin_lock(&delayed_refs->lock);
  	}
@@ -34,10 +35,10 @@ index 89422aa8e9d1..d7fec89974cb 100644
  	spin_unlock(&delayed_refs->lock);
  
 diff --git a/fs/btrfs/qgroup.c b/fs/btrfs/qgroup.c
-index 98d9a50352d6..ff1870ff3474 100644
+index 522fecbc26c8..8c70208aa785 100644
 --- a/fs/btrfs/qgroup.c
 +++ b/fs/btrfs/qgroup.c
-@@ -4002,3 +4002,16 @@ int btrfs_qgroup_trace_subtree_after_cow(struct btrfs_trans_handle *trans,
+@@ -4006,3 +4006,16 @@ int btrfs_qgroup_trace_subtree_after_cow(struct btrfs_trans_handle *trans,
  	}
  	return ret;
  }
@@ -55,7 +56,7 @@ index 98d9a50352d6..ff1870ff3474 100644
 +	}
 +}
 diff --git a/fs/btrfs/qgroup.h b/fs/btrfs/qgroup.h
-index 236f12224d52..1bc654459469 100644
+index 46ba7bd2961c..17e8ac992c50 100644
 --- a/fs/btrfs/qgroup.h
 +++ b/fs/btrfs/qgroup.h
 @@ -414,5 +414,6 @@ int btrfs_qgroup_add_swapped_blocks(struct btrfs_trans_handle *trans,
@@ -66,10 +67,10 @@ index 236f12224d52..1bc654459469 100644
  
  #endif
 diff --git a/fs/btrfs/transaction.c b/fs/btrfs/transaction.c
-index 33dcc88b428a..beb6c69cd1e5 100644
+index f48b8e91949f..4e71c51dd650 100644
 --- a/fs/btrfs/transaction.c
 +++ b/fs/btrfs/transaction.c
-@@ -121,6 +121,8 @@ void btrfs_put_transaction(struct btrfs_transaction *transaction)
+@@ -49,6 +49,8 @@ void btrfs_put_transaction(struct btrfs_transaction *transaction)
  		BUG_ON(!list_empty(&transaction->list));
  		WARN_ON(!RB_EMPTY_ROOT(
  				&transaction->delayed_refs.href_root.rb_root));

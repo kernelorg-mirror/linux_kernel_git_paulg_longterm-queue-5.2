@@ -1,4 +1,4 @@
-From 463a7b457c02250a84faa1d23c52da9e3364aed2 Mon Sep 17 00:00:00 2001
+From d830db779d45a05e83baf8b55ab9922a8d5b9c09 Mon Sep 17 00:00:00 2001
 From: Steve French <stfrench@microsoft.com>
 Date: Thu, 16 Jan 2020 15:58:00 -0600
 Subject: [PATCH] cifs: fix unitialized variable poential problem with network
@@ -18,12 +18,13 @@ Addresses-Coverity: ("Uninitialized pointer read")
 Reported-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: Paulo Alcantara (SUSE) <pc@cjr.nz>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/dfs_cache.c b/fs/cifs/dfs_cache.c
-index 2bbfe283fb52..b0315b7270b4 100644
+index 4c9c04eea72e..24e2e22103a1 100644
 --- a/fs/cifs/dfs_cache.c
 +++ b/fs/cifs/dfs_cache.c
-@@ -1349,7 +1349,7 @@ static struct cifs_ses *find_root_ses(struct vol_info *vi,
+@@ -1319,7 +1319,7 @@ static struct cifs_ses *find_root_ses(struct dfs_cache_vol_info *vi,
  	char *mdata = NULL, *devname = NULL;
  	struct TCP_Server_Info *server;
  	struct cifs_ses *ses;

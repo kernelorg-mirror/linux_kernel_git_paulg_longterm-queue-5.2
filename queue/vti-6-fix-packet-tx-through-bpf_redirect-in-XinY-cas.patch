@@ -1,4 +1,4 @@
-From f1ed10264ed6b66b9cd5e8461cffce69be482356 Mon Sep 17 00:00:00 2001
+From 27240623a93911b27b55e53dd5b37721b184a895 Mon Sep 17 00:00:00 2001
 From: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Date: Tue, 4 Feb 2020 17:00:27 +0100
 Subject: [PATCH] vti[6]: fix packet tx through bpf_redirect() in XinY cases
@@ -10,9 +10,10 @@ I forgot the 4in6/6in4 cases in my previous patch. Let's fix them.
 Fixes: 95224166a903 ("vti[6]: fix packet tx through bpf_redirect()")
 Signed-off-by: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/Kconfig b/net/ipv4/Kconfig
-index f96bd489b362..6490b845e17b 100644
+index 974de4d20f25..955a7a3fcc42 100644
 --- a/net/ipv4/Kconfig
 +++ b/net/ipv4/Kconfig
 @@ -303,6 +303,7 @@ config SYN_COOKIES
@@ -24,7 +25,7 @@ index f96bd489b362..6490b845e17b 100644
  	select NET_IP_TUNNEL
  	select XFRM
 diff --git a/net/ipv4/ip_vti.c b/net/ipv4/ip_vti.c
-index 37cddd18f282..1b4e6f298648 100644
+index 79eef5db336a..8ecaf0f26973 100644
 --- a/net/ipv4/ip_vti.c
 +++ b/net/ipv4/ip_vti.c
 @@ -187,17 +187,39 @@ static netdev_tx_t vti_xmit(struct sk_buff *skb, struct net_device *dev,

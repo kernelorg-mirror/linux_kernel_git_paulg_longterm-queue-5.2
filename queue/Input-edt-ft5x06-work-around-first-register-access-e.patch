@@ -1,4 +1,4 @@
-From e112324cc0422c046f1cf54c56f333d34fa20885 Mon Sep 17 00:00:00 2001
+From d949722b0857bc2165927cda77fd67d9759eca53 Mon Sep 17 00:00:00 2001
 From: Philipp Zabel <p.zabel@pengutronix.de>
 Date: Thu, 9 Jan 2020 17:03:21 -0800
 Subject: [PATCH] Input: edt-ft5x06 - work around first register access error
@@ -18,12 +18,13 @@ Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Tested-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Reviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/edt-ft5x06.c b/drivers/input/touchscreen/edt-ft5x06.c
-index d61731c0037d..b87b1e074f62 100644
+index c639ebce914c..522f0f04c61e 100644
 --- a/drivers/input/touchscreen/edt-ft5x06.c
 +++ b/drivers/input/touchscreen/edt-ft5x06.c
-@@ -1050,6 +1050,7 @@ static int edt_ft5x06_ts_probe(struct i2c_client *client,
+@@ -1047,6 +1047,7 @@ static int edt_ft5x06_ts_probe(struct i2c_client *client,
  {
  	const struct edt_i2c_chip_data *chip_data;
  	struct edt_ft5x06_ts_data *tsdata;
@@ -31,7 +32,7 @@ index d61731c0037d..b87b1e074f62 100644
  	struct input_dev *input;
  	unsigned long irq_flags;
  	int error;
-@@ -1140,6 +1141,12 @@ static int edt_ft5x06_ts_probe(struct i2c_client *client,
+@@ -1116,6 +1117,12 @@ static int edt_ft5x06_ts_probe(struct i2c_client *client,
  		return error;
  	}
  

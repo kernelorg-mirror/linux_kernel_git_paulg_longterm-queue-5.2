@@ -1,4 +1,4 @@
-From e9153311491da9d9863ead9888a1613531cb4a1b Mon Sep 17 00:00:00 2001
+From 3423e27913ba3d03511ada7e4787ff0340297859 Mon Sep 17 00:00:00 2001
 From: Enric Balletbo i Serra <enric.balletbo@collabora.com>
 Date: Thu, 16 Jan 2020 10:45:43 +0100
 Subject: [PATCH] regulator: vctrl-regulator: Avoid deadlock getting and
@@ -22,12 +22,13 @@ Reported-by: Douglas Anderson <dianders@chromium.org>
 Signed-off-by: Enric Balletbo i Serra <enric.balletbo@collabora.com>
 Link: https://lore.kernel.org/r/20200116094543.2847321-1-enric.balletbo@collabora.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index 2961ac08d1ae..6be687d25484 100644
+index ebab6064f028..16eefa8c41a3 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -3466,6 +3466,7 @@ int regulator_set_voltage_rdev(struct regulator_dev *rdev, int min_uV,
+@@ -3394,6 +3394,7 @@ int regulator_set_voltage_rdev(struct regulator_dev *rdev, int min_uV,
  out:
  	return ret;
  }
@@ -35,7 +36,7 @@ index 2961ac08d1ae..6be687d25484 100644
  
  static int regulator_limit_voltage_step(struct regulator_dev *rdev,
  					int *current_uV, int *min_uV)
-@@ -4030,6 +4031,7 @@ int regulator_get_voltage_rdev(struct regulator_dev *rdev)
+@@ -3958,6 +3959,7 @@ int regulator_get_voltage_rdev(struct regulator_dev *rdev)
  		return ret;
  	return ret - rdev->constraints->uV_offset;
  }

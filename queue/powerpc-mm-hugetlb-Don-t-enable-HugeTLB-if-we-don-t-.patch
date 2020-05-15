@@ -1,4 +1,4 @@
-From ac25ba68fa4001c85395f0488b1c7a2421c5aada Mon Sep 17 00:00:00 2001
+From d746bab9411ab55c6382c8be33ee2c2654f59d67 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Tue, 28 May 2019 11:06:26 +0530
 Subject: [PATCH] powerpc/mm/hugetlb: Don't enable HugeTLB if we don't have a
@@ -15,12 +15,13 @@ into allocation routines.
 
 Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/hugetlbpage.c b/arch/powerpc/mm/hugetlbpage.c
-index f55dc110f2ad..d34540479b1a 100644
+index 1de0f43a68e5..1f24b768daa0 100644
 --- a/arch/powerpc/mm/hugetlbpage.c
 +++ b/arch/powerpc/mm/hugetlbpage.c
-@@ -601,6 +601,7 @@ __setup("hugepagesz=", hugepage_setup_sz);
+@@ -596,6 +596,7 @@ __setup("hugepagesz=", hugepage_setup_sz);
  
  static int __init hugetlbpage_init(void)
  {
@@ -28,7 +29,7 @@ index f55dc110f2ad..d34540479b1a 100644
  	int psize;
  
  	if (hugetlb_disabled) {
-@@ -651,10 +652,15 @@ static int __init hugetlbpage_init(void)
+@@ -646,10 +647,15 @@ static int __init hugetlbpage_init(void)
  			pgtable_cache_add(pdshift - shift);
  		else if (IS_ENABLED(CONFIG_PPC_FSL_BOOK3E) || IS_ENABLED(CONFIG_PPC_8xx))
  			pgtable_cache_add(PTE_T_ORDER);

@@ -1,4 +1,4 @@
-From 2b98149c2377bff12be5dd3ce02ae0506e2dd613 Mon Sep 17 00:00:00 2001
+From 43aa22ec4ce74da717a65e1dc12b485150eb678a Mon Sep 17 00:00:00 2001
 From: Aleksa Sarai <cyphar@cyphar.com>
 Date: Sat, 7 Dec 2019 01:13:26 +1100
 Subject: [PATCH] namei: only return -ECHILD from follow_dotdot_rcu()
@@ -20,12 +20,13 @@ Fixes: 397d425dc26d ("vfs: Test for and handle paths that are unreachable from t
 Suggested-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Aleksa Sarai <cyphar@cyphar.com>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/namei.c b/fs/namei.c
-index d6c91d1e88cb..17ebaac2da49 100644
+index 797cacb8fdcd..3508a571d042 100644
 --- a/fs/namei.c
 +++ b/fs/namei.c
-@@ -1365,7 +1365,7 @@ static int follow_dotdot_rcu(struct nameidata *nd)
+@@ -1366,7 +1366,7 @@ static int follow_dotdot_rcu(struct nameidata *nd)
  			nd->path.dentry = parent;
  			nd->seq = seq;
  			if (unlikely(!path_connected(&nd->path)))

@@ -1,4 +1,4 @@
-From 11e31f608b499f044f24b20be73f1dcab3e43f8a Mon Sep 17 00:00:00 2001
+From 8ea2cc4b4791cd026185e0830e6e93b08c3b89a6 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Thu, 16 Jan 2020 19:17:02 +0100
 Subject: [PATCH] watchdog/softlockup: Enforce that timestamp is valid on boot
@@ -21,9 +21,10 @@ on 64bit.
 Reported-by: Robert Richter <rrichter@marvell.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lore.kernel.org/r/87o8v3uuzl.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/watchdog.c b/kernel/watchdog.c
-index e3774e9625b7..b6b1f54a7837 100644
+index 7f9e7b9306fe..c1853aea4c14 100644
 --- a/kernel/watchdog.c
 +++ b/kernel/watchdog.c
 @@ -161,6 +161,8 @@ static void lockup_detector_update_enable(void)
@@ -35,7 +36,7 @@ index e3774e9625b7..b6b1f54a7837 100644
  /* Global variables, exported for sysctl */
  unsigned int __read_mostly softlockup_panic =
  			CONFIG_BOOTPARAM_SOFTLOCKUP_PANIC_VALUE;
-@@ -272,7 +274,7 @@ notrace void touch_softlockup_watchdog_sched(void)
+@@ -274,7 +276,7 @@ notrace void touch_softlockup_watchdog_sched(void)
  	 * Preemption can be enabled.  It doesn't matter which CPU's timestamp
  	 * gets zeroed here, so use the raw_ operation.
  	 */
@@ -44,7 +45,7 @@ index e3774e9625b7..b6b1f54a7837 100644
  }
  
  notrace void touch_softlockup_watchdog(void)
-@@ -296,14 +298,14 @@ void touch_all_softlockup_watchdogs(void)
+@@ -298,14 +300,14 @@ void touch_all_softlockup_watchdogs(void)
  	 * the softlockup check.
  	 */
  	for_each_cpu(cpu, &watchdog_allowed_mask)
@@ -61,7 +62,7 @@ index e3774e9625b7..b6b1f54a7837 100644
  }
  
  static int is_softlockup(unsigned long touch_ts)
-@@ -379,7 +381,7 @@ static enum hrtimer_restart watchdog_timer_fn(struct hrtimer *hrtimer)
+@@ -383,7 +385,7 @@ static enum hrtimer_restart watchdog_timer_fn(struct hrtimer *hrtimer)
  	/* .. and repeat */
  	hrtimer_forward_now(hrtimer, ns_to_ktime(sample_period));
  

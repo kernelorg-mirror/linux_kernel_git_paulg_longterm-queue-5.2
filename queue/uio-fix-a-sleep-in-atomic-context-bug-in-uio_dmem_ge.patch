@@ -1,4 +1,4 @@
-From b74351287d4bd90636c3f48bc188c2f53824c2d4 Mon Sep 17 00:00:00 2001
+From 0abba41d66c0e9fbb0958e7c6ea14cc93afe13b2 Mon Sep 17 00:00:00 2001
 From: Jia-Ju Bai <baijiaju1990@gmail.com>
 Date: Wed, 18 Dec 2019 17:44:05 +0800
 Subject: [PATCH] uio: fix a sleep-in-atomic-context bug in
@@ -25,9 +25,10 @@ This bug is found by a static analysis tool STCheck written by myself.
 Signed-off-by: Jia-Ju Bai <baijiaju1990@gmail.com>
 Link: https://lore.kernel.org/r/20191218094405.6009-1-baijiaju1990@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/uio/uio_dmem_genirq.c b/drivers/uio/uio_dmem_genirq.c
-index 81c88f7bbbcb..f6ab3f28c838 100644
+index f32cef94aa82..53c58813ec08 100644
 --- a/drivers/uio/uio_dmem_genirq.c
 +++ b/drivers/uio/uio_dmem_genirq.c
 @@ -132,11 +132,13 @@ static int uio_dmem_genirq_irqcontrol(struct uio_info *dev_info, s32 irq_on)

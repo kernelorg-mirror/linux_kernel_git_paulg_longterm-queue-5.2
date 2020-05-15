@@ -1,4 +1,4 @@
-From f8bf2aeb651b3460a4b36fd7ba1ba1d31777d35c Mon Sep 17 00:00:00 2001
+From de308ac8b5dae99f31759ca6f51826d741831e27 Mon Sep 17 00:00:00 2001
 From: James Sewart <jamessewart@arista.com>
 Date: Tue, 10 Dec 2019 15:51:33 -0600
 Subject: [PATCH] PCI: Fix pci_add_dma_alias() bitmask size
@@ -20,12 +20,13 @@ https://lore.kernel.org/r/20191218170004.5297-1-cai@lca.pw]
 Signed-off-by: James Sewart <jamessewart@arista.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Logan Gunthorpe <logang@deltatee.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index e87196cc1a7f..7b5fa2eabe09 100644
+index 58c945caa438..55e7c6948bd1 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -6017,7 +6017,7 @@ EXPORT_SYMBOL_GPL(pci_pr3_present);
+@@ -5860,7 +5860,7 @@ EXPORT_SYMBOL_GPL(pci_pr3_present);
  void pci_add_dma_alias(struct pci_dev *dev, u8 devfn)
  {
  	if (!dev->dma_alias_mask)
@@ -35,7 +36,7 @@ index e87196cc1a7f..7b5fa2eabe09 100644
  		pci_warn(dev, "Unable to allocate DMA alias mask\n");
  		return;
 diff --git a/drivers/pci/pci.h b/drivers/pci/pci.h
-index a0a53bd05a0b..6394e7746fb5 100644
+index 9cb99380c61e..8923436a671d 100644
 --- a/drivers/pci/pci.h
 +++ b/drivers/pci/pci.h
 @@ -4,6 +4,9 @@
@@ -49,10 +50,10 @@ index a0a53bd05a0b..6394e7746fb5 100644
  
  #define PCI_VSEC_ID_INTEL_TBT	0x1234	/* Thunderbolt */
 diff --git a/drivers/pci/search.c b/drivers/pci/search.c
-index bade14002fd8..e4dbdef5aef0 100644
+index 5c7922612733..68326e5849da 100644
 --- a/drivers/pci/search.c
 +++ b/drivers/pci/search.c
-@@ -41,9 +41,9 @@ int pci_for_each_dma_alias(struct pci_dev *pdev,
+@@ -42,9 +42,9 @@ int pci_for_each_dma_alias(struct pci_dev *pdev,
  	 * DMA, iterate over that too.
  	 */
  	if (unlikely(pdev->dma_alias_mask)) {

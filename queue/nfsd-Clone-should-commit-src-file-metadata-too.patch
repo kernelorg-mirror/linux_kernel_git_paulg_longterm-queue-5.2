@@ -1,4 +1,4 @@
-From 57f64034966fb945fc958f95f0c51e47af590344 Mon Sep 17 00:00:00 2001
+From bf4fbd908796310280a49c8f81b3794a56eba0fd Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trondmy@gmail.com>
 Date: Wed, 18 Dec 2019 14:57:23 -0500
 Subject: [PATCH] nfsd: Clone should commit src file metadata too
@@ -12,12 +12,13 @@ Reported-by: Dave Chinner <david@fromorbit.com>
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
 Acked-by: Dave Chinner <david@fromorbit.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/vfs.c b/fs/nfsd/vfs.c
-index f0bca0e87d0c..82cf80dde5c7 100644
+index 2ba29941f210..b04c2fc64c01 100644
 --- a/fs/nfsd/vfs.c
 +++ b/fs/nfsd/vfs.c
-@@ -280,19 +280,25 @@ nfsd_lookup(struct svc_rqst *rqstp, struct svc_fh *fhp, const char *name,
+@@ -307,19 +307,25 @@ nfsd_lookup(struct svc_rqst *rqstp, struct svc_fh *fhp, const char *name,
   * Commit metadata changes to stable storage.
   */
  static int
@@ -48,7 +49,7 @@ index f0bca0e87d0c..82cf80dde5c7 100644
  /*
   * Go over the attributes and take care of the small differences between
   * NFS semantics and what Linux expects.
-@@ -537,6 +543,9 @@ __be32 nfsd4_clone_file_range(struct file *src, u64 src_pos, struct file *dst,
+@@ -564,6 +570,9 @@ __be32 nfsd4_clone_file_range(struct file *src, u64 src_pos, struct file *dst,
  	if (sync) {
  		loff_t dst_end = count ? dst_pos + count - 1 : LLONG_MAX;
  		int status = vfs_fsync_range(dst, dst_pos, dst_end, 0);

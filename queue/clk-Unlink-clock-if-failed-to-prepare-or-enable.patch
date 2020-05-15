@@ -1,4 +1,4 @@
-From 018d4671b9bbd4a5c55cf6eab3e1dbc70a50b66e Mon Sep 17 00:00:00 2001
+From 5aa3f60d2e649df16c369c7e623ca2978d84724e Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Tue, 5 May 2020 15:09:53 +0100
 Subject: [PATCH] clk: Unlink clock if failed to prepare or enable
@@ -20,12 +20,13 @@ Cc: Stephen Boyd <sboyd@kernel.org>
 Cc: Michael Turquette <mturquette@baylibre.com>
 Link: https://lkml.kernel.org/r/20200505140953.409430-1-maz@kernel.org
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index 39c59f063aa0..2dfb30b963c4 100644
+index 37f1584e12c3..0ae52b9309e8 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -3519,6 +3519,9 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3388,6 +3388,9 @@ static int __clk_core_init(struct clk_core *core)
  out:
  	clk_pm_runtime_put(core);
  unlock:

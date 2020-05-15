@@ -1,4 +1,4 @@
-From f6f13c125e05603f68f5bf31f045b95e6d493598 Mon Sep 17 00:00:00 2001
+From afeed24d8e66a49eec9d89241e54b95784546c41 Mon Sep 17 00:00:00 2001
 From: Haiyang Zhang <haiyangz@microsoft.com>
 Date: Fri, 21 Feb 2020 08:32:18 -0800
 Subject: [PATCH] hv_netvsc: Fix unwanted wakeup in netvsc_attach()
@@ -23,9 +23,10 @@ the NIC is ready to be attached or registered.
 Fixes: 7b2ee50c0cd5 ("hv_netvsc: common detach logic")
 Signed-off-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/netvsc.c b/drivers/net/hyperv/netvsc.c
-index ae3f3084c2ed..1b320bcf150a 100644
+index d22a36fc7a7c..7745febdac73 100644
 --- a/drivers/net/hyperv/netvsc.c
 +++ b/drivers/net/hyperv/netvsc.c
 @@ -99,7 +99,7 @@ static struct netvsc_device *alloc_net_device(void)
@@ -38,10 +39,10 @@ index ae3f3084c2ed..1b320bcf150a 100644
  	net_device->max_pkt = RNDIS_MAX_PKT_DEFAULT;
  	net_device->pkt_align = RNDIS_PKT_ALIGN_DEFAULT;
 diff --git a/drivers/net/hyperv/netvsc_drv.c b/drivers/net/hyperv/netvsc_drv.c
-index 65e12cb07f45..2c0a24c606fc 100644
+index fb8d416f45f7..15447151ddc4 100644
 --- a/drivers/net/hyperv/netvsc_drv.c
 +++ b/drivers/net/hyperv/netvsc_drv.c
-@@ -1068,6 +1068,7 @@ static int netvsc_attach(struct net_device *ndev,
+@@ -973,6 +973,7 @@ static int netvsc_attach(struct net_device *ndev,
  	}
  
  	/* In any case device is now ready */
@@ -49,7 +50,7 @@ index 65e12cb07f45..2c0a24c606fc 100644
  	netif_device_attach(ndev);
  
  	/* Note: enable and attach happen when sub-channels setup */
-@@ -2476,6 +2477,8 @@ static int netvsc_probe(struct hv_device *dev,
+@@ -2332,6 +2333,8 @@ static int netvsc_probe(struct hv_device *dev,
  	else
  		net->max_mtu = ETH_DATA_LEN;
  

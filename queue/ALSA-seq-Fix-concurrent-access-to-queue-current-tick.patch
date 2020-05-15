@@ -1,4 +1,4 @@
-From dc7497795e014d84699c3b8809ed6df35352dd74 Mon Sep 17 00:00:00 2001
+From 321f9da006d5447113985ab4f07f419623012014 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Fri, 14 Feb 2020 12:13:15 +0100
 Subject: [PATCH] ALSA: seq: Fix concurrent access to queue current tick/time
@@ -24,6 +24,7 @@ spinlock for the concurrency, too.
 Reported-by: syzbot+fd5e0eaa1a32999173b2@syzkaller.appspotmail.com
 Link: https://lore.kernel.org/r/20200214111316.26939-3-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/seq/seq_clientmgr.c b/sound/core/seq/seq_clientmgr.c
 index 6d9592f0ae1d..cc93157fa950 100644
@@ -83,10 +84,10 @@ index 20c552cf8398..71a6ea62c3be 100644
  			break;
  		snd_seq_dispatch_event(cell, atomic, hop);
 diff --git a/sound/core/seq/seq_timer.c b/sound/core/seq/seq_timer.c
-index be59b59c9be4..1645e4142e30 100644
+index 3bc6095df44d..0b43fc5fe349 100644
 --- a/sound/core/seq/seq_timer.c
 +++ b/sound/core/seq/seq_timer.c
-@@ -428,14 +428,15 @@ int snd_seq_timer_continue(struct snd_seq_timer *tmr)
+@@ -422,14 +422,15 @@ int snd_seq_timer_continue(struct snd_seq_timer *tmr)
  }
  
  /* return current 'real' time. use timeofday() to get better granularity. */
@@ -104,7 +105,7 @@ index be59b59c9be4..1645e4142e30 100644
  		struct timespec64 tm;
  
  		ktime_get_ts64(&tm);
-@@ -452,7 +453,13 @@ snd_seq_real_time_t snd_seq_timer_get_cur_time(struct snd_seq_timer *tmr)
+@@ -446,7 +447,13 @@ snd_seq_real_time_t snd_seq_timer_get_cur_time(struct snd_seq_timer *tmr)
   high PPQ values) */
  snd_seq_tick_time_t snd_seq_timer_get_cur_tick(struct snd_seq_timer *tmr)
  {

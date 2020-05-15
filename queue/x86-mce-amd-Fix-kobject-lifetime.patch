@@ -1,4 +1,4 @@
-From 51dede9c05df2b78acd6dcf6a17d21f0877d2d7b Mon Sep 17 00:00:00 2001
+From e9307529650373a01202580c30718951ae989004 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Thu, 13 Feb 2020 19:01:34 +0100
 Subject: [PATCH] x86/mce/amd: Fix kobject lifetime
@@ -31,12 +31,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200214082801.13836-1-bp@alien8.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/mce/amd.c b/arch/x86/kernel/cpu/mce/amd.c
-index e7313e5c497c..52de616a8065 100644
+index 740d95ea05d2..f1c845416790 100644
 --- a/arch/x86/kernel/cpu/mce/amd.c
 +++ b/arch/x86/kernel/cpu/mce/amd.c
-@@ -1163,9 +1163,12 @@ static const struct sysfs_ops threshold_ops = {
+@@ -1159,9 +1159,12 @@ static const struct sysfs_ops threshold_ops = {
  	.store			= store,
  };
  
@@ -49,7 +50,7 @@ index e7313e5c497c..52de616a8065 100644
  };
  
  static const char *get_name(unsigned int bank, struct threshold_block *b)
-@@ -1367,8 +1370,12 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
+@@ -1363,8 +1366,12 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
  	return err;
  }
  
@@ -64,7 +65,7 @@ index e7313e5c497c..52de616a8065 100644
  {
  	struct threshold_block *pos = NULL;
  	struct threshold_block *tmp = NULL;
-@@ -1378,13 +1385,11 @@ static void deallocate_threshold_block(unsigned int cpu,
+@@ -1374,13 +1381,11 @@ static void deallocate_threshold_block(unsigned int cpu,
  		return;
  
  	list_for_each_entry_safe(pos, tmp, &head->blocks->miscj, miscj) {

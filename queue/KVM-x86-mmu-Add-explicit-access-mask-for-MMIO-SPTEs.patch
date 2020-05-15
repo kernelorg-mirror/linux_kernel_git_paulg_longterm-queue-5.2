@@ -1,4 +1,4 @@
-From 0d8851a6941bb54e3dfc847ee569fcca4bbef1fc Mon Sep 17 00:00:00 2001
+From 56b8fd24f63151d3c294dfd8e800bb8d0d10fc9f Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Thu, 1 Aug 2019 13:35:22 -0700
 Subject: [PATCH] KVM: x86/mmu: Add explicit access mask for MMIO SPTEs
@@ -37,12 +37,13 @@ Fixes: ce88decffd17 ("KVM: MMU: mmio page fault support")
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 [PG: use older x86 file path for v5.2.x code base.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
-index 8614dae82270..da4f08252d47 100644
+index d80af60cffba..5a5b831360f5 100644
 --- a/arch/x86/kvm/mmu.c
 +++ b/arch/x86/kvm/mmu.c
-@@ -242,6 +242,7 @@ static u64 __read_mostly shadow_accessed_mask;
+@@ -237,6 +237,7 @@ static u64 __read_mostly shadow_accessed_mask;
  static u64 __read_mostly shadow_dirty_mask;
  static u64 __read_mostly shadow_mmio_mask;
  static u64 __read_mostly shadow_mmio_value;
@@ -50,7 +51,7 @@ index 8614dae82270..da4f08252d47 100644
  static u64 __read_mostly shadow_present_mask;
  static u64 __read_mostly shadow_me_mask;
  
-@@ -323,11 +324,13 @@ static void kvm_flush_remote_tlbs_with_address(struct kvm *kvm,
+@@ -318,11 +319,13 @@ static void kvm_flush_remote_tlbs_with_address(struct kvm *kvm,
  	kvm_flush_remote_tlbs_with_range(kvm, &range);
  }
  
@@ -65,7 +66,7 @@ index 8614dae82270..da4f08252d47 100644
  }
  EXPORT_SYMBOL_GPL(kvm_mmu_set_mmio_spte_mask);
  
-@@ -418,7 +421,7 @@ static void mark_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, u64 gfn,
+@@ -413,7 +416,7 @@ static void mark_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, u64 gfn,
  	u64 mask = generation_mmio_spte_mask(gen);
  	u64 gpa = gfn << PAGE_SHIFT;
  
@@ -74,7 +75,7 @@ index 8614dae82270..da4f08252d47 100644
  	mask |= shadow_mmio_value | access;
  	mask |= gpa | shadow_nonpresent_or_rsvd_mask;
  	mask |= (gpa & shadow_nonpresent_or_rsvd_mask)
-@@ -445,8 +448,7 @@ static gfn_t get_mmio_spte_gfn(u64 spte)
+@@ -440,8 +443,7 @@ static gfn_t get_mmio_spte_gfn(u64 spte)
  
  static unsigned get_mmio_spte_access(u64 spte)
  {
@@ -84,7 +85,7 @@ index 8614dae82270..da4f08252d47 100644
  }
  
  static bool set_mmio_spte(struct kvm_vcpu *vcpu, u64 *sptep, gfn_t gfn,
-@@ -3389,7 +3391,8 @@ static bool handle_abnormal_pfn(struct kvm_vcpu *vcpu, gva_t gva, gfn_t gfn,
+@@ -3384,7 +3386,8 @@ static bool handle_abnormal_pfn(struct kvm_vcpu *vcpu, gva_t gva, gfn_t gfn,
  	}
  
  	if (unlikely(is_noslot_pfn(pfn)))
@@ -95,10 +96,10 @@ index 8614dae82270..da4f08252d47 100644
  	return false;
  }
 diff --git a/arch/x86/kvm/mmu.h b/arch/x86/kvm/mmu.h
-index 4610230ddaea..d55674f44a18 100644
+index 87185302a53d..c3fa8e77a1e7 100644
 --- a/arch/x86/kvm/mmu.h
 +++ b/arch/x86/kvm/mmu.h
-@@ -51,7 +51,7 @@ static inline u64 rsvd_bits(int s, int e)
+@@ -56,7 +56,7 @@ static inline u64 rsvd_bits(int s, int e)
  	return ((1ULL << (e - s + 1)) - 1) << s;
  }
  

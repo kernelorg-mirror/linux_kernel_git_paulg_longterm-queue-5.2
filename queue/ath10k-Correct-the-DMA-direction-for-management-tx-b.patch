@@ -1,4 +1,4 @@
-From 6ba8b3b6bd772f575f7736c8fd893c6981fcce16 Mon Sep 17 00:00:00 2001
+From e363d09ac8b915ebafb538d50655bf9f8b2db178 Mon Sep 17 00:00:00 2001
 From: Rakesh Pillai <pillair@codeaurora.org>
 Date: Tue, 21 Jan 2020 12:42:28 +0530
 Subject: [PATCH] ath10k: Correct the DMA direction for management tx buffers
@@ -32,12 +32,13 @@ Tested FW: WLAN.HL.3.1-00784-QCAHLSWMTPLZ-1
 Fixes: dc405152bb6 ("ath10k: handle mgmt tx completion event")
 Signed-off-by: Rakesh Pillai <pillair@codeaurora.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/wmi.c b/drivers/net/wireless/ath/ath10k/wmi.c
-index 13f7531d945d..61885d4d662c 100644
+index 98a90e49d666..7e1bef34ba19 100644
 --- a/drivers/net/wireless/ath/ath10k/wmi.c
 +++ b/drivers/net/wireless/ath/ath10k/wmi.c
-@@ -9490,7 +9490,7 @@ static int ath10k_wmi_mgmt_tx_clean_up_pending(int msdu_id, void *ptr,
+@@ -9397,7 +9397,7 @@ static int ath10k_wmi_mgmt_tx_clean_up_pending(int msdu_id, void *ptr,
  
  	msdu = pkt_addr->vaddr;
  	dma_unmap_single(ar->dev, pkt_addr->paddr,

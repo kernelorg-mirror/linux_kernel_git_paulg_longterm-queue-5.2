@@ -1,4 +1,4 @@
-From b0177aca7aea7e8917d4e463334b51facb293d02 Mon Sep 17 00:00:00 2001
+From e1d3f34c7644d993f0a3dbc811301b64520730ad Mon Sep 17 00:00:00 2001
 From: Michael Walle <michael@walle.cc>
 Date: Tue, 14 Jan 2020 16:46:13 +0100
 Subject: [PATCH] spi: spi-fsl-qspi: Ensure width is respected in spi-mem
@@ -17,12 +17,13 @@ Fixes: 84d043185dbe ("spi: Add a driver for the Freescale/NXP QuadSPI controller
 Signed-off-by: Michael Walle <michael@walle.cc>
 Link: https://lore.kernel.org/r/20200114154613.8195-1-michael@walle.cc
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-fsl-qspi.c b/drivers/spi/spi-fsl-qspi.c
-index 79b1558b74b8..e8a499cd1f13 100644
+index 609e10aa2535..e1cf5a711c9d 100644
 --- a/drivers/spi/spi-fsl-qspi.c
 +++ b/drivers/spi/spi-fsl-qspi.c
-@@ -410,7 +410,7 @@ static bool fsl_qspi_supports_op(struct spi_mem *mem,
+@@ -398,7 +398,7 @@ static bool fsl_qspi_supports_op(struct spi_mem *mem,
  	    op->data.nbytes > q->devtype_data->txfifo)
  		return false;
  

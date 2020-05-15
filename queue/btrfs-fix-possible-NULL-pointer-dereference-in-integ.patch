@@ -1,4 +1,4 @@
-From 3dbd351df42109902fbcebf27104149226a4fcd9 Mon Sep 17 00:00:00 2001
+From e3471db97a893925e1d5d55deeba59ea337ce70f Mon Sep 17 00:00:00 2001
 From: Johannes Thumshirn <jth@kernel.org>
 Date: Thu, 5 Dec 2019 14:19:57 +0100
 Subject: [PATCH] btrfs: fix possible NULL-pointer dereference in integrity
@@ -19,9 +19,10 @@ Bugzilla: https://bugzilla.kernel.org/show_bug.cgi?id=205003
 Signed-off-by: Johannes Thumshirn <jth@kernel.org>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/check-integrity.c b/fs/btrfs/check-integrity.c
-index 0b52ab4cb964..72c70f59fc60 100644
+index b0c8094528d1..3d2e2fdbdfb6 100644
 --- a/fs/btrfs/check-integrity.c
 +++ b/fs/btrfs/check-integrity.c
 @@ -629,7 +629,6 @@ static struct btrfsic_dev_state *btrfsic_dev_state_hashtable_lookup(dev_t dev,

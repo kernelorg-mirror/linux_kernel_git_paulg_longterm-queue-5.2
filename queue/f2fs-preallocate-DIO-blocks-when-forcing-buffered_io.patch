@@ -1,4 +1,4 @@
-From 47501f87c61ad2aa234add63e1ae231521dbc3f5 Mon Sep 17 00:00:00 2001
+From 643fe10a17ad7446124bc284eb270ee216d9395a Mon Sep 17 00:00:00 2001
 From: Jaegeuk Kim <jaegeuk@kernel.org>
 Date: Tue, 26 Nov 2019 15:01:42 -0800
 Subject: [PATCH] f2fs: preallocate DIO blocks when forcing buffered_io
@@ -31,12 +31,13 @@ Tested-by: Shin'ichiro Kawasaki <shinichiro.kawasaki@wdc.com>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Reviewed-by: Javier González <javier@javigon.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/data.c b/fs/f2fs/data.c
-index a034cd0ce021..fc40a72f7827 100644
+index bc3454b04337..facfcdbb8355 100644
 --- a/fs/f2fs/data.c
 +++ b/fs/f2fs/data.c
-@@ -1180,19 +1180,6 @@ int f2fs_preallocate_blocks(struct kiocb *iocb, struct iov_iter *from)
+@@ -949,19 +949,6 @@ int f2fs_preallocate_blocks(struct kiocb *iocb, struct iov_iter *from)
  	int err = 0;
  	bool direct_io = iocb->ki_flags & IOCB_DIRECT;
  
@@ -57,10 +58,10 @@ index a034cd0ce021..fc40a72f7827 100644
  	map.m_len = F2FS_BYTES_TO_BLK(iocb->ki_pos + iov_iter_count(from));
  	if (map.m_len > map.m_lblk)
 diff --git a/fs/f2fs/file.c b/fs/f2fs/file.c
-index 85af112e868d..e7fcbd8c23f4 100644
+index 579d51fb5164..3d4ec1615bfa 100644
 --- a/fs/f2fs/file.c
 +++ b/fs/f2fs/file.c
-@@ -3389,18 +3389,41 @@ static ssize_t f2fs_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
+@@ -3084,18 +3084,41 @@ static ssize_t f2fs_file_write_iter(struct kiocb *iocb, struct iov_iter *from)
  				ret = -EAGAIN;
  				goto out;
  			}

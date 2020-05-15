@@ -1,4 +1,4 @@
-From afecdb376bd81d7e16578f0cfe82a1aec7ae18f3 Mon Sep 17 00:00:00 2001
+From f0def145fef650da4e812d4309708e10ae7f0974 Mon Sep 17 00:00:00 2001
 From: Benjamin Poirier <bpoirier@cumulusnetworks.com>
 Date: Wed, 12 Feb 2020 10:41:07 +0900
 Subject: [PATCH] ipv6: Fix nlmsg_flags when splitting a multipath route
@@ -30,12 +30,13 @@ Signed-off-by: Benjamin Poirier <bpoirier@cumulusnetworks.com>
 Reviewed-by: Michal Kubecek <mkubecek@suse.cz>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/route.c b/net/ipv6/route.c
-index 4fbdc60b4e07..2931224b674e 100644
+index 32ea5042dd50..39efc63d51d4 100644
 --- a/net/ipv6/route.c
 +++ b/net/ipv6/route.c
-@@ -5198,6 +5198,7 @@ static int ip6_route_multipath_add(struct fib6_config *cfg,
+@@ -4559,6 +4559,7 @@ static int ip6_route_multipath_add(struct fib6_config *cfg,
  		 */
  		cfg->fc_nlinfo.nlh->nlmsg_flags &= ~(NLM_F_EXCL |
  						     NLM_F_REPLACE);

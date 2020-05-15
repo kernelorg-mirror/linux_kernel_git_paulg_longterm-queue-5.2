@@ -1,4 +1,4 @@
-From c724417baf162bd3e035659e22cdf990cfb0d917 Mon Sep 17 00:00:00 2001
+From bba005403bd2274ce60c099d9dbd5be1d7ed13e6 Mon Sep 17 00:00:00 2001
 From: Jack Pham <jackp@codeaurora.org>
 Date: Thu, 30 Jan 2020 19:10:35 -0800
 Subject: [PATCH] usb: gadget: composite: Fix bMaxPower for SuperSpeedPlus
@@ -15,9 +15,10 @@ Replace the switch with a simple if/else.
 Fixes: eae5820b852f ("usb: gadget: composite: Write SuperSpeedPlus config descriptors")
 Signed-off-by: Jack Pham <jackp@codeaurora.org>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/composite.c b/drivers/usb/gadget/composite.c
-index 3b4f67000315..cd303a3ea680 100644
+index 33115e19756c..fea7c7e0143f 100644
 --- a/drivers/usb/gadget/composite.c
 +++ b/drivers/usb/gadget/composite.c
 @@ -437,12 +437,10 @@ static u8 encode_bMaxPower(enum usb_device_speed speed,

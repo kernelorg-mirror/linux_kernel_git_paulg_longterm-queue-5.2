@@ -1,4 +1,4 @@
-From 9515743bfb39c61aaf3d4f3219a645c8d1fe9a0e Mon Sep 17 00:00:00 2001
+From 1e640c6de543ad3457b7df736d7583b446a76d0c Mon Sep 17 00:00:00 2001
 From: Bijan Mottahedeh <bijan.mottahedeh@oracle.com>
 Date: Wed, 26 Feb 2020 18:53:43 -0800
 Subject: [PATCH] nvme-pci: Hold cq_poll_lock while completing CQEs
@@ -15,12 +15,13 @@ Signed-off-by: Bijan Mottahedeh <bijan.mottahedeh@oracle.com>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Jens Axboe <axboe@kernel.dk>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/pci.c b/drivers/nvme/host/pci.c
-index ace4dd9e953c..d3f23d6254e4 100644
+index 18c0588c5cd8..27eabb53cd00 100644
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -1078,9 +1078,9 @@ static int nvme_poll(struct blk_mq_hw_ctx *hctx)
+@@ -1097,9 +1097,9 @@ static int nvme_poll(struct blk_mq_hw_ctx *hctx)
  
  	spin_lock(&nvmeq->cq_poll_lock);
  	found = nvme_process_cq(nvmeq, &start, &end, -1);

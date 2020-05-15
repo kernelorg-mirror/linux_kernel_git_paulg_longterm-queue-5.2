@@ -1,4 +1,4 @@
-From 303d0403b8c25e994e4a6e45389e173cf8706fb5 Mon Sep 17 00:00:00 2001
+From 486722ec5964283c5e0d0340a96846a61b677692 Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Wed, 19 Feb 2020 14:16:32 -0500
 Subject: [PATCH] udp: rehash on disconnect
@@ -33,12 +33,13 @@ Reported-by: Pavel Roskin <plroskin@gmail.com>
 Signed-off-by: Willem de Bruijn <willemb@google.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/udp.c b/net/ipv4/udp.c
-index db76b9609299..08a41f1e1cd2 100644
+index 6fe14862e55b..6455e0875fa2 100644
 --- a/net/ipv4/udp.c
 +++ b/net/ipv4/udp.c
-@@ -1857,8 +1857,12 @@ int __udp_disconnect(struct sock *sk, int flags)
+@@ -1851,8 +1851,12 @@ int __udp_disconnect(struct sock *sk, int flags)
  	inet->inet_dport = 0;
  	sock_rps_reset_rxhash(sk);
  	sk->sk_bound_dev_if = 0;

@@ -1,4 +1,4 @@
-From e404b8c7cfb31654c9024d497cec58a501501692 Mon Sep 17 00:00:00 2001
+From 71500732f5fb13df306a61800ff1690481c30f68 Mon Sep 17 00:00:00 2001
 From: Benjamin Poirier <bpoirier@cumulusnetworks.com>
 Date: Wed, 12 Feb 2020 10:41:06 +0900
 Subject: [PATCH] ipv6: Fix route replacement with dev-only route
@@ -26,12 +26,13 @@ Fixes: 27596472473a ("ipv6: fix ECMP route replacement")
 Signed-off-by: Benjamin Poirier <bpoirier@cumulusnetworks.com>
 Reviewed-by: Michal Kubecek <mkubecek@suse.cz>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/ip6_fib.c b/net/ipv6/ip6_fib.c
-index 58fbde244381..72abf892302f 100644
+index 455f1292e479..457956468618 100644
 --- a/net/ipv6/ip6_fib.c
 +++ b/net/ipv6/ip6_fib.c
-@@ -1102,8 +1102,7 @@ static int fib6_add_rt2node(struct fib6_node *fn, struct fib6_info *rt,
+@@ -1004,8 +1004,7 @@ static int fib6_add_rt2node(struct fib6_node *fn, struct fib6_info *rt,
  					found++;
  					break;
  				}
@@ -41,7 +42,7 @@ index 58fbde244381..72abf892302f 100644
  				goto next_iter;
  			}
  
-@@ -1146,7 +1145,9 @@ static int fib6_add_rt2node(struct fib6_node *fn, struct fib6_info *rt,
+@@ -1048,7 +1047,9 @@ static int fib6_add_rt2node(struct fib6_node *fn, struct fib6_info *rt,
  	}
  
  	if (fallback_ins && !found) {
@@ -53,10 +54,10 @@ index 58fbde244381..72abf892302f 100644
  		iter = rcu_dereference_protected(*ins,
  				    lockdep_is_held(&rt->fib6_table->tb6_lock));
 diff --git a/tools/testing/selftests/net/fib_tests.sh b/tools/testing/selftests/net/fib_tests.sh
-index 6dd403103800..60273f1bc7d9 100755
+index 19f04cfac48a..6944212e3712 100755
 --- a/tools/testing/selftests/net/fib_tests.sh
 +++ b/tools/testing/selftests/net/fib_tests.sh
-@@ -910,6 +910,12 @@ ipv6_rt_replace_mpath()
+@@ -884,6 +884,12 @@ ipv6_rt_replace_mpath()
  	check_route6 "2001:db8:104::/64 via 2001:db8:101::3 dev veth1 metric 1024"
  	log_test $? 0 "Multipath with single path via multipath attribute"
  

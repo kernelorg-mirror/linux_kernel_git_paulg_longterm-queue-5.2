@@ -1,4 +1,4 @@
-From 96222d53842dfe54869ec4e1b9d4856daf9105a2 Mon Sep 17 00:00:00 2001
+From a12f677f5a36761fc3f6df8fbbdab16b6deeaa49 Mon Sep 17 00:00:00 2001
 From: Jeff Moyer <jmoyer@redhat.com>
 Date: Wed, 5 Feb 2020 14:15:58 -0500
 Subject: [PATCH] dax: pass NOWAIT flag to iomap_apply
@@ -17,12 +17,13 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/x49r1z86e1d.fsf@segfault.boston.devel.redhat.com
 Signed-off-by: Dan Williams <dan.j.williams@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/dax.c b/fs/dax.c
-index 1a64c19de0ad..35da144375a0 100644
+index 36538f5ecc31..aaa16945ef8a 100644
 --- a/fs/dax.c
 +++ b/fs/dax.c
-@@ -1201,6 +1201,9 @@ dax_iomap_rw(struct kiocb *iocb, struct iov_iter *iter,
+@@ -1208,6 +1208,9 @@ dax_iomap_rw(struct kiocb *iocb, struct iov_iter *iter,
  		lockdep_assert_held(&inode->i_rwsem);
  	}
  

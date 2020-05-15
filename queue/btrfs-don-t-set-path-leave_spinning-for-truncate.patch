@@ -1,4 +1,4 @@
-From 52e29e331070cd7d52a64cbf1b0958212a340e28 Mon Sep 17 00:00:00 2001
+From 657a3193242473ff29a4850de32470a854e78cc5 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 17 Jan 2020 09:02:20 -0500
 Subject: [PATCH] btrfs: don't set path->leave_spinning for truncate
@@ -51,12 +51,13 @@ Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 [ add note ]
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 7d26b4bfb2c6..36deef69f847 100644
+index f48f204b4353..dc92c6f1eb04 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -4142,7 +4142,6 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4718,7 +4718,6 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		goto out;
  	}
  
@@ -64,7 +65,7 @@ index 7d26b4bfb2c6..36deef69f847 100644
  	ret = btrfs_search_slot(trans, root, &key, path, -1, 1);
  	if (ret < 0)
  		goto out;
-@@ -4294,7 +4293,6 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4870,7 +4869,6 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		     root == fs_info->tree_root)) {
  			struct btrfs_ref ref = { 0 };
  

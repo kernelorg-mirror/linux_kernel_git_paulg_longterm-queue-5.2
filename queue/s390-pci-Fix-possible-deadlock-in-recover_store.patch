@@ -1,4 +1,4 @@
-From 576c75e36c689bec6a940e807bae27291ab0c0de Mon Sep 17 00:00:00 2001
+From 0c1d2bc479785f73f7553ae63b011aa9506e977a Mon Sep 17 00:00:00 2001
 From: Niklas Schnelle <schnelle@linux.ibm.com>
 Date: Thu, 19 Dec 2019 09:16:59 +0100
 Subject: [PATCH] s390/pci: Fix possible deadlock in recover_store()
@@ -119,9 +119,10 @@ that fixed a potential deadlock on removing a SCSI device via sysfs.
 Signed-off-by: Niklas Schnelle <schnelle@linux.ibm.com>
 Reviewed-by: Peter Oberparleiter <oberpar@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/pci/pci_sysfs.c b/arch/s390/pci/pci_sysfs.c
-index a433ba01a317..215f17437a4f 100644
+index 430c14b006d1..0e11fc023fe7 100644
 --- a/arch/s390/pci/pci_sysfs.c
 +++ b/arch/s390/pci/pci_sysfs.c
 @@ -13,6 +13,8 @@
@@ -133,7 +134,7 @@ index a433ba01a317..215f17437a4f 100644
  #include <asm/sclp.h>
  
  #define zpci_attr(name, fmt, member)					\
-@@ -49,31 +51,50 @@ static DEVICE_ATTR_RO(mio_enabled);
+@@ -40,31 +42,50 @@ zpci_attr(segment3, "0x%02x\n", pfip[3]);
  static ssize_t recover_store(struct device *dev, struct device_attribute *attr,
  			     const char *buf, size_t count)
  {

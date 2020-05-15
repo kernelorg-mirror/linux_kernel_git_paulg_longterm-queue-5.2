@@ -1,4 +1,4 @@
-From 44eeb081b8630bb3ad3cd381d1ae1831463e48bb Mon Sep 17 00:00:00 2001
+From dfff699f222db6c9563a395d266abb35e113bbe0 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Tue, 18 Feb 2020 10:14:09 +0100
 Subject: [PATCH] ALSA: hda: Use scnprintf() for printing texts for
@@ -17,9 +17,10 @@ written size unlike snprintf().
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200218091409.27162-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/hda/hdmi_chmap.c b/sound/hda/hdmi_chmap.c
-index 5fd6d575e123..aad5c4bf4d34 100644
+index 886cb7811bd6..2efee794cac6 100644
 --- a/sound/hda/hdmi_chmap.c
 +++ b/sound/hda/hdmi_chmap.c
 @@ -250,7 +250,7 @@ void snd_hdac_print_channel_allocation(int spk_alloc, char *buf, int buflen)
@@ -32,10 +33,10 @@ index 5fd6d575e123..aad5c4bf4d34 100644
  	}
  	buf[j] = '\0';	/* necessary when j == 0 */
 diff --git a/sound/pci/hda/hda_codec.c b/sound/pci/hda/hda_codec.c
-index 5dc42f932739..53e7732ef752 100644
+index c2a6554c9877..b1ecefe8e713 100644
 --- a/sound/pci/hda/hda_codec.c
 +++ b/sound/pci/hda/hda_codec.c
-@@ -4022,7 +4022,7 @@ void snd_print_pcm_bits(int pcm, char *buf, int buflen)
+@@ -4019,7 +4019,7 @@ void snd_print_pcm_bits(int pcm, char *buf, int buflen)
  
  	for (i = 0, j = 0; i < ARRAY_SIZE(bits); i++)
  		if (pcm & (AC_SUPPCM_BITS_8 << i))
@@ -45,7 +46,7 @@ index 5dc42f932739..53e7732ef752 100644
  	buf[j] = '\0'; /* necessary when j == 0 */
  }
 diff --git a/sound/pci/hda/hda_eld.c b/sound/pci/hda/hda_eld.c
-index bb46c89b7f63..136477ed46ae 100644
+index d081fb2880a0..82cf1da2ff12 100644
 --- a/sound/pci/hda/hda_eld.c
 +++ b/sound/pci/hda/hda_eld.c
 @@ -360,7 +360,7 @@ static void hdmi_print_pcm_rates(int pcm, char *buf, int buflen)
@@ -58,7 +59,7 @@ index bb46c89b7f63..136477ed46ae 100644
  
  	buf[j] = '\0'; /* necessary when j == 0 */
 diff --git a/sound/pci/hda/hda_sysfs.c b/sound/pci/hda/hda_sysfs.c
-index 0607ed5d1959..eb8ec109d7ad 100644
+index fcc34417cbce..6dbe99131bc4 100644
 --- a/sound/pci/hda/hda_sysfs.c
 +++ b/sound/pci/hda/hda_sysfs.c
 @@ -222,7 +222,7 @@ static ssize_t init_verbs_show(struct device *dev,

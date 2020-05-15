@@ -1,4 +1,4 @@
-From c37243579d6c881c575dcfb54cf31c9ded88f946 Mon Sep 17 00:00:00 2001
+From ba1451f397ac1223dee3de911fd9be0759a10eb2 Mon Sep 17 00:00:00 2001
 From: Alex Deucher <alexander.deucher@amd.com>
 Date: Tue, 28 Jan 2020 14:39:45 -0500
 Subject: [PATCH] drm/amdgpu/display: handle multiple numbers of fclks in
@@ -14,12 +14,13 @@ v2: add assert for at least one level
 Bug: https://gitlab.freedesktop.org/drm/amd/issues/963
 Reviewed-by: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/calcs/dcn_calcs.c b/drivers/gpu/drm/amd/display/dc/calcs/dcn_calcs.c
-index a27d84ca15a5..1a37550731de 100644
+index 1b4b51657f5e..78c4bc573c69 100644
 --- a/drivers/gpu/drm/amd/display/dc/calcs/dcn_calcs.c
 +++ b/drivers/gpu/drm/amd/display/dc/calcs/dcn_calcs.c
-@@ -1435,6 +1435,7 @@ void dcn_bw_update_from_pplib(struct dc *dc)
+@@ -1375,6 +1375,7 @@ void dcn_bw_update_from_pplib(struct dc *dc)
  	struct dc_context *ctx = dc->ctx;
  	struct dm_pp_clock_levels_with_voltage fclks = {0}, dcfclks = {0};
  	bool res;
@@ -27,7 +28,7 @@ index a27d84ca15a5..1a37550731de 100644
  
  	/* TODO: This is not the proper way to obtain fabric_and_dram_bandwidth, should be min(fclk, memclk) */
  	res = dm_pp_get_clock_levels_by_type_with_voltage(
-@@ -1446,17 +1447,28 @@ void dcn_bw_update_from_pplib(struct dc *dc)
+@@ -1386,17 +1387,28 @@ void dcn_bw_update_from_pplib(struct dc *dc)
  		res = verify_clock_values(&fclks);
  
  	if (res) {

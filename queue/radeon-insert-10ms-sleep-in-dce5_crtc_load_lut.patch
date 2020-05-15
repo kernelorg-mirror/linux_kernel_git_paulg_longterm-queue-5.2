@@ -1,4 +1,4 @@
-From ec3d65082d7dabad6fa8f66a8ef166f2d522d6b2 Mon Sep 17 00:00:00 2001
+From 6e96a8827f29b0a271e329514df348aeb93f309b Mon Sep 17 00:00:00 2001
 From: Daniel Vetter <daniel.vetter@ffwll.ch>
 Date: Tue, 28 Jan 2020 17:09:52 +0100
 Subject: [PATCH] radeon: insert 10ms sleep in dce5_crtc_load_lut
@@ -28,12 +28,13 @@ Cc: Michel Dänzer <michel.daenzer@amd.com>
 References: https://bugzilla.kernel.org/show_bug.cgi?id=198123
 Signed-off-by: Daniel Vetter <daniel.vetter@intel.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/radeon/radeon_display.c b/drivers/gpu/drm/radeon/radeon_display.c
-index 856526cb2caf..82fa7ab6d35c 100644
+index 433df7036f96..68743c78b486 100644
 --- a/drivers/gpu/drm/radeon/radeon_display.c
 +++ b/drivers/gpu/drm/radeon/radeon_display.c
-@@ -127,6 +127,8 @@ static void dce5_crtc_load_lut(struct drm_crtc *crtc)
+@@ -122,6 +122,8 @@ static void dce5_crtc_load_lut(struct drm_crtc *crtc)
  
  	DRM_DEBUG_KMS("%d\n", radeon_crtc->crtc_id);
  

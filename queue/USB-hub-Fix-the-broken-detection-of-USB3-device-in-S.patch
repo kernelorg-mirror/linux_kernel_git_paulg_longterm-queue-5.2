@@ -1,4 +1,4 @@
-From 1208f9e1d758c991b0a46a1bd60c616b906bbe27 Mon Sep 17 00:00:00 2001
+From b55f2120ee86aa5e99674cc1c7b54502a2a6d0bd Mon Sep 17 00:00:00 2001
 From: Hardik Gajjar <hgajjar@de.adit-jv.com>
 Date: Thu, 6 Feb 2020 12:49:23 +0100
 Subject: [PATCH] USB: hub: Fix the broken detection of USB3 device in SMSC hub
@@ -43,12 +43,13 @@ Tested-by: Eugeniu Rosca <erosca@de.adit-jv.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1580989763-32291-1-git-send-email-hgajjar@de.adit-jv.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 3405b146edc9..de94fa4a4ca7 100644
+index ef3056c7e4f6..a54d0c8971e6 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -38,7 +38,9 @@
+@@ -37,7 +37,9 @@
  #include "otg_whitelist.h"
  
  #define USB_VENDOR_GENESYS_LOGIC		0x05e3
@@ -58,7 +59,7 @@ index 3405b146edc9..de94fa4a4ca7 100644
  
  #define USB_TP_TRANSMISSION_DELAY	40	/* ns */
  #define USB_TP_TRANSMISSION_DELAY_MAX	65535	/* ns */
-@@ -1731,6 +1733,10 @@ static void hub_disconnect(struct usb_interface *intf)
+@@ -1725,6 +1727,10 @@ static void hub_disconnect(struct usb_interface *intf)
  	kfree(hub->buffer);
  
  	pm_suspend_ignore_children(&intf->dev, false);
@@ -69,7 +70,7 @@ index 3405b146edc9..de94fa4a4ca7 100644
  	kref_put(&hub->kref, hub_release);
  }
  
-@@ -1863,6 +1869,11 @@ static int hub_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -1857,6 +1863,11 @@ static int hub_probe(struct usb_interface *intf, const struct usb_device_id *id)
  	if (id->driver_info & HUB_QUIRK_CHECK_PORT_AUTOSUSPEND)
  		hub->quirk_check_port_auto_suspend = 1;
  
@@ -81,7 +82,7 @@ index 3405b146edc9..de94fa4a4ca7 100644
  	if (hub_configure(hub, &desc->endpoint[0].desc) >= 0)
  		return 0;
  
-@@ -5599,6 +5610,10 @@ static void hub_event(struct work_struct *work)
+@@ -5477,6 +5488,10 @@ static void hub_event(struct work_struct *work)
  }
  
  static const struct usb_device_id hub_id_table[] = {

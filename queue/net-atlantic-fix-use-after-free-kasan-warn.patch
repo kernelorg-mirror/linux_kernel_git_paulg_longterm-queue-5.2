@@ -1,4 +1,4 @@
-From a4980919ad6a7be548d499bc5338015e1a9191c6 Mon Sep 17 00:00:00 2001
+From a7d34e782c6d125d3fbd670c9125eb20631bbe43 Mon Sep 17 00:00:00 2001
 From: Pavel Belous <pbelous@marvell.com>
 Date: Fri, 14 Feb 2020 18:44:55 +0300
 Subject: [PATCH] net: atlantic: fix use after free kasan warn
@@ -21,12 +21,13 @@ Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: Pavel Belous <pbelous@marvell.com>
 Signed-off-by: Dmitry Bogdanov <dbogdanov@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-index c85e3e29012c..263beea1859c 100644
+index 557e9a7bfd28..006d92ca7f84 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-@@ -655,10 +655,6 @@ int aq_nic_xmit(struct aq_nic_s *self, struct sk_buff *skb)
+@@ -584,10 +584,6 @@ int aq_nic_xmit(struct aq_nic_s *self, struct sk_buff *skb)
  	if (likely(frags)) {
  		err = self->aq_hw_ops->hw_ring_tx_xmit(self->aq_hw,
  						       ring, frags);
@@ -38,10 +39,10 @@ index c85e3e29012c..263beea1859c 100644
  		err = NETDEV_TX_BUSY;
  	}
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
-index 6941999ae845..bae95a618560 100644
+index e0f24580f50e..6282f89868dc 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_ring.c
-@@ -272,9 +272,12 @@ bool aq_ring_tx_clean(struct aq_ring_s *self)
+@@ -243,9 +243,12 @@ bool aq_ring_tx_clean(struct aq_ring_s *self)
  			}
  		}
  

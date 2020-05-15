@@ -1,4 +1,4 @@
-From 4babad10198fa73fe73239d02c2e99e3333f5f5c Mon Sep 17 00:00:00 2001
+From 7edcda79cbd6aa9f8d250c6665ce9d7edb710635 Mon Sep 17 00:00:00 2001
 From: David Sterba <dsterba@suse.com>
 Date: Wed, 8 Jan 2020 15:29:53 +0100
 Subject: [PATCH] btrfs: safely advance counter when looking up bio csums
@@ -27,12 +27,13 @@ WARN_ON_ONCE as well.
 Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file-item.c b/fs/btrfs/file-item.c
-index bb374042d297..c2f365662d55 100644
+index cee1cd7d2ae5..c78d58432ea3 100644
 --- a/fs/btrfs/file-item.c
 +++ b/fs/btrfs/file-item.c
-@@ -283,7 +283,8 @@ blk_status_t btrfs_lookup_bio_sums(struct inode *inode, struct bio *bio,
+@@ -269,7 +269,8 @@ static blk_status_t __btrfs_lookup_bio_sums(struct inode *inode, struct bio *bio
  		csum += count * csum_size;
  		nblocks -= count;
  next:

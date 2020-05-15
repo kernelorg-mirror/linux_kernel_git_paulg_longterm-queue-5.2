@@ -1,4 +1,4 @@
-From 0ca2c0319a7bce0e152b51b866979d62dc261e48 Mon Sep 17 00:00:00 2001
+From 79650bd0b43538c0ceed83d3ebfd64756594e5e5 Mon Sep 17 00:00:00 2001
 From: John Garry <john.garry@huawei.com>
 Date: Tue, 11 Feb 2020 00:50:17 +0800
 Subject: [PATCH] perf/smmuv3: Use platform_get_irq_optional() for wired
@@ -28,12 +28,13 @@ IRQ setup errored and the probe will fail.
 Reviewed-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/perf/arm_smmuv3_pmu.c b/drivers/perf/arm_smmuv3_pmu.c
-index d704eccc548f..f01a57e5a5f3 100644
+index f360a50e6264..a6c518a3d063 100644
 --- a/drivers/perf/arm_smmuv3_pmu.c
 +++ b/drivers/perf/arm_smmuv3_pmu.c
-@@ -771,7 +771,7 @@ static int smmu_pmu_probe(struct platform_device *pdev)
+@@ -745,7 +745,7 @@ static int smmu_pmu_probe(struct platform_device *pdev)
  		smmu_pmu->reloc_base = smmu_pmu->reg_base;
  	}
  

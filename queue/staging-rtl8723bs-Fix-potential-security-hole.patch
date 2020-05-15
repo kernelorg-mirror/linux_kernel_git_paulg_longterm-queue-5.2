@@ -1,4 +1,4 @@
-From ac33597c0c0d1d819dccfe001bcd0acef7107e7c Mon Sep 17 00:00:00 2001
+From 92d422f512a8967880c2a0a2f1fc44a45a400c0a Mon Sep 17 00:00:00 2001
 From: Larry Finger <Larry.Finger@lwfinger.net>
 Date: Mon, 10 Feb 2020 12:02:31 -0600
 Subject: [PATCH] staging: rtl8723bs: Fix potential security hole
@@ -20,12 +20,13 @@ Fixes 554c0a3abf216 ("0taging: Add rtl8723bs sdio wifi driver").
 Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
 Link: https://lore.kernel.org/r/20200210180235.21691-3-Larry.Finger@lwfinger.net
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/rtl8723bs/os_dep/ioctl_linux.c b/drivers/staging/rtl8723bs/os_dep/ioctl_linux.c
-index db6528a01229..3128766dd50e 100644
+index e3d356952875..284abcd11e62 100644
 --- a/drivers/staging/rtl8723bs/os_dep/ioctl_linux.c
 +++ b/drivers/staging/rtl8723bs/os_dep/ioctl_linux.c
-@@ -4207,7 +4207,7 @@ static int rtw_hostapd_ioctl(struct net_device *dev, struct iw_point *p)
+@@ -4232,7 +4232,7 @@ static int rtw_hostapd_ioctl(struct net_device *dev, struct iw_point *p)
  
  
  	/* if (p->length < sizeof(struct ieee_param) || !p->pointer) { */

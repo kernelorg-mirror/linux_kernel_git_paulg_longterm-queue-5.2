@@ -1,4 +1,4 @@
-From 0d1c3530e1bd38382edef72591b78e877e0edcd3 Mon Sep 17 00:00:00 2001
+From c44d51150e6c9f49d31d67636bc1f158bf0eac54 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 11 Mar 2020 22:42:28 -0700
 Subject: [PATCH] net_sched: keep alloc_hash updated after hash allocation
@@ -20,12 +20,13 @@ Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/cls_tcindex.c b/net/sched/cls_tcindex.c
-index f2cb24b6f0cf..9904299424a1 100644
+index 09b7dc5fe7e0..ab95bbe20e3d 100644
 --- a/net/sched/cls_tcindex.c
 +++ b/net/sched/cls_tcindex.c
-@@ -359,6 +359,7 @@ tcindex_set_parms(struct net *net, struct tcf_proto *tp, unsigned long base,
+@@ -357,6 +357,7 @@ tcindex_set_parms(struct net *net, struct tcf_proto *tp, unsigned long base,
  
  		if (tcindex_alloc_perfect_hash(net, cp) < 0)
  			goto errout;

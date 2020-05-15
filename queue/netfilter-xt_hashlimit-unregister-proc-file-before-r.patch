@@ -1,4 +1,4 @@
-From 99b79c3900d4627672c85d9f344b5b0f06bc2a4d Mon Sep 17 00:00:00 2001
+From 92d32aa8aeb30a9e80aaf822b4cf1983a991dbf8 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 12 Feb 2020 22:53:52 -0800
 Subject: [PATCH] netfilter: xt_hashlimit: unregister proc file before
@@ -20,12 +20,13 @@ Reported-and-tested-by: syzbot+d195fd3b9a364ddd6731@syzkaller.appspotmail.com
 Fixes: c4a3922d2d20 ("netfilter: xt_hashlimit: reduce hashlimit_mutex scope for htable_put()")
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/xt_hashlimit.c b/net/netfilter/xt_hashlimit.c
-index 7a2c4b8408c4..8c835ad63729 100644
+index cd121e28d163..6be05be8ed47 100644
 --- a/net/netfilter/xt_hashlimit.c
 +++ b/net/netfilter/xt_hashlimit.c
-@@ -402,15 +402,6 @@ static void htable_remove_proc_entry(struct xt_hashlimit_htable *hinfo)
+@@ -397,15 +397,6 @@ static void htable_remove_proc_entry(struct xt_hashlimit_htable *hinfo)
  		remove_proc_entry(hinfo->name, parent);
  }
  
@@ -41,7 +42,7 @@ index 7a2c4b8408c4..8c835ad63729 100644
  static struct xt_hashlimit_htable *htable_find_get(struct net *net,
  						   const char *name,
  						   u_int8_t family)
-@@ -432,8 +423,13 @@ static void htable_put(struct xt_hashlimit_htable *hinfo)
+@@ -427,8 +418,13 @@ static void htable_put(struct xt_hashlimit_htable *hinfo)
  {
  	if (refcount_dec_and_mutex_lock(&hinfo->use, &hashlimit_mutex)) {
  		hlist_del(&hinfo->node);

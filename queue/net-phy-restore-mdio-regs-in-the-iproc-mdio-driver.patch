@@ -1,4 +1,4 @@
-From 6f08e98d62799e53c89dbf2c9a49d77e20ca648c Mon Sep 17 00:00:00 2001
+From 46057cfc4f53cbfb6c343bda3e0c27b0c52b9d96 Mon Sep 17 00:00:00 2001
 From: Arun Parameswaran <arun.parameswaran@broadcom.com>
 Date: Fri, 14 Feb 2020 13:47:46 -0800
 Subject: [PATCH] net: phy: restore mdio regs in the iproc mdio driver
@@ -15,12 +15,13 @@ Signed-off-by: Scott Branden <scott.branden@broadcom.com>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/mdio-bcm-iproc.c b/drivers/net/phy/mdio-bcm-iproc.c
-index 7e9975d25066..f1ded03f0229 100644
+index 7d0f388d8db8..fd0daf63be97 100644
 --- a/drivers/net/phy/mdio-bcm-iproc.c
 +++ b/drivers/net/phy/mdio-bcm-iproc.c
-@@ -178,6 +178,23 @@ static int iproc_mdio_remove(struct platform_device *pdev)
+@@ -180,6 +180,23 @@ static int iproc_mdio_remove(struct platform_device *pdev)
  	return 0;
  }
  
@@ -44,7 +45,7 @@ index 7e9975d25066..f1ded03f0229 100644
  static const struct of_device_id iproc_mdio_of_match[] = {
  	{ .compatible = "brcm,iproc-mdio", },
  	{ /* sentinel */ },
-@@ -188,6 +205,9 @@ static struct platform_driver iproc_mdio_driver = {
+@@ -190,6 +207,9 @@ static struct platform_driver iproc_mdio_driver = {
  	.driver = {
  		.name = "iproc-mdio",
  		.of_match_table = iproc_mdio_of_match,

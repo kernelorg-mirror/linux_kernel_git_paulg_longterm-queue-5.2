@@ -1,4 +1,4 @@
-From 3e99862c05a9caa5a27969f41566b428696f5a9a Mon Sep 17 00:00:00 2001
+From e118573c298eb2437106b66a8e942dda7cee4be1 Mon Sep 17 00:00:00 2001
 From: EJ Hsu <ejh@nvidia.com>
 Date: Thu, 30 Jan 2020 01:25:06 -0800
 Subject: [PATCH] usb: uas: fix a plug & unplug racing
@@ -31,9 +31,10 @@ Acked-by: Oliver Neukum <oneukum@suse.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200130092506.102760-1-ejh@nvidia.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/storage/uas.c b/drivers/usb/storage/uas.c
-index 95bba3ba6ac6..3670fda02c34 100644
+index 80448ecf6b6a..07091c5125bc 100644
 --- a/drivers/usb/storage/uas.c
 +++ b/drivers/usb/storage/uas.c
 @@ -45,6 +45,7 @@ struct uas_dev_info {
@@ -62,7 +63,7 @@ index 95bba3ba6ac6..3670fda02c34 100644
  static void uas_add_work(struct uas_cmd_info *cmdinfo)
  {
  	struct scsi_pointer *scp = (void *)cmdinfo;
-@@ -982,6 +994,7 @@ static int uas_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -983,6 +995,7 @@ static int uas_probe(struct usb_interface *intf, const struct usb_device_id *id)
  	init_usb_anchor(&devinfo->data_urbs);
  	spin_lock_init(&devinfo->lock);
  	INIT_WORK(&devinfo->work, uas_do_work);
@@ -70,7 +71,7 @@ index 95bba3ba6ac6..3670fda02c34 100644
  
  	result = uas_configure_endpoints(devinfo);
  	if (result)
-@@ -998,7 +1011,9 @@ static int uas_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -999,7 +1012,9 @@ static int uas_probe(struct usb_interface *intf, const struct usb_device_id *id)
  	if (result)
  		goto free_streams;
  
@@ -81,7 +82,7 @@ index 95bba3ba6ac6..3670fda02c34 100644
  	return result;
  
  free_streams:
-@@ -1166,6 +1181,12 @@ static void uas_disconnect(struct usb_interface *intf)
+@@ -1167,6 +1182,12 @@ static void uas_disconnect(struct usb_interface *intf)
  	usb_kill_anchored_urbs(&devinfo->data_urbs);
  	uas_zap_pending(devinfo, DID_NO_CONNECT);
  

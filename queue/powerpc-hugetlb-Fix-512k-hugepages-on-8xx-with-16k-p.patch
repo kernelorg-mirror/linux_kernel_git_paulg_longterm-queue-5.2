@@ -1,4 +1,4 @@
-From f2b67ef90b0d5eca0f2255e02cf2f620bc0ddcdb Mon Sep 17 00:00:00 2001
+From 73c8c47a55afc2d1e7c812727a66c1100e5b186e Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Thu, 6 Feb 2020 13:50:28 +0000
 Subject: [PATCH] powerpc/hugetlb: Fix 512k hugepages on 8xx with 16k page size
@@ -20,9 +20,10 @@ Cc: stable@vger.kernel.org # v5.0+
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/90ec56a2315be602494619ed0223bba3b0b8d619.1580997007.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/hugetlbpage.c b/arch/powerpc/mm/hugetlbpage.c
-index 73d4873fc7f8..33b3461d91e8 100644
+index d34540479b1a..854bd7a967c1 100644
 --- a/arch/powerpc/mm/hugetlbpage.c
 +++ b/arch/powerpc/mm/hugetlbpage.c
 @@ -53,20 +53,24 @@ static int __hugepte_alloc(struct mm_struct *mm, hugepd_t *hpdp,
@@ -75,7 +76,7 @@ index 73d4873fc7f8..33b3461d91e8 100644
  	else
  		pgtable_free_tlb(tlb, hugepte,
  				 get_hugepd_cache_index(pdshift - shift));
-@@ -639,12 +645,13 @@ static int __init hugetlbpage_init(void)
+@@ -646,12 +652,13 @@ static int __init hugetlbpage_init(void)
  		 * if we have pdshift and shift value same, we don't
  		 * use pgt cache for hugepd.
  		 */

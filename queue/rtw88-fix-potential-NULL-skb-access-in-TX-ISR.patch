@@ -1,4 +1,4 @@
-From f4f84ff8377d4cedf18317747bc407b2cf657d0f Mon Sep 17 00:00:00 2001
+From 86082bbb05a8455cca67ee6fefca2d7b007fceb8 Mon Sep 17 00:00:00 2001
 From: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Date: Tue, 7 Jan 2020 16:08:07 +0800
 Subject: [PATCH] rtw88: fix potential NULL skb access in TX ISR
@@ -15,12 +15,13 @@ to see if there is anything wrong for DMA ring.
 Fixes: e3037485c68e ("rtw88: new Realtek 802.11ac driver")
 Signed-off-by: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtw88/pci.c b/drivers/net/wireless/realtek/rtw88/pci.c
-index f7770304ba42..1fbc14c149ec 100644
+index 68fae52151dd..bad6d56fcd38 100644
 --- a/drivers/net/wireless/realtek/rtw88/pci.c
 +++ b/drivers/net/wireless/realtek/rtw88/pci.c
-@@ -835,6 +835,11 @@ static void rtw_pci_tx_isr(struct rtw_dev *rtwdev, struct rtw_pci *rtwpci,
+@@ -727,6 +727,11 @@ static void rtw_pci_tx_isr(struct rtw_dev *rtwdev, struct rtw_pci *rtwpci,
  
  	while (count--) {
  		skb = skb_dequeue(&ring->queue);

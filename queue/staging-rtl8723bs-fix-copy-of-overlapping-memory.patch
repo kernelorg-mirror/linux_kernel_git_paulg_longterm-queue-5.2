@@ -1,4 +1,4 @@
-From 8ae9a588ca35eb9c32dc03299c5e1f4a1e9a9617 Mon Sep 17 00:00:00 2001
+From 365f9b18a5f32204c337974c8fa58d641ac19c0a Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Sun, 26 Jan 2020 22:05:49 +0000
 Subject: [PATCH] staging: rtl8723bs: fix copy of overlapping memory
@@ -16,12 +16,13 @@ Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Reviewed-by: Hans de Goede <hdegoede@redhat.com>
 Link: https://lore.kernel.org/r/20200126220549.9849-1-colin.king@canonical.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/rtl8723bs/hal/rtl8723bs_xmit.c b/drivers/staging/rtl8723bs/hal/rtl8723bs_xmit.c
-index b44e902ed338..b6d56cfb0a19 100644
+index 7b06aab04ee6..a6a246dcb52a 100644
 --- a/drivers/staging/rtl8723bs/hal/rtl8723bs_xmit.c
 +++ b/drivers/staging/rtl8723bs/hal/rtl8723bs_xmit.c
-@@ -476,14 +476,13 @@ int rtl8723bs_xmit_thread(void *context)
+@@ -477,14 +477,13 @@ int rtl8723bs_xmit_thread(void *context)
  	s32 ret;
  	struct adapter *padapter;
  	struct xmit_priv *pxmitpriv;

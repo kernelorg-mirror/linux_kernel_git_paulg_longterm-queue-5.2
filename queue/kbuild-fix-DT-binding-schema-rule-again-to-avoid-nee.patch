@@ -1,4 +1,4 @@
-From 3d4b2238684ac919394eba7fb51bb7eeeec6ab57 Mon Sep 17 00:00:00 2001
+From 396be776d7412ac2c731f111ba4743c2cf7baa80 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Tue, 21 Apr 2020 12:35:28 +0900
 Subject: [PATCH] kbuild: fix DT binding schema rule again to avoid needless
@@ -17,12 +17,13 @@ from if_changed_rule is false positive.
 
 Fixes: 7a0496056064 ("kbuild: fix DT binding schema rule to detect command line changes")
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/Makefile.lib b/scripts/Makefile.lib
-index 97547108ee7f..4b799737722c 100644
+index 85add8648fe9..0ca3a6464d15 100644
 --- a/scripts/Makefile.lib
 +++ b/scripts/Makefile.lib
-@@ -309,7 +309,7 @@ define rule_dtc
+@@ -306,7 +306,7 @@ define rule_dtc
  endef
  
  $(obj)/%.dt.yaml: $(src)/%.dts $(DTC) $(DT_TMP_SCHEMA) FORCE

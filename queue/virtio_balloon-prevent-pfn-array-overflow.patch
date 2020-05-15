@@ -1,4 +1,4 @@
-From 6e9826e77249355c09db6ba41cd3f84e89f4b614 Mon Sep 17 00:00:00 2001
+From cfcae0c99919fcf9b9d697a4856c8d13e10d408e Mon Sep 17 00:00:00 2001
 From: "Michael S. Tsirkin" <mst@redhat.com>
 Date: Thu, 6 Feb 2020 02:40:58 -0500
 Subject: [PATCH] virtio_balloon: prevent pfn array overflow
@@ -11,12 +11,13 @@ page.  It happens to be true since the PAGE_SHIFT value at the moment is
 
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Reviewed-by: David Hildenbrand <david@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_balloon.c b/drivers/virtio/virtio_balloon.c
-index 8e400ece9273..2457c54b6185 100644
+index ef364fade45a..e20a3df08d8d 100644
 --- a/drivers/virtio/virtio_balloon.c
 +++ b/drivers/virtio/virtio_balloon.c
-@@ -158,6 +158,8 @@ static void set_page_pfns(struct virtio_balloon *vb,
+@@ -156,6 +156,8 @@ static void set_page_pfns(struct virtio_balloon *vb,
  {
  	unsigned int i;
  

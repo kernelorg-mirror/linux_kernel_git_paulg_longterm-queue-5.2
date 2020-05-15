@@ -1,4 +1,4 @@
-From fe08a09fee0b1def8d809b183118df4052f8ea60 Mon Sep 17 00:00:00 2001
+From 00e83c7ac7efd19ed0c083eb770c2cc231e43431 Mon Sep 17 00:00:00 2001
 From: Sam McNally <sammc@chromium.org>
 Date: Fri, 3 Jan 2020 12:50:19 +1100
 Subject: [PATCH] ASoC: Intel: sof_rt5682: Ignore the speaker amp when there
@@ -33,9 +33,10 @@ Signed-off-by: Sam McNally <sammc@chromium.org>
 Acked-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20200103124921.v3.1.Ib87c4a7fbb3fc818ea12198e291b87dc2d5bc8c2@changeid
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/intel/boards/sof_rt5682.c b/sound/soc/intel/boards/sof_rt5682.c
-index 2a0ac821c481..1322a7218451 100644
+index ba65e59dddab..7c5c9a4793f3 100644
 --- a/sound/soc/intel/boards/sof_rt5682.c
 +++ b/sound/soc/intel/boards/sof_rt5682.c
 @@ -498,6 +498,14 @@ static int sof_audio_probe(struct platform_device *pdev)
@@ -53,7 +54,7 @@ index 2a0ac821c481..1322a7218451 100644
  	if (x86_match_cpu(legacy_cpi_ids)) {
  		is_legacy_cpu = 1;
  		dmic_num = 0;
-@@ -536,7 +544,6 @@ static int sof_audio_probe(struct platform_device *pdev)
+@@ -533,7 +541,6 @@ static int sof_audio_probe(struct platform_device *pdev)
  	INIT_LIST_HEAD(&ctx->hdmi_pcm_list);
  
  	sof_audio_card_rt5682.dev = &pdev->dev;

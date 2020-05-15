@@ -1,4 +1,4 @@
-From 8eedabfd66b68a4623beec0789eac54b8c9d0fb6 Mon Sep 17 00:00:00 2001
+From 9347bfc391cf50b952fe3aed250e9c1150f4368b Mon Sep 17 00:00:00 2001
 From: wangyan <wangyan122@huawei.com>
 Date: Thu, 20 Feb 2020 21:46:14 +0800
 Subject: [PATCH] jbd2: fix ocfs2 corrupt when clearing block group bits
@@ -139,12 +139,13 @@ Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Reviewed-by: Jun Piao <piaojun@huawei.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/transaction.c b/fs/jbd2/transaction.c
-index 2dd848a743ed..d181948c0390 100644
+index c1b3999cceb1..e0a5dd48a8a9 100644
 --- a/fs/jbd2/transaction.c
 +++ b/fs/jbd2/transaction.c
-@@ -936,8 +936,6 @@ do_get_write_access(handle_t *handle, struct journal_head *jh,
+@@ -862,8 +862,6 @@ do_get_write_access(handle_t *handle, struct journal_head *jh,
  	char *frozen_buffer = NULL;
  	unsigned long start_lock, time_lock;
  
@@ -153,7 +154,7 @@ index 2dd848a743ed..d181948c0390 100644
  	journal = transaction->t_journal;
  
  	jbd_debug(5, "journal_head %p, force_copy %d\n", jh, force_copy);
-@@ -1189,6 +1187,9 @@ int jbd2_journal_get_write_access(handle_t *handle, struct buffer_head *bh)
+@@ -1115,6 +1113,9 @@ int jbd2_journal_get_write_access(handle_t *handle, struct buffer_head *bh)
  	struct journal_head *jh;
  	int rc;
  
@@ -163,7 +164,7 @@ index 2dd848a743ed..d181948c0390 100644
  	if (jbd2_write_access_granted(handle, bh, false))
  		return 0;
  
-@@ -1326,6 +1327,9 @@ int jbd2_journal_get_undo_access(handle_t *handle, struct buffer_head *bh)
+@@ -1252,6 +1253,9 @@ int jbd2_journal_get_undo_access(handle_t *handle, struct buffer_head *bh)
  	struct journal_head *jh;
  	char *committed_data = NULL;
  

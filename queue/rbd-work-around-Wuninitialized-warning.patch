@@ -1,4 +1,4 @@
-From a55e601b2f02df5db7070e9a37bd655c9c576a52 Mon Sep 17 00:00:00 2001
+From eec058e8869445ed6595af4081ef9fed49c53d3b Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Tue, 7 Jan 2020 22:01:04 +0100
 Subject: [PATCH] rbd: work around -Wuninitialized warning
@@ -19,12 +19,13 @@ Fixes: mmtom ("init/Kconfig: enable -O3 for all arches")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Reviewed-by: Ilya Dryomov <idryomov@gmail.com>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/rbd.c b/drivers/block/rbd.c
-index 2b184563cd32..38dcb39051a7 100644
+index e5009a34f9c2..8c79e65267a3 100644
 --- a/drivers/block/rbd.c
 +++ b/drivers/block/rbd.c
-@@ -2662,7 +2662,7 @@ static int rbd_img_fill_nodata(struct rbd_img_request *img_req,
+@@ -2202,7 +2202,7 @@ static int rbd_img_fill_nodata(struct rbd_img_request *img_req,
  			       u64 off, u64 len)
  {
  	struct ceph_file_extent ex = { off, len };

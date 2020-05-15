@@ -1,4 +1,4 @@
-From c8fb7d7e48d11520ad24808cfce7afb7b9c9f798 Mon Sep 17 00:00:00 2001
+From edde39e3991768728665f8835395e8b80777e1bf Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Sat, 1 Feb 2020 14:03:11 +0900
 Subject: [PATCH] kconfig: fix broken dependency in randconfig-generated
@@ -22,12 +22,13 @@ accumulate all the results of the loop.
 Fixes: 3b9a19e08960 ("kconfig: loop as long as we changed some symbols in randconfig")
 Reported-by: Vincenzo Frascino <vincenzo.frascino@arm.com>
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/kconfig/confdata.c b/scripts/kconfig/confdata.c
-index 11f6c72c2eee..63d307b0d1ac 100644
+index 27964917cbfd..3ac33d315e1c 100644
 --- a/scripts/kconfig/confdata.c
 +++ b/scripts/kconfig/confdata.c
-@@ -1312,7 +1312,7 @@ bool conf_set_all_new_symbols(enum conf_def_mode mode)
+@@ -1372,7 +1372,7 @@ bool conf_set_all_new_symbols(enum conf_def_mode mode)
  
  		sym_calc_value(csym);
  		if (mode == def_random)

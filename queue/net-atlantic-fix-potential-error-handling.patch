@@ -1,4 +1,4 @@
-From 380ec5b9af7f0d57dbf6ac067fd9f33cff2fef71 Mon Sep 17 00:00:00 2001
+From 31f4303bdc82b6ce564d0c042416cded30410243 Mon Sep 17 00:00:00 2001
 From: Pavel Belous <pbelous@marvell.com>
 Date: Fri, 14 Feb 2020 18:44:56 +0300
 Subject: [PATCH] net: atlantic: fix potential error handling
@@ -16,12 +16,13 @@ Signed-off-by: Pavel Belous <pbelous@marvell.com>
 Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: Dmitry Bogdanov <dbogdanov@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-index 263beea1859c..e95f6a6bef73 100644
+index 006d92ca7f84..6fa4bbebf5dc 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-@@ -533,8 +533,10 @@ unsigned int aq_nic_map_skb(struct aq_nic_s *self, struct sk_buff *skb,
+@@ -453,8 +453,10 @@ static unsigned int aq_nic_map_skb(struct aq_nic_s *self,
  				     dx_buff->len,
  				     DMA_TO_DEVICE);
  

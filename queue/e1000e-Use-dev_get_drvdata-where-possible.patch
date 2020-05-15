@@ -1,4 +1,4 @@
-From ee2e80c194628a0ba5cd0a5c37b46fa136e11004 Mon Sep 17 00:00:00 2001
+From 709e3bb6311e8b400b3df86073becfbceb32fe7a Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Tue, 23 Jul 2019 22:15:13 +0800
 Subject: [PATCH] e1000e: Use dev_get_drvdata where possible
@@ -10,12 +10,13 @@ use dev_get_drvdata to make code simpler.
 
 Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/e1000e/netdev.c b/drivers/net/ethernet/intel/e1000e/netdev.c
-index a0c001d6d9d2..8a3f035c3a5f 100644
+index b081a1ef6859..2a61c79cf467 100644
 --- a/drivers/net/ethernet/intel/e1000e/netdev.c
 +++ b/drivers/net/ethernet/intel/e1000e/netdev.c
-@@ -6296,7 +6296,7 @@ static void e1000e_flush_lpic(struct pci_dev *pdev)
+@@ -6292,7 +6292,7 @@ static void e1000e_flush_lpic(struct pci_dev *pdev)
  
  static int e1000e_pm_freeze(struct device *dev)
  {
@@ -24,7 +25,7 @@ index a0c001d6d9d2..8a3f035c3a5f 100644
  	struct e1000_adapter *adapter = netdev_priv(netdev);
  
  	netif_device_detach(netdev);
-@@ -6629,7 +6629,7 @@ static int __e1000_resume(struct pci_dev *pdev)
+@@ -6625,7 +6625,7 @@ static int __e1000_resume(struct pci_dev *pdev)
  #ifdef CONFIG_PM_SLEEP
  static int e1000e_pm_thaw(struct device *dev)
  {
@@ -33,7 +34,7 @@ index a0c001d6d9d2..8a3f035c3a5f 100644
  	struct e1000_adapter *adapter = netdev_priv(netdev);
  
  	e1000e_set_interrupt_capability(adapter);
-@@ -6678,8 +6678,7 @@ static int e1000e_pm_resume(struct device *dev)
+@@ -6674,8 +6674,7 @@ static int e1000e_pm_resume(struct device *dev)
  
  static int e1000e_pm_runtime_idle(struct device *dev)
  {

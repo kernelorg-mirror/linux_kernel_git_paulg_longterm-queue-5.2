@@ -1,4 +1,4 @@
-From 21b5ee59ef18e27d85810584caf1f7ddc705ea83 Mon Sep 17 00:00:00 2001
+From e256d4b11ccf8ba67fcef9075377af16e6b8c4df Mon Sep 17 00:00:00 2001
 From: Kim Phillips <kim.phillips@amd.com>
 Date: Wed, 19 Feb 2020 18:52:43 +0100
 Subject: [PATCH] x86/cpu/amd: Enable the fixed Instructions Retired counter
@@ -55,12 +55,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: stable@vger.kernel.org
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=206537
 Link: http://lkml.kernel.org/r/20200214201805.13830-1-kim.phillips@amd.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/msr-index.h b/arch/x86/include/asm/msr-index.h
-index ebe1685e92dd..d5e517d1c3dd 100644
+index bae74871c017..aa7f228b12a7 100644
 --- a/arch/x86/include/asm/msr-index.h
 +++ b/arch/x86/include/asm/msr-index.h
-@@ -512,6 +512,8 @@
+@@ -493,6 +493,8 @@
  #define MSR_K7_HWCR			0xc0010015
  #define MSR_K7_HWCR_SMMLOCK_BIT		0
  #define MSR_K7_HWCR_SMMLOCK		BIT_ULL(MSR_K7_HWCR_SMMLOCK_BIT)
@@ -70,10 +71,10 @@ index ebe1685e92dd..d5e517d1c3dd 100644
  #define MSR_K7_FID_VID_STATUS		0xc0010042
  
 diff --git a/arch/x86/kernel/cpu/amd.c b/arch/x86/kernel/cpu/amd.c
-index ac83a0fef628..1f875fbe1384 100644
+index 363fc23fcd98..ebe193546e71 100644
 --- a/arch/x86/kernel/cpu/amd.c
 +++ b/arch/x86/kernel/cpu/amd.c
-@@ -28,6 +28,7 @@
+@@ -27,6 +27,7 @@
  
  static const int amd_erratum_383[];
  static const int amd_erratum_400[];
@@ -81,7 +82,7 @@ index ac83a0fef628..1f875fbe1384 100644
  static bool cpu_has_amd_erratum(struct cpuinfo_x86 *cpu, const int *erratum);
  
  /*
-@@ -972,6 +973,15 @@ static void init_amd(struct cpuinfo_x86 *c)
+@@ -988,6 +989,15 @@ static void init_amd(struct cpuinfo_x86 *c)
  	/* AMD CPUs don't reset SS attributes on SYSRET, Xen does. */
  	if (!cpu_has(c, X86_FEATURE_XENPV))
  		set_cpu_bug(c, X86_BUG_SYSRET_SS_ATTRS);
@@ -97,7 +98,7 @@ index ac83a0fef628..1f875fbe1384 100644
  }
  
  #ifdef CONFIG_X86_32
-@@ -1099,6 +1109,10 @@ static const int amd_erratum_400[] =
+@@ -1115,6 +1125,10 @@ static const int amd_erratum_400[] =
  static const int amd_erratum_383[] =
  	AMD_OSVW_ERRATUM(3, AMD_MODEL_RANGE(0x10, 0, 0, 0xff, 0xf));
  

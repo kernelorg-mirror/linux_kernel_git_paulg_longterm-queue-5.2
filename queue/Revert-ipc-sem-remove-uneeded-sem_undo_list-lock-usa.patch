@@ -1,4 +1,4 @@
-From edf28f4061afe4c2d9eb1c3323d90e882c1d6800 Mon Sep 17 00:00:00 2001
+From 9848197095a2ecb5cb9c6b681134e9f073601578 Mon Sep 17 00:00:00 2001
 From: Ioanna Alifieraki <ioanna-maria.alifieraki@canonical.com>
 Date: Thu, 20 Feb 2020 20:04:00 -0800
 Subject: [PATCH] Revert "ipc,sem: remove uneeded sem_undo_list lock usage in
@@ -110,12 +110,13 @@ Cc: Jay Vosburgh <jay.vosburgh@canonical.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/ipc/sem.c b/ipc/sem.c
-index 4f4303f32077..3687b71151b3 100644
+index 7da4504bcc7c..e7113dab6304 100644
 --- a/ipc/sem.c
 +++ b/ipc/sem.c
-@@ -2384,11 +2384,9 @@ void exit_sem(struct task_struct *tsk)
+@@ -2367,11 +2367,9 @@ void exit_sem(struct task_struct *tsk)
  		ipc_assert_locked_object(&sma->sem_perm);
  		list_del(&un->list_id);
  

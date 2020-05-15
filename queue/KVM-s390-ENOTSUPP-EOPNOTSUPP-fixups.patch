@@ -1,4 +1,4 @@
-From c611990844c28c61ca4b35ff69d3a2ae95ccd486 Mon Sep 17 00:00:00 2001
+From 59b1eba1da87be474c1070444d02db926da28b31 Mon Sep 17 00:00:00 2001
 From: Christian Borntraeger <borntraeger@de.ibm.com>
 Date: Thu, 5 Dec 2019 07:40:43 -0500
 Subject: [PATCH] KVM: s390: ENOTSUPP -> EOPNOTSUPP fixups
@@ -13,12 +13,13 @@ Fixes: 2c1a48f2e5ed ("KVM: S390: add new group for flic")
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Reviewed-by: Thomas Huth <thuth@redhat.com>
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kvm/interrupt.c b/arch/s390/kvm/interrupt.c
-index 165dea4c7f19..c06c89d370a7 100644
+index 149525b5df1b..f5d3b8711e20 100644
 --- a/arch/s390/kvm/interrupt.c
 +++ b/arch/s390/kvm/interrupt.c
-@@ -2190,7 +2190,7 @@ static int flic_ais_mode_get_all(struct kvm *kvm, struct kvm_device_attr *attr)
+@@ -2208,7 +2208,7 @@ static int flic_ais_mode_get_all(struct kvm *kvm, struct kvm_device_attr *attr)
  		return -EINVAL;
  
  	if (!test_kvm_facility(kvm, 72))
@@ -27,7 +28,7 @@ index 165dea4c7f19..c06c89d370a7 100644
  
  	mutex_lock(&fi->ais_lock);
  	ais.simm = fi->simm;
-@@ -2499,7 +2499,7 @@ static int modify_ais_mode(struct kvm *kvm, struct kvm_device_attr *attr)
+@@ -2517,7 +2517,7 @@ static int modify_ais_mode(struct kvm *kvm, struct kvm_device_attr *attr)
  	int ret = 0;
  
  	if (!test_kvm_facility(kvm, 72))
@@ -36,7 +37,7 @@ index 165dea4c7f19..c06c89d370a7 100644
  
  	if (copy_from_user(&req, (void __user *)attr->addr, sizeof(req)))
  		return -EFAULT;
-@@ -2579,7 +2579,7 @@ static int flic_ais_mode_set_all(struct kvm *kvm, struct kvm_device_attr *attr)
+@@ -2597,7 +2597,7 @@ static int flic_ais_mode_set_all(struct kvm *kvm, struct kvm_device_attr *attr)
  	struct kvm_s390_ais_all ais;
  
  	if (!test_kvm_facility(kvm, 72))

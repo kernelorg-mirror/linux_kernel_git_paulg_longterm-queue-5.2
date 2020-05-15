@@ -1,4 +1,4 @@
-From 708e0ada1916be765b7faa58854062f2bc620bbf Mon Sep 17 00:00:00 2001
+From 4da473d8c42fff8a1d63852fa684509f665afa3a Mon Sep 17 00:00:00 2001
 From: Jessica Yu <jeyu@kernel.org>
 Date: Fri, 17 Jan 2020 13:32:21 +0100
 Subject: [PATCH] module: avoid setting info->name early in case we can fall
@@ -16,12 +16,13 @@ exist, so that we can fall back to info->mod->name later on.
 Fixes: 5fdc7db6448a ("module: setup load info before module_sig_check()")
 Reviewed-by: Miroslav Benes <mbenes@suse.cz>
 Signed-off-by: Jessica Yu <jeyu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/module.c b/kernel/module.c
-index 2b5f9c4748bc..f2379e54fae8 100644
+index dbea27533af1..1ebdba80d447 100644
 --- a/kernel/module.c
 +++ b/kernel/module.c
-@@ -3059,9 +3059,7 @@ static int setup_load_info(struct load_info *info, int flags)
+@@ -2961,9 +2961,7 @@ static int setup_load_info(struct load_info *info, int flags)
  
  	/* Try to find a name early so we can log errors with a module name */
  	info->index.info = find_sec(info, ".modinfo");
@@ -32,7 +33,7 @@ index 2b5f9c4748bc..f2379e54fae8 100644
  		info->name = get_modinfo(info, "name");
  
  	/* Find internal symbols and strings. */
-@@ -3076,14 +3074,15 @@ static int setup_load_info(struct load_info *info, int flags)
+@@ -2978,14 +2976,15 @@ static int setup_load_info(struct load_info *info, int flags)
  	}
  
  	if (info->index.sym == 0) {

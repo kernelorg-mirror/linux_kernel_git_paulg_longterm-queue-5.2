@@ -1,4 +1,4 @@
-From 3b7830904e17202524bad1974505a9bfc718d31f Mon Sep 17 00:00:00 2001
+From ee50db65bc945f368f659082d21c7e73b5053618 Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Thu, 20 Feb 2020 13:29:53 -0700
 Subject: [PATCH] nvme-multipath: Fix memory leak with ana_log_buf
@@ -46,12 +46,13 @@ Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 797c18337d96..a11900cf3a36 100644
+index 526fe68692ca..8583bba2a184 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -715,6 +715,7 @@ int nvme_mpath_init(struct nvme_ctrl *ctrl, struct nvme_id_ctrl *id)
+@@ -703,6 +703,7 @@ int nvme_mpath_init(struct nvme_ctrl *ctrl, struct nvme_id_ctrl *id)
  	}
  
  	INIT_WORK(&ctrl->ana_work, nvme_ana_work);

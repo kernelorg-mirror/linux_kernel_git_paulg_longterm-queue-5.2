@@ -1,4 +1,4 @@
-From 35a571346a94fb93b5b3b6a599675ef3384bc75c Mon Sep 17 00:00:00 2001
+From 3039f36e15846e3e231af1f018be9dcf639bf93c Mon Sep 17 00:00:00 2001
 From: Oliver Upton <oupton@google.com>
 Date: Tue, 4 Feb 2020 15:26:31 -0800
 Subject: [PATCH] KVM: nVMX: Check IO instruction VM-exit conditions
@@ -12,12 +12,13 @@ bitmaps to determine if the instruction causes a VM-exit.
 
 Signed-off-by: Oliver Upton <oupton@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index f979832c394d..e920d7834d73 100644
+index 95ab9d7b1960..736ceceb2ebe 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -5353,7 +5353,7 @@ static bool nested_vmx_exit_handled_io(struct kvm_vcpu *vcpu,
+@@ -4935,7 +4935,7 @@ static bool nested_vmx_exit_handled_io(struct kvm_vcpu *vcpu,
  				       struct vmcs12 *vmcs12)
  {
  	unsigned long exit_qualification;
@@ -27,10 +28,10 @@ index f979832c394d..e920d7834d73 100644
  
  	if (!nested_cpu_has(vmcs12, CPU_BASED_USE_IO_BITMAPS))
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 5801a86f9c24..63aaf44edd1f 100644
+index 9e5a4d5b3025..c6b597e13f46 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -7145,6 +7145,39 @@ static void vmx_request_immediate_exit(struct kvm_vcpu *vcpu)
+@@ -7009,6 +7009,39 @@ static void vmx_request_immediate_exit(struct kvm_vcpu *vcpu)
  	to_vmx(vcpu)->req_immediate_exit = true;
  }
  
@@ -70,7 +71,7 @@ index 5801a86f9c24..63aaf44edd1f 100644
  static int vmx_check_intercept(struct kvm_vcpu *vcpu,
  			       struct x86_instruction_info *info,
  			       enum x86_intercept_stage stage)
-@@ -7152,18 +7185,30 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
+@@ -7016,18 +7049,30 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
  	struct vmcs12 *vmcs12 = get_vmcs12(vcpu);
  	struct x86_emulate_ctxt *ctxt = &vcpu->arch.emulate_ctxt;
  

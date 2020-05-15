@@ -1,4 +1,4 @@
-From 3b5b9997b331e77ce967eba2c4bc80dc3134a7fe Mon Sep 17 00:00:00 2001
+From 0df69dd0f893cc2440622dff0ef76a11ee1e8dc9 Mon Sep 17 00:00:00 2001
 From: Oliver O'Halloran <oohall@gmail.com>
 Date: Mon, 28 Oct 2019 19:54:22 +1100
 Subject: [PATCH] powerpc/powernv/iov: Ensure the pdn for VFs always contains a
@@ -68,12 +68,13 @@ Reviewed-by: Alexey Kardashevskiy <aik@ozlabs.ru>
 Signed-off-by: Oliver O'Halloran <oohall@gmail.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191028085424.12006-1-oohall@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/eeh_driver.c b/arch/powerpc/kernel/eeh_driver.c
-index 3dd1a422fc29..a1eaffe868de 100644
+index fe0c32fb9f96..d147bc212405 100644
 --- a/arch/powerpc/kernel/eeh_driver.c
 +++ b/arch/powerpc/kernel/eeh_driver.c
-@@ -525,12 +525,6 @@ static void eeh_rmv_device(struct eeh_dev *edev, void *userdata)
+@@ -540,12 +540,6 @@ static void *eeh_rmv_device(struct eeh_dev *edev, void *userdata)
  
  		pci_iov_remove_virtfn(edev->physfn, pdn->vf_index);
  		edev->pdev = NULL;
@@ -87,10 +88,10 @@ index 3dd1a422fc29..a1eaffe868de 100644
  		if (rmv_data)
  			list_add(&edev->rmv_entry, &rmv_data->removed_vf_list);
 diff --git a/arch/powerpc/platforms/powernv/pci-ioda.c b/arch/powerpc/platforms/powernv/pci-ioda.c
-index da1068a9c263..4374836b033b 100644
+index 0f72c7484824..295f47fb0578 100644
 --- a/arch/powerpc/platforms/powernv/pci-ioda.c
 +++ b/arch/powerpc/platforms/powernv/pci-ioda.c
-@@ -1558,6 +1558,10 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
+@@ -1556,6 +1556,10 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
  
  	/* Reserve PE for each VF */
  	for (vf_index = 0; vf_index < num_vfs; vf_index++) {
@@ -101,7 +102,7 @@ index da1068a9c263..4374836b033b 100644
  		if (pdn->m64_single_mode)
  			pe_num = pdn->pe_num_map[vf_index];
  		else
-@@ -1570,13 +1574,11 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
+@@ -1568,13 +1572,11 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
  		pe->pbus = NULL;
  		pe->parent_dev = pdev;
  		pe->mve_number = -1;
@@ -117,7 +118,7 @@ index da1068a9c263..4374836b033b 100644
  
  		if (pnv_ioda_configure_pe(phb, pe)) {
  			/* XXX What do we do here ? */
-@@ -1590,6 +1592,15 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
+@@ -1588,6 +1590,15 @@ static void pnv_ioda_setup_vf_PE(struct pci_dev *pdev, u16 num_vfs)
  		list_add_tail(&pe->list, &phb->ioda.pe_list);
  		mutex_unlock(&phb->ioda.pe_list_mutex);
  
@@ -134,7 +135,7 @@ index da1068a9c263..4374836b033b 100644
  #ifdef CONFIG_IOMMU_API
  		iommu_register_group(&pe->table_group,
 diff --git a/arch/powerpc/platforms/powernv/pci.c b/arch/powerpc/platforms/powernv/pci.c
-index c0bea75ac27b..e8e58a2cccdd 100644
+index e43b996b7929..13ac322dcc47 100644
 --- a/arch/powerpc/platforms/powernv/pci.c
 +++ b/arch/powerpc/platforms/powernv/pci.c
 @@ -816,16 +816,12 @@ void pnv_pci_dma_dev_setup(struct pci_dev *pdev)

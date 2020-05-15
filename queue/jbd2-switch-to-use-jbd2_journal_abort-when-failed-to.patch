@@ -1,4 +1,4 @@
-From d0a186e0d3e7ac05cc77da7c157dae5aa59f95d9 Mon Sep 17 00:00:00 2001
+From 92e70905d37d6fd58a2891ca3d544bfaace4b402 Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Wed, 4 Dec 2019 20:46:11 +0800
 Subject: [PATCH] jbd2: switch to use jbd2_journal_abort() when failed to
@@ -17,12 +17,13 @@ Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191204124614.45424-2-yi.zhang@huawei.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/commit.c b/fs/jbd2/commit.c
-index 7f0b362b3842..2494095e0340 100644
+index a3a43c09a9ff..5b99036b91e0 100644
 --- a/fs/jbd2/commit.c
 +++ b/fs/jbd2/commit.c
-@@ -782,7 +782,7 @@ void jbd2_journal_commit_transaction(journal_t *journal)
+@@ -784,7 +784,7 @@ void jbd2_journal_commit_transaction(journal_t *journal)
  		err = journal_submit_commit_record(journal, commit_transaction,
  						 &cbh, crc32_sum);
  		if (err)
@@ -31,7 +32,7 @@ index 7f0b362b3842..2494095e0340 100644
  	}
  
  	blk_finish_plug(&plug);
-@@ -875,7 +875,7 @@ void jbd2_journal_commit_transaction(journal_t *journal)
+@@ -877,7 +877,7 @@ void jbd2_journal_commit_transaction(journal_t *journal)
  		err = journal_submit_commit_record(journal, commit_transaction,
  						&cbh, crc32_sum);
  		if (err)

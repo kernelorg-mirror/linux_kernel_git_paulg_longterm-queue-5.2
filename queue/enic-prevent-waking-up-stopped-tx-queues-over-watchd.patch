@@ -1,4 +1,4 @@
-From 0f90522591fd09dd201065c53ebefdfe3c6b55cb Mon Sep 17 00:00:00 2001
+From e280db4e5c0057fef10f5940e7a42cdeebfdf51d Mon Sep 17 00:00:00 2001
 From: Firo Yang <firo.yang@suse.com>
 Date: Wed, 12 Feb 2020 06:09:17 +0100
 Subject: [PATCH] enic: prevent waking up stopped tx queues over watchdog reset
@@ -34,9 +34,10 @@ Our customer comfirmed that this kind of kernel crash doesn't occur over
 
 Signed-off-by: Firo Yang <firo.yang@suse.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cisco/enic/enic_main.c b/drivers/net/ethernet/cisco/enic/enic_main.c
-index bbd7b3175f09..ddf60dc9ad16 100644
+index acb2856936d2..6e2ab10ad2e6 100644
 --- a/drivers/net/ethernet/cisco/enic/enic_main.c
 +++ b/drivers/net/ethernet/cisco/enic/enic_main.c
 @@ -2013,10 +2013,10 @@ static int enic_stop(struct net_device *netdev)

@@ -1,4 +1,4 @@
-From 2d9ea1934f8ef0dfb862d103389562cc28b4fc03 Mon Sep 17 00:00:00 2001
+From cf586f4801ef6bb409ba36930022bd21017655bc Mon Sep 17 00:00:00 2001
 From: Dmitry Osipenko <digetx@gmail.com>
 Date: Wed, 18 Dec 2019 21:23:03 +0300
 Subject: [PATCH] soc/tegra: fuse: Correct straps' address for older Tegra124
@@ -13,12 +13,13 @@ register if machine uses an old outdated device tree.
 Fixes: 297c4f3dcbff ("soc/tegra: fuse: Restrict legacy code to 32-bit ARM")
 Signed-off-by: Dmitry Osipenko <digetx@gmail.com>
 Signed-off-by: Thierry Reding <treding@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/tegra/fuse/tegra-apbmisc.c b/drivers/soc/tegra/fuse/tegra-apbmisc.c
-index 3a787a30c3b1..6259390f68f4 100644
+index df76778af601..f8b9c4058926 100644
 --- a/drivers/soc/tegra/fuse/tegra-apbmisc.c
 +++ b/drivers/soc/tegra/fuse/tegra-apbmisc.c
-@@ -121,7 +121,7 @@ void __init tegra_init_apbmisc(void)
+@@ -123,7 +123,7 @@ void __init tegra_init_apbmisc(void)
  			apbmisc.flags = IORESOURCE_MEM;
  
  			/* strapping options */

@@ -1,4 +1,4 @@
-From cfa27356f835dc7755192e7b941d4f4851acbcc7 Mon Sep 17 00:00:00 2001
+From 389f10cd2b0c7b2648be5a761accc09af8601ca5 Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Thu, 30 Jan 2020 19:40:24 +0100
 Subject: [PATCH] nvme-pci: remove nvmeq->tags
@@ -15,12 +15,13 @@ other transports have done since day 1.
 Reported-by: Edmund Nadolski <edmund.nadolski@intel.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/pci.c b/drivers/nvme/host/pci.c
-index 365a2ddbeaa7..da392b50f73e 100644
+index 9cd438e528f9..94194da1c07b 100644
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -167,7 +167,6 @@ struct nvme_queue {
+@@ -183,7 +183,6 @@ struct nvme_queue {
  	 /* only used for poll queues: */
  	spinlock_t cq_poll_lock ____cacheline_aligned_in_smp;
  	volatile struct nvme_completion *cqes;
@@ -28,7 +29,7 @@ index 365a2ddbeaa7..da392b50f73e 100644
  	dma_addr_t sq_dma_addr;
  	dma_addr_t cq_dma_addr;
  	u32 __iomem *q_db;
-@@ -376,29 +375,17 @@ static int nvme_admin_init_hctx(struct blk_mq_hw_ctx *hctx, void *data,
+@@ -392,29 +391,17 @@ static int nvme_admin_init_hctx(struct blk_mq_hw_ctx *hctx, void *data,
  
  	WARN_ON(hctx_idx != 0);
  	WARN_ON(dev->admin_tagset.tags[0] != hctx->tags);
@@ -58,7 +59,7 @@ index 365a2ddbeaa7..da392b50f73e 100644
  	WARN_ON(dev->tagset.tags[hctx_idx] != hctx->tags);
  	hctx->driver_data = nvmeq;
  	return 0;
-@@ -948,6 +935,13 @@ static inline void nvme_ring_cq_doorbell(struct nvme_queue *nvmeq)
+@@ -963,6 +950,13 @@ static inline void nvme_ring_cq_doorbell(struct nvme_queue *nvmeq)
  		writel(head, nvmeq->q_db + nvmeq->dev->db_stride);
  }
  
@@ -72,7 +73,7 @@ index 365a2ddbeaa7..da392b50f73e 100644
  static inline void nvme_handle_cqe(struct nvme_queue *nvmeq, u16 idx)
  {
  	volatile struct nvme_completion *cqe = &nvmeq->cqes[idx];
-@@ -972,7 +966,7 @@ static inline void nvme_handle_cqe(struct nvme_queue *nvmeq, u16 idx)
+@@ -988,7 +982,7 @@ static inline void nvme_handle_cqe(struct nvme_queue *nvmeq, u16 idx)
  		return;
  	}
  
@@ -81,7 +82,7 @@ index 365a2ddbeaa7..da392b50f73e 100644
  	trace_nvme_sq(req, cqe->sq_head, nvmeq->sq_tail);
  	nvme_end_request(req, cqe->status, cqe->result);
  }
-@@ -1572,7 +1566,6 @@ static const struct blk_mq_ops nvme_mq_admin_ops = {
+@@ -1591,7 +1585,6 @@ static const struct blk_mq_ops nvme_mq_admin_ops = {
  	.queue_rq	= nvme_queue_rq,
  	.complete	= nvme_pci_complete_rq,
  	.init_hctx	= nvme_admin_init_hctx,

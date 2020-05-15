@@ -1,4 +1,4 @@
-From 540e585a79e9d643ede077b73bcc7aa2d7b4d919 Mon Sep 17 00:00:00 2001
+From c5582ce3aea09ce3cc41114477888df3d92f05e8 Mon Sep 17 00:00:00 2001
 From: Jethro Beekman <jethro@fortanix.com>
 Date: Wed, 12 Feb 2020 16:43:41 +0100
 Subject: [PATCH] net: fib_rules: Correctly set table field when table number
@@ -12,12 +12,13 @@ same change to FIB rule queries was overlooked.
 
 Signed-off-by: Jethro Beekman <jethro@fortanix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/fib_rules.c b/net/core/fib_rules.c
-index 3e7e15278c46..bd7eba9066f8 100644
+index dd220ce7ca7a..bb11fc87bbae 100644
 --- a/net/core/fib_rules.c
 +++ b/net/core/fib_rules.c
-@@ -974,7 +974,7 @@ static int fib_nl_fill_rule(struct sk_buff *skb, struct fib_rule *rule,
+@@ -967,7 +967,7 @@ static int fib_nl_fill_rule(struct sk_buff *skb, struct fib_rule *rule,
  
  	frh = nlmsg_data(nlh);
  	frh->family = ops->family;

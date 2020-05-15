@@ -1,4 +1,4 @@
-From d71e01716b3606a6648df7e5646ae12c75babde4 Mon Sep 17 00:00:00 2001
+From fb45a99749caeede2cf8e26e439d0e20623069e4 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Wed, 15 Jan 2020 15:21:47 +0000
 Subject: [PATCH] iommu/arm-smmu-v3: Use WRITE_ONCE() when changing validity of
@@ -15,12 +15,13 @@ write.
 
 Reported-by: Jean-Philippe Brucker <jean-philippe@linaro.org>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/arm-smmu-v3.c b/drivers/iommu/arm-smmu-v3.c
-index c2d1325c9d39..3aa6538d85e2 100644
+index 7c4cefdbfdee..9b28c9807d2f 100644
 --- a/drivers/iommu/arm-smmu-v3.c
 +++ b/drivers/iommu/arm-smmu-v3.c
-@@ -1873,7 +1873,8 @@ static void arm_smmu_write_strtab_ent(struct arm_smmu_master *master, u32 sid,
+@@ -1244,7 +1244,8 @@ static void arm_smmu_write_strtab_ent(struct arm_smmu_master *master, u32 sid,
  						 STRTAB_STE_1_EATS_TRANS));
  
  	arm_smmu_sync_ste_for_sid(smmu, sid);

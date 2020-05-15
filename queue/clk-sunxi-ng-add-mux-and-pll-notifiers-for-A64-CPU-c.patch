@@ -1,4 +1,4 @@
-From ec97faff743b398e21f74a54c81333f3390093aa Mon Sep 17 00:00:00 2001
+From b0bf97c9a39304eb6c2f31951fbbefdf7edfbcd3 Mon Sep 17 00:00:00 2001
 From: Icenowy Zheng <icenowy@aosc.io>
 Date: Fri, 3 Jan 2020 22:35:03 -0800
 Subject: [PATCH] clk: sunxi-ng: add mux and pll notifiers for A64 CPU clock
@@ -16,12 +16,13 @@ Fixes: c6a0637460c2 ("clk: sunxi-ng: Add A64 clocks")
 Signed-off-by: Icenowy Zheng <icenowy@aosc.io>
 Signed-off-by: Vasily Khoruzhick <anarsoul@gmail.com>
 Signed-off-by: Maxime Ripard <maxime@cerno.tech>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/sunxi-ng/ccu-sun50i-a64.c b/drivers/clk/sunxi-ng/ccu-sun50i-a64.c
-index 49bd7a4c015c..5f66bf879772 100644
+index 1786ee8fe8bb..d802ca251ca2 100644
 --- a/drivers/clk/sunxi-ng/ccu-sun50i-a64.c
 +++ b/drivers/clk/sunxi-ng/ccu-sun50i-a64.c
-@@ -921,11 +921,26 @@ static const struct sunxi_ccu_desc sun50i_a64_ccu_desc = {
+@@ -910,11 +910,26 @@ static const struct sunxi_ccu_desc sun50i_a64_ccu_desc = {
  	.num_resets	= ARRAY_SIZE(sun50i_a64_ccu_resets),
  };
  
@@ -48,7 +49,7 @@ index 49bd7a4c015c..5f66bf879772 100644
  
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
  	reg = devm_ioremap_resource(&pdev->dev, res);
-@@ -939,7 +954,18 @@ static int sun50i_a64_ccu_probe(struct platform_device *pdev)
+@@ -928,7 +943,18 @@ static int sun50i_a64_ccu_probe(struct platform_device *pdev)
  
  	writel(0x515, reg + SUN50I_A64_PLL_MIPI_REG);
  

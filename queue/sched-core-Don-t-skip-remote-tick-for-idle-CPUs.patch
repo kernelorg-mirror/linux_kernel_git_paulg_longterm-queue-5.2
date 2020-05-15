@@ -1,4 +1,4 @@
-From 488603b815a7514c7009e6fc339d74ed4a30f343 Mon Sep 17 00:00:00 2001
+From 0315c1f8b9a64721941baef520ae59aee613774a Mon Sep 17 00:00:00 2001
 From: Scott Wood <swood@redhat.com>
 Date: Sat, 11 Jan 2020 04:53:38 -0500
 Subject: [PATCH] sched/core: Don't skip remote tick for idle CPUs
@@ -13,12 +13,13 @@ Signed-off-by: Scott Wood <swood@redhat.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Link: https://lkml.kernel.org/r/1578736419-14628-2-git-send-email-swood@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index fc1dfc007604..cf8b33dc4513 100644
+index c36452443381..2b7021c55a21 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -3669,22 +3669,24 @@ static void sched_tick_remote(struct work_struct *work)
+@@ -3102,22 +3102,24 @@ static void sched_tick_remote(struct work_struct *work)
  	 * statistics and checks timeslices in a time-independent way, regardless
  	 * of when exactly it is running.
  	 */

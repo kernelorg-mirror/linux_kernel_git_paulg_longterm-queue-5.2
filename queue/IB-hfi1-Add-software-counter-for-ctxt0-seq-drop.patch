@@ -1,4 +1,4 @@
-From 5ffd048698ea5139743acd45e8ab388a683642b8 Mon Sep 17 00:00:00 2001
+From d8804a377b25ab11ad59787d66faafb1b0bb0d5e Mon Sep 17 00:00:00 2001
 From: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Date: Mon, 6 Jan 2020 08:42:28 -0500
 Subject: [PATCH] IB/hfi1: Add software counter for ctxt0 seq drop
@@ -15,9 +15,10 @@ Reviewed-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/chip.c b/drivers/infiniband/hw/hfi1/chip.c
-index 9e2bf9959c96..012f3331b8b4 100644
+index 67052dc3100c..ab7209539e99 100644
 --- a/drivers/infiniband/hw/hfi1/chip.c
 +++ b/drivers/infiniband/hw/hfi1/chip.c
 @@ -1685,6 +1685,14 @@ static u64 access_sw_pio_drain(const struct cntr_entry *entry,
@@ -35,7 +36,7 @@ index 9e2bf9959c96..012f3331b8b4 100644
  static u64 access_sw_vtx_wait(const struct cntr_entry *entry,
  			      void *context, int vl, int mode, u64 data)
  {
-@@ -4249,6 +4257,8 @@ static struct cntr_entry dev_cntrs[DEV_CNTR_LAST] = {
+@@ -4248,6 +4256,8 @@ static struct cntr_entry dev_cntrs[DEV_CNTR_LAST] = {
  			    access_sw_cpu_intr),
  [C_SW_CPU_RCV_LIM] = CNTR_ELEM("RcvLimit", 0, 0, CNTR_NORMAL,
  			    access_sw_cpu_rcv_limit),
@@ -45,10 +46,10 @@ index 9e2bf9959c96..012f3331b8b4 100644
  			    access_sw_vtx_wait),
  [C_SW_PIO_WAIT] = CNTR_ELEM("PioWait", 0, 0, CNTR_NORMAL,
 diff --git a/drivers/infiniband/hw/hfi1/chip.h b/drivers/infiniband/hw/hfi1/chip.h
-index 05b713098567..93c9c8c0ac30 100644
+index b76cf81f927f..1ee2ff700d10 100644
 --- a/drivers/infiniband/hw/hfi1/chip.h
 +++ b/drivers/infiniband/hw/hfi1/chip.h
-@@ -932,6 +932,7 @@ enum {
+@@ -926,6 +926,7 @@ enum {
  	C_DC_PG_STS_TX_MBE_CNT,
  	C_SW_CPU_INTR,
  	C_SW_CPU_RCV_LIM,
@@ -57,10 +58,10 @@ index 05b713098567..93c9c8c0ac30 100644
  	C_SW_PIO_WAIT,
  	C_SW_PIO_DRAIN,
 diff --git a/drivers/infiniband/hw/hfi1/driver.c b/drivers/infiniband/hw/hfi1/driver.c
-index 0b9fbfa8b7fb..049d15befe58 100644
+index 01aa1f132f55..941b465244ab 100644
 --- a/drivers/infiniband/hw/hfi1/driver.c
 +++ b/drivers/infiniband/hw/hfi1/driver.c
-@@ -732,6 +732,7 @@ static noinline int skip_rcv_packet(struct hfi1_packet *packet, int thread)
+@@ -734,6 +734,7 @@ static noinline int skip_rcv_packet(struct hfi1_packet *packet, int thread)
  {
  	int ret;
  
@@ -69,10 +70,10 @@ index 0b9fbfa8b7fb..049d15befe58 100644
  	packet->rhqoff += packet->rsize;
  	if (packet->rhqoff >= packet->maxcnt)
 diff --git a/drivers/infiniband/hw/hfi1/hfi.h b/drivers/infiniband/hw/hfi1/hfi.h
-index 752dc087cc42..6365e8ffed9d 100644
+index 1af94650bd84..b79931cc74ab 100644
 --- a/drivers/infiniband/hw/hfi1/hfi.h
 +++ b/drivers/infiniband/hw/hfi1/hfi.h
-@@ -1159,6 +1159,8 @@ struct hfi1_devdata {
+@@ -1153,6 +1153,8 @@ struct hfi1_devdata {
  
  	char *boardname; /* human readable board info */
  

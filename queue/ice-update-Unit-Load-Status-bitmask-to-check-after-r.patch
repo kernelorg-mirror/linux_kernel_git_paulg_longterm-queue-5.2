@@ -1,4 +1,4 @@
-From cf8fc2a0863f9ff27ebd2efcdb1f7d378b9fb8a6 Mon Sep 17 00:00:00 2001
+From 971adb8e92bfe290b9c1416aa1030c502ae8ba20 Mon Sep 17 00:00:00 2001
 From: Bruce Allan <bruce.w.allan@intel.com>
 Date: Thu, 6 Feb 2020 01:20:07 -0800
 Subject: [PATCH] ice: update Unit Load Status bitmask to check after reset
@@ -13,12 +13,13 @@ Signed-off-by: Bruce Allan <bruce.w.allan@intel.com>
 Signed-off-by: Tony Nguyen <anthony.l.nguyen@intel.com>
 Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ice/ice_common.c b/drivers/net/ethernet/intel/ice/ice_common.c
-index cee2c91381bc..a46d51357650 100644
+index da7878529929..b03d414a56f9 100644
 --- a/drivers/net/ethernet/intel/ice/ice_common.c
 +++ b/drivers/net/ethernet/intel/ice/ice_common.c
-@@ -818,7 +818,7 @@ void ice_deinit_hw(struct ice_hw *hw)
+@@ -842,7 +842,7 @@ void ice_deinit_hw(struct ice_hw *hw)
   */
  enum ice_status ice_check_reset(struct ice_hw *hw)
  {
@@ -27,7 +28,7 @@ index cee2c91381bc..a46d51357650 100644
  
  	/* Poll for Device Active state in case a recent CORER, GLOBR,
  	 * or EMPR has occurred. The grst delay value is in 100ms units.
-@@ -840,13 +840,20 @@ enum ice_status ice_check_reset(struct ice_hw *hw)
+@@ -864,13 +864,20 @@ enum ice_status ice_check_reset(struct ice_hw *hw)
  		return ICE_ERR_RESET_FAILED;
  	}
  
@@ -53,10 +54,10 @@ index cee2c91381bc..a46d51357650 100644
  				  "Global reset processes done. %d\n", cnt);
  			break;
 diff --git a/drivers/net/ethernet/intel/ice/ice_hw_autogen.h b/drivers/net/ethernet/intel/ice/ice_hw_autogen.h
-index edff3260060d..6db3d0494127 100644
+index ec25f26069b0..63b74424e402 100644
 --- a/drivers/net/ethernet/intel/ice/ice_hw_autogen.h
 +++ b/drivers/net/ethernet/intel/ice/ice_hw_autogen.h
-@@ -267,8 +267,14 @@
+@@ -264,8 +264,14 @@
  #define GLNVM_GENS_SR_SIZE_S			5
  #define GLNVM_GENS_SR_SIZE_M			ICE_M(0x7, 5)
  #define GLNVM_ULD				0x000B6008

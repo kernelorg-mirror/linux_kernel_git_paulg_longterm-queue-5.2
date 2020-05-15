@@ -1,4 +1,4 @@
-From 468d020e2f02867b8ec561461a1689cd4365e493 Mon Sep 17 00:00:00 2001
+From 5d64552762b46787af69c7fffcaf6fed337210a5 Mon Sep 17 00:00:00 2001
 From: Lijun Ou <oulijun@huawei.com>
 Date: Thu, 9 Jan 2020 20:10:52 +0800
 Subject: [PATCH] RDMA/hns: Bugfix for posting a wqe with sge
@@ -15,12 +15,13 @@ Link: https://lore.kernel.org/r/1578571852-13704-1-git-send-email-liweihang@huaw
 Signed-off-by: Lijun Ou <oulijun@huawei.com>
 Signed-off-by: Weihang Li <liweihang@huawei.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
-index 00fd40fd8380..fb16908652e7 100644
+index c587a390fa78..e117d4d15574 100644
 --- a/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
 +++ b/drivers/infiniband/hw/hns/hns_roce_hw_v2.c
-@@ -105,7 +105,7 @@ static void set_atomic_seg(struct hns_roce_wqe_atomic_seg *aseg,
+@@ -110,7 +110,7 @@ static void set_atomic_seg(struct hns_roce_wqe_atomic_seg *aseg,
  }
  
  static void set_extend_sge(struct hns_roce_qp *qp, const struct ib_send_wr *wr,
@@ -29,7 +30,7 @@ index 00fd40fd8380..fb16908652e7 100644
  {
  	struct hns_roce_v2_wqe_data_seg *dseg;
  	struct ib_sge *sg;
-@@ -118,7 +118,7 @@ static void set_extend_sge(struct hns_roce_qp *qp, const struct ib_send_wr *wr,
+@@ -123,7 +123,7 @@ static void set_extend_sge(struct hns_roce_qp *qp, const struct ib_send_wr *wr,
  
  	if (qp->ibqp.qp_type == IB_QPT_RC || qp->ibqp.qp_type == IB_QPT_UC)
  		num_in_wqe = HNS_ROCE_V2_UC_RC_SGE_NUM_IN_WQE;
@@ -38,7 +39,7 @@ index 00fd40fd8380..fb16908652e7 100644
  	sg = wr->sg_list + num_in_wqe;
  	shift = qp->hr_buf.page_shift;
  
-@@ -154,14 +154,16 @@ static void set_extend_sge(struct hns_roce_qp *qp, const struct ib_send_wr *wr,
+@@ -159,14 +159,16 @@ static void set_extend_sge(struct hns_roce_qp *qp, const struct ib_send_wr *wr,
  static int set_rwqe_data_seg(struct ib_qp *ibqp, const struct ib_send_wr *wr,
  			     struct hns_roce_v2_rc_send_wqe *rc_sq_wqe,
  			     void *wqe, unsigned int *sge_ind,
@@ -56,7 +57,7 @@ index 00fd40fd8380..fb16908652e7 100644
  		if (le32_to_cpu(rc_sq_wqe->msg_len) >
  		    hr_dev->caps.max_sq_inline) {
  			*bad_wr = wr;
-@@ -185,7 +187,7 @@ static int set_rwqe_data_seg(struct ib_qp *ibqp, const struct ib_send_wr *wr,
+@@ -190,7 +192,7 @@ static int set_rwqe_data_seg(struct ib_qp *ibqp, const struct ib_send_wr *wr,
  		roce_set_bit(rc_sq_wqe->byte_4, V2_RC_SEND_WQE_BYTE_4_INLINE_S,
  			     1);
  	} else {
@@ -65,7 +66,7 @@ index 00fd40fd8380..fb16908652e7 100644
  			for (i = 0; i < wr->num_sge; i++) {
  				if (likely(wr->sg_list[i].length)) {
  					set_data_seg_v2(dseg, wr->sg_list + i);
-@@ -198,19 +200,21 @@ static int set_rwqe_data_seg(struct ib_qp *ibqp, const struct ib_send_wr *wr,
+@@ -203,19 +205,21 @@ static int set_rwqe_data_seg(struct ib_qp *ibqp, const struct ib_send_wr *wr,
  				     V2_RC_SEND_WQE_BYTE_20_MSG_START_SGE_IDX_S,
  				     (*sge_ind) & (qp->sge.sge_cnt - 1));
  
@@ -90,7 +91,7 @@ index 00fd40fd8380..fb16908652e7 100644
  	}
  
  	return 0;
-@@ -238,6 +242,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -243,6 +247,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  	unsigned int sge_idx;
  	unsigned int wqe_idx;
  	unsigned long flags;
@@ -98,7 +99,7 @@ index 00fd40fd8380..fb16908652e7 100644
  	void *wqe = NULL;
  	bool loopback;
  	int attr_mask;
-@@ -287,8 +292,16 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -292,8 +297,16 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  		qp->sq.wrid[wqe_idx] = wr->wr_id;
  		owner_bit =
  		       ~(((qp->sq.head + nreq) >> ilog2(qp->sq.wqe_cnt)) & 0x1);
@@ -115,7 +116,7 @@ index 00fd40fd8380..fb16908652e7 100644
  		/* Corresponding to the QP type, wqe process separately */
  		if (ibqp->qp_type == IB_QPT_GSI) {
  			ud_sq_wqe = wqe;
-@@ -324,9 +337,6 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -329,9 +342,6 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  				       V2_UD_SEND_WQE_BYTE_4_OPCODE_S,
  				       HNS_ROCE_V2_WQE_OP_SEND);
  
@@ -125,7 +126,7 @@ index 00fd40fd8380..fb16908652e7 100644
  			ud_sq_wqe->msg_len =
  			 cpu_to_le32(le32_to_cpu(ud_sq_wqe->msg_len) + tmp_len);
  
-@@ -362,7 +372,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -367,7 +377,7 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  			roce_set_field(ud_sq_wqe->byte_16,
  				       V2_UD_SEND_WQE_BYTE_16_SGE_NUM_M,
  				       V2_UD_SEND_WQE_BYTE_16_SGE_NUM_S,
@@ -134,7 +135,7 @@ index 00fd40fd8380..fb16908652e7 100644
  
  			roce_set_field(ud_sq_wqe->byte_20,
  				     V2_UD_SEND_WQE_BYTE_20_MSG_START_SGE_IDX_M,
-@@ -417,12 +427,10 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -425,12 +435,10 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  			memcpy(&ud_sq_wqe->dgid[0], &ah->av.dgid[0],
  			       GID_LEN_V2);
  
@@ -148,7 +149,7 @@ index 00fd40fd8380..fb16908652e7 100644
  
  			rc_sq_wqe->msg_len =
  			 cpu_to_le32(le32_to_cpu(rc_sq_wqe->msg_len) + tmp_len);
-@@ -543,10 +551,11 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
+@@ -551,10 +559,11 @@ static int hns_roce_v2_post_send(struct ib_qp *ibqp,
  				roce_set_field(rc_sq_wqe->byte_16,
  					       V2_RC_SEND_WQE_BYTE_16_SGE_NUM_M,
  					       V2_RC_SEND_WQE_BYTE_16_SGE_NUM_S,

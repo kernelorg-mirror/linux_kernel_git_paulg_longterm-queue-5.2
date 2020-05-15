@@ -1,4 +1,4 @@
-From 1e90315149f3fe148e114a5de86f0196d1c21fa5 Mon Sep 17 00:00:00 2001
+From f8852defdcae14ab6f18adeabfe2f1ef3300e0d8 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Thu, 13 Feb 2020 10:47:29 -0500
 Subject: [PATCH] btrfs: do not check delayed items are empty for single
@@ -22,12 +22,13 @@ Reviewed-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 197352f23534..c6c9a6a8e6c8 100644
+index fd3dd9f7ad7c..b9feeab4bed1 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -4503,7 +4503,6 @@ void btrfs_cleanup_one_transaction(struct btrfs_transaction *cur_trans,
+@@ -4507,7 +4507,6 @@ void btrfs_cleanup_one_transaction(struct btrfs_transaction *cur_trans,
  	wake_up(&fs_info->transaction_wait);
  
  	btrfs_destroy_delayed_inodes(fs_info);

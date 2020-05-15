@@ -1,4 +1,4 @@
-From ccf74128d66ce937876184ad55db2e0276af08d3 Mon Sep 17 00:00:00 2001
+From c3be99bfcaeb3ea7797c5d4e2be6d1febdc5512a Mon Sep 17 00:00:00 2001
 From: Valentin Schneider <valentin.schneider@arm.com>
 Date: Wed, 15 Jan 2020 16:09:15 +0000
 Subject: [PATCH] sched/topology: Assert non-NUMA topology masks don't
@@ -75,12 +75,13 @@ Reported-by: Zeng Tao <prime.zeng@hisilicon.com>
 Signed-off-by: Valentin Schneider <valentin.schneider@arm.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200115160915.22575-1-valentin.schneider@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/topology.c b/kernel/sched/topology.c
-index 6ec1e595b1d4..dfb64c08a407 100644
+index c429964ff9cf..a906d2535710 100644
 --- a/kernel/sched/topology.c
 +++ b/kernel/sched/topology.c
-@@ -1880,6 +1880,42 @@ static struct sched_domain *build_sched_domain(struct sched_domain_topology_leve
+@@ -1872,6 +1872,42 @@ static struct sched_domain *build_sched_domain(struct sched_domain_topology_leve
  }
  
  /*
@@ -123,7 +124,7 @@ index 6ec1e595b1d4..dfb64c08a407 100644
   * Find the sched_domain_topology_level where all CPU capacities are visible
   * for all CPUs.
   */
-@@ -1975,6 +2011,9 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
+@@ -1967,6 +2003,9 @@ build_sched_domains(const struct cpumask *cpu_map, struct sched_domain_attr *att
  				has_asym = true;
  			}
  

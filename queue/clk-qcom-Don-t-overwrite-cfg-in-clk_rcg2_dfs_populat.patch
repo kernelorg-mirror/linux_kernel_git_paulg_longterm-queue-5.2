@@ -1,4 +1,4 @@
-From 21e157c62eeded8b1558a991b4820b761d48a730 Mon Sep 17 00:00:00 2001
+From 979c13c5aed83ade546b014b90de633b8ae08d1a Mon Sep 17 00:00:00 2001
 From: Stephen Boyd <sboyd@kernel.org>
 Date: Tue, 28 Jan 2020 11:33:29 -0800
 Subject: [PATCH] clk: qcom: Don't overwrite 'cfg' in
@@ -20,12 +20,13 @@ Reported-by: Rajendra Nayak <rnayak@codeaurora.org>
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
 Link: https://lkml.kernel.org/r/20200128193329.45635-1-sboyd@kernel.org
 Tested-by: Rajendra Nayak <rnayak@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/qcom/clk-rcg2.c b/drivers/clk/qcom/clk-rcg2.c
-index da045b200def..973ecf4f6bc5 100644
+index 106509a27515..75b232faba8d 100644
 --- a/drivers/clk/qcom/clk-rcg2.c
 +++ b/drivers/clk/qcom/clk-rcg2.c
-@@ -953,7 +953,7 @@ static void clk_rcg2_dfs_populate_freq(struct clk_hw *hw, unsigned int l,
+@@ -952,7 +952,7 @@ static void clk_rcg2_dfs_populate_freq(struct clk_hw *hw, unsigned int l,
  	struct clk_rcg2 *rcg = to_clk_rcg2(hw);
  	struct clk_hw *p;
  	unsigned long prate = 0;
@@ -34,7 +35,7 @@ index da045b200def..973ecf4f6bc5 100644
  	int i, num_parents;
  
  	regmap_read(rcg->clkr.regmap, rcg->cmd_rcgr + SE_PERF_DFSR(l), &cfg);
-@@ -963,12 +963,12 @@ static void clk_rcg2_dfs_populate_freq(struct clk_hw *hw, unsigned int l,
+@@ -962,12 +962,12 @@ static void clk_rcg2_dfs_populate_freq(struct clk_hw *hw, unsigned int l,
  	if (cfg & mask)
  		f->pre_div = cfg & mask;
  

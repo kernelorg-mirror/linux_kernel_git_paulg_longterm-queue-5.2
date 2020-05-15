@@ -1,4 +1,4 @@
-From 07721feee46b4b248402133228235318199b05ec Mon Sep 17 00:00:00 2001
+From 02c03f5fe247b198e5ef9a1295c433d030537c31 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Tue, 4 Feb 2020 15:26:29 -0800
 Subject: [PATCH] KVM: nVMX: Don't emulate instructions in guest mode
@@ -13,12 +13,13 @@ Cc: stable@vger.kernel.org
 [Made commit, added commit msg - Oliver]
 Signed-off-by: Oliver Upton <oupton@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index dcca514ffd42..5801a86f9c24 100644
+index c05805a752a8..9e5a4d5b3025 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -7164,7 +7164,7 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
+@@ -7028,7 +7028,7 @@ static int vmx_check_intercept(struct kvm_vcpu *vcpu,
  	}
  
  	/* TODO: check more intercepts... */

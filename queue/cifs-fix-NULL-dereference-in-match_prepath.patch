@@ -1,4 +1,4 @@
-From fe1292686333d1dadaf84091f585ee903b9ddb84 Mon Sep 17 00:00:00 2001
+From 7a89fb4e5e00658e935703737211032b909e23fa Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Wed, 22 Jan 2020 11:07:56 +1000
 Subject: [PATCH] cifs: fix NULL dereference in match_prepath
@@ -14,12 +14,13 @@ This is similar to other checks we make for example in cifs_root_iget()
 
 Signed-off-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/connect.c b/fs/cifs/connect.c
-index 05ea0e2b7e0e..0aa3623ae0e1 100644
+index eb619b3bce8f..238639887589 100644
 --- a/fs/cifs/connect.c
 +++ b/fs/cifs/connect.c
-@@ -3709,8 +3709,10 @@ match_prepath(struct super_block *sb, struct cifs_mnt_data *mnt_data)
+@@ -3573,8 +3573,10 @@ match_prepath(struct super_block *sb, struct cifs_mnt_data *mnt_data)
  {
  	struct cifs_sb_info *old = CIFS_SB(sb);
  	struct cifs_sb_info *new = mnt_data->cifs_sb;

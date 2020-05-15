@@ -1,4 +1,4 @@
-From 248ed51048c40d36728e70914e38bffd7821da57 Mon Sep 17 00:00:00 2001
+From c30f2cd4e1fdb59d72339b50930c1de10ab27b51 Mon Sep 17 00:00:00 2001
 From: Changbin Du <changbin.du@gmail.com>
 Date: Sat, 11 Jan 2020 20:54:27 +0800
 Subject: [PATCH] x86/nmi: Remove irq_work from the long duration NMI handler
@@ -22,6 +22,7 @@ Signed-off-by: Changbin Du <changbin.du@gmail.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Acked-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20200111125427.15662-1-changbin.du@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/nmi.h b/arch/x86/include/asm/nmi.h
 index 75ded1d13d98..9d5d949e662e 100644
@@ -36,7 +37,7 @@ index 75ded1d13d98..9d5d949e662e 100644
  	const char		*name;
  };
 diff --git a/arch/x86/kernel/nmi.c b/arch/x86/kernel/nmi.c
-index e676a9916c49..54c21d6abd5a 100644
+index 4df7705022b9..d7f40ad34432 100644
 --- a/arch/x86/kernel/nmi.c
 +++ b/arch/x86/kernel/nmi.c
 @@ -104,18 +104,22 @@ static int __init nmi_warning_debugfs(void)

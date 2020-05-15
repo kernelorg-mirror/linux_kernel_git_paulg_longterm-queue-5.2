@@ -1,4 +1,4 @@
-From 9c1ed62ae0690dfe5d5e31d8f70e70a95cb48e52 Mon Sep 17 00:00:00 2001
+From 12a1818076f07d90ea784098d40ebfabcbef2e33 Mon Sep 17 00:00:00 2001
 From: Jia-Ju Bai <baijiaju1990@gmail.com>
 Date: Wed, 18 Dec 2019 11:43:49 +0800
 Subject: [PATCH] usb: gadget: udc: fix possible sleep-in-atomic-context bugs
@@ -52,12 +52,13 @@ These bugs are found by a static analysis tool STCheck written by myself.
 Signed-off-by: Jia-Ju Bai <baijiaju1990@gmail.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/gr_udc.c b/drivers/usb/gadget/udc/gr_udc.c
-index 64d80c65bb96..aaf975c809bf 100644
+index 729e60e49564..e50108f9a374 100644
 --- a/drivers/usb/gadget/udc/gr_udc.c
 +++ b/drivers/usb/gadget/udc/gr_udc.c
-@@ -2175,8 +2175,6 @@ static int gr_probe(struct platform_device *pdev)
+@@ -2180,8 +2180,6 @@ static int gr_probe(struct platform_device *pdev)
  		return -ENOMEM;
  	}
  
@@ -66,7 +67,7 @@ index 64d80c65bb96..aaf975c809bf 100644
  	/* Inside lock so that no gadget can use this udc until probe is done */
  	retval = usb_add_gadget_udc(dev->dev, &dev->gadget);
  	if (retval) {
-@@ -2185,15 +2183,21 @@ static int gr_probe(struct platform_device *pdev)
+@@ -2190,15 +2188,21 @@ static int gr_probe(struct platform_device *pdev)
  	}
  	dev->added = 1;
  
@@ -91,7 +92,7 @@ index 64d80c65bb96..aaf975c809bf 100644
  	retval = gr_request_irq(dev, dev->irq);
  	if (retval) {
  		dev_err(dev->dev, "Failed to request irq %d\n", dev->irq);
-@@ -2222,8 +2226,6 @@ static int gr_probe(struct platform_device *pdev)
+@@ -2227,8 +2231,6 @@ static int gr_probe(struct platform_device *pdev)
  		dev_info(dev->dev, "regs: %p, irq %d\n", dev->regs, dev->irq);
  
  out:

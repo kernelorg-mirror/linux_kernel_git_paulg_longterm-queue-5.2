@@ -1,4 +1,4 @@
-From 0ce205d4660c312cdeb4a81066616dcc6f3799c4 Mon Sep 17 00:00:00 2001
+From 7de53ef551b89b29ede858a04ba128abf054ab36 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Mon, 27 Apr 2020 13:51:20 +0300
 Subject: [PATCH] net: macb: Fix runtime PM refcounting
@@ -19,12 +19,13 @@ Cc: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Cc: Claudiu Beznea <claudiu.beznea@microchip.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index a0e8c5bbabc0..f739d16d29b1 100644
+index 788547737853..57e802c7bfaa 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -334,8 +334,10 @@ static int macb_mdio_read(struct mii_bus *bus, int mii_id, int regnum)
+@@ -327,8 +327,10 @@ static int macb_mdio_read(struct mii_bus *bus, int mii_id, int regnum)
  	int status;
  
  	status = pm_runtime_get_sync(&bp->pdev->dev);
@@ -36,7 +37,7 @@ index a0e8c5bbabc0..f739d16d29b1 100644
  
  	status = macb_mdio_wait_for_idle(bp);
  	if (status < 0)
-@@ -386,8 +388,10 @@ static int macb_mdio_write(struct mii_bus *bus, int mii_id, int regnum,
+@@ -360,8 +362,10 @@ static int macb_mdio_write(struct mii_bus *bus, int mii_id, int regnum,
  	int status;
  
  	status = pm_runtime_get_sync(&bp->pdev->dev);
@@ -48,7 +49,7 @@ index a0e8c5bbabc0..f739d16d29b1 100644
  
  	status = macb_mdio_wait_for_idle(bp);
  	if (status < 0)
-@@ -3816,8 +3820,10 @@ static int at91ether_open(struct net_device *dev)
+@@ -3680,8 +3684,10 @@ static int at91ether_open(struct net_device *dev)
  	int ret;
  
  	ret = pm_runtime_get_sync(&lp->pdev->dev);

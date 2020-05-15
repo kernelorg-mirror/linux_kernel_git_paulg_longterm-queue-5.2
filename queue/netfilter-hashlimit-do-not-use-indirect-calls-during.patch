@@ -1,4 +1,4 @@
-From 28b3a4270c0fc064557e409111f2a678e64b6fa7 Mon Sep 17 00:00:00 2001
+From 6e8b352ecd5db8e3460c7af2aa8d49fdbc0d3ea3 Mon Sep 17 00:00:00 2001
 From: Florian Westphal <fw@strlen.de>
 Date: Tue, 7 Jan 2020 12:25:10 +0100
 Subject: [PATCH] netfilter: hashlimit: do not use indirect calls during gc
@@ -10,12 +10,13 @@ entries.
 
 Signed-off-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/xt_hashlimit.c b/net/netfilter/xt_hashlimit.c
-index ced3fc8fad7c..bccd47cd7190 100644
+index 3cf399838294..cd121e28d163 100644
 --- a/net/netfilter/xt_hashlimit.c
 +++ b/net/netfilter/xt_hashlimit.c
-@@ -357,21 +357,7 @@ static int htable_create(struct net *net, struct hashlimit_cfg3 *cfg,
+@@ -353,21 +353,7 @@ static int htable_create(struct net *net, struct hashlimit_cfg3 *cfg,
  	return 0;
  }
  
@@ -38,7 +39,7 @@ index ced3fc8fad7c..bccd47cd7190 100644
  {
  	unsigned int i;
  
-@@ -381,7 +367,7 @@ static void htable_selective_cleanup(struct xt_hashlimit_htable *ht,
+@@ -377,7 +363,7 @@ static void htable_selective_cleanup(struct xt_hashlimit_htable *ht,
  
  		spin_lock_bh(&ht->lock);
  		hlist_for_each_entry_safe(dh, n, &ht->hash[i], node) {
@@ -47,7 +48,7 @@ index ced3fc8fad7c..bccd47cd7190 100644
  				dsthash_free(ht, dh);
  		}
  		spin_unlock_bh(&ht->lock);
-@@ -395,7 +381,7 @@ static void htable_gc(struct work_struct *work)
+@@ -391,7 +377,7 @@ static void htable_gc(struct work_struct *work)
  
  	ht = container_of(work, struct xt_hashlimit_htable, gc_work.work);
  
@@ -56,7 +57,7 @@ index ced3fc8fad7c..bccd47cd7190 100644
  
  	queue_delayed_work(system_power_efficient_wq,
  			   &ht->gc_work, msecs_to_jiffies(ht->cfg.gc_interval));
-@@ -419,7 +405,7 @@ static void htable_destroy(struct xt_hashlimit_htable *hinfo)
+@@ -415,7 +401,7 @@ static void htable_destroy(struct xt_hashlimit_htable *hinfo)
  {
  	cancel_delayed_work_sync(&hinfo->gc_work);
  	htable_remove_proc_entry(hinfo);

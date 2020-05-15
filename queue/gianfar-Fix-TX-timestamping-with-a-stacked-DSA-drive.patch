@@ -1,4 +1,4 @@
-From c26a2c2ddc0115eb088873f5c309cf46b982f522 Mon Sep 17 00:00:00 2001
+From dce84fe3415c3da2d71c4fedcf1fd90307647660 Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <olteanv@gmail.com>
 Date: Sat, 28 Dec 2019 15:30:45 +0200
 Subject: [PATCH] gianfar: Fix TX timestamping with a stacked DSA driver
@@ -36,12 +36,13 @@ Fixes: f0ee7acfcdd4 ("gianfar: Add hardware TX timestamping support")
 Signed-off-by: Vladimir Oltean <olteanv@gmail.com>
 Acked-by: Richard Cochran <richardcochran@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/gianfar.c b/drivers/net/ethernet/freescale/gianfar.c
-index b636d83a7ee9..f7e5cafe89a9 100644
+index 7ea19e173339..17963f95ae58 100644
 --- a/drivers/net/ethernet/freescale/gianfar.c
 +++ b/drivers/net/ethernet/freescale/gianfar.c
-@@ -2205,13 +2205,17 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
+@@ -2686,13 +2686,17 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
  	skb_dirtytx = tx_queue->skb_dirtytx;
  
  	while ((skb = tx_queue->tx_skbuff[skb_dirtytx])) {
@@ -60,7 +61,7 @@ index b636d83a7ee9..f7e5cafe89a9 100644
  			nr_txbds = frags + 2;
  		else
  			nr_txbds = frags + 1;
-@@ -2225,7 +2229,7 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
+@@ -2706,7 +2710,7 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
  		    (lstatus & BD_LENGTH_MASK))
  			break;
  
@@ -69,7 +70,7 @@ index b636d83a7ee9..f7e5cafe89a9 100644
  			next = next_txbd(bdp, base, tx_ring_size);
  			buflen = be16_to_cpu(next->length) +
  				 GMAC_FCB_LEN + GMAC_TXPAL_LEN;
-@@ -2235,7 +2239,7 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
+@@ -2716,7 +2720,7 @@ static void gfar_clean_tx_ring(struct gfar_priv_tx_q *tx_queue)
  		dma_unmap_single(priv->dev, be32_to_cpu(bdp->bufPtr),
  				 buflen, DMA_TO_DEVICE);
  

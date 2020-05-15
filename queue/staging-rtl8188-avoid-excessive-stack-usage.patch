@@ -1,4 +1,4 @@
-From c497ae2077c055b85c1bf04f3d182a84bd8f365b Mon Sep 17 00:00:00 2001
+From 6ddc328021f68fdb794ef03d2f8da8a8f7e53417 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Sat, 4 Jan 2020 22:48:21 +0100
 Subject: [PATCH] staging: rtl8188: avoid excessive stack usage
@@ -18,12 +18,13 @@ allocate it dynamically.
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Link: https://lore.kernel.org/r/20200104214832.558198-1-arnd@arndb.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c b/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
-index 710c33fd4965..47f4cc6a19a9 100644
+index eaa4adb32a0d..1afba937164f 100644
 --- a/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
 +++ b/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
-@@ -222,18 +222,21 @@ static char *translate_scan(struct adapter *padapter,
+@@ -229,18 +229,21 @@ static char *translate_scan(struct adapter *padapter,
  
  	/* parsing WPA/WPA2 IE */
  	{
@@ -47,7 +48,7 @@ index 710c33fd4965..47f4cc6a19a9 100644
  			p += sprintf(p, "wpa_ie=");
  			for (i = 0; i < wpa_len; i++)
  				p += sprintf(p, "%02x", wpa_ie[i]);
-@@ -250,7 +253,6 @@ static char *translate_scan(struct adapter *padapter,
+@@ -257,7 +260,6 @@ static char *translate_scan(struct adapter *padapter,
  		}
  		if (rsn_len > 0) {
  			p = buf;
@@ -55,7 +56,7 @@ index 710c33fd4965..47f4cc6a19a9 100644
  			p += sprintf(p, "rsn_ie=");
  			for (i = 0; i < rsn_len; i++)
  				p += sprintf(p, "%02x", rsn_ie[i]);
-@@ -264,6 +266,7 @@ static char *translate_scan(struct adapter *padapter,
+@@ -271,6 +273,7 @@ static char *translate_scan(struct adapter *padapter,
  			iwe.u.data.length = rsn_len;
  			start = iwe_stream_add_point(info, start, stop, &iwe, rsn_ie);
  		}

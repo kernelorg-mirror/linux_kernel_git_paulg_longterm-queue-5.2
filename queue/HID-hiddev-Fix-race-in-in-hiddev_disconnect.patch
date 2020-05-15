@@ -1,4 +1,4 @@
-From 5c02c447eaeda29d3da121a2e17b97ccaf579b51 Mon Sep 17 00:00:00 2001
+From e719ffa45164370554310ff2d99c7d9d471864ad Mon Sep 17 00:00:00 2001
 From: "dan.carpenter@oracle.com" <dan.carpenter@oracle.com>
 Date: Wed, 15 Jan 2020 20:46:28 +0300
 Subject: [PATCH] HID: hiddev: Fix race in in hiddev_disconnect()
@@ -16,12 +16,13 @@ Fixes: 7f77897ef2b6 ("HID: hiddev: fix potential use-after-free")
 Suggested-by: Alan Stern <stern@rowland.harvard.edu>
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/usbhid/hiddev.c b/drivers/hid/usbhid/hiddev.c
-index a970b809d778..4140dea693e9 100644
+index 4aac11d8535a..86759ba04452 100644
 --- a/drivers/hid/usbhid/hiddev.c
 +++ b/drivers/hid/usbhid/hiddev.c
-@@ -932,9 +932,9 @@ void hiddev_disconnect(struct hid_device *hid)
+@@ -941,9 +941,9 @@ void hiddev_disconnect(struct hid_device *hid)
  	hiddev->exist = 0;
  
  	if (hiddev->open) {

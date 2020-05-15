@@ -1,4 +1,4 @@
-From 6fcca0fa48118e6d63733eb4644c6cd880c15b8f Mon Sep 17 00:00:00 2001
+From f54303dfb1116786ac15c813e2d4ba8803748207 Mon Sep 17 00:00:00 2001
 From: Suren Baghdasaryan <surenb@google.com>
 Date: Mon, 3 Feb 2020 13:22:16 -0800
 Subject: [PATCH] sched/psi: Fix OOB write when writing 0 bytes to PSI files
@@ -15,9 +15,10 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Acked-by: Johannes Weiner <hannes@cmpxchg.org>
 Link: https://lkml.kernel.org/r/20200203212216.7076-1-surenb@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/psi.c b/kernel/sched/psi.c
-index db7b50bba3f1..38ccd49b9bf6 100644
+index ce8f6748678a..9154e745f097 100644
 --- a/kernel/sched/psi.c
 +++ b/kernel/sched/psi.c
 @@ -1199,6 +1199,9 @@ static ssize_t psi_write(struct file *file, const char __user *user_buf,

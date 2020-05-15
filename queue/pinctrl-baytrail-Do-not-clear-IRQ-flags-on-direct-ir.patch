@@ -1,4 +1,4 @@
-From a23680594da7a9e2696dbcf4f023e9273e2fa40b Mon Sep 17 00:00:00 2001
+From 5942d982902a3ca91b8f284e67d3db4e4a7e1834 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 28 Dec 2019 00:04:47 +0100
 Subject: [PATCH] pinctrl: baytrail: Do not clear IRQ flags on direct-irq
@@ -30,12 +30,13 @@ Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Acked-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Reviewed-by: Linus Walleij <linus.walleij@linaro.org>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/intel/pinctrl-baytrail.c b/drivers/pinctrl/intel/pinctrl-baytrail.c
-index cb0c04c5269c..394d9cc38cc2 100644
+index e1cd1d44fdde..69061ec8bdea 100644
 --- a/drivers/pinctrl/intel/pinctrl-baytrail.c
 +++ b/drivers/pinctrl/intel/pinctrl-baytrail.c
-@@ -742,7 +742,13 @@ static void byt_gpio_clear_triggering(struct intel_pinctrl *vg, unsigned int off
+@@ -951,7 +951,13 @@ static void byt_gpio_clear_triggering(struct byt_gpio *vg, unsigned int offset)
  
  	raw_spin_lock_irqsave(&byt_lock, flags);
  	value = readl(reg);

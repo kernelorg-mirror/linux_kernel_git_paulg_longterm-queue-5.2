@@ -1,4 +1,4 @@
-From 4650b2a3a72ed865473ea5ac2581db4b46be449e Mon Sep 17 00:00:00 2001
+From 6b5ae80a4592cf1e294568c76fd88c8c8f00eb67 Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Thu, 20 Feb 2020 18:22:05 +0100
 Subject: [PATCH] KVM: nVMX: handle nested posted interrupts when apicv is
@@ -15,6 +15,7 @@ Suggested-by: Paolo Bonzini <pbonzini@redhat.com>
 Signed-off-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
 index f20a12fc8aec..2a3a84f859e1 100644
@@ -30,10 +31,10 @@ index f20a12fc8aec..2a3a84f859e1 100644
  	int (*set_tss_addr)(struct kvm *kvm, unsigned int addr);
  	int (*set_identity_map_addr)(struct kvm *kvm, u64 ident_addr);
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index e7d9c68b6bcd..5601899ebeee 100644
+index cbec9e67735e..9e99c019b959 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -1063,11 +1063,8 @@ static int __apic_accept_irq(struct kvm_lapic *apic, int delivery_mode,
+@@ -1060,11 +1060,8 @@ static int __apic_accept_irq(struct kvm_lapic *apic, int delivery_mode,
  				apic_clear_vector(vector, apic->regs + APIC_TMR);
  		}
  
@@ -47,7 +48,7 @@ index e7d9c68b6bcd..5601899ebeee 100644
  			kvm_vcpu_kick(vcpu);
  		}
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index cc6a142cbffe..484df6211d60 100644
+index 51145f5d5433..a923f32c7f31 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
 @@ -5171,8 +5171,11 @@ static void svm_load_eoi_exitmap(struct kvm_vcpu *vcpu, u64 *eoi_exit_bitmap)
@@ -73,7 +74,7 @@ index cc6a142cbffe..484df6211d60 100644
  
  static bool svm_dy_apicv_has_pending_interrupt(struct kvm_vcpu *vcpu)
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 0e59cc11097b..5001776fd959 100644
+index 4c414f5213e5..053235096c51 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
 @@ -3707,24 +3707,29 @@ static int vmx_deliver_nested_posted_interrupt(struct kvm_vcpu *vcpu,

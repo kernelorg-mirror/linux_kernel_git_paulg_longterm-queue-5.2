@@ -1,4 +1,4 @@
-From 63d6d7ed475c53dc1cabdfedf63de1fd8dcd72ee Mon Sep 17 00:00:00 2001
+From 25149ba3e5b35ca87694721b4db93e8540dca756 Mon Sep 17 00:00:00 2001
 From: Eugeniu Rosca <erosca@de.adit-jv.com>
 Date: Wed, 26 Feb 2020 18:50:34 +0100
 Subject: [PATCH] usb: core: hub: fix unhandled return by employing a void
@@ -45,12 +45,13 @@ Signed-off-by: Eugeniu Rosca <erosca@de.adit-jv.com>
 Acked-by: Alan Stern <stern@rowland.harvard.edu>
 Link: https://lore.kernel.org/r/20200226175036.14946-1-erosca@de.adit-jv.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 1d212f82c69b..1105983b5c1c 100644
+index b5b36f5d2203..160ed9bd4ca3 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -1866,7 +1866,7 @@ static int hub_probe(struct usb_interface *intf, const struct usb_device_id *id)
+@@ -1870,7 +1870,7 @@ static int hub_probe(struct usb_interface *intf, const struct usb_device_id *id)
  
  	if (id->driver_info & HUB_QUIRK_DISABLE_AUTOSUSPEND) {
  		hub->quirk_disable_autosuspend = 1;

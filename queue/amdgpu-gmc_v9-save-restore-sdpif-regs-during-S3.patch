@@ -1,4 +1,4 @@
-From a3ed353cf8015ba84a0407a5dc3ffee038166ab0 Mon Sep 17 00:00:00 2001
+From 52cf89751b8c497a2dc8aabf7cafdfb7f2947e25 Mon Sep 17 00:00:00 2001
 From: Shirish S <shirish.s@amd.com>
 Date: Mon, 27 Jan 2020 16:35:24 +0530
 Subject: [PATCH] amdgpu/gmc_v9: save/restore sdpif regs during S3
@@ -12,12 +12,13 @@ Signed-off-by: Shirish S <shirish.s@amd.com>
 Reviewed-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_gmc.h b/drivers/gpu/drm/amd/amdgpu/amdgpu_gmc.h
-index d3c27a3c43f6..7546da0cc70c 100644
+index 071145ac67b5..f1391e612e07 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_gmc.h
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_gmc.h
-@@ -195,6 +195,7 @@ struct amdgpu_gmc {
+@@ -156,6 +156,7 @@ struct amdgpu_gmc {
  	uint32_t                srbm_soft_reset;
  	bool			prt_warning;
  	uint64_t		stolen_size;
@@ -26,10 +27,10 @@ index d3c27a3c43f6..7546da0cc70c 100644
  	u64			shared_aperture_start;
  	u64			shared_aperture_end;
 diff --git a/drivers/gpu/drm/amd/amdgpu/gmc_v9_0.c b/drivers/gpu/drm/amd/amdgpu/gmc_v9_0.c
-index 90216abf14a4..cc0c273a86f9 100644
+index c2086eb00555..c9b5086b36a9 100644
 --- a/drivers/gpu/drm/amd/amdgpu/gmc_v9_0.c
 +++ b/drivers/gpu/drm/amd/amdgpu/gmc_v9_0.c
-@@ -1272,6 +1272,19 @@ static void gmc_v9_0_init_golden_registers(struct amdgpu_device *adev)
+@@ -1120,6 +1120,19 @@ static void gmc_v9_0_init_golden_registers(struct amdgpu_device *adev)
  }
  
  /**
@@ -49,7 +50,7 @@ index 90216abf14a4..cc0c273a86f9 100644
   * gmc_v9_0_gart_enable - gart enable
   *
   * @adev: amdgpu_device pointer
-@@ -1377,6 +1390,20 @@ static int gmc_v9_0_hw_init(void *handle)
+@@ -1207,6 +1220,20 @@ static int gmc_v9_0_hw_init(void *handle)
  }
  
  /**
@@ -70,7 +71,7 @@ index 90216abf14a4..cc0c273a86f9 100644
   * gmc_v9_0_gart_disable - gart disable
   *
   * @adev: amdgpu_device pointer
-@@ -1412,9 +1439,16 @@ static int gmc_v9_0_hw_fini(void *handle)
+@@ -1239,9 +1266,16 @@ static int gmc_v9_0_hw_fini(void *handle)
  
  static int gmc_v9_0_suspend(void *handle)
  {
@@ -88,7 +89,7 @@ index 90216abf14a4..cc0c273a86f9 100644
  }
  
  static int gmc_v9_0_resume(void *handle)
-@@ -1422,6 +1456,7 @@ static int gmc_v9_0_resume(void *handle)
+@@ -1249,6 +1283,7 @@ static int gmc_v9_0_resume(void *handle)
  	int r;
  	struct amdgpu_device *adev = (struct amdgpu_device *)handle;
  

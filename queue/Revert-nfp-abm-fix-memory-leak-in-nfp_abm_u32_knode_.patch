@@ -1,4 +1,4 @@
-From 1d1997db870f4058676439ef7014390ba9e24eb2 Mon Sep 17 00:00:00 2001
+From e21e0ae1b0692759ee38c6ff9d11ce22ce7e2e2e Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <jakub.kicinski@netronome.com>
 Date: Tue, 10 Dec 2019 10:20:32 -0800
 Subject: [PATCH] Revert "nfp: abm: fix memory leak in
@@ -17,9 +17,10 @@ list, hence, calling nfp_abm_u32_knode_delete() is pointless.
 
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Reviewed-by: John Hurley <john.hurley@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/netronome/nfp/abm/cls.c b/drivers/net/ethernet/netronome/nfp/abm/cls.c
-index 9f8a1f69c0c4..23ebddfb9532 100644
+index 39be107fbccc..ff3913085665 100644
 --- a/drivers/net/ethernet/netronome/nfp/abm/cls.c
 +++ b/drivers/net/ethernet/netronome/nfp/abm/cls.c
 @@ -176,10 +176,8 @@ nfp_abm_u32_knode_replace(struct nfp_abm_link *alink,

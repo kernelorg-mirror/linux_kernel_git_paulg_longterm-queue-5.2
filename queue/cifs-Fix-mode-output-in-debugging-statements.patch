@@ -1,4 +1,4 @@
-From f52aa79df43c4509146140de0241bc21a4a3b4c7 Mon Sep 17 00:00:00 2001
+From bd59cdce11025dffce7d52ddabb13d6c44b13d74 Mon Sep 17 00:00:00 2001
 From: Frank Sorenson <sorenson@redhat.com>
 Date: Wed, 12 Feb 2020 15:31:48 -0600
 Subject: [PATCH] cifs: Fix mode output in debugging statements
@@ -10,12 +10,13 @@ in hex.  Change these to print using octal.
 
 Signed-off-by: Frank Sorenson <sorenson@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/cifsacl.c b/fs/cifs/cifsacl.c
-index 440828afcdde..716574aab3b6 100644
+index 1d377b7f2860..130bdca9e568 100644
 --- a/fs/cifs/cifsacl.c
 +++ b/fs/cifs/cifsacl.c
-@@ -601,7 +601,7 @@ static void access_flags_to_mode(__le32 ace_flags, int type, umode_t *pmode,
+@@ -603,7 +603,7 @@ static void access_flags_to_mode(__le32 ace_flags, int type, umode_t *pmode,
  			((flags & FILE_EXEC_RIGHTS) == FILE_EXEC_RIGHTS))
  		*pmode |= (S_IXUGO & (*pbits_to_set));
  
@@ -24,7 +25,7 @@ index 440828afcdde..716574aab3b6 100644
  	return;
  }
  
-@@ -630,7 +630,7 @@ static void mode_to_access_flags(umode_t mode, umode_t bits_to_use,
+@@ -632,7 +632,7 @@ static void mode_to_access_flags(umode_t mode, umode_t bits_to_use,
  	if (mode & S_IXUGO)
  		*pace_flags |= SET_FILE_EXEC_RIGHTS;
  
@@ -34,10 +35,10 @@ index 440828afcdde..716574aab3b6 100644
  	return;
  }
 diff --git a/fs/cifs/connect.c b/fs/cifs/connect.c
-index a941ac7a659d..4804d1df8c1c 100644
+index 238639887589..999718274e1f 100644
 --- a/fs/cifs/connect.c
 +++ b/fs/cifs/connect.c
-@@ -4151,7 +4151,7 @@ int cifs_setup_cifs_sb(struct smb_vol *pvolume_info,
+@@ -4007,7 +4007,7 @@ int cifs_setup_cifs_sb(struct smb_vol *pvolume_info,
  	cifs_sb->mnt_gid = pvolume_info->linux_gid;
  	cifs_sb->mnt_file_mode = pvolume_info->file_mode;
  	cifs_sb->mnt_dir_mode = pvolume_info->dir_mode;
@@ -47,10 +48,10 @@ index a941ac7a659d..4804d1df8c1c 100644
  
  	cifs_sb->actimeo = pvolume_info->actimeo;
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index 9ba623b601ec..b5e6635c578e 100644
+index 3d77ffc6c1b7..2887009aca32 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
-@@ -1648,7 +1648,7 @@ int cifs_mkdir(struct inode *inode, struct dentry *direntry, umode_t mode)
+@@ -1579,7 +1579,7 @@ int cifs_mkdir(struct inode *inode, struct dentry *direntry, umode_t mode)
  	struct TCP_Server_Info *server;
  	char *full_path;
  

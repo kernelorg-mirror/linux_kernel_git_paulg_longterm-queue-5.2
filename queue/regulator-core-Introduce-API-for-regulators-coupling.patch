@@ -1,4 +1,4 @@
-From 8daca5e12ee625eb80ef0967165c86c6f7e78e85 Mon Sep 17 00:00:00 2001
+From fc5ad42fd2f3a9974bf52992cda8735e965cf16c Mon Sep 17 00:00:00 2001
 From: Dmitry Osipenko <digetx@gmail.com>
 Date: Mon, 24 Jun 2019 00:08:31 +0300
 Subject: [PATCH] regulator: core: Introduce API for regulators coupling
@@ -15,9 +15,10 @@ that allow platforms to provide their own customized coupling algorithms.
 
 Signed-off-by: Dmitry Osipenko <digetx@gmail.com>
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index 47e75887942b..09cb46147546 100644
+index 794d2538af0b..e7be71938441 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
 @@ -23,6 +23,7 @@
@@ -36,7 +37,7 @@ index 47e75887942b..09cb46147546 100644
  static bool has_full_constraints;
  
  static struct dentry *debugfs_root;
-@@ -3437,11 +3439,10 @@ static int regulator_get_optimal_voltage(struct regulator_dev *rdev,
+@@ -3436,11 +3438,10 @@ static int regulator_get_optimal_voltage(struct regulator_dev *rdev,
  	struct coupling_desc *c_desc = &rdev->coupling_desc;
  	struct regulator_dev **c_rdevs = c_desc->coupled_rdevs;
  	struct regulation_constraints *constraints = rdev->constraints;
@@ -49,7 +50,7 @@ index 47e75887942b..09cb46147546 100644
  	bool done;
  
  	*current_uV = -1;
-@@ -3495,6 +3496,8 @@ static int regulator_get_optimal_voltage(struct regulator_dev *rdev,
+@@ -3494,6 +3495,8 @@ static int regulator_get_optimal_voltage(struct regulator_dev *rdev,
  		}
  	}
  
@@ -58,7 +59,7 @@ index 47e75887942b..09cb46147546 100644
  	/*
  	 * Let target_uV be equal to the desired one if possible.
  	 * If not, set it to minimum voltage, allowed by other coupled
-@@ -3576,9 +3579,11 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
+@@ -3575,9 +3578,11 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
  	struct regulator_dev **c_rdevs;
  	struct regulator_dev *best_rdev;
  	struct coupling_desc *c_desc = &rdev->coupling_desc;
@@ -71,7 +72,7 @@ index 47e75887942b..09cb46147546 100644
  
  	c_rdevs = c_desc->coupled_rdevs;
  	n_coupled = c_desc->n_coupled;
-@@ -3595,8 +3600,9 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
+@@ -3594,8 +3599,9 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
  		return -EPERM;
  	}
  
@@ -83,7 +84,7 @@ index 47e75887942b..09cb46147546 100644
  
  	/*
  	 * Find the best possible voltage change on each loop. Leave the loop
-@@ -3623,7 +3629,7 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
+@@ -3622,7 +3628,7 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
  			 */
  			int optimal_uV = 0, optimal_max_uV = 0, current_uV = 0;
  
@@ -92,7 +93,7 @@ index 47e75887942b..09cb46147546 100644
  				continue;
  
  			ret = regulator_get_optimal_voltage(c_rdevs[i],
-@@ -3658,7 +3664,8 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
+@@ -3657,7 +3663,8 @@ static int regulator_balance_voltage(struct regulator_dev *rdev,
  		if (ret < 0)
  			goto out;
  
@@ -102,7 +103,7 @@ index 47e75887942b..09cb46147546 100644
  
  	} while (n_coupled > 1);
  
-@@ -4711,8 +4718,60 @@ static int regulator_register_resolve_supply(struct device *dev, void *data)
+@@ -4709,8 +4716,60 @@ static int regulator_register_resolve_supply(struct device *dev, void *data)
  	return 0;
  }
  
@@ -163,7 +164,7 @@ index 47e75887942b..09cb46147546 100644
  	struct coupling_desc *c_desc = &rdev->coupling_desc;
  	int n_coupled = c_desc->n_coupled;
  	struct regulator_dev *c_rdev;
-@@ -4728,6 +4787,12 @@ static void regulator_resolve_coupling(struct regulator_dev *rdev)
+@@ -4726,6 +4785,12 @@ static void regulator_resolve_coupling(struct regulator_dev *rdev)
  		if (!c_rdev)
  			continue;
  
@@ -176,7 +177,7 @@ index 47e75887942b..09cb46147546 100644
  		regulator_lock(c_rdev);
  
  		c_desc->coupled_rdevs[i] = c_rdev;
-@@ -4741,10 +4806,12 @@ static void regulator_resolve_coupling(struct regulator_dev *rdev)
+@@ -4739,10 +4804,12 @@ static void regulator_resolve_coupling(struct regulator_dev *rdev)
  
  static void regulator_remove_coupling(struct regulator_dev *rdev)
  {
@@ -189,7 +190,7 @@ index 47e75887942b..09cb46147546 100644
  
  	n_coupled = c_desc->n_coupled;
  
-@@ -4774,21 +4841,33 @@ static void regulator_remove_coupling(struct regulator_dev *rdev)
+@@ -4772,21 +4839,33 @@ static void regulator_remove_coupling(struct regulator_dev *rdev)
  		c_desc->coupled_rdevs[i] = NULL;
  		c_desc->n_resolved--;
  	}
@@ -228,7 +229,7 @@ index 47e75887942b..09cb46147546 100644
  
  	/*
  	 * Every regulator should always have coupling descriptor filled with
-@@ -4802,23 +4881,35 @@ static int regulator_init_coupling(struct regulator_dev *rdev)
+@@ -4800,23 +4879,35 @@ static int regulator_init_coupling(struct regulator_dev *rdev)
  	if (n_phandles == 0)
  		return 0;
  
@@ -272,7 +273,7 @@ index 47e75887942b..09cb46147546 100644
  /**
   * regulator_register - register regulator
   * @regulator_desc: regulator to register
-@@ -4981,7 +5072,9 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -4979,7 +5070,9 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	if (ret < 0)
  		goto wash;
  
@@ -282,7 +283,7 @@ index 47e75887942b..09cb46147546 100644
  	if (ret < 0)
  		goto wash;
  
-@@ -5030,6 +5123,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5028,6 +5121,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
  unset_supplies:
  	mutex_lock(&regulator_list_mutex);
  	unset_regulator_supplies(rdev);
@@ -290,7 +291,7 @@ index 47e75887942b..09cb46147546 100644
  	mutex_unlock(&regulator_list_mutex);
  wash:
  	kfree(rdev->coupling_desc.coupled_rdevs);
-@@ -5489,6 +5583,8 @@ static int __init regulator_init(void)
+@@ -5487,6 +5581,8 @@ static int __init regulator_init(void)
  #endif
  	regulator_dummy_init();
  

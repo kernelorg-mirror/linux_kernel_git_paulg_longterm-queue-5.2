@@ -1,4 +1,4 @@
-From 7c35e699c88bd60734277b26962783c60e04b494 Mon Sep 17 00:00:00 2001
+From 9ab65d340b9783d7ab59d300fa26e5b48f36fe26 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Fri, 6 Dec 2019 14:22:19 +0100
 Subject: [PATCH] driver core: Print device when resources present in
@@ -18,12 +18,13 @@ resources.
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Link: https://lore.kernel.org/r/20191206132219.28908-1-geert+renesas@glider.be
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index d811e60610d3..b25bcab2a26b 100644
+index 0df9b4461766..f83b0c9cd0b1 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -516,7 +516,10 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -477,7 +477,10 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  	atomic_inc(&probe_count);
  	pr_debug("bus: '%s': %s: probing driver %s with device %s\n",
  		 drv->bus->name, __func__, drv->name, dev_name(dev));

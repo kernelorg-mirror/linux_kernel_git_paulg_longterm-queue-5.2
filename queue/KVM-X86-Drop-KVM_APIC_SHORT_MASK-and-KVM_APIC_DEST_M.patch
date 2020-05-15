@@ -1,4 +1,4 @@
-From ac8ef992cd02cdb8290ca788746d283fe3092500 Mon Sep 17 00:00:00 2001
+From fcbcd927978dab6cb6bbe3efbffc8a7240524248 Mon Sep 17 00:00:00 2001
 From: Peter Xu <peterx@redhat.com>
 Date: Wed, 4 Dec 2019 20:07:19 +0100
 Subject: [PATCH] KVM: X86: Drop KVM_APIC_SHORT_MASK and KVM_APIC_DEST_MASK
@@ -16,12 +16,13 @@ and APIC_DEST_MASK from lapic.c to lapic.h.
 Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Peter Xu <peterx@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index 1eabe58bb6d5..805c18178bbf 100644
+index 231b8e875172..cbec9e67735e 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -56,9 +56,6 @@
+@@ -59,9 +59,6 @@
  #define APIC_VERSION			(0x14UL | ((KVM_APIC_LVT_NUM - 1) << 16))
  #define LAPIC_MMIO_LENGTH		(1 << 12)
  /* followed define is not in apicdef.h */
@@ -32,7 +33,7 @@ index 1eabe58bb6d5..805c18178bbf 100644
  #define APIC_VECTORS_PER_REG		32
  
 diff --git a/arch/x86/kvm/lapic.h b/arch/x86/kvm/lapic.h
-index 0b9bbadd1f3c..5a9f29ed9a4b 100644
+index d6d049ba3045..29980b4cc57b 100644
 --- a/arch/x86/kvm/lapic.h
 +++ b/arch/x86/kvm/lapic.h
 @@ -10,8 +10,9 @@
@@ -48,10 +49,10 @@ index 0b9bbadd1f3c..5a9f29ed9a4b 100644
  #define APIC_BUS_CYCLE_NS       1
  #define APIC_BUS_FREQUENCY      (1000000000ULL / APIC_BUS_CYCLE_NS)
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index 122d4ce3b1ab..8f1b715dfde8 100644
+index cc6a142cbffe..51145f5d5433 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -4519,9 +4519,9 @@ static int avic_incomplete_ipi_interception(struct vcpu_svm *svm)
+@@ -4547,9 +4547,9 @@ static int avic_incomplete_ipi_interception(struct vcpu_svm *svm)
  		 */
  		kvm_for_each_vcpu(i, vcpu, kvm) {
  			bool m = kvm_apic_match_dest(vcpu, apic,

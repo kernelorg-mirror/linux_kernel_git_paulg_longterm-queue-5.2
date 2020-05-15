@@ -1,4 +1,4 @@
-From 9424ef56e13a1f14c57ea161eed3ecfdc7b2770e Mon Sep 17 00:00:00 2001
+From 54c209d2653b84ef44d66f108d3b1b99c456738e Mon Sep 17 00:00:00 2001
 From: Shijie Luo <luoshijie1@huawei.com>
 Date: Sat, 15 Feb 2020 03:02:06 -0500
 Subject: [PATCH] ext4: add cond_resched() to __ext4_find_entry()
@@ -51,12 +51,13 @@ Signed-off-by: Shijie Luo <luoshijie1@huawei.com>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index ceff4b4b1877..b05ea72f38fd 100644
+index 488a4b92daa9..1901f683404a 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -1511,6 +1511,7 @@ static struct buffer_head *__ext4_find_entry(struct inode *dir,
+@@ -1506,6 +1506,7 @@ static struct buffer_head *__ext4_find_entry(struct inode *dir,
  		/*
  		 * We deal with the read-ahead logic here.
  		 */

@@ -1,4 +1,4 @@
-From 73ac9f5e5b43a5dbadb61f27dae7a971f7ec0d22 Mon Sep 17 00:00:00 2001
+From 352c22153cd7347e8ed400bbaa7515f95dbde156 Mon Sep 17 00:00:00 2001
 From: Alexander Tsoy <alexander@tsoy.me>
 Date: Sun, 12 Jan 2020 13:23:58 +0300
 Subject: [PATCH] ALSA: usb-audio: Add boot quirk for MOTU M Series
@@ -18,12 +18,13 @@ the delay. This behaviour is blindly copied from the Windows driver.
 Signed-off-by: Alexander Tsoy <alexander@tsoy.me>
 Link: https://lore.kernel.org/r/20200112102358.18085-1-alexander@tsoy.me
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.c b/sound/usb/card.c
-index 9f743ebae615..2f582ac7cf78 100644
+index db91dc76cc91..e6a618a23994 100644
 --- a/sound/usb/card.c
 +++ b/sound/usb/card.c
-@@ -600,6 +600,10 @@ static int usb_audio_probe(struct usb_interface *intf,
+@@ -597,6 +597,10 @@ static int usb_audio_probe(struct usb_interface *intf,
  		}
  	}
  	if (! chip) {
@@ -35,7 +36,7 @@ index 9f743ebae615..2f582ac7cf78 100644
  		 * now look for an empty slot and create a new card instance
  		 */
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index 11159fcfdcdf..3a5242e383b2 100644
+index 1ed25b1d2a6a..7448ab07bd36 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
 @@ -1113,6 +1113,31 @@ static int snd_usb_motu_microbookii_boot_quirk(struct usb_device *dev)

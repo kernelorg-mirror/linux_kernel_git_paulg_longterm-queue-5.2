@@ -1,4 +1,4 @@
-From 7a04960560640ac5b0b89461f7757322b57d0c7a Mon Sep 17 00:00:00 2001
+From 100de052ceebf901995c7f60c11c57f291337485 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Sun, 23 Feb 2020 04:04:31 +0900
 Subject: [PATCH] kbuild: fix DT binding schema rule to detect command line
@@ -19,12 +19,13 @@ be named rule_dtc.
 Fixes: 4f0e3a57d6eb ("kbuild: Add support for DT binding schema checks")
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 Acked-by: Rob Herring <robh@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/Makefile.lib b/scripts/Makefile.lib
-index bae62549e3d2..64b938c10039 100644
+index f1f38c8cdc74..85add8648fe9 100644
 --- a/scripts/Makefile.lib
 +++ b/scripts/Makefile.lib
-@@ -302,13 +302,13 @@ DT_TMP_SCHEMA := $(objtree)/$(DT_BINDING_DIR)/processed-schema.yaml
+@@ -300,13 +300,13 @@ DT_TMP_SCHEMA := $(objtree)/$(DT_BINDING_DIR)/processed-schema.yaml
  quiet_cmd_dtb_check =	CHECK   $@
        cmd_dtb_check =	$(DT_CHECKER) -u $(srctree)/$(DT_BINDING_DIR) -p $(DT_TMP_SCHEMA) $@ ;
  

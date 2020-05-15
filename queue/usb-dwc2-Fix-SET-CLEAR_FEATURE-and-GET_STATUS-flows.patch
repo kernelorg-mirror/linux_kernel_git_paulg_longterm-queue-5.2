@@ -1,4 +1,4 @@
-From 9a0d6f7c0a83844baae1d6d85482863d2bf3b7a7 Mon Sep 17 00:00:00 2001
+From 25cc4d73817ec60a718ace8b332edac98788881a Mon Sep 17 00:00:00 2001
 From: Minas Harutyunyan <Minas.Harutyunyan@synopsys.com>
 Date: Tue, 21 Jan 2020 14:17:07 +0400
 Subject: [PATCH] usb: dwc2: Fix SET/CLEAR_FEATURE and GET_STATUS flows
@@ -16,12 +16,13 @@ Fixes: fa389a6d7726 ("usb: dwc2: gadget: Add remote_wakeup_allowed flag")
 Tested-by: Jack Mitchell <ml@embed.me.uk>
 Cc: stable@vger.kernel.org
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
-index 7b40cf5bdc2f..92ed32ec1607 100644
+index 580a037da43c..3b1024b97a47 100644
 --- a/drivers/usb/dwc2/gadget.c
 +++ b/drivers/usb/dwc2/gadget.c
-@@ -1634,6 +1634,7 @@ static int dwc2_hsotg_process_req_status(struct dwc2_hsotg *hsotg,
+@@ -1632,6 +1632,7 @@ static int dwc2_hsotg_process_req_status(struct dwc2_hsotg *hsotg,
  	struct dwc2_hsotg_ep *ep0 = hsotg->eps_out[0];
  	struct dwc2_hsotg_ep *ep;
  	__le16 reply;
@@ -29,7 +30,7 @@ index 7b40cf5bdc2f..92ed32ec1607 100644
  	int ret;
  
  	dev_dbg(hsotg->dev, "%s: USB_REQ_GET_STATUS\n", __func__);
-@@ -1645,11 +1646,10 @@ static int dwc2_hsotg_process_req_status(struct dwc2_hsotg *hsotg,
+@@ -1643,11 +1644,10 @@ static int dwc2_hsotg_process_req_status(struct dwc2_hsotg *hsotg,
  
  	switch (ctrl->bRequestType & USB_RECIP_MASK) {
  	case USB_RECIP_DEVICE:
@@ -45,7 +46,7 @@ index 7b40cf5bdc2f..92ed32ec1607 100644
  		break;
  
  	case USB_RECIP_INTERFACE:
-@@ -1760,7 +1760,10 @@ static int dwc2_hsotg_process_req_feature(struct dwc2_hsotg *hsotg,
+@@ -1758,7 +1758,10 @@ static int dwc2_hsotg_process_req_feature(struct dwc2_hsotg *hsotg,
  	case USB_RECIP_DEVICE:
  		switch (wValue) {
  		case USB_DEVICE_REMOTE_WAKEUP:
@@ -57,7 +58,7 @@ index 7b40cf5bdc2f..92ed32ec1607 100644
  			break;
  
  		case USB_DEVICE_TEST_MODE:
-@@ -1770,16 +1773,17 @@ static int dwc2_hsotg_process_req_feature(struct dwc2_hsotg *hsotg,
+@@ -1768,16 +1771,17 @@ static int dwc2_hsotg_process_req_feature(struct dwc2_hsotg *hsotg,
  				return -EINVAL;
  
  			hsotg->test_mode = wIndex >> 8;

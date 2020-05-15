@@ -1,4 +1,4 @@
-From 5ebdffd25098898aff1249ae2f7dbfddd76d8f8f Mon Sep 17 00:00:00 2001
+From 57a9c0078cdf7ee1ac04678f5d15fb9ee08052a6 Mon Sep 17 00:00:00 2001
 From: Johan Korsnes <jkorsnes@cisco.com>
 Date: Fri, 17 Jan 2020 13:08:35 +0100
 Subject: [PATCH] HID: core: fix off-by-one memset in hid_report_raw_event()
@@ -23,9 +23,10 @@ Cc: Armando Visconti <armando.visconti@st.com>
 Cc: Jiri Kosina <jkosina@suse.cz>
 Cc: Alan Stern <stern@rowland.harvard.edu>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-core.c b/drivers/hid/hid-core.c
-index 851fe54ea59e..359616e3efbb 100644
+index 1abfd3646080..ea13f7f10ad5 100644
 --- a/drivers/hid/hid-core.c
 +++ b/drivers/hid/hid-core.c
 @@ -1741,7 +1741,9 @@ int hid_report_raw_event(struct hid_device *hid, int type, u8 *data, u32 size,

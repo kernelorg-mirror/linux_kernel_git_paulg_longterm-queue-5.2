@@ -1,4 +1,4 @@
-From a5ae50dea9111db63d30d700766dd5509602f7ad Mon Sep 17 00:00:00 2001
+From 2ed2385f738cec54a1218c481a3740f0feb72b66 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Thu, 20 Feb 2020 13:29:49 +0000
 Subject: [PATCH] Btrfs: fix deadlock during fast fsync when logging prealloc
@@ -177,12 +177,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 4f47ba652b31..1ccb3f8d528d 100644
+index dc92c6f1eb04..ac6698bcd8ae 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -4103,8 +4103,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4679,8 +4679,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		return -ENOMEM;
  	path->reada = READA_BACK;
  
@@ -194,7 +195,7 @@ index 4f47ba652b31..1ccb3f8d528d 100644
  
  	/*
  	 * We want to drop from the next block forward in case this new size is
-@@ -4368,11 +4369,10 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4944,11 +4945,10 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		if (!ret && last_size > new_size)
  			last_size = new_size;
  		btrfs_ordered_update_i_size(inode, last_size, NULL);

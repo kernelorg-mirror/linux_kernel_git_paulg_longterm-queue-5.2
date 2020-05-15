@@ -1,4 +1,4 @@
-From c207979f5ae10ed70aff1bb13f39f0736973de99 Mon Sep 17 00:00:00 2001
+From 45b78908b604ffcda017bd45c9170a40133a1376 Mon Sep 17 00:00:00 2001
 From: Arthur Kiyanovski <akiyano@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:51 +0000
 Subject: [PATCH] net: ena: ena-com.c: prevent NULL pointer dereference
@@ -24,12 +24,13 @@ Fixes: 1738cd3ed342 ("net: ena: Add a driver for Amazon Elastic Network Adapters
 Signed-off-by: Sameeh Jubran <sameehj@amazon.com>
 Signed-off-by: Arthur Kiyanovski <akiyano@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.c b/drivers/net/ethernet/amazon/ena/ena_com.c
-index 0f93d1092435..1fb58f9ad80b 100644
+index afe05e8a0096..1729b8daaeb5 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.c
-@@ -200,6 +200,11 @@ static void comp_ctxt_release(struct ena_com_admin_queue *queue,
+@@ -200,6 +200,11 @@ static inline void comp_ctxt_release(struct ena_com_admin_queue *queue,
  static struct ena_comp_ctx *get_comp_ctxt(struct ena_com_admin_queue *queue,
  					  u16 command_id, bool capture)
  {

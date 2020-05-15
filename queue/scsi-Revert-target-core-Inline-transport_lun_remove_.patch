@@ -1,4 +1,4 @@
-From c14335ebb92a98646ddbf447e6cacc66de5269ad Mon Sep 17 00:00:00 2001
+From 93bdaa283220ff7038541e61de1348570fd56f28 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Sun, 9 Feb 2020 21:12:02 -0800
 Subject: [PATCH] scsi: Revert "target/core: Inline transport_lun_remove_cmd()"
@@ -21,9 +21,10 @@ Link: https://lore.kernel.org/r/20200210051202.12934-1-bvanassche@acm.org
 Reported-by: Pavel Zakharov <pavel.zakharov@delphix.com>
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_transport.c b/drivers/target/target_core_transport.c
-index ea482d4b1f00..0ae9e60fc4d5 100644
+index eda8b4736c15..d542e26ca56a 100644
 --- a/drivers/target/target_core_transport.c
 +++ b/drivers/target/target_core_transport.c
 @@ -666,6 +666,11 @@ static int transport_cmd_check_stop_to_fabric(struct se_cmd *cmd)
@@ -65,7 +66,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	transport_cmd_check_stop_to_fabric(cmd);
  }
  
-@@ -1708,6 +1726,7 @@ static void target_complete_tmr_failure(struct work_struct *work)
+@@ -1695,6 +1713,7 @@ static void target_complete_tmr_failure(struct work_struct *work)
  	se_cmd->se_tmr_req->response = TMR_LUN_DOES_NOT_EXIST;
  	se_cmd->se_tfo->queue_tm_rsp(se_cmd);
  
@@ -73,7 +74,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	transport_cmd_check_stop_to_fabric(se_cmd);
  }
  
-@@ -1898,6 +1917,7 @@ void transport_generic_request_failure(struct se_cmd *cmd,
+@@ -1885,6 +1904,7 @@ void transport_generic_request_failure(struct se_cmd *cmd,
  		goto queue_full;
  
  check_stop:
@@ -81,7 +82,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	transport_cmd_check_stop_to_fabric(cmd);
  	return;
  
-@@ -2195,6 +2215,7 @@ static void transport_complete_qf(struct se_cmd *cmd)
+@@ -2182,6 +2202,7 @@ static void transport_complete_qf(struct se_cmd *cmd)
  		transport_handle_queue_full(cmd, cmd->se_dev, ret, false);
  		return;
  	}
@@ -89,7 +90,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	transport_cmd_check_stop_to_fabric(cmd);
  }
  
-@@ -2289,6 +2310,7 @@ static void target_complete_ok_work(struct work_struct *work)
+@@ -2276,6 +2297,7 @@ static void target_complete_ok_work(struct work_struct *work)
  		if (ret)
  			goto queue_full;
  
@@ -97,7 +98,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  		transport_cmd_check_stop_to_fabric(cmd);
  		return;
  	}
-@@ -2314,6 +2336,7 @@ static void target_complete_ok_work(struct work_struct *work)
+@@ -2301,6 +2323,7 @@ static void target_complete_ok_work(struct work_struct *work)
  			if (ret)
  				goto queue_full;
  
@@ -105,7 +106,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  			transport_cmd_check_stop_to_fabric(cmd);
  			return;
  		}
-@@ -2349,6 +2372,7 @@ static void target_complete_ok_work(struct work_struct *work)
+@@ -2336,6 +2359,7 @@ static void target_complete_ok_work(struct work_struct *work)
  			if (ret)
  				goto queue_full;
  
@@ -113,7 +114,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  			transport_cmd_check_stop_to_fabric(cmd);
  			return;
  		}
-@@ -2384,6 +2408,7 @@ static void target_complete_ok_work(struct work_struct *work)
+@@ -2371,6 +2395,7 @@ static void target_complete_ok_work(struct work_struct *work)
  		break;
  	}
  
@@ -121,7 +122,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	transport_cmd_check_stop_to_fabric(cmd);
  	return;
  
-@@ -2710,6 +2735,9 @@ int transport_generic_free_cmd(struct se_cmd *cmd, int wait_for_tasks)
+@@ -2697,6 +2722,9 @@ int transport_generic_free_cmd(struct se_cmd *cmd, int wait_for_tasks)
  		 */
  		if (cmd->state_active)
  			target_remove_from_state_list(cmd);
@@ -131,7 +132,7 @@ index ea482d4b1f00..0ae9e60fc4d5 100644
  	}
  	if (aborted)
  		cmd->free_compl = &compl;
-@@ -2781,9 +2809,6 @@ static void target_release_cmd_kref(struct kref *kref)
+@@ -2768,9 +2796,6 @@ static void target_release_cmd_kref(struct kref *kref)
  	struct completion *abrt_compl = se_cmd->abrt_compl;
  	unsigned long flags;
  

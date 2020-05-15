@@ -1,4 +1,4 @@
-From d80b64ff297e40c2b6f7d7abc1b3eba70d22a068 Mon Sep 17 00:00:00 2001
+From 9b69bf6601b67d08a682476c9c381bf9cc4760b4 Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Sat, 4 Jan 2020 16:56:49 +0800
 Subject: [PATCH] KVM: SVM: Fix potential memory leak in svm_cpu_init()
@@ -13,12 +13,13 @@ Reviewed-by: Liran Alon <liran.alon@oracle.com>
 Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Miaohe Lin <linmiaohe@huawei.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index 8787a123b8e7..ff02aeb23616 100644
+index 1705e93cdb5a..cc6a142cbffe 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -1005,33 +1005,32 @@ static void svm_cpu_uninit(int cpu)
+@@ -996,33 +996,32 @@ static void svm_cpu_uninit(int cpu)
  static int svm_cpu_init(int cpu)
  {
  	struct svm_cpu_data *sd;

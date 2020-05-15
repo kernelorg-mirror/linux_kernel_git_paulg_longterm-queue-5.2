@@ -1,4 +1,4 @@
-From df9166bfa7750bade5737ffc91fbd432e0354442 Mon Sep 17 00:00:00 2001
+From cfb41f412b535fa8195d7283cc6c9f6c814b46a6 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Wed, 18 Dec 2019 15:58:00 -0800
 Subject: [PATCH] scsi: lpfc: Fix: Rework setting of fdmi symbolic node name
@@ -22,12 +22,13 @@ Link: https://lore.kernel.org/r/20191218235808.31922-3-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_ct.c b/drivers/scsi/lpfc/lpfc_ct.c
-index 99c9bb249758..1b4dbb28fb41 100644
+index 4812bbbf43cc..fe2565999527 100644
 --- a/drivers/scsi/lpfc/lpfc_ct.c
 +++ b/drivers/scsi/lpfc/lpfc_ct.c
-@@ -1493,33 +1493,35 @@ int
+@@ -1439,33 +1439,35 @@ int
  lpfc_vport_symbolic_node_name(struct lpfc_vport *vport, char *symbol,
  	size_t size)
  {

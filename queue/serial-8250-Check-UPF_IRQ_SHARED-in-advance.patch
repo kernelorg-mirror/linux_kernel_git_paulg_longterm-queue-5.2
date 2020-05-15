@@ -1,4 +1,4 @@
-From 7febbcbc48fc92e3f33863b32ed715ba4aff18c4 Mon Sep 17 00:00:00 2001
+From 77adc2147e107c2bd60e837739d47720522dcffd Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Tue, 11 Feb 2020 15:55:59 +0200
 Subject: [PATCH] serial: 8250: Check UPF_IRQ_SHARED in advance
@@ -61,12 +61,13 @@ Cc: stable <stable@vger.kernel.org>
 Acked-by: Kurt Kanzenbach <kurt@linutronix.de>
 Link: https://lore.kernel.org/r/20200211135559.85960-1-andriy.shevchenko@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_aspeed_vuart.c b/drivers/tty/serial/8250/8250_aspeed_vuart.c
-index d657aa14c3e4..c33e02cbde93 100644
+index 0438d9a905ce..6ba2efde7252 100644
 --- a/drivers/tty/serial/8250/8250_aspeed_vuart.c
 +++ b/drivers/tty/serial/8250/8250_aspeed_vuart.c
-@@ -446,7 +446,6 @@ static int aspeed_vuart_probe(struct platform_device *pdev)
+@@ -379,7 +379,6 @@ static int aspeed_vuart_probe(struct platform_device *pdev)
  		port.port.line = rc;
  
  	port.port.irq = irq_of_parse_and_map(np, 0);
@@ -75,10 +76,10 @@ index d657aa14c3e4..c33e02cbde93 100644
  	port.port.iotype = UPIO_MEM;
  	port.port.type = PORT_16550A;
 diff --git a/drivers/tty/serial/8250/8250_core.c b/drivers/tty/serial/8250/8250_core.c
-index 0894a22fd702..f2a33c9082a6 100644
+index e441221e04b9..a8aa64c30fea 100644
 --- a/drivers/tty/serial/8250/8250_core.c
 +++ b/drivers/tty/serial/8250/8250_core.c
-@@ -174,7 +174,7 @@ static int serial_link_irq_chain(struct uart_8250_port *up)
+@@ -173,7 +173,7 @@ static int serial_link_irq_chain(struct uart_8250_port *up)
  	struct hlist_head *h;
  	struct hlist_node *n;
  	struct irq_info *i;
@@ -87,7 +88,7 @@ index 0894a22fd702..f2a33c9082a6 100644
  
  	mutex_lock(&hash_mutex);
  
-@@ -209,9 +209,8 @@ static int serial_link_irq_chain(struct uart_8250_port *up)
+@@ -208,9 +208,8 @@ static int serial_link_irq_chain(struct uart_8250_port *up)
  		INIT_LIST_HEAD(&up->list);
  		i->head = &up->list;
  		spin_unlock_irq(&i->lock);
@@ -99,10 +100,10 @@ index 0894a22fd702..f2a33c9082a6 100644
  			serial_do_unlink(i, up);
  	}
 diff --git a/drivers/tty/serial/8250/8250_of.c b/drivers/tty/serial/8250/8250_of.c
-index 531ad67395e0..f6687756ec5e 100644
+index 0277479c87e9..c15c0cf059e2 100644
 --- a/drivers/tty/serial/8250/8250_of.c
 +++ b/drivers/tty/serial/8250/8250_of.c
-@@ -202,7 +202,6 @@ static int of_platform_serial_setup(struct platform_device *ofdev,
+@@ -171,7 +171,6 @@ static int of_platform_serial_setup(struct platform_device *ofdev,
  
  	port->type = type;
  	port->uartclk = clk;
@@ -111,10 +112,10 @@ index 531ad67395e0..f6687756ec5e 100644
  	if (of_property_read_bool(np, "no-loopback-test"))
  		port->flags |= UPF_SKIP_TEST;
 diff --git a/drivers/tty/serial/8250/8250_port.c b/drivers/tty/serial/8250/8250_port.c
-index 430e3467aff7..0325f2e53b74 100644
+index eb2e2d141c01..5c34e57bb342 100644
 --- a/drivers/tty/serial/8250/8250_port.c
 +++ b/drivers/tty/serial/8250/8250_port.c
-@@ -2177,6 +2177,10 @@ int serial8250_do_startup(struct uart_port *port)
+@@ -2253,6 +2253,10 @@ int serial8250_do_startup(struct uart_port *port)
  		}
  	}
  

@@ -1,4 +1,4 @@
-From 8099f58f1ecddf4f374f4828a3dff8397c7cbd74 Mon Sep 17 00:00:00 2001
+From b547384ab2dfacf4c42343ef1e71f573cc6f8f1d Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Fri, 31 Jan 2020 10:39:26 -0500
 Subject: [PATCH] USB: hub: Don't record a connect-change event during
@@ -62,12 +62,13 @@ CC: David Heinzelmann <heinzelmann.david@gmail.com>
 CC: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.2001311037460.1577-100000@iolanthe.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index de94fa4a4ca7..1d212f82c69b 100644
+index 1bde40aaaefa..ef3056c7e4f6 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -1219,11 +1219,6 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
+@@ -1216,11 +1216,6 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
  #ifdef CONFIG_PM
  			udev->reset_resume = 1;
  #endif

@@ -1,4 +1,4 @@
-From f42f25526502d851d0e3ca1e46297da8aafce8a7 Mon Sep 17 00:00:00 2001
+From 12cf516b74e67e2140d943a4ce61390d0a917dde Mon Sep 17 00:00:00 2001
 From: David Rientjes <rientjes@google.com>
 Date: Thu, 30 Jan 2020 22:14:48 -0800
 Subject: [PATCH] mm, thp: fix defrag setting if newline is not used
@@ -37,12 +37,13 @@ Acked-by: Vlastimil Babka <vbabka@suse.cz>
 Cc: Mel Gorman <mgorman@techsingularity.net>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/huge_memory.c b/mm/huge_memory.c
-index 5b2876942639..ad521011734d 100644
+index aae6027dc82d..6597095d54c0 100644
 --- a/mm/huge_memory.c
 +++ b/mm/huge_memory.c
-@@ -177,16 +177,13 @@ static ssize_t enabled_store(struct kobject *kobj,
+@@ -172,16 +172,13 @@ static ssize_t enabled_store(struct kobject *kobj,
  {
  	ssize_t ret = count;
  
@@ -62,7 +63,7 @@ index 5b2876942639..ad521011734d 100644
  		clear_bit(TRANSPARENT_HUGEPAGE_FLAG, &transparent_hugepage_flags);
  		clear_bit(TRANSPARENT_HUGEPAGE_REQ_MADV_FLAG, &transparent_hugepage_flags);
  	} else
-@@ -250,32 +247,27 @@ static ssize_t defrag_store(struct kobject *kobj,
+@@ -245,32 +242,27 @@ static ssize_t defrag_store(struct kobject *kobj,
  			    struct kobj_attribute *attr,
  			    const char *buf, size_t count)
  {

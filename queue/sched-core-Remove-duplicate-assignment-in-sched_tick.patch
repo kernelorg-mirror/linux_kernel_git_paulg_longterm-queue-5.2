@@ -1,4 +1,4 @@
-From 82e0516ce3a147365a5dd2a9bedd5ba43a18663d Mon Sep 17 00:00:00 2001
+From 7429ccbbb9c015ed5cda116a3c9c3f2c78822f52 Mon Sep 17 00:00:00 2001
 From: Scott Wood <swood@redhat.com>
 Date: Mon, 3 Feb 2020 19:35:58 -0500
 Subject: [PATCH] sched/core: Remove duplicate assignment in
@@ -14,12 +14,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/1580776558-12882-1-git-send-email-swood@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 45f79bcc3146..377ec26e9159 100644
+index 1ffd4103fbf4..013b473dfbba 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -3683,7 +3683,6 @@ static void sched_tick_remote(struct work_struct *work)
+@@ -3110,7 +3110,6 @@ static void sched_tick_remote(struct work_struct *work)
  	if (cpu_is_offline(cpu))
  		goto out_unlock;
  

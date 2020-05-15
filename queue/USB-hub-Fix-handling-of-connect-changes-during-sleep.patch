@@ -1,4 +1,4 @@
-From 9f952e26295d977dbfc6fedeaf8c4f112c818d37 Mon Sep 17 00:00:00 2001
+From 17401e36f7b1a96d6202e50c19c2f738b0068aad Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Wed, 22 Apr 2020 16:09:51 -0400
 Subject: [PATCH] USB: hub: Fix handling of connect changes during sleep
@@ -40,12 +40,13 @@ CC: <stable@vger.kernel.org>
 
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.2004221602480.11262-100000@iolanthe.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 54cd8ef795ec..83549f009ced 100644
+index a54d0c8971e6..b5b36f5d2203 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -1223,6 +1223,11 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
+@@ -1218,6 +1218,11 @@ static void hub_activate(struct usb_hub *hub, enum hub_activation_type type)
  #ifdef CONFIG_PM
  			udev->reset_resume = 1;
  #endif
@@ -57,7 +58,7 @@ index 54cd8ef795ec..83549f009ced 100644
  
  		} else {
  			/* The power session is gone; tell hub_wq */
-@@ -3088,6 +3093,15 @@ static int check_port_resume_type(struct usb_device *udev,
+@@ -3081,6 +3086,15 @@ static int check_port_resume_type(struct usb_device *udev,
  		if (portchange & USB_PORT_STAT_C_ENABLE)
  			usb_clear_port_feature(hub->hdev, port1,
  					USB_PORT_FEAT_C_ENABLE);

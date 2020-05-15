@@ -1,4 +1,4 @@
-From 1bf343c827ed5e2b1812f9291036c222ba345687 Mon Sep 17 00:00:00 2001
+From 0db60846751e1516449a9a322471b280b989fe34 Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Fri, 21 Feb 2020 22:04:46 +0800
 Subject: [PATCH] KVM: apic: avoid calculating pending eoi from an
@@ -14,12 +14,13 @@ Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Miaohe Lin <linmiaohe@huawei.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index 5601899ebeee..fefbda4bbc84 100644
+index 9e99c019b959..d2c1cb127791 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -635,9 +635,11 @@ static inline bool pv_eoi_enabled(struct kvm_vcpu *vcpu)
+@@ -632,9 +632,11 @@ static inline bool pv_eoi_enabled(struct kvm_vcpu *vcpu)
  static bool pv_eoi_get_pending(struct kvm_vcpu *vcpu)
  {
  	u8 val;

@@ -1,4 +1,4 @@
-From 50a175dd18de7a647e72aca7daf4744e3a5a81e3 Mon Sep 17 00:00:00 2001
+From 42bc851f7d694ea48ac7b26d011a2beda082d8c7 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Sun, 9 Feb 2020 16:02:41 +0000
 Subject: [PATCH] powerpc/hugetlb: Fix 8M hugepages on 8xx
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org # v5.0+
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/778b1a248c4c7ca79640eeff7740044da6a220a0.1581264115.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/page.h b/arch/powerpc/include/asm/page.h
-index 86332080399a..080a0bf8e54b 100644
+index 0d52f57fca04..f3e5b3c73432 100644
 --- a/arch/powerpc/include/asm/page.h
 +++ b/arch/powerpc/include/asm/page.h
-@@ -295,8 +295,13 @@ static inline bool pfn_valid(unsigned long pfn)
+@@ -285,8 +285,13 @@ static inline bool pfn_valid(unsigned long pfn)
  /*
   * Some number of bits at the level of the page table that points to
   * a hugepte are used to encode the size.  This masks those bits.

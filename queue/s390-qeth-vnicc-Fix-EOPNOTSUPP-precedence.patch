@@ -1,4 +1,4 @@
-From 6f3846f0955308b6d1b219419da42b8de2c08845 Mon Sep 17 00:00:00 2001
+From 09a1e3a7cfbae13201c3b776651111553521e46a Mon Sep 17 00:00:00 2001
 From: Alexandra Winter <wintera@linux.ibm.com>
 Date: Thu, 20 Feb 2020 15:54:54 +0100
 Subject: [PATCH] s390/qeth: vnicc Fix EOPNOTSUPP precedence
@@ -19,12 +19,13 @@ Fixes: caa1f0b10d18 ("s390/qeth: add VNICC enable/disable support")
 Signed-off-by: Alexandra Winter <wintera@linux.ibm.com>
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index 692bd2623401..9972d96820f3 100644
+index 9ad8fdbd0cc6..19cfeac0e182 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -1707,15 +1707,14 @@ int qeth_l2_vnicc_set_state(struct qeth_card *card, u32 vnicc, bool state)
+@@ -1921,15 +1921,14 @@ int qeth_l2_vnicc_set_state(struct qeth_card *card, u32 vnicc, bool state)
  
  	QETH_CARD_TEXT(card, 2, "vniccsch");
  
@@ -43,7 +44,7 @@ index 692bd2623401..9972d96820f3 100644
  	/* set enable/disable command and store wanted characteristic */
  	if (state) {
  		cmd = IPA_VNICC_ENABLE;
-@@ -1761,14 +1760,13 @@ int qeth_l2_vnicc_get_state(struct qeth_card *card, u32 vnicc, bool *state)
+@@ -1975,14 +1974,13 @@ int qeth_l2_vnicc_get_state(struct qeth_card *card, u32 vnicc, bool *state)
  
  	QETH_CARD_TEXT(card, 2, "vniccgch");
  
@@ -61,7 +62,7 @@ index 692bd2623401..9972d96820f3 100644
  	/* if card is ready, query current VNICC state */
  	if (qeth_card_hw_is_reachable(card))
  		rc = qeth_l2_vnicc_query_chars(card);
-@@ -1786,15 +1784,14 @@ int qeth_l2_vnicc_set_timeout(struct qeth_card *card, u32 timeout)
+@@ -2000,15 +1998,14 @@ int qeth_l2_vnicc_set_timeout(struct qeth_card *card, u32 timeout)
  
  	QETH_CARD_TEXT(card, 2, "vniccsto");
  
@@ -80,7 +81,7 @@ index 692bd2623401..9972d96820f3 100644
  	/* do we need to do anything? */
  	if (card->options.vnicc.learning_timeout == timeout)
  		return rc;
-@@ -1823,14 +1820,14 @@ int qeth_l2_vnicc_get_timeout(struct qeth_card *card, u32 *timeout)
+@@ -2037,14 +2034,14 @@ int qeth_l2_vnicc_get_timeout(struct qeth_card *card, u32 *timeout)
  
  	QETH_CARD_TEXT(card, 2, "vniccgto");
  

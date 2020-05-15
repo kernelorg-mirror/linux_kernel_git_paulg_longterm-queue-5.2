@@ -1,4 +1,4 @@
-From afccc00f75bbbee4e4ae833a96c2d29a7259c693 Mon Sep 17 00:00:00 2001
+From 9633395ff6df7db81edee4487f6ac78f81e9a855 Mon Sep 17 00:00:00 2001
 From: Luis Henriques <luis.henriques@canonical.com>
 Date: Tue, 9 Sep 2014 22:49:41 +0100
 Subject: [PATCH] tracing: Fix tracing_stat return values in error handling
@@ -16,12 +16,13 @@ Fixes: ed6f1c996bfe4 ("tracing: Check return value of tracing_init_dentry()")
 Signed-off-by: Luis Henriques <luis.henriques@canonical.com>
 [ Pulled from the archeological digging of my INBOX ]
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_stat.c b/kernel/trace/trace_stat.c
-index da8a38c3d5e4..d1fa19773cc8 100644
+index 75bf1bcb4a8a..bf68af63538b 100644
 --- a/kernel/trace/trace_stat.c
 +++ b/kernel/trace/trace_stat.c
-@@ -280,18 +280,22 @@ static int tracing_stat_init(void)
+@@ -278,18 +278,22 @@ static int tracing_stat_init(void)
  
  	d_tracing = tracing_init_dentry();
  	if (IS_ERR(d_tracing))

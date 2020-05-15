@@ -1,4 +1,4 @@
-From 29cda393bcaad160c4bf3676ddd99855adafc72f Mon Sep 17 00:00:00 2001
+From 0a019fcd6f4f442a56bf5f2c87268bb3ba9ed396 Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Fri, 24 Jan 2020 01:01:29 +0800
 Subject: [PATCH] bcache: properly initialize 'path' and 'err' in
@@ -23,12 +23,13 @@ in register_bcache() to avoid such issue.
 
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index e8013e1b0a14..ee7c87f38d0d 100644
+index 25fa9f85599d..013c7772f232 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -2376,18 +2376,20 @@ static ssize_t register_bcache(struct kobject *k, struct kobj_attribute *attr,
+@@ -2301,18 +2301,20 @@ static ssize_t register_bcache(struct kobject *k, struct kobj_attribute *attr,
  			       const char *buffer, size_t size)
  {
  	const char *err;

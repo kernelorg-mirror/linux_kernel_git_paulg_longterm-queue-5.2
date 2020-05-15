@@ -1,4 +1,4 @@
-From 6a4f7dc82d1e3abd3feb0c60b5041056fcd9880c Mon Sep 17 00:00:00 2001
+From e7b28ebf46b81350a5fb162ed8193d70b13a6e91 Mon Sep 17 00:00:00 2001
 From: Sameeh Jubran <sameehj@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:44 +0000
 Subject: [PATCH] net: ena: rss: do not allocate key when not supported
@@ -12,12 +12,13 @@ handles the error accordingly.
 Fixes: 1738cd3ed342 ("net: ena: Add a driver for Amazon Elastic Network Adapters (ENA)")
 Signed-off-by: Sameeh Jubran <sameehj@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.c b/drivers/net/ethernet/amazon/ena/ena_com.c
-index d6b894b06fa3..6f758ece86f6 100644
+index 152870e6865d..e6c9e169300e 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.c
-@@ -1057,6 +1057,20 @@ static void ena_com_hash_key_fill_default_key(struct ena_com_dev *ena_dev)
+@@ -1037,6 +1037,20 @@ static void ena_com_hash_key_fill_default_key(struct ena_com_dev *ena_dev)
  static int ena_com_hash_key_allocate(struct ena_com_dev *ena_dev)
  {
  	struct ena_rss *rss = &ena_dev->rss;
@@ -38,7 +39,7 @@ index d6b894b06fa3..6f758ece86f6 100644
  
  	rss->hash_key =
  		dma_alloc_coherent(ena_dev->dmadev, sizeof(*rss->hash_key),
-@@ -2640,11 +2654,15 @@ int ena_com_rss_init(struct ena_com_dev *ena_dev, u16 indr_tbl_log_size)
+@@ -2604,11 +2618,15 @@ int ena_com_rss_init(struct ena_com_dev *ena_dev, u16 indr_tbl_log_size)
  	if (unlikely(rc))
  		goto err_indr_tbl;
  

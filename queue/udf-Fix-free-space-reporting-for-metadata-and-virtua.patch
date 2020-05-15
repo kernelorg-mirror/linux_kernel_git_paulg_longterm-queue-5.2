@@ -1,4 +1,4 @@
-From a4a8b99ec819ca60b49dc582a4287ef03411f117 Mon Sep 17 00:00:00 2001
+From 38453f93174ff7ae3b947b73babe250ecac75ebb Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Tue, 7 Jan 2020 16:36:49 +0100
 Subject: [PATCH] udf: Fix free space reporting for metadata and virtual
@@ -18,12 +18,13 @@ well.
 Reviewed-by: Pali Rohár <pali.rohar@gmail.com>
 Reported-by: Pali Rohár <pali.rohar@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/udf/super.c b/fs/udf/super.c
-index 2d0b90800519..5a4a6fb36819 100644
+index 7c5d3911ca55..d17bdacdda60 100644
 --- a/fs/udf/super.c
 +++ b/fs/udf/super.c
-@@ -2492,17 +2492,29 @@ static unsigned int udf_count_free_table(struct super_block *sb,
+@@ -2448,17 +2448,29 @@ static unsigned int udf_count_free_table(struct super_block *sb,
  static unsigned int udf_count_free(struct super_block *sb)
  {
  	unsigned int accum = 0;
@@ -57,7 +58,7 @@ index 2d0b90800519..5a4a6fb36819 100644
  			if (accum == 0xFFFFFFFF)
  				accum = 0;
  		}
-@@ -2511,7 +2523,7 @@ static unsigned int udf_count_free(struct super_block *sb)
+@@ -2467,7 +2479,7 @@ static unsigned int udf_count_free(struct super_block *sb)
  	if (accum)
  		return accum;
  

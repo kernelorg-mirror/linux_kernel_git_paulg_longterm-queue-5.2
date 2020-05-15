@@ -1,4 +1,4 @@
-From ad1e03b2b3d4430baaa109b77bc308dc73050de3 Mon Sep 17 00:00:00 2001
+From 698512a0b1ad6c388f04b0c8eb480e19e6c7eb50 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Mon, 10 Feb 2020 17:10:46 +0100
 Subject: [PATCH] core: Don't skip generic XDP program execution for cloned
@@ -112,12 +112,13 @@ Reported-by: Stepan Horacek <shoracek@redhat.com>
 Suggested-by: Paolo Abeni <pabeni@redhat.com>
 Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index a69e8bd7ed74..a6316b336128 100644
+index 73fde53e4d7b..ce43ee866cc4 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -4527,14 +4527,14 @@ static u32 netif_receive_generic_xdp(struct sk_buff *skb,
+@@ -4343,14 +4343,14 @@ static u32 netif_receive_generic_xdp(struct sk_buff *skb,
  	/* Reinjected packets coming from act_mirred or similar should
  	 * not get XDP generic processing.
  	 */

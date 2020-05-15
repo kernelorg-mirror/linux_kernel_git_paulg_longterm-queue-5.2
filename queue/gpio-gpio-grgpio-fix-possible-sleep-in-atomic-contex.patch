@@ -1,4 +1,4 @@
-From e36eaf94be8f7bc4e686246eed3cf92d845e2ef8 Mon Sep 17 00:00:00 2001
+From 0a36737db1085cbcd4c656bbcbdf516b6d16fe9d Mon Sep 17 00:00:00 2001
 From: Jia-Ju Bai <baijiaju1990@gmail.com>
 Date: Wed, 18 Dec 2019 21:26:05 +0800
 Subject: [PATCH] gpio: gpio-grgpio: fix possible sleep-in-atomic-context bugs
@@ -29,9 +29,10 @@ These bugs are found by a static analysis tool STCheck written by myself.
 Signed-off-by: Jia-Ju Bai <baijiaju1990@gmail.com>
 Link: https://lore.kernel.org/r/20191218132605.10594-1-baijiaju1990@gmail.com
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpio-grgpio.c b/drivers/gpio/gpio-grgpio.c
-index a49f0711ca94..1922adf96fc9 100644
+index 7df48e76baea..ecab6cfd1de1 100644
 --- a/drivers/gpio/gpio-grgpio.c
 +++ b/drivers/gpio/gpio-grgpio.c
 @@ -253,17 +253,16 @@ static int grgpio_irq_map(struct irq_domain *d, unsigned int irq,

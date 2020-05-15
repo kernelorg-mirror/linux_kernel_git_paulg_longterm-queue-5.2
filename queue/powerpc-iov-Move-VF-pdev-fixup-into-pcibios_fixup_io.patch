@@ -1,4 +1,4 @@
-From 965c94f309be58fbcc6c8d3e4f123376c5970d79 Mon Sep 17 00:00:00 2001
+From 7d4f3e872125b383d2871875611fd6b17cd5b9c1 Mon Sep 17 00:00:00 2001
 From: Oliver O'Halloran <oohall@gmail.com>
 Date: Fri, 10 Jan 2020 18:02:05 +1100
 Subject: [PATCH] powerpc/iov: Move VF pdev fixup into pcibios_fixup_iov()
@@ -31,12 +31,13 @@ Signed-off-by: Oliver O'Halloran <oohall@gmail.com>
 Reviewed-by: Alexey Kardashevskiy <aik@ozlabs.ru>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200110070207.439-4-oohall@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/powernv/pci-ioda.c b/arch/powerpc/platforms/powernv/pci-ioda.c
-index 2b664b0caea3..5ff8ac8c70f8 100644
+index 295f47fb0578..050131e886f1 100644
 --- a/arch/powerpc/platforms/powernv/pci-ioda.c
 +++ b/arch/powerpc/platforms/powernv/pci-ioda.c
-@@ -2917,9 +2917,6 @@ static void pnv_pci_ioda_fixup_iov_resources(struct pci_dev *pdev)
+@@ -2908,9 +2908,6 @@ static void pnv_pci_ioda_fixup_iov_resources(struct pci_dev *pdev)
  	struct pci_dn *pdn;
  	int mul, total_vfs;
  
@@ -46,7 +47,7 @@ index 2b664b0caea3..5ff8ac8c70f8 100644
  	pdn = pci_get_pdn(pdev);
  	pdn->vfs_expanded = 0;
  	pdn->m64_single_mode = false;
-@@ -2994,6 +2991,30 @@ static void pnv_pci_ioda_fixup_iov_resources(struct pci_dev *pdev)
+@@ -2985,6 +2982,30 @@ static void pnv_pci_ioda_fixup_iov_resources(struct pci_dev *pdev)
  		res->end = res->start - 1;
  	}
  }
@@ -77,7 +78,7 @@ index 2b664b0caea3..5ff8ac8c70f8 100644
  #endif /* CONFIG_PCI_IOV */
  
  static void pnv_ioda_setup_pe_res(struct pnv_ioda_pe *pe,
-@@ -3936,7 +3957,7 @@ static void __init pnv_pci_init_ioda_phb(struct device_node *np,
+@@ -3881,7 +3902,7 @@ static void __init pnv_pci_init_ioda_phb(struct device_node *np,
  	ppc_md.pcibios_default_alignment = pnv_pci_default_alignment;
  
  #ifdef CONFIG_PCI_IOV
@@ -87,10 +88,10 @@ index 2b664b0caea3..5ff8ac8c70f8 100644
  	ppc_md.pcibios_sriov_enable = pnv_pcibios_sriov_enable;
  	ppc_md.pcibios_sriov_disable = pnv_pcibios_sriov_disable;
 diff --git a/arch/powerpc/platforms/powernv/pci.c b/arch/powerpc/platforms/powernv/pci.c
-index 929e0241d862..72ffc98dd43f 100644
+index 13ac322dcc47..2bfb72d057a7 100644
 --- a/arch/powerpc/platforms/powernv/pci.c
 +++ b/arch/powerpc/platforms/powernv/pci.c
-@@ -818,20 +818,6 @@ void pnv_pci_dma_dev_setup(struct pci_dev *pdev)
+@@ -814,20 +814,6 @@ void pnv_pci_dma_dev_setup(struct pci_dev *pdev)
  {
  	struct pci_controller *hose = pci_bus_to_host(pdev->bus);
  	struct pnv_phb *phb = hose->private_data;

@@ -1,4 +1,4 @@
-From 860c8802ace14c646864795e057349c9fb2d60ad Mon Sep 17 00:00:00 2001
+From fa62e2842885dcfdce2e176d942ad8ce3596b826 Mon Sep 17 00:00:00 2001
 From: "Paul E. McKenney" <paulmck@kernel.org>
 Date: Sat, 9 Nov 2019 09:42:13 -0800
 Subject: [PATCH] rcu: Use WRITE_ONCE() for assignments to ->pprev for
@@ -89,6 +89,7 @@ in include/linux/list_nulls.h and include/linux/rculist_nulls.h.
 
 Reported-by: Eric Dumazet <edumazet@google.com> # For KCSAN
 Signed-off-by: Paul E. McKenney <paulmck@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/list_nulls.h b/include/linux/list_nulls.h
 index 3ef96743db8d..1ecd35664e0d 100644
@@ -124,7 +125,7 @@ index 3ef96743db8d..1ecd35664e0d 100644
  
  /**
 diff --git a/include/linux/rculist_nulls.h b/include/linux/rculist_nulls.h
-index bc8206a8f30e..517a06f36c7a 100644
+index 61974c4c566b..90f2e2232c6d 100644
 --- a/include/linux/rculist_nulls.h
 +++ b/include/linux/rculist_nulls.h
 @@ -34,7 +34,7 @@ static inline void hlist_nulls_del_init_rcu(struct hlist_nulls_node *n)

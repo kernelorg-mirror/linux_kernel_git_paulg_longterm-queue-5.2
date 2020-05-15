@@ -1,4 +1,4 @@
-From 4ddf8ab8d15ddbc52eefb44eb64e38466ce1f70f Mon Sep 17 00:00:00 2001
+From 0f794079cbebdd5730bb973daa9c26bcb78ecd54 Mon Sep 17 00:00:00 2001
 From: Larry Finger <Larry.Finger@lwfinger.net>
 Date: Mon, 10 Feb 2020 12:02:32 -0600
 Subject: [PATCH] staging: rtl8188eu: Fix potential overuse of kernel memory
@@ -18,12 +18,13 @@ Fixes commit a2c60d42d97c ("Add files for new driver - part 16").
 Signed-off-by: Larry Finger <Larry.Finger@lwfinger.net>
 Link: https://lore.kernel.org/r/20200210180235.21691-4-Larry.Finger@lwfinger.net
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c b/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
-index 7d21f5799640..acca3ae8b254 100644
+index b7fb13af125e..5a8f4f168a75 100644
 --- a/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
 +++ b/drivers/staging/rtl8188eu/os_dep/ioctl_linux.c
-@@ -2009,7 +2009,7 @@ static int wpa_supplicant_ioctl(struct net_device *dev, struct iw_point *p)
+@@ -2025,7 +2025,7 @@ static int wpa_supplicant_ioctl(struct net_device *dev, struct iw_point *p)
  	struct ieee_param *param;
  	uint ret = 0;
  

@@ -1,4 +1,4 @@
-From 6e5cf31fbe651bed7ba1df768f2e123531132417 Mon Sep 17 00:00:00 2001
+From 3ffbb2e3c0cba7e91f8eb9d1ac03b4b7deda8793 Mon Sep 17 00:00:00 2001
 From: Borislav Petkov <bp@suse.de>
 Date: Tue, 4 Feb 2020 13:28:41 +0100
 Subject: [PATCH] x86/mce/amd: Publish the bank pointer only after setup has
@@ -24,12 +24,13 @@ Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200128140846.phctkvx5btiexvbx@kili.mountain
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/mce/amd.c b/arch/x86/kernel/cpu/mce/amd.c
-index b3a50d962851..e7313e5c497c 100644
+index 303b8c58845e..740d95ea05d2 100644
 --- a/arch/x86/kernel/cpu/mce/amd.c
 +++ b/arch/x86/kernel/cpu/mce/amd.c
-@@ -1198,8 +1198,9 @@ static const char *get_name(unsigned int bank, struct threshold_block *b)
+@@ -1194,8 +1194,9 @@ static const char *get_name(unsigned int bank, struct threshold_block *b)
  	return buf_mcatype;
  }
  
@@ -41,7 +42,7 @@ index b3a50d962851..e7313e5c497c 100644
  {
  	struct threshold_block *b = NULL;
  	u32 low, high;
-@@ -1243,16 +1244,12 @@ static int allocate_threshold_blocks(unsigned int cpu, unsigned int bank,
+@@ -1239,16 +1240,12 @@ static int allocate_threshold_blocks(unsigned int cpu, unsigned int bank,
  
  	INIT_LIST_HEAD(&b->miscj);
  
@@ -63,7 +64,7 @@ index b3a50d962851..e7313e5c497c 100644
  	if (err)
  		goto out_free;
  recurse:
-@@ -1260,7 +1257,7 @@ static int allocate_threshold_blocks(unsigned int cpu, unsigned int bank,
+@@ -1256,7 +1253,7 @@ static int allocate_threshold_blocks(unsigned int cpu, unsigned int bank,
  	if (!address)
  		return 0;
  
@@ -72,7 +73,7 @@ index b3a50d962851..e7313e5c497c 100644
  	if (err)
  		goto out_free;
  
-@@ -1345,8 +1342,6 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
+@@ -1341,8 +1338,6 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
  		goto out_free;
  	}
  
@@ -81,7 +82,7 @@ index b3a50d962851..e7313e5c497c 100644
  	if (is_shared_bank(bank)) {
  		refcount_set(&b->cpus, 1);
  
-@@ -1357,9 +1352,13 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
+@@ -1353,9 +1348,13 @@ static int threshold_create_bank(unsigned int cpu, unsigned int bank)
  		}
  	}
  

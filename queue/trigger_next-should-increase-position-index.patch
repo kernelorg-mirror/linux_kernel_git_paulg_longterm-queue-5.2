@@ -1,4 +1,4 @@
-From 6722b23e7a2ace078344064a9735fb73e554e9ef Mon Sep 17 00:00:00 2001
+From c0d1213d1e5b2cdeb59f379f86f20e11afb0ac33 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Fri, 24 Jan 2020 10:03:06 +0300
 Subject: [PATCH] trigger_next should increase position index
@@ -35,12 +35,13 @@ Link: http://lkml.kernel.org/r/3c35ee24-dd3a-8119-9c19-552ed253388a@virtuozzo.co
 https://bugzilla.kernel.org/show_bug.cgi?id=206283
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_trigger.c b/kernel/trace/trace_events_trigger.c
-index 60959c31791d..dd34a1b46a86 100644
+index 2a2912cb4533..cd285fb612ae 100644
 --- a/kernel/trace/trace_events_trigger.c
 +++ b/kernel/trace/trace_events_trigger.c
-@@ -116,9 +116,10 @@ static void *trigger_next(struct seq_file *m, void *t, loff_t *pos)
+@@ -115,9 +115,10 @@ static void *trigger_next(struct seq_file *m, void *t, loff_t *pos)
  {
  	struct trace_event_file *event_file = event_file_data(m->private);
  

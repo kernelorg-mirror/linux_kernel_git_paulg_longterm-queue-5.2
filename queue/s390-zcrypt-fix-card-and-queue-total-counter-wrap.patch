@@ -1,4 +1,4 @@
-From fcd98d4002539f1e381916fc1b6648938c1eac76 Mon Sep 17 00:00:00 2001
+From 09c1e8dd0c18948fa8cdcee5d7666d99061ee07e Mon Sep 17 00:00:00 2001
 From: Harald Freudenberger <freude@linux.ibm.com>
 Date: Fri, 20 Dec 2019 16:02:54 +0100
 Subject: [PATCH] s390/zcrypt: fix card and queue total counter wrap
@@ -17,12 +17,13 @@ is not in any way exploitable as a security breach.
 
 Signed-off-by: Harald Freudenberger <freude@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/crypto/ap_bus.h b/drivers/s390/crypto/ap_bus.h
-index bb35ba4a8d24..4348fdff1c61 100644
+index 10f8024f03cb..36a3bfada3e4 100644
 --- a/drivers/s390/crypto/ap_bus.h
 +++ b/drivers/s390/crypto/ap_bus.h
-@@ -162,7 +162,7 @@ struct ap_card {
+@@ -161,7 +161,7 @@ struct ap_card {
  	unsigned int functions;		/* AP device function bitfield. */
  	int queue_depth;		/* AP queue depth.*/
  	int id;				/* AP card number. */
@@ -31,7 +32,7 @@ index bb35ba4a8d24..4348fdff1c61 100644
  };
  
  #define to_ap_card(x) container_of((x), struct ap_card, ap_dev.device)
-@@ -179,7 +179,7 @@ struct ap_queue {
+@@ -178,7 +178,7 @@ struct ap_queue {
  	enum ap_state state;		/* State of the AP device. */
  	int pendingq_count;		/* # requests on pendingq list. */
  	int requestq_count;		/* # requests on requestq list. */
@@ -71,10 +72,10 @@ index 63b4cc6cd7e5..e85bfca1ed16 100644
  	return count;
  }
 diff --git a/drivers/s390/crypto/ap_queue.c b/drivers/s390/crypto/ap_queue.c
-index 37c3bdc3642d..a317ab484932 100644
+index a3f8d2512698..4d3a31b9e14d 100644
 --- a/drivers/s390/crypto/ap_queue.c
 +++ b/drivers/s390/crypto/ap_queue.c
-@@ -479,12 +479,12 @@ static ssize_t request_count_show(struct device *dev,
+@@ -478,12 +478,12 @@ static ssize_t request_count_show(struct device *dev,
  				  char *buf)
  {
  	struct ap_queue *aq = to_ap_queue(dev);
@@ -89,7 +90,7 @@ index 37c3bdc3642d..a317ab484932 100644
  }
  
  static ssize_t request_count_store(struct device *dev,
-@@ -676,7 +676,7 @@ void ap_queue_message(struct ap_queue *aq, struct ap_message *ap_msg)
+@@ -675,7 +675,7 @@ void ap_queue_message(struct ap_queue *aq, struct ap_message *ap_msg)
  	list_add_tail(&ap_msg->list, &aq->requestq);
  	aq->requestq_count++;
  	aq->total_request_count++;
@@ -99,10 +100,10 @@ index 37c3bdc3642d..a317ab484932 100644
  	ap_wait(ap_sm_event_loop(aq, AP_EVENT_POLL));
  	spin_unlock_bh(&aq->lock);
 diff --git a/drivers/s390/crypto/zcrypt_api.c b/drivers/s390/crypto/zcrypt_api.c
-index a42257d6c79e..56a405dce8bc 100644
+index 35a0e9569239..71e20fb6a1af 100644
 --- a/drivers/s390/crypto/zcrypt_api.c
 +++ b/drivers/s390/crypto/zcrypt_api.c
-@@ -606,8 +606,8 @@ static inline bool zcrypt_card_compare(struct zcrypt_card *zc,
+@@ -622,8 +622,8 @@ static inline bool zcrypt_card_compare(struct zcrypt_card *zc,
  	weight += atomic_read(&zc->load);
  	pref_weight += atomic_read(&pref_zc->load);
  	if (weight == pref_weight)
@@ -113,7 +114,7 @@ index a42257d6c79e..56a405dce8bc 100644
  	return weight > pref_weight;
  }
  
-@@ -1226,11 +1226,12 @@ static void zcrypt_qdepth_mask(char qdepth[], size_t max_adapters)
+@@ -1205,11 +1205,12 @@ static void zcrypt_qdepth_mask(char qdepth[], size_t max_adapters)
  	spin_unlock(&zcrypt_list_lock);
  }
  
@@ -127,7 +128,7 @@ index a42257d6c79e..56a405dce8bc 100644
  
  	memset(reqcnt, 0, sizeof(int) * max_adapters);
  	spin_lock(&zcrypt_list_lock);
-@@ -1242,8 +1243,9 @@ static void zcrypt_perdev_reqcnt(int reqcnt[], size_t max_adapters)
+@@ -1221,8 +1222,9 @@ static void zcrypt_perdev_reqcnt(int reqcnt[], size_t max_adapters)
  			    || card >= max_adapters)
  				continue;
  			spin_lock(&zq->queue->lock);
@@ -138,7 +139,7 @@ index a42257d6c79e..56a405dce8bc 100644
  		}
  	}
  	local_bh_enable();
-@@ -1421,9 +1423,9 @@ static long zcrypt_unlocked_ioctl(struct file *filp, unsigned int cmd,
+@@ -1400,9 +1402,9 @@ static long zcrypt_unlocked_ioctl(struct file *filp, unsigned int cmd,
  		return 0;
  	}
  	case ZCRYPT_PERDEV_REQCNT: {
@@ -150,7 +151,7 @@ index a42257d6c79e..56a405dce8bc 100644
  		if (!reqcnt)
  			return -ENOMEM;
  		zcrypt_perdev_reqcnt(reqcnt, AP_DEVICES);
-@@ -1480,7 +1482,7 @@ static long zcrypt_unlocked_ioctl(struct file *filp, unsigned int cmd,
+@@ -1459,7 +1461,7 @@ static long zcrypt_unlocked_ioctl(struct file *filp, unsigned int cmd,
  	}
  	case Z90STAT_PERDEV_REQCNT: {
  		/* the old ioctl supports only 64 adapters */

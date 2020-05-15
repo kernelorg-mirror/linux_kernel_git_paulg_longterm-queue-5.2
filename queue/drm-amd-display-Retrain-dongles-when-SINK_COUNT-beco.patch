@@ -1,4 +1,4 @@
-From 3eb6d7aca53d81ce888624f09cd44dc0302161e8 Mon Sep 17 00:00:00 2001
+From 0a00669f22431540a3016258eea2cba628f63a48 Mon Sep 17 00:00:00 2001
 From: Harry Wentland <harry.wentland@amd.com>
 Date: Tue, 21 Jan 2020 16:12:45 -0500
 Subject: [PATCH] drm/amd/display: Retrain dongles when SINK_COUNT becomes
@@ -46,12 +46,13 @@ Cc: Eric Yang <Eric.Yang2@amd.com>
 Reviewed-by: Wenjing Liu <Wenjing.Liu@amd.com>
 Signed-off-by: Harry Wentland <harry.wentland@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc_link.c b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-index a50768a7ba68..cc2e05003595 100644
+index 3835710ad1a8..a68175ac7c1a 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc_link.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc_link.c
-@@ -969,8 +969,7 @@ static bool dc_link_detect_helper(struct dc_link *link,
+@@ -871,8 +871,7 @@ bool dc_link_detect(struct dc_link *link, enum dc_detect_reason reason)
  			same_edid = is_same_edid(&prev_sink->dc_edid, &sink->dc_edid);
  
  		if (link->connector_signal == SIGNAL_TYPE_DISPLAY_PORT &&

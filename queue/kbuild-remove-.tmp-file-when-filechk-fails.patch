@@ -1,4 +1,4 @@
-From 88fe89a47153facd8cb2d06d5c8727f7224c43c2 Mon Sep 17 00:00:00 2001
+From bb8815819ae36a383077f991dc6a9f85f3e4f70e Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Fri, 10 Jan 2020 14:02:24 +0900
 Subject: [PATCH] kbuild: remove *.tmp file when filechk fails
@@ -45,12 +45,13 @@ a hidden file.
 
 Reported-by: Bartosz Golaszewski <bgolaszewski@baylibre.com>
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/Kbuild.include b/scripts/Kbuild.include
-index 3da8321efb74..6cabf20ce66a 100644
+index f641bb0aa63f..9104fc753b4d 100644
 --- a/scripts/Kbuild.include
 +++ b/scripts/Kbuild.include
-@@ -59,14 +59,13 @@ kecho := $($(quiet)kecho)
+@@ -55,14 +55,13 @@ kecho := $($(quiet)kecho)
  # - stdin is piped in from the first prerequisite ($<) so one has
  #   to specify a valid file as first prerequisite (often the kbuild file)
  define filechk

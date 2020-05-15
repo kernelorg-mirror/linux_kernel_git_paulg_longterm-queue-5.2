@@ -1,4 +1,4 @@
-From 97b2512ad000a409b4073dd1a71e4157d76675cb Mon Sep 17 00:00:00 2001
+From 1bc16097be953e4bb86ebc9ce50f04aceaf2e39f Mon Sep 17 00:00:00 2001
 From: Nigel Kirkland <nigel.kirkland@broadcom.com>
 Date: Mon, 10 Feb 2020 16:01:45 -0800
 Subject: [PATCH] nvme: prevent warning triggered by nvme_stop_keep_alive
@@ -37,9 +37,10 @@ Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 5dc32b72e7fa..7f05deada7f4 100644
+index 4282d8e49e59..30c9560e71d0 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
 @@ -66,8 +66,8 @@ MODULE_PARM_DESC(streams, "turn on support for Streams write directives");
@@ -53,7 +54,7 @@ index 5dc32b72e7fa..7f05deada7f4 100644
   * runs reset works which also flush works hosted on nvme_wq for
   * serialization purposes. nvme_delete_wq host controller deletion
   * works which flush reset works for serialization.
-@@ -976,7 +976,7 @@ static void nvme_keep_alive_end_io(struct request *rq, blk_status_t status)
+@@ -935,7 +935,7 @@ static void nvme_keep_alive_end_io(struct request *rq, blk_status_t status)
  		startka = true;
  	spin_unlock_irqrestore(&ctrl->lock, flags);
  	if (startka)
@@ -62,7 +63,7 @@ index 5dc32b72e7fa..7f05deada7f4 100644
  }
  
  static int nvme_keep_alive(struct nvme_ctrl *ctrl)
-@@ -1006,7 +1006,7 @@ static void nvme_keep_alive_work(struct work_struct *work)
+@@ -965,7 +965,7 @@ static void nvme_keep_alive_work(struct work_struct *work)
  		dev_dbg(ctrl->device,
  			"reschedule traffic based keep-alive timer\n");
  		ctrl->comp_seen = false;
@@ -71,7 +72,7 @@ index 5dc32b72e7fa..7f05deada7f4 100644
  		return;
  	}
  
-@@ -1023,7 +1023,7 @@ static void nvme_start_keep_alive(struct nvme_ctrl *ctrl)
+@@ -982,7 +982,7 @@ static void nvme_start_keep_alive(struct nvme_ctrl *ctrl)
  	if (unlikely(ctrl->kato == 0))
  		return;
  
@@ -81,10 +82,10 @@ index 5dc32b72e7fa..7f05deada7f4 100644
  
  void nvme_stop_keep_alive(struct nvme_ctrl *ctrl)
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index 2a47c6c5007e..3e85c5cacefd 100644
+index c51e55ce2545..f441320b2ea0 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
-@@ -1088,7 +1088,7 @@ static void nvme_rdma_error_recovery(struct nvme_rdma_ctrl *ctrl)
+@@ -1075,7 +1075,7 @@ static void nvme_rdma_error_recovery(struct nvme_rdma_ctrl *ctrl)
  	if (!nvme_change_ctrl_state(&ctrl->ctrl, NVME_CTRL_RESETTING))
  		return;
  
@@ -94,10 +95,10 @@ index 2a47c6c5007e..3e85c5cacefd 100644
  
  static void nvme_rdma_wr_error(struct ib_cq *cq, struct ib_wc *wc,
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index f8fa5c5b79f1..49d4373b84eb 100644
+index 94d64de6f8af..154bf2a23219 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -422,7 +422,7 @@ static void nvme_tcp_error_recovery(struct nvme_ctrl *ctrl)
+@@ -420,7 +420,7 @@ static void nvme_tcp_error_recovery(struct nvme_ctrl *ctrl)
  	if (!nvme_change_ctrl_state(ctrl, NVME_CTRL_RESETTING))
  		return;
  

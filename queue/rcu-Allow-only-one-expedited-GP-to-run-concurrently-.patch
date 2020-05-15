@@ -1,4 +1,4 @@
-From 4bc6b745e5cbefed92c48071e28a5f41246d0470 Mon Sep 17 00:00:00 2001
+From c379e9ecb19788687fd93a8dcb812e0414a82c29 Mon Sep 17 00:00:00 2001
 From: Neeraj Upadhyay <neeraju@codeaurora.org>
 Date: Tue, 19 Nov 2019 11:50:52 -0800
 Subject: [PATCH] rcu: Allow only one expedited GP to run concurrently with
@@ -55,12 +55,13 @@ Fixes: 3b5f668e715b ("rcu: Overlap wakeups with next expedited grace period")
 Signed-off-by: Neeraj Upadhyay <neeraju@codeaurora.org>
 [ paulmck: Added updated comment. ]
 Signed-off-by: Paul E. McKenney <paulmck@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/rcu/tree_exp.h b/kernel/rcu/tree_exp.h
-index fa143e40cd93..7a1f09376e62 100644
+index eb0eeb7616bb..91357562f168 100644
 --- a/kernel/rcu/tree_exp.h
 +++ b/kernel/rcu/tree_exp.h
-@@ -539,14 +539,13 @@ static void rcu_exp_wait_wake(unsigned long s)
+@@ -536,14 +536,13 @@ static void rcu_exp_wait_wake(unsigned long s)
  	struct rcu_node *rnp;
  
  	synchronize_sched_expedited_wait();

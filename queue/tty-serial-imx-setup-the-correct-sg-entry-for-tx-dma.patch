@@ -1,4 +1,4 @@
-From f76707831829530ffdd3888bebc108aecefccaa0 Mon Sep 17 00:00:00 2001
+From b6acbded6348817f213c18db66d7cb4be9432925 Mon Sep 17 00:00:00 2001
 From: Fugang Duan <fugang.duan@nxp.com>
 Date: Tue, 11 Feb 2020 14:16:01 +0800
 Subject: [PATCH] tty: serial: imx: setup the correct sg entry for tx dma
@@ -90,12 +90,13 @@ Fixes: 7942f8577f2a ("serial: imx: TX DMA: clean up sg initialization")
 Reviewed-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Link: https://lore.kernel.org/r/1581401761-6378-1-git-send-email-fugang.duan@nxp.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/imx.c b/drivers/tty/serial/imx.c
-index 0c6c63166250..d337782b3648 100644
+index 8557a40abd95..97dc1cfe68ad 100644
 --- a/drivers/tty/serial/imx.c
 +++ b/drivers/tty/serial/imx.c
-@@ -599,7 +599,7 @@ static void imx_uart_dma_tx(struct imx_port *sport)
+@@ -609,7 +609,7 @@ static void imx_uart_dma_tx(struct imx_port *sport)
  
  	sport->tx_bytes = uart_circ_chars_pending(xmit);
  

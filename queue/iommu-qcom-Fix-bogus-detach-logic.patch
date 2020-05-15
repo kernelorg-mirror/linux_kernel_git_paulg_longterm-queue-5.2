@@ -1,4 +1,4 @@
-From faf305c51aeabd1ea2d7131e798ef5f55f4a7750 Mon Sep 17 00:00:00 2001
+From 4d9b37f139f1e1f95c6895816917e480dd0151c9 Mon Sep 17 00:00:00 2001
 From: Robin Murphy <robin.murphy@arm.com>
 Date: Tue, 18 Feb 2020 18:12:41 +0000
 Subject: [PATCH] iommu/qcom: Fix bogus detach logic
@@ -20,12 +20,13 @@ Signed-off-by: Robin Murphy <robin.murphy@arm.com>
 Tested-by: Stephan Gerhold <stephan@gerhold.net>
 Cc: stable@vger.kernel.org # v4.14+
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/qcom_iommu.c b/drivers/iommu/qcom_iommu.c
-index 39759db4f003..4328da0b0a9f 100644
+index 34d0b9783b3e..2424d97fc49e 100644
 --- a/drivers/iommu/qcom_iommu.c
 +++ b/drivers/iommu/qcom_iommu.c
-@@ -344,21 +344,19 @@ static void qcom_iommu_domain_free(struct iommu_domain *domain)
+@@ -322,21 +322,19 @@ static void qcom_iommu_domain_free(struct iommu_domain *domain)
  {
  	struct qcom_iommu_domain *qcom_domain = to_qcom_iommu_domain(domain);
  
@@ -58,7 +59,7 @@ index 39759db4f003..4328da0b0a9f 100644
  
  	kfree(qcom_domain);
  }
-@@ -404,7 +402,7 @@ static void qcom_iommu_detach_dev(struct iommu_domain *domain, struct device *de
+@@ -382,7 +380,7 @@ static void qcom_iommu_detach_dev(struct iommu_domain *domain, struct device *de
  	struct qcom_iommu_domain *qcom_domain = to_qcom_iommu_domain(domain);
  	unsigned i;
  
@@ -67,7 +68,7 @@ index 39759db4f003..4328da0b0a9f 100644
  		return;
  
  	pm_runtime_get_sync(qcom_iommu->dev);
-@@ -417,8 +415,6 @@ static void qcom_iommu_detach_dev(struct iommu_domain *domain, struct device *de
+@@ -395,8 +393,6 @@ static void qcom_iommu_detach_dev(struct iommu_domain *domain, struct device *de
  		ctx->domain = NULL;
  	}
  	pm_runtime_put_sync(qcom_iommu->dev);

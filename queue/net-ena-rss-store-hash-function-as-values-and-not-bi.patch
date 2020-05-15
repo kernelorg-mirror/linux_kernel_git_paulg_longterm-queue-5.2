@@ -1,4 +1,4 @@
-From 4844470d472d660c26149ad764da2406adb13423 Mon Sep 17 00:00:00 2001
+From 4e3500b5e991d02c869685fd855b7d24c8a3e11c Mon Sep 17 00:00:00 2001
 From: Arthur Kiyanovski <akiyano@amazon.com>
 Date: Tue, 11 Feb 2020 15:17:46 +0000
 Subject: [PATCH] net: ena: rss: store hash function as values and not bits
@@ -27,12 +27,13 @@ Fixes: 1738cd3ed342 ("net: ena: Add a driver for Amazon Elastic Network Adapters
 Signed-off-by: Sameeh Jubran <sameehj@amazon.com>
 Signed-off-by: Arthur Kiyanovski <akiyano@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_com.c b/drivers/net/ethernet/amazon/ena/ena_com.c
-index 6f758ece86f6..8ab192cb26b7 100644
+index e6c9e169300e..11c68e80699d 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_com.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_com.c
-@@ -2370,7 +2370,11 @@ int ena_com_get_hash_function(struct ena_com_dev *ena_dev,
+@@ -2334,7 +2334,11 @@ int ena_com_get_hash_function(struct ena_com_dev *ena_dev,
  	if (unlikely(rc))
  		return rc;
  

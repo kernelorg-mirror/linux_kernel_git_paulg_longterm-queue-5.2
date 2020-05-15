@@ -1,4 +1,4 @@
-From 024d411e9c5d49eb96c825af52a3ce2682895676 Mon Sep 17 00:00:00 2001
+From 0b6ffb105c28babe3d7772c4e612f461560ea2c7 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Mon, 10 Feb 2020 15:45:52 +0200
 Subject: [PATCH] xhci: fix runtime pm enabling for quirky Intel hosts
@@ -24,9 +24,10 @@ Cc: <stable@vger.kernel.org> # 4.13+
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200210134553.9144-4-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-pci.c b/drivers/usb/host/xhci-pci.c
-index 4917c5b033fa..da7c2db41671 100644
+index bd25a036e18f..e4a4545b20d5 100644
 --- a/drivers/usb/host/xhci-pci.c
 +++ b/drivers/usb/host/xhci-pci.c
 @@ -302,6 +302,9 @@ static int xhci_pci_setup(struct usb_hcd *hcd)

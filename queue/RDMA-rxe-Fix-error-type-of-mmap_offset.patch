@@ -1,4 +1,4 @@
-From 6ca18d8927d468c763571f78c9a7387a69ffa020 Mon Sep 17 00:00:00 2001
+From 58e5546fe178e53b2a637a4355cac52b1fc29cc4 Mon Sep 17 00:00:00 2001
 From: Jiewei Ke <kejiewei.cn@gmail.com>
 Date: Fri, 27 Dec 2019 19:36:13 +0800
 Subject: [PATCH] RDMA/rxe: Fix error type of mmap_offset
@@ -13,12 +13,13 @@ Link: https://lore.kernel.org/r/20191227113613.5020-1-kejiewei.cn@gmail.com
 Signed-off-by: Jiewei Ke <kejiewei.cn@gmail.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/sw/rxe/rxe_verbs.h b/drivers/infiniband/sw/rxe/rxe_verbs.h
-index 95834206c80c..92de39c4a7c1 100644
+index 28bfb3ece104..3536ab43eed3 100644
 --- a/drivers/infiniband/sw/rxe/rxe_verbs.h
 +++ b/drivers/infiniband/sw/rxe/rxe_verbs.h
-@@ -408,7 +408,7 @@ struct rxe_dev {
+@@ -407,7 +407,7 @@ struct rxe_dev {
  	struct list_head	pending_mmaps;
  
  	spinlock_t		mmap_offset_lock; /* guard mmap_offset */

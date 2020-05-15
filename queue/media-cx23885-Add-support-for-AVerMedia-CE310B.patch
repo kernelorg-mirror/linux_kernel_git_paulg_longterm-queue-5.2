@@ -1,4 +1,4 @@
-From dc4cac67e13515835ed8081d510aa507aacb013b Mon Sep 17 00:00:00 2001
+From bf5c6c9733a15ba7d815841089cd7c31405ac603 Mon Sep 17 00:00:00 2001
 From: Forest Crossman <cyrozap@gmail.com>
 Date: Sat, 16 Nov 2019 23:38:40 +0100
 Subject: [PATCH] media: cx23885: Add support for AVerMedia CE310B
@@ -24,6 +24,7 @@ they're all working. However, there are some issues:
 Signed-off-by: Forest Crossman <cyrozap@gmail.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/pci/cx23885/cx23885-cards.c b/drivers/media/pci/cx23885/cx23885-cards.c
 index 8644205d3cd3..8e5a2c580821 100644
@@ -75,10 +76,10 @@ index 8644205d3cd3..8e5a2c580821 100644
  				&dev->i2c_bus[2].i2c_adap,
  				"cx25840", 0x88 >> 1, NULL);
 diff --git a/drivers/media/pci/cx23885/cx23885-video.c b/drivers/media/pci/cx23885/cx23885-video.c
-index 8098b15493de..7fc408ee4934 100644
+index 0c59ecccc38a..ba3431d4b3ce 100644
 --- a/drivers/media/pci/cx23885/cx23885-video.c
 +++ b/drivers/media/pci/cx23885/cx23885-video.c
-@@ -257,7 +257,8 @@ static int cx23885_video_mux(struct cx23885_dev *dev, unsigned int input)
+@@ -258,7 +258,8 @@ static int cx23885_video_mux(struct cx23885_dev *dev, unsigned int input)
  		(dev->board == CX23885_BOARD_MYGICA_X8507) ||
  		(dev->board == CX23885_BOARD_AVERMEDIA_HC81R) ||
  		(dev->board == CX23885_BOARD_VIEWCAST_260E) ||
@@ -89,7 +90,7 @@ index 8098b15493de..7fc408ee4934 100644
  		v4l2_subdev_call(dev->sd_cx25840, audio, s_routing,
  			INPUT(input)->amux, 0, 0);
 diff --git a/drivers/media/pci/cx23885/cx23885.h b/drivers/media/pci/cx23885/cx23885.h
-index a95a2e4c6a0d..c472498e57c4 100644
+index 9da66fdd5a0d..930ea4b12d3c 100644
 --- a/drivers/media/pci/cx23885/cx23885.h
 +++ b/drivers/media/pci/cx23885/cx23885.h
 @@ -101,6 +101,7 @@

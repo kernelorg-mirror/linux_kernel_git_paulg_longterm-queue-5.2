@@ -1,4 +1,4 @@
-From dae7a589c18a4d979d5f14b09374e871b995ceb1 Mon Sep 17 00:00:00 2001
+From 8747e5b482d745c1fa6acc4d69b6cec3542a72cd Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Mon, 16 Dec 2019 12:01:16 -0700
 Subject: [PATCH] dmaengine: Store module owner in dma_device struct
@@ -25,9 +25,10 @@ and fail any subsequent requests to it.
 Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Link: https://lore.kernel.org/r/20191216190120.21374-2-logang@deltatee.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/dmaengine.c b/drivers/dma/dmaengine.c
-index 03ac4b96117c..4b604086b1b3 100644
+index 58cbf9fd5a46..dd22dbd0c4ea 100644
 --- a/drivers/dma/dmaengine.c
 +++ b/drivers/dma/dmaengine.c
 @@ -179,7 +179,7 @@ __dma_device_satisfies_mask(struct dma_device *device,
@@ -39,7 +40,7 @@ index 03ac4b96117c..4b604086b1b3 100644
  }
  
  /**
-@@ -919,6 +919,8 @@ int dma_async_device_register(struct dma_device *device)
+@@ -913,6 +913,8 @@ int dma_async_device_register(struct dma_device *device)
  		return -EIO;
  	}
  
@@ -49,7 +50,7 @@ index 03ac4b96117c..4b604086b1b3 100644
  		dev_err(device->dev,
  			"Device claims capability %s, but op is not defined\n",
 diff --git a/include/linux/dmaengine.h b/include/linux/dmaengine.h
-index dfd2d35b64af..11b15a2e97a0 100644
+index bc6c92dacca3..fa3e8f91b3f5 100644
 --- a/include/linux/dmaengine.h
 +++ b/include/linux/dmaengine.h
 @@ -674,6 +674,7 @@ struct dma_filter {

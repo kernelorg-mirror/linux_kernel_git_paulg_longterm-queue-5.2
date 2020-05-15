@@ -1,4 +1,4 @@
-From 153031a301bb07194e9c37466cfce8eacb977621 Mon Sep 17 00:00:00 2001
+From 474ad29d7d621fb959c2d16fa56fa5b4e78c7a99 Mon Sep 17 00:00:00 2001
 From: Cengiz Can <cengiz@kernel.wtf>
 Date: Wed, 4 Mar 2020 13:58:19 +0300
 Subject: [PATCH] blktrace: fix dereference after null check
@@ -41,12 +41,13 @@ Reviewed-by: Bob Liu <bob.liu@oracle.com>
 Reviewed-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Signed-off-by: Cengiz Can <cengiz@kernel.wtf>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index 4560878f0bac..ca39dc3230cb 100644
+index debd1bea7fe6..16bdcc1f7073 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -1896,8 +1896,11 @@ static ssize_t sysfs_blk_trace_attr_store(struct device *dev,
+@@ -1894,8 +1894,11 @@ static ssize_t sysfs_blk_trace_attr_store(struct device *dev,
  	}
  
  	ret = 0;

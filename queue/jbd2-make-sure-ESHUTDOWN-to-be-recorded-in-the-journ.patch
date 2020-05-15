@@ -1,4 +1,4 @@
-From 0e98c084a21177ef136149c6a293b3d1eb33ff92 Mon Sep 17 00:00:00 2001
+From 0a52bffac275e5a2049d1b76f97aabccb8d9beac Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Wed, 4 Dec 2019 20:46:13 +0800
 Subject: [PATCH] jbd2: make sure ESHUTDOWN to be recorded in the journal
@@ -18,12 +18,13 @@ Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191204124614.45424-4-yi.zhang@huawei.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/journal.c b/fs/jbd2/journal.c
-index 9e9275540071..a821c469cab6 100644
+index 18e0e8e26e8b..897760b69866 100644
 --- a/fs/jbd2/journal.c
 +++ b/fs/jbd2/journal.c
-@@ -2147,8 +2147,7 @@ static void __journal_abort_soft (journal_t *journal, int errno)
+@@ -2119,8 +2119,7 @@ static void __journal_abort_soft (journal_t *journal, int errno)
  
  	if (journal->j_flags & JBD2_ABORT) {
  		write_unlock(&journal->j_state_lock);

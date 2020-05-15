@@ -1,4 +1,4 @@
-From 15ab987c423df561e0949d77fb5043921ae59956 Mon Sep 17 00:00:00 2001
+From e087e2a66b151e7ef32b365e09e7aae97ff034cb Mon Sep 17 00:00:00 2001
 From: Rob Clark <robdclark@chromium.org>
 Date: Sun, 24 Nov 2019 14:23:38 -0800
 Subject: [PATCH] drm/msm/adreno: fix zap vs no-zap handling
@@ -22,12 +22,13 @@ the zap-shader node.
 
 Fixes: abccb9fe3267 ("drm/msm/a6xx: Add zap shader load")
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/adreno/a5xx_gpu.c b/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
-index b02e2042547f..7d9e63e20ded 100644
+index a3c778df23a8..f1f9c32cf86a 100644
 --- a/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
 +++ b/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
-@@ -753,11 +753,18 @@ static int a5xx_hw_init(struct msm_gpu *gpu)
+@@ -686,11 +686,18 @@ static int a5xx_hw_init(struct msm_gpu *gpu)
  		gpu->funcs->flush(gpu, gpu->rb[0]);
  		if (!a5xx_idle(gpu, gpu->rb[0]))
  			return -EINVAL;
@@ -49,10 +50,10 @@ index b02e2042547f..7d9e63e20ded 100644
  
  	/* Last step - yield the ringbuffer */
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
-index dc8ec2c94301..686c34d706b0 100644
+index e74dce474250..194a38d64066 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
-@@ -537,12 +537,19 @@ static int a6xx_hw_init(struct msm_gpu *gpu)
+@@ -522,12 +522,19 @@ static int a6xx_hw_init(struct msm_gpu *gpu)
  		a6xx_flush(gpu, gpu->rb[0]);
  		if (!a6xx_idle(gpu, gpu->rb[0]))
  			return -EINVAL;

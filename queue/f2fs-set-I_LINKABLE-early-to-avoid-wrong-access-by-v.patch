@@ -1,4 +1,4 @@
-From 5b1dbb082f196278f82b6a15a13848efacb9ff11 Mon Sep 17 00:00:00 2001
+From 503641254749106be0a09c11f8a63c20c7df79a2 Mon Sep 17 00:00:00 2001
 From: Jaegeuk Kim <jaegeuk@kernel.org>
 Date: Fri, 6 Dec 2019 16:59:58 -0800
 Subject: [PATCH] f2fs: set I_LINKABLE early to avoid wrong access by vfs
@@ -25,12 +25,13 @@ below warning.
 [ 3189.275848] RIP: 0033:0x7f270b4d9a49
 
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/namei.c b/fs/f2fs/namei.c
-index a1c507b0b4ac..5d9584281935 100644
+index 56d1da6d8333..6d44b7a9b0cc 100644
 --- a/fs/f2fs/namei.c
 +++ b/fs/f2fs/namei.c
-@@ -797,6 +797,7 @@ static int __f2fs_tmpfile(struct inode *dir, struct dentry *dentry,
+@@ -782,6 +782,7 @@ static int __f2fs_tmpfile(struct inode *dir, struct dentry *dentry,
  
  	if (whiteout) {
  		f2fs_i_links_write(inode, false);
@@ -38,7 +39,7 @@ index a1c507b0b4ac..5d9584281935 100644
  		*whiteout = inode;
  	} else {
  		d_tmpfile(dentry, inode);
-@@ -867,6 +868,12 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -851,6 +852,12 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  			F2FS_I(old_dentry->d_inode)->i_projid)))
  		return -EXDEV;
  
@@ -51,7 +52,7 @@ index a1c507b0b4ac..5d9584281935 100644
  	err = dquot_initialize(old_dir);
  	if (err)
  		goto out;
-@@ -898,17 +905,11 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -882,17 +889,11 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		}
  	}
  
@@ -70,7 +71,7 @@ index a1c507b0b4ac..5d9584281935 100644
  
  		err = -ENOENT;
  		new_entry = f2fs_find_entry(new_dir, &new_dentry->d_name,
-@@ -916,7 +917,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -900,7 +901,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		if (!new_entry) {
  			if (IS_ERR(new_page))
  				err = PTR_ERR(new_page);
@@ -79,7 +80,7 @@ index a1c507b0b4ac..5d9584281935 100644
  		}
  
  		f2fs_balance_fs(sbi, true);
-@@ -948,7 +949,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -932,7 +933,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		err = f2fs_add_link(new_dentry, old_inode);
  		if (err) {
  			f2fs_unlock_op(sbi);
@@ -88,7 +89,7 @@ index a1c507b0b4ac..5d9584281935 100644
  		}
  
  		if (old_dir_entry)
-@@ -972,7 +973,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -956,7 +957,7 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  				if (IS_ERR(old_page))
  					err = PTR_ERR(old_page);
  				f2fs_unlock_op(sbi);
@@ -97,7 +98,7 @@ index a1c507b0b4ac..5d9584281935 100644
  			}
  		}
  	}
-@@ -991,7 +992,6 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -975,7 +976,6 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	f2fs_delete_entry(old_entry, old_page, old_dir, NULL);
  
  	if (whiteout) {
@@ -105,7 +106,7 @@ index a1c507b0b4ac..5d9584281935 100644
  		set_inode_flag(whiteout, FI_INC_LINK);
  		err = f2fs_add_link(old_dentry, whiteout);
  		if (err)
-@@ -1027,15 +1027,14 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1011,15 +1011,14 @@ static int f2fs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	f2fs_unlock_op(sbi);
  	if (new_page)
  		f2fs_put_page(new_page, 0);

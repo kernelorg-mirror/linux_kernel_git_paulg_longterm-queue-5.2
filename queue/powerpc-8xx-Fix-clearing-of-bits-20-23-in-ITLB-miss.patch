@@ -1,4 +1,4 @@
-From a4031afb9d10d97f4d0285844abbc0ab04245304 Mon Sep 17 00:00:00 2001
+From 53ce14fbf2490428b237fadbd9e337dd180ab3b2 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Sun, 9 Feb 2020 18:14:42 +0000
 Subject: [PATCH] powerpc/8xx: Fix clearing of bits 20-23 in ITLB miss
@@ -17,12 +17,13 @@ Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Reviewed-by: Leonardo Bras <leonardo@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/4f70c2778163affce8508a210f65d140e84524b4.1581272050.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/head_8xx.S b/arch/powerpc/kernel/head_8xx.S
-index 9922306ae512..073a651787df 100644
+index 5ab9178c2347..acd038b59dd3 100644
 --- a/arch/powerpc/kernel/head_8xx.S
 +++ b/arch/powerpc/kernel/head_8xx.S
-@@ -256,7 +256,7 @@ InstructionTLBMiss:
+@@ -288,7 +288,7 @@ InstructionTLBMiss:
  	 * set.  All other Linux PTE bits control the behavior
  	 * of the MMU.
  	 */

@@ -1,4 +1,4 @@
-From 35df4299a6487f323b0aca120ea3f485dfee2ae3 Mon Sep 17 00:00:00 2001
+From d0a3260511eb5d32af6cb96993ce28ddd5304a99 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Fri, 7 Feb 2020 09:29:11 -0500
 Subject: [PATCH] ext4: fix a data race in EXT4_I(inode)->i_disksize
@@ -54,12 +54,13 @@ Signed-off-by: Qian Cai <cai@lca.pw>
 Link: https://lore.kernel.org/r/1581085751-31793-1-git-send-email-cai@lca.pw
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/ext4.h b/fs/ext4/ext4.h
-index 4441331d06cc..480badcf2783 100644
+index 9393553cbbbf..67b3c9218abe 100644
 --- a/fs/ext4/ext4.h
 +++ b/fs/ext4/ext4.h
-@@ -3032,7 +3032,7 @@ static inline void ext4_update_i_disksize(struct inode *inode, loff_t newsize)
+@@ -2938,7 +2938,7 @@ static inline void ext4_update_i_disksize(struct inode *inode, loff_t newsize)
  		     !inode_is_locked(inode));
  	down_write(&EXT4_I(inode)->i_data_sem);
  	if (newsize > EXT4_I(inode)->i_disksize)
@@ -69,10 +70,10 @@ index 4441331d06cc..480badcf2783 100644
  }
  
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index e60aca791d3f..6e1d81ed44ad 100644
+index 8b46f8e259bf..16ab90172805 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -2465,7 +2465,7 @@ static int mpage_map_and_submit_extent(handle_t *handle,
+@@ -2591,7 +2591,7 @@ static int mpage_map_and_submit_extent(handle_t *handle,
  	 * truncate are avoided by checking i_size under i_data_sem.
  	 */
  	disksize = ((loff_t)mpd->first_page) << PAGE_SHIFT;

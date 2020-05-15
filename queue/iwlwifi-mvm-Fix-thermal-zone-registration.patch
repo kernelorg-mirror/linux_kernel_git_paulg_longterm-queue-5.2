@@ -1,4 +1,4 @@
-From baa6cf8450b72dcab11f37c47efce7c5b9b8ad0f Mon Sep 17 00:00:00 2001
+From fc5fdf579b359043911669f4c92b49aa72eb8467 Mon Sep 17 00:00:00 2001
 From: Andrei Otcheretianski <andrei.otcheretianski@intel.com>
 Date: Fri, 31 Jan 2020 15:45:24 +0200
 Subject: [PATCH] iwlwifi: mvm: Fix thermal zone registration
@@ -30,12 +30,13 @@ WARNING: CPU: 2 PID: 3525 at fs/sysfs/group.c:255
 Signed-off-by: Andrei Otcheretianski <andrei.otcheretianski@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/tt.c b/drivers/net/wireless/intel/iwlwifi/mvm/tt.c
-index b5a16f00bada..fcad25ffd811 100644
+index 32a708301cfc..89cecb4489f4 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/tt.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/tt.c
-@@ -734,7 +734,8 @@ static  struct thermal_zone_device_ops tzone_ops = {
+@@ -726,7 +726,8 @@ static  struct thermal_zone_device_ops tzone_ops = {
  static void iwl_mvm_thermal_zone_register(struct iwl_mvm *mvm)
  {
  	int i;
@@ -45,7 +46,7 @@ index b5a16f00bada..fcad25ffd811 100644
  
  	if (!iwl_mvm_is_tt_in_fw(mvm)) {
  		mvm->tz_device.tzone = NULL;
-@@ -744,6 +745,7 @@ static void iwl_mvm_thermal_zone_register(struct iwl_mvm *mvm)
+@@ -736,6 +737,7 @@ static void iwl_mvm_thermal_zone_register(struct iwl_mvm *mvm)
  
  	BUILD_BUG_ON(ARRAY_SIZE(name) >= THERMAL_NAME_LENGTH);
  

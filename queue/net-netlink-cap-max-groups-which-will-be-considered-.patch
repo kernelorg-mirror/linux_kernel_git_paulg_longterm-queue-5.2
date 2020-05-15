@@ -1,4 +1,4 @@
-From 3a20773beeeeadec41477a5ba872175b778ff752 Mon Sep 17 00:00:00 2001
+From fd3344e474d0cae0d9d05ade4f800f800bc5f623 Mon Sep 17 00:00:00 2001
 From: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Date: Thu, 20 Feb 2020 16:42:13 +0200
 Subject: [PATCH] net: netlink: cap max groups which will be considered in
@@ -23,12 +23,13 @@ Fixes: 4f520900522f ("netlink: have netlink per-protocol bind function return an
 Reported-by: Erhard F. <erhard_f@mailbox.org>
 Signed-off-by: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netlink/af_netlink.c b/net/netlink/af_netlink.c
-index 4e31721e7293..edf3e285e242 100644
+index e9ddfd782d16..bd056ec269f1 100644
 --- a/net/netlink/af_netlink.c
 +++ b/net/netlink/af_netlink.c
-@@ -1014,7 +1014,8 @@ static int netlink_bind(struct socket *sock, struct sockaddr *addr,
+@@ -1019,7 +1019,8 @@ static int netlink_bind(struct socket *sock, struct sockaddr *addr,
  	if (nlk->netlink_bind && groups) {
  		int group;
  
@@ -38,7 +39,7 @@ index 4e31721e7293..edf3e285e242 100644
  			if (!test_bit(group, &groups))
  				continue;
  			err = nlk->netlink_bind(net, group + 1);
-@@ -1033,7 +1034,7 @@ static int netlink_bind(struct socket *sock, struct sockaddr *addr,
+@@ -1038,7 +1039,7 @@ static int netlink_bind(struct socket *sock, struct sockaddr *addr,
  			netlink_insert(sk, nladdr->nl_pid) :
  			netlink_autobind(sock);
  		if (err) {

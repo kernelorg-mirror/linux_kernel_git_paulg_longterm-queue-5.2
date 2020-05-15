@@ -1,4 +1,4 @@
-From 788d671517b5c81efbed9310ccbadb8cca86a08e Mon Sep 17 00:00:00 2001
+From 42b07d63aec2f8b2c10280a1fd74697819fdb019 Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Sat, 8 Feb 2020 07:10:52 -0700
 Subject: [PATCH] s390/kaslr: Fix casts in get_random
@@ -26,12 +26,13 @@ Link: https://github.com/ClangBuiltLinux/linux/issues/862
 Link: https://lkml.kernel.org/r/20200208141052.48476-1-natechancellor@gmail.com
 Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/boot/kaslr.c b/arch/s390/boot/kaslr.c
-index 5d12352545c5..5591243d673e 100644
+index 3bdd8132e56b..ae3e22355b9f 100644
 --- a/arch/s390/boot/kaslr.c
 +++ b/arch/s390/boot/kaslr.c
-@@ -75,7 +75,7 @@ static unsigned long get_random(unsigned long limit)
+@@ -73,7 +73,7 @@ static unsigned long get_random(unsigned long limit)
  		*(unsigned long *) prng.parm_block ^= seed;
  		for (i = 0; i < 16; i++) {
  			cpacf_kmc(CPACF_KMC_PRNG, prng.parm_block,

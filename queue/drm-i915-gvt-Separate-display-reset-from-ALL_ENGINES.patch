@@ -1,4 +1,4 @@
-From 3eb55e6f753a379e293395de8d5f3be28351a7f8 Mon Sep 17 00:00:00 2001
+From 29f1230ee9f266833b96340e7de925f050ef132b Mon Sep 17 00:00:00 2001
 From: Tina Zhang <tina.zhang@intel.com>
 Date: Fri, 21 Feb 2020 10:32:34 +0800
 Subject: [PATCH] drm/i915/gvt: Separate display reset from ALL_ENGINES reset
@@ -70,12 +70,13 @@ Signed-off-by: Tina Zhang <tina.zhang@intel.com>
 Reviewed-by: Zhenyu Wang <zhenyuw@linux.intel.com>
 Signed-off-by: Zhenyu Wang <zhenyuw@linux.intel.com>
 Link: http://patchwork.freedesktop.org/patch/msgid/20200221023234.28635-1-tina.zhang@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/gvt/vgpu.c b/drivers/gpu/drm/i915/gvt/vgpu.c
-index 85bd9bf4f6ee..487af6ea9972 100644
+index 44ce3c2b9ac1..a265a2e9a573 100644
 --- a/drivers/gpu/drm/i915/gvt/vgpu.c
 +++ b/drivers/gpu/drm/i915/gvt/vgpu.c
-@@ -560,9 +560,9 @@ void intel_gvt_reset_vgpu_locked(struct intel_vgpu *vgpu, bool dmlr,
+@@ -562,9 +562,9 @@ void intel_gvt_reset_vgpu_locked(struct intel_vgpu *vgpu, bool dmlr,
  
  		intel_vgpu_reset_mmio(vgpu, dmlr);
  		populate_pvinfo_page(vgpu);

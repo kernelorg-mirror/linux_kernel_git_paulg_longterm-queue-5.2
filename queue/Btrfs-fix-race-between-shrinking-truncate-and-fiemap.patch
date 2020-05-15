@@ -1,4 +1,4 @@
-From 28553fa992cb28be6a65566681aac6cafabb4f2d Mon Sep 17 00:00:00 2001
+From 60ec1651239a8e22d29c4baabf455b6ca5dceab4 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 7 Feb 2020 12:23:09 +0000
 Subject: [PATCH] Btrfs: fix race between shrinking truncate and fiemap
@@ -71,12 +71,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 5b3ec93ff911..7d26b4bfb2c6 100644
+index 8440a776f41a..f48f204b4353 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -4085,6 +4085,8 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4661,6 +4661,8 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  	u64 bytes_deleted = 0;
  	bool be_nice = false;
  	bool should_throttle = false;
@@ -85,7 +86,7 @@ index 5b3ec93ff911..7d26b4bfb2c6 100644
  
  	BUG_ON(new_size > 0 && min_type != BTRFS_EXTENT_DATA_KEY);
  
-@@ -4101,6 +4103,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4677,6 +4679,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		return -ENOMEM;
  	path->reada = READA_BACK;
  
@@ -95,7 +96,7 @@ index 5b3ec93ff911..7d26b4bfb2c6 100644
  	/*
  	 * We want to drop from the next block forward in case this new size is
  	 * not block aligned since we will be keeping the last block of the
-@@ -4367,6 +4372,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
+@@ -4943,6 +4948,9 @@ int btrfs_truncate_inode_items(struct btrfs_trans_handle *trans,
  		btrfs_ordered_update_i_size(inode, last_size, NULL);
  	}
  

@@ -1,4 +1,4 @@
-From 863844ee3bd38219c88e82966d1df36a77716f3e Mon Sep 17 00:00:00 2001
+From 4b9d883a73b28a81cbd831ba99d7ad8b2fa492b5 Mon Sep 17 00:00:00 2001
 From: Guenter Roeck <linux@roeck-us.net>
 Date: Tue, 28 Jan 2020 14:14:57 -0800
 Subject: [PATCH] brcmfmac: abort and release host after error
@@ -32,12 +32,13 @@ Reviewed-by: Douglas Anderson <dianders@chromium.org>
 Acked-by: franky.lin@broadcom.com
 Acked-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-index f9047db6a11d..3a08252f1a53 100644
+index cf6179b00e4c..ea8df8f6a790 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-@@ -1938,6 +1938,8 @@ static uint brcmf_sdio_readframes(struct brcmf_sdio *bus, uint maxframes)
+@@ -1945,6 +1945,8 @@ static uint brcmf_sdio_readframes(struct brcmf_sdio *bus, uint maxframes)
  			if (brcmf_sdio_hdparse(bus, bus->rxhdr, &rd_new,
  					       BRCMF_SDIO_FT_NORMAL)) {
  				rd->len = 0;

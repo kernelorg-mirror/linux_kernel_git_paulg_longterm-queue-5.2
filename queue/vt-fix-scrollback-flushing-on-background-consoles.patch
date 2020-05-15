@@ -1,4 +1,4 @@
-From 3f4ef485be9d54040b695f32ec76d0f1ea50bbf3 Mon Sep 17 00:00:00 2001
+From e106f7f04589a45051078e09d5de57ba2ca048e9 Mon Sep 17 00:00:00 2001
 From: Nicolas Pitre <nico@fluxnic.net>
 Date: Tue, 28 Jan 2020 12:50:33 -0500
 Subject: [PATCH] vt: fix scrollback flushing on background consoles
@@ -26,9 +26,10 @@ Reported-and-tested-by: Lukas Wunner <lukas@wunner.de>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/nycvar.YSQ.7.76.2001281205560.1655@knanqh.ubzr
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index 35d21cdb60d0..0cfbb7182b5a 100644
+index 1a85d94d89f2..48aebcfd2b56 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
 @@ -936,10 +936,21 @@ static void flush_scrollback(struct vc_data *vc)

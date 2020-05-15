@@ -1,4 +1,4 @@
-From e75fd33b3f744f644061a4f9662bd63f5434f806 Mon Sep 17 00:00:00 2001
+From 6cd5fddbb42f6bf8943de849a61af968b55581bf Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Thu, 13 Feb 2020 12:29:50 +0000
 Subject: [PATCH] Btrfs: fix btrfs_wait_ordered_range() so that it waits for
@@ -31,12 +31,13 @@ Reviewed-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/ordered-data.c b/fs/btrfs/ordered-data.c
-index ecb9fb6a6fe0..a65f189a5b94 100644
+index 3b37e6fb2aa4..6755e6966da6 100644
 --- a/fs/btrfs/ordered-data.c
 +++ b/fs/btrfs/ordered-data.c
-@@ -679,10 +679,15 @@ int btrfs_wait_ordered_range(struct inode *inode, u64 start, u64 len)
+@@ -688,10 +688,15 @@ int btrfs_wait_ordered_range(struct inode *inode, u64 start, u64 len)
  		}
  		btrfs_start_ordered_extent(inode, ordered, 1);
  		end = ordered->file_offset;

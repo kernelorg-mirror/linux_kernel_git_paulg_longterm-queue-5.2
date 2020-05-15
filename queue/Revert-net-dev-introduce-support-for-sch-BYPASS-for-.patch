@@ -1,4 +1,4 @@
-From 379349e9bc3b42b8b2f8f7a03f64a97623fff323 Mon Sep 17 00:00:00 2001
+From 5f14ff3867ea4ceb385d991bc53656f1b37209a7 Mon Sep 17 00:00:00 2001
 From: Paolo Abeni <pabeni@redhat.com>
 Date: Tue, 18 Feb 2020 18:15:44 +0100
 Subject: [PATCH] Revert "net: dev: introduce support for sch BYPASS for
@@ -20,12 +20,13 @@ Reported-by: Ahmad Fatoum <a.fatoum@pengutronix.de>
 Fixes: ba27b4cdaaa6 ("net: dev: introduce support for sch BYPASS for lockless qdisc")
 Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 2577ebfed293..e10bd680dc03 100644
+index ce43ee866cc4..4c709c1fee22 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -3662,26 +3662,8 @@ static inline int __dev_xmit_skb(struct sk_buff *skb, struct Qdisc *q,
+@@ -3475,26 +3475,8 @@ static inline int __dev_xmit_skb(struct sk_buff *skb, struct Qdisc *q,
  	qdisc_calculate_pkt_len(skb, q);
  
  	if (q->flags & TCQ_F_NOLOCK) {

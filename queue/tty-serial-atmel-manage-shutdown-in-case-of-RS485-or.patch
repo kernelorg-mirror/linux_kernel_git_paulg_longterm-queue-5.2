@@ -1,4 +1,4 @@
-From 04b5bfe3dc94e64d0590c54045815cb5183fb095 Mon Sep 17 00:00:00 2001
+From 5fc342fb5a52fd957f2e1b7b7358a1527b297163 Mon Sep 17 00:00:00 2001
 From: Nicolas Ferre <nicolas.ferre@microchip.com>
 Date: Mon, 10 Feb 2020 16:20:53 +0100
 Subject: [PATCH] tty/serial: atmel: manage shutdown in case of RS485 or
@@ -16,12 +16,13 @@ Signed-off-by: Nicolas Ferre <nicolas.ferre@microchip.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200210152053.8289-1-nicolas.ferre@microchip.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/atmel_serial.c b/drivers/tty/serial/atmel_serial.c
-index c15c398c88a9..a39c87a7c2e1 100644
+index d21754a1afde..dec24d85a2e3 100644
 --- a/drivers/tty/serial/atmel_serial.c
 +++ b/drivers/tty/serial/atmel_serial.c
-@@ -570,7 +570,8 @@ static void atmel_stop_tx(struct uart_port *port)
+@@ -618,7 +618,8 @@ static void atmel_stop_tx(struct uart_port *port)
  	atmel_uart_writel(port, ATMEL_US_IDR, atmel_port->tx_done_mask);
  
  	if (atmel_uart_is_half_duplex(port))

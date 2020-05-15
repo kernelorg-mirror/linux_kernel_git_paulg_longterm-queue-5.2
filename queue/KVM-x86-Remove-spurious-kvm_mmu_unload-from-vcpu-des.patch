@@ -1,4 +1,4 @@
-From 9d979c7e6ff43ca3200ffcb74f57415fd633a2da Mon Sep 17 00:00:00 2001
+From cfb08af8205a61e43e6778e5314d656ff01491f4 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Wed, 18 Dec 2019 13:55:05 -0800
 Subject: [PATCH] KVM: x86: Remove spurious kvm_mmu_unload() from vcpu
@@ -18,12 +18,13 @@ opportunstic "fix" for a perceived leak.
 Fixes: fb3f0f51d92d1 ("KVM: Dynamically allocate vcpus")
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 51292843afcb..b731fc7d0306 100644
+index 9273af4e36a4..1ad21dead494 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -9259,10 +9259,6 @@ void kvm_arch_vcpu_destroy(struct kvm_vcpu *vcpu)
+@@ -9027,10 +9027,6 @@ void kvm_arch_vcpu_destroy(struct kvm_vcpu *vcpu)
  {
  	vcpu->arch.apf.msr_val = 0;
  

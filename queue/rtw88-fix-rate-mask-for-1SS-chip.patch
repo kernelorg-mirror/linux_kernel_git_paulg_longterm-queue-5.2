@@ -1,4 +1,4 @@
-From 35a68fa5f96a80797e11b6952a47c5a84939a7bf Mon Sep 17 00:00:00 2001
+From 9e0161cd71598aa4a8b455fb873960d991058b31 Mon Sep 17 00:00:00 2001
 From: Ping-Ke Shih <pkshih@realtek.com>
 Date: Fri, 20 Dec 2019 17:21:46 +0800
 Subject: [PATCH] rtw88: fix rate mask for 1SS chip
@@ -19,12 +19,13 @@ Signed-off-by: Ping-Ke Shih <pkshih@realtek.com>
 Signed-off-by: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Reviewed-by: Chris Chiu <chiu@endlessm.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtw88/main.c b/drivers/net/wireless/realtek/rtw88/main.c
-index 3d26c4a6e8da..9144b2696618 100644
+index cf08320ff154..3f2ab0ed9f43 100644
 --- a/drivers/net/wireless/realtek/rtw88/main.c
 +++ b/drivers/net/wireless/realtek/rtw88/main.c
-@@ -706,8 +706,8 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -508,8 +508,8 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  		if (sta->vht_cap.cap & IEEE80211_VHT_CAP_SHORT_GI_80)
  			is_support_sgi = true;
  	} else if (sta->ht_cap.ht_supported) {
@@ -35,7 +36,7 @@ index 3d26c4a6e8da..9144b2696618 100644
  		if (sta->ht_cap.cap & IEEE80211_HT_CAP_RX_STBC)
  			stbc_en = HT_STBC_EN;
  		if (sta->ht_cap.cap & IEEE80211_HT_CAP_LDPC_CODING)
-@@ -717,6 +717,9 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -519,6 +519,9 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  			is_support_sgi = true;
  	}
  
@@ -45,7 +46,7 @@ index 3d26c4a6e8da..9144b2696618 100644
  	if (hal->current_band_type == RTW_BAND_5G) {
  		ra_mask |= (u64)sta->supp_rates[NL80211_BAND_5GHZ] << 4;
  		if (sta->vht_cap.vht_supported) {
-@@ -750,11 +753,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -552,11 +555,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  		wireless_set = 0;
  	}
  

@@ -1,4 +1,4 @@
-From 763dafc520add02a1f4639b500c509acc0ea8e5b Mon Sep 17 00:00:00 2001
+From de2bc54c197d4335a5f0e31162b09708b1ec7eb8 Mon Sep 17 00:00:00 2001
 From: Paul Moore <paul@paul-moore.com>
 Date: Mon, 20 Apr 2020 16:24:34 -0400
 Subject: [PATCH] audit: check the length of userspace generated audit records
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org
 Fixes: 756125289285 ("audit: always check the netlink payload length in audit_receive_msg()")
 Reported-by: syzbot+49e69b4d71a420ceda3e@syzkaller.appspotmail.com
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/audit.c b/kernel/audit.c
-index b69c8b460341..87f31bf1f0a0 100644
+index 4be0f0786556..1bac4d7f2228 100644
 --- a/kernel/audit.c
 +++ b/kernel/audit.c
-@@ -1326,6 +1326,9 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
+@@ -1325,6 +1325,9 @@ static int audit_receive_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
  	case AUDIT_FIRST_USER_MSG2 ... AUDIT_LAST_USER_MSG2:
  		if (!audit_enabled && msg_type != AUDIT_USER_AVC)
  			return 0;

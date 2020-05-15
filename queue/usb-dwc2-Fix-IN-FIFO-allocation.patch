@@ -1,4 +1,4 @@
-From 644139f8b64d818f6345351455f14471510879a5 Mon Sep 17 00:00:00 2001
+From d80766df2fa0cec2dc0e7114febbbed88bf26fe9 Mon Sep 17 00:00:00 2001
 From: John Keeping <john@metanate.com>
 Date: Thu, 19 Dec 2019 11:34:31 +0000
 Subject: [PATCH] usb: dwc2: Fix IN FIFO allocation
@@ -54,12 +54,13 @@ Acked-by: Minas Harutyunyan <hminas@synopsys.com>
 Signed-off-by: John Keeping <john@metanate.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
-index d3335f7907fa..88f7d6d4ff2d 100644
+index bff48a8a1984..580a037da43c 100644
 --- a/drivers/usb/dwc2/gadget.c
 +++ b/drivers/usb/dwc2/gadget.c
-@@ -4067,11 +4067,12 @@ static int dwc2_hsotg_ep_enable(struct usb_ep *ep,
+@@ -4055,11 +4055,12 @@ static int dwc2_hsotg_ep_enable(struct usb_ep *ep,
  	 * a unique tx-fifo even if it is non-periodic.
  	 */
  	if (dir_in && hsotg->dedicated_fifos) {

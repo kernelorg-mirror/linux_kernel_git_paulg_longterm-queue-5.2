@@ -1,4 +1,4 @@
-From 3b82a051c10143639a378dcd12019f2353cc9054 Mon Sep 17 00:00:00 2001
+From eeff296117ad7503d81af4ede3c63f66d2832e6e Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 30 Jan 2020 22:15:25 -0800
 Subject: [PATCH] drivers/block/zram/zram_drv.c: fix error return codes not
@@ -23,12 +23,13 @@ Cc: Sergey Senozhatsky <sergey.senozhatsky@gmail.com>
 Cc: Jens Axboe <axboe@kernel.dk>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/zram/zram_drv.c b/drivers/block/zram/zram_drv.c
-index 71d594609b78..1bdb5793842b 100644
+index 4285e75e52c3..1bf4a908a0bd 100644
 --- a/drivers/block/zram/zram_drv.c
 +++ b/drivers/block/zram/zram_drv.c
-@@ -629,7 +629,7 @@ static ssize_t writeback_store(struct device *dev,
+@@ -626,7 +626,7 @@ static ssize_t writeback_store(struct device *dev,
  	struct bio bio;
  	struct bio_vec bio_vec;
  	struct page *page;
@@ -37,7 +38,7 @@ index 71d594609b78..1bdb5793842b 100644
  	int mode;
  	unsigned long blk_idx = 0;
  
-@@ -765,7 +765,6 @@ static ssize_t writeback_store(struct device *dev,
+@@ -762,7 +762,6 @@ static ssize_t writeback_store(struct device *dev,
  
  	if (blk_idx)
  		free_block_bdev(zram, blk_idx);

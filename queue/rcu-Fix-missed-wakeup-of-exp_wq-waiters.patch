@@ -1,4 +1,4 @@
-From fd6bc19d7676a060a171d1cf3dcbf6fd797eb05f Mon Sep 17 00:00:00 2001
+From ffcdbf1d43053f66c078bb6ea91abdb7958e0835 Mon Sep 17 00:00:00 2001
 From: Neeraj Upadhyay <neeraju@codeaurora.org>
 Date: Tue, 19 Nov 2019 03:17:07 +0000
 Subject: [PATCH] rcu: Fix missed wakeup of exp_wq waiters
@@ -77,12 +77,13 @@ refetching from rcu_state.expedited_sequence.
 Fixes: 3b5f668e715b ("rcu: Overlap wakeups with next expedited grace period")
 Signed-off-by: Neeraj Upadhyay <neeraju@codeaurora.org>
 Signed-off-by: Paul E. McKenney <paulmck@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/rcu/tree_exp.h b/kernel/rcu/tree_exp.h
-index 3b59c3ee42e5..fa143e40cd93 100644
+index e49ccb340c2c..eb0eeb7616bb 100644
 --- a/kernel/rcu/tree_exp.h
 +++ b/kernel/rcu/tree_exp.h
-@@ -557,7 +557,7 @@ static void rcu_exp_wait_wake(unsigned long s)
+@@ -554,7 +554,7 @@ static void rcu_exp_wait_wake(unsigned long s)
  			spin_unlock(&rnp->exp_lock);
  		}
  		smp_mb(); /* All above changes before wakeup. */

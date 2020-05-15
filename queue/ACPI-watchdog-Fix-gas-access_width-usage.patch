@@ -1,4 +1,4 @@
-From 2ba33a4e9e22ac4dda928d3e9b5978a3a2ded4e0 Mon Sep 17 00:00:00 2001
+From 050a2221538bb23d2389ca01bc564cc5d6318d12 Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Wed, 12 Feb 2020 17:59:40 +0300
 Subject: [PATCH] ACPI: watchdog: Fix gas->access_width usage
@@ -16,12 +16,13 @@ Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Reviewed-by: Jean Delvare <jdelvare@suse.de>
 Cc: 4.16+ <stable@vger.kernel.org> # 4.16+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/acpi_watchdog.c b/drivers/acpi/acpi_watchdog.c
-index ab6e434b4cee..6e9ec6e3fe47 100644
+index b5516b04ffc0..d827a4a3e946 100644
 --- a/drivers/acpi/acpi_watchdog.c
 +++ b/drivers/acpi/acpi_watchdog.c
-@@ -136,12 +136,11 @@ void __init acpi_watchdog_init(void)
+@@ -126,12 +126,11 @@ void __init acpi_watchdog_init(void)
  		gas = &entries[i].register_region;
  
  		res.start = gas->address;
@@ -36,7 +37,7 @@ index ab6e434b4cee..6e9ec6e3fe47 100644
  			pr_warn("Unsupported address space: %u\n",
  				gas->space_id);
 diff --git a/drivers/watchdog/wdat_wdt.c b/drivers/watchdog/wdat_wdt.c
-index b069349b52f5..e1b1fcfc02af 100644
+index e7cf41aa26c3..1ce39de917f0 100644
 --- a/drivers/watchdog/wdat_wdt.c
 +++ b/drivers/watchdog/wdat_wdt.c
 @@ -389,7 +389,7 @@ static int wdat_wdt_probe(struct platform_device *pdev)

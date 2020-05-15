@@ -1,4 +1,4 @@
-From cf0ee7c60c89641f6e4d1d3c7867fe32b9e30300 Mon Sep 17 00:00:00 2001
+From 63bdf30c533a74234ce7126e3bdf261dc42d0736 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Tue, 11 Feb 2020 17:01:58 +0200
 Subject: [PATCH] xhci: Fix memory leak when caching protocol extended
@@ -33,9 +33,10 @@ Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Tested-by: Marek Szyprowski <m.szyprowski@samsung.com>
 Link: https://lore.kernel.org/r/20200211150158.14475-1-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index 7a3a29e5e9d2..af92b2576fe9 100644
+index 1711113d1eb8..578e21106ebf 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
 @@ -55,6 +55,7 @@ static u8 usb_bos_descriptor [] = {
@@ -105,7 +106,7 @@ index 7a3a29e5e9d2..af92b2576fe9 100644
  			psi_exp = XHCI_EXT_PORT_PSIE(psi);
  			psi_mant = XHCI_EXT_PORT_PSIM(psi);
 diff --git a/drivers/usb/host/xhci-mem.c b/drivers/usb/host/xhci-mem.c
-index 0e2701649369..884c601bfa15 100644
+index 0d7a9190b7cc..654ff4c6b83a 100644
 --- a/drivers/usb/host/xhci-mem.c
 +++ b/drivers/usb/host/xhci-mem.c
 @@ -1915,17 +1915,17 @@ void xhci_mem_cleanup(struct xhci_hcd *xhci)
@@ -217,10 +218,10 @@ index 0e2701649369..884c601bfa15 100644
  
  	while (offset) {
 diff --git a/drivers/usb/host/xhci.h b/drivers/usb/host/xhci.h
-index 13d8838cd552..3ecee10fdcdc 100644
+index 08be89398126..e81215caaa6d 100644
 --- a/drivers/usb/host/xhci.h
 +++ b/drivers/usb/host/xhci.h
-@@ -1702,12 +1702,20 @@ struct xhci_bus_state {
+@@ -1700,12 +1700,20 @@ struct xhci_bus_state {
   * Intel Lynx Point LP xHCI host.
   */
  #define	XHCI_MAX_REXIT_TIMEOUT_MS	20
@@ -241,7 +242,7 @@ index 13d8838cd552..3ecee10fdcdc 100644
  };
  
  struct xhci_hub {
-@@ -1719,9 +1727,6 @@ struct xhci_hub {
+@@ -1717,9 +1725,6 @@ struct xhci_hub {
  	/* supported prococol extended capabiliy values */
  	u8			maj_rev;
  	u8			min_rev;
@@ -251,7 +252,7 @@ index 13d8838cd552..3ecee10fdcdc 100644
  };
  
  /* There is one xhci_hcd structure per controller */
-@@ -1880,6 +1885,9 @@ struct xhci_hcd {
+@@ -1878,6 +1883,9 @@ struct xhci_hcd {
  	/* cached usb2 extened protocol capabilites */
  	u32                     *ext_caps;
  	unsigned int            num_ext_caps;

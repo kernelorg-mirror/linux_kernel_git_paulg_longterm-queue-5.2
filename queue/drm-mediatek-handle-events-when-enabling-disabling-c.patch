@@ -1,4 +1,4 @@
-From 411f5c1eacfebb1f6e40b653d29447cdfe7282aa Mon Sep 17 00:00:00 2001
+From 7529738318cda5276b89459f3bcf4599e8e67097 Mon Sep 17 00:00:00 2001
 From: Bibby Hsieh <bibby.hsieh@mediatek.com>
 Date: Tue, 10 Dec 2019 13:05:21 +0800
 Subject: [PATCH] drm/mediatek: handle events when enabling/disabling crtc
@@ -13,12 +13,13 @@ out. Fix it.
 
 Signed-off-by: Bibby Hsieh <bibby.hsieh@mediatek.com>
 Signed-off-by: CK Hu <ck.hu@mediatek.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-index 3305a94fc930..4132cd114a03 100644
+index a9007210dda1..b64f943af809 100644
 --- a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
 +++ b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-@@ -328,6 +328,7 @@ static int mtk_crtc_ddp_hw_init(struct mtk_drm_crtc *mtk_crtc)
+@@ -296,6 +296,7 @@ static int mtk_crtc_ddp_hw_init(struct mtk_drm_crtc *mtk_crtc)
  static void mtk_crtc_ddp_hw_fini(struct mtk_drm_crtc *mtk_crtc)
  {
  	struct drm_device *drm = mtk_crtc->base.dev;
@@ -26,7 +27,7 @@ index 3305a94fc930..4132cd114a03 100644
  	int i;
  
  	DRM_DEBUG_DRIVER("%s\n", __func__);
-@@ -353,6 +354,13 @@ static void mtk_crtc_ddp_hw_fini(struct mtk_drm_crtc *mtk_crtc)
+@@ -317,6 +318,13 @@ static void mtk_crtc_ddp_hw_fini(struct mtk_drm_crtc *mtk_crtc)
  	mtk_disp_mutex_unprepare(mtk_crtc->mutex);
  
  	pm_runtime_put(drm->dev);

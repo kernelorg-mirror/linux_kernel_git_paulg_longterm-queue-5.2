@@ -1,4 +1,4 @@
-From 2d570a7c0251c594489a2c16b82b14ae30345c03 Mon Sep 17 00:00:00 2001
+From e3c02baed2cd408d4b18679ba63eb74144699637 Mon Sep 17 00:00:00 2001
 From: Anton Eidelman <anton@lightbitslabs.com>
 Date: Mon, 10 Feb 2020 10:37:18 -0800
 Subject: [PATCH] nvme/tcp: fix bug on double requeue when send fails
@@ -24,12 +24,13 @@ Signed-off-by: Anton Eidelman <anton@lightbitslabs.com>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index 6d43b23a0fc8..f8fa5c5b79f1 100644
+index bdadb27b28bb..94d64de6f8af 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -1054,7 +1054,12 @@ static void nvme_tcp_io_work(struct work_struct *w)
+@@ -1051,7 +1051,12 @@ static void nvme_tcp_io_work(struct work_struct *w)
  		} else if (unlikely(result < 0)) {
  			dev_err(queue->ctrl->ctrl.device,
  				"failed to send request %d\n", result);
