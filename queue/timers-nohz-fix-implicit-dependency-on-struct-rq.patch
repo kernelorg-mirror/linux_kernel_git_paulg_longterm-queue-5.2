@@ -1,4 +1,4 @@
-From c93d684ec5a118ddfe52d8ea0aff77ddd7fa1f76 Mon Sep 17 00:00:00 2001
+From 8e190c89358aa2e5b4d328c05b5c2f9b91a4e9f7 Mon Sep 17 00:00:00 2001
 From: Paul Gortmaker <paul.gortmaker@windriver.com>
 Date: Thu, 14 May 2020 12:19:16 -0400
 Subject: [PATCH] timers/nohz: fix implicit dependency on "struct rq"
@@ -26,12 +26,9 @@ Cc: Frederic Weisbecker <fweisbec@gmail.com>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: Ingo Molnar <mingo@kernel.org>
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
----
- include/linux/sched/nohz.h | 2 ++
- 1 file changed, 2 insertions(+)
 
 diff --git a/include/linux/sched/nohz.h b/include/linux/sched/nohz.h
-index 6d67e9a5af6b..67a105b3dd82 100644
+index b36f4cf38111..ed6c58fe52fc 100644
 --- a/include/linux/sched/nohz.h
 +++ b/include/linux/sched/nohz.h
 @@ -6,6 +6,8 @@
@@ -41,8 +38,8 @@ index 6d67e9a5af6b..67a105b3dd82 100644
 +struct rq;
 +
  #if defined(CONFIG_SMP) && defined(CONFIG_NO_HZ_COMMON)
- extern void nohz_balance_enter_idle(int cpu);
- extern int get_nohz_timer_target(void);
+ extern void cpu_load_update_nohz_start(void);
+ extern void cpu_load_update_nohz_stop(void);
 -- 
-1.9.1
+2.7.4
 
