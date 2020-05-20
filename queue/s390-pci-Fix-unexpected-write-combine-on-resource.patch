@@ -1,4 +1,4 @@
-From df057c914a9c219ac8b8ed22caf7da2f80c1fe26 Mon Sep 17 00:00:00 2001
+From 28cf16051b49f29028f6b56e34311aba6fa047df Mon Sep 17 00:00:00 2001
 From: Niklas Schnelle <schnelle@linux.ibm.com>
 Date: Thu, 27 Feb 2020 12:17:18 +0100
 Subject: [PATCH] s390/pci: Fix unexpected write combine on resource
@@ -22,27 +22,27 @@ Reviewed-by: Pierre Morel <pmorel@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/pci/pci.c b/arch/s390/pci/pci.c
-index bc61ea18e88d..60716d18ce5a 100644
+index a61348b96ad2..ce34da5d9848 100644
 --- a/arch/s390/pci/pci.c
 +++ b/arch/s390/pci/pci.c
-@@ -424,7 +424,7 @@ static void zpci_map_resources(struct pci_dev *pdev)
+@@ -423,7 +423,7 @@ static void zpci_map_resources(struct pci_dev *pdev)
  
- 		if (zpci_use_mio(zdev))
+ 		if (static_branch_likely(&have_mio))
  			pdev->resource[i].start =
 -				(resource_size_t __force) zdev->bars[i].mio_wb;
 +				(resource_size_t __force) zdev->bars[i].mio_wt;
  		else
- 			pdev->resource[i].start = (resource_size_t __force)
- 				pci_iomap_range_fh(pdev, i, 0, 0);
-@@ -531,7 +531,7 @@ static int zpci_setup_bus_resources(struct zpci_dev *zdev,
+ 			pdev->resource[i].start =
+ 				(resource_size_t __force) pci_iomap(pdev, i, 0);
+@@ -529,7 +529,7 @@ static int zpci_setup_bus_resources(struct zpci_dev *zdev,
  			flags |= IORESOURCE_MEM_64;
  
- 		if (zpci_use_mio(zdev))
+ 		if (static_branch_likely(&have_mio))
 -			addr = (unsigned long) zdev->bars[i].mio_wb;
 +			addr = (unsigned long) zdev->bars[i].mio_wt;
  		else
  			addr = ZPCI_ADDR(entry);
  		size = 1UL << zdev->bars[i].size;
 -- 
-2.17.1
+2.7.4
 
