@@ -1,4 +1,4 @@
-From db37a34c563bf4692b36990ae89005c031385e52 Mon Sep 17 00:00:00 2001
+From fe53bda0da9a1ec846616755abe80eb3c58803a7 Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Mon, 3 Feb 2020 11:40:59 +0100
 Subject: [PATCH] block, bfq: get a ref to a group when adding it to a service
@@ -20,10 +20,10 @@ Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index cae488b58049..09b69a3ed490 100644
+index ce7377917b8c..b1c435208a47 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -332,7 +332,7 @@ static void bfqg_put(struct bfq_group *bfqg)
+@@ -256,7 +256,7 @@ static void bfqg_put(struct bfq_group *bfqg)
  		kfree(bfqg);
  }
  
@@ -33,10 +33,10 @@ index cae488b58049..09b69a3ed490 100644
  	/* see comments in bfq_bic_update_cgroup for why refcounting bfqg */
  	bfqg_get(bfqg);
 diff --git a/block/bfq-iosched.h b/block/bfq-iosched.h
-index 2c7cec737b2a..d1233af9c684 100644
+index c2faa77824f8..eb3ac95fdbf9 100644
 --- a/block/bfq-iosched.h
 +++ b/block/bfq-iosched.h
-@@ -985,6 +985,7 @@ struct bfq_group *bfq_find_set_group(struct bfq_data *bfqd,
+@@ -947,6 +947,7 @@ struct bfq_group *bfq_find_set_group(struct bfq_data *bfqd,
  struct blkcg_gq *bfqg_to_blkg(struct bfq_group *bfqg);
  struct bfq_group *bfqq_group(struct bfq_queue *bfqq);
  struct bfq_group *bfq_create_group_hierarchy(struct bfq_data *bfqd, int node);
@@ -45,10 +45,10 @@ index 2c7cec737b2a..d1233af9c684 100644
  
  #ifdef CONFIG_BFQ_GROUP_IOSCHED
 diff --git a/block/bfq-wf2q.c b/block/bfq-wf2q.c
-index 26776bdbdf36..eb0e2a6daabe 100644
+index c9ba225081ce..3be22faa4c01 100644
 --- a/block/bfq-wf2q.c
 +++ b/block/bfq-wf2q.c
-@@ -533,7 +533,9 @@ static void bfq_get_entity(struct bfq_entity *entity)
+@@ -536,7 +536,9 @@ static void bfq_get_entity(struct bfq_entity *entity)
  		bfqq->ref++;
  		bfq_log_bfqq(bfqq->bfqd, bfqq, "get_entity: %p %d",
  			     bfqq, bfqq->ref);
@@ -59,9 +59,9 @@ index 26776bdbdf36..eb0e2a6daabe 100644
  }
  
  /**
-@@ -647,8 +649,14 @@ static void bfq_forget_entity(struct bfq_service_tree *st,
+@@ -650,8 +652,14 @@ static void bfq_forget_entity(struct bfq_service_tree *st,
  
- 	entity->on_st_or_in_serv = false;
+ 	entity->on_st = false;
  	st->wsum -= entity->weight;
 -	if (bfqq && !is_in_service)
 +	if (is_in_service)
@@ -76,5 +76,5 @@ index 26776bdbdf36..eb0e2a6daabe 100644
  
  /**
 -- 
-2.17.1
+2.7.4
 
