@@ -1,4 +1,4 @@
-From 2669b8b0c798fbe1a31d49e07aa33233d469ad9b Mon Sep 17 00:00:00 2001
+From 3ab6f64c8d94b17eff054e2bc5972c545d71595b Mon Sep 17 00:00:00 2001
 From: Christian Brauner <christian.brauner@ubuntu.com>
 Date: Fri, 21 Feb 2020 19:01:24 +0100
 Subject: [PATCH] binder: prevent UAF for binderfs devices
@@ -88,19 +88,19 @@ Acked-by: Todd Kjos <tkjos@google.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index a6b2082c24f8..3069a0bad50f 100644
+index dbc6aacd07a3..7502f16b2e62 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -5221,7 +5221,7 @@ static int binder_open(struct inode *nodp, struct file *filp)
+@@ -5238,7 +5238,7 @@ static int binder_open(struct inode *nodp, struct file *filp)
  	proc->default_priority = task_nice(current);
  	/* binderfs stashes devices in i_private */
- 	if (is_binderfs_device(nodp)) {
+ 	if (is_binderfs_device(nodp))
 -		binder_dev = nodp->i_private;
 +		binder_dev = binderfs_device_get(nodp->i_private);
- 		info = nodp->i_sb->s_fs_info;
- 		binder_binderfs_dir_entry_proc = info->proc_log_dir;
- 	} else {
-@@ -5405,6 +5405,7 @@ static int binder_node_release(struct binder_node *node, int refs)
+ 	else
+ 		binder_dev = container_of(filp->private_data,
+ 					  struct binder_device, miscdev);
+@@ -5384,6 +5384,7 @@ static int binder_node_release(struct binder_node *node, int refs)
  static void binder_deferred_release(struct binder_proc *proc)
  {
  	struct binder_context *context = proc->context;
@@ -108,7 +108,7 @@ index a6b2082c24f8..3069a0bad50f 100644
  	struct rb_node *n;
  	int threads, nodes, incoming_refs, outgoing_refs, active_transactions;
  
-@@ -5484,6 +5485,8 @@ static void binder_deferred_release(struct binder_proc *proc)
+@@ -5463,6 +5464,8 @@ static void binder_deferred_release(struct binder_proc *proc)
  		     outgoing_refs, active_transactions);
  
  	binder_proc_dec_tmpref(proc);
@@ -118,11 +118,11 @@ index a6b2082c24f8..3069a0bad50f 100644
  
  static void binder_deferred_func(struct work_struct *work)
 diff --git a/drivers/android/binder_internal.h b/drivers/android/binder_internal.h
-index ae991097d14d..73941d3382f3 100644
+index 045b3e42d98b..6600da87febe 100644
 --- a/drivers/android/binder_internal.h
 +++ b/drivers/android/binder_internal.h
-@@ -35,6 +35,19 @@ struct binder_device {
- 	struct inode *binderfs_inode;
+@@ -19,6 +19,19 @@ struct binder_context {
+ 	const char *name;
  };
  
 +static inline struct binder_device *binderfs_device_get(struct binder_device *dev)
@@ -139,8 +139,8 @@ index ae991097d14d..73941d3382f3 100644
 +}
 +
  /**
-  * binderfs_mount_opts - mount options for binderfs
-  * @max: maximum number of allocatable binderfs binder devices
+  * struct binder_device - information about a binder device node
+  * @hlist:          list of binder devices (only used for devices requested via
 -- 
-2.17.1
+2.7.4
 
