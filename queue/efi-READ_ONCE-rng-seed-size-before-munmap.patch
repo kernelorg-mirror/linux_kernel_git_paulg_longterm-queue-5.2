@@ -1,4 +1,4 @@
-From be36f9e7517e17810ec369626a128d7948942259 Mon Sep 17 00:00:00 2001
+From 1ef72edcfe962d2f99d9bcc7a0d29e96e99fc808 Mon Sep 17 00:00:00 2001
 From: "Jason A. Donenfeld" <Jason@zx2c4.com>
 Date: Fri, 21 Feb 2020 09:48:49 +0100
 Subject: [PATCH] efi: READ_ONCE rng seed size before munmap
@@ -22,10 +22,10 @@ Link: https://lore.kernel.org/r/20200217123354.21140-1-Jason@zx2c4.com
 Link: https://lore.kernel.org/r/20200221084849.26878-5-ardb@kernel.org
 
 diff --git a/drivers/firmware/efi/efi.c b/drivers/firmware/efi/efi.c
-index 621220ab3d0e..21ea99f65113 100644
+index b338e799e00d..f9d8406c80e3 100644
 --- a/drivers/firmware/efi/efi.c
 +++ b/drivers/firmware/efi/efi.c
-@@ -552,7 +552,7 @@ int __init efi_config_parse_tables(void *config_tables, int count, int sz,
+@@ -555,7 +555,7 @@ int __init efi_config_parse_tables(void *config_tables, int count, int sz,
  
  		seed = early_memremap(efi.rng_seed, sizeof(*seed));
  		if (seed != NULL) {
@@ -34,15 +34,15 @@ index 621220ab3d0e..21ea99f65113 100644
  			early_memunmap(seed, sizeof(*seed));
  		} else {
  			pr_err("Could not map UEFI random seed!\n");
-@@ -562,7 +562,7 @@ int __init efi_config_parse_tables(void *config_tables, int count, int sz,
+@@ -565,7 +565,7 @@ int __init efi_config_parse_tables(void *config_tables, int count, int sz,
  					      sizeof(*seed) + size);
  			if (seed != NULL) {
  				pr_notice("seeding entropy pool\n");
--				add_bootloader_randomness(seed->bits, seed->size);
-+				add_bootloader_randomness(seed->bits, size);
+-				add_device_randomness(seed->bits, seed->size);
++				add_device_randomness(seed->bits, size);
  				early_memunmap(seed, sizeof(*seed) + size);
  			} else {
  				pr_err("Could not map UEFI random seed!\n");
 -- 
-2.17.1
+2.7.4
 
