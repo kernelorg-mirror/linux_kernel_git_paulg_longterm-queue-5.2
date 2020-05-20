@@ -1,4 +1,4 @@
-From e38b55ea0443da35a50a3eb2079ad3612cf763b9 Mon Sep 17 00:00:00 2001
+From 9a78cf9e3009c5a1ba3ba36b9e321028194df5e2 Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Thu, 27 Feb 2020 13:27:08 +0200
 Subject: [PATCH] RDMA/core: Fix protection fault in ib_mr_pool_destroy
@@ -59,12 +59,13 @@ Signed-off-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+[PG: relocate qp_context as well, for older v5.2 that still had it.]
 
 diff --git a/drivers/infiniband/core/core_priv.h b/drivers/infiniband/core/core_priv.h
-index b1457b3464d3..cf42acca4a3a 100644
+index b0227f955b96..4c9193d2f894 100644
 --- a/drivers/infiniband/core/core_priv.h
 +++ b/drivers/infiniband/core/core_priv.h
-@@ -338,6 +338,20 @@ static inline struct ib_qp *_ib_create_qp(struct ib_device *dev,
+@@ -308,6 +308,21 @@ static inline struct ib_qp *_ib_create_qp(struct ib_device *dev,
  	qp->pd = pd;
  	qp->uobject = uobj;
  	qp->real_qp = qp;
@@ -76,6 +77,7 @@ index b1457b3464d3..cf42acca4a3a 100644
 +	qp->srq = attr->srq;
 +	qp->rwq_ind_tbl = attr->rwq_ind_tbl;
 +	qp->event_handler = attr->event_handler;
++	qp->qp_context	  = attr->qp_context;
 +
 +	atomic_set(&qp->usecnt, 0);
 +	spin_lock_init(&qp->mr_lock);
@@ -86,10 +88,10 @@ index b1457b3464d3..cf42acca4a3a 100644
  	 * We don't track XRC QPs for now, because they don't have PD
  	 * and more importantly they are created internaly by driver,
 diff --git a/drivers/infiniband/core/uverbs_cmd.c b/drivers/infiniband/core/uverbs_cmd.c
-index 025933752e1d..060b4ebbd2ba 100644
+index dc6637128114..e01bb641e5ae 100644
 --- a/drivers/infiniband/core/uverbs_cmd.c
 +++ b/drivers/infiniband/core/uverbs_cmd.c
-@@ -1445,16 +1445,7 @@ static int create_qp(struct uverbs_attr_bundle *attrs,
+@@ -1429,17 +1429,7 @@ static int create_qp(struct uverbs_attr_bundle *attrs,
  		if (ret)
  			goto err_cb;
  
@@ -99,6 +101,7 @@ index 025933752e1d..060b4ebbd2ba 100644
 -		qp->srq		  = attr.srq;
 -		qp->rwq_ind_tbl	  = ind_tbl;
 -		qp->event_handler = attr.event_handler;
+-		qp->qp_context	  = attr.qp_context;
 -		qp->qp_type	  = attr.qp_type;
 -		atomic_set(&qp->usecnt, 0);
  		atomic_inc(&pd->usecnt);
@@ -107,10 +110,10 @@ index 025933752e1d..060b4ebbd2ba 100644
  			atomic_inc(&attr.send_cq->usecnt);
  		if (attr.recv_cq)
 diff --git a/drivers/infiniband/core/verbs.c b/drivers/infiniband/core/verbs.c
-index 3ebae3b65c28..e62c9dfc7837 100644
+index 10a0e49b70a0..e43c8b9388f7 100644
 --- a/drivers/infiniband/core/verbs.c
 +++ b/drivers/infiniband/core/verbs.c
-@@ -1185,16 +1185,6 @@ struct ib_qp *ib_create_qp_user(struct ib_pd *pd,
+@@ -1175,16 +1175,6 @@ struct ib_qp *ib_create_qp_user(struct ib_pd *pd,
  	if (ret)
  		goto err;
  
@@ -128,5 +131,5 @@ index 3ebae3b65c28..e62c9dfc7837 100644
  		struct ib_qp *xrc_qp =
  			create_xrc_qp_user(qp, qp_init_attr, udata);
 -- 
-2.17.1
+2.7.4
 
