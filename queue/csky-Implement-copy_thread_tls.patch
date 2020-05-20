@@ -1,4 +1,4 @@
-From 0b9f386c4be6493d282aab0af6f9b70c62142777 Mon Sep 17 00:00:00 2001
+From 8751db0186547e359e6501eb5a7ac7e60e5f1149 Mon Sep 17 00:00:00 2001
 From: Guo Ren <guoren@linux.alibaba.com>
 Date: Wed, 12 Feb 2020 10:24:52 +0800
 Subject: [PATCH] csky: Implement copy_thread_tls
@@ -12,11 +12,11 @@ Cc: Amanieu d'Antras <amanieu@gmail.com>
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
 
 diff --git a/arch/csky/Kconfig b/arch/csky/Kconfig
-index 72b2999a889a..047427f71d83 100644
+index fa06292744c6..820438c14f34 100644
 --- a/arch/csky/Kconfig
 +++ b/arch/csky/Kconfig
-@@ -36,6 +36,7 @@ config CSKY
- 	select GX6605S_TIMER if CPU_CK610
+@@ -32,6 +32,7 @@ config CSKY
+ 	select GENERIC_SMP_IDLE_THREAD
  	select HAVE_ARCH_TRACEHOOK
  	select HAVE_ARCH_AUDITSYSCALL
 +	select HAVE_COPY_THREAD_TLS
@@ -24,10 +24,10 @@ index 72b2999a889a..047427f71d83 100644
  	select HAVE_FUNCTION_TRACER
  	select HAVE_FUNCTION_GRAPH_TRACER
 diff --git a/arch/csky/kernel/process.c b/arch/csky/kernel/process.c
-index 5349cd8c0f30..f7b231ca269a 100644
+index e555740c0be5..1bde082990ef 100644
 --- a/arch/csky/kernel/process.c
 +++ b/arch/csky/kernel/process.c
-@@ -40,10 +40,11 @@ unsigned long thread_saved_pc(struct task_struct *tsk)
+@@ -34,10 +34,11 @@ unsigned long thread_saved_pc(struct task_struct *tsk)
  	return sw->r15;
  }
  
@@ -41,7 +41,7 @@ index 5349cd8c0f30..f7b231ca269a 100644
  {
  	struct switch_stack *childstack;
  	struct pt_regs *childregs = task_pt_regs(p);
-@@ -70,7 +71,7 @@ int copy_thread(unsigned long clone_flags,
+@@ -64,7 +65,7 @@ int copy_thread(unsigned long clone_flags,
  			childregs->usp = usp;
  		if (clone_flags & CLONE_SETTLS)
  			task_thread_info(p)->tp_value = childregs->tls
@@ -51,5 +51,5 @@ index 5349cd8c0f30..f7b231ca269a 100644
  		childregs->a0 = 0;
  		childstack->r15 = (unsigned long) ret_from_fork;
 -- 
-2.17.1
+2.7.4
 
