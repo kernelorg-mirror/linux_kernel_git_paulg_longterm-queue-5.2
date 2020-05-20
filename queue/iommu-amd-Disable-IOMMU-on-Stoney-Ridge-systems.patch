@@ -1,4 +1,4 @@
-From 3dfee47b215e49788cfc80e474820ea2e948c031 Mon Sep 17 00:00:00 2001
+From f2d4a8641f83551e7f0a0f7a4985e8883ee6161c Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Mon, 10 Feb 2020 15:51:15 +0800
 Subject: [PATCH] iommu/amd: Disable IOMMU on Stoney Ridge systems
@@ -19,10 +19,10 @@ Acked-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
 
 diff --git a/drivers/iommu/amd_iommu_init.c b/drivers/iommu/amd_iommu_init.c
-index 2759a8d57b7f..6be3853a5d97 100644
+index a0e6d1bb1437..85a5e8672ec3 100644
 --- a/drivers/iommu/amd_iommu_init.c
 +++ b/drivers/iommu/amd_iommu_init.c
-@@ -2523,6 +2523,7 @@ static int __init early_amd_iommu_init(void)
+@@ -2444,6 +2444,7 @@ static int __init early_amd_iommu_init(void)
  	struct acpi_table_header *ivrs_base;
  	acpi_status status;
  	int i, remap_cache_sz, ret = 0;
@@ -30,7 +30,7 @@ index 2759a8d57b7f..6be3853a5d97 100644
  
  	if (!amd_iommu_detected)
  		return -ENODEV;
-@@ -2610,6 +2611,16 @@ static int __init early_amd_iommu_init(void)
+@@ -2531,6 +2532,16 @@ static int __init early_amd_iommu_init(void)
  	if (ret)
  		goto out;
  
@@ -47,15 +47,15 @@ index 2759a8d57b7f..6be3853a5d97 100644
  	/* Disable any previously enabled IOMMUs */
  	if (!is_kdump_kernel() || amd_iommu_disabled)
  		disable_iommus();
-@@ -2718,7 +2729,7 @@ static int __init state_next(void)
+@@ -2639,7 +2650,7 @@ static int __init state_next(void)
  		ret = early_amd_iommu_init();
  		init_state = ret ? IOMMU_INIT_ERROR : IOMMU_ACPI_FINISHED;
  		if (init_state == IOMMU_ACPI_FINISHED && amd_iommu_disabled) {
 -			pr_info("AMD IOMMU disabled on kernel command-line\n");
 +			pr_info("AMD IOMMU disabled\n");
+ 			free_dma_resources();
+ 			free_iommu_resources();
  			init_state = IOMMU_CMDLINE_DISABLED;
- 			ret = -EINVAL;
- 		}
 -- 
-2.17.1
+2.7.4
 
