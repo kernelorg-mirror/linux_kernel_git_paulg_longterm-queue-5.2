@@ -1,4 +1,4 @@
-From 169ca4b38932112e8b2ee8baef9cea44678625b3 Mon Sep 17 00:00:00 2001
+From fbdf2ff7b3769d4938aea485cca0e63d6dc8dde0 Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@siol.net>
 Date: Mon, 24 Feb 2020 18:38:56 +0100
 Subject: [PATCH] drm/sun4i: Add separate DE3 VI layer formats
@@ -16,14 +16,13 @@ Signed-off-by: Jernej Skrabec <jernej.skrabec@siol.net>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200224173901.174016-3-jernej.skrabec@siol.net
 
 diff --git a/drivers/gpu/drm/sun4i/sun8i_mixer.c b/drivers/gpu/drm/sun4i/sun8i_mixer.c
-index 3a78dbbceb8a..655445bfe64a 100644
+index c2eedf58bf4b..a8d4e8f5cb69 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_mixer.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_mixer.c
-@@ -148,6 +148,30 @@ static const struct de2_fmt_info de2_formats[] = {
- 		.rgb = true,
+@@ -149,6 +149,30 @@ static const struct de2_fmt_info de2_formats[] = {
  		.csc = SUN8I_CSC_MODE_OFF,
  	},
-+	{
+ 	{
 +		.drm_fmt = DRM_FORMAT_ARGB2101010,
 +		.de2_fmt = SUN8I_MIXER_FBFMT_ARGB2101010,
 +		.rgb = true,
@@ -47,10 +46,11 @@ index 3a78dbbceb8a..655445bfe64a 100644
 +		.rgb = true,
 +		.csc = SUN8I_CSC_MODE_OFF,
 +	},
- 	{
++	{
  		.drm_fmt = DRM_FORMAT_UYVY,
  		.de2_fmt = SUN8I_MIXER_FBFMT_UYVY,
-@@ -232,6 +256,18 @@ static const struct de2_fmt_info de2_formats[] = {
+ 		.rgb = false,
+@@ -244,6 +268,18 @@ static const struct de2_fmt_info de2_formats[] = {
  		.rgb = false,
  		.csc = SUN8I_CSC_MODE_YVU2RGB,
  	},
@@ -99,11 +99,11 @@ index c6cc94057faf..345b28b0a80a 100644
  /*
   * Sub-engines listed bellow are unused for now. The EN registers are here only
 diff --git a/drivers/gpu/drm/sun4i/sun8i_vi_layer.c b/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
-index 6a244d6fafd9..6c0084a3c3d7 100644
+index bd0e6a52d1d8..7b38937926ca 100644
 --- a/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
 +++ b/drivers/gpu/drm/sun4i/sun8i_vi_layer.c
-@@ -436,24 +436,76 @@ static const u32 sun8i_vi_layer_formats[] = {
- 	DRM_FORMAT_YVU422,
+@@ -437,23 +437,75 @@ static const u32 sun8i_vi_layer_formats[] = {
+ 	DRM_FORMAT_YVU444,
  };
  
 +static const u32 sun8i_vi_layer_de3_formats[] = {
@@ -154,7 +154,6 @@ index 6a244d6fafd9..6c0084a3c3d7 100644
  					       struct sun8i_mixer *mixer,
  					       int index)
  {
- 	u32 supported_encodings, supported_ranges;
 +	unsigned int plane_cnt, format_count;
  	struct sun8i_vi_layer *layer;
 -	unsigned int plane_cnt;
@@ -183,5 +182,5 @@ index 6a244d6fafd9..6c0084a3c3d7 100644
  	if (ret) {
  		dev_err(drm->dev, "Couldn't initialize layer\n");
 -- 
-2.17.1
+2.7.4
 
