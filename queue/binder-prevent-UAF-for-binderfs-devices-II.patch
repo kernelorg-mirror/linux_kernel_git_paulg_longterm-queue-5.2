@@ -1,4 +1,4 @@
-From f0fe2c0f050d31babcad7d65f1d550d462a40064 Mon Sep 17 00:00:00 2001
+From 6c282d0fa0a7c6eb149e1a9d70d5d27eb5665cf4 Mon Sep 17 00:00:00 2001
 From: Christian Brauner <christian.brauner@ubuntu.com>
 Date: Tue, 3 Mar 2020 17:43:40 +0100
 Subject: [PATCH] binder: prevent UAF for binderfs devices II
@@ -102,26 +102,23 @@ Link: https://lore.kernel.org/r/20200303164340.670054-1-christian.brauner@ubuntu
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index 3069a0bad50f..e47c8a4c83db 100644
+index 7502f16b2e62..5db56af96240 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -5221,13 +5221,14 @@ static int binder_open(struct inode *nodp, struct file *filp)
+@@ -5238,10 +5238,11 @@ static int binder_open(struct inode *nodp, struct file *filp)
  	proc->default_priority = task_nice(current);
  	/* binderfs stashes devices in i_private */
- 	if (is_binderfs_device(nodp)) {
+ 	if (is_binderfs_device(nodp))
 -		binder_dev = binderfs_device_get(nodp->i_private);
 +		binder_dev = nodp->i_private;
- 		info = nodp->i_sb->s_fs_info;
- 		binder_binderfs_dir_entry_proc = info->proc_log_dir;
- 	} else {
+ 	else
  		binder_dev = container_of(filp->private_data,
  					  struct binder_device, miscdev);
- 	}
 +	refcount_inc(&binder_dev->ref);
  	proc->context = &binder_dev->context;
  	binder_alloc_init(&proc->alloc);
  
-@@ -5422,6 +5423,12 @@ static void binder_deferred_release(struct binder_proc *proc)
+@@ -5401,6 +5402,12 @@ static void binder_deferred_release(struct binder_proc *proc)
  		context->binder_context_mgr_node = NULL;
  	}
  	mutex_unlock(&context->context_mgr_node_lock);
@@ -134,7 +131,7 @@ index 3069a0bad50f..e47c8a4c83db 100644
  	binder_inner_proc_lock(proc);
  	/*
  	 * Make sure proc stays alive after we
-@@ -5485,8 +5492,6 @@ static void binder_deferred_release(struct binder_proc *proc)
+@@ -5464,8 +5471,6 @@ static void binder_deferred_release(struct binder_proc *proc)
  		     outgoing_refs, active_transactions);
  
  	binder_proc_dec_tmpref(proc);
@@ -143,7 +140,7 @@ index 3069a0bad50f..e47c8a4c83db 100644
  }
  
  static void binder_deferred_func(struct work_struct *work)
-@@ -6080,6 +6085,7 @@ static int __init init_binder_device(const char *name)
+@@ -6064,6 +6069,7 @@ static int __init init_binder_device(const char *name)
  	binder_device->miscdev.minor = MISC_DYNAMIC_MINOR;
  	binder_device->miscdev.name = name;
  
@@ -152,7 +149,7 @@ index 3069a0bad50f..e47c8a4c83db 100644
  	binder_device->context.name = name;
  	mutex_init(&binder_device->context.context_mgr_node_lock);
 diff --git a/drivers/android/binder_internal.h b/drivers/android/binder_internal.h
-index 73941d3382f3..283d3cb9c16e 100644
+index 6600da87febe..0ffbe4db3e24 100644
 --- a/drivers/android/binder_internal.h
 +++ b/drivers/android/binder_internal.h
 @@ -8,6 +8,7 @@
@@ -163,10 +160,10 @@ index 73941d3382f3..283d3cb9c16e 100644
  #include <linux/stddef.h>
  #include <linux/types.h>
  #include <linux/uidgid.h>
-@@ -33,21 +34,9 @@ struct binder_device {
- 	struct miscdevice miscdev;
- 	struct binder_context context;
- 	struct inode *binderfs_inode;
+@@ -17,21 +18,9 @@ struct binder_context {
+ 	struct mutex context_mgr_node_lock;
+ 	kuid_t binder_context_mgr_uid;
+ 	const char *name;
 +	refcount_t ref;
  };
  
@@ -184,13 +181,13 @@ index 73941d3382f3..283d3cb9c16e 100644
 -}
 -
  /**
-  * binderfs_mount_opts - mount options for binderfs
-  * @max: maximum number of allocatable binderfs binder devices
+  * struct binder_device - information about a binder device node
+  * @hlist:          list of binder devices (only used for devices requested via
 diff --git a/drivers/android/binderfs.c b/drivers/android/binderfs.c
-index e2580e5316a2..110e41f920c2 100644
+index e773f45d19d9..86b8dc3acbd6 100644
 --- a/drivers/android/binderfs.c
 +++ b/drivers/android/binderfs.c
-@@ -154,6 +154,7 @@ static int binderfs_binder_device_create(struct inode *ref_inode,
+@@ -176,6 +176,7 @@ static int binderfs_binder_device_create(struct inode *ref_inode,
  	if (!name)
  		goto err;
  
@@ -198,7 +195,7 @@ index e2580e5316a2..110e41f920c2 100644
  	device->binderfs_inode = inode;
  	device->context.binder_context_mgr_uid = INVALID_UID;
  	device->context.name = name;
-@@ -257,8 +258,10 @@ static void binderfs_evict_inode(struct inode *inode)
+@@ -280,8 +281,10 @@ static void binderfs_evict_inode(struct inode *inode)
  	ida_free(&binderfs_minors, device->miscdev.minor);
  	mutex_unlock(&binderfs_minors_mutex);
  
@@ -212,5 +209,5 @@ index e2580e5316a2..110e41f920c2 100644
  
  /**
 -- 
-2.17.1
+2.7.4
 
