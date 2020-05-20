@@ -1,4 +1,4 @@
-From 15755854d53b4bbb0bb37a0fce66f0156cfc8a17 Mon Sep 17 00:00:00 2001
+From 927c0644fd118cb290d5eb61ee86a54e4b9be157 Mon Sep 17 00:00:00 2001
 From: Keith Busch <kbusch@kernel.org>
 Date: Thu, 20 Feb 2020 00:59:36 +0900
 Subject: [PATCH] nvme: Fix uninitialized-variable warning
@@ -14,12 +14,12 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index ada59df642d2..a4d8c90ee7cc 100644
+index 30c9560e71d0..c36e71d97e0c 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -1165,8 +1165,8 @@ static int nvme_identify_ns(struct nvme_ctrl *ctrl,
- static int nvme_features(struct nvme_ctrl *dev, u8 op, unsigned int fid,
- 		unsigned int dword11, void *buffer, size_t buflen, u32 *result)
+@@ -1126,8 +1126,8 @@ static struct nvme_id_ns *nvme_identify_ns(struct nvme_ctrl *ctrl,
+ static int nvme_set_features(struct nvme_ctrl *dev, unsigned fid, unsigned dword11,
+ 		      void *buffer, size_t buflen, u32 *result)
  {
 +	union nvme_result res = { 0 };
  	struct nvme_command c;
@@ -28,5 +28,5 @@ index ada59df642d2..a4d8c90ee7cc 100644
  
  	memset(&c, 0, sizeof(c));
 -- 
-2.17.1
+2.7.4
 
