@@ -1,4 +1,4 @@
-From e7b5f97e6574dc4918e375d5f8d24ec31653cd6d Mon Sep 17 00:00:00 2001
+From 6b018222341de3d239930918eac38f70aa7a4eba Mon Sep 17 00:00:00 2001
 From: Igor Russkikh <irusskikh@marvell.com>
 Date: Fri, 14 Feb 2020 18:44:52 +0300
 Subject: [PATCH] net: atlantic: check rpc result and wait for rpc address
@@ -21,7 +21,7 @@ Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_utils.c b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_utils.c
-index f547baa6c954..354705f9bc49 100644
+index 52646855495e..873f9865f0d1 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_utils.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/hw_atl/hw_atl_utils.c
 @@ -22,6 +22,7 @@
@@ -32,8 +32,8 @@ index f547baa6c954..354705f9bc49 100644
  #define HW_ATL_RPC_CONTROL_ADR  0x0338U
  #define HW_ATL_RPC_STATE_ADR    0x033CU
  
-@@ -53,15 +54,14 @@ enum mcp_area {
- };
+@@ -48,15 +49,14 @@
+ #define FORCE_FLASHLESS 0
  
  static int hw_atl_utils_ver_match(u32 ver_expected, u32 ver_actual);
 -
@@ -49,7 +49,7 @@ index f547baa6c954..354705f9bc49 100644
  
  int hw_atl_utils_initfw(struct aq_hw_s *self, const struct aq_fw_ops **fw_ops)
  {
-@@ -476,6 +476,10 @@ static int hw_atl_utils_init_ucp(struct aq_hw_s *self,
+@@ -413,6 +413,10 @@ static int hw_atl_utils_init_ucp(struct aq_hw_s *self,
  					self, self->mbox_addr,
  					self->mbox_addr != 0U,
  					1000U, 10000U);
@@ -60,7 +60,7 @@ index f547baa6c954..354705f9bc49 100644
  
  	return err;
  }
-@@ -531,6 +535,12 @@ int hw_atl_utils_fw_rpc_wait(struct aq_hw_s *self,
+@@ -469,6 +473,12 @@ int hw_atl_utils_fw_rpc_wait(struct aq_hw_s *self,
  						self, fw.val,
  						sw.tid == fw.tid,
  						1000U, 100000U);
@@ -73,7 +73,7 @@ index f547baa6c954..354705f9bc49 100644
  
  		if (fw.len == 0xFFFFU) {
  			err = hw_atl_utils_fw_rpc_call(self, sw.len);
-@@ -1025,6 +1035,11 @@ static u32 hw_atl_utils_rpc_state_get(struct aq_hw_s *self)
+@@ -950,6 +960,11 @@ static u32 hw_atl_utils_rpc_state_get(struct aq_hw_s *self)
  	return aq_hw_read_reg(self, HW_ATL_RPC_STATE_ADR);
  }
  
@@ -86,5 +86,5 @@ index f547baa6c954..354705f9bc49 100644
  	.init = hw_atl_utils_mpi_create,
  	.deinit = hw_atl_fw1x_deinit,
 -- 
-2.17.1
+2.7.4
 
