@@ -1,4 +1,4 @@
-From 8e093ea4d3593379be46b845b9e823179558047e Mon Sep 17 00:00:00 2001
+From 8cb0cd427e367fa7eaa66487271e6ac8f4922820 Mon Sep 17 00:00:00 2001
 From: Tudor Ambarus <tudor.ambarus@microchip.com>
 Date: Fri, 28 Feb 2020 15:55:32 +0000
 Subject: [PATCH] spi: atmel-quadspi: fix possible MMIO window size overrun
@@ -21,7 +21,7 @@ Link: https://lore.kernel.org/r/20200228155437.1558219-1-tudor.ambarus@microchip
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/atmel-quadspi.c b/drivers/spi/atmel-quadspi.c
-index fd8007ebb145..13def7f78b9e 100644
+index 9f24d5f0b431..a9023f26efc3 100644
 --- a/drivers/spi/atmel-quadspi.c
 +++ b/drivers/spi/atmel-quadspi.c
 @@ -149,6 +149,7 @@ struct atmel_qspi {
@@ -31,8 +31,8 @@ index fd8007ebb145..13def7f78b9e 100644
 +	resource_size_t		mmap_size;
  	u32			pending;
  	u32			mr;
- 	u32			scr;
-@@ -329,6 +330,14 @@ static int atmel_qspi_exec_op(struct spi_mem *mem, const struct spi_mem_op *op)
+ 	struct completion	cmd_completion;
+@@ -328,6 +329,14 @@ static int atmel_qspi_exec_op(struct spi_mem *mem, const struct spi_mem_op *op)
  	u32 sr, offset;
  	int err;
  
@@ -47,7 +47,7 @@ index fd8007ebb145..13def7f78b9e 100644
  	err = atmel_qspi_set_cfg(aq, op, &offset);
  	if (err)
  		return err;
-@@ -480,6 +489,8 @@ static int atmel_qspi_probe(struct platform_device *pdev)
+@@ -481,6 +490,8 @@ static int atmel_qspi_probe(struct platform_device *pdev)
  		goto exit;
  	}
  
@@ -57,5 +57,5 @@ index fd8007ebb145..13def7f78b9e 100644
  	aq->pclk = devm_clk_get(&pdev->dev, "pclk");
  	if (IS_ERR(aq->pclk))
 -- 
-2.17.1
+2.7.4
 
