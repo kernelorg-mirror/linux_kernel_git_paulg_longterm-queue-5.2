@@ -1,4 +1,4 @@
-From 582b4e55403e053d8a48ff687a05174da9cc3fb0 Mon Sep 17 00:00:00 2001
+From a5e4fdd3bd85d5ed1c0a900ff1852065c635f149 Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Thu, 27 Feb 2020 12:56:42 +0100
 Subject: [PATCH] s390/mm: fix panic in gup_fast on large pud
@@ -26,10 +26,10 @@ Reviewed-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/include/asm/pgtable.h b/arch/s390/include/asm/pgtable.h
-index 137a3920ca36..6d7c3b7e9281 100644
+index 6251bfa11d5c..cb9ded67c77c 100644
 --- a/arch/s390/include/asm/pgtable.h
 +++ b/arch/s390/include/asm/pgtable.h
-@@ -752,6 +752,12 @@ static inline int pmd_write(pmd_t pmd)
+@@ -755,6 +755,12 @@ static inline int pmd_write(pmd_t pmd)
  	return (pmd_val(pmd) & _SEGMENT_ENTRY_WRITE) != 0;
  }
  
@@ -41,7 +41,7 @@ index 137a3920ca36..6d7c3b7e9281 100644
 +
  static inline int pmd_dirty(pmd_t pmd)
  {
- 	return (pmd_val(pmd) & _SEGMENT_ENTRY_DIRTY) != 0;
+ 	int dirty = 1;
 -- 
-2.17.1
+2.7.4
 
