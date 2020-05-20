@@ -1,4 +1,4 @@
-From 4d8340d0d4d90e7ca367d18ec16c2fefa89a339c Mon Sep 17 00:00:00 2001
+From 78e6590f17765f5b3aeca604488af1d635108b2c Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Mon, 3 Feb 2020 11:40:58 +0100
 Subject: [PATCH] block, bfq: remove ifdefs from around gets/puts of bfq groups
@@ -13,10 +13,10 @@ Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index c818c64766e5..cae488b58049 100644
+index b1c435208a47..0ad66e52ce19 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -1406,6 +1406,10 @@ struct bfq_group *bfqq_group(struct bfq_queue *bfqq)
+@@ -1216,6 +1216,10 @@ struct bfq_group *bfqq_group(struct bfq_queue *bfqq)
  	return bfqq->bfqd->root_group;
  }
  
@@ -28,21 +28,21 @@ index c818c64766e5..cae488b58049 100644
  {
  	struct bfq_group *bfqg;
 diff --git a/block/bfq-iosched.c b/block/bfq-iosched.c
-index 28770ec7c06f..fff76c920968 100644
+index 40734cf8befe..2e5ec2684332 100644
 --- a/block/bfq-iosched.c
 +++ b/block/bfq-iosched.c
-@@ -4825,9 +4825,7 @@ void bfq_put_queue(struct bfq_queue *bfqq)
+@@ -4522,9 +4522,7 @@ static struct request *bfq_dispatch_request(struct blk_mq_hw_ctx *hctx)
+  */
+ void bfq_put_queue(struct bfq_queue *bfqq)
  {
- 	struct bfq_queue *item;
- 	struct hlist_node *n;
 -#ifdef CONFIG_BFQ_GROUP_IOSCHED
  	struct bfq_group *bfqg = bfqq_group(bfqq);
 -#endif
  
  	if (bfqq->bfqd)
  		bfq_log_bfqq(bfqq->bfqd, bfqq, "put_queue: %p %d",
-@@ -4900,9 +4898,7 @@ void bfq_put_queue(struct bfq_queue *bfqq)
- 		bfqq->bfqd->last_completed_rq_bfqq = NULL;
+@@ -4567,9 +4565,7 @@ void bfq_put_queue(struct bfq_queue *bfqq)
+ 	}
  
  	kmem_cache_free(bfq_pool, bfqq);
 -#ifdef CONFIG_BFQ_GROUP_IOSCHED
@@ -51,7 +51,7 @@ index 28770ec7c06f..fff76c920968 100644
  }
  
  static void bfq_put_cooperator(struct bfq_queue *bfqq)
-@@ -6390,10 +6386,10 @@ static void bfq_exit_queue(struct elevator_queue *e)
+@@ -5953,10 +5949,10 @@ static void bfq_exit_queue(struct elevator_queue *e)
  
  	hrtimer_cancel(&bfqd->idle_slice_timer);
  
@@ -64,10 +64,10 @@ index 28770ec7c06f..fff76c920968 100644
  #else
  	spin_lock_irq(&bfqd->lock);
 diff --git a/block/bfq-iosched.h b/block/bfq-iosched.h
-index f1cb89def7f8..2c7cec737b2a 100644
+index eb3ac95fdbf9..777dd8136f32 100644
 --- a/block/bfq-iosched.h
 +++ b/block/bfq-iosched.h
-@@ -921,6 +921,7 @@ struct bfq_group {
+@@ -885,6 +885,7 @@ struct bfq_group {
  
  #else
  struct bfq_group {
@@ -76,5 +76,5 @@ index f1cb89def7f8..2c7cec737b2a 100644
  
  	struct bfq_queue *async_bfqq[2][IOPRIO_BE_NR];
 -- 
-2.17.1
+2.7.4
 
