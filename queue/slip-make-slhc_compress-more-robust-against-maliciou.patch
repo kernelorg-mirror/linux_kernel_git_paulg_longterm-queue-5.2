@@ -1,4 +1,4 @@
-From 110a40dfb708fe940a3f3704d470e431c368d256 Mon Sep 17 00:00:00 2001
+From 394dd8d1ef739dcf6d62ca02208b861b1f79b77f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 4 Mar 2020 15:51:43 -0800
 Subject: [PATCH] slip: make slhc_compress() more robust against malicious
@@ -75,17 +75,17 @@ Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/slip/slhc.c b/drivers/net/slip/slhc.c
-index 58a69f830d29..f78ceba42e57 100644
+index ea90db3c7705..01334aeac577 100644
 --- a/drivers/net/slip/slhc.c
 +++ b/drivers/net/slip/slhc.c
 @@ -232,7 +232,7 @@ slhc_compress(struct slcompress *comp, unsigned char *icp, int isize,
- 	struct cstate *cs = lcs->next;
- 	unsigned long deltaS, deltaA;
- 	short changes = 0;
+ 	register struct cstate *cs = lcs->next;
+ 	register unsigned long deltaS, deltaA;
+ 	register short changes = 0;
 -	int hlen;
 +	int nlen, hlen;
  	unsigned char new_seq[16];
- 	unsigned char *cp = new_seq;
+ 	register unsigned char *cp = new_seq;
  	struct iphdr *ip;
 @@ -248,6 +248,8 @@ slhc_compress(struct slcompress *comp, unsigned char *icp, int isize,
  		return isize;
@@ -115,5 +115,5 @@ index 58a69f830d29..f78ceba42e57 100644
  	/*  Bail if the TCP packet isn't `compressible' (i.e., ACK isn't set or
  	 *  some other control bit is set). Also uncompressible if
 -- 
-2.17.1
+2.7.4
 
