@@ -1,4 +1,4 @@
-From a24ec3220f369aa0b94c863b6b310685a727151c Mon Sep 17 00:00:00 2001
+From b2415c56f7c78bf6f8b27b4858077c043a6d489e Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Sun, 22 Mar 2020 16:40:01 -0400
 Subject: [PATCH] bnxt_en: Fix Priority Bytes and Packets counters in ethtool
@@ -17,10 +17,10 @@ Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index c5c8effc0139..b66ee1dcd417 100644
+index 363129baf72f..360df39b182d 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -7406,14 +7406,22 @@ static int bnxt_hwrm_port_qstats_ext(struct bnxt *bp)
+@@ -6902,14 +6902,22 @@ static int bnxt_hwrm_port_qstats_ext(struct bnxt *bp)
  		pri2cos = &resp2->pri0_cos_queue_id;
  		for (i = 0; i < 8; i++) {
  			u8 queue_id = pri2cos[i];
@@ -45,23 +45,23 @@ index c5c8effc0139..b66ee1dcd417 100644
  	return rc;
  }
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.h b/drivers/net/ethernet/broadcom/bnxt/bnxt.h
-index cabef0b4f5fb..63b170658532 100644
+index d3feea85a09f..f2c1b7d7a89b 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.h
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.h
-@@ -1716,7 +1716,7 @@ struct bnxt {
+@@ -1517,7 +1517,7 @@ struct bnxt {
+ 	int			hw_port_stats_size;
  	u16			fw_rx_stats_ext_size;
  	u16			fw_tx_stats_ext_size;
- 	u16			hw_ring_stats_size;
 -	u8			pri2cos[8];
 +	u8			pri2cos_idx[8];
  	u8			pri2cos_valid;
  
  	u16			hwrm_max_req_len;
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
-index 1f67e6729a2c..3f8a1ded662a 100644
+index e6705f7cae40..214cd635bfdd 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
-@@ -589,25 +589,25 @@ skip_ring_stats:
+@@ -514,25 +514,25 @@ static void bnxt_get_ethtool_stats(struct net_device *dev,
  		if (bp->pri2cos_valid) {
  			for (i = 0; i < 8; i++, j++) {
  				long n = bnxt_rx_bytes_pri_arr[i].base_off +
