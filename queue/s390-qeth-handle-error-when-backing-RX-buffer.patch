@@ -1,4 +1,4 @@
-From 17413852804d7e86e6f0576cca32c1541817800e Mon Sep 17 00:00:00 2001
+From 956e22cc4902902e38f5772317a6c3f2a651e6b0 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Tue, 10 Mar 2020 18:38:02 +0100
 Subject: [PATCH] s390/qeth: handle error when backing RX buffer
@@ -14,12 +14,12 @@ Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index 2a05d13a0e79..d8f0c610396e 100644
+index 8266f1962f30..100169f3c33d 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -2624,12 +2624,12 @@ static int qeth_init_input_buffer(struct qeth_card *card,
- 					       ETH_HLEN +
- 					       sizeof(struct ipv6hdr));
+@@ -2689,12 +2689,12 @@ static int qeth_init_input_buffer(struct qeth_card *card,
+ 		buf->rx_skb = netdev_alloc_skb(card->dev,
+ 					       QETH_RX_PULL_LEN + ETH_HLEN);
  		if (!buf->rx_skb)
 -			return 1;
 +			return -ENOMEM;
@@ -32,7 +32,7 @@ index 2a05d13a0e79..d8f0c610396e 100644
  
  	/*
  	 * since the buffer is accessed only from the input_tasklet
-@@ -2674,10 +2674,15 @@ static int qeth_init_qdio_queues(struct qeth_card *card)
+@@ -2726,10 +2726,15 @@ int qeth_init_qdio_queues(struct qeth_card *card)
  	/* inbound queue */
  	qdio_reset_buffers(card->qdio.in_q->qdio_bufs, QDIO_MAX_BUFFERS_PER_Q);
  	memset(&card->rx, 0, sizeof(struct qeth_rx));
