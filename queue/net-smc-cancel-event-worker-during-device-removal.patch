@@ -1,4 +1,4 @@
-From ece0d7bd74615773268475b6b64d6f1ebbd4b4c6 Mon Sep 17 00:00:00 2001
+From df4ce3a28629363ffa4c1e36c8ca3f1f062191b6 Mon Sep 17 00:00:00 2001
 From: Karsten Graul <kgraul@linux.ibm.com>
 Date: Tue, 10 Mar 2020 09:33:30 +0100
 Subject: [PATCH] net/smc: cancel event worker during device removal
@@ -16,11 +16,11 @@ Reviewed-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/smc/smc_ib.c b/net/smc/smc_ib.c
-index d6ba186f67e2..05b825b3cfa4 100644
+index c9c192c6358a..d74a71dff5b8 100644
 --- a/net/smc/smc_ib.c
 +++ b/net/smc/smc_ib.c
-@@ -582,6 +582,7 @@ static void smc_ib_remove_dev(struct ib_device *ibdev, void *client_data)
- 	smc_smcr_terminate_all(smcibdev);
+@@ -568,6 +568,7 @@ static void smc_ib_remove_dev(struct ib_device *ibdev, void *client_data)
+ 	spin_unlock(&smc_ib_devices.lock);
  	smc_ib_cleanup_per_ibdev(smcibdev);
  	ib_unregister_event_handler(&smcibdev->event_handler);
 +	cancel_work_sync(&smcibdev->port_event_work);
@@ -28,5 +28,5 @@ index d6ba186f67e2..05b825b3cfa4 100644
  }
  
 -- 
-2.17.1
+2.7.4
 
