@@ -1,4 +1,4 @@
-From 61fad6816fc10fb8793a925d5c1256d1c3db0cd2 Mon Sep 17 00:00:00 2001
+From f525e44bb1d24036beea79358c4128db2fa7d14a Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Fri, 13 Mar 2020 12:18:09 -0400
 Subject: [PATCH] net/packet: tpacket_rcv: avoid a producer race condition
@@ -62,18 +62,18 @@ Signed-off-by: Jon Rosen <jrosen@cisco.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index e5b0986215d2..29bd405adbbd 100644
+index 19b88199871b..3fc423b63d9b 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -2173,6 +2173,7 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
- 	struct timespec64 ts;
+@@ -2167,6 +2167,7 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+ 	struct timespec ts;
  	__u32 ts_status;
  	bool is_drop_n_account = false;
 +	unsigned int slot_id = 0;
  	bool do_vnet = false;
  
  	/* struct tpacket{2,3}_hdr is aligned to a multiple of TPACKET_ALIGNMENT.
-@@ -2275,6 +2276,13 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2263,6 +2264,13 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  	if (!h.raw)
  		goto drop_n_account;
  
@@ -87,7 +87,7 @@ index e5b0986215d2..29bd405adbbd 100644
  	if (do_vnet &&
  	    virtio_net_hdr_from_skb(skb, h.raw + macoff -
  				    sizeof(struct virtio_net_hdr),
-@@ -2380,7 +2388,10 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2368,7 +2376,10 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  #endif
  
  	if (po->tp_version <= TPACKET_V2) {
@@ -98,7 +98,7 @@ index e5b0986215d2..29bd405adbbd 100644
  		sk->sk_data_ready(sk);
  	} else {
  		prb_clear_blk_fill_status(&po->rx_ring);
-@@ -4277,6 +4288,7 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
+@@ -4263,6 +4274,7 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
  {
  	struct pgv *pg_vec = NULL;
  	struct packet_sock *po = pkt_sk(sk);
@@ -106,7 +106,7 @@ index e5b0986215d2..29bd405adbbd 100644
  	int was_running, order = 0;
  	struct packet_ring_buffer *rb;
  	struct sk_buff_head *rb_queue;
-@@ -4362,6 +4374,12 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
+@@ -4348,6 +4360,12 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
  			}
  			break;
  		default:
@@ -119,7 +119,7 @@ index e5b0986215d2..29bd405adbbd 100644
  			break;
  		}
  	}
-@@ -4391,6 +4409,8 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
+@@ -4377,6 +4395,8 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
  		err = 0;
  		spin_lock_bh(&rb_queue->lock);
  		swap(rb->pg_vec, pg_vec);
@@ -128,7 +128,7 @@ index e5b0986215d2..29bd405adbbd 100644
  		rb->frame_max = (req->tp_frame_nr - 1);
  		rb->head = 0;
  		rb->frame_size = req->tp_frame_size;
-@@ -4422,6 +4442,7 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
+@@ -4408,6 +4428,7 @@ static int packet_set_ring(struct sock *sk, union tpacket_req_u *req_u,
  	}
  
  out_free_pg_vec:
@@ -137,7 +137,7 @@ index e5b0986215d2..29bd405adbbd 100644
  		free_pg_vec(pg_vec, order, req->tp_block_nr);
  out:
 diff --git a/net/packet/internal.h b/net/packet/internal.h
-index 82fb2b10f790..907f4cd2a718 100644
+index c70a2794456f..f10294800aaf 100644
 --- a/net/packet/internal.h
 +++ b/net/packet/internal.h
 @@ -70,7 +70,10 @@ struct packet_ring_buffer {
