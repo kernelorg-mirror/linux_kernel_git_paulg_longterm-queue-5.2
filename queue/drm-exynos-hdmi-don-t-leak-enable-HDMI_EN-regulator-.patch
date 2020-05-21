@@ -1,4 +1,4 @@
-From 3b6a9b19ab652efac7ad4c392add6f1235019568 Mon Sep 17 00:00:00 2001
+From 734298eb09bf6c068278b76ca7e9013deb95af22 Mon Sep 17 00:00:00 2001
 From: Marek Szyprowski <m.szyprowski@samsung.com>
 Date: Thu, 20 Feb 2020 13:57:26 +0100
 Subject: [PATCH] drm/exynos: hdmi: don't leak enable HDMI_EN regulator if
@@ -47,10 +47,10 @@ Reviewed-by: Andrzej Hajda <a.hajda@samsung.com>
 Signed-off-by: Inki Dae <inki.dae@samsung.com>
 
 diff --git a/drivers/gpu/drm/exynos/exynos_hdmi.c b/drivers/gpu/drm/exynos/exynos_hdmi.c
-index 9ff921f43a93..f141916eade6 100644
+index 894a99793633..086600c7b724 100644
 --- a/drivers/gpu/drm/exynos/exynos_hdmi.c
 +++ b/drivers/gpu/drm/exynos/exynos_hdmi.c
-@@ -1805,18 +1805,10 @@ static int hdmi_resources_init(struct hdmi_context *hdata)
+@@ -1789,18 +1789,10 @@ static int hdmi_resources_init(struct hdmi_context *hdata)
  
  	hdata->reg_hdmi_en = devm_regulator_get_optional(dev, "hdmi-en");
  
@@ -70,8 +70,8 @@ index 9ff921f43a93..f141916eade6 100644
  	return hdmi_bridge_init(hdata);
  }
  
-@@ -2023,6 +2015,15 @@ static int hdmi_probe(struct platform_device *pdev)
- 		}
+@@ -2013,6 +2005,15 @@ static int hdmi_probe(struct platform_device *pdev)
+ 		goto err_hdmiphy;
  	}
  
 +	if (!IS_ERR(hdata->reg_hdmi_en)) {
@@ -86,9 +86,9 @@ index 9ff921f43a93..f141916eade6 100644
  	pm_runtime_enable(dev);
  
  	audio_infoframe = &hdata->audio.infoframe;
-@@ -2047,7 +2048,8 @@ static int hdmi_probe(struct platform_device *pdev)
- 
- err_rpm_disable:
+@@ -2038,7 +2039,8 @@ static int hdmi_probe(struct platform_device *pdev)
+ err_notifier_put:
+ 	cec_notifier_put(hdata->notifier);
  	pm_runtime_disable(dev);
 -
 +	if (!IS_ERR(hdata->reg_hdmi_en))
@@ -97,5 +97,5 @@ index 9ff921f43a93..f141916eade6 100644
  	if (hdata->hdmiphy_port)
  		put_device(&hdata->hdmiphy_port->dev);
 -- 
-2.17.1
+2.7.4
 
