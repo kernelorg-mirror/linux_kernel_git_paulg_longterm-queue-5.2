@@ -1,4 +1,4 @@
-From 8daee952b4389729358665fb91949460641659d4 Mon Sep 17 00:00:00 2001
+From 776969e06358cf925d73899360e9f154ea21f0bb Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Date: Thu, 12 Mar 2020 14:32:44 +0100
 Subject: [PATCH] i2c: acpi: put device when verifying client fails
@@ -17,16 +17,17 @@ Acked-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
 
 diff --git a/drivers/i2c/i2c-core-acpi.c b/drivers/i2c/i2c-core-acpi.c
-index 8f3dbc97a057..8b0ff780919b 100644
+index 9a3bcfcad35f..ac5150ee0803 100644
 --- a/drivers/i2c/i2c-core-acpi.c
 +++ b/drivers/i2c/i2c-core-acpi.c
-@@ -394,9 +394,17 @@ EXPORT_SYMBOL_GPL(i2c_acpi_find_adapter_by_handle);
+@@ -371,10 +371,18 @@ static struct i2c_adapter *i2c_acpi_find_adapter_by_handle(acpi_handle handle)
  static struct i2c_client *i2c_acpi_find_client_by_adev(struct acpi_device *adev)
  {
  	struct device *dev;
 +	struct i2c_client *client;
  
- 	dev = bus_find_device_by_acpi_dev(&i2c_bus_type, adev);
+ 	dev = bus_find_device(&i2c_bus_type, NULL, adev,
+ 			      i2c_acpi_find_match_device);
 -	return dev ? i2c_verify_client(dev) : NULL;
 +	if (!dev)
 +		return NULL;
@@ -40,5 +41,5 @@ index 8f3dbc97a057..8b0ff780919b 100644
  
  static int i2c_acpi_notify(struct notifier_block *nb, unsigned long value,
 -- 
-2.17.1
+2.7.4
 
