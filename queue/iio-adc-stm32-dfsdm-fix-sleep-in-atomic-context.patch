@@ -1,4 +1,4 @@
-From e19ac9d9a978f8238a85a28ed624094a497d5ae6 Mon Sep 17 00:00:00 2001
+From 6c7f172db7b940eb0159bb3f8594c6e80bf99250 Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Tue, 21 Jan 2020 12:02:56 +0100
 Subject: [PATCH] iio: adc: stm32-dfsdm: fix sleep in atomic context
@@ -19,11 +19,11 @@ Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/iio/adc/stm32-dfsdm-adc.c b/drivers/iio/adc/stm32-dfsdm-adc.c
-index 2aad2cda6943..76a60d93fe23 100644
+index 6b90a40882f2..9016f40f4d60 100644
 --- a/drivers/iio/adc/stm32-dfsdm-adc.c
 +++ b/drivers/iio/adc/stm32-dfsdm-adc.c
-@@ -842,31 +842,6 @@ static inline void stm32_dfsdm_process_data(struct stm32_dfsdm_adc *adc,
- 	}
+@@ -779,29 +779,6 @@ static unsigned int stm32_dfsdm_adc_dma_residue(struct stm32_dfsdm_adc *adc)
+ 	return 0;
  }
  
 -static irqreturn_t stm32_dfsdm_adc_trigger_handler(int irq, void *p)
@@ -34,9 +34,7 @@ index 2aad2cda6943..76a60d93fe23 100644
 -	int available = stm32_dfsdm_adc_dma_residue(adc);
 -
 -	while (available >= indio_dev->scan_bytes) {
--		s32 *buffer = (s32 *)&adc->rx_buf[adc->bufi];
--
--		stm32_dfsdm_process_data(adc, buffer);
+-		u32 *buffer = (u32 *)&adc->rx_buf[adc->bufi];
 -
 -		iio_push_to_buffers_with_timestamp(indio_dev, buffer,
 -						   pf->timestamp);
@@ -54,7 +52,7 @@ index 2aad2cda6943..76a60d93fe23 100644
  static void stm32_dfsdm_dma_buffer_done(void *data)
  {
  	struct iio_dev *indio_dev = data;
-@@ -874,11 +849,6 @@ static void stm32_dfsdm_dma_buffer_done(void *data)
+@@ -811,11 +788,6 @@ static void stm32_dfsdm_dma_buffer_done(void *data)
  	int available = stm32_dfsdm_adc_dma_residue(adc);
  	size_t old_pos;
  
@@ -66,7 +64,7 @@ index 2aad2cda6943..76a60d93fe23 100644
  	/*
  	 * FIXME: In Kernel interface does not support cyclic DMA buffer,and
  	 * offers only an interface to push data samples per samples.
-@@ -906,7 +876,15 @@ static void stm32_dfsdm_dma_buffer_done(void *data)
+@@ -852,7 +824,15 @@ static void stm32_dfsdm_dma_buffer_done(void *data)
  			adc->bufi = 0;
  			old_pos = 0;
  		}
@@ -83,7 +81,7 @@ index 2aad2cda6943..76a60d93fe23 100644
  		if (adc->dev_data->type == DFSDM_IIO)
  			iio_push_to_buffers(indio_dev, buffer);
  	}
-@@ -1536,8 +1514,7 @@ static int stm32_dfsdm_adc_init(struct iio_dev *indio_dev)
+@@ -1458,8 +1438,7 @@ static int stm32_dfsdm_adc_init(struct iio_dev *indio_dev)
  	}
  
  	ret = iio_triggered_buffer_setup(indio_dev,
@@ -94,5 +92,5 @@ index 2aad2cda6943..76a60d93fe23 100644
  	if (ret) {
  		stm32_dfsdm_dma_release(indio_dev);
 -- 
-2.17.1
+2.7.4
 
