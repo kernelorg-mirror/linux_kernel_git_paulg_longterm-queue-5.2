@@ -1,4 +1,4 @@
-From 749f6f6843115b424680f1aada3c0dd613ad807c Mon Sep 17 00:00:00 2001
+From 17cfe2b749d8e76ff881fe0c1b76d3a2cfa161a7 Mon Sep 17 00:00:00 2001
 From: Grygorii Strashko <grygorii.strashko@ti.com>
 Date: Tue, 17 Mar 2020 20:04:54 +0200
 Subject: [PATCH] net: phy: dp83867: w/a for fld detect threshold bootstrapping
@@ -19,11 +19,11 @@ Signed-off-by: Grygorii Strashko <grygorii.strashko@ti.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/phy/dp83867.c b/drivers/net/phy/dp83867.c
-index 967f57ed0b65..9a07ad137c2e 100644
+index 6eaec42fec05..1a24df48c0c0 100644
 --- a/drivers/net/phy/dp83867.c
 +++ b/drivers/net/phy/dp83867.c
-@@ -28,7 +28,8 @@
- #define DP83867_CTRL		0x1f
+@@ -25,7 +25,8 @@
+ #define DP83867_CFG3		0x1e
  
  /* Extended Registers */
 -#define DP83867_CFG4            0x0031
@@ -32,15 +32,15 @@ index 967f57ed0b65..9a07ad137c2e 100644
  #define DP83867_CFG4_SGMII_ANEG_MASK (BIT(5) | BIT(6))
  #define DP83867_CFG4_SGMII_ANEG_TIMER_11MS   (3 << 5)
  #define DP83867_CFG4_SGMII_ANEG_TIMER_800US  (2 << 5)
-@@ -91,6 +92,7 @@
- #define DP83867_STRAP_STS2_CLK_SKEW_RX_MASK	GENMASK(2, 0)
- #define DP83867_STRAP_STS2_CLK_SKEW_RX_SHIFT	0
- #define DP83867_STRAP_STS2_CLK_SKEW_NONE	BIT(2)
+@@ -62,6 +63,7 @@
+ 
+ /* STRAP_STS1 bits */
+ #define DP83867_STRAP_STS1_RESERVED		BIT(11)
 +#define DP83867_STRAP_STS2_STRAP_FLD		BIT(10)
  
  /* PHY CTRL bits */
- #define DP83867_PHYCR_TX_FIFO_DEPTH_SHIFT	14
-@@ -125,6 +127,9 @@
+ #define DP83867_PHYCR_FIFO_DEPTH_SHIFT		14
+@@ -87,6 +89,9 @@
  /* CFG4 bits */
  #define DP83867_CFG4_PORT_MIRROR_EN              BIT(0)
  
@@ -50,7 +50,7 @@ index 967f57ed0b65..9a07ad137c2e 100644
  enum {
  	DP83867_PORT_MIRROING_KEEP,
  	DP83867_PORT_MIRROING_EN,
-@@ -476,6 +481,20 @@ static int dp83867_config_init(struct phy_device *phydev)
+@@ -236,6 +241,20 @@ static int dp83867_config_init(struct phy_device *phydev)
  		phy_clear_bits_mmd(phydev, DP83867_DEVADDR, DP83867_CFG4,
  				   BIT(7));
  
@@ -68,9 +68,9 @@ index 967f57ed0b65..9a07ad137c2e 100644
 +			return ret;
 +	}
 +
- 	if (phy_interface_is_rgmii(phydev) ||
- 	    phydev->interface == PHY_INTERFACE_MODE_SGMII) {
+ 	if (phy_interface_is_rgmii(phydev)) {
  		val = phy_read(phydev, MII_DP83867_PHYCTRL);
+ 		if (val < 0)
 -- 
 2.7.4
 
