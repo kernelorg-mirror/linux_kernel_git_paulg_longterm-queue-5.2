@@ -1,4 +1,4 @@
-From ce666be89a8a09c5924ff08fc32e119f974bdab6 Mon Sep 17 00:00:00 2001
+From 060e742f232c81be82fe77a9b28b138539c47f03 Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Tue, 17 Mar 2020 08:22:14 +0200
 Subject: [PATCH] intel_th: Fix user-visible error codes
@@ -16,19 +16,19 @@ Link: https://lore.kernel.org/r/20200317062215.15598-6-alexander.shishkin@linux.
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/hwtracing/intel_th/msu.c b/drivers/hwtracing/intel_th/msu.c
-index 43e70507c949..255f8f41c8ff 100644
+index cfd48c81b9d9..e73ed7ac0cea 100644
 --- a/drivers/hwtracing/intel_th/msu.c
 +++ b/drivers/hwtracing/intel_th/msu.c
-@@ -761,7 +761,7 @@ static int msc_configure(struct msc *msc)
+@@ -535,7 +535,7 @@ static int msc_configure(struct msc *msc)
  	lockdep_assert_held(&msc->buf_mutex);
  
  	if (msc->mode > MSC_MODE_MULTI)
 -		return -ENOTSUPP;
 +		return -EINVAL;
  
- 	if (msc->mode == MSC_MODE_MULTI) {
- 		if (msc_win_set_lockout(msc->cur_win, WIN_READY, WIN_INUSE))
-@@ -1295,7 +1295,7 @@ static int msc_buffer_alloc(struct msc *msc, unsigned long *nr_pages,
+ 	if (msc->mode == MSC_MODE_MULTI)
+ 		msc_buffer_clear_hw_header(msc);
+@@ -1029,7 +1029,7 @@ static int msc_buffer_alloc(struct msc *msc, unsigned long *nr_pages,
  	} else if (msc->mode == MSC_MODE_MULTI) {
  		ret = msc_buffer_multi_alloc(msc, nr_pages, nr_wins);
  	} else {
@@ -37,7 +37,7 @@ index 43e70507c949..255f8f41c8ff 100644
  	}
  
  	if (!ret) {
-@@ -1531,7 +1531,7 @@ static ssize_t intel_th_msc_read(struct file *file, char __user *buf,
+@@ -1252,7 +1252,7 @@ static ssize_t intel_th_msc_read(struct file *file, char __user *buf,
  		if (ret >= 0)
  			*ppos = iter->offset;
  	} else {
@@ -47,5 +47,5 @@ index 43e70507c949..255f8f41c8ff 100644
  
  put_count:
 -- 
-2.17.1
+2.7.4
 
