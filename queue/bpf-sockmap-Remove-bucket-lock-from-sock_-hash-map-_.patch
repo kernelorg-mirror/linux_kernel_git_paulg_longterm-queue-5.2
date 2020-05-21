@@ -1,4 +1,4 @@
-From 90db6d772f749e38171d04619a5e3cd8804a6d02 Mon Sep 17 00:00:00 2001
+From b6e36ea50b1d2717236816ba3777507c6df61296 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Tue, 10 Mar 2020 09:41:48 -0700
 Subject: [PATCH] bpf, sockmap: Remove bucket->lock from sock_{hash|map}_free
@@ -50,10 +50,10 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/158385850787.30597.8346421465837046618.stgit@john-Precision-5820-Tower
 
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index 085cef5857bb..b70c844a88ec 100644
+index 45c09b87092e..272b1677b88e 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -233,8 +233,11 @@ static void sock_map_free(struct bpf_map *map)
+@@ -238,8 +238,11 @@ static void sock_map_free(struct bpf_map *map)
  	struct bpf_stab *stab = container_of(map, struct bpf_stab, map);
  	int i;
  
@@ -66,15 +66,15 @@ index 085cef5857bb..b70c844a88ec 100644
  	for (i = 0; i < stab->map.max_entries; i++) {
  		struct sock **psk = &stab->sks[i];
  		struct sock *sk;
-@@ -248,7 +251,6 @@ static void sock_map_free(struct bpf_map *map)
- 			release_sock(sk);
+@@ -253,7 +256,6 @@ static void sock_map_free(struct bpf_map *map)
+ 			rcu_read_unlock();
  		}
  	}
 -	raw_spin_unlock_bh(&stab->lock);
  
  	/* wait for psock readers accessing its map link */
  	synchronize_rcu();
-@@ -863,10 +865,13 @@ static void sock_hash_free(struct bpf_map *map)
+@@ -868,10 +870,13 @@ static void sock_hash_free(struct bpf_map *map)
  	struct hlist_node *node;
  	int i;
  
@@ -88,10 +88,10 @@ index 085cef5857bb..b70c844a88ec 100644
 -		raw_spin_lock_bh(&bucket->lock);
  		hlist_for_each_entry_safe(elem, node, &bucket->head, node) {
  			hlist_del_rcu(&elem->node);
- 			lock_sock(elem->sk);
-@@ -875,7 +880,6 @@ static void sock_hash_free(struct bpf_map *map)
- 			rcu_read_unlock();
+ 			rcu_read_lock();
+@@ -880,7 +885,6 @@ static void sock_hash_free(struct bpf_map *map)
  			release_sock(elem->sk);
+ 			rcu_read_unlock();
  		}
 -		raw_spin_unlock_bh(&bucket->lock);
  	}
