@@ -1,4 +1,4 @@
-From 72db61d7d17a475d3cc9de1a7c871d518fcd82f0 Mon Sep 17 00:00:00 2001
+From 0ff4627e5d495d6504902459b621cc9d243dcd5c Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Mon, 24 Feb 2020 13:33:25 +0300
 Subject: [PATCH] staging: kpc2000: prevent underflow in cpld_reconfigure()
@@ -16,22 +16,27 @@ Link: https://lore.kernel.org/r/20200224103325.hrxdnaeqsthplu42@kili.mountain
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/staging/kpc2000/kpc2000/core.c b/drivers/staging/kpc2000/kpc2000/core.c
-index 93cf28febdf6..7b00d7069e21 100644
+index 40390cdd3c8d..9643a347ade8 100644
 --- a/drivers/staging/kpc2000/kpc2000/core.c
 +++ b/drivers/staging/kpc2000/kpc2000/core.c
-@@ -110,10 +110,10 @@ static ssize_t cpld_reconfigure(struct device *dev,
- 				const char *buf, size_t count)
+@@ -60,7 +60,7 @@ static ssize_t  show_cpld_config_reg(struct device *dev, struct device_attribute
+ static ssize_t cpld_reconfigure(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
  {
- 	struct kp2000_device *pcard = dev_get_drvdata(dev);
--	long wr_val;
-+	unsigned long wr_val;
- 	int rv;
+     struct pci_dev *pdev = to_pci_dev(dev);
+-    long wr_val;
++    unsigned long wr_val;
+     struct kp2000_device *pcard;
+     int rv;
  
--	rv = kstrtol(buf, 0, &wr_val);
-+	rv = kstrtoul(buf, 0, &wr_val);
- 	if (rv < 0)
- 		return rv;
- 	if (wr_val > 7)
+@@ -68,7 +68,7 @@ static ssize_t cpld_reconfigure(struct device *dev, struct device_attribute *att
+     pcard = pci_get_drvdata(pdev);
+     if (!pcard)  return -ENXIO;
+     
+-    rv = kstrtol(buf, 0, &wr_val);
++    rv = kstrtoul(buf, 0, &wr_val);
+     if (rv < 0)  return rv;
+     if (wr_val > 7)  return -EINVAL;
+     
 -- 
 2.7.4
 
