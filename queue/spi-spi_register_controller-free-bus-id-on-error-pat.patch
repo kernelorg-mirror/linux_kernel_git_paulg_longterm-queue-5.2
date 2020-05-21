@@ -1,4 +1,4 @@
-From f9981d4f50b475d7dbb70f3022b87a3c8bba9fd6 Mon Sep 17 00:00:00 2001
+From 65121474a505776aca5403df9be7671c88445a4f Mon Sep 17 00:00:00 2001
 From: Aaro Koskinen <aaro.koskinen@nokia.com>
 Date: Wed, 4 Mar 2020 13:17:40 +0200
 Subject: [PATCH] spi: spi_register_controller(): free bus id on error paths
@@ -14,10 +14,10 @@ Message-Id: <20200304111740.27915-1-aaro.koskinen@nokia.com>
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi.c b/drivers/spi/spi.c
-index 197c9e0ac2a6..94145b25f446 100644
+index 6ae55113672f..e32cc591f409 100644
 --- a/drivers/spi/spi.c
 +++ b/drivers/spi/spi.c
-@@ -2645,7 +2645,7 @@ int spi_register_controller(struct spi_controller *ctlr)
+@@ -2343,7 +2343,7 @@ int spi_register_controller(struct spi_controller *ctlr)
  		if (ctlr->use_gpio_descriptors) {
  			status = spi_get_gpio_descs(ctlr);
  			if (status)
@@ -26,16 +26,16 @@ index 197c9e0ac2a6..94145b25f446 100644
  			/*
  			 * A controller using GPIO descriptors always
  			 * supports SPI_CS_HIGH if need be.
-@@ -2655,7 +2655,7 @@ int spi_register_controller(struct spi_controller *ctlr)
+@@ -2353,7 +2353,7 @@ int spi_register_controller(struct spi_controller *ctlr)
  			/* Legacy code path for GPIOs from DT */
- 			status = of_spi_get_gpio_numbers(ctlr);
+ 			status = of_spi_register_master(ctlr);
  			if (status)
 -				return status;
 +				goto free_bus_id;
  		}
  	}
  
-@@ -2663,17 +2663,14 @@ int spi_register_controller(struct spi_controller *ctlr)
+@@ -2361,17 +2361,14 @@ int spi_register_controller(struct spi_controller *ctlr)
  	 * Even if it's just one always-selected device, there must
  	 * be at least one chipselect.
  	 */
@@ -59,7 +59,7 @@ index 197c9e0ac2a6..94145b25f446 100644
  	dev_dbg(dev, "registered %s %s\n",
  			spi_controller_is_slave(ctlr) ? "slave" : "master",
  			dev_name(&ctlr->dev));
-@@ -2689,11 +2686,7 @@ int spi_register_controller(struct spi_controller *ctlr)
+@@ -2387,11 +2384,7 @@ int spi_register_controller(struct spi_controller *ctlr)
  		status = spi_controller_initialize_queue(ctlr);
  		if (status) {
  			device_del(&ctlr->dev);
@@ -72,7 +72,7 @@ index 197c9e0ac2a6..94145b25f446 100644
  		}
  	}
  	/* add statistics */
-@@ -2708,7 +2701,12 @@ int spi_register_controller(struct spi_controller *ctlr)
+@@ -2406,7 +2399,12 @@ int spi_register_controller(struct spi_controller *ctlr)
  	/* Register devices from the device tree and ACPI */
  	of_register_spi_devices(ctlr);
  	acpi_register_spi_devices(ctlr);
@@ -87,5 +87,5 @@ index 197c9e0ac2a6..94145b25f446 100644
  }
  EXPORT_SYMBOL_GPL(spi_register_controller);
 -- 
-2.17.1
+2.7.4
 
