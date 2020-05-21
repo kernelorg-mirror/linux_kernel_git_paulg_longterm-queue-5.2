@@ -20,6 +20,7 @@ Fixes: dc30c35be720 ("net: dsa: mv88e6xxx: Implement interrupt support.")
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: use old mutex lock names - v5.2 doesn't have c9acece064e3.]
 
 diff --git a/drivers/net/dsa/mv88e6xxx/global2.c b/drivers/net/dsa/mv88e6xxx/global2.c
 index 01503014b1ee..8fd483020c5b 100644
@@ -30,9 +31,9 @@ index 01503014b1ee..8fd483020c5b 100644
  	int err, irq, virq;
  
 +	chip->g2_irq.masked = ~0;
-+	mv88e6xxx_reg_lock(chip);
++	mutex_lock(&chip->reg_lock);
 +	err = mv88e6xxx_g2_int_mask(chip, ~chip->g2_irq.masked);
-+	mv88e6xxx_reg_unlock(chip);
++	mutex_unlock(&chip->reg_lock);
 +	if (err)
 +		return err;
 +
