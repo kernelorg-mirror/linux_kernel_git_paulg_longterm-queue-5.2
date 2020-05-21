@@ -1,4 +1,4 @@
-From 14a0d527a479eb2cb6067f9e5e163e1bf35db2a9 Mon Sep 17 00:00:00 2001
+From b8642943f94f574f06a5ec7f7e8d3117378a1f83 Mon Sep 17 00:00:00 2001
 From: Chris Wilson <chris@chris-wilson.co.uk>
 Date: Tue, 10 Mar 2020 10:17:20 +0000
 Subject: [PATCH] drm/i915: Defer semaphore priority bumping to a workqueue
@@ -48,10 +48,10 @@ Link: https://patchwork.freedesktop.org/patch/msgid/20200310101720.9944-1-chris@
 Signed-off-by: Jani Nikula <jani.nikula@intel.com>
 
 diff --git a/drivers/gpu/drm/i915/i915_request.c b/drivers/gpu/drm/i915/i915_request.c
-index 7cd60b4a329b..a18b2a244706 100644
+index 81b48e273cbd..c87e0d584308 100644
 --- a/drivers/gpu/drm/i915/i915_request.c
 +++ b/drivers/gpu/drm/i915/i915_request.c
-@@ -527,19 +527,31 @@ submit_notify(struct i915_sw_fence *fence, enum i915_sw_fence_notify state)
+@@ -565,19 +565,31 @@ submit_notify(struct i915_sw_fence *fence, enum i915_sw_fence_notify state)
  	return NOTIFY_DONE;
  }
  
@@ -87,19 +87,24 @@ index 7cd60b4a329b..a18b2a244706 100644
  		break;
  	}
  
-@@ -1318,9 +1330,9 @@ void __i915_request_queue(struct i915_request *rq,
- 	 * decide whether to preempt the entire chain so that it is ready to
+@@ -1194,7 +1206,6 @@ void i915_request_add(struct i915_request *request)
  	 * run at the earliest possible convenience.
  	 */
--	i915_sw_fence_commit(&rq->semaphore);
- 	if (attr && rq->engine->schedule)
- 		rq->engine->schedule(rq, attr);
-+	i915_sw_fence_commit(&rq->semaphore);
- 	i915_sw_fence_commit(&rq->submit);
- }
+ 	local_bh_disable();
+-	i915_sw_fence_commit(&request->semaphore);
+ 	rcu_read_lock(); /* RCU serialisation for set-wedged protection */
+ 	if (engine->schedule) {
+ 		struct i915_sched_attr attr = request->gem_context->sched;
+@@ -1226,6 +1237,7 @@ void i915_request_add(struct i915_request *request)
+ 		engine->schedule(request, &attr);
+ 	}
+ 	rcu_read_unlock();
++	i915_sw_fence_commit(&request->semaphore);
+ 	i915_sw_fence_commit(&request->submit);
+ 	local_bh_enable(); /* Kick the execlists tasklet if just scheduled */
  
 diff --git a/drivers/gpu/drm/i915/i915_request.h b/drivers/gpu/drm/i915/i915_request.h
-index f57eadcf3583..fccc339949ec 100644
+index a982664618c2..e544b497ed3f 100644
 --- a/drivers/gpu/drm/i915/i915_request.h
 +++ b/drivers/gpu/drm/i915/i915_request.h
 @@ -26,6 +26,7 @@
@@ -109,8 +114,8 @@ index f57eadcf3583..fccc339949ec 100644
 +#include <linux/irq_work.h>
  #include <linux/lockdep.h>
  
- #include "gem/i915_gem_context_types.h"
-@@ -208,6 +209,7 @@ struct i915_request {
+ #include "i915_gem.h"
+@@ -144,6 +145,7 @@ struct i915_request {
  	};
  	struct list_head execute_cb;
  	struct i915_sw_fence semaphore;
@@ -119,5 +124,5 @@ index f57eadcf3583..fccc339949ec 100644
  	/*
  	 * A list of everyone we wait upon, and everyone who waits upon us.
 -- 
-2.17.1
+2.7.4
 
