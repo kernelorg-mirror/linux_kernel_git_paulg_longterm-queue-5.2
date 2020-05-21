@@ -1,4 +1,4 @@
-From e8dca30f7118461d47e1c3510d0e31b277439151 Mon Sep 17 00:00:00 2001
+From cbf06e911f2dd36279904c61cccc791f8df97663 Mon Sep 17 00:00:00 2001
 From: Jernej Skrabec <jernej.skrabec@siol.net>
 Date: Thu, 5 Mar 2020 00:25:09 +0100
 Subject: [PATCH] drm/bridge: dw-hdmi: fix AVI frame colorimetry
@@ -12,12 +12,13 @@ Acked-by: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Fixes: def23aa7e982 ("drm: bridge: dw-hdmi: Switch to V4L bus format and encodings")
 Signed-off-by: Jernej Skrabec <jernej.skrabec@siol.net>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200304232512.51616-2-jernej.skrabec@siol.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c b/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c
-index 67fca439bbfb..24965e53d351 100644
+index 90f462c1555d..3781a4bbb296 100644
 --- a/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c
 +++ b/drivers/gpu/drm/bridge/synopsys/dw-hdmi.c
-@@ -1624,28 +1624,34 @@ static void hdmi_config_AVI(struct dw_hdmi *hdmi, struct drm_display_mode *mode)
+@@ -1449,28 +1449,34 @@ static void hdmi_config_AVI(struct dw_hdmi *hdmi, struct drm_display_mode *mode)
  		frame.colorspace = HDMI_COLORSPACE_RGB;
  
  	/* Set up colorimetry */
@@ -73,5 +74,5 @@ index 67fca439bbfb..24965e53d351 100644
  
  	frame.scan_mode = HDMI_SCAN_MODE_NONE;
 -- 
-2.17.1
+2.7.4
 

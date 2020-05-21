@@ -1,4 +1,4 @@
-From 93b5cbfa9636d385126f211dca9efa7e3f683202 Mon Sep 17 00:00:00 2001
+From f26c505053b8927551bedb8a758c5878495eee4b Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Thu, 27 Feb 2020 12:23:52 +0000
 Subject: [PATCH] net: rmnet: fix NULL pointer dereference in rmnet_newlink()
@@ -54,6 +54,7 @@ Splat looks like:
 Fixes: ceed73a2cf4a ("drivers: net: ethernet: qualcomm: rmnet: Initial implementation")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 index 06de59521fc4..471e3b2a1403 100644
@@ -72,5 +73,5 @@ index 06de59521fc4..471e3b2a1403 100644
  	if (!real_dev || !dev)
  		return -ENODEV;
 -- 
-2.17.1
+2.7.4
 

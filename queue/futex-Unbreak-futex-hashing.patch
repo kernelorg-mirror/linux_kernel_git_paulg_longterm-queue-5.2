@@ -1,4 +1,4 @@
-From 8d67743653dce5a0e7aa500fcccb237cde7ad88e Mon Sep 17 00:00:00 2001
+From bea736586da70f39a1e8a511ef2d6c25e956a9c3 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Sun, 8 Mar 2020 19:07:17 +0100
 Subject: [PATCH] futex: Unbreak futex hashing
@@ -21,12 +21,13 @@ Decoded-by: Linus Torvalds <torvalds@linux-foundation.org>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Tested-by: Rong Chen <rong.a.chen@intel.com>
 Link: https://lkml.kernel.org/r/87h7yy90ve.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/futex.c b/kernel/futex.c
-index e14f7cd45dbd..82dfacb3250e 100644
+index da5155cc51bd..5758f44c994a 100644
 --- a/kernel/futex.c
 +++ b/kernel/futex.c
-@@ -385,9 +385,9 @@ static inline int hb_waiters_pending(struct futex_hash_bucket *hb)
+@@ -379,9 +379,9 @@ static inline int hb_waiters_pending(struct futex_hash_bucket *hb)
   */
  static struct futex_hash_bucket *hash_futex(union futex_key *key)
  {
@@ -39,5 +40,5 @@ index e14f7cd45dbd..82dfacb3250e 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

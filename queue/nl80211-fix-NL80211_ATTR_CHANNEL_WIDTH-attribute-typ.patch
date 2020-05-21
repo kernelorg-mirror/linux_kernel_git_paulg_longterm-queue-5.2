@@ -1,4 +1,4 @@
-From 0016d3201753b59f3ae84b868fe66c86ad256f19 Mon Sep 17 00:00:00 2001
+From 7bcc3077bb37c17a439785637d8d752516adcf02 Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Wed, 25 Mar 2020 09:05:32 +0100
 Subject: [PATCH] nl80211: fix NL80211_ATTR_CHANNEL_WIDTH attribute type
@@ -16,12 +16,13 @@ Fixes: 466b9936bf93 ("cfg80211: Add support to notify station's opmode change to
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 Link: https://lore.kernel.org/r/20200325090531.be124f0a11c7.Iedbf4e197a85471ebd729b186d5365c0343bf7a8@changeid
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/nl80211.c b/net/wireless/nl80211.c
-index ec5d67794aab..f0af23c1634a 100644
+index 3d735a79b60a..07f97226f971 100644
 --- a/net/wireless/nl80211.c
 +++ b/net/wireless/nl80211.c
-@@ -16416,7 +16416,7 @@ void cfg80211_sta_opmode_change_notify(struct net_device *dev, const u8 *mac,
+@@ -16176,7 +16176,7 @@ void cfg80211_sta_opmode_change_notify(struct net_device *dev, const u8 *mac,
  		goto nla_put_failure;
  
  	if ((sta_opmode->changed & STA_OPMODE_MAX_BW_CHANGED) &&

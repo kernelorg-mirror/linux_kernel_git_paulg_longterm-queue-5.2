@@ -1,4 +1,4 @@
-From 3be54d558c75562e42bc83d665df024bd79d399b Mon Sep 17 00:00:00 2001
+From 2ee6bf893733a521cd7b009bacdc24710dbe8700 Mon Sep 17 00:00:00 2001
 From: Javier Martinez Canillas <javierm@redhat.com>
 Date: Mon, 17 Feb 2020 12:39:47 +0100
 Subject: [PATCH] efi: Only print errors about failing to get certs if EFI vars
@@ -28,12 +28,13 @@ Signed-off-by: Javier Martinez Canillas <javierm@redhat.com>
 Tested-by: Hans de Goede <hdegoede@redhat.com>
 Acked-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/platform_certs/load_uefi.c b/security/integrity/platform_certs/load_uefi.c
-index 111898aad56e..f0c908241966 100644
+index 81b19c52832b..020fc7a11ef0 100644
 --- a/security/integrity/platform_certs/load_uefi.c
 +++ b/security/integrity/platform_certs/load_uefi.c
-@@ -35,16 +35,18 @@ static __init bool uefi_check_ignore_db(void)
+@@ -39,16 +39,18 @@ static __init bool uefi_check_ignore_db(void)
   * Get a certificate list blob from the named EFI variable.
   */
  static __init void *get_cert_list(efi_char16_t *name, efi_guid_t *guid,
@@ -57,7 +58,7 @@ index 111898aad56e..f0c908241966 100644
  		return NULL;
  	}
  
-@@ -52,10 +54,10 @@ static __init void *get_cert_list(efi_char16_t *name, efi_guid_t *guid,
+@@ -56,10 +58,10 @@ static __init void *get_cert_list(efi_char16_t *name, efi_guid_t *guid,
  	if (!db)
  		return NULL;
  
@@ -71,7 +72,7 @@ index 111898aad56e..f0c908241966 100644
  		return NULL;
  	}
  
-@@ -74,6 +76,7 @@ static int __init load_uefi_certs(void)
+@@ -144,6 +146,7 @@ static int __init load_uefi_certs(void)
  	efi_guid_t mok_var = EFI_SHIM_LOCK_GUID;
  	void *db = NULL, *dbx = NULL, *mok = NULL;
  	unsigned long dbsize = 0, dbxsize = 0, moksize = 0;
@@ -79,7 +80,7 @@ index 111898aad56e..f0c908241966 100644
  	int rc = 0;
  
  	if (!efi.get_variable)
-@@ -83,9 +86,12 @@ static int __init load_uefi_certs(void)
+@@ -153,9 +156,12 @@ static int __init load_uefi_certs(void)
  	 * an error if we can't get them.
  	 */
  	if (!uefi_check_ignore_db()) {
@@ -94,7 +95,7 @@ index 111898aad56e..f0c908241966 100644
  		} else {
  			rc = parse_efi_signature_list("UEFI:db",
  					db, dbsize, get_handler_for_db);
-@@ -96,9 +102,12 @@ static int __init load_uefi_certs(void)
+@@ -166,9 +172,12 @@ static int __init load_uefi_certs(void)
  		}
  	}
  
@@ -109,7 +110,7 @@ index 111898aad56e..f0c908241966 100644
  	} else {
  		rc = parse_efi_signature_list("UEFI:MokListRT",
  					      mok, moksize, get_handler_for_db);
-@@ -107,9 +116,12 @@ static int __init load_uefi_certs(void)
+@@ -177,9 +186,12 @@ static int __init load_uefi_certs(void)
  		kfree(mok);
  	}
  
@@ -125,5 +126,5 @@ index 111898aad56e..f0c908241966 100644
  		rc = parse_efi_signature_list("UEFI:dbx",
  					      dbx, dbxsize,
 -- 
-2.17.1
+2.7.4
 

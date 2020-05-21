@@ -1,4 +1,4 @@
-From 43bcb1c0507858cdc95e425017dcc33f8105df39 Mon Sep 17 00:00:00 2001
+From 969c081ecb0800216130cf0cdeb1f333f2bd55b4 Mon Sep 17 00:00:00 2001
 From: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Date: Thu, 6 Feb 2020 22:02:21 +0200
 Subject: [PATCH] ALSA: hda: do not override bus codec_mask in link_get()
@@ -22,9 +22,10 @@ Reviewed-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Reviewed-by: Takashi Iwai <tiwai@suse.de>
 Link: https://lore.kernel.org/r/20200206200223.7715-1-kai.vehmanen@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/hda/ext/hdac_ext_controller.c b/sound/hda/ext/hdac_ext_controller.c
-index cfab60d88c92..09ff209df4a3 100644
+index 211ca85acd8c..a70f6f86903d 100644
 --- a/sound/hda/ext/hdac_ext_controller.c
 +++ b/sound/hda/ext/hdac_ext_controller.c
 @@ -254,6 +254,7 @@ EXPORT_SYMBOL_GPL(snd_hdac_ext_bus_link_power_down_all);
@@ -35,7 +36,7 @@ index cfab60d88c92..09ff209df4a3 100644
  	int ret = 0;
  
  	mutex_lock(&bus->lock);
-@@ -280,9 +281,11 @@ int snd_hdac_ext_bus_link_get(struct hdac_bus *bus,
+@@ -275,9 +276,11 @@ int snd_hdac_ext_bus_link_get(struct hdac_bus *bus,
  		 *  HDA spec section 4.3 - Codec Discovery
  		 */
  		udelay(521);
@@ -51,5 +52,5 @@ index cfab60d88c92..09ff209df4a3 100644
  
  	mutex_unlock(&bus->lock);
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 4c59406ed00379c8663f8663d82b2537467ce9d7 Mon Sep 17 00:00:00 2001
+From 55cd0dd0ad6dc1939429a68f3e54c0fe637f4adb Mon Sep 17 00:00:00 2001
 From: YueHaibing <yuehaibing@huawei.com>
 Date: Mon, 23 Mar 2020 15:32:39 +0800
 Subject: [PATCH] xfrm: policy: Fix doulbe free in xfrm_policy_timer
@@ -51,12 +51,13 @@ Signed-off-by: YueHaibing <yuehaibing@huawei.com>
 Acked-by: Timo Teräs <timo.teras@iki.fi>
 Acked-by: Herbert Xu <herbert@gondor.apana.org.au>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_policy.c b/net/xfrm/xfrm_policy.c
-index 297d1eb79e5c..96a8c452b63e 100644
+index 7c2fa80b20bd..96fc064ae24f 100644
 --- a/net/xfrm/xfrm_policy.c
 +++ b/net/xfrm/xfrm_policy.c
-@@ -434,7 +434,9 @@ EXPORT_SYMBOL(xfrm_policy_destroy);
+@@ -431,7 +431,9 @@ EXPORT_SYMBOL(xfrm_policy_destroy);
  
  static void xfrm_policy_kill(struct xfrm_policy *policy)
  {

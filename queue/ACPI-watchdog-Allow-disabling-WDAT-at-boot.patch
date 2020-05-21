@@ -1,4 +1,4 @@
-From 3f9e12e0df012c4a9a7fd7eb0d3ae69b459d6b2c Mon Sep 17 00:00:00 2001
+From 81de8635a84fa78f9eb7b7db8c1a4fe40ba11ae9 Mon Sep 17 00:00:00 2001
 From: Jean Delvare <jdelvare@suse.de>
 Date: Thu, 6 Feb 2020 16:58:45 +0100
 Subject: [PATCH] ACPI: watchdog: Allow disabling WDAT at boot
@@ -11,9 +11,10 @@ ignore it to let a native driver bind to the watchdog device instead.
 Signed-off-by: Jean Delvare <jdelvare@suse.de>
 Acked-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index dbc22d684627..c07815d230bc 100644
+index 4db4890519fa..1a0fed50300e 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
 @@ -136,6 +136,10 @@
@@ -28,7 +29,7 @@ index dbc22d684627..c07815d230bc 100644
  			Pass the RSDP address to the kernel, mostly used
  			on machines running EFI runtime service to boot the
 diff --git a/drivers/acpi/acpi_watchdog.c b/drivers/acpi/acpi_watchdog.c
-index b5516b04ffc0..ab6e434b4cee 100644
+index d827a4a3e946..6e9ec6e3fe47 100644
 --- a/drivers/acpi/acpi_watchdog.c
 +++ b/drivers/acpi/acpi_watchdog.c
 @@ -55,12 +55,14 @@ static bool acpi_watchdog_uses_rtc(const struct acpi_table_wdat *wdat)
@@ -63,5 +64,5 @@ index b5516b04ffc0..ab6e434b4cee 100644
  {
  	const struct acpi_wdat_entry *entries;
 -- 
-2.17.1
+2.7.4
 

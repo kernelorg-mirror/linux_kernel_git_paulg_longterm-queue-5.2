@@ -1,4 +1,4 @@
-From 7e6dc03eeb023e18427a373522f1d247b916a641 Mon Sep 17 00:00:00 2001
+From 9ea544031d36e595edd7476188996652b352981a Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Mon, 2 Mar 2020 21:05:19 -0800
 Subject: [PATCH] net: fq: add missing attribute validation for orphan mask
@@ -11,12 +11,13 @@ to the netlink policy.
 Fixes: 06eb395fa985 ("pkt_sched: fq: better control of DDOS traffic")
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_fq.c b/net/sched/sch_fq.c
-index a5a295477ecc..371ad84def3b 100644
+index 712ad248d6a7..f757ea90aba6 100644
 --- a/net/sched/sch_fq.c
 +++ b/net/sched/sch_fq.c
-@@ -744,6 +744,7 @@ static const struct nla_policy fq_policy[TCA_FQ_MAX + 1] = {
+@@ -745,6 +745,7 @@ static const struct nla_policy fq_policy[TCA_FQ_MAX + 1] = {
  	[TCA_FQ_FLOW_MAX_RATE]		= { .type = NLA_U32 },
  	[TCA_FQ_BUCKETS_LOG]		= { .type = NLA_U32 },
  	[TCA_FQ_FLOW_REFILL_DELAY]	= { .type = NLA_U32 },
@@ -25,5 +26,5 @@ index a5a295477ecc..371ad84def3b 100644
  	[TCA_FQ_CE_THRESHOLD]		= { .type = NLA_U32 },
  };
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From c0fd99d659ba5582e09625c7a985d63fc2ca74b5 Mon Sep 17 00:00:00 2001
+From 4251d205d4f7aaef9b29020596edf113d42fc90c Mon Sep 17 00:00:00 2001
 From: Marek Szyprowski <m.szyprowski@samsung.com>
 Date: Thu, 20 Feb 2020 13:30:12 +0100
 Subject: [PATCH] drm/exynos: dsi: fix workaround for the legacy clock name
@@ -44,12 +44,13 @@ Unable to handle kernel paging request at virtual address bf047978
 Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
 Reviewed-by: Andrzej Hajda <a.hajda@samsung.com>
 Signed-off-by: Inki Dae <inki.dae@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/exynos/exynos_drm_dsi.c b/drivers/gpu/drm/exynos/exynos_drm_dsi.c
-index 3f6fcd453d33..a85365c56d4d 100644
+index c8bf4e120669..fa8f10fa366e 100644
 --- a/drivers/gpu/drm/exynos/exynos_drm_dsi.c
 +++ b/drivers/gpu/drm/exynos/exynos_drm_dsi.c
-@@ -1788,9 +1788,10 @@ static int exynos_dsi_probe(struct platform_device *pdev)
+@@ -1764,9 +1764,10 @@ static int exynos_dsi_probe(struct platform_device *pdev)
  		dsi->clks[i] = devm_clk_get(dev, clk_names[i]);
  		if (IS_ERR(dsi->clks[i])) {
  			if (strcmp(clk_names[i], "sclk_mipi") == 0) {
@@ -64,5 +65,5 @@ index 3f6fcd453d33..a85365c56d4d 100644
  
  			dev_info(dev, "failed to get the clock: %s\n",
 -- 
-2.17.1
+2.7.4
 

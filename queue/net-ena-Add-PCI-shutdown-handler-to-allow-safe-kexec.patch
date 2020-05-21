@@ -1,4 +1,4 @@
-From 428c491332bca498c8eb2127669af51506c346c7 Mon Sep 17 00:00:00 2001
+From bd81b32641b436d5db315012d4084c218890b257 Mon Sep 17 00:00:00 2001
 From: "Guilherme G. Piccoli" <gpiccoli@canonical.com>
 Date: Fri, 20 Mar 2020 09:55:34 -0300
 Subject: [PATCH] net: ena: Add PCI shutdown handler to allow safe kexec
@@ -34,12 +34,13 @@ Suggested-by: Gavin Shan <gshan@redhat.com>
 Signed-off-by: Guilherme G. Piccoli <gpiccoli@canonical.com>
 Acked-by: Sameeh Jubran <sameehj@amazon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/amazon/ena/ena_netdev.c b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-index 4647d7656761..cada6e7e30f4 100644
+index 803d735f2889..14baeb7a2b64 100644
 --- a/drivers/net/ethernet/amazon/ena/ena_netdev.c
 +++ b/drivers/net/ethernet/amazon/ena/ena_netdev.c
-@@ -4336,13 +4336,15 @@ err_disable_device:
+@@ -3487,13 +3487,15 @@ static int ena_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
  
  /*****************************************************************************/
  
@@ -59,7 +60,7 @@ index 4647d7656761..cada6e7e30f4 100644
  {
  	struct ena_adapter *adapter = pci_get_drvdata(pdev);
  	struct ena_com_dev *ena_dev;
-@@ -4361,13 +4363,17 @@ static void ena_remove(struct pci_dev *pdev)
+@@ -3512,13 +3514,17 @@ static void ena_remove(struct pci_dev *pdev)
  
  	cancel_work_sync(&adapter->reset_task);
  
@@ -83,7 +84,7 @@ index 4647d7656761..cada6e7e30f4 100644
  
  	ena_com_rss_destroy(ena_dev);
  
-@@ -4382,6 +4388,30 @@ static void ena_remove(struct pci_dev *pdev)
+@@ -3535,6 +3541,30 @@ static void ena_remove(struct pci_dev *pdev)
  	vfree(ena_dev);
  }
  
@@ -114,7 +115,7 @@ index 4647d7656761..cada6e7e30f4 100644
  #ifdef CONFIG_PM
  /* ena_suspend - PM suspend callback
   * @pdev: PCI device information struct
-@@ -4431,6 +4461,7 @@ static struct pci_driver ena_pci_driver = {
+@@ -3584,6 +3614,7 @@ static struct pci_driver ena_pci_driver = {
  	.id_table	= ena_pci_tbl,
  	.probe		= ena_probe,
  	.remove		= ena_remove,

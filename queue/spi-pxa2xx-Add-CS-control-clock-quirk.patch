@@ -1,4 +1,4 @@
-From 683f65ded66a9a7ff01ed7280804d2132ebfdf7e Mon Sep 17 00:00:00 2001
+From 185533ff9bd3551f0711f5f5b1700137126b6a9a Mon Sep 17 00:00:00 2001
 From: Evan Green <evgreen@chromium.org>
 Date: Tue, 11 Feb 2020 14:37:00 -0800
 Subject: [PATCH] spi: pxa2xx: Add CS control clock quirk
@@ -20,12 +20,13 @@ Signed-off-by: Rajat Jain <rajatja@google.com>
 Signed-off-by: Evan Green <evgreen@chromium.org>
 Link: https://lore.kernel.org/r/20200211223700.110252-1-rajatja@google.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index 9071333ebdd8..cabd1a85d71e 100644
+index 5d1396c0721e..4f23ccbe1e1b 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -70,6 +70,10 @@ MODULE_ALIAS("platform:pxa2xx-spi");
+@@ -68,6 +68,10 @@ MODULE_ALIAS("platform:pxa2xx-spi");
  #define LPSS_CAPS_CS_EN_SHIFT			9
  #define LPSS_CAPS_CS_EN_MASK			(0xf << LPSS_CAPS_CS_EN_SHIFT)
  
@@ -36,7 +37,7 @@ index 9071333ebdd8..cabd1a85d71e 100644
  struct lpss_config {
  	/* LPSS offset from drv_data->ioaddr */
  	unsigned offset;
-@@ -86,6 +90,8 @@ struct lpss_config {
+@@ -84,6 +88,8 @@ struct lpss_config {
  	unsigned cs_sel_shift;
  	unsigned cs_sel_mask;
  	unsigned cs_num;
@@ -45,7 +46,7 @@ index 9071333ebdd8..cabd1a85d71e 100644
  };
  
  /* Keep these sorted with enum pxa_ssp_type */
-@@ -156,6 +162,7 @@ static const struct lpss_config lpss_platforms[] = {
+@@ -154,6 +160,7 @@ static const struct lpss_config lpss_platforms[] = {
  		.tx_threshold_hi = 56,
  		.cs_sel_shift = 8,
  		.cs_sel_mask = 3 << 8,
@@ -53,7 +54,7 @@ index 9071333ebdd8..cabd1a85d71e 100644
  	},
  };
  
-@@ -383,6 +390,22 @@ static void lpss_ssp_cs_control(struct spi_device *spi, bool enable)
+@@ -381,6 +388,22 @@ static void lpss_ssp_cs_control(struct spi_device *spi, bool enable)
  	else
  		value |= LPSS_CS_CONTROL_CS_HIGH;
  	__lpss_ssp_write_priv(drv_data, config->reg_cs_ctrl, value);
@@ -77,5 +78,5 @@ index 9071333ebdd8..cabd1a85d71e 100644
  
  static void cs_assert(struct spi_device *spi)
 -- 
-2.17.1
+2.7.4
 

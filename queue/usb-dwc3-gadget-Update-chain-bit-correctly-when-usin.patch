@@ -1,4 +1,4 @@
-From dad2aff3e827b112f27fa5e6f2bf87a110067c3f Mon Sep 17 00:00:00 2001
+From 05b286a3bfe88e0c9da5f8af7ab64fd4207a7930 Mon Sep 17 00:00:00 2001
 From: Pratham Pratap <prathampratap@codeaurora.org>
 Date: Mon, 2 Mar 2020 21:44:43 +0000
 Subject: [PATCH] usb: dwc3: gadget: Update chain bit correctly when using sg
@@ -40,12 +40,13 @@ Signed-off-by: Pratham Pratap <prathampratap@codeaurora.org>
 Signed-off-by: John Stultz <john.stultz@linaro.org>
 Link: https://lore.kernel.org/r/20200302214443.55783-1-john.stultz@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index 1b7d2f9cb673..1e00bf2d65a2 100644
+index c34202029724..34259ebc249c 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -1071,7 +1071,14 @@ static void dwc3_prepare_one_trb_sg(struct dwc3_ep *dep,
+@@ -1068,7 +1068,14 @@ static void dwc3_prepare_one_trb_sg(struct dwc3_ep *dep,
  		unsigned int rem = length % maxp;
  		unsigned chain = true;
  
@@ -62,5 +63,5 @@ index 1b7d2f9cb673..1e00bf2d65a2 100644
  
  		if (rem && usb_endpoint_dir_out(dep->endpoint.desc) && !chain) {
 -- 
-2.17.1
+2.7.4
 

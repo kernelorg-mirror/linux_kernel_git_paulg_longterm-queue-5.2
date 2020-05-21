@@ -1,4 +1,4 @@
-From 5bbc6604a62814511c32f2e39bc9ffb2c1b92cbe Mon Sep 17 00:00:00 2001
+From 6c5731190e6da61db488c2f6ee4801da61d2a910 Mon Sep 17 00:00:00 2001
 From: Tom St Denis <tom.stdenis@amd.com>
 Date: Tue, 10 Mar 2020 08:40:41 -0400
 Subject: [PATCH] drm/amd/amdgpu: Fix GPR read from debugfs (v2)
@@ -19,12 +19,13 @@ Acked-by: Christian König <christian.koenig@amd.com>
 Reviewed-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_debugfs.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_debugfs.c
-index f24ed9a1a3e5..337d7cdce8e9 100644
+index 91bfb24f963e..9d7d47f348f4 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_debugfs.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_debugfs.c
-@@ -781,11 +781,11 @@ static ssize_t amdgpu_debugfs_gpr_read(struct file *f, char __user *buf,
+@@ -690,11 +690,11 @@ static ssize_t amdgpu_debugfs_gpr_read(struct file *f, char __user *buf,
  	ssize_t result = 0;
  	uint32_t offset, se, sh, cu, wave, simd, thread, bank, *data;
  
@@ -38,7 +39,7 @@ index f24ed9a1a3e5..337d7cdce8e9 100644
  	se = (*pos & GENMASK_ULL(19, 12)) >> 12;
  	sh = (*pos & GENMASK_ULL(27, 20)) >> 20;
  	cu = (*pos & GENMASK_ULL(35, 28)) >> 28;
-@@ -823,7 +823,7 @@ static ssize_t amdgpu_debugfs_gpr_read(struct file *f, char __user *buf,
+@@ -725,7 +725,7 @@ static ssize_t amdgpu_debugfs_gpr_read(struct file *f, char __user *buf,
  	while (size) {
  		uint32_t value;
  
@@ -48,5 +49,5 @@ index f24ed9a1a3e5..337d7cdce8e9 100644
  		if (r) {
  			result = r;
 -- 
-2.17.1
+2.7.4
 

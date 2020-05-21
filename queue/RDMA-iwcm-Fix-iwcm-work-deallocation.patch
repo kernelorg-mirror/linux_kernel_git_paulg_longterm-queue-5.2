@@ -1,4 +1,4 @@
-From 810dbc69087b08fd53e1cdd6c709f385bc2921ad Mon Sep 17 00:00:00 2001
+From e9b439bf450a2e7c90ebbd3840839f275e7e4763 Mon Sep 17 00:00:00 2001
 From: Bernard Metzler <bmt@zurich.ibm.com>
 Date: Mon, 2 Mar 2020 19:16:14 +0100
 Subject: [PATCH] RDMA/iwcm: Fix iwcm work deallocation
@@ -17,9 +17,10 @@ Reported-by: syzbot+cb0c054eabfba4342146@syzkaller.appspotmail.com
 Signed-off-by: Bernard Metzler <bmt@zurich.ibm.com>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/iwcm.c b/drivers/infiniband/core/iwcm.c
-index ade71823370f..da8adadf4755 100644
+index 72141c5b7c95..570dc526a942 100644
 --- a/drivers/infiniband/core/iwcm.c
 +++ b/drivers/infiniband/core/iwcm.c
 @@ -159,8 +159,10 @@ static void dealloc_work_entries(struct iwcm_id_private *cm_id_priv)
@@ -35,5 +36,5 @@ index ade71823370f..da8adadf4755 100644
  
  static int alloc_work_entries(struct iwcm_id_private *cm_id_priv, int count)
 -- 
-2.17.1
+2.7.4
 

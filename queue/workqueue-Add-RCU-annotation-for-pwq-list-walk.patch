@@ -1,4 +1,4 @@
-From 49e9d1a9faf2f71fdfd80a30697ee9a15070626d Mon Sep 17 00:00:00 2001
+From 2d0bbb7a096022c9bdbd05cafac3585fd26c33f5 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Fri, 15 Nov 2019 19:01:25 +0100
 Subject: [PATCH] workqueue: Add RCU annotation for pwq list walk
@@ -16,12 +16,13 @@ is acquired during the list traversal.
 Fixes: 28875945ba98d ("rcu: Add support for consolidated-RCU reader checking")
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/workqueue.c b/kernel/workqueue.c
-index 4dc8270326d7..914b845ad4ff 100644
+index aabfeeff1180..b30d5416ba2d 100644
 --- a/kernel/workqueue.c
 +++ b/kernel/workqueue.c
-@@ -426,7 +426,8 @@ static void show_pwq(struct pool_workqueue *pwq);
+@@ -425,7 +425,8 @@ static void workqueue_sysfs_unregister(struct workqueue_struct *wq);
   * ignored.
   */
  #define for_each_pwq(pwq, wq)						\

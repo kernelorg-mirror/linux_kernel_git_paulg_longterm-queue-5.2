@@ -1,4 +1,4 @@
-From dd25cb272ccce4db67dc8509278229099e4f5e99 Mon Sep 17 00:00:00 2001
+From 33dedb12e840309aa7088a61e64ae1248d604d35 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Mon, 2 Mar 2020 21:05:21 -0800
 Subject: [PATCH] team: add missing attribute validation for port ifindex
@@ -12,12 +12,13 @@ Fixes: 80f7c6683fe0 ("team: add support for per-port options")
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Reviewed-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/team/team.c b/drivers/net/team/team.c
-index ca70a1d840eb..44dd26a62a6d 100644
+index d1b4c7d8e2bc..0c438211342a 100644
 --- a/drivers/net/team/team.c
 +++ b/drivers/net/team/team.c
-@@ -2240,6 +2240,7 @@ team_nl_option_policy[TEAM_ATTR_OPTION_MAX + 1] = {
+@@ -2204,6 +2204,7 @@ team_nl_option_policy[TEAM_ATTR_OPTION_MAX + 1] = {
  	[TEAM_ATTR_OPTION_CHANGED]		= { .type = NLA_FLAG },
  	[TEAM_ATTR_OPTION_TYPE]			= { .type = NLA_U8 },
  	[TEAM_ATTR_OPTION_DATA]			= { .type = NLA_BINARY },
@@ -26,5 +27,5 @@ index ca70a1d840eb..44dd26a62a6d 100644
  
  static int team_nl_cmd_noop(struct sk_buff *skb, struct genl_info *info)
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 5ac7fd2f597b88ee81f4748ee50cab06192a8dc3 Mon Sep 17 00:00:00 2001
+From 82814b1e285032263e67f184678c4fb055c574ee Mon Sep 17 00:00:00 2001
 From: Bhawanpreet Lakha <Bhawanpreet.Lakha@amd.com>
 Date: Thu, 20 Feb 2020 11:16:14 -0500
 Subject: [PATCH] drm/amd/display: Clear link settings on MST disable connector
@@ -68,12 +68,13 @@ Signed-off-by: Bhawanpreet Lakha <Bhawanpreet.Lakha@amd.com>
 Reviewed-by: Hersen Wu <hersenxs.wu@amd.com>
 Acked-by: Rodrigo Siqueira <Rodrigo.Siqueira@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
-index 5672f7765919..da73161043d5 100644
+index 6e205ee36ac3..b528acababbd 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm_mst_types.c
-@@ -451,6 +451,7 @@ static void dm_dp_destroy_mst_connector(struct drm_dp_mst_topology_mgr *mgr,
+@@ -357,6 +357,7 @@ static void dm_dp_destroy_mst_connector(struct drm_dp_mst_topology_mgr *mgr,
  					   aconnector->dc_sink);
  		dc_sink_release(aconnector->dc_sink);
  		aconnector->dc_sink = NULL;
@@ -82,5 +83,5 @@ index 5672f7765919..da73161043d5 100644
  
  	drm_connector_unregister(connector);
 -- 
-2.17.1
+2.7.4
 

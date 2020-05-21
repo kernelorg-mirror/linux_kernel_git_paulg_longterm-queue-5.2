@@ -1,4 +1,4 @@
-From 62d4073e86e62e316bea2c53e77db10418fd5dd7 Mon Sep 17 00:00:00 2001
+From 7448aacf631f6e6a68940f1e51a01d63e1fab346 Mon Sep 17 00:00:00 2001
 From: Edwin Peer <edwin.peer@broadcom.com>
 Date: Sun, 22 Mar 2020 16:40:02 -0400
 Subject: [PATCH] bnxt_en: fix memory leaks in bnxt_dcbnl_ieee_getets()
@@ -18,12 +18,13 @@ Fixes: 7df4ae9fe855 ("bnxt_en: Implement DCBNL to support host-based DCBX.")
 Signed-off-by: Edwin Peer <edwin.peer@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_dcb.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_dcb.c
-index fb6f30d0d1d0..b1511bcffb1b 100644
+index 70775158c8c4..1c6198c53b5d 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_dcb.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_dcb.c
-@@ -479,24 +479,26 @@ static int bnxt_dcbnl_ieee_getets(struct net_device *dev, struct ieee_ets *ets)
+@@ -482,24 +482,26 @@ static int bnxt_dcbnl_ieee_getets(struct net_device *dev, struct ieee_ets *ets)
  {
  	struct bnxt *bp = netdev_priv(dev);
  	struct ieee_ets *my_ets = bp->ieee_ets;
@@ -55,7 +56,7 @@ index fb6f30d0d1d0..b1511bcffb1b 100644
  	}
  
  	ets->cbs = my_ets->cbs;
-@@ -505,6 +507,9 @@ static int bnxt_dcbnl_ieee_getets(struct net_device *dev, struct ieee_ets *ets)
+@@ -508,6 +510,9 @@ static int bnxt_dcbnl_ieee_getets(struct net_device *dev, struct ieee_ets *ets)
  	memcpy(ets->tc_tsa, my_ets->tc_tsa, sizeof(ets->tc_tsa));
  	memcpy(ets->prio_tc, my_ets->prio_tc, sizeof(ets->prio_tc));
  	return 0;

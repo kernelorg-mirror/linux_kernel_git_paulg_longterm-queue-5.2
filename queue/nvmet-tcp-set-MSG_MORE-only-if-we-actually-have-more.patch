@@ -1,4 +1,4 @@
-From 98fd5c723730f560e5bea919a64ac5b83d45eb72 Mon Sep 17 00:00:00 2001
+From 43c8e47ffde2b26f2d92fb3f8028c6f5433769e3 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Thu, 12 Mar 2020 16:06:38 -0700
 Subject: [PATCH] nvmet-tcp: set MSG_MORE only if we actually have more to send
@@ -23,9 +23,10 @@ Reported-by: Mark Wunderlich <mark.wunderlich@intel.com>
 Tested-by: Mark Wunderlich <mark.wunderlich@intel.com>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/target/tcp.c b/drivers/nvme/target/tcp.c
-index af674fc0bb1e..5bb5342b8d0c 100644
+index 69b83fa0c76c..482f3ac8c60d 100644
 --- a/drivers/nvme/target/tcp.c
 +++ b/drivers/nvme/target/tcp.c
 @@ -515,7 +515,7 @@ static int nvmet_try_send_data_pdu(struct nvmet_tcp_cmd *cmd)
@@ -64,5 +65,5 @@ index af674fc0bb1e..5bb5342b8d0c 100644
  			goto done_send;
  	}
 -- 
-2.17.1
+2.7.4
 

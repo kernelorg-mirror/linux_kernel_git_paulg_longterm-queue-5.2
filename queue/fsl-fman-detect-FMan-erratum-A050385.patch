@@ -1,4 +1,4 @@
-From b281f7b93b258ce1419043bbd898a29254d5c9c7 Mon Sep 17 00:00:00 2001
+From 2b45098e749bca8ff6ad36dcc03c9d7c60373152 Mon Sep 17 00:00:00 2001
 From: Madalin Bucur <madalin.bucur@nxp.com>
 Date: Wed, 4 Mar 2020 18:04:27 +0200
 Subject: [PATCH] fsl/fman: detect FMan erratum A050385
@@ -9,6 +9,7 @@ Detect the presence of the A050385 erratum.
 
 Signed-off-by: Madalin Bucur <madalin.bucur@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fman/Kconfig b/drivers/net/ethernet/freescale/fman/Kconfig
 index 0139cb9042ec..34150182cc35 100644
@@ -47,7 +48,7 @@ index 0139cb9042ec..34150182cc35 100644
 +		likelihood of stalled FMAN packet processing, especially under
 +		stress with multiple ports injecting line-rate traffic.
 diff --git a/drivers/net/ethernet/freescale/fman/fman.c b/drivers/net/ethernet/freescale/fman/fman.c
-index 934111def0be..f151d6e111dd 100644
+index e80fedb27cee..21d8023535ae 100644
 --- a/drivers/net/ethernet/freescale/fman/fman.c
 +++ b/drivers/net/ethernet/freescale/fman/fman.c
 @@ -1,5 +1,6 @@
@@ -68,7 +69,7 @@ index 934111def0be..f151d6e111dd 100644
  static irqreturn_t fman_exceptions(struct fman *fman,
  				   enum fman_exceptions exception)
  {
-@@ -2518,6 +2523,14 @@ struct fman *fman_bind(struct device *fm_dev)
+@@ -2517,6 +2522,14 @@ struct fman *fman_bind(struct device *fm_dev)
  }
  EXPORT_SYMBOL(fman_bind);
  
@@ -83,7 +84,7 @@ index 934111def0be..f151d6e111dd 100644
  static irqreturn_t fman_err_irq(int irq, void *handle)
  {
  	struct fman *fman = (struct fman *)handle;
-@@ -2845,6 +2858,11 @@ static struct fman *read_dts_node(struct platform_device *of_dev)
+@@ -2844,6 +2857,11 @@ static struct fman *read_dts_node(struct platform_device *of_dev)
  		goto fman_free;
  	}
  

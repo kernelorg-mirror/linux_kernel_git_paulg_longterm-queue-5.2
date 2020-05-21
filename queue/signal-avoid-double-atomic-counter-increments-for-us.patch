@@ -1,4 +1,4 @@
-From fda31c50292a5062332fa0343c084bd9f46604d9 Mon Sep 17 00:00:00 2001
+From 793eba9e90635c40052aa11dc28c41a249227c72 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Mon, 24 Feb 2020 12:47:14 -0800
 Subject: [PATCH] signal: avoid double atomic counter increments for user
@@ -59,12 +59,13 @@ Cc: Andi Kleen <andi.kleen@intel.com>
 Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/signal.c b/kernel/signal.c
-index 9ad8dea93dbb..5b2396350dd1 100644
+index 6f332b7a8f9e..8d843001b306 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
-@@ -413,27 +413,32 @@ __sigqueue_alloc(int sig, struct task_struct *t, gfp_t flags, int override_rlimi
+@@ -408,27 +408,32 @@ __sigqueue_alloc(int sig, struct task_struct *t, gfp_t flags, int override_rlimi
  {
  	struct sigqueue *q = NULL;
  	struct user_struct *user;
@@ -104,7 +105,7 @@ index 9ad8dea93dbb..5b2396350dd1 100644
  	} else {
  		INIT_LIST_HEAD(&q->list);
  		q->flags = 0;
-@@ -447,8 +452,8 @@ static void __sigqueue_free(struct sigqueue *q)
+@@ -442,8 +447,8 @@ static void __sigqueue_free(struct sigqueue *q)
  {
  	if (q->flags & SIGQUEUE_PREALLOC)
  		return;
@@ -116,5 +117,5 @@ index 9ad8dea93dbb..5b2396350dd1 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

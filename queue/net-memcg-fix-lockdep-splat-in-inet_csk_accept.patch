@@ -1,4 +1,4 @@
-From 06669ea346e476a5339033d77ef175566a40efbb Mon Sep 17 00:00:00 2001
+From 7e6cf63bca784c4ea4261d5f88e436d23f865853 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 11 Mar 2020 11:44:26 -0700
 Subject: [PATCH] net: memcg: fix lockdep splat in inet_csk_accept()
@@ -77,9 +77,10 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Shakeel Butt <shakeelb@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index 65a3b2565102..d545fb99a8a1 100644
+index 042b86433544..cc4734ca9f4e 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
 @@ -483,27 +483,27 @@ struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
@@ -118,5 +119,5 @@ index 65a3b2565102..d545fb99a8a1 100644
  		reqsk_put(req);
  	return newsk;
 -- 
-2.17.1
+2.7.4
 

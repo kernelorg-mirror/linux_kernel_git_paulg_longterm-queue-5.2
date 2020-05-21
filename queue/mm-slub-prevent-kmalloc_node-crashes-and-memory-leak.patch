@@ -1,4 +1,4 @@
-From 0715e6c516f106ed553828a671d30ad9a3431536 Mon Sep 17 00:00:00 2001
+From fd5025a5fc4a346a1751d4ae3501443900b8e88a Mon Sep 17 00:00:00 2001
 From: Vlastimil Babka <vbabka@suse.cz>
 Date: Sat, 21 Mar 2020 18:22:37 -0700
 Subject: [PATCH] mm, slub: prevent kmalloc_node crashes and memory leaks
@@ -113,12 +113,13 @@ Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200320115533.9604-1-vbabka@suse.cz
 Debugged-by: Srikar Dronamraju <srikar@linux.vnet.ibm.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index 97580b41a24b..6589b41d5a60 100644
+index 1d9edbb02ad1..2179d722a1c3 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -1973,8 +1973,6 @@ static void *get_partial(struct kmem_cache *s, gfp_t flags, int node,
+@@ -1958,8 +1958,6 @@ static void *get_partial(struct kmem_cache *s, gfp_t flags, int node,
  
  	if (node == NUMA_NO_NODE)
  		searchnode = numa_mem_id();
@@ -127,7 +128,7 @@ index 97580b41a24b..6589b41d5a60 100644
  
  	object = get_partial_node(s, get_node(s, searchnode), c, flags);
  	if (object || node != NUMA_NO_NODE)
-@@ -2563,17 +2561,27 @@ static void *___slab_alloc(struct kmem_cache *s, gfp_t gfpflags, int node,
+@@ -2546,17 +2544,27 @@ static void *___slab_alloc(struct kmem_cache *s, gfp_t gfpflags, int node,
  	struct page *page;
  
  	page = c->page;
@@ -163,5 +164,5 @@ index 97580b41a24b..6589b41d5a60 100644
  			deactivate_slab(s, page, c->freelist, c);
  			goto new_slab;
 -- 
-2.17.1
+2.7.4
 

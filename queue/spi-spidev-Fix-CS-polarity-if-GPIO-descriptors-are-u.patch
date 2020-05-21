@@ -1,4 +1,4 @@
-From 138c9c32f090894614899eca15e0bb7279f59865 Mon Sep 17 00:00:00 2001
+From c4737e69f5a89257601a87c2cd0e506e28739852 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Tue, 18 Feb 2020 13:08:00 +0100
 Subject: [PATCH] spi: spidev: Fix CS polarity if GPIO descriptors are used
@@ -24,12 +24,13 @@ Reviewed-by: Linus Walleij <linus.walleij@linaro.org>
 Link: https://lore.kernel.org/r/fca3ba7cdc930cd36854666ceac4fbcf01b89028.1582027457.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org # v5.1+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
-index 1e217e3e9486..2ab6e782f14c 100644
+index 8368a30413a2..2d8ad4541742 100644
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c
-@@ -396,6 +396,7 @@ spidev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+@@ -394,6 +394,7 @@ spidev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
  		else
  			retval = get_user(tmp, (u32 __user *)arg);
  		if (retval == 0) {
@@ -37,7 +38,7 @@ index 1e217e3e9486..2ab6e782f14c 100644
  			u32	save = spi->mode;
  
  			if (tmp & ~SPI_MODE_MASK) {
-@@ -403,6 +404,10 @@ spidev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+@@ -401,6 +402,10 @@ spidev_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
  				break;
  			}
  
@@ -49,5 +50,5 @@ index 1e217e3e9486..2ab6e782f14c 100644
  			spi->mode = (u16)tmp;
  			retval = spi_setup(spi);
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 63056e8b5ebf41d52170e9f5ba1fc83d1855278c Mon Sep 17 00:00:00 2001
+From 4569a3d0ca1ee4919af26262a91be1f9134b20ec Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Fri, 21 Feb 2020 09:48:46 +0100
 Subject: [PATCH] efi/x86: Align GUIDs to their size in the mixed mode runtime
@@ -28,12 +28,13 @@ Cc: linux-efi@vger.kernel.org
 Cc: Ingo Molnar <mingo@kernel.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lore.kernel.org/r/20200221084849.26878-2-ardb@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/platform/efi/efi_64.c b/arch/x86/platform/efi/efi_64.c
-index fa8506e76bbe..543edfdcd1b9 100644
+index 52a1e5192fa8..9a50b678d62a 100644
 --- a/arch/x86/platform/efi/efi_64.c
 +++ b/arch/x86/platform/efi/efi_64.c
-@@ -658,6 +658,8 @@ static efi_status_t
+@@ -791,6 +791,8 @@ static efi_status_t
  efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
  		       u32 *attr, unsigned long *data_size, void *data)
  {
@@ -42,7 +43,7 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	efi_status_t status;
  	u32 phys_name, phys_vendor, phys_attr;
  	u32 phys_data_size, phys_data;
-@@ -665,8 +667,10 @@ efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
+@@ -798,8 +800,10 @@ efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
  
  	spin_lock_irqsave(&efi_runtime_lock, flags);
  
@@ -54,7 +55,15 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	phys_name = virt_to_phys_or_null_size(name, efi_name_size(name));
  	phys_attr = virt_to_phys_or_null(attr);
  	phys_data = virt_to_phys_or_null_size(data, *data_size);
-@@ -683,14 +687,18 @@ static efi_status_t
+@@ -809,6 +813,7 @@ efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
+ 
+ 	spin_unlock_irqrestore(&efi_runtime_lock, flags);
+ 
++	*vendor = *vnd;
+ 	return status;
+ }
+ 
+@@ -816,14 +821,18 @@ static efi_status_t
  efi_thunk_set_variable(efi_char16_t *name, efi_guid_t *vendor,
  		       u32 attr, unsigned long data_size, void *data)
  {
@@ -74,7 +83,7 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	phys_data = virt_to_phys_or_null_size(data, data_size);
  
  	/* If data_size is > sizeof(u32) we've got problems */
-@@ -707,6 +715,8 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
+@@ -840,6 +849,8 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
  				   u32 attr, unsigned long data_size,
  				   void *data)
  {
@@ -83,7 +92,7 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	u32 phys_name, phys_vendor, phys_data;
  	efi_status_t status;
  	unsigned long flags;
-@@ -714,8 +724,10 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
+@@ -847,8 +858,10 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
  	if (!spin_trylock_irqsave(&efi_runtime_lock, flags))
  		return EFI_NOT_READY;
  
@@ -95,7 +104,7 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	phys_data = virt_to_phys_or_null_size(data, data_size);
  
  	/* If data_size is > sizeof(u32) we've got problems */
-@@ -732,14 +744,18 @@ efi_thunk_get_next_variable(unsigned long *name_size,
+@@ -865,14 +878,18 @@ efi_thunk_get_next_variable(unsigned long *name_size,
  			    efi_char16_t *name,
  			    efi_guid_t *vendor)
  {
@@ -115,14 +124,6 @@ index fa8506e76bbe..543edfdcd1b9 100644
  	phys_name = virt_to_phys_or_null_size(name, *name_size);
  
  	status = efi_thunk(get_next_variable, phys_name_size,
-@@ -747,6 +763,7 @@ efi_thunk_get_next_variable(unsigned long *name_size,
- 
- 	spin_unlock_irqrestore(&efi_runtime_lock, flags);
- 
-+	*vendor = *vnd;
- 	return status;
- }
- 
 -- 
-2.17.1
+2.7.4
 

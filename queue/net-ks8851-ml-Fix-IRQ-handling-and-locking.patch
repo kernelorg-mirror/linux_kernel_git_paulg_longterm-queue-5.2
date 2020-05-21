@@ -1,4 +1,4 @@
-From 44343418d0f2f623cb9da6f5000df793131cbe3b Mon Sep 17 00:00:00 2001
+From c5f9476596ff0e82290fa478de0c1e345d7ea579 Mon Sep 17 00:00:00 2001
 From: Marek Vasut <marex@denx.de>
 Date: Sun, 23 Feb 2020 14:38:40 +0100
 Subject: [PATCH] net: ks8851-ml: Fix IRQ handling and locking
@@ -28,9 +28,10 @@ Cc: Lukas Wunner <lukas@wunner.de>
 Cc: Petr Stetiar <ynezz@true.cz>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/micrel/ks8851_mll.c b/drivers/net/ethernet/micrel/ks8851_mll.c
-index 1c9e70c8cc30..58579baf3f7a 100644
+index 2cfdfccb60c3..c08e8e154d9c 100644
 --- a/drivers/net/ethernet/micrel/ks8851_mll.c
 +++ b/drivers/net/ethernet/micrel/ks8851_mll.c
 @@ -513,14 +513,17 @@ static irqreturn_t ks_irq(int irq, void *pw)
@@ -92,5 +93,5 @@ index 1c9e70c8cc30..58579baf3f7a 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

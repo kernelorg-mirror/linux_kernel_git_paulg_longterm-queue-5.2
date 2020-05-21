@@ -1,4 +1,4 @@
-From ae769d3556644888c964635179ef192995f40793 Mon Sep 17 00:00:00 2001
+From 83c627e21ea3180a6b6556dae19b71a8cee6a666 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Fri, 3 Apr 2020 09:25:15 +0200
 Subject: [PATCH] ALSA: pcm: oss: Fix regression by buffer overflow fix
@@ -20,9 +20,10 @@ Tested-and-reported-by: Jari Ruusu <jari.ruusu@gmail.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200403072515.25539-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/oss/pcm_plugin.c b/sound/core/oss/pcm_plugin.c
-index 752d078908e9..50c35ecc8953 100644
+index 732bbede7ebf..8539047145de 100644
 --- a/sound/core/oss/pcm_plugin.c
 +++ b/sound/core/oss/pcm_plugin.c
 @@ -196,7 +196,9 @@ int snd_pcm_plugin_free(struct snd_pcm_plugin *plugin)

@@ -1,4 +1,4 @@
-From 248aa2645aa7fc9175d1107c2593cc90d4af5a4e Mon Sep 17 00:00:00 2001
+From 8938a7282a6ad19fcd5f4ffd844ebcfe2e2ce92c Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Fri, 28 Feb 2020 18:11:53 -0500
 Subject: [PATCH] dm integrity: use dm_bio_record and dm_bio_restore
@@ -20,9 +20,10 @@ Depends-on: f7f0b057a9c1 ("dm bio record: save/restore bi_end_io and bi_integrit
 Reported-by: Daniel Glöckner <dg@emlix.com>
 Suggested-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-integrity.c b/drivers/md/dm-integrity.c
-index e1ad0b53f681..a82a9c257744 100644
+index 41d1c70b5b81..bdefb9548886 100644
 --- a/drivers/md/dm-integrity.c
 +++ b/drivers/md/dm-integrity.c
 @@ -6,6 +6,8 @@
@@ -34,7 +35,7 @@ index e1ad0b53f681..a82a9c257744 100644
  #include <linux/compiler.h>
  #include <linux/module.h>
  #include <linux/device-mapper.h>
-@@ -295,11 +297,7 @@ struct dm_integrity_io {
+@@ -292,11 +294,7 @@ struct dm_integrity_io {
  
  	struct completion *completion;
  
@@ -47,7 +48,7 @@ index e1ad0b53f681..a82a9c257744 100644
  };
  
  struct journal_completion {
-@@ -1452,14 +1450,9 @@ static void integrity_end_io(struct bio *bio)
+@@ -1434,14 +1432,9 @@ static void integrity_end_io(struct bio *bio)
  {
  	struct dm_integrity_io *dio = dm_per_bio_data(bio, sizeof(struct dm_integrity_io));
  
@@ -64,7 +65,7 @@ index e1ad0b53f681..a82a9c257744 100644
  
  	if (dio->completion)
  		complete(dio->completion);
-@@ -1544,7 +1537,7 @@ static void integrity_metadata(struct work_struct *w)
+@@ -1526,7 +1519,7 @@ static void integrity_metadata(struct work_struct *w)
  			}
  		}
  
@@ -73,7 +74,7 @@ index e1ad0b53f681..a82a9c257744 100644
  			unsigned pos;
  			char *mem, *checksums_ptr;
  
-@@ -1588,7 +1581,7 @@ static void integrity_metadata(struct work_struct *w)
+@@ -1570,7 +1563,7 @@ static void integrity_metadata(struct work_struct *w)
  		if (likely(checksums != checksums_onstack))
  			kfree(checksums);
  	} else {
@@ -82,7 +83,7 @@ index e1ad0b53f681..a82a9c257744 100644
  
  		if (bip) {
  			struct bio_vec biv;
-@@ -2007,20 +2000,13 @@ static void dm_integrity_map_continue(struct dm_integrity_io *dio, bool from_map
+@@ -1989,20 +1982,13 @@ static void dm_integrity_map_continue(struct dm_integrity_io *dio, bool from_map
  	} else
  		dio->completion = NULL;
  
@@ -106,5 +107,5 @@ index e1ad0b53f681..a82a9c257744 100644
  
  	if (need_sync_io) {
 -- 
-2.17.1
+2.7.4
 

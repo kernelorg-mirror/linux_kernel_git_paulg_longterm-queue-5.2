@@ -1,4 +1,4 @@
-From 10ce77e4817fef99e1166be7e6685a80c63bf77f Mon Sep 17 00:00:00 2001
+From dc681cf3eaa98999fbf60f742952297e74e6c393 Mon Sep 17 00:00:00 2001
 From: Erwin Burema <e.burema@gmail.com>
 Date: Sun, 10 May 2020 20:29:11 +0200
 Subject: [PATCH] ALSA: usb-audio: Add duplex sound support for USB devices
@@ -22,12 +22,13 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=207023
 BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=103751
 Link: https://lore.kernel.org/r/2410739.SCZni40SNb@alpha-wolf
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.h b/sound/usb/card.h
-index 820e564656ed..d6219fba9699 100644
+index 395403a2d33f..f39f23e3525d 100644
 --- a/sound/usb/card.h
 +++ b/sound/usb/card.h
-@@ -108,6 +108,7 @@ struct snd_usb_endpoint {
+@@ -104,6 +104,7 @@ struct snd_usb_endpoint {
  	int iface, altsetting;
  	int skip_packets;		/* quirks for devices to ignore the first n packets
  					   in a stream */
@@ -36,10 +37,10 @@ index 820e564656ed..d6219fba9699 100644
  	spinlock_t lock;
  	struct list_head list;
 diff --git a/sound/usb/endpoint.c b/sound/usb/endpoint.c
-index 50104f658ed4..9bea7d3f99f8 100644
+index 4a9a2f6ef5a4..3a817918ebfe 100644
 --- a/sound/usb/endpoint.c
 +++ b/sound/usb/endpoint.c
-@@ -522,6 +522,8 @@ struct snd_usb_endpoint *snd_usb_add_endpoint(struct snd_usb_audio *chip,
+@@ -497,6 +497,8 @@ struct snd_usb_endpoint *snd_usb_add_endpoint(struct snd_usb_audio *chip,
  
  	list_add_tail(&ep->list, &chip->ep_list);
  
@@ -48,7 +49,7 @@ index 50104f658ed4..9bea7d3f99f8 100644
  __exit_unlock:
  	mutex_unlock(&chip->mutex);
  
-@@ -622,6 +624,178 @@ static void release_urbs(struct snd_usb_endpoint *ep, int force)
+@@ -597,6 +599,178 @@ static void release_urbs(struct snd_usb_endpoint *ep, int force)
  }
  
  /*
@@ -227,7 +228,7 @@ index 50104f658ed4..9bea7d3f99f8 100644
   * configure a data endpoint
   */
  static int data_ep_set_params(struct snd_usb_endpoint *ep,
-@@ -886,10 +1060,23 @@ int snd_usb_endpoint_set_params(struct snd_usb_endpoint *ep,
+@@ -861,10 +1035,23 @@ int snd_usb_endpoint_set_params(struct snd_usb_endpoint *ep,
  	int err;
  
  	if (ep->use_count != 0) {
@@ -256,10 +257,10 @@ index 50104f658ed4..9bea7d3f99f8 100644
  
  	/* release old buffers, if any */
 diff --git a/sound/usb/pcm.c b/sound/usb/pcm.c
-index b50965ab3b3a..d61c2f1095b5 100644
+index ad8f38380aa3..ccc1fba59df2 100644
 --- a/sound/usb/pcm.c
 +++ b/sound/usb/pcm.c
-@@ -404,6 +404,8 @@ static int set_sync_ep_implicit_fb_quirk(struct snd_usb_substream *subs,
+@@ -386,6 +386,8 @@ static int set_sync_ep_implicit_fb_quirk(struct snd_usb_substream *subs,
  	if (!subs->sync_endpoint)
  		return -EINVAL;
  
@@ -268,7 +269,7 @@ index b50965ab3b3a..d61c2f1095b5 100644
  	subs->data_endpoint->sync_master = subs->sync_endpoint;
  
  	return 1;
-@@ -502,12 +504,15 @@ static int set_sync_endpoint(struct snd_usb_substream *subs,
+@@ -484,12 +486,15 @@ static int set_sync_endpoint(struct snd_usb_substream *subs,
  						   implicit_fb ?
  							SND_USB_ENDPOINT_TYPE_DATA :
  							SND_USB_ENDPOINT_TYPE_SYNC);

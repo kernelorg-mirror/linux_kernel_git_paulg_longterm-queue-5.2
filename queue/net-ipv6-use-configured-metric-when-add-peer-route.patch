@@ -1,4 +1,4 @@
-From 07758eb9ff52794fba15d03aa88d92dbd1b7d125 Mon Sep 17 00:00:00 2001
+From 4dde73731648e5010d50f539ec9fba3d95b024d0 Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Sat, 29 Feb 2020 17:27:13 +0800
 Subject: [PATCH] net/ipv6: use configured metric when add peer route
@@ -23,12 +23,13 @@ Fixes: 8308f3ff1753 ("net/ipv6: Add support for specifying metric of connected r
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index cb493e15959c..164c71c54b5c 100644
+index 8730f11b03d1..a6fc3095e936 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
-@@ -5983,9 +5983,9 @@ static void __ipv6_ifa_notify(int event, struct inet6_ifaddr *ifp)
+@@ -5986,9 +5986,9 @@ static void __ipv6_ifa_notify(int event, struct inet6_ifaddr *ifp)
  		if (ifp->idev->cnf.forwarding)
  			addrconf_join_anycast(ifp);
  		if (!ipv6_addr_any(&ifp->peer_addr))
@@ -42,5 +43,5 @@ index cb493e15959c..164c71c54b5c 100644
  	case RTM_DELADDR:
  		if (ifp->idev->cnf.forwarding)
 -- 
-2.17.1
+2.7.4
 

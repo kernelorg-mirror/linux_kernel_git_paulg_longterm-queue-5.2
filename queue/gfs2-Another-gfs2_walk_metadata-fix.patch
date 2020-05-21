@@ -1,4 +1,4 @@
-From 566a2ab3c9005f62e784bd39022d58d34ef4365c Mon Sep 17 00:00:00 2001
+From 96993290ff391b63af73de2df09cd4ff5ade3563 Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Mon, 20 Apr 2020 19:42:04 +0200
 Subject: [PATCH] gfs2: Another gfs2_walk_metadata fix
@@ -14,9 +14,10 @@ Fixes: a27a0c9b6a20 ("gfs2: gfs2_walk_metadata fix")
 Cc: stable@vger.kernel.org # v5.3+
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/bmap.c b/fs/gfs2/bmap.c
-index 936a8ec6b48e..6306eaae378b 100644
+index b47939900932..29cc55193ce5 100644
 --- a/fs/gfs2/bmap.c
 +++ b/fs/gfs2/bmap.c
 @@ -528,10 +528,12 @@ static int gfs2_walk_metadata(struct inode *inode, struct metapath *mp,
@@ -35,7 +36,7 @@ index 936a8ec6b48e..6306eaae378b 100644
  		}
  
  fill_up_metapath:
-@@ -876,10 +878,9 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
+@@ -877,10 +879,9 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
  					ret = -ENOENT;
  					goto unlock;
  				} else {
@@ -47,7 +48,7 @@ index 936a8ec6b48e..6306eaae378b 100644
  				}
  			}
  			iomap->length = size;
-@@ -933,8 +934,6 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
+@@ -934,8 +935,6 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
  	return ret;
  
  do_alloc:
@@ -56,7 +57,7 @@ index 936a8ec6b48e..6306eaae378b 100644
  	if (flags & IOMAP_REPORT) {
  		if (pos >= size)
  			ret = -ENOENT;
-@@ -956,6 +955,9 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
+@@ -957,6 +956,9 @@ static int gfs2_iomap_get(struct inode *inode, loff_t pos, loff_t length,
  		if (pos < size && height == ip->i_height)
  			ret = gfs2_hole_size(inode, lblock, len, mp, iomap);
  	}

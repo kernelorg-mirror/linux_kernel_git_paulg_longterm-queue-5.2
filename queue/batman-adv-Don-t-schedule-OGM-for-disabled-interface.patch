@@ -1,4 +1,4 @@
-From 8e8ce08198de193e3d21d42e96945216e3d9ac7f Mon Sep 17 00:00:00 2001
+From 4e88d3a42d6fd2de40c4841e524efb14c0e0e971 Mon Sep 17 00:00:00 2001
 From: Sven Eckelmann <sven@narfation.org>
 Date: Sun, 16 Feb 2020 13:02:06 +0100
 Subject: [PATCH] batman-adv: Don't schedule OGM for disabled interface
@@ -20,9 +20,10 @@ Fixes: c6c8fea29769 ("net: Add batman-adv meshing protocol")
 Signed-off-by: Sven Eckelmann <sven@narfation.org>
 Cc: Hillf Danton <hdanton@sina.com>
 Signed-off-by: Simon Wunderlich <sw@simonwunderlich.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/batman-adv/bat_iv_ogm.c b/net/batman-adv/bat_iv_ogm.c
-index f0209505e41a..a7c8dd7ae513 100644
+index 5b0b20e6da95..d88a4de02237 100644
 --- a/net/batman-adv/bat_iv_ogm.c
 +++ b/net/batman-adv/bat_iv_ogm.c
 @@ -789,6 +789,10 @@ static void batadv_iv_ogm_schedule_buff(struct batadv_hard_iface *hard_iface)
@@ -37,5 +38,5 @@ index f0209505e41a..a7c8dd7ae513 100644
  	 * the moment of activating the interface in
  	 * hardif_activate_interface() where the originator mac is set and
 -- 
-2.17.1
+2.7.4
 

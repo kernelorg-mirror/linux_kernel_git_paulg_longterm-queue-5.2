@@ -1,4 +1,4 @@
-From fc513fac56e1b626ae48a74d7551d9c35c50129e Mon Sep 17 00:00:00 2001
+From a3f54a11d0484d028f3ff3c5211ebf446b0552c3 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Wed, 19 Feb 2020 06:01:03 +1000
 Subject: [PATCH] cifs: don't leak -EAGAIN for stat() during reconnect
@@ -21,12 +21,13 @@ Signed-off-by: Steve French <stfrench@microsoft.com>
 Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index b5e6635c578e..1c6f659110d0 100644
+index 2887009aca32..7e35b2560e79 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
-@@ -2073,6 +2073,7 @@ int cifs_revalidate_dentry_attr(struct dentry *dentry)
+@@ -2003,6 +2003,7 @@ int cifs_revalidate_dentry_attr(struct dentry *dentry)
  	struct inode *inode = d_inode(dentry);
  	struct super_block *sb = dentry->d_sb;
  	char *full_path = NULL;
@@ -34,7 +35,7 @@ index b5e6635c578e..1c6f659110d0 100644
  
  	if (inode == NULL)
  		return -ENOENT;
-@@ -2094,15 +2095,18 @@ int cifs_revalidate_dentry_attr(struct dentry *dentry)
+@@ -2024,15 +2025,18 @@ int cifs_revalidate_dentry_attr(struct dentry *dentry)
  		 full_path, inode, inode->i_count.counter,
  		 dentry, cifs_get_time(dentry), jiffies);
  
@@ -55,5 +56,5 @@ index b5e6635c578e..1c6f659110d0 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

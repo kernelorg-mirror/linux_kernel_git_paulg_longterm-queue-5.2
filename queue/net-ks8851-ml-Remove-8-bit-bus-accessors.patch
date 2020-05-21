@@ -1,4 +1,4 @@
-From 69233bba6543a37755158ca3382765387b8078df Mon Sep 17 00:00:00 2001
+From f92516112bfb6ea65376b77dbd0166005c036307 Mon Sep 17 00:00:00 2001
 From: Marek Vasut <marex@denx.de>
 Date: Sat, 15 Feb 2020 17:54:17 +0100
 Subject: [PATCH] net: ks8851-ml: Remove 8-bit bus accessors
@@ -30,16 +30,16 @@ Cc: Lukas Wunner <lukas@wunner.de>
 Cc: Petr Stetiar <ynezz@true.cz>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/micrel/ks8851_mll.c b/drivers/net/ethernet/micrel/ks8851_mll.c
-index a41a90c589db..e2fb20154511 100644
+index e52b015e31a9..178e178b1507 100644
 --- a/drivers/net/ethernet/micrel/ks8851_mll.c
 +++ b/drivers/net/ethernet/micrel/ks8851_mll.c
-@@ -156,24 +156,6 @@ static int msg_enable;
-  * chip is busy transferring packet data (RX/TX FIFO accesses).
+@@ -157,24 +157,6 @@ static int msg_enable;
   */
  
--/**
+ /**
 - * ks_rdreg8 - read 8 bit register from device
 - * @ks	  : The chip information
 - * @offset: The register address
@@ -57,14 +57,14 @@ index a41a90c589db..e2fb20154511 100644
 -	return (u8)(data >> shift_data);
 -}
 -
- /**
+-/**
   * ks_rdreg16 - read 16 bit register from device
   * @ks	  : The chip information
-@@ -189,22 +171,6 @@ static u16 ks_rdreg16(struct ks_net *ks, int offset)
- 	return ioread16(ks->hw_addr);
+  * @offset: The register address
+@@ -190,22 +172,6 @@ static u16 ks_rdreg16(struct ks_net *ks, int offset)
  }
  
--/**
+ /**
 - * ks_wrreg8 - write 8bit register value to chip
 - * @ks: The chip information
 - * @offset: The register address
@@ -80,9 +80,10 @@ index a41a90c589db..e2fb20154511 100644
 -	iowrite16(value_write, ks->hw_addr);
 -}
 -
- /**
+-/**
   * ks_wrreg16 - write 16bit register value to chip
   * @ks: The chip information
+  * @offset: The register address
 @@ -324,8 +290,7 @@ static void ks_read_config(struct ks_net *ks)
  	u16 reg_data = 0;
  
@@ -128,5 +129,5 @@ index a41a90c589db..e2fb20154511 100644
  	ks_wrreg16(ks, KS_TXQCR, TXQCR_METFE);
  	/* 6. wait until TXQCR_METFE is auto-cleared */
 -- 
-2.17.1
+2.7.4
 

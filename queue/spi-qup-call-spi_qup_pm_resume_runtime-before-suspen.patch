@@ -1,4 +1,4 @@
-From 136b5cd2e2f97581ae560cff0db2a3b5369112da Mon Sep 17 00:00:00 2001
+From 34de9aba6c23e82086262e69cd1c34eb1c2be58b Mon Sep 17 00:00:00 2001
 From: Yuji Sasaki <sasakiy@chromium.org>
 Date: Fri, 14 Feb 2020 13:13:40 +0530
 Subject: [PATCH] spi: qup: call spi_qup_pm_resume_runtime before suspending
@@ -14,12 +14,13 @@ Signed-off-by: Yuji sasaki <sasakiy@chromium.org>
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
 Link: https://lore.kernel.org/r/20200214074340.2286170-1-vkoul@kernel.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-qup.c b/drivers/spi/spi-qup.c
-index dd3434a407ea..a364b99497e2 100644
+index f22dbb4b87a5..33d195f06f7a 100644
 --- a/drivers/spi/spi-qup.c
 +++ b/drivers/spi/spi-qup.c
-@@ -1217,6 +1217,11 @@ static int spi_qup_suspend(struct device *device)
+@@ -1182,6 +1182,11 @@ static int spi_qup_suspend(struct device *device)
  	struct spi_qup *controller = spi_master_get_devdata(master);
  	int ret;
  
@@ -31,7 +32,7 @@ index dd3434a407ea..a364b99497e2 100644
  	ret = spi_master_suspend(master);
  	if (ret)
  		return ret;
-@@ -1225,10 +1230,8 @@ static int spi_qup_suspend(struct device *device)
+@@ -1190,10 +1195,8 @@ static int spi_qup_suspend(struct device *device)
  	if (ret)
  		return ret;
  
@@ -45,5 +46,5 @@ index dd3434a407ea..a364b99497e2 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

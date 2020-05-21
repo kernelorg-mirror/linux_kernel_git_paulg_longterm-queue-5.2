@@ -1,4 +1,4 @@
-From 46e4c421a053c36bf7a33dda2272481bcaf3eed3 Mon Sep 17 00:00:00 2001
+From c59196b04e888a132ac7660413d5df91a4795c5b Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Mon, 9 Mar 2020 11:34:35 -0400
 Subject: [PATCH] net/packet: tpacket_rcv: do not increment ring index on drop
@@ -17,12 +17,13 @@ to encountering an unknown GSO type.
 
 Signed-off-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 30c6879d6774..e5b0986215d2 100644
+index 06bb81885512..19b88199871b 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -2274,6 +2274,13 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2262,6 +2262,13 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  					TP_STATUS_KERNEL, (macoff+snaplen));
  	if (!h.raw)
  		goto drop_n_account;
@@ -36,7 +37,7 @@ index 30c6879d6774..e5b0986215d2 100644
  	if (po->tp_version <= TPACKET_V2) {
  		packet_increment_rx_head(po, &po->rx_ring);
  	/*
-@@ -2286,12 +2293,6 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2274,12 +2281,6 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  			status |= TP_STATUS_LOSING;
  	}
  
@@ -50,5 +51,5 @@ index 30c6879d6774..e5b0986215d2 100644
  	if (copy_skb) {
  		status |= TP_STATUS_COPY;
 -- 
-2.17.1
+2.7.4
 

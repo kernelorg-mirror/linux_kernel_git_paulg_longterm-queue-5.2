@@ -1,4 +1,4 @@
-From 0f31746452e6793ad6271337438af8f4defb8940 Mon Sep 17 00:00:00 2001
+From 32e2858d1a12f223facf58371a8e4d269d0c5896 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 10 Oct 2019 20:17:41 -0700
 Subject: [PATCH] tcp: annotate tp->write_seq lockless reads
@@ -14,12 +14,13 @@ store-tearing.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 35f6f7e0fdc2..8e7c3f6801a9 100644
+index 9eea14060456..2c57e0b79e1a 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -1917,7 +1917,7 @@ static inline u32 tcp_notsent_lowat(const struct tcp_sock *tp)
+@@ -1885,7 +1885,7 @@ static inline u32 tcp_notsent_lowat(const struct tcp_sock *tp)
  static inline bool tcp_stream_memory_free(const struct sock *sk, int wake)
  {
  	const struct tcp_sock *tp = tcp_sk(sk);
@@ -29,7 +30,7 @@ index 35f6f7e0fdc2..8e7c3f6801a9 100644
  	return (notsent_bytes << wake) < tcp_notsent_lowat(tp);
  }
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index c322ad071e17..96dd65cbeb85 100644
+index d55ff2f83dc3..5822b426c4d7 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
 @@ -616,7 +616,7 @@ int tcp_ioctl(struct sock *sk, int cmd, unsigned long arg)
@@ -59,7 +60,7 @@ index c322ad071e17..96dd65cbeb85 100644
  		TCP_SKB_CB(skb)->end_seq += copy;
  		tcp_skb_pcount_set(skb, 0);
  
-@@ -1362,7 +1362,7 @@ int tcp_sendmsg_locked(struct sock *sk, struct msghdr *msg, size_t size)
+@@ -1360,7 +1360,7 @@ int tcp_sendmsg_locked(struct sock *sk, struct msghdr *msg, size_t size)
  		if (!copied)
  			TCP_SKB_CB(skb)->tcp_flags &= ~TCPHDR_PSH;
  
@@ -68,7 +69,7 @@ index c322ad071e17..96dd65cbeb85 100644
  		TCP_SKB_CB(skb)->end_seq += copy;
  		tcp_skb_pcount_set(skb, 0);
  
-@@ -2562,6 +2562,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2558,6 +2558,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	struct inet_connection_sock *icsk = inet_csk(sk);
  	struct tcp_sock *tp = tcp_sk(sk);
  	int old_state = sk->sk_state;
@@ -76,7 +77,7 @@ index c322ad071e17..96dd65cbeb85 100644
  
  	if (old_state != TCP_CLOSE)
  		tcp_set_state(sk, TCP_CLOSE);
-@@ -2604,9 +2605,12 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2600,9 +2601,12 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->srtt_us = 0;
  	tp->mdev_us = jiffies_to_usecs(TCP_TIMEOUT_INIT);
  	tp->rcv_rtt_last_tsecr = 0;
@@ -92,7 +93,7 @@ index c322ad071e17..96dd65cbeb85 100644
  	icsk->icsk_backoff = 0;
  	tp->snd_cwnd = 2;
  	icsk->icsk_probes_out = 0;
-@@ -2933,7 +2937,7 @@ static int do_tcp_setsockopt(struct sock *sk, int level,
+@@ -2911,7 +2915,7 @@ static int do_tcp_setsockopt(struct sock *sk, int level,
  		if (sk->sk_state != TCP_CLOSE)
  			err = -EPERM;
  		else if (tp->repair_queue == TCP_SEND_QUEUE)
@@ -102,7 +103,7 @@ index c322ad071e17..96dd65cbeb85 100644
  			WRITE_ONCE(tp->rcv_nxt, val);
  		else
 diff --git a/net/ipv4/tcp_diag.c b/net/ipv4/tcp_diag.c
-index 66273c8a55c2..549506162dde 100644
+index 035c549f623c..89b8de350b10 100644
 --- a/net/ipv4/tcp_diag.c
 +++ b/net/ipv4/tcp_diag.c
 @@ -28,7 +28,7 @@ static void tcp_diag_get_info(struct sock *sk, struct inet_diag_msg *r,
@@ -115,7 +116,7 @@ index 66273c8a55c2..549506162dde 100644
  	if (info)
  		tcp_get_info(sk, info);
 diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
-index 39560f482e0b..6be568334848 100644
+index b900ce920f51..16591cccbeff 100644
 --- a/net/ipv4/tcp_ipv4.c
 +++ b/net/ipv4/tcp_ipv4.c
 @@ -164,9 +164,11 @@ int tcp_twsk_unique(struct sock *sk, struct sock *sktw, void *twp)
@@ -158,7 +159,7 @@ index 39560f482e0b..6be568334848 100644
  		tp->tsoffset = secure_tcp_ts_off(sock_net(sk),
  						 inet->inet_saddr,
  						 inet->inet_daddr);
-@@ -2461,7 +2464,7 @@ static void get_tcp4_sock(struct sock *sk, struct seq_file *f, int i)
+@@ -2437,7 +2440,7 @@ static void get_tcp4_sock(struct sock *sk, struct seq_file *f, int i)
  	seq_printf(f, "%4d: %08X:%04X %08X:%04X %02X %08X:%08X %02X:%08lX "
  			"%08X %5u %8d %lu %d %pK %lu %lu %u %u %d",
  		i, src, srcp, dest, destp, state,
@@ -168,10 +169,10 @@ index 39560f482e0b..6be568334848 100644
  		timer_active,
  		jiffies_delta_to_clock_t(timer_expires - jiffies),
 diff --git a/net/ipv4/tcp_minisocks.c b/net/ipv4/tcp_minisocks.c
-index c4731d26ab4a..339944690329 100644
+index 2775a5be74bc..9a91d4dfe493 100644
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
-@@ -498,7 +498,7 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
+@@ -496,7 +496,7 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
  	newtp->total_retrans = req->num_retrans;
  
  	tcp_init_xmit_timers(newsk);
@@ -181,10 +182,10 @@ index c4731d26ab4a..339944690329 100644
  	if (sock_flag(newsk, SOCK_KEEPOPEN))
  		inet_csk_reset_keepalive_timer(newsk,
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index 7dda12720169..c17c2a78809d 100644
+index 87ce98a1022b..f70920f5bb7f 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -1196,7 +1196,7 @@ static void tcp_queue_skb(struct sock *sk, struct sk_buff *skb)
+@@ -1187,7 +1187,7 @@ static void tcp_queue_skb(struct sock *sk, struct sk_buff *skb)
  	struct tcp_sock *tp = tcp_sk(sk);
  
  	/* Advance write_seq and place onto the write_queue. */
@@ -193,7 +194,7 @@ index 7dda12720169..c17c2a78809d 100644
  	__skb_header_release(skb);
  	tcp_add_write_queue_tail(sk, skb);
  	sk->sk_wmem_queued += skb->truesize;
-@@ -3449,7 +3449,7 @@ static void tcp_connect_queue_skb(struct sock *sk, struct sk_buff *skb)
+@@ -3434,7 +3434,7 @@ static void tcp_connect_queue_skb(struct sock *sk, struct sk_buff *skb)
  	__skb_header_release(skb);
  	sk->sk_wmem_queued += skb->truesize;
  	sk_mem_charge(sk, skb->truesize);
@@ -203,7 +204,7 @@ index 7dda12720169..c17c2a78809d 100644
  }
  
 diff --git a/net/ipv6/tcp_ipv6.c b/net/ipv6/tcp_ipv6.c
-index a62c7042fc4a..4804b6dc5e65 100644
+index 41d616a8a967..70b36dc26f62 100644
 --- a/net/ipv6/tcp_ipv6.c
 +++ b/net/ipv6/tcp_ipv6.c
 @@ -215,7 +215,7 @@ static int tcp_v6_connect(struct sock *sk, struct sockaddr *uaddr,
@@ -231,7 +232,7 @@ index a62c7042fc4a..4804b6dc5e65 100644
  		tp->tsoffset = secure_tcpv6_ts_off(sock_net(sk),
  						   np->saddr.s6_addr32,
  						   sk->sk_v6_daddr.s6_addr32);
-@@ -1907,7 +1908,7 @@ static void get_tcp6_sock(struct seq_file *seq, struct sock *sp, int i)
+@@ -1864,7 +1865,7 @@ static void get_tcp6_sock(struct seq_file *seq, struct sock *sp, int i)
  		   dest->s6_addr32[0], dest->s6_addr32[1],
  		   dest->s6_addr32[2], dest->s6_addr32[3], destp,
  		   state,

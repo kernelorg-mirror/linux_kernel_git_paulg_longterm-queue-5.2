@@ -1,4 +1,4 @@
-From d64c7a08034b32c285e576208ae44fc3ba3fa7df Mon Sep 17 00:00:00 2001
+From 028f84253d45c41294354bf0a4399dc632811bc2 Mon Sep 17 00:00:00 2001
 From: You-Sheng Yang <vicamo.yang@canonical.com>
 Date: Wed, 26 Feb 2020 23:37:10 +0800
 Subject: [PATCH] r8152: check disconnect status after long sleep
@@ -82,12 +82,13 @@ while it was around 1/2.
 
 Signed-off-by: You-Sheng Yang <vicamo.yang@canonical.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/r8152.c b/drivers/net/usb/r8152.c
-index 78ddbaf6401b..95b19ce96513 100644
+index 8d193034c0f1..edc78922f8c9 100644
 --- a/drivers/net/usb/r8152.c
 +++ b/drivers/net/usb/r8152.c
-@@ -3221,6 +3221,8 @@ static u16 r8153_phy_status(struct r8152 *tp, u16 desired)
+@@ -2736,6 +2736,8 @@ static u16 r8153_phy_status(struct r8152 *tp, u16 desired)
  		}
  
  		msleep(20);
@@ -96,7 +97,7 @@ index 78ddbaf6401b..95b19ce96513 100644
  	}
  
  	return data;
-@@ -5402,7 +5404,10 @@ static void r8153_init(struct r8152 *tp)
+@@ -4126,7 +4128,10 @@ static void r8153_init(struct r8152 *tp)
  		if (ocp_read_word(tp, MCU_TYPE_PLA, PLA_BOOT_CTRL) &
  		    AUTOLOAD_DONE)
  			break;
@@ -107,7 +108,7 @@ index 78ddbaf6401b..95b19ce96513 100644
  	}
  
  	data = r8153_phy_status(tp, 0);
-@@ -5539,7 +5544,10 @@ static void r8153b_init(struct r8152 *tp)
+@@ -4252,7 +4257,10 @@ static void r8153b_init(struct r8152 *tp)
  		if (ocp_read_word(tp, MCU_TYPE_PLA, PLA_BOOT_CTRL) &
  		    AUTOLOAD_DONE)
  			break;
@@ -119,5 +120,5 @@ index 78ddbaf6401b..95b19ce96513 100644
  
  	data = r8153_phy_status(tp, 0);
 -- 
-2.17.1
+2.7.4
 

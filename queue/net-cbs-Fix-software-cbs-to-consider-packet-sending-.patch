@@ -1,4 +1,4 @@
-From 961d0e5b32946703125964f9f5b6321d60f4d706 Mon Sep 17 00:00:00 2001
+From 0b96919d9a99bb51af9b37122180ca7c79a8ccad Mon Sep 17 00:00:00 2001
 From: Zh-yuan Ye <ye.zh-yuan@socionext.com>
 Date: Tue, 24 Mar 2020 17:28:25 +0900
 Subject: [PATCH] net: cbs: Fix software cbs to consider packet sending time
@@ -28,9 +28,10 @@ Fixes: 585d763af09c ("net/sched: Introduce Credit Based Shaper (CBS) qdisc")
 Signed-off-by: Zh-yuan Ye <ye.zh-yuan@socionext.com>
 Reviewed-by: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_cbs.c b/net/sched/sch_cbs.c
-index b2905b03a432..2eaac2ff380f 100644
+index 284ab2dcf47f..35a860764dfa 100644
 --- a/net/sched/sch_cbs.c
 +++ b/net/sched/sch_cbs.c
 @@ -181,6 +181,11 @@ static struct sk_buff *cbs_dequeue_soft(struct Qdisc *sch)

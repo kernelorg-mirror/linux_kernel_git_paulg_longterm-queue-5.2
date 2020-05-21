@@ -1,4 +1,4 @@
-From c8d6ee01449cd0d2f30410681cccb616a88f50b1 Mon Sep 17 00:00:00 2001
+From b0666c996a3e63b051be9522a1afae7b467a955d Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Thu, 19 Mar 2020 11:43:48 +0000
 Subject: [PATCH] ceph: fix memory leak in ceph_cleanup_snapid_map()
@@ -31,12 +31,13 @@ Fixes: 75c9627efb72 ("ceph: map snapid to anonymous bdev ID")
 Signed-off-by: Luis Henriques <lhenriques@suse.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/snap.c b/fs/ceph/snap.c
-index ccfcc66aaf44..923be9399b21 100644
+index 213bc1475e91..e630762175a4 100644
 --- a/fs/ceph/snap.c
 +++ b/fs/ceph/snap.c
-@@ -1155,5 +1155,6 @@ void ceph_cleanup_snapid_map(struct ceph_mds_client *mdsc)
+@@ -1152,5 +1152,6 @@ void ceph_cleanup_snapid_map(struct ceph_mds_client *mdsc)
  			pr_err("snapid map %llx -> %x still in use\n",
  			       sm->snap, sm->dev);
  		}

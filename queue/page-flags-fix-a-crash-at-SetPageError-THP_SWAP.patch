@@ -1,4 +1,4 @@
-From d72520ad004a8ce18a6ba6cde317f0081b27365a Mon Sep 17 00:00:00 2001
+From f765f07819765c388be1d528caaecd580413c32a Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Sat, 21 Mar 2020 18:22:17 -0700
 Subject: [PATCH] page-flags: fix a crash at SetPageError(THP_SWAP)
@@ -45,12 +45,13 @@ Acked-by: Rafael Aquini <aquini@redhat.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200310235846.1319-1-cai@lca.pw
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/page-flags.h b/include/linux/page-flags.h
-index 1bf83c8fcaa7..77de28bfefb0 100644
+index fd6549160f2c..38d458882319 100644
 --- a/include/linux/page-flags.h
 +++ b/include/linux/page-flags.h
-@@ -311,7 +311,7 @@ static inline int TestClearPage##uname(struct page *page) { return 0; }
+@@ -309,7 +309,7 @@ static inline int TestClearPage##uname(struct page *page) { return 0; }
  
  __PAGEFLAG(Locked, locked, PF_NO_TAIL)
  PAGEFLAG(Waiters, waiters, PF_ONLY_HEAD) __CLEARPAGEFLAG(Waiters, waiters, PF_ONLY_HEAD)
@@ -60,5 +61,5 @@ index 1bf83c8fcaa7..77de28bfefb0 100644
  	TESTCLEARFLAG(Referenced, referenced, PF_HEAD)
  	__SETPAGEFLAG(Referenced, referenced, PF_HEAD)
 -- 
-2.17.1
+2.7.4
 

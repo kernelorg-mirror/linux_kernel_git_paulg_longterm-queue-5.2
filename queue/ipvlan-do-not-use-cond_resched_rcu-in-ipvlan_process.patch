@@ -1,4 +1,4 @@
-From afe207d80a61e4d6e7cfa0611a4af46d0ba95628 Mon Sep 17 00:00:00 2001
+From 024b1c4ff6b996685b18639f503ce0e917d579ed Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 9 Mar 2020 18:22:58 -0700
 Subject: [PATCH] ipvlan: do not use cond_resched_rcu() in
@@ -17,9 +17,10 @@ Fixes: e18b353f102e ("ipvlan: add cond_resched_rcu() while processing muticast b
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Mahesh Bandewar <maheshb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ipvlan/ipvlan_core.c b/drivers/net/ipvlan/ipvlan_core.c
-index 5759e91dec71..8801d093135c 100644
+index 514e497d9ff5..57617ff5565f 100644
 --- a/drivers/net/ipvlan/ipvlan_core.c
 +++ b/drivers/net/ipvlan/ipvlan_core.c
 @@ -277,7 +277,6 @@ void ipvlan_process_multicast(struct work_struct *work)
@@ -39,5 +40,5 @@ index 5759e91dec71..8801d093135c 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

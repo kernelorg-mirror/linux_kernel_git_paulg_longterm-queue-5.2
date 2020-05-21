@@ -1,4 +1,4 @@
-From 59833696442c674acbbd297772ba89e7ad8c753d Mon Sep 17 00:00:00 2001
+From 2d15e3b02e45dc7da81841e000fe1acf3228035c Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Mon, 9 Mar 2020 15:01:37 +0100
 Subject: [PATCH] iommu/vt-d: dmar: replace WARN_TAINT with pr_warn + add_taint
@@ -39,12 +39,13 @@ Acked-by: Lu Baolu <baolu.lu@linux.intel.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200309140138.3753-2-hdegoede@redhat.com
 BugLink: https://bugzilla.redhat.com/show_bug.cgi?id=1564895
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dmar.c b/drivers/iommu/dmar.c
-index 7b16c4db40b4..c000ddff822e 100644
+index dc4824f997e8..e6ffcd05370f 100644
 --- a/drivers/iommu/dmar.c
 +++ b/drivers/iommu/dmar.c
-@@ -441,12 +441,13 @@ static int __init dmar_parse_one_andd(struct acpi_dmar_header *header,
+@@ -440,12 +440,13 @@ static int __init dmar_parse_one_andd(struct acpi_dmar_header *header,
  
  	/* Check for NUL termination within the designated length */
  	if (strnlen(andd->device_name, header->length - 8) == header->length - 8) {
@@ -59,7 +60,7 @@ index 7b16c4db40b4..c000ddff822e 100644
  		return -EINVAL;
  	}
  	pr_info("ANDD device: %x name: %s\n", andd->device_number,
-@@ -472,14 +473,14 @@ static int dmar_parse_one_rhsa(struct acpi_dmar_header *header, void *arg)
+@@ -471,14 +472,14 @@ static int dmar_parse_one_rhsa(struct acpi_dmar_header *header, void *arg)
  			return 0;
  		}
  	}
@@ -76,7 +77,7 @@ index 7b16c4db40b4..c000ddff822e 100644
  
  	return 0;
  }
-@@ -828,14 +829,14 @@ int __init dmar_table_init(void)
+@@ -827,14 +828,14 @@ int __init dmar_table_init(void)
  
  static void warn_invalid_dmar(u64 addr, const char *message)
  {
@@ -94,5 +95,5 @@ index 7b16c4db40b4..c000ddff822e 100644
  
  static int __ref
 -- 
-2.17.1
+2.7.4
 

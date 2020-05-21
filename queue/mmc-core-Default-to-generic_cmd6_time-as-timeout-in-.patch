@@ -1,4 +1,4 @@
-From 533a6cfe08f96a7b5c65e06d20916d552c11b256 Mon Sep 17 00:00:00 2001
+From 04516839acd42c0f28364c85fd631a19da21f154 Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Wed, 22 Jan 2020 15:27:47 +0100
 Subject: [PATCH] mmc: core: Default to generic_cmd6_time as timeout in
@@ -16,12 +16,13 @@ clarify some related comments.
 
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 Link: https://lore.kernel.org/r/20200122142747.5690-4-ulf.hansson@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/mmc_ops.c b/drivers/mmc/core/mmc_ops.c
-index 1966abcbc7c0..da425ee2d9bf 100644
+index 09113b9ad679..cfb2ce979baf 100644
 --- a/drivers/mmc/core/mmc_ops.c
 +++ b/drivers/mmc/core/mmc_ops.c
-@@ -460,10 +460,6 @@ static int mmc_poll_for_busy(struct mmc_card *card, unsigned int timeout_ms,
+@@ -458,10 +458,6 @@ static int mmc_poll_for_busy(struct mmc_card *card, unsigned int timeout_ms,
  	bool expired = false;
  	bool busy = false;
  
@@ -32,7 +33,7 @@ index 1966abcbc7c0..da425ee2d9bf 100644
  	/*
  	 * In cases when not allowed to poll by using CMD13 or because we aren't
  	 * capable of polling by using ->card_busy(), then rely on waiting the
-@@ -536,14 +532,19 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+@@ -534,14 +530,19 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
  
  	mmc_retune_hold(host);
  
@@ -58,7 +59,7 @@ index 1966abcbc7c0..da425ee2d9bf 100644
  		use_r1b_resp = false;
  
  	cmd.opcode = MMC_SWITCH;
-@@ -554,10 +555,6 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+@@ -552,10 +553,6 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
  	cmd.flags = MMC_CMD_AC;
  	if (use_r1b_resp) {
  		cmd.flags |= MMC_RSP_SPI_R1B | MMC_RSP_R1B;

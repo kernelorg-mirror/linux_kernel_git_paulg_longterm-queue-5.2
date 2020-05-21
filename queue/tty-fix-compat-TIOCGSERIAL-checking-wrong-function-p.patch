@@ -1,4 +1,4 @@
-From 6e622cd8bd888c7fa3ee2b7dfb3514ab53b21570 Mon Sep 17 00:00:00 2001
+From 292c434e143ae88e43862623cff949e143ee4a9d Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 24 Feb 2020 10:20:44 -0800
 Subject: [PATCH] tty: fix compat TIOCGSERIAL checking wrong function ptr
@@ -20,12 +20,13 @@ Signed-off-by: Eric Biggers <ebiggers@google.com>
 Acked-by: Jiri Slaby <jslaby@suse.cz>
 Link: https://lore.kernel.org/r/20200224182044.234553-3-ebiggers@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/tty_io.c b/drivers/tty/tty_io.c
-index db4a13bc855e..5a6f36b391d9 100644
+index ca439e220f7e..d266dd4bdff1 100644
 --- a/drivers/tty/tty_io.c
 +++ b/drivers/tty/tty_io.c
-@@ -2734,7 +2734,7 @@ static int compat_tty_tiocgserial(struct tty_struct *tty,
+@@ -2733,7 +2733,7 @@ static int compat_tty_tiocgserial(struct tty_struct *tty,
  	memset(&v, 0, sizeof(v));
  	memset(&v32, 0, sizeof(v32));
  
@@ -35,5 +36,5 @@ index db4a13bc855e..5a6f36b391d9 100644
  	err = tty->ops->get_serial(tty, &v);
  	if (!err) {
 -- 
-2.17.1
+2.7.4
 

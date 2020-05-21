@@ -1,4 +1,4 @@
-From a2f2ef4a54c0d97aa6a8386f4ff23f36ebb488cf Mon Sep 17 00:00:00 2001
+From 8db06ecd1a6b19b4a3647c28b08dcea80fe4df1a Mon Sep 17 00:00:00 2001
 From: Karsten Graul <kgraul@linux.ibm.com>
 Date: Wed, 26 Feb 2020 17:52:46 +0100
 Subject: [PATCH] net/smc: check for valid ib_client_data
@@ -12,12 +12,13 @@ Reported-by: syzbot+84484ccebdd4e5451d91@syzkaller.appspotmail.com
 Fixes: a4cf0443c414 ("smc: introduce SMC as an IB-client")
 Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/smc/smc_ib.c b/net/smc/smc_ib.c
-index 548632621f4b..d6ba186f67e2 100644
+index d14ca4af6f94..c9c192c6358a 100644
 --- a/net/smc/smc_ib.c
 +++ b/net/smc/smc_ib.c
-@@ -573,6 +573,8 @@ static void smc_ib_remove_dev(struct ib_device *ibdev, void *client_data)
+@@ -560,6 +560,8 @@ static void smc_ib_remove_dev(struct ib_device *ibdev, void *client_data)
  	struct smc_ib_device *smcibdev;
  
  	smcibdev = ib_get_client_data(ibdev, &smc_ib_client);
@@ -27,5 +28,5 @@ index 548632621f4b..d6ba186f67e2 100644
  	spin_lock(&smc_ib_devices.lock);
  	list_del_init(&smcibdev->list); /* remove from smc_ib_devices */
 -- 
-2.17.1
+2.7.4
 

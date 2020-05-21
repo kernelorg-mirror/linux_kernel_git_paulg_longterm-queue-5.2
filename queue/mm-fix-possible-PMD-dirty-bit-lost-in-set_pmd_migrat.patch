@@ -1,4 +1,4 @@
-From 8a8683ad9ba48b4b52a57f013513d1635c1ca5c4 Mon Sep 17 00:00:00 2001
+From 8d06d6d4f20dccfe5cb660274360281cdf0ab1e4 Mon Sep 17 00:00:00 2001
 From: Huang Ying <ying.huang@intel.com>
 Date: Thu, 5 Mar 2020 22:28:29 -0800
 Subject: [PATCH] mm: fix possible PMD dirty bit lost in
@@ -35,12 +35,13 @@ Cc: Michal Hocko <mhocko@kernel.org>
 Cc: Andrea Arcangeli <aarcange@redhat.com>
 Link: http://lkml.kernel.org/r/20200220075220.2327056-1-ying.huang@intel.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/huge_memory.c b/mm/huge_memory.c
-index b08b199f9a11..24ad53b4dfc0 100644
+index 6597095d54c0..84ef8add7bc9 100644
 --- a/mm/huge_memory.c
 +++ b/mm/huge_memory.c
-@@ -3043,8 +3043,7 @@ void set_pmd_migration_entry(struct page_vma_mapped_walk *pvmw,
+@@ -2955,8 +2955,7 @@ void set_pmd_migration_entry(struct page_vma_mapped_walk *pvmw,
  		return;
  
  	flush_cache_range(vma, address, address + HPAGE_PMD_SIZE);
@@ -51,5 +52,5 @@ index b08b199f9a11..24ad53b4dfc0 100644
  		set_page_dirty(page);
  	entry = make_migration_entry(page, pmd_write(pmdval));
 -- 
-2.17.1
+2.7.4
 

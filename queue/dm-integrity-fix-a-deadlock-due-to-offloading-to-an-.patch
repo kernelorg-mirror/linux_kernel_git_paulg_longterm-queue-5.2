@@ -1,4 +1,4 @@
-From 53770f0ec5fd417429775ba006bc4abe14002335 Mon Sep 17 00:00:00 2001
+From 9753e5386095cbdaba5ae4dd2978b6d6fe75469b Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Mon, 17 Feb 2020 07:43:03 -0500
 Subject: [PATCH] dm integrity: fix a deadlock due to offloading to an
@@ -34,12 +34,13 @@ Tested-by: Heinz Mauelshagen <heinzm@redhat.com>
 Signed-off-by: Heinz Mauelshagen <heinzm@redhat.com>
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-integrity.c b/drivers/md/dm-integrity.c
-index 166727a47cef..6b6c3e1deaa8 100644
+index c0d29eadf175..717cf7ec48eb 100644
 --- a/drivers/md/dm-integrity.c
 +++ b/drivers/md/dm-integrity.c
-@@ -212,6 +212,7 @@ struct dm_integrity_c {
+@@ -210,6 +210,7 @@ struct dm_integrity_c {
  	struct list_head wait_list;
  	wait_queue_head_t endio_wait;
  	struct workqueue_struct *wait_wq;
@@ -47,7 +48,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  
  	unsigned char commit_seq;
  	commit_id_t commit_ids[N_COMMIT_IDS];
-@@ -1439,7 +1440,7 @@ static void dec_in_flight(struct dm_integrity_io *dio)
+@@ -1421,7 +1422,7 @@ static void dec_in_flight(struct dm_integrity_io *dio)
  			dio->range.logical_sector += dio->range.n_sectors;
  			bio_advance(bio, dio->range.n_sectors << SECTOR_SHIFT);
  			INIT_WORK(&dio->work, integrity_bio_wait);
@@ -56,7 +57,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  			return;
  		}
  		do_endio_flush(ic, dio);
-@@ -1865,7 +1866,7 @@ static void dm_integrity_map_continue(struct dm_integrity_io *dio, bool from_map
+@@ -1847,7 +1848,7 @@ static void dm_integrity_map_continue(struct dm_integrity_io *dio, bool from_map
  
  	if (need_sync_io && from_map) {
  		INIT_WORK(&dio->work, integrity_bio_wait);
@@ -65,7 +66,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  		return;
  	}
  
-@@ -2501,7 +2502,7 @@ static void bitmap_block_work(struct work_struct *w)
+@@ -2484,7 +2485,7 @@ static void bitmap_block_work(struct work_struct *w)
  				    dio->range.n_sectors, BITMAP_OP_TEST_ALL_SET)) {
  			remove_range(ic, &dio->range);
  			INIT_WORK(&dio->work, integrity_bio_wait);
@@ -74,7 +75,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  		} else {
  			block_bitmap_op(ic, ic->journal, dio->range.logical_sector,
  					dio->range.n_sectors, BITMAP_OP_SET);
-@@ -2524,7 +2525,7 @@ static void bitmap_block_work(struct work_struct *w)
+@@ -2507,7 +2508,7 @@ static void bitmap_block_work(struct work_struct *w)
  
  		remove_range(ic, &dio->range);
  		INIT_WORK(&dio->work, integrity_bio_wait);
@@ -83,7 +84,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  	}
  
  	queue_delayed_work(ic->commit_wq, &ic->bitmap_flush_work, ic->bitmap_flush_interval);
-@@ -3843,6 +3844,14 @@ static int dm_integrity_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -3814,6 +3815,14 @@ static int dm_integrity_ctr(struct dm_target *ti, unsigned argc, char **argv)
  		goto bad;
  	}
  
@@ -98,7 +99,7 @@ index 166727a47cef..6b6c3e1deaa8 100644
  	ic->commit_wq = alloc_workqueue("dm-integrity-commit", WQ_MEM_RECLAIM, 1);
  	if (!ic->commit_wq) {
  		ti->error = "Cannot allocate workqueue";
-@@ -4147,6 +4156,8 @@ static void dm_integrity_dtr(struct dm_target *ti)
+@@ -4118,6 +4127,8 @@ static void dm_integrity_dtr(struct dm_target *ti)
  		destroy_workqueue(ic->metadata_wq);
  	if (ic->wait_wq)
  		destroy_workqueue(ic->wait_wq);
@@ -108,5 +109,5 @@ index 166727a47cef..6b6c3e1deaa8 100644
  		destroy_workqueue(ic->commit_wq);
  	if (ic->writer_wq)
 -- 
-2.17.1
+2.7.4
 

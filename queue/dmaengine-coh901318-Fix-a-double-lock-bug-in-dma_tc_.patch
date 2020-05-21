@@ -1,4 +1,4 @@
-From 36d5d22090d13fd3a7a8c9663a711cbe6970aac8 Mon Sep 17 00:00:00 2001
+From 9753d75c82b0aa6500fdc7c4e2700d8c7816d802 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Mon, 17 Feb 2020 17:40:50 +0300
 Subject: [PATCH] dmaengine: coh901318: Fix a double lock bug in
@@ -12,12 +12,13 @@ Fixes: 0b58828c923e ("DMAENGINE: COH 901 318 remove irq counting")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Link: https://lore.kernel.org/r/20200217144050.3i4ymbytogod4ijn@kili.mountain
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/coh901318.c b/drivers/dma/coh901318.c
-index e51d836afcc7..1092d4ce723e 100644
+index 547786ac342b..8c390736b05d 100644
 --- a/drivers/dma/coh901318.c
 +++ b/drivers/dma/coh901318.c
-@@ -1947,8 +1947,6 @@ static void dma_tc_handle(struct coh901318_chan *cohc)
+@@ -1949,8 +1949,6 @@ static void dma_tc_handle(struct coh901318_chan *cohc)
  		return;
  	}
  
@@ -26,7 +27,7 @@ index e51d836afcc7..1092d4ce723e 100644
  	/*
  	 * When we reach this point, at least one queue item
  	 * should have been moved over from cohc->queue to
-@@ -1969,8 +1967,6 @@ static void dma_tc_handle(struct coh901318_chan *cohc)
+@@ -1971,8 +1969,6 @@ static void dma_tc_handle(struct coh901318_chan *cohc)
  	if (coh901318_queue_start(cohc) == NULL)
  		cohc->busy = 0;
  
@@ -36,5 +37,5 @@ index e51d836afcc7..1092d4ce723e 100644
  	 * This tasklet will remove items from cohc->active
  	 * and thus terminates them.
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From ba3b01d7a6f4ab9f8a0557044c9a7678f64ae070 Mon Sep 17 00:00:00 2001
+From 7c3f75014ba41725c54753457abfd9e09d329a07 Mon Sep 17 00:00:00 2001
 From: Megha Dey <megha.dey@linux.intel.com>
 Date: Mon, 9 Mar 2020 13:09:46 -0700
 Subject: [PATCH] iommu/vt-d: Fix debugfs register reads
@@ -18,12 +18,13 @@ Signed-off-by: Megha Dey <megha.dey@linux.intel.com>
 Link: https://lore.kernel.org/r/1583784587-26126-2-git-send-email-megha.dey@linux.intel.com
 Acked-by: Lu Baolu <baolu.lu@linux.intel.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/intel-iommu-debugfs.c b/drivers/iommu/intel-iommu-debugfs.c
-index c1257bef553c..0a7791934a16 100644
+index 7fabf9b1c2dc..5739be7f7316 100644
 --- a/drivers/iommu/intel-iommu-debugfs.c
 +++ b/drivers/iommu/intel-iommu-debugfs.c
-@@ -33,38 +33,42 @@ struct iommu_regset {
+@@ -21,38 +21,42 @@ struct iommu_regset {
  
  #define IOMMU_REGSET_ENTRY(_reg_)					\
  	{ DMAR_##_reg_##_REG, __stringify(_reg_) }
@@ -78,7 +79,7 @@ index c1257bef553c..0a7791934a16 100644
  	IOMMU_REGSET_ENTRY(MTRRCAP),
  	IOMMU_REGSET_ENTRY(MTRRDEF),
  	IOMMU_REGSET_ENTRY(MTRR_FIX64K_00000),
-@@ -127,10 +131,16 @@ static int iommu_regset_show(struct seq_file *m, void *unused)
+@@ -115,10 +119,16 @@ static int iommu_regset_show(struct seq_file *m, void *unused)
  		 * by adding the offset to the pointer (virtual address).
  		 */
  		raw_spin_lock_irqsave(&iommu->register_lock, flag);
@@ -99,10 +100,10 @@ index c1257bef553c..0a7791934a16 100644
  		}
  		raw_spin_unlock_irqrestore(&iommu->register_lock, flag);
 diff --git a/include/linux/intel-iommu.h b/include/linux/intel-iommu.h
-index 4a16b39ae353..980234ae0312 100644
+index 1a1f77f77c0e..6dd07c852e6d 100644
 --- a/include/linux/intel-iommu.h
 +++ b/include/linux/intel-iommu.h
-@@ -123,6 +123,8 @@
+@@ -120,6 +120,8 @@
  
  #define dmar_readq(a) readq(a)
  #define dmar_writeq(a,v) writeq(v,a)

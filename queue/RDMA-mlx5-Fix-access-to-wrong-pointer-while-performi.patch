@@ -1,4 +1,4 @@
-From 950bf4f17725556bbc773a5b71e88a6c14c9ff25 Mon Sep 17 00:00:00 2001
+From b450b61824ab26e5589417d182fb30b8ea02128b Mon Sep 17 00:00:00 2001
 From: Leon Romanovsky <leonro@mellanox.com>
 Date: Wed, 18 Mar 2020 11:16:40 +0200
 Subject: [PATCH] RDMA/mlx5: Fix access to wrong pointer while performing flush
@@ -39,9 +39,10 @@ Fixes: 8e3b68830186 ("RDMA/mlx5: Delete unreachable handle_atomic code by simpli
 Link: https://lore.kernel.org/r/20200318091640.44069-1-leon@kernel.org
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/cq.c b/drivers/infiniband/hw/mlx5/cq.c
-index 367a71bc5f4b..3dec3de903b7 100644
+index 2e2e65f00257..347a563736e3 100644
 --- a/drivers/infiniband/hw/mlx5/cq.c
 +++ b/drivers/infiniband/hw/mlx5/cq.c
 @@ -330,6 +330,22 @@ static void mlx5_handle_error_cqe(struct mlx5_ib_dev *dev,
@@ -94,7 +95,7 @@ index 367a71bc5f4b..3dec3de903b7 100644
  		np++;
  		wc->qp = &qp->ibqp;
  		wc++;
-@@ -473,6 +495,7 @@ repoll:
+@@ -476,6 +498,7 @@ static int mlx5_poll_one(struct mlx5_ib_cq *cq,
  		wqe_ctr = be16_to_cpu(cqe64->wqe_counter);
  		idx = wqe_ctr & (wq->wqe_cnt - 1);
  		handle_good_req(wc, cqe64, wq, idx);
@@ -103,10 +104,10 @@ index 367a71bc5f4b..3dec3de903b7 100644
  		wq->tail = wq->wqe_head[idx] + 1;
  		wc->status = IB_WC_SUCCESS;
 diff --git a/drivers/infiniband/hw/mlx5/mlx5_ib.h b/drivers/infiniband/hw/mlx5/mlx5_ib.h
-index bb78142bca5e..f3bdbd5e5096 100644
+index f52b845f2f7b..3b11ed0d95ad 100644
 --- a/drivers/infiniband/hw/mlx5/mlx5_ib.h
 +++ b/drivers/infiniband/hw/mlx5/mlx5_ib.h
-@@ -288,6 +288,7 @@ struct mlx5_ib_wq {
+@@ -282,6 +282,7 @@ struct mlx5_ib_wq {
  	unsigned		head;
  	unsigned		tail;
  	u16			cur_post;
@@ -115,10 +116,10 @@ index bb78142bca5e..f3bdbd5e5096 100644
  };
  
 diff --git a/drivers/infiniband/hw/mlx5/qp.c b/drivers/infiniband/hw/mlx5/qp.c
-index 957f3a52589b..c2967982f02c 100644
+index 62e70c4b3ed0..7e61016f515d 100644
 --- a/drivers/infiniband/hw/mlx5/qp.c
 +++ b/drivers/infiniband/hw/mlx5/qp.c
-@@ -3775,6 +3775,7 @@ static int __mlx5_ib_modify_qp(struct ib_qp *ibqp,
+@@ -3704,6 +3704,7 @@ static int __mlx5_ib_modify_qp(struct ib_qp *ibqp,
  		qp->sq.cur_post = 0;
  		if (qp->sq.wqe_cnt)
  			qp->sq.cur_edge = get_sq_edge(&qp->sq, 0);

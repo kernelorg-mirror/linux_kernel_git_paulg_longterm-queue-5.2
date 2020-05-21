@@ -1,4 +1,4 @@
-From 6c5d911249290f41f7b50b43344a7520605b1acb Mon Sep 17 00:00:00 2001
+From 9552114287b78d0ce4e02ddea17b26250fd3903b Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Fri, 21 Feb 2020 23:31:11 -0500
 Subject: [PATCH] jbd2: fix data races at struct journal_head
@@ -72,12 +72,13 @@ Reviewed-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Qian Cai <cai@lca.pw>
 Link: https://lore.kernel.org/r/20200222043111.2227-1-cai@lca.pw
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/transaction.c b/fs/jbd2/transaction.c
-index d181948c0390..3dccc23cf010 100644
+index e0a5dd48a8a9..f6163da64bb5 100644
 --- a/fs/jbd2/transaction.c
 +++ b/fs/jbd2/transaction.c
-@@ -1150,8 +1150,8 @@ static bool jbd2_write_access_granted(handle_t *handle, struct buffer_head *bh,
+@@ -1076,8 +1076,8 @@ static bool jbd2_write_access_granted(handle_t *handle, struct buffer_head *bh,
  	/* For undo access buffer must have data copied */
  	if (undo && !jh->b_committed_data)
  		goto out;
@@ -88,7 +89,7 @@ index d181948c0390..3dccc23cf010 100644
  		goto out;
  	/*
  	 * There are two reasons for the barrier here:
-@@ -2569,8 +2569,8 @@ bool __jbd2_journal_refile_buffer(struct journal_head *jh)
+@@ -2532,8 +2532,8 @@ void __jbd2_journal_refile_buffer(struct journal_head *jh)
  	 * our jh reference and thus __jbd2_journal_file_buffer() must not
  	 * take a new one.
  	 */
@@ -100,5 +101,5 @@ index d181948c0390..3dccc23cf010 100644
  		jlist = BJ_Forget;
  	else if (jh->b_modified)
 -- 
-2.17.1
+2.7.4
 

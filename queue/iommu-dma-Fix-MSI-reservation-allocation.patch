@@ -1,4 +1,4 @@
-From 65ac74f1de3334852fb7d9b1b430fa5a06524276 Mon Sep 17 00:00:00 2001
+From 2d0b1550865ff3ca459693de780e714644445615 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 4 Mar 2020 11:11:17 +0000
 Subject: [PATCH] iommu/dma: Fix MSI reservation allocation
@@ -30,12 +30,13 @@ Cc: Will Deacon <will@kernel.org>
 Cc: stable@vger.kernel.org
 Reviewed-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dma-iommu.c b/drivers/iommu/dma-iommu.c
-index a2e96a5fd9a7..ba128d1cdaee 100644
+index 1b47276c45a9..84d7cc0ee566 100644
 --- a/drivers/iommu/dma-iommu.c
 +++ b/drivers/iommu/dma-iommu.c
-@@ -177,15 +177,15 @@ static int cookie_init_hw_msi_region(struct iommu_dma_cookie *cookie,
+@@ -179,15 +179,15 @@ static int cookie_init_hw_msi_region(struct iommu_dma_cookie *cookie,
  	start -= iova_offset(iovad, start);
  	num_pages = iova_align(iovad, end - start) >> iova_shift(iovad);
  
@@ -60,5 +61,5 @@ index a2e96a5fd9a7..ba128d1cdaee 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 59b5809655bdafb0767d3fd00a3e41711aab07e6 Mon Sep 17 00:00:00 2001
+From 169862a3c221bcca45631790a52b060e7d5d4229 Mon Sep 17 00:00:00 2001
 From: Tony Luck <tony.luck@intel.com>
 Date: Tue, 25 Feb 2020 17:17:37 -0800
 Subject: [PATCH] x86/mce: Fix logic and comments around MSR_PPIN_CTL
@@ -31,12 +31,13 @@ Signed-off-by: Tony Luck <tony.luck@intel.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200226011737.9958-1-tony.luck@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/mce/intel.c b/arch/x86/kernel/cpu/mce/intel.c
-index 5627b1091b85..f996ffb887bc 100644
+index e43eb6732630..693c8cfac75d 100644
 --- a/arch/x86/kernel/cpu/mce/intel.c
 +++ b/arch/x86/kernel/cpu/mce/intel.c
-@@ -493,17 +493,18 @@ static void intel_ppin_init(struct cpuinfo_x86 *c)
+@@ -489,17 +489,18 @@ static void intel_ppin_init(struct cpuinfo_x86 *c)
  			return;
  
  		if ((val & 3UL) == 1UL) {
@@ -60,5 +61,5 @@ index 5627b1091b85..f996ffb887bc 100644
  	}
  }
 -- 
-2.17.1
+2.7.4
 

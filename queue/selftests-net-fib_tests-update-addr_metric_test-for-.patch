@@ -1,4 +1,4 @@
-From 0d29169a708bf730ede287248e429d579f432d1d Mon Sep 17 00:00:00 2001
+From 98e9c1bcd2179f3d65e3110d740df674de68506b Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Tue, 3 Mar 2020 14:37:36 +0800
 Subject: [PATCH] selftests/net/fib_tests: update addr_metric_test for peer
@@ -15,12 +15,13 @@ changed correctly.
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/net/fib_tests.sh b/tools/testing/selftests/net/fib_tests.sh
-index 60273f1bc7d9..b7616704b55e 100755
+index 6944212e3712..249c463c4f89 100755
 --- a/tools/testing/selftests/net/fib_tests.sh
 +++ b/tools/testing/selftests/net/fib_tests.sh
-@@ -1041,6 +1041,27 @@ ipv6_addr_metric_test()
+@@ -1015,6 +1015,27 @@ ipv6_addr_metric_test()
  	fi
  	log_test $rc 0 "Prefix route with metric on link up"
  
@@ -48,7 +49,7 @@ index 60273f1bc7d9..b7616704b55e 100755
  	$IP li del dummy1
  	$IP li del dummy2
  	cleanup
-@@ -1457,13 +1478,20 @@ ipv4_addr_metric_test()
+@@ -1431,13 +1452,20 @@ ipv4_addr_metric_test()
  
  	run_cmd "$IP addr flush dev dummy2"
  	run_cmd "$IP addr add dev dummy2 172.16.104.1/32 peer 172.16.104.2 metric 260"
@@ -73,5 +74,5 @@ index 60273f1bc7d9..b7616704b55e 100755
  	$IP li del dummy1
  	$IP li del dummy2
 -- 
-2.17.1
+2.7.4
 

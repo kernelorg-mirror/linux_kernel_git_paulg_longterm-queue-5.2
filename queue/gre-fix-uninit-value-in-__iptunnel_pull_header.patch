@@ -1,4 +1,4 @@
-From 17c25cafd4d3e74c83dce56b158843b19c40b414 Mon Sep 17 00:00:00 2001
+From 8958caa33aa91eba870f5dedc84c8866a8f486a5 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 7 Mar 2020 22:05:14 -0800
 Subject: [PATCH] gre: fix uninit-value in __iptunnel_pull_header
@@ -100,9 +100,10 @@ Fixes: c54419321455 ("GRE: Refactor GRE tunneling code.")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/gre_demux.c b/net/ipv4/gre_demux.c
-index 5fd6e8ed02b5..66fdbfe5447c 100644
+index 2d9fd83a408f..7fd73e4258bf 100644
 --- a/net/ipv4/gre_demux.c
 +++ b/net/ipv4/gre_demux.c
 @@ -56,7 +56,9 @@ int gre_del_protocol(const struct gre_protocol *proto, u8 version)
@@ -133,5 +134,5 @@ index 5fd6e8ed02b5..66fdbfe5447c 100644
  	}
  	tpi->hdr_len = hdr_len;
 -- 
-2.17.1
+2.7.4
 

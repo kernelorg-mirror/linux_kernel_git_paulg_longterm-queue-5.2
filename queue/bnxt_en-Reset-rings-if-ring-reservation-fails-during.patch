@@ -1,4 +1,4 @@
-From 5d765a5e4bd7c368e564e11402bba74cf7f03ac1 Mon Sep 17 00:00:00 2001
+From 7879b60965b0a0b1f5880cd4d4db92336ae9907a Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Sun, 22 Mar 2020 16:40:05 -0400
 Subject: [PATCH] bnxt_en: Reset rings if ring reservation fails during open()
@@ -15,12 +15,13 @@ Fixes: 47558acd56a7 ("bnxt_en: Reserve rings at driver open if none was reserved
 Signed-off-by: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 95f4c02aa7e1..d28b406a26b1 100644
+index 9ffe0c451322..603a2bc369fc 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -11677,6 +11677,10 @@ static int bnxt_set_dflt_rings(struct bnxt *bp, bool sh)
+@@ -10518,6 +10518,10 @@ static int bnxt_set_dflt_rings(struct bnxt *bp, bool sh)
  		bp->rx_nr_rings++;
  		bp->cp_nr_rings++;
  	}

@@ -1,4 +1,4 @@
-From ce9a4186f9ac475c415ffd20348176a4ea366670 Mon Sep 17 00:00:00 2001
+From bde77e2e45d7358ed3a81e78465767544777cb68 Mon Sep 17 00:00:00 2001
 From: Mahesh Bandewar <maheshb@google.com>
 Date: Mon, 9 Mar 2020 15:57:07 -0700
 Subject: [PATCH] macvlan: add cond_resched() during multicast processing
@@ -20,9 +20,10 @@ However, it's not that severe since the user which is generating
 Fixes: 412ca1550cbe ("macvlan: Move broadcasts into a work queue")
 Signed-off-by: Mahesh Bandewar <maheshb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macvlan.c b/drivers/net/macvlan.c
-index 81aa7adf4801..e7289d67268f 100644
+index 50f253160d7e..52cc38359960 100644
 --- a/drivers/net/macvlan.c
 +++ b/drivers/net/macvlan.c
 @@ -334,6 +334,8 @@ static void macvlan_process_broadcast(struct work_struct *w)
@@ -35,5 +36,5 @@ index 81aa7adf4801..e7289d67268f 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

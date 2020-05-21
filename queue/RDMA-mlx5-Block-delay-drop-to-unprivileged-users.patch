@@ -1,4 +1,4 @@
-From ba80013fba656b9830ef45cd40a6a1e44707f47a Mon Sep 17 00:00:00 2001
+From a3fe5dd6fce56469b56533f14dfa8d50cebff852 Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Sun, 22 Mar 2020 14:49:06 +0200
 Subject: [PATCH] RDMA/mlx5: Block delay drop to unprivileged users
@@ -13,12 +13,13 @@ Link: https://lore.kernel.org/r/20200322124906.1173790-1-leon@kernel.org
 Signed-off-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/qp.c b/drivers/infiniband/hw/mlx5/qp.c
-index c2967982f02c..8fe149e808af 100644
+index 7e61016f515d..2f4d8d0ec5d8 100644
 --- a/drivers/infiniband/hw/mlx5/qp.c
 +++ b/drivers/infiniband/hw/mlx5/qp.c
-@@ -6205,6 +6205,10 @@ struct ib_wq *mlx5_ib_create_wq(struct ib_pd *pd,
+@@ -6011,6 +6011,10 @@ struct ib_wq *mlx5_ib_create_wq(struct ib_pd *pd,
  	if (udata->outlen && udata->outlen < min_resp_len)
  		return ERR_PTR(-EINVAL);
  

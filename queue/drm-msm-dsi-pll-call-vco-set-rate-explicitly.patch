@@ -1,4 +1,4 @@
-From c6659785dfb3f8d75f1fe637e4222ff8178f5280 Mon Sep 17 00:00:00 2001
+From 052d90bdad1c60aeff3b8d192a8986a2765aa153 Mon Sep 17 00:00:00 2001
 From: Harigovindan P <harigovi@codeaurora.org>
 Date: Thu, 6 Feb 2020 14:42:01 +0530
 Subject: [PATCH] drm/msm/dsi/pll: call vco set rate explicitly
@@ -14,12 +14,13 @@ correctly, we forcefully call set_rate from vco_prepare.
 Signed-off-by: Harigovindan P <harigovi@codeaurora.org>
 Reviewed-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/dsi/pll/dsi_pll_10nm.c b/drivers/gpu/drm/msm/dsi/pll/dsi_pll_10nm.c
-index 1c894548dd72..6ac04fc303f5 100644
+index aabab6311043..dd63ef7f9dd2 100644
 --- a/drivers/gpu/drm/msm/dsi/pll/dsi_pll_10nm.c
 +++ b/drivers/gpu/drm/msm/dsi/pll/dsi_pll_10nm.c
-@@ -411,6 +411,12 @@ static int dsi_pll_10nm_vco_prepare(struct clk_hw *hw)
+@@ -406,6 +406,12 @@ static int dsi_pll_10nm_vco_prepare(struct clk_hw *hw)
  	if (pll_10nm->slave)
  		dsi_pll_enable_pll_bias(pll_10nm->slave);
  
@@ -33,5 +34,5 @@ index 1c894548dd72..6ac04fc303f5 100644
  	pll_write(pll_10nm->phy_cmn_mmio + REG_DSI_10nm_PHY_CMN_PLL_CNTRL,
  		  0x01);
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 2b2d5c4db732c027a14987cfccf767dac1b45170 Mon Sep 17 00:00:00 2001
+From b4927a0071b830fc95859111e88dbc4e8515f8c9 Mon Sep 17 00:00:00 2001
 From: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Date: Fri, 7 Feb 2020 20:53:24 +0200
 Subject: [PATCH] ASoC: topology: Fix memleak in soc_tplg_link_elems_load()
@@ -14,12 +14,13 @@ Fixes: 593d9e52f9bb ("ASoC: topology: Add support to configure existing physical
 Signed-off-by: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Link: https://lore.kernel.org/r/20200207185325.22320-2-dragos_tarcatu@mentor.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 107ba3ed5440..953517a73298 100644
+index aff5f395b99b..b23a354d8fd3 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -2376,8 +2376,11 @@ static int soc_tplg_link_elems_load(struct soc_tplg *tplg,
+@@ -2312,8 +2312,11 @@ static int soc_tplg_link_elems_load(struct soc_tplg *tplg,
  		}
  
  		ret = soc_tplg_link_config(tplg, _link);
@@ -33,5 +34,5 @@ index 107ba3ed5440..953517a73298 100644
  		/* offset by version-specific struct size and
  		 * real priv data size
 -- 
-2.17.1
+2.7.4
 

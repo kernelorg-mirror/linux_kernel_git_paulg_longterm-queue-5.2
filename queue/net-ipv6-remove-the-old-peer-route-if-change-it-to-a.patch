@@ -1,4 +1,4 @@
-From d0098e4c6b83e502cc1cd96d67ca86bc79a6c559 Mon Sep 17 00:00:00 2001
+From 89569abd7c539ee39ebe8f91b04b8f3ae696797b Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Tue, 3 Mar 2020 14:37:35 +0800
 Subject: [PATCH] net/ipv6: remove the old peer route if change it to a new one
@@ -29,9 +29,10 @@ when modify metric" to update new peer route after delete old one.
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index 4fb72028ca45..e6e1290ea06f 100644
+index 94a4ea47f366..758dff881c79 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
 @@ -1226,11 +1226,13 @@ check_cleanup_prefix_route(struct inet6_ifaddr *ifp, unsigned long *expires)
@@ -59,7 +60,7 @@ index 4fb72028ca45..e6e1290ea06f 100644
  	}
  
  	/* clean up prefsrc entries */
-@@ -4627,6 +4629,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4629,6 +4631,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  	unsigned long timeout;
  	bool was_managetempaddr;
  	bool had_prefixroute;
@@ -67,7 +68,7 @@ index 4fb72028ca45..e6e1290ea06f 100644
  
  	ASSERT_RTNL();
  
-@@ -4658,6 +4661,13 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4660,6 +4663,13 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  		cfg->preferred_lft = timeout;
  	}
  
@@ -81,7 +82,7 @@ index 4fb72028ca45..e6e1290ea06f 100644
  	spin_lock_bh(&ifp->lock);
  	was_managetempaddr = ifp->flags & IFA_F_MANAGETEMPADDR;
  	had_prefixroute = ifp->flags & IFA_F_PERMANENT &&
-@@ -4673,6 +4683,9 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4675,6 +4685,9 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  	if (cfg->rt_priority && cfg->rt_priority != ifp->rt_priority)
  		ifp->rt_priority = cfg->rt_priority;
  
@@ -91,7 +92,7 @@ index 4fb72028ca45..e6e1290ea06f 100644
  	spin_unlock_bh(&ifp->lock);
  	if (!(ifp->flags&IFA_F_TENTATIVE))
  		ipv6_ifa_notify(0, ifp);
-@@ -4708,7 +4721,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4710,7 +4723,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  
  		if (action != CLEANUP_PREFIX_RT_NOP) {
  			cleanup_prefix_route(ifp, rt_expires,
@@ -101,5 +102,5 @@ index 4fb72028ca45..e6e1290ea06f 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 

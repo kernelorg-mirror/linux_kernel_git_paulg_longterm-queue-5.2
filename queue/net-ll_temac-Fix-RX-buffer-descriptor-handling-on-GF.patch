@@ -1,4 +1,4 @@
-From 770d9c67974c4c71af4beb786dc43162ad2a15ba Mon Sep 17 00:00:00 2001
+From e74e56d27d40569f7ed9d433bce3059e241839f8 Mon Sep 17 00:00:00 2001
 From: Esben Haabendal <esben@geanix.com>
 Date: Fri, 21 Feb 2020 07:47:45 +0100
 Subject: [PATCH] net: ll_temac: Fix RX buffer descriptor handling on
@@ -51,9 +51,10 @@ will succeed in a later call to receive.
 Fixes: 92744989533c ("net: add Xilinx ll_temac device driver")
 Signed-off-by: Esben Haabendal <esben@geanix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/xilinx/ll_temac.h b/drivers/net/ethernet/xilinx/ll_temac.h
-index 276292bca334..99fe059e5c7f 100644
+index 1aeda084b8f1..479af475d39e 100644
 --- a/drivers/net/ethernet/xilinx/ll_temac.h
 +++ b/drivers/net/ethernet/xilinx/ll_temac.h
 @@ -375,6 +375,7 @@ struct temac_local {
@@ -65,10 +66,10 @@ index 276292bca334..99fe059e5c7f 100644
  	/* DMA channel control setup */
  	u32 tx_chnl_ctrl;
 diff --git a/drivers/net/ethernet/xilinx/ll_temac_main.c b/drivers/net/ethernet/xilinx/ll_temac_main.c
-index c368c3914bda..255207f2fd27 100644
+index cb738a73c064..8acf467b0e88 100644
 --- a/drivers/net/ethernet/xilinx/ll_temac_main.c
 +++ b/drivers/net/ethernet/xilinx/ll_temac_main.c
-@@ -389,12 +389,13 @@ static int temac_dma_bd_init(struct net_device *ndev)
+@@ -322,12 +322,13 @@ static int temac_dma_bd_init(struct net_device *ndev)
  	lp->tx_bd_next = 0;
  	lp->tx_bd_tail = 0;
  	lp->rx_bd_ci = 0;
@@ -83,7 +84,7 @@ index c368c3914bda..255207f2fd27 100644
  
  	/* Prepare for TX DMA transfer */
  	lp->dma_out(lp, TX_CURDESC_PTR, lp->tx_bd_p);
-@@ -923,27 +924,41 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
+@@ -839,27 +840,41 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
  static void ll_temac_recv(struct net_device *ndev)
  {
  	struct temac_local *lp = netdev_priv(ndev);
@@ -138,7 +139,7 @@ index c368c3914bda..255207f2fd27 100644
  		skb_put(skb, length);
  		skb->protocol = eth_type_trans(skb, ndev);
  		skb_checksum_none_assert(skb);
-@@ -958,39 +973,74 @@ static void ll_temac_recv(struct net_device *ndev)
+@@ -874,39 +889,74 @@ static void ll_temac_recv(struct net_device *ndev)
  			 * (back) for proper IP checksum byte order
  			 * (be16).
  			 */
@@ -231,5 +232,5 @@ index c368c3914bda..255207f2fd27 100644
  	spin_unlock_irqrestore(&lp->rx_lock, flags);
  }
 -- 
-2.17.1
+2.7.4
 

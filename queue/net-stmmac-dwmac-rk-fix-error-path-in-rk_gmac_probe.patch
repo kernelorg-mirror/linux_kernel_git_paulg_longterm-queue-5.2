@@ -1,4 +1,4 @@
-From 9de9aa487daff7a5c73434c24269b44ed6a428e6 Mon Sep 17 00:00:00 2001
+From eb0cc9e2ca38092925ea83918bfa1c233ba18ffc Mon Sep 17 00:00:00 2001
 From: Emil Renner Berthing <kernel@esmil.dk>
 Date: Sat, 21 Mar 2020 15:36:19 +0100
 Subject: [PATCH] net: stmmac: dwmac-rk: fix error path in rk_gmac_probe
@@ -11,9 +11,10 @@ also when clock init fails.
 Fixes: fecd4d7eef8b ("net: stmmac: dwmac-rk: Add integrated PHY support")
 Signed-off-by: Emil Renner Berthing <kernel@esmil.dk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
-index dc50ba13a746..2d5573b3dee1 100644
+index e2e469c37a4d..9f9aaa47a8dc 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-rk.c
 @@ -1411,7 +1411,7 @@ static int rk_gmac_probe(struct platform_device *pdev)

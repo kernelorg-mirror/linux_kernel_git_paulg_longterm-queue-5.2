@@ -1,4 +1,4 @@
-From f649bd9dd5d5004543bbc3c50b829577b49f5d75 Mon Sep 17 00:00:00 2001
+From d21dd93e189cfb005f9f8eeeba31809cb8f1dfb7 Mon Sep 17 00:00:00 2001
 From: Tommi Rantala <tommi.t.rantala@nokia.com>
 Date: Thu, 5 Mar 2020 10:37:13 +0200
 Subject: [PATCH] perf bench futex-wake: Restore thread count default to online
@@ -42,12 +42,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: http://lore.kernel.org/lkml/20200305083714.9381-3-tommi.t.rantala@nokia.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/bench/futex-wake.c b/tools/perf/bench/futex-wake.c
-index df810096abfe..58906e9499bb 100644
+index e8181ad7d088..e62006342b18 100644
 --- a/tools/perf/bench/futex-wake.c
 +++ b/tools/perf/bench/futex-wake.c
-@@ -43,7 +43,7 @@ static bool done = false, silent = false, fshared = false;
+@@ -42,7 +42,7 @@ static bool done = false, silent = false, fshared = false;
  static pthread_mutex_t thread_lock;
  static pthread_cond_t thread_parent, thread_worker;
  static struct stats waketime_stats, wakeup_stats;
@@ -56,7 +57,7 @@ index df810096abfe..58906e9499bb 100644
  static int futex_flag = 0;
  
  static const struct option options[] = {
-@@ -141,7 +141,7 @@ int bench_futex_wake(int argc, const char **argv)
+@@ -140,7 +140,7 @@ int bench_futex_wake(int argc, const char **argv)
  	sigaction(SIGINT, &act, NULL);
  
  	if (!nthreads)
@@ -66,5 +67,5 @@ index df810096abfe..58906e9499bb 100644
  	worker = calloc(nthreads, sizeof(*worker));
  	if (!worker)
 -- 
-2.17.1
+2.7.4
 

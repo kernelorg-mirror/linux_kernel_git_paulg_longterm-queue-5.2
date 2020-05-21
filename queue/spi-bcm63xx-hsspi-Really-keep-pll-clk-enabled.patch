@@ -1,4 +1,4 @@
-From 51bddd4501bc414b8b1e8f4d096b4a5304068169 Mon Sep 17 00:00:00 2001
+From 4a4edd625618585b7088d67d915d167738b17915 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Fri, 28 Feb 2020 22:38:38 +0100
 Subject: [PATCH] spi: bcm63xx-hsspi: Really keep pll clk enabled
@@ -23,12 +23,13 @@ Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Acked-by: Jonas Gorski <jonas.gorski@gmail.com>
 Link: https://lore.kernel.org/r/20200228213838.7124-1-christophe.jaillet@wanadoo.fr
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-bcm63xx-hsspi.c b/drivers/spi/spi-bcm63xx-hsspi.c
-index 7327309ea3d5..6c235306c0e4 100644
+index 9a06ffdb73b8..1669c554ea34 100644
 --- a/drivers/spi/spi-bcm63xx-hsspi.c
 +++ b/drivers/spi/spi-bcm63xx-hsspi.c
-@@ -366,7 +366,6 @@ static int bcm63xx_hsspi_probe(struct platform_device *pdev)
+@@ -371,7 +371,6 @@ static int bcm63xx_hsspi_probe(struct platform_device *pdev)
  			goto out_disable_clk;
  
  		rate = clk_get_rate(pll_clk);
@@ -37,5 +38,5 @@ index 7327309ea3d5..6c235306c0e4 100644
  			ret = -EINVAL;
  			goto out_disable_pll_clk;
 -- 
-2.17.1
+2.7.4
 

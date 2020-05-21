@@ -1,4 +1,4 @@
-From e18b353f102e371580f3f01dd47567a25acc3c1d Mon Sep 17 00:00:00 2001
+From f5122427ee3a72590497eab0d291ba4dd54038a4 Mon Sep 17 00:00:00 2001
 From: Mahesh Bandewar <maheshb@google.com>
 Date: Mon, 9 Mar 2020 15:57:02 -0700
 Subject: [PATCH] ipvlan: add cond_resched_rcu() while processing muticast
@@ -99,9 +99,10 @@ Fixes: ba35f8588f47 (“ipvlan: Defer multicast / broadcast processing to a work
 Signed-off-by: Mahesh Bandewar <maheshb@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ipvlan/ipvlan_core.c b/drivers/net/ipvlan/ipvlan_core.c
-index 53dac397db37..5759e91dec71 100644
+index 30cd0c4f0be0..514e497d9ff5 100644
 --- a/drivers/net/ipvlan/ipvlan_core.c
 +++ b/drivers/net/ipvlan/ipvlan_core.c
 @@ -277,6 +277,7 @@ void ipvlan_process_multicast(struct work_struct *work)
@@ -113,5 +114,5 @@ index 53dac397db37..5759e91dec71 100644
  		rcu_read_unlock();
  
 -- 
-2.17.1
+2.7.4
 

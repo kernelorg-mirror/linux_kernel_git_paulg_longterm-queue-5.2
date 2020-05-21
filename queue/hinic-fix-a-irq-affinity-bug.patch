@@ -1,4 +1,4 @@
-From 0bff777bd0cba73ad4cd0145696ad284d7e6a99f Mon Sep 17 00:00:00 2001
+From e033d83d8049b6c65f722693df332ac995c41885 Mon Sep 17 00:00:00 2001
 From: Luo bin <luobin9@huawei.com>
 Date: Thu, 27 Feb 2020 06:34:42 +0000
 Subject: [PATCH] hinic: fix a irq affinity bug
@@ -10,6 +10,7 @@ irq_set_affinity_hint
 
 Signed-off-by: Luo bin <luobin9@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_hw_qp.h b/drivers/net/ethernet/huawei/hinic/hinic_hw_qp.h
 index f4a339b10b10..79091e131418 100644
@@ -24,10 +25,10 @@ index f4a339b10b10..79091e131418 100644
  	u16                     msix_entry;
  
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_rx.c b/drivers/net/ethernet/huawei/hinic/hinic_rx.c
-index 56ea6d692f1c..2695ad69fca6 100644
+index 0850ea83d6c1..1225e65d8bcd 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_rx.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_rx.c
-@@ -475,7 +475,6 @@ static int rx_request_irq(struct hinic_rxq *rxq)
+@@ -427,7 +427,6 @@ static int rx_request_irq(struct hinic_rxq *rxq)
  	struct hinic_hwdev *hwdev = nic_dev->hwdev;
  	struct hinic_rq *rq = rxq->rq;
  	struct hinic_qp *qp;
@@ -35,7 +36,7 @@ index 56ea6d692f1c..2695ad69fca6 100644
  	int err;
  
  	rx_add_napi(rxq);
-@@ -492,8 +491,8 @@ static int rx_request_irq(struct hinic_rxq *rxq)
+@@ -444,8 +443,8 @@ static int rx_request_irq(struct hinic_rxq *rxq)
  	}
  
  	qp = container_of(rq, struct hinic_qp, rq);
@@ -47,5 +48,5 @@ index 56ea6d692f1c..2695ad69fca6 100644
  
  static void rx_free_irq(struct hinic_rxq *rxq)
 -- 
-2.17.1
+2.7.4
 

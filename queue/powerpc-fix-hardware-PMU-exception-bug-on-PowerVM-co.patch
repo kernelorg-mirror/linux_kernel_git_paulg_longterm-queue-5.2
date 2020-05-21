@@ -1,4 +1,4 @@
-From fc37a1632d40c80c067eb1bc235139f5867a2667 Mon Sep 17 00:00:00 2001
+From f58b4f6f4241d02ebbb655080373f43e447fdabf Mon Sep 17 00:00:00 2001
 From: "Desnes A. Nunes do Rosario" <desnesn@linux.ibm.com>
 Date: Thu, 27 Feb 2020 10:47:15 -0300
 Subject: [PATCH] powerpc: fix hardware PMU exception bug on PowerVM
@@ -19,12 +19,13 @@ Signed-off-by: Desnes A. Nunes do Rosario <desnesn@linux.ibm.com>
 Reviewed-by: Leonardo Bras <leonardo@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200227134715.9715-1-desnesn@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/cputable.c b/arch/powerpc/kernel/cputable.c
-index e745abc5457a..245be4fafe13 100644
+index bfe5f4a2886b..3b7cb01a4139 100644
 --- a/arch/powerpc/kernel/cputable.c
 +++ b/arch/powerpc/kernel/cputable.c
-@@ -2193,11 +2193,13 @@ static struct cpu_spec * __init setup_cpu_spec(unsigned long offset,
+@@ -2191,11 +2191,13 @@ static struct cpu_spec * __init setup_cpu_spec(unsigned long offset,
  		 * oprofile_cpu_type already has a value, then we are
  		 * possibly overriding a real PVR with a logical one,
  		 * and, in that case, keep the current value for
@@ -40,5 +41,5 @@ index e745abc5457a..245be4fafe13 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 

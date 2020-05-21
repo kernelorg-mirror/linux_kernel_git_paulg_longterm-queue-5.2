@@ -1,4 +1,4 @@
-From 242c46c023610dbc0213fc8fb6b71eb836bc5d95 Mon Sep 17 00:00:00 2001
+From 86a2175e8edef489aeb905856f0ae925289741b6 Mon Sep 17 00:00:00 2001
 From: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Date: Fri, 7 Feb 2020 20:53:25 +0200
 Subject: [PATCH] ASoC: topology: Fix memleak in soc_tplg_manifest_load()
@@ -15,12 +15,13 @@ Fixes: 583958fa2e52 ("ASoC: topology: Make manifest backward compatible from ABI
 Signed-off-by: Dragos Tarcatu <dragos_tarcatu@mentor.com>
 Link: https://lore.kernel.org/r/20200207185325.22320-3-dragos_tarcatu@mentor.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 953517a73298..22c38df40d5a 100644
+index b23a354d8fd3..50f6d42d479e 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -2544,7 +2544,7 @@ static int soc_tplg_manifest_load(struct soc_tplg *tplg,
+@@ -2480,7 +2480,7 @@ static int soc_tplg_manifest_load(struct soc_tplg *tplg,
  {
  	struct snd_soc_tplg_manifest *manifest, *_manifest;
  	bool abi_match;
@@ -29,7 +30,7 @@ index 953517a73298..22c38df40d5a 100644
  
  	if (tplg->pass != SOC_TPLG_PASS_MANIFEST)
  		return 0;
-@@ -2557,19 +2557,19 @@ static int soc_tplg_manifest_load(struct soc_tplg *tplg,
+@@ -2493,19 +2493,19 @@ static int soc_tplg_manifest_load(struct soc_tplg *tplg,
  		_manifest = manifest;
  	} else {
  		abi_match = false;
@@ -55,5 +56,5 @@ index 953517a73298..22c38df40d5a 100644
  
  /* validate header magic, size and type */
 -- 
-2.17.1
+2.7.4
 

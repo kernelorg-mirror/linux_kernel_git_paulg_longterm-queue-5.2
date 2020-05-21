@@ -1,4 +1,4 @@
-From a2035411fa1d1206cea7d5dfe833e78481844a76 Mon Sep 17 00:00:00 2001
+From e7a33ae43a4fb7005be1e9bb7ffdbac01f5e82fc Mon Sep 17 00:00:00 2001
 From: Jack Pham <jackp@codeaurora.org>
 Date: Thu, 30 Jan 2020 19:10:36 -0800
 Subject: [PATCH] usb: gadget: composite: Support more than 500mA MaxPower
@@ -45,9 +45,10 @@ should be fine.
 
 Signed-off-by: Jack Pham <jackp@codeaurora.org>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/composite.c b/drivers/usb/gadget/composite.c
-index cd303a3ea680..223f72d4d9ed 100644
+index fea7c7e0143f..30aefd1adbad 100644
 --- a/drivers/usb/gadget/composite.c
 +++ b/drivers/usb/gadget/composite.c
 @@ -438,9 +438,13 @@ static u8 encode_bMaxPower(enum usb_device_speed speed,
@@ -66,7 +67,7 @@ index cd303a3ea680..223f72d4d9ed 100644
  }
  
  static int config_buf(struct usb_configuration *config,
-@@ -852,6 +856,10 @@ static int set_config(struct usb_composite_dev *cdev,
+@@ -838,6 +842,10 @@ static int set_config(struct usb_composite_dev *cdev,
  
  	/* when we return, be sure our power usage is valid */
  	power = c->MaxPower ? c->MaxPower : CONFIG_USB_GADGET_VBUS_DRAW;
@@ -77,7 +78,7 @@ index cd303a3ea680..223f72d4d9ed 100644
  done:
  	usb_gadget_vbus_draw(gadget, power);
  	if (result >= 0 && cdev->delayed_status)
-@@ -2278,7 +2286,7 @@ void composite_resume(struct usb_gadget *gadget)
+@@ -2264,7 +2272,7 @@ void composite_resume(struct usb_gadget *gadget)
  {
  	struct usb_composite_dev	*cdev = get_gadget_data(gadget);
  	struct usb_function		*f;
@@ -86,7 +87,7 @@ index cd303a3ea680..223f72d4d9ed 100644
  
  	/* REVISIT:  should we have config level
  	 * suspend/resume callbacks?
-@@ -2292,10 +2300,14 @@ void composite_resume(struct usb_gadget *gadget)
+@@ -2278,10 +2286,14 @@ void composite_resume(struct usb_gadget *gadget)
  				f->resume(f);
  		}
  
@@ -105,5 +106,5 @@ index cd303a3ea680..223f72d4d9ed 100644
  
  	cdev->suspended = 0;
 -- 
-2.17.1
+2.7.4
 

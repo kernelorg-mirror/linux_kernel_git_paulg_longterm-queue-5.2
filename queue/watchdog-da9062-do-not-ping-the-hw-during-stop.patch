@@ -1,4 +1,4 @@
-From e9a0e65eda3f78d0b04ec6136c591c000cbc3b76 Mon Sep 17 00:00:00 2001
+From 763b0a99c4ee16740fa0dc1165726b6f4a1eaf31 Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Mon, 20 Jan 2020 10:17:29 +0100
 Subject: [PATCH] watchdog: da9062: do not ping the hw during stop()
@@ -21,12 +21,13 @@ Link: https://lore.kernel.org/r/20200120091729.16256-1-m.felsch@pengutronix.de
 [groeck: Updated description]
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/da9062_wdt.c b/drivers/watchdog/da9062_wdt.c
-index 47eefe072b40..777d7eec7f2e 100644
+index aac749cfaccb..649400580867 100644
 --- a/drivers/watchdog/da9062_wdt.c
 +++ b/drivers/watchdog/da9062_wdt.c
-@@ -95,13 +95,6 @@ static int da9062_wdt_stop(struct watchdog_device *wdd)
+@@ -94,13 +94,6 @@ static int da9062_wdt_stop(struct watchdog_device *wdd)
  	struct da9062_watchdog *wdt = watchdog_get_drvdata(wdd);
  	int ret;
  
@@ -41,5 +42,5 @@ index 47eefe072b40..777d7eec7f2e 100644
  				 DA9062AA_CONTROL_D,
  				 DA9062AA_TWDSCALE_MASK,
 -- 
-2.17.1
+2.7.4
 

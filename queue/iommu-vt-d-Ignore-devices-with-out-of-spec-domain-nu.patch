@@ -1,4 +1,4 @@
-From da72a379b2ec0bad3eb265787f7008bead0b040c Mon Sep 17 00:00:00 2001
+From 53699cb93a8b70f62a7e8aaa2f0b939b8fa28c14 Mon Sep 17 00:00:00 2001
 From: Daniel Drake <drake@endlessm.com>
 Date: Thu, 12 Mar 2020 14:09:55 +0800
 Subject: [PATCH] iommu/vt-d: Ignore devices with out-of-spec domain number
@@ -36,9 +36,10 @@ Signed-off-by: Lu Baolu <baolu.lu@linux.intel.com>
 Signed-off-by: Daniel Drake <drake@endlessm.com>
 Fixes: 59ce0515cdaf3 ("iommu/vt-d: Update DRHD/RMRR/ATSR device scope caches when PCI hotplug happens")
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dmar.c b/drivers/iommu/dmar.c
-index c7b1461e8d0a..f77dae7ba7d4 100644
+index a4fe702fa3f6..7c06de84c540 100644
 --- a/drivers/iommu/dmar.c
 +++ b/drivers/iommu/dmar.c
 @@ -28,6 +28,7 @@
@@ -64,5 +65,5 @@ index c7b1461e8d0a..f77dae7ba7d4 100644
  	if (event == BUS_NOTIFY_ADD_DEVICE)
  		for (tmp = dev; tmp; tmp = tmp->bus->self)
 -- 
-2.17.1
+2.7.4
 

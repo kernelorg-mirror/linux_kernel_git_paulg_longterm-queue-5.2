@@ -1,4 +1,4 @@
-From 1292e3efb149ee21d8d33d725eeed4e6b1ade963 Mon Sep 17 00:00:00 2001
+From 8def67fbb0fc6f9d566781d174c83994da79ad6c Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Tue, 10 Mar 2020 12:49:43 +0100
 Subject: [PATCH] mmc: core: Allow host controllers to require R1B for CMD6
@@ -20,12 +20,13 @@ Tested-by: Sowjanya Komatineni <skomatineni@nvidia.com>
 Tested-by: Faiz Abbas <faiz_abbas@ti.com>
 Tested-By: Peter Geis <pgwipeout@gmail.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/mmc_ops.c b/drivers/mmc/core/mmc_ops.c
-index da425ee2d9bf..e025604e17d4 100644
+index cfb2ce979baf..5a4eddef8067 100644
 --- a/drivers/mmc/core/mmc_ops.c
 +++ b/drivers/mmc/core/mmc_ops.c
-@@ -542,9 +542,11 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+@@ -540,9 +540,11 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
  	 * If the max_busy_timeout of the host is specified, make sure it's
  	 * enough to fit the used timeout_ms. In case it's not, let's instruct
  	 * the host to avoid HW busy detection, by converting to a R1 response
@@ -40,10 +41,10 @@ index da425ee2d9bf..e025604e17d4 100644
  
  	cmd.opcode = MMC_SWITCH;
 diff --git a/include/linux/mmc/host.h b/include/linux/mmc/host.h
-index ba703384bea0..4c5eb3aa8e72 100644
+index 56a8ad506072..4a4a64834d8e 100644
 --- a/include/linux/mmc/host.h
 +++ b/include/linux/mmc/host.h
-@@ -333,6 +333,7 @@ struct mmc_host {
+@@ -332,6 +332,7 @@ struct mmc_host {
  				 MMC_CAP_UHS_SDR50 | MMC_CAP_UHS_SDR104 | \
  				 MMC_CAP_UHS_DDR50)
  #define MMC_CAP_SYNC_RUNTIME_PM	(1 << 21)	/* Synced runtime PM suspends. */

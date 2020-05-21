@@ -1,4 +1,4 @@
-From c9492737b25ca32679ba3163609d938c9abfd508 Mon Sep 17 00:00:00 2001
+From 3dc54900473bb8cd5065d7bea6fb34639b2f07e3 Mon Sep 17 00:00:00 2001
 From: Guo Ren <guoren@linux.alibaba.com>
 Date: Tue, 7 Jan 2020 12:21:25 +0800
 Subject: [PATCH] csky/smp: Fixup boot failed when CONFIG_SMP
@@ -9,9 +9,10 @@ If we use a non-ipi-support interrupt controller, it will cause panic here.
 We should let cpu up and work with CONFIG_SMP, when we use a non-ipi intc.
 
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/csky/kernel/smp.c b/arch/csky/kernel/smp.c
-index b753d382e4ce..0bb0954d5570 100644
+index b07a534b3062..b824c7e3a2bb 100644
 --- a/arch/csky/kernel/smp.c
 +++ b/arch/csky/kernel/smp.c
 @@ -120,7 +120,7 @@ void __init setup_smp_ipi(void)
@@ -24,5 +25,5 @@ index b753d382e4ce..0bb0954d5570 100644
  	rc = request_percpu_irq(ipi_irq, handle_ipi, "IPI Interrupt",
  				&ipi_dummy_dev);
 -- 
-2.17.1
+2.7.4
 

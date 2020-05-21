@@ -1,4 +1,4 @@
-From 21039132650281de06a169cbe8a0f7e5c578fd8b Mon Sep 17 00:00:00 2001
+From 8c6dce15ef95232c55444ac27054ec038010d15f Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 10 Mar 2020 09:31:41 -0400
 Subject: [PATCH] gfs2_atomic_open(): fix O_EXCL|O_CREAT handling on cold
@@ -14,9 +14,10 @@ or failing themselves.  gfs2 one didn't.
 Fixes: 6d4ade986f9c (GFS2: Add atomic_open support)
 Cc: stable@kernel.org # v3.11
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/inode.c b/fs/gfs2/inode.c
-index 2716d56ed0a0..8294851a9dd9 100644
+index b296c59832a7..abb8230324a0 100644
 --- a/fs/gfs2/inode.c
 +++ b/fs/gfs2/inode.c
 @@ -1248,7 +1248,7 @@ static int gfs2_atomic_open(struct inode *dir, struct dentry *dentry,
@@ -29,5 +30,5 @@ index 2716d56ed0a0..8294851a9dd9 100644
  
  	BUG_ON(d != NULL);
 -- 
-2.17.1
+2.7.4
 

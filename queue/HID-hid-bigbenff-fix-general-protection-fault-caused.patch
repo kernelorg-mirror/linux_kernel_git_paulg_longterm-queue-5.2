@@ -1,4 +1,4 @@
-From 789a2c250340666220fa74bc6c8f58497e3863b3 Mon Sep 17 00:00:00 2001
+From a80e4fb9e5c9953941207c705330711f1f87087c Mon Sep 17 00:00:00 2001
 From: Hanno Zulla <kontakt@hanno.de>
 Date: Tue, 18 Feb 2020 12:37:47 +0100
 Subject: [PATCH] HID: hid-bigbenff: fix general protection fault caused by
@@ -13,6 +13,7 @@ ml_ff_destroy() in drivers/input/ff-memless.c would call kfree() on it.
 
 Signed-off-by: Hanno Zulla <kontakt@hanno.de>
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-bigbenff.c b/drivers/hid/hid-bigbenff.c
 index 3f6abd190df4..f7e85bacb688 100644
@@ -46,5 +47,5 @@ index 3f6abd190df4..f7e85bacb688 100644
  	if (error)
  		return error;
 -- 
-2.17.1
+2.7.4
 

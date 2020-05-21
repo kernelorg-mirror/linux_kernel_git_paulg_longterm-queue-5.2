@@ -1,4 +1,4 @@
-From 8b272b3cbbb50a6a8e62d8a15affd473a788e184 Mon Sep 17 00:00:00 2001
+From 1b1582de195abcd186855a242dceab84fc6cb4dc Mon Sep 17 00:00:00 2001
 From: Mel Gorman <mgorman@techsingularity.net>
 Date: Thu, 5 Mar 2020 22:28:26 -0800
 Subject: [PATCH] mm, numa: fix bad pmd by atomically check for pmd_trans_huge
@@ -71,9 +71,10 @@ Cc: Vlastimil Babka <vbabka@suse.cz>
 Cc: Michal Hocko <mhocko@suse.com>
 Link: http://lkml.kernel.org/r/20200216191800.22423-1-aquini@redhat.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/mprotect.c b/mm/mprotect.c
-index 7a8e84f86831..311c0dadf71c 100644
+index bf38dfbbb4b4..c5add7c033a0 100644
 --- a/mm/mprotect.c
 +++ b/mm/mprotect.c
 @@ -161,6 +161,31 @@ static unsigned long change_pte_range(struct vm_area_struct *vma, pmd_t *pmd,
@@ -129,5 +130,5 @@ index 7a8e84f86831..311c0dadf71c 100644
  
  		/* invoke the mmu notifier if the pmd is populated */
 -- 
-2.17.1
+2.7.4
 

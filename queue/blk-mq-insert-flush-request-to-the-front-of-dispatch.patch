@@ -1,4 +1,4 @@
-From cc3200eac4c5eb11c3f34848a014d1f286316310 Mon Sep 17 00:00:00 2001
+From 8e68cbb9d7b2120c4522d3611ee499b9db736eef Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Thu, 12 Mar 2020 17:15:48 +0800
 Subject: [PATCH] blk-mq: insert flush request to the front of dispatch queue
@@ -28,12 +28,13 @@ Reported-by: Shinichiro Kawasaki <shinichiro.kawasaki@wdc.com>
 Fixes: 01e99aeca397 ("blk-mq: insert passthrough request into hctx->dispatch directly")
 Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq-sched.c b/block/blk-mq-sched.c
-index 856356b1619e..74cedea56034 100644
+index 761677811eac..553a317a0e6e 100644
 --- a/block/blk-mq-sched.c
 +++ b/block/blk-mq-sched.c
-@@ -398,6 +398,28 @@ void blk_mq_sched_insert_request(struct request *rq, bool at_head,
+@@ -397,6 +397,28 @@ void blk_mq_sched_insert_request(struct request *rq, bool at_head,
  	WARN_ON(e && (rq->tag != -1));
  
  	if (blk_mq_sched_bypass_insert(hctx, !!e, rq)) {
@@ -63,5 +64,5 @@ index 856356b1619e..74cedea56034 100644
  		goto run;
  	}
 -- 
-2.17.1
+2.7.4
 

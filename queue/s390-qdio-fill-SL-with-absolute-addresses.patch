@@ -1,4 +1,4 @@
-From e9091ffd6a0aaced111b5d6ead5eaab5cd7101bc Mon Sep 17 00:00:00 2001
+From 0d273473c76d23c58fd29f1539bb6493d174ff59 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Mon, 10 Feb 2020 10:48:11 +0100
 Subject: [PATCH] s390/qdio: fill SL with absolute addresses
@@ -15,12 +15,13 @@ Reviewed-by: Alexandra Winter <wintera@linux.ibm.com>
 Reviewed-by: Steffen Maier <maier@linux.ibm.com> [for qdio]
 Reviewed-by: Benjamin Block <bblock@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/include/asm/qdio.h b/arch/s390/include/asm/qdio.h
-index 71e3f0146cda..7870cf834533 100644
+index db5ef22c46e4..b265106ca331 100644
 --- a/arch/s390/include/asm/qdio.h
 +++ b/arch/s390/include/asm/qdio.h
-@@ -227,7 +227,7 @@ struct qdio_buffer {
+@@ -228,7 +228,7 @@ struct qdio_buffer {
   * @sbal: absolute SBAL address
   */
  struct sl_element {
@@ -30,7 +31,7 @@ index 71e3f0146cda..7870cf834533 100644
  
  /**
 diff --git a/drivers/s390/cio/qdio_setup.c b/drivers/s390/cio/qdio_setup.c
-index 3ab8e80d7bbc..e115623b86b2 100644
+index d4101cecdc8d..1693eda88d39 100644
 --- a/drivers/s390/cio/qdio_setup.c
 +++ b/drivers/s390/cio/qdio_setup.c
 @@ -8,6 +8,7 @@
@@ -41,7 +42,7 @@ index 3ab8e80d7bbc..e115623b86b2 100644
  #include <asm/qdio.h>
  
  #include "cio.h"
-@@ -205,7 +206,7 @@ static void setup_storage_lists(struct qdio_q *q, struct qdio_irq *irq_ptr,
+@@ -207,7 +208,7 @@ static void setup_storage_lists(struct qdio_q *q, struct qdio_irq *irq_ptr,
  
  	/* fill in sl */
  	for (j = 0; j < QDIO_MAX_BUFFERS_PER_Q; j++)
@@ -51,10 +52,10 @@ index 3ab8e80d7bbc..e115623b86b2 100644
  
  static void setup_queues(struct qdio_irq *irq_ptr,
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index 9639938581f5..2c83d489f099 100644
+index 6aeecfd34b08..c45a93f8f595 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -4746,10 +4746,10 @@ static void qeth_qdio_establish_cq(struct qeth_card *card,
+@@ -4823,10 +4823,10 @@ static void qeth_qdio_establish_cq(struct qeth_card *card,
  	if (card->options.cq == QETH_CQ_ENABLED) {
  		int offset = QDIO_MAX_BUFFERS_PER_Q *
  			     (card->qdio.no_in_queues - 1);
@@ -69,7 +70,7 @@ index 9639938581f5..2c83d489f099 100644
  
  		queue_start_poll[card->qdio.no_in_queues - 1] = NULL;
  	}
-@@ -4783,10 +4783,9 @@ static int qeth_qdio_establish(struct qeth_card *card)
+@@ -4861,10 +4861,9 @@ static int qeth_qdio_establish(struct qeth_card *card)
  		rc = -ENOMEM;
  		goto out_free_qib_param;
  	}
@@ -83,7 +84,7 @@ index 9639938581f5..2c83d489f099 100644
  
  	queue_start_poll = kcalloc(card->qdio.no_in_queues, sizeof(void *),
  				   GFP_KERNEL);
-@@ -4807,11 +4806,11 @@ static int qeth_qdio_establish(struct qeth_card *card)
+@@ -4885,11 +4884,11 @@ static int qeth_qdio_establish(struct qeth_card *card)
  		rc = -ENOMEM;
  		goto out_free_queue_start_poll;
  	}
@@ -100,5 +101,5 @@ index 9639938581f5..2c83d489f099 100644
  	memset(&init_data, 0, sizeof(struct qdio_initialize));
  	init_data.cdev                   = CARD_DDEV(card);
 -- 
-2.17.1
+2.7.4
 

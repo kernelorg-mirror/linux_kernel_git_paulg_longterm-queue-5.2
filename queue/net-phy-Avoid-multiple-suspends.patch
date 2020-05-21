@@ -1,4 +1,4 @@
-From 503ba7c6961034ff0047707685644cad9287c226 Mon Sep 17 00:00:00 2001
+From e18ef0068440572854ee9e82583bd54a658bdd7f Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Thu, 20 Feb 2020 15:34:53 -0800
 Subject: [PATCH] net: phy: Avoid multiple suspends
@@ -19,12 +19,13 @@ clock/power management bugs to creep in.
 Fixes: 803dd9c77ac3 ("net: phy: avoid suspending twice a PHY")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 6a5056e0ae77..6131aca79823 100644
+index 862815495b20..54288b1b11df 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -247,7 +247,7 @@ static bool mdio_bus_phy_may_suspend(struct phy_device *phydev)
+@@ -246,7 +246,7 @@ static bool mdio_bus_phy_may_suspend(struct phy_device *phydev)
  	 * MDIO bus driver and clock gated at this point.
  	 */
  	if (!netdev)
@@ -33,7 +34,7 @@ index 6a5056e0ae77..6131aca79823 100644
  
  	if (netdev->wol_enabled)
  		return false;
-@@ -267,7 +267,8 @@ static bool mdio_bus_phy_may_suspend(struct phy_device *phydev)
+@@ -266,7 +266,8 @@ static bool mdio_bus_phy_may_suspend(struct phy_device *phydev)
  	if (device_may_wakeup(&netdev->dev))
  		return false;
  
@@ -44,5 +45,5 @@ index 6a5056e0ae77..6131aca79823 100644
  
  static int mdio_bus_phy_suspend(struct device *dev)
 -- 
-2.17.1
+2.7.4
 

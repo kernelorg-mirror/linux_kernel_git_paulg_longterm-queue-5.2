@@ -1,4 +1,4 @@
-From 03891f820c2117b19e80b370281eb924a09cf79f Mon Sep 17 00:00:00 2001
+From 742ca0bb1568d60428ab9f6b7b75b60a6161173d Mon Sep 17 00:00:00 2001
 From: Raed Salem <raeds@mellanox.com>
 Date: Sun, 2 Feb 2020 13:19:34 +0200
 Subject: [PATCH] xfrm: handle NETDEV_UNREGISTER for xfrm device
@@ -14,12 +14,13 @@ Signed-off-by: Raed Salem <raeds@mellanox.com>
 Reviewed-by: Boris Pismenny <borisp@mellanox.com>
 Reviewed-by: Saeed Mahameed <saeedm@mellanox.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_device.c b/net/xfrm/xfrm_device.c
-index 50f567a88f45..3231ec628544 100644
+index ff654306d836..7967150c5b7e 100644
 --- a/net/xfrm/xfrm_device.c
 +++ b/net/xfrm/xfrm_device.c
-@@ -383,6 +383,7 @@ static int xfrm_dev_event(struct notifier_block *this, unsigned long event, void
+@@ -391,6 +391,7 @@ static int xfrm_dev_event(struct notifier_block *this, unsigned long event, void
  		return xfrm_dev_feat_change(dev);
  
  	case NETDEV_DOWN:

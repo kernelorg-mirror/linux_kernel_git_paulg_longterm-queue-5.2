@@ -1,4 +1,4 @@
-From 8262e6f9b1034ede34548a04dec4c302d92c9497 Mon Sep 17 00:00:00 2001
+From 2af8c1828290a16b9bf6ac646a3d943395ae9459 Mon Sep 17 00:00:00 2001
 From: Marek Vasut <marex@denx.de>
 Date: Wed, 25 Mar 2020 15:25:47 +0100
 Subject: [PATCH] net: ks8851-ml: Fix IO operations, again
@@ -27,9 +27,10 @@ Cc: Lukas Wunner <lukas@wunner.de>
 Cc: Petr Stetiar <ynezz@true.cz>
 Cc: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/micrel/ks8851_mll.c b/drivers/net/ethernet/micrel/ks8851_mll.c
-index 58579baf3f7a..45cc840d8e2e 100644
+index c08e8e154d9c..de690d420689 100644
 --- a/drivers/net/ethernet/micrel/ks8851_mll.c
 +++ b/drivers/net/ethernet/micrel/ks8851_mll.c
 @@ -157,6 +157,50 @@ static int msg_enable;
@@ -119,7 +120,7 @@ index 58579baf3f7a..45cc840d8e2e 100644
  }
  
  static void ks_disable_int(struct ks_net *ks)
-@@ -1218,6 +1262,10 @@ static int ks8851_probe(struct platform_device *pdev)
+@@ -1221,6 +1265,10 @@ static int ks8851_probe(struct platform_device *pdev)
  		goto err_free;
  	}
  

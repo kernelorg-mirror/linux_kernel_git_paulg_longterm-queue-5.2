@@ -1,4 +1,4 @@
-From 2e5383d7904e60529136727e49629a82058a5607 Mon Sep 17 00:00:00 2001
+From 371d42779e2daa45d38851b0428409c7a0aba627 Mon Sep 17 00:00:00 2001
 From: Tycho Andersen <tycho@tycho.ws>
 Date: Wed, 19 Feb 2020 12:01:29 -0700
 Subject: [PATCH] cgroup1: don't call release_agent when it is ""
@@ -18,12 +18,13 @@ Let's avoid this by not invoking the release_agent when it is "".
 
 Signed-off-by: Tycho Andersen <tycho@tycho.ws>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/cgroup-v1.c b/kernel/cgroup/cgroup-v1.c
-index 9a6f060cbf51..f2d7cea86ffe 100644
+index 5d601e72b8f7..9dc41608b013 100644
 --- a/kernel/cgroup/cgroup-v1.c
 +++ b/kernel/cgroup/cgroup-v1.c
-@@ -783,7 +783,7 @@ void cgroup1_release_agent(struct work_struct *work)
+@@ -803,7 +803,7 @@ void cgroup1_release_agent(struct work_struct *work)
  
  	pathbuf = kmalloc(PATH_MAX, GFP_KERNEL);
  	agentbuf = kstrdup(cgrp->root->release_agent_path, GFP_KERNEL);

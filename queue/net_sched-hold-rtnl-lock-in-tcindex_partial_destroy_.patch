@@ -1,4 +1,4 @@
-From b1be2e8cd290f620777bfdb8aa00890cd2fa02b5 Mon Sep 17 00:00:00 2001
+From 9764b843343cb483e255a8730e37456dba734ad0 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 11 Mar 2020 22:42:27 -0700
 Subject: [PATCH] net_sched: hold rtnl lock in tcindex_partial_destroy_work()
@@ -27,9 +27,10 @@ Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/cls_tcindex.c b/net/sched/cls_tcindex.c
-index 09b7dc5fe7e0..f2cb24b6f0cf 100644
+index ab95bbe20e3d..9904299424a1 100644
 --- a/net/sched/cls_tcindex.c
 +++ b/net/sched/cls_tcindex.c
 @@ -261,8 +261,10 @@ static void tcindex_partial_destroy_work(struct work_struct *work)

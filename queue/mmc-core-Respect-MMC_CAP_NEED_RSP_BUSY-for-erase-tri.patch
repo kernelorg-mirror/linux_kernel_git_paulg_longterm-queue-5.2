@@ -1,4 +1,4 @@
-From 43cc64e5221cc6741252b64bc4531dd1eefb733d Mon Sep 17 00:00:00 2001
+From cd0926d19581f70d537c52f0a4532374a90a05c9 Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Tue, 10 Mar 2020 14:43:00 +0100
 Subject: [PATCH] mmc: core: Respect MMC_CAP_NEED_RSP_BUSY for
@@ -23,12 +23,13 @@ Tested-by: Sowjanya Komatineni <skomatineni@nvidia.com>
 Tested-by: Faiz Abbas <faiz_abbas@ti.com>
 Tested-By: Peter Geis <pgwipeout@gmail.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/core.c b/drivers/mmc/core/core.c
-index aa54d359dab7..a971c4bcc442 100644
+index 221127324709..6db0efde7429 100644
 --- a/drivers/mmc/core/core.c
 +++ b/drivers/mmc/core/core.c
-@@ -1732,8 +1732,11 @@ static int mmc_do_erase(struct mmc_card *card, unsigned int from,
+@@ -1733,8 +1733,11 @@ static int mmc_do_erase(struct mmc_card *card, unsigned int from,
  	 * the erase operation does not exceed the max_busy_timeout, we should
  	 * use R1B response. Or we need to prevent the host from doing hw busy
  	 * detection, which is done by converting to a R1 response instead.

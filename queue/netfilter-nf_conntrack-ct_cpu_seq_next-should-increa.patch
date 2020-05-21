@@ -1,4 +1,4 @@
-From dc15af8e9dbd039ebb06336597d2c491ef46ab74 Mon Sep 17 00:00:00 2001
+From f4060b9c7c6e4d5cc2e61eac48f5e10902e4e339 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Tue, 25 Feb 2020 10:05:47 +0300
 Subject: [PATCH] netfilter: nf_conntrack: ct_cpu_seq_next should increase
@@ -15,9 +15,10 @@ Fixes: 1f4aace60b0e ("fs/seq_file.c: simplify seq_file iteration code ...")
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=206283
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_conntrack_standalone.c b/net/netfilter/nf_conntrack_standalone.c
-index 410809c669e1..4912069627b6 100644
+index 0006503d2da9..199e00cc6ec3 100644
 --- a/net/netfilter/nf_conntrack_standalone.c
 +++ b/net/netfilter/nf_conntrack_standalone.c
 @@ -411,7 +411,7 @@ static void *ct_cpu_seq_next(struct seq_file *seq, void *v, loff_t *pos)
@@ -30,5 +31,5 @@ index 410809c669e1..4912069627b6 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

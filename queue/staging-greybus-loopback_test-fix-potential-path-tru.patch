@@ -1,4 +1,4 @@
-From ae62cf5eb2792d9a818c2d93728ed92119357017 Mon Sep 17 00:00:00 2001
+From b8c161bce9fee0a1db0239b7f2432470fb4b655d Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 12 Mar 2020 12:01:51 +0100
 Subject: [PATCH] staging: greybus: loopback_test: fix potential path
@@ -30,12 +30,13 @@ Fixes: 6b0658f68786 ("greybus: tools: Add tools directory to greybus repo and ad
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Link: https://lore.kernel.org/r/20200312110151.22028-4-johan@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/greybus/tools/loopback_test.c b/drivers/staging/greybus/tools/loopback_test.c
-index d38bb4fbd6b9..69c6dce9be31 100644
+index ff8234198e7b..dac5129e76f1 100644
 --- a/drivers/staging/greybus/tools/loopback_test.c
 +++ b/drivers/staging/greybus/tools/loopback_test.c
-@@ -19,6 +19,7 @@
+@@ -21,6 +21,7 @@
  #include <signal.h>
  
  #define MAX_NUM_DEVICES 10
@@ -43,7 +44,7 @@ index d38bb4fbd6b9..69c6dce9be31 100644
  #define MAX_SYSFS_PATH	0x200
  #define CSV_MAX_LINE	0x1000
  #define SYSFS_MAX_INT	0x20
-@@ -67,7 +68,7 @@ struct loopback_results {
+@@ -69,7 +70,7 @@ struct loopback_results {
  };
  
  struct loopback_device {
@@ -52,7 +53,7 @@ index d38bb4fbd6b9..69c6dce9be31 100644
  	char sysfs_entry[MAX_SYSFS_PATH];
  	char debugfs_entry[MAX_SYSFS_PATH];
  	struct loopback_results results;
-@@ -93,8 +94,8 @@ struct loopback_test {
+@@ -95,8 +96,8 @@ struct loopback_test {
  	int stop_all;
  	int poll_count;
  	char test_name[MAX_STR_LEN];
@@ -63,7 +64,7 @@ index d38bb4fbd6b9..69c6dce9be31 100644
  	struct timespec poll_timeout;
  	struct loopback_device devices[MAX_NUM_DEVICES];
  	struct loopback_results aggregate_results;
-@@ -907,10 +908,10 @@ int main(int argc, char *argv[])
+@@ -915,10 +916,10 @@ int main(int argc, char *argv[])
  			t.iteration_max = atoi(optarg);
  			break;
  		case 'S':
@@ -76,7 +77,7 @@ index d38bb4fbd6b9..69c6dce9be31 100644
  			break;
  		case 'm':
  			t.mask = atol(optarg);
-@@ -961,10 +962,10 @@ int main(int argc, char *argv[])
+@@ -969,10 +970,10 @@ int main(int argc, char *argv[])
  	}
  
  	if (!strcmp(t.sysfs_prefix, ""))
@@ -90,5 +91,5 @@ index d38bb4fbd6b9..69c6dce9be31 100644
  	ret = find_loopback_devices(&t);
  	if (ret)
 -- 
-2.17.1
+2.7.4
 

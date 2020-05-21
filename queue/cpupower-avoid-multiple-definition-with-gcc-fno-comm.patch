@@ -1,4 +1,4 @@
-From 2de7fb60a4740135e03cf55c1982e393ccb87b6b Mon Sep 17 00:00:00 2001
+From 4ca38978cc373c7dd05ef6d754608be27cbee2db Mon Sep 17 00:00:00 2001
 From: Mike Gilbert <floppym@gentoo.org>
 Date: Wed, 26 Feb 2020 14:33:59 -0500
 Subject: [PATCH] cpupower: avoid multiple definition with gcc -fno-common
@@ -23,9 +23,10 @@ The -fno-common option will be enabled by default in GCC 10.
 Bug: https://bugs.gentoo.org/707462
 Signed-off-by: Mike Gilbert <floppym@gentoo.org>
 Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/power/cpupower/utils/idle_monitor/amd_fam14h_idle.c b/tools/power/cpupower/utils/idle_monitor/amd_fam14h_idle.c
-index 33dc34db4f3c..20f46348271b 100644
+index 3f893b99b337..555cb338a71a 100644
 --- a/tools/power/cpupower/utils/idle_monitor/amd_fam14h_idle.c
 +++ b/tools/power/cpupower/utils/idle_monitor/amd_fam14h_idle.c
 @@ -82,7 +82,7 @@ static struct pci_access *pci_acc;
@@ -38,7 +39,7 @@ index 33dc34db4f3c..20f46348271b 100644
  
  #ifdef DEBUG
 diff --git a/tools/power/cpupower/utils/idle_monitor/cpuidle_sysfs.c b/tools/power/cpupower/utils/idle_monitor/cpuidle_sysfs.c
-index 3c4cee160b0e..a65f7d011513 100644
+index f634aeb65c5f..7fb4f7a291ad 100644
 --- a/tools/power/cpupower/utils/idle_monitor/cpuidle_sysfs.c
 +++ b/tools/power/cpupower/utils/idle_monitor/cpuidle_sysfs.c
 @@ -19,7 +19,7 @@ struct cpuidle_monitor cpuidle_sysfs_monitor;
@@ -51,7 +52,7 @@ index 3c4cee160b0e..a65f7d011513 100644
  
  static int cpuidle_get_count_percent(unsigned int id, double *percent,
 diff --git a/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.c b/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.c
-index 6d44fec55ad5..7c77045fef52 100644
+index d3c3e6e7aa26..3d54fd433626 100644
 --- a/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.c
 +++ b/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.c
 @@ -27,6 +27,8 @@ struct cpuidle_monitor *all_monitors[] = {
@@ -64,7 +65,7 @@ index 6d44fec55ad5..7c77045fef52 100644
  static unsigned int avail_monitors;
  
 diff --git a/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.h b/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.h
-index 5b5eb1da0cce..c559d3115330 100644
+index a2d901d3bfaf..eafef38f1982 100644
 --- a/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.h
 +++ b/tools/power/cpupower/utils/idle_monitor/cpupower-monitor.h
 @@ -25,7 +25,7 @@

@@ -1,4 +1,4 @@
-From 611d779af7cad2b87487ff58e4931a90c20b113c Mon Sep 17 00:00:00 2001
+From efac2dc7567b2bdf94153c79815120eb8c355fb3 Mon Sep 17 00:00:00 2001
 From: Heiner Kallweit <hkallweit1@gmail.com>
 Date: Thu, 12 Mar 2020 22:25:20 +0100
 Subject: [PATCH] net: phy: fix MDIO bus PM PHY resuming
@@ -20,12 +20,13 @@ Tested-by: Geert Uytterhoeven <geert@linux-m68k.org>
 Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index c8b0c34030d3..28e3c5c0e3c3 100644
+index 9cf8284baf7e..862815495b20 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -286,6 +286,8 @@ static int mdio_bus_phy_suspend(struct device *dev)
+@@ -284,6 +284,8 @@ static int mdio_bus_phy_suspend(struct device *dev)
  	if (!mdio_bus_phy_may_suspend(phydev))
  		return 0;
  
@@ -34,7 +35,7 @@ index c8b0c34030d3..28e3c5c0e3c3 100644
  	return phy_suspend(phydev);
  }
  
-@@ -294,9 +296,11 @@ static int mdio_bus_phy_resume(struct device *dev)
+@@ -292,9 +294,11 @@ static int mdio_bus_phy_resume(struct device *dev)
  	struct phy_device *phydev = to_phy_device(dev);
  	int ret;
  
@@ -48,10 +49,10 @@ index c8b0c34030d3..28e3c5c0e3c3 100644
  	if (ret < 0)
  		return ret;
 diff --git a/include/linux/phy.h b/include/linux/phy.h
-index 22f5e763e894..452e8ba8665f 100644
+index 8e3c7d095944..9e13674fb566 100644
 --- a/include/linux/phy.h
 +++ b/include/linux/phy.h
-@@ -357,6 +357,7 @@ struct macsec_ops;
+@@ -336,6 +336,7 @@ struct phy_c45_device_ids {
   * is_gigabit_capable: Set to true if PHY supports 1000Mbps
   * has_fixups: Set to true if this phy has fixups/quirks.
   * suspended: Set to true if this phy has been suspended successfully.
@@ -59,7 +60,7 @@ index 22f5e763e894..452e8ba8665f 100644
   * sysfs_links: Internal boolean tracking sysfs symbolic links setup/removal.
   * loopback_enabled: Set true if this phy has been loopbacked successfully.
   * state: state of the PHY for management purposes
-@@ -396,6 +397,7 @@ struct phy_device {
+@@ -374,6 +375,7 @@ struct phy_device {
  	unsigned is_gigabit_capable:1;
  	unsigned has_fixups:1;
  	unsigned suspended:1;
@@ -68,5 +69,5 @@ index 22f5e763e894..452e8ba8665f 100644
  	unsigned loopback_enabled:1;
  
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 1b53734bd0b2feed8e7761771b2e76fc9126ea0c Mon Sep 17 00:00:00 2001
+From 2aca31e23f90adcb6e54cff43260298d06c5ae0b Mon Sep 17 00:00:00 2001
 From: Roman Penyaev <rpenyaev@suse.de>
 Date: Sat, 21 Mar 2020 18:22:30 -0700
 Subject: [PATCH] epoll: fix possible lost wakeup on epoll_ctl() path
@@ -46,12 +46,13 @@ Link: http://lkml.kernel.org/r/20200214170211.561524-1-rpenyaev@suse.de
 References: https://bugzilla.kernel.org/show_bug.cgi?id=205933
 Bisected-by: Max Neunhoeffer <max@arangodb.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/eventpoll.c b/fs/eventpoll.c
-index b041b66002db..eee3c92a9ebf 100644
+index 0f9c073d78d5..abe19510cd58 100644
 --- a/fs/eventpoll.c
 +++ b/fs/eventpoll.c
-@@ -1854,9 +1854,9 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1881,9 +1881,9 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  		waiter = true;
  		init_waitqueue_entry(&wait, current);
  
@@ -63,7 +64,7 @@ index b041b66002db..eee3c92a9ebf 100644
  	}
  
  	for (;;) {
-@@ -1904,9 +1904,9 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1931,9 +1931,9 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  		goto fetch_events;
  
  	if (waiter) {
@@ -76,5 +77,5 @@ index b041b66002db..eee3c92a9ebf 100644
  
  	return res;
 -- 
-2.17.1
+2.7.4
 

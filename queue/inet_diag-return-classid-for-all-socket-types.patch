@@ -1,4 +1,4 @@
-From 83f73c5bb7b9a9135173f0ba2b1aa00c06664ff9 Mon Sep 17 00:00:00 2001
+From 38f93ba70267de95bacdfd9c4fa659780033055a Mon Sep 17 00:00:00 2001
 From: Dmitry Yakunin <zeil@yandex-team.ru>
 Date: Thu, 5 Mar 2020 15:33:12 +0300
 Subject: [PATCH] inet_diag: return classid for all socket types
@@ -18,6 +18,7 @@ Fixes: 1ec17dbd90f8 ("inet_diag: fix reporting cgroup classid and fallback to pr
 Signed-off-by: Dmitry Yakunin <zeil@yandex-team.ru>
 Reviewed-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/inet_diag.h b/include/linux/inet_diag.h
 index 39faaaf843e1..c91cf2dee12a 100644
@@ -59,7 +60,7 @@ index 39faaaf843e1..c91cf2dee12a 100644
  			     struct inet_diag_msg *r, int ext,
  			     struct user_namespace *user_ns, bool net_admin);
 diff --git a/net/ipv4/inet_diag.c b/net/ipv4/inet_diag.c
-index f11e997e517b..8c8377568a78 100644
+index 96182ef71417..6b2230cfd942 100644
 --- a/net/ipv4/inet_diag.c
 +++ b/net/ipv4/inet_diag.c
 @@ -100,13 +100,9 @@ static size_t inet_sk_attr_size(struct sock *sk,
@@ -161,7 +162,7 @@ index 910555a4d9fe..dccd2286bc28 100644
  	if (!rep)
  		goto out;
 diff --git a/net/sctp/diag.c b/net/sctp/diag.c
-index 8a15146faaeb..1069d7af3672 100644
+index fc9a4c6629ce..160faa227ae8 100644
 --- a/net/sctp/diag.c
 +++ b/net/sctp/diag.c
 @@ -237,15 +237,11 @@ static size_t inet_assoc_attr_size(struct sctp_association *asoc)
@@ -183,5 +184,5 @@ index 8a15146faaeb..1069d7af3672 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

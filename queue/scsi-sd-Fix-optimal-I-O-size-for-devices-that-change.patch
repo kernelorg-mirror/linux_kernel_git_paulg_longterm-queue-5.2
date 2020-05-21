@@ -1,4 +1,4 @@
-From ea697a8bf5a4161e59806fab14f6e4a46dc7dcb0 Mon Sep 17 00:00:00 2001
+From a686cf8e06cc7d514700cda3ddb4c8a403e52cc7 Mon Sep 17 00:00:00 2001
 From: "Martin K. Petersen" <martin.petersen@oracle.com>
 Date: Tue, 24 Mar 2020 11:16:15 -0400
 Subject: [PATCH] scsi: sd: Fix optimal I/O size for devices that change
@@ -30,12 +30,13 @@ Cc: <stable@vger.kernel.org>
 Reported-by: Bernhard Sulzer <micraft.b@gmail.com>
 Tested-by: Bernhard Sulzer <micraft.b@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/sd.c b/drivers/scsi/sd.c
-index 8ca9299ffd36..2710a0e5ae6d 100644
+index 407d3ff73be4..d84dfa286d0a 100644
 --- a/drivers/scsi/sd.c
 +++ b/drivers/scsi/sd.c
-@@ -3169,9 +3169,11 @@ static int sd_revalidate_disk(struct gendisk *disk)
+@@ -3174,9 +3174,11 @@ static int sd_revalidate_disk(struct gendisk *disk)
  	if (sd_validate_opt_xfer_size(sdkp, dev_max)) {
  		q->limits.io_opt = logical_to_bytes(sdp, sdkp->opt_xfer_blocks);
  		rw_max = logical_to_sectors(sdp, sdkp->opt_xfer_blocks);

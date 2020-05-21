@@ -1,4 +1,4 @@
-From 31d9a1c524964bac77b7f9d0a1ac140dc6b57461 Mon Sep 17 00:00:00 2001
+From 10dca0a90e38ee8f17f99d36aff3fd5f4eaa760f Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Mon, 2 Mar 2020 21:05:17 -0800
 Subject: [PATCH] macsec: add missing attribute validation for port
@@ -11,12 +11,13 @@ to the netlink policy.
 Fixes: c09440f7dcb3 ("macsec: introduce IEEE 802.1AE driver")
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macsec.c b/drivers/net/macsec.c
-index 45bfd99f17fa..5af424eeea86 100644
+index 1ca6f20f7775..8d76f39e4d39 100644
 --- a/drivers/net/macsec.c
 +++ b/drivers/net/macsec.c
-@@ -3342,6 +3342,7 @@ static const struct device_type macsec_type = {
+@@ -2991,6 +2991,7 @@ static const struct device_type macsec_type = {
  
  static const struct nla_policy macsec_rtnl_policy[IFLA_MACSEC_MAX + 1] = {
  	[IFLA_MACSEC_SCI] = { .type = NLA_U64 },
@@ -25,5 +26,5 @@ index 45bfd99f17fa..5af424eeea86 100644
  	[IFLA_MACSEC_CIPHER_SUITE] = { .type = NLA_U64 },
  	[IFLA_MACSEC_WINDOW] = { .type = NLA_U32 },
 -- 
-2.17.1
+2.7.4
 

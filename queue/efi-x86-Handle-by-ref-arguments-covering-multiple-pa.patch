@@ -1,4 +1,4 @@
-From 8319e9d5ad98ffccd19f35664382c73cea216193 Mon Sep 17 00:00:00 2001
+From fb3557ba453bb5afc647a3f1f4f24162af9c3f10 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Fri, 21 Feb 2020 09:48:48 +0100
 Subject: [PATCH] efi/x86: Handle by-ref arguments covering multiple pages in
@@ -37,12 +37,13 @@ Cc: linux-efi@vger.kernel.org
 Cc: Ingo Molnar <mingo@kernel.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lore.kernel.org/r/20200221084849.26878-4-ardb@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/platform/efi/efi_64.c b/arch/x86/platform/efi/efi_64.c
-index ae398587f264..d19a2edd63cb 100644
+index 9a50b678d62a..32ba7d2d9ce1 100644
 --- a/arch/x86/platform/efi/efi_64.c
 +++ b/arch/x86/platform/efi/efi_64.c
-@@ -180,7 +180,7 @@ void efi_sync_low_kernel_mappings(void)
+@@ -316,7 +316,7 @@ void efi_sync_low_kernel_mappings(void)
  static inline phys_addr_t
  virt_to_phys_or_null_size(void *va, unsigned long size)
  {
@@ -51,7 +52,7 @@ index ae398587f264..d19a2edd63cb 100644
  
  	if (!va)
  		return 0;
-@@ -188,16 +188,13 @@ virt_to_phys_or_null_size(void *va, unsigned long size)
+@@ -324,16 +324,13 @@ virt_to_phys_or_null_size(void *va, unsigned long size)
  	if (virt_addr_valid(va))
  		return virt_to_phys(va);
  
@@ -73,7 +74,7 @@ index ae398587f264..d19a2edd63cb 100644
  }
  
  #define virt_to_phys_or_null(addr)				\
-@@ -615,8 +612,11 @@ efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
+@@ -808,8 +805,11 @@ efi_thunk_get_variable(efi_char16_t *name, efi_guid_t *vendor,
  	phys_attr = virt_to_phys_or_null(attr);
  	phys_data = virt_to_phys_or_null_size(data, *data_size);
  
@@ -87,7 +88,7 @@ index ae398587f264..d19a2edd63cb 100644
  
  	spin_unlock_irqrestore(&efi_runtime_lock, flags);
  
-@@ -641,9 +641,11 @@ efi_thunk_set_variable(efi_char16_t *name, efi_guid_t *vendor,
+@@ -835,9 +835,11 @@ efi_thunk_set_variable(efi_char16_t *name, efi_guid_t *vendor,
  	phys_vendor = virt_to_phys_or_null(vnd);
  	phys_data = virt_to_phys_or_null_size(data, data_size);
  
@@ -102,7 +103,7 @@ index ae398587f264..d19a2edd63cb 100644
  
  	spin_unlock_irqrestore(&efi_runtime_lock, flags);
  
-@@ -670,9 +672,11 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
+@@ -864,9 +866,11 @@ efi_thunk_set_variable_nonblocking(efi_char16_t *name, efi_guid_t *vendor,
  	phys_vendor = virt_to_phys_or_null(vnd);
  	phys_data = virt_to_phys_or_null_size(data, data_size);
  
@@ -117,7 +118,7 @@ index ae398587f264..d19a2edd63cb 100644
  
  	spin_unlock_irqrestore(&efi_runtime_lock, flags);
  
-@@ -698,8 +702,11 @@ efi_thunk_get_next_variable(unsigned long *name_size,
+@@ -892,8 +896,11 @@ efi_thunk_get_next_variable(unsigned long *name_size,
  	phys_vendor = virt_to_phys_or_null(vnd);
  	phys_name = virt_to_phys_or_null_size(name, *name_size);
  
@@ -132,5 +133,5 @@ index ae398587f264..d19a2edd63cb 100644
  	spin_unlock_irqrestore(&efi_runtime_lock, flags);
  
 -- 
-2.17.1
+2.7.4
 

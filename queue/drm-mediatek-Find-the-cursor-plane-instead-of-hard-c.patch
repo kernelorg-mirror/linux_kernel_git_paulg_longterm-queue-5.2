@@ -1,4 +1,4 @@
-From 318caac7c81cdf5806df30c3d72385659a5f0f53 Mon Sep 17 00:00:00 2001
+From 13b59443984f8e39a5666f854aef3a3c8bfd2c2f Mon Sep 17 00:00:00 2001
 From: Evan Benn <evanbenn@chromium.org>
 Date: Fri, 7 Feb 2020 15:23:51 +1100
 Subject: [PATCH] drm/mediatek: Find the cursor plane instead of hard coding it
@@ -11,12 +11,13 @@ Now search for them for passing to drm_crtc_init_with_planes
 Signed-off-by: Evan Benn <evanbenn@chromium.org>
 Reviewed-by: Sean Paul <seanpaul@chromium.org>
 Signed-off-by: CK Hu <ck.hu@mediatek.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-index 0dfcd1787e65..5ee74d7ce35c 100644
+index 86f055805b88..3e288935695e 100644
 --- a/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
 +++ b/drivers/gpu/drm/mediatek/mtk_drm_crtc.c
-@@ -636,10 +636,18 @@ static const struct drm_crtc_helper_funcs mtk_crtc_helper_funcs = {
+@@ -494,10 +494,18 @@ static const struct drm_crtc_helper_funcs mtk_crtc_helper_funcs = {
  
  static int mtk_drm_crtc_init(struct drm_device *drm,
  			     struct mtk_drm_crtc *mtk_crtc,
@@ -38,7 +39,7 @@ index 0dfcd1787e65..5ee74d7ce35c 100644
  
  	ret = drm_crtc_init_with_planes(drm, &mtk_crtc->base, primary, cursor,
  					&mtk_crtc_funcs, NULL);
-@@ -807,9 +815,7 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
+@@ -606,9 +614,7 @@ int mtk_drm_crtc_create(struct drm_device *drm_dev,
  			return ret;
  	}
  
@@ -50,5 +51,5 @@ index 0dfcd1787e65..5ee74d7ce35c 100644
  		return ret;
  
 -- 
-2.17.1
+2.7.4
 

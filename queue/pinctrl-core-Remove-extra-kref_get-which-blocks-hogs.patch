@@ -1,4 +1,4 @@
-From aafd56fc79041bf36f97712d4b35208cbe07db90 Mon Sep 17 00:00:00 2001
+From 01116bf5bc5dcfc020389a2d29926bda4a42d943 Mon Sep 17 00:00:00 2001
 From: Charles Keepax <ckeepax@opensource.cirrus.com>
 Date: Fri, 28 Feb 2020 15:41:42 +0000
 Subject: [PATCH] pinctrl: core: Remove extra kref_get which blocks hogs being
@@ -15,12 +15,13 @@ Fixes: 6118714275f0 ("pinctrl: core: Fix pinctrl_register_and_init() with pinctr
 Signed-off-by: Charles Keepax <ckeepax@opensource.cirrus.com>
 Link: https://lore.kernel.org/r/20200228154142.13860-1-ckeepax@opensource.cirrus.com
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/core.c b/drivers/pinctrl/core.c
-index 446d84fe0e31..f23c55e22195 100644
+index a64849a9d1b0..9807ff04c649 100644
 --- a/drivers/pinctrl/core.c
 +++ b/drivers/pinctrl/core.c
-@@ -2021,7 +2021,6 @@ static int pinctrl_claim_hogs(struct pinctrl_dev *pctldev)
+@@ -2007,7 +2007,6 @@ static int pinctrl_claim_hogs(struct pinctrl_dev *pctldev)
  		return PTR_ERR(pctldev->p);
  	}
  
@@ -29,5 +30,5 @@ index 446d84fe0e31..f23c55e22195 100644
  		pinctrl_lookup_state(pctldev->p, PINCTRL_STATE_DEFAULT);
  	if (IS_ERR(pctldev->hog_default)) {
 -- 
-2.17.1
+2.7.4
 

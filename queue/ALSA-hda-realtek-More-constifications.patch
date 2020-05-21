@@ -1,4 +1,4 @@
-From 6b0f95c49d890440c01a759c767dfe40e2acdbf2 Mon Sep 17 00:00:00 2001
+From 047a14bc22bd06b6dbad2ce63104c0b537615d3a Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Sun, 5 Jan 2020 15:47:18 +0100
 Subject: [PATCH] ALSA: hda/realtek - More constifications
@@ -11,12 +11,13 @@ Just for minor optimization and no functional changes.
 
 Link: https://lore.kernel.org/r/20200105144823.29547-4-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 76b603544f2a..73407b25a777 100644
+index 7957108e1e1a..32e2f41927a7 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -948,7 +948,7 @@ struct alc_codec_rename_pci_table {
+@@ -946,7 +946,7 @@ struct alc_codec_rename_pci_table {
  	const char *name;
  };
  
@@ -25,7 +26,7 @@ index 76b603544f2a..73407b25a777 100644
  	{ 0x10ec0221, 0xf00f, 0x1003, "ALC231" },
  	{ 0x10ec0269, 0xfff0, 0x3010, "ALC277" },
  	{ 0x10ec0269, 0xf0f0, 0x2010, "ALC259" },
-@@ -969,7 +969,7 @@ static struct alc_codec_rename_table rename_tbl[] = {
+@@ -967,7 +967,7 @@ static struct alc_codec_rename_table rename_tbl[] = {
  	{ } /* terminator */
  };
  
@@ -34,7 +35,7 @@ index 76b603544f2a..73407b25a777 100644
  	{ 0x10ec0280, 0x1028, 0, "ALC3220" },
  	{ 0x10ec0282, 0x1028, 0, "ALC3221" },
  	{ 0x10ec0283, 0x1028, 0, "ALC3223" },
-@@ -2995,7 +2995,7 @@ static void alc269_shutup(struct hda_codec *codec)
+@@ -2996,7 +2996,7 @@ static void alc269_shutup(struct hda_codec *codec)
  	alc_shutup_pins(codec);
  }
  
@@ -43,7 +44,7 @@ index 76b603544f2a..73407b25a777 100644
  	WRITE_COEF(0x03, 0x0002), /* Power Down Control */
  	UPDATE_COEF(0x05, 0xff3f, 0x0700), /* FIFO and filter clock */
  	WRITE_COEF(0x07, 0x0200), /* DMIC control */
-@@ -3107,7 +3107,7 @@ static void alc282_shutup(struct hda_codec *codec)
+@@ -3108,7 +3108,7 @@ static void alc282_shutup(struct hda_codec *codec)
  	alc_write_coef_idx(codec, 0x78, coef78);
  }
  
@@ -52,7 +53,7 @@ index 76b603544f2a..73407b25a777 100644
  	WRITE_COEF(0x03, 0x0002), /* Power Down Control */
  	UPDATE_COEF(0x05, 0xff3f, 0x0700), /* FIFO and filter clock */
  	WRITE_COEF(0x07, 0x0200), /* DMIC control */
-@@ -4183,7 +4183,7 @@ static void alc269_fixup_hp_line1_mic1_led(struct hda_codec *codec,
+@@ -4190,7 +4190,7 @@ static void alc269_fixup_hp_line1_mic1_led(struct hda_codec *codec,
  	}
  }
  
@@ -61,7 +62,7 @@ index 76b603544f2a..73407b25a777 100644
  	UPDATE_COEF(0x4a, 1<<8, 0),
  	UPDATE_COEFEX(0x57, 0x05, 1<<14, 0),
  	UPDATE_COEF(0x63, 3<<14, 3<<14),
-@@ -4196,7 +4196,7 @@ static struct coef_fw alc225_pre_hsmode[] = {
+@@ -4203,7 +4203,7 @@ static struct coef_fw alc225_pre_hsmode[] = {
  
  static void alc_headset_mode_unplugged(struct hda_codec *codec)
  {
@@ -70,7 +71,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x1b, 0x0c0b), /* LDO and MISC control */
  		WRITE_COEF(0x45, 0xd089), /* UAJ function set to menual mode */
  		UPDATE_COEFEX(0x57, 0x05, 1<<14, 0), /* Direct Drive HP Amp control(Set to verb control)*/
-@@ -4204,7 +4204,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4211,7 +4211,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  		WRITE_COEFEX(0x57, 0x03, 0x8aa6), /* Direct Drive HP Amp control */
  		{}
  	};
@@ -79,7 +80,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x1b, 0x0c4b), /* LDO and MISC control */
  		WRITE_COEF(0x45, 0xd089), /* UAJ function set to menual mode */
  		WRITE_COEF(0x06, 0x6104), /* Set MIC2 Vref gate with HP */
-@@ -4212,7 +4212,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4219,7 +4219,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  		UPDATE_COEFEX(0x57, 0x05, 1<<14, 0), /* Direct Drive HP Amp control(Set to verb control)*/
  		{}
  	};
@@ -88,7 +89,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x1b, 0x0c0b),
  		WRITE_COEF(0x45, 0xc429),
  		UPDATE_COEF(0x35, 0x4000, 0),
-@@ -4222,7 +4222,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4229,7 +4229,7 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  		WRITE_COEF(0x32, 0x42a3),
  		{}
  	};
@@ -97,7 +98,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x4f, 0xfcc0, 0xc400),
  		UPDATE_COEF(0x50, 0x2000, 0x2000),
  		UPDATE_COEF(0x56, 0x0006, 0x0006),
-@@ -4230,18 +4230,18 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4237,18 +4237,18 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  		UPDATE_COEF(0x67, 0x2000, 0),
  		{}
  	};
@@ -119,7 +120,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x10, 7<<8, 6<<8), /* SET Line1 JD to 0 */
  		UPDATE_COEFEX(0x57, 0x05, 1<<15|1<<13, 0x0), /* SET charge pump by verb */
  		UPDATE_COEFEX(0x57, 0x03, 1<<10, 1<<10), /* SET EN_OSW to 1 */
-@@ -4250,16 +4250,16 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4257,16 +4257,16 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  		UPDATE_COEF(0x4a, 0x000f, 0x000e), /* Combo Jack auto detect */
  		{}
  	};
@@ -139,7 +140,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x4a, 0x0100, 0),
  		UPDATE_COEFEX(0x57, 0x05, 0x4000, 0),
  		UPDATE_COEF(0x6b, 0xf000, 0x5000),
-@@ -4324,25 +4324,25 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
+@@ -4331,25 +4331,25 @@ static void alc_headset_mode_unplugged(struct hda_codec *codec)
  static void alc_headset_mode_mic_in(struct hda_codec *codec, hda_nid_t hp_pin,
  				    hda_nid_t mic_pin)
  {
@@ -169,7 +170,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x4f, 0x00c0, 0),
  		UPDATE_COEF(0x50, 0x2000, 0),
  		UPDATE_COEF(0x56, 0x0006, 0),
-@@ -4351,30 +4351,30 @@ static void alc_headset_mode_mic_in(struct hda_codec *codec, hda_nid_t hp_pin,
+@@ -4358,30 +4358,30 @@ static void alc_headset_mode_mic_in(struct hda_codec *codec, hda_nid_t hp_pin,
  		UPDATE_COEF(0x67, 0x2000, 0x2000),
  		{}
  	};
@@ -205,7 +206,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEFEX(0x57, 0x05, 0x4000, 0x4000),
  		UPDATE_COEF(0x4a, 0x0010, 0),
  		UPDATE_COEF(0x6b, 0xf000, 0),
-@@ -4460,7 +4460,7 @@ static void alc_headset_mode_mic_in(struct hda_codec *codec, hda_nid_t hp_pin,
+@@ -4467,7 +4467,7 @@ static void alc_headset_mode_mic_in(struct hda_codec *codec, hda_nid_t hp_pin,
  
  static void alc_headset_mode_default(struct hda_codec *codec)
  {
@@ -214,7 +215,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x45, 0x3f<<10, 0x30<<10),
  		UPDATE_COEF(0x45, 0x3f<<10, 0x31<<10),
  		UPDATE_COEF(0x49, 3<<8, 0<<8),
-@@ -4469,14 +4469,14 @@ static void alc_headset_mode_default(struct hda_codec *codec)
+@@ -4476,14 +4476,14 @@ static void alc_headset_mode_default(struct hda_codec *codec)
  		UPDATE_COEF(0x67, 0xf000, 0x3000),
  		{}
  	};
@@ -231,7 +232,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x45, 0xc489),
  		WRITE_COEFEX(0x57, 0x03, 0x0da3),
  		WRITE_COEF(0x49, 0x0049),
-@@ -4484,12 +4484,12 @@ static void alc_headset_mode_default(struct hda_codec *codec)
+@@ -4491,12 +4491,12 @@ static void alc_headset_mode_default(struct hda_codec *codec)
  		WRITE_COEF(0x06, 0x6100),
  		{}
  	};
@@ -246,7 +247,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x4f, 0xfcc0, 0xc400), /* Set to TRS type */
  		UPDATE_COEF(0x50, 0x2000, 0x2000),
  		UPDATE_COEF(0x56, 0x0006, 0x0006),
-@@ -4497,26 +4497,26 @@ static void alc_headset_mode_default(struct hda_codec *codec)
+@@ -4504,26 +4504,26 @@ static void alc_headset_mode_default(struct hda_codec *codec)
  		UPDATE_COEF(0x67, 0x2000, 0),
  		{}
  	};
@@ -277,7 +278,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x45, 0x4289),
  		UPDATE_COEF(0x4a, 0x0010, 0x0010),
  		UPDATE_COEF(0x6b, 0x0f00, 0),
-@@ -4579,53 +4579,53 @@ static void alc_headset_mode_ctia(struct hda_codec *codec)
+@@ -4586,53 +4586,53 @@ static void alc_headset_mode_ctia(struct hda_codec *codec)
  {
  	int val;
  
@@ -340,7 +341,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x45, 0x3f<<10, 0x35<<10),
  		UPDATE_COEF(0x63, 3<<14, 1<<14),
  		{}
-@@ -4697,48 +4697,48 @@ static void alc_headset_mode_ctia(struct hda_codec *codec)
+@@ -4704,48 +4704,48 @@ static void alc_headset_mode_ctia(struct hda_codec *codec)
  /* Nokia type */
  static void alc_headset_mode_omtp(struct hda_codec *codec)
  {
@@ -397,7 +398,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x45, 0x3f<<10, 0x39<<10),
  		UPDATE_COEF(0x63, 3<<14, 2<<14),
  		{}
-@@ -4798,17 +4798,17 @@ static void alc_determine_headset_type(struct hda_codec *codec)
+@@ -4805,17 +4805,17 @@ static void alc_determine_headset_type(struct hda_codec *codec)
  	int val;
  	bool is_ctia = false;
  	struct alc_spec *spec = codec->spec;
@@ -418,7 +419,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x50, 0x2000, 0x2000),
  		UPDATE_COEF(0x56, 0x0006, 0x0006),
  		UPDATE_COEF(0x66, 0x0008, 0),
-@@ -4816,19 +4816,19 @@ static void alc_determine_headset_type(struct hda_codec *codec)
+@@ -4823,19 +4823,19 @@ static void alc_determine_headset_type(struct hda_codec *codec)
  		UPDATE_COEF(0x19, 0x1300, 0x1300),
  		{}
  	};
@@ -441,7 +442,7 @@ index 76b603544f2a..73407b25a777 100644
  		UPDATE_COEF(0x4a, 0x0010, 0),
  		UPDATE_COEF(0x4a, 0x8000, 0),
  		WRITE_COEF(0x45, 0xd289),
-@@ -5115,7 +5115,7 @@ static void alc_fixup_headset_mode_no_hp_mic(struct hda_codec *codec,
+@@ -5122,7 +5122,7 @@ static void alc_fixup_headset_mode_no_hp_mic(struct hda_codec *codec,
  static void alc255_set_default_jack_type(struct hda_codec *codec)
  {
  	/* Set to iphone type */
@@ -450,7 +451,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x1b, 0x880b),
  		WRITE_COEF(0x45, 0xd089),
  		WRITE_COEF(0x1b, 0x080b),
-@@ -5123,7 +5123,7 @@ static void alc255_set_default_jack_type(struct hda_codec *codec)
+@@ -5130,7 +5130,7 @@ static void alc255_set_default_jack_type(struct hda_codec *codec)
  		WRITE_COEF(0x1b, 0x0c0b),
  		{}
  	};
@@ -459,7 +460,7 @@ index 76b603544f2a..73407b25a777 100644
  		WRITE_COEF(0x1b, 0x884b),
  		WRITE_COEF(0x45, 0xd089),
  		WRITE_COEF(0x1b, 0x084b),
-@@ -8482,7 +8482,7 @@ static void alc662_fixup_aspire_ethos_hp(struct hda_codec *codec,
+@@ -8463,7 +8463,7 @@ static void alc662_fixup_usi_headset_mic(struct hda_codec *codec,
  	}
  }
  
@@ -469,5 +470,5 @@ index 76b603544f2a..73407b25a777 100644
  	WRITE_COEF(0x04, 0x0180), WRITE_COEF(0x06,    0x0), WRITE_COEF(0x07, 0x0f80),
  	WRITE_COEF(0x08, 0x0031), WRITE_COEF(0x0a, 0x0060), WRITE_COEF(0x0b,    0x0),
 -- 
-2.17.1
+2.7.4
 

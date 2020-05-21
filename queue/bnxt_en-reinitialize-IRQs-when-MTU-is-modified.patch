@@ -1,4 +1,4 @@
-From a9b952d267e59a3b405e644930f46d252cea7122 Mon Sep 17 00:00:00 2001
+From 5857a72b4b2342389efb97cdab5c62dec9673995 Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Sun, 1 Mar 2020 22:07:17 -0500
 Subject: [PATCH] bnxt_en: reinitialize IRQs when MTU is modified
@@ -18,12 +18,13 @@ Fixes: c0c050c58d84 ("bnxt_en: New Broadcom ethernet driver.")
 Signed-off-by: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index f9a8151f092c..c5c8effc0139 100644
+index 8535d6f54516..363129baf72f 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -10982,13 +10982,13 @@ static int bnxt_change_mtu(struct net_device *dev, int new_mtu)
+@@ -9797,13 +9797,13 @@ static int bnxt_change_mtu(struct net_device *dev, int new_mtu)
  	struct bnxt *bp = netdev_priv(dev);
  
  	if (netif_running(dev))
@@ -40,5 +41,5 @@ index f9a8151f092c..c5c8effc0139 100644
  	return 0;
  }
 -- 
-2.17.1
+2.7.4
 

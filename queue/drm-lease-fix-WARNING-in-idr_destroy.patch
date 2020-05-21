@@ -1,4 +1,4 @@
-From b216a8e7908cd750550c0480cf7d2b3a37f06954 Mon Sep 17 00:00:00 2001
+From 381f8897a2d43dd0c9f60eabb6f5cf567e0d4a68 Mon Sep 17 00:00:00 2001
 From: Qiujun Huang <hqjagain@gmail.com>
 Date: Wed, 18 Mar 2020 15:53:50 +0800
 Subject: [PATCH] drm/lease: fix WARNING in idr_destroy
@@ -19,12 +19,13 @@ Signed-off-by: Qiujun Huang <hqjagain@gmail.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/1584518030-4173-1-git-send-email-hqjagain@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_lease.c b/drivers/gpu/drm/drm_lease.c
-index b481cafdde28..825abe38201a 100644
+index e8a5e3b13b2a..f668238e47bf 100644
 --- a/drivers/gpu/drm/drm_lease.c
 +++ b/drivers/gpu/drm/drm_lease.c
-@@ -542,10 +542,12 @@ int drm_mode_create_lease_ioctl(struct drm_device *dev,
+@@ -537,10 +537,12 @@ int drm_mode_create_lease_ioctl(struct drm_device *dev,
  	}
  
  	DRM_DEBUG_LEASE("Creating lease\n");
@@ -37,7 +38,7 @@ index b481cafdde28..825abe38201a 100644
  		goto out_leases;
  	}
  
-@@ -580,7 +582,6 @@ int drm_mode_create_lease_ioctl(struct drm_device *dev,
+@@ -575,7 +577,6 @@ int drm_mode_create_lease_ioctl(struct drm_device *dev,
  
  out_leases:
  	put_unused_fd(fd);
@@ -46,5 +47,5 @@ index b481cafdde28..825abe38201a 100644
  	DRM_DEBUG_LEASE("drm_mode_create_lease_ioctl failed: %d\n", ret);
  	return ret;
 -- 
-2.17.1
+2.7.4
 

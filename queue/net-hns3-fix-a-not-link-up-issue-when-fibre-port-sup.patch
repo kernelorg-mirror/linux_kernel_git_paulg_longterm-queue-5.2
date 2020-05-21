@@ -1,4 +1,4 @@
-From 68e1006f618e509fc7869259fe83ceec4a95dac3 Mon Sep 17 00:00:00 2001
+From 38fcd14a27f160cf88a46c03c5c486585485034d Mon Sep 17 00:00:00 2001
 From: Jian Shen <shenjian15@huawei.com>
 Date: Thu, 5 Mar 2020 09:47:53 +0800
 Subject: [PATCH] net: hns3: fix a not link up issue when fibre port supports
@@ -27,12 +27,13 @@ Fixes: 22f48e24a23d ("net: hns3: add autoneg and change speed support for fibre 
 Signed-off-by: Jian Shen <shenjian15@huawei.com>
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-index 492bc9446463..acf0c29fcbcd 100644
+index c8662ec9362d..e0dfaee38683 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-@@ -2446,10 +2446,12 @@ static int hclge_cfg_mac_speed_dup_hw(struct hclge_dev *hdev, int speed,
+@@ -2244,10 +2244,12 @@ static int hclge_cfg_mac_speed_dup_hw(struct hclge_dev *hdev, int speed,
  
  int hclge_cfg_mac_speed_dup(struct hclge_dev *hdev, int speed, u8 duplex)
  {
@@ -47,5 +48,5 @@ index 492bc9446463..acf0c29fcbcd 100644
  
  	ret = hclge_cfg_mac_speed_dup_hw(hdev, speed, duplex);
 -- 
-2.17.1
+2.7.4
 

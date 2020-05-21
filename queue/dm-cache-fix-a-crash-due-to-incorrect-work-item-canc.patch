@@ -1,4 +1,4 @@
-From 7cdf6a0aae1cccf5167f3f04ecddcf648b78e289 Mon Sep 17 00:00:00 2001
+From 82aad788136923c4eeb55e0df73a598d2a3a9cb8 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 19 Feb 2020 10:25:45 -0500
 Subject: [PATCH] dm cache: fix a crash due to incorrect work item cancelling
@@ -28,12 +28,13 @@ Fixes: c6b4fcbad044 ("dm: add cache target")
 Cc: stable@vger.kernel.org # v3.9
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-cache-target.c b/drivers/md/dm-cache-target.c
-index 2d32821b3a5b..f4be63671233 100644
+index 8346e6d1816c..f595e9867cbe 100644
 --- a/drivers/md/dm-cache-target.c
 +++ b/drivers/md/dm-cache-target.c
-@@ -2846,8 +2846,8 @@ static void cache_postsuspend(struct dm_target *ti)
+@@ -2867,8 +2867,8 @@ static void cache_postsuspend(struct dm_target *ti)
  	prevent_background_work(cache);
  	BUG_ON(atomic_read(&cache->nr_io_migrations));
  
@@ -45,5 +46,5 @@ index 2d32821b3a5b..f4be63671233 100644
  
  	/*
 -- 
-2.17.1
+2.7.4
 

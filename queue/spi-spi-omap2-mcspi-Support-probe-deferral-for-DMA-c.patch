@@ -1,4 +1,4 @@
-From 32f2fc5dc3992b4b60cc6b1a6a31be605cc9c3a2 Mon Sep 17 00:00:00 2001
+From 353b17ed706839014bbe40b10a82c5482172d65e Mon Sep 17 00:00:00 2001
 From: Vignesh Raghavendra <vigneshr@ti.com>
 Date: Tue, 4 Feb 2020 18:18:16 +0530
 Subject: [PATCH] spi: spi-omap2-mcspi: Support probe deferral for DMA channels
@@ -13,12 +13,13 @@ propagating EPROBE_DEFER error code.
 Signed-off-by: Vignesh Raghavendra <vigneshr@ti.com>
 Link: https://lore.kernel.org/r/20200204124816.16735-3-vigneshr@ti.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-omap2-mcspi.c b/drivers/spi/spi-omap2-mcspi.c
-index e9bc9cf984d6..e9e256718ef4 100644
+index 848e03e5f42d..4433cb4de564 100644
 --- a/drivers/spi/spi-omap2-mcspi.c
 +++ b/drivers/spi/spi-omap2-mcspi.c
-@@ -975,20 +975,12 @@ static int omap2_mcspi_setup_transfer(struct spi_device *spi,
+@@ -985,20 +985,12 @@ static int omap2_mcspi_setup_transfer(struct spi_device *spi,
   * Note that we currently allow DMA only if we get a channel
   * for both rx and tx. Otherwise we'll do PIO for both rx and tx.
   */
@@ -42,7 +43,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  					     mcspi_dma->dma_rx_ch_name);
  	if (IS_ERR(mcspi_dma->dma_rx)) {
  		ret = PTR_ERR(mcspi_dma->dma_rx);
-@@ -996,7 +988,7 @@ static int omap2_mcspi_request_dma(struct spi_device *spi)
+@@ -1006,7 +998,7 @@ static int omap2_mcspi_request_dma(struct spi_device *spi)
  		goto no_dma;
  	}
  
@@ -51,7 +52,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  					     mcspi_dma->dma_tx_ch_name);
  	if (IS_ERR(mcspi_dma->dma_tx)) {
  		ret = PTR_ERR(mcspi_dma->dma_tx);
-@@ -1005,20 +997,40 @@ static int omap2_mcspi_request_dma(struct spi_device *spi)
+@@ -1015,20 +1007,40 @@ static int omap2_mcspi_request_dma(struct spi_device *spi)
  		mcspi_dma->dma_rx = NULL;
  	}
  
@@ -95,7 +96,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	if (!cs) {
  		cs = kzalloc(sizeof *cs, GFP_KERNEL);
  		if (!cs)
-@@ -1043,13 +1055,6 @@ static int omap2_mcspi_setup(struct spi_device *spi)
+@@ -1053,13 +1065,6 @@ static int omap2_mcspi_setup(struct spi_device *spi)
  		}
  	}
  
@@ -109,7 +110,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	ret = pm_runtime_get_sync(mcspi->dev);
  	if (ret < 0) {
  		pm_runtime_put_noidle(mcspi->dev);
-@@ -1066,12 +1071,8 @@ static int omap2_mcspi_setup(struct spi_device *spi)
+@@ -1076,12 +1081,8 @@ static int omap2_mcspi_setup(struct spi_device *spi)
  
  static void omap2_mcspi_cleanup(struct spi_device *spi)
  {
@@ -122,7 +123,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	if (spi->controller_state) {
  		/* Unlink controller state from context save list */
  		cs = spi->controller_state;
-@@ -1080,19 +1081,6 @@ static void omap2_mcspi_cleanup(struct spi_device *spi)
+@@ -1090,19 +1091,6 @@ static void omap2_mcspi_cleanup(struct spi_device *spi)
  		kfree(cs);
  	}
  
@@ -142,7 +143,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	if (gpio_is_valid(spi->cs_gpio))
  		gpio_free(spi->cs_gpio);
  }
-@@ -1303,6 +1291,9 @@ static bool omap2_mcspi_can_dma(struct spi_master *master,
+@@ -1313,6 +1301,9 @@ static bool omap2_mcspi_can_dma(struct spi_master *master,
  	if (spi_controller_is_slave(master))
  		return true;
  
@@ -152,7 +153,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	return (xfer->len >= DMA_MIN_BYTES);
  }
  
-@@ -1490,6 +1481,11 @@ static int omap2_mcspi_probe(struct platform_device *pdev)
+@@ -1475,6 +1466,11 @@ static int omap2_mcspi_probe(struct platform_device *pdev)
  	for (i = 0; i < master->num_chipselect; i++) {
  		sprintf(mcspi->dma_channels[i].dma_rx_ch_name, "rx%d", i);
  		sprintf(mcspi->dma_channels[i].dma_tx_ch_name, "tx%d", i);
@@ -164,7 +165,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	}
  
  	status = platform_get_irq(pdev, 0);
-@@ -1527,6 +1523,7 @@ static int omap2_mcspi_probe(struct platform_device *pdev)
+@@ -1512,6 +1508,7 @@ static int omap2_mcspi_probe(struct platform_device *pdev)
  	pm_runtime_put_sync(&pdev->dev);
  	pm_runtime_disable(&pdev->dev);
  free_master:
@@ -172,7 +173,7 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	spi_master_put(master);
  	return status;
  }
-@@ -1536,6 +1533,8 @@ static int omap2_mcspi_remove(struct platform_device *pdev)
+@@ -1521,6 +1518,8 @@ static int omap2_mcspi_remove(struct platform_device *pdev)
  	struct spi_master *master = platform_get_drvdata(pdev);
  	struct omap2_mcspi *mcspi = spi_master_get_devdata(master);
  
@@ -182,5 +183,5 @@ index e9bc9cf984d6..e9e256718ef4 100644
  	pm_runtime_put_sync(mcspi->dev);
  	pm_runtime_disable(&pdev->dev);
 -- 
-2.17.1
+2.7.4
 

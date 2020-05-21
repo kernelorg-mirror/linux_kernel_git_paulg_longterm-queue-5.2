@@ -1,4 +1,4 @@
-From e0d694d638dba768b47be31c22e1a9b4f862f561 Mon Sep 17 00:00:00 2001
+From a4357ff6f64eb0f122a11096c1548fce0904dc16 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 10 Oct 2019 20:17:42 -0700
 Subject: [PATCH] tcp: annotate tp->snd_nxt lockless reads
@@ -14,12 +14,13 @@ store-tearing.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 8e7c3f6801a9..e1d08f69fd39 100644
+index 2c57e0b79e1a..7882cfbf7e5b 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -1917,7 +1917,8 @@ static inline u32 tcp_notsent_lowat(const struct tcp_sock *tp)
+@@ -1885,7 +1885,8 @@ static inline u32 tcp_notsent_lowat(const struct tcp_sock *tp)
  static inline bool tcp_stream_memory_free(const struct sock *sk, int wake)
  {
  	const struct tcp_sock *tp = tcp_sk(sk);
@@ -30,7 +31,7 @@ index 8e7c3f6801a9..e1d08f69fd39 100644
  	return (notsent_bytes << wake) < tcp_notsent_lowat(tp);
  }
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 96dd65cbeb85..652568750cb1 100644
+index 5822b426c4d7..3ce531ba6f4f 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
 @@ -625,7 +625,8 @@ int tcp_ioctl(struct sock *sk, int cmd, unsigned long arg)
@@ -44,10 +45,10 @@ index 96dd65cbeb85..652568750cb1 100644
  	default:
  		return -ENOIOCTLCMD;
 diff --git a/net/ipv4/tcp_minisocks.c b/net/ipv4/tcp_minisocks.c
-index 339944690329..c802bc80c400 100644
+index 9a91d4dfe493..bf7b3c8e338c 100644
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
-@@ -482,8 +482,10 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
+@@ -480,8 +480,10 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
  	WRITE_ONCE(newtp->rcv_nxt, seq);
  	newtp->segs_in = 1;
  
@@ -61,7 +62,7 @@ index 339944690329..c802bc80c400 100644
  	INIT_LIST_HEAD(&newtp->tsq_node);
  	INIT_LIST_HEAD(&newtp->tsorted_sent_queue);
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index c17c2a78809d..a115a991dfb5 100644
+index f70920f5bb7f..ae3404704f7f 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
 @@ -67,7 +67,7 @@ static void tcp_event_new_data_sent(struct sock *sk, struct sk_buff *skb)
@@ -73,7 +74,7 @@ index c17c2a78809d..a115a991dfb5 100644
  
  	__skb_unlink(skb, &sk->sk_write_queue);
  	tcp_rbtree_insert(&sk->tcp_rtx_queue, skb);
-@@ -3142,7 +3142,7 @@ void tcp_send_fin(struct sock *sk)
+@@ -3129,7 +3129,7 @@ void tcp_send_fin(struct sock *sk)
  			 * if FIN had been sent. This is because retransmit path
  			 * does not change tp->snd_nxt.
  			 */
@@ -82,7 +83,7 @@ index c17c2a78809d..a115a991dfb5 100644
  			return;
  		}
  	} else {
-@@ -3426,7 +3426,7 @@ static void tcp_connect_init(struct sock *sk)
+@@ -3411,7 +3411,7 @@ static void tcp_connect_init(struct sock *sk)
  	tp->snd_una = tp->write_seq;
  	tp->snd_sml = tp->write_seq;
  	tp->snd_up = tp->write_seq;
@@ -91,7 +92,7 @@ index c17c2a78809d..a115a991dfb5 100644
  
  	if (likely(!tp->repair))
  		tp->rcv_nxt = 0;
-@@ -3586,11 +3586,11 @@ int tcp_connect(struct sock *sk)
+@@ -3571,11 +3571,11 @@ int tcp_connect(struct sock *sk)
  	/* We change tp->snd_nxt after the tcp_transmit_skb() call
  	 * in order to make this packet get counted in tcpOutSegs.
  	 */

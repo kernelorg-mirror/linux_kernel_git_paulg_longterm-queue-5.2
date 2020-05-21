@@ -1,4 +1,4 @@
-From 617940123e0140521f3080d2befc2bf55bcda094 Mon Sep 17 00:00:00 2001
+From e70dec1240dd7e3c0b88fb5aba5846f9e383ac9b Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Tue, 3 Mar 2020 14:37:34 +0800
 Subject: [PATCH] net/ipv6: need update peer route when modify metric
@@ -27,12 +27,13 @@ Fixes: 8308f3ff1753 ("net/ipv6: Add support for specifying metric of connected r
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index 164c71c54b5c..4fb72028ca45 100644
+index a6fc3095e936..94a4ea47f366 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
-@@ -4586,12 +4586,14 @@ inet6_rtm_deladdr(struct sk_buff *skb, struct nlmsghdr *nlh,
+@@ -4588,12 +4588,14 @@ inet6_rtm_deladdr(struct sk_buff *skb, struct nlmsghdr *nlh,
  }
  
  static int modify_prefix_route(struct inet6_ifaddr *ifp,
@@ -49,7 +50,7 @@ index 164c71c54b5c..4fb72028ca45 100644
  					ifp->idev->dev, 0, RTF_DEFAULT, true);
  	if (!f6i)
  		return -ENOENT;
-@@ -4602,7 +4604,8 @@ static int modify_prefix_route(struct inet6_ifaddr *ifp,
+@@ -4604,7 +4606,8 @@ static int modify_prefix_route(struct inet6_ifaddr *ifp,
  		ip6_del_rt(dev_net(ifp->idev->dev), f6i);
  
  		/* add new one */
@@ -59,7 +60,7 @@ index 164c71c54b5c..4fb72028ca45 100644
  				      ifp->rt_priority, ifp->idev->dev,
  				      expires, flags, GFP_KERNEL);
  	} else {
-@@ -4678,7 +4681,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4680,7 +4683,7 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  		int rc = -ENOENT;
  
  		if (had_prefixroute)
@@ -68,7 +69,7 @@ index 164c71c54b5c..4fb72028ca45 100644
  
  		/* prefix route could have been deleted; if so restore it */
  		if (rc == -ENOENT) {
-@@ -4686,6 +4689,15 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
+@@ -4688,6 +4691,15 @@ static int inet6_addr_modify(struct inet6_ifaddr *ifp, struct ifa6_config *cfg)
  					      ifp->rt_priority, ifp->idev->dev,
  					      expires, flags, GFP_KERNEL);
  		}
@@ -85,5 +86,5 @@ index 164c71c54b5c..4fb72028ca45 100644
  		enum cleanup_prefix_rt_t action;
  		unsigned long rt_expires;
 -- 
-2.17.1
+2.7.4
 

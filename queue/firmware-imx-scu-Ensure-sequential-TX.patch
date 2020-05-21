@@ -1,4 +1,4 @@
-From 26d0fba29c96241de8a9d16f045b1de49875884c Mon Sep 17 00:00:00 2001
+From 8d53c3ebda7960a0115905fedf368c5ee536607f Mon Sep 17 00:00:00 2001
 From: Leonard Crestez <leonard.crestez@nxp.com>
 Date: Thu, 20 Feb 2020 18:10:01 +0200
 Subject: [PATCH] firmware: imx: scu: Ensure sequential TX
@@ -18,9 +18,10 @@ Cc: <stable@vger.kernel.org>
 Reviewed-by: Peng Fan <peng.fan@nxp.com>
 Reviewed-by:: Oleksij Rempel <o.rempel@pengutronix.de>
 Signed-off-by: Shawn Guo <shawnguo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/imx/imx-scu.c b/drivers/firmware/imx/imx-scu.c
-index 03b43b7a6d1d..f71eaa5bf52d 100644
+index 04a24a863d6e..35a5f8f8eea5 100644
 --- a/drivers/firmware/imx/imx-scu.c
 +++ b/drivers/firmware/imx/imx-scu.c
 @@ -29,6 +29,7 @@ struct imx_sc_chan {
@@ -46,7 +47,7 @@ index 03b43b7a6d1d..f71eaa5bf52d 100644
  static void imx_scu_rx_callback(struct mbox_client *c, void *msg)
  {
  	struct imx_sc_chan *sc_chan = container_of(c, struct imx_sc_chan, cl);
-@@ -149,6 +158,19 @@ static int imx_scu_ipc_write(struct imx_sc_ipc *sc_ipc, void *msg)
+@@ -143,6 +152,19 @@ static int imx_scu_ipc_write(struct imx_sc_ipc *sc_ipc, void *msg)
  
  	for (i = 0; i < hdr->size; i++) {
  		sc_chan = &sc_ipc->chans[i % 4];
@@ -66,7 +67,7 @@ index 03b43b7a6d1d..f71eaa5bf52d 100644
  		ret = mbox_send_message(sc_chan->ch, &data[i]);
  		if (ret < 0)
  			return ret;
-@@ -247,6 +269,11 @@ static int imx_scu_probe(struct platform_device *pdev)
+@@ -225,6 +247,11 @@ static int imx_scu_probe(struct platform_device *pdev)
  		cl->knows_txdone = true;
  		cl->rx_callback = imx_scu_rx_callback;
  
@@ -79,5 +80,5 @@ index 03b43b7a6d1d..f71eaa5bf52d 100644
  		sc_chan->idx = i % 4;
  		sc_chan->ch = mbox_request_channel_byname(cl, chan_name);
 -- 
-2.17.1
+2.7.4
 

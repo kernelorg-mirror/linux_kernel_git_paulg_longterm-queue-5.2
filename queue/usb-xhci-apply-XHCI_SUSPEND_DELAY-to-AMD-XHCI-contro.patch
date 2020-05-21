@@ -1,4 +1,4 @@
-From 16263abc12d09871156a1c8650fb651f0e552f5e Mon Sep 17 00:00:00 2001
+From 680b9bb243bbf56ead60a01325455e1eee666066 Mon Sep 17 00:00:00 2001
 From: Alberto Mattea <alberto@mattea.info>
 Date: Fri, 6 Mar 2020 17:08:58 +0200
 Subject: [PATCH] usb: xhci: apply XHCI_SUSPEND_DELAY to AMD XHCI controller
@@ -19,9 +19,10 @@ Signed-off-by: Alberto Mattea <alberto@mattea.info>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200306150858.21904-3-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-pci.c b/drivers/usb/host/xhci-pci.c
-index 5e9b537df631..1fddc41fa1f3 100644
+index cae9e45a2ded..2f67353d3cac 100644
 --- a/drivers/usb/host/xhci-pci.c
 +++ b/drivers/usb/host/xhci-pci.c
 @@ -136,7 +136,8 @@ static void xhci_pci_quirks(struct device *dev, struct xhci_hcd *xhci)
@@ -35,5 +36,5 @@ index 5e9b537df631..1fddc41fa1f3 100644
  		 pdev->device == 0x43bb))
  		xhci->quirks |= XHCI_SUSPEND_DELAY;
 -- 
-2.17.1
+2.7.4
 

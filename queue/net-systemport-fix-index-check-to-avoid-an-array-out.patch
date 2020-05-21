@@ -1,4 +1,4 @@
-From c0368595c1639947839c0db8294ee96aca0b3b86 Mon Sep 17 00:00:00 2001
+From 9b4db2713a0cabb9805c2e0770ac5e886e14d8cc Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 12 Mar 2020 15:04:30 +0000
 Subject: [PATCH] net: systemport: fix index check to avoid an array out of
@@ -13,12 +13,13 @@ RXCHK_BRCM_TAG_MAX.
 Fixes: bb9051a2b230 ("net: systemport: Add support for WAKE_FILTER")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bcmsysport.c b/drivers/net/ethernet/broadcom/bcmsysport.c
-index e0611cba87f9..15b31cddc054 100644
+index 16dfbd104925..58b207770d34 100644
 --- a/drivers/net/ethernet/broadcom/bcmsysport.c
 +++ b/drivers/net/ethernet/broadcom/bcmsysport.c
-@@ -2135,7 +2135,7 @@ static int bcm_sysport_rule_set(struct bcm_sysport_priv *priv,
+@@ -2136,7 +2136,7 @@ static int bcm_sysport_rule_set(struct bcm_sysport_priv *priv,
  		return -ENOSPC;
  
  	index = find_first_zero_bit(priv->filters, RXCHK_BRCM_TAG_MAX);
@@ -28,5 +29,5 @@ index e0611cba87f9..15b31cddc054 100644
  
  	/* Location is the classification ID, and index is the position
 -- 
-2.17.1
+2.7.4
 

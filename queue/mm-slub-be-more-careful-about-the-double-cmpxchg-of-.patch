@@ -1,4 +1,4 @@
-From 5076190daded2197f62fe92cf69674488be44175 Mon Sep 17 00:00:00 2001
+From d0d7cc7caa90de87ee98e2811027ef16be8a86c8 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Tue, 17 Mar 2020 11:04:09 -0700
 Subject: [PATCH] mm: slub: be more careful about the double cmpxchg of
@@ -25,12 +25,13 @@ used" rather than then try to be clever.
 
 Acked-by: Jann Horn <jannh@google.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index eae5bb47b22f..97580b41a24b 100644
+index 7a89fbb61e59..1d9edbb02ad1 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -2997,11 +2997,13 @@ static __always_inline void do_slab_free(struct kmem_cache *s,
+@@ -2967,11 +2967,13 @@ static __always_inline void do_slab_free(struct kmem_cache *s,
  	barrier();
  
  	if (likely(page == c->page)) {
@@ -47,5 +48,5 @@ index eae5bb47b22f..97580b41a24b 100644
  
  			note_cmpxchg_failure("slab_free", s, tid);
 -- 
-2.17.1
+2.7.4
 

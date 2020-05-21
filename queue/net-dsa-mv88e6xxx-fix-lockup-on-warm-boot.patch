@@ -1,4 +1,4 @@
-From 0395823b8d9a4d87bd1bf74359123461c2ae801b Mon Sep 17 00:00:00 2001
+From 0c30e56aca8110ba0017063f1d22358d74621a79 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Fri, 28 Feb 2020 19:39:41 +0000
 Subject: [PATCH] net: dsa: mv88e6xxx: fix lockup on warm boot
@@ -21,12 +21,13 @@ Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 [PG: use old mutex lock names - v5.2 doesn't have c9acece064e3.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/mv88e6xxx/global2.c b/drivers/net/dsa/mv88e6xxx/global2.c
-index 01503014b1ee..8fd483020c5b 100644
+index 1546171210a1..d70f08cfcaf8 100644
 --- a/drivers/net/dsa/mv88e6xxx/global2.c
 +++ b/drivers/net/dsa/mv88e6xxx/global2.c
-@@ -1099,6 +1099,13 @@ int mv88e6xxx_g2_irq_setup(struct mv88e6xxx_chip *chip)
+@@ -1043,6 +1043,13 @@ int mv88e6xxx_g2_irq_setup(struct mv88e6xxx_chip *chip)
  {
  	int err, irq, virq;
  
@@ -40,7 +41,7 @@ index 01503014b1ee..8fd483020c5b 100644
  	chip->g2_irq.domain = irq_domain_add_simple(
  		chip->dev->of_node, 16, 0, &mv88e6xxx_g2_irq_domain_ops, chip);
  	if (!chip->g2_irq.domain)
-@@ -1108,7 +1115,6 @@ int mv88e6xxx_g2_irq_setup(struct mv88e6xxx_chip *chip)
+@@ -1052,7 +1059,6 @@ int mv88e6xxx_g2_irq_setup(struct mv88e6xxx_chip *chip)
  		irq_create_mapping(chip->g2_irq.domain, irq);
  
  	chip->g2_irq.chip = mv88e6xxx_g2_irq_chip;
@@ -49,5 +50,5 @@ index 01503014b1ee..8fd483020c5b 100644
  	chip->device_irq = irq_find_mapping(chip->g1_irq.domain,
  					    MV88E6XXX_G1_STS_IRQ_DEVICE);
 -- 
-2.17.1
+2.7.4
 

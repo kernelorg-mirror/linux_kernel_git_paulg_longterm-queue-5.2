@@ -1,4 +1,4 @@
-From 0d6defc7e0e437a9fd53622f7fd85740f38d5693 Mon Sep 17 00:00:00 2001
+From 6dede358179e3026b2e0a6e7f18436136a25a32e Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Wed, 4 Mar 2020 11:24:06 +0100
 Subject: [PATCH] ASoC: stm32: sai: manage rebind issue
@@ -45,12 +45,13 @@ explicitly from SAI driver, to have the right sequence.
 Signed-off-by: Olivier Moysan <olivier.moysan@st.com>
 Message-Id: <20200304102406.8093-1-olivier.moysan@st.com>
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/stm/stm32_sai_sub.c b/sound/soc/stm/stm32_sai_sub.c
-index 30bcd5d3a32a..10eb4b8e8e7e 100644
+index 0174692b288e..b90a046b2bc6 100644
 --- a/sound/soc/stm/stm32_sai_sub.c
 +++ b/sound/soc/stm/stm32_sai_sub.c
-@@ -1543,20 +1543,20 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
+@@ -1540,20 +1540,20 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
  		return ret;
  	}
  
@@ -79,7 +80,7 @@ index 30bcd5d3a32a..10eb4b8e8e7e 100644
  	return 0;
  }
  
-@@ -1565,6 +1565,8 @@ static int stm32_sai_sub_remove(struct platform_device *pdev)
+@@ -1562,6 +1562,8 @@ static int stm32_sai_sub_remove(struct platform_device *pdev)
  	struct stm32_sai_sub_data *sai = dev_get_drvdata(&pdev->dev);
  
  	clk_unprepare(sai->pdata->pclk);
@@ -89,5 +90,5 @@ index 30bcd5d3a32a..10eb4b8e8e7e 100644
  	return 0;
  }
 -- 
-2.17.1
+2.7.4
 

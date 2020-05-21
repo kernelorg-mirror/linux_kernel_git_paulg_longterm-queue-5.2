@@ -1,4 +1,4 @@
-From ab02ad660586b94f5d08912a3952b939cf4c4430 Mon Sep 17 00:00:00 2001
+From 4bbc28a7aa01064e40380bd96baef8eee8f6ab69 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Mon, 2 Mar 2020 21:05:16 -0800
 Subject: [PATCH] can: add missing attribute validation for termination
@@ -12,12 +12,13 @@ Fixes: 12a6075cabc0 ("can: dev: add CAN interface termination API")
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Acked-by: Oliver Hartkopp <socketcan@hartkopp.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/can/dev.c b/drivers/net/can/dev.c
-index 6ee06a49fb4c..68834a2853c9 100644
+index 99fa712b48b3..0bceae971a35 100644
 --- a/drivers/net/can/dev.c
 +++ b/drivers/net/can/dev.c
-@@ -883,6 +883,7 @@ static const struct nla_policy can_policy[IFLA_CAN_MAX + 1] = {
+@@ -881,6 +881,7 @@ static const struct nla_policy can_policy[IFLA_CAN_MAX + 1] = {
  				= { .len = sizeof(struct can_bittiming) },
  	[IFLA_CAN_DATA_BITTIMING_CONST]
  				= { .len = sizeof(struct can_bittiming_const) },
@@ -26,5 +27,5 @@ index 6ee06a49fb4c..68834a2853c9 100644
  
  static int can_validate(struct nlattr *tb[], struct nlattr *data[],
 -- 
-2.17.1
+2.7.4
 

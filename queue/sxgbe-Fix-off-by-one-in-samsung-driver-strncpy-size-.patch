@@ -1,4 +1,4 @@
-From f3cc008bf6d59b8d93b4190e01d3e557b0040e15 Mon Sep 17 00:00:00 2001
+From 3663a26c838de7bdcbf5982d9e64a9dfef838563 Mon Sep 17 00:00:00 2001
 From: Dominik Czarnota <dominik.b.czarnota@gmail.com>
 Date: Mon, 9 Mar 2020 16:22:50 +0100
 Subject: [PATCH] sxgbe: Fix off by one in samsung driver strncpy size arg
@@ -19,12 +19,13 @@ module's cmdline parsing code.
 
 Signed-off-by: Dominik Czarnota <dominik.b.czarnota@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/samsung/sxgbe/sxgbe_main.c b/drivers/net/ethernet/samsung/sxgbe/sxgbe_main.c
-index c705743d69f7..2cc8184b7e6b 100644
+index c56fcbb37066..38767d797914 100644
 --- a/drivers/net/ethernet/samsung/sxgbe/sxgbe_main.c
 +++ b/drivers/net/ethernet/samsung/sxgbe/sxgbe_main.c
-@@ -2277,7 +2277,7 @@ static int __init sxgbe_cmdline_opt(char *str)
+@@ -2279,7 +2279,7 @@ static int __init sxgbe_cmdline_opt(char *str)
  	if (!str || !*str)
  		return -EINVAL;
  	while ((opt = strsep(&str, ",")) != NULL) {

@@ -1,4 +1,4 @@
-From bc87302a093f0eab45cd4e250c2021299f712ec6 Mon Sep 17 00:00:00 2001
+From cc2048caec312a9eaa45642ad4e39c3466f6f06a Mon Sep 17 00:00:00 2001
 From: OGAWA Hirofumi <hirofumi@mail.parknet.co.jp>
 Date: Thu, 5 Mar 2020 22:28:36 -0800
 Subject: [PATCH] fat: fix uninit-memory access for partial initialized inode
@@ -17,12 +17,13 @@ Signed-off-by: OGAWA Hirofumi <hirofumi@mail.parknet.co.jp>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/871rqnreqx.fsf@mail.parknet.co.jp
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/fat/inode.c b/fs/fat/inode.c
-index 594b05ae16c9..71946da84388 100644
+index 05689198f5af..c3de5c0c7e7b 100644
 --- a/fs/fat/inode.c
 +++ b/fs/fat/inode.c
-@@ -750,6 +750,13 @@ static struct inode *fat_alloc_inode(struct super_block *sb)
+@@ -744,6 +744,13 @@ static struct inode *fat_alloc_inode(struct super_block *sb)
  		return NULL;
  
  	init_rwsem(&ei->truncate_lock);
@@ -36,7 +37,7 @@ index 594b05ae16c9..71946da84388 100644
  	return &ei->vfs_inode;
  }
  
-@@ -1374,16 +1381,6 @@ static int parse_options(struct super_block *sb, char *options, int is_vfat,
+@@ -1368,16 +1375,6 @@ static int parse_options(struct super_block *sb, char *options, int is_vfat,
  	return 0;
  }
  
@@ -53,7 +54,7 @@ index 594b05ae16c9..71946da84388 100644
  static int fat_read_root(struct inode *inode)
  {
  	struct msdos_sb_info *sbi = MSDOS_SB(inode->i_sb);
-@@ -1844,13 +1841,11 @@ int fat_fill_super(struct super_block *sb, void *data, int silent, int isvfat,
+@@ -1831,13 +1828,11 @@ int fat_fill_super(struct super_block *sb, void *data, int silent, int isvfat,
  	fat_inode = new_inode(sb);
  	if (!fat_inode)
  		goto out_fail;
@@ -68,5 +69,5 @@ index 594b05ae16c9..71946da84388 100644
  	sbi->fsinfo_inode = fsinfo_inode;
  	insert_inode_hash(fsinfo_inode);
 -- 
-2.17.1
+2.7.4
 

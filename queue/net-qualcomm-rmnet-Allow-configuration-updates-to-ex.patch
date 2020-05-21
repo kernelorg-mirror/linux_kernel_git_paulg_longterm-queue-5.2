@@ -1,4 +1,4 @@
-From 2abb5792387eb188b12051337d5dcd2cba615cb0 Mon Sep 17 00:00:00 2001
+From 4b3c54733a351cc37831632bf089f91a55c91dcc Mon Sep 17 00:00:00 2001
 From: Subash Abhinov Kasiviswanathan <subashab@codeaurora.org>
 Date: Wed, 1 Apr 2020 15:23:55 -0600
 Subject: [PATCH] net: qualcomm: rmnet: Allow configuration updates to existing
@@ -15,12 +15,13 @@ Reported-and-tested-by: Alex Elder <elder@linaro.org>
 Signed-off-by: Sean Tranchetti <stranche@codeaurora.org>
 Signed-off-by: Subash Abhinov Kasiviswanathan <subashab@codeaurora.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
-index 1305522f72d6..40efe60eff8d 100644
+index fbf4cbcf1a65..02cdbb22d335 100644
 --- a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 +++ b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
-@@ -282,7 +282,6 @@ static int rmnet_changelink(struct net_device *dev, struct nlattr *tb[],
+@@ -279,7 +279,6 @@ static int rmnet_changelink(struct net_device *dev, struct nlattr *tb[],
  {
  	struct rmnet_priv *priv = netdev_priv(dev);
  	struct net_device *real_dev;
@@ -28,7 +29,7 @@ index 1305522f72d6..40efe60eff8d 100644
  	struct rmnet_port *port;
  	u16 mux_id;
  
-@@ -297,19 +296,27 @@ static int rmnet_changelink(struct net_device *dev, struct nlattr *tb[],
+@@ -294,19 +293,27 @@ static int rmnet_changelink(struct net_device *dev, struct nlattr *tb[],
  
  	if (data[IFLA_RMNET_MUX_ID]) {
  		mux_id = nla_get_u16(data[IFLA_RMNET_MUX_ID]);

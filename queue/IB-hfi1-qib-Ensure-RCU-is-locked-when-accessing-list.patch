@@ -1,4 +1,4 @@
-From 817a68a6584aa08e323c64283fec5ded7be84759 Mon Sep 17 00:00:00 2001
+From 296f982d3ee3410d261f37bfcccecf9f74bdd907 Mon Sep 17 00:00:00 2001
 From: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Date: Tue, 25 Feb 2020 14:54:45 -0500
 Subject: [PATCH] IB/hfi1, qib: Ensure RCU is locked when accessing list
@@ -19,9 +19,10 @@ Link: https://lore.kernel.org/r/20200225195445.140896.41873.stgit@awfm-01.aw.int
 Reviewed-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/verbs.c b/drivers/infiniband/hw/hfi1/verbs.c
-index 089e201d7550..2f6323ad9c59 100644
+index e02ee5af0303..53dd30fd2d56 100644
 --- a/drivers/infiniband/hw/hfi1/verbs.c
 +++ b/drivers/infiniband/hw/hfi1/verbs.c
 @@ -515,10 +515,11 @@ static inline void hfi1_handle_packet(struct hfi1_packet *packet,
@@ -46,7 +47,7 @@ index 089e201d7550..2f6323ad9c59 100644
  		 * Notify rvt_multicast_detach() if it is waiting for us
  		 * to finish.
 diff --git a/drivers/infiniband/hw/qib/qib_verbs.c b/drivers/infiniband/hw/qib/qib_verbs.c
-index 33778d451b82..5ef93f8f17a1 100644
+index 2c4e569ce438..12c8ec59e657 100644
 --- a/drivers/infiniband/hw/qib/qib_verbs.c
 +++ b/drivers/infiniband/hw/qib/qib_verbs.c
 @@ -329,8 +329,10 @@ void qib_ib_rcv(struct qib_ctxtdata *rcd, void *rhdr, void *data, u32 tlen)
@@ -61,5 +62,5 @@ index 33778d451b82..5ef93f8f17a1 100644
  		 * Notify rvt_multicast_detach() if it is waiting for us
  		 * to finish.
 -- 
-2.17.1
+2.7.4
 

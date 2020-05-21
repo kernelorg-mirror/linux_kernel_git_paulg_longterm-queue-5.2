@@ -1,4 +1,4 @@
-From 46b7edf1c7b7c91004c4db2c355cbd033f2385f9 Mon Sep 17 00:00:00 2001
+From 6876fae486d734646ffc83c1314ab1882f636972 Mon Sep 17 00:00:00 2001
 From: Tony Lindgren <tony@atomide.com>
 Date: Tue, 4 Feb 2020 07:36:02 -0800
 Subject: [PATCH] phy: mapphone-mdm6600: Fix write timeouts with shorter GPIO
@@ -22,9 +22,10 @@ Cc: Pavel Machek <pavel@ucw.cz>
 Cc: Sebastian Reichel <sre@kernel.org>
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/phy/motorola/phy-mapphone-mdm6600.c b/drivers/phy/motorola/phy-mapphone-mdm6600.c
-index f20524f0c21d..fd8ae972b396 100644
+index eba69ade899c..94a34cf75eb3 100644
 --- a/drivers/phy/motorola/phy-mapphone-mdm6600.c
 +++ b/drivers/phy/motorola/phy-mapphone-mdm6600.c
 @@ -20,6 +20,7 @@
@@ -35,7 +36,7 @@ index f20524f0c21d..fd8ae972b396 100644
  #define MDM6600_MODEM_IDLE_DELAY_MS	1000	/* modem after USB suspend */
  #define MDM6600_MODEM_WAKE_DELAY_MS	200	/* modem response after idle */
  
-@@ -496,8 +497,14 @@ static void phy_mdm6600_modem_wake(struct work_struct *work)
+@@ -510,8 +511,14 @@ static void phy_mdm6600_modem_wake(struct work_struct *work)
  
  	ddata = container_of(work, struct phy_mdm6600, modem_wake_work.work);
  	phy_mdm6600_wake_modem(ddata);
@@ -52,5 +53,5 @@ index f20524f0c21d..fd8ae972b396 100644
  
  static int __maybe_unused phy_mdm6600_runtime_suspend(struct device *dev)
 -- 
-2.17.1
+2.7.4
 

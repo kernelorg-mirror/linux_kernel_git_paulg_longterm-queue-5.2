@@ -1,4 +1,4 @@
-From 240c1948491b81cfe40f84ea040a8f2a4966f101 Mon Sep 17 00:00:00 2001
+From 851b4b90ed0a8c8a8f122226ba45339a9dedcaa8 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Tue, 10 Mar 2020 18:38:01 +0100
 Subject: [PATCH] s390/qeth: don't reset default_out_queue
@@ -19,12 +19,13 @@ device later re-gains support for multiple TX queues.
 Fixes: 73dc2daf110f ("s390/qeth: add TX multiqueue support for OSA devices")
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_core_main.c b/drivers/s390/net/qeth_core_main.c
-index 8ca85c8a01a1..2a05d13a0e79 100644
+index c45a93f8f595..8266f1962f30 100644
 --- a/drivers/s390/net/qeth_core_main.c
 +++ b/drivers/s390/net/qeth_core_main.c
-@@ -1204,7 +1204,6 @@ static int qeth_osa_set_output_queues(struct qeth_card *card, bool single)
+@@ -1305,7 +1305,6 @@ static int qeth_osa_set_output_queues(struct qeth_card *card, bool single)
  	if (count == 1)
  		dev_info(&card->gdev->dev, "Priority Queueing not supported\n");
  

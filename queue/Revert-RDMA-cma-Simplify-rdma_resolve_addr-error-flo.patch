@@ -1,4 +1,4 @@
-From e4103312d7b7afb8a3a7a842a33ef2b1856b2c0f Mon Sep 17 00:00:00 2001
+From 744ae30ab2e62f699b3057de69a3d303fdf13e73 Mon Sep 17 00:00:00 2001
 From: Parav Pandit <parav@mellanox.com>
 Date: Wed, 12 Feb 2020 09:26:29 +0200
 Subject: [PATCH] Revert "RDMA/cma: Simplify rdma_resolve_addr() error flow"
@@ -27,12 +27,13 @@ Link: https://lore.kernel.org/r/20200212072635.682689-4-leon@kernel.org
 Signed-off-by: Parav Pandit <parav@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/cma.c b/drivers/infiniband/core/cma.c
-index 72f032160c4b..2dec3a02ab9f 100644
+index 8e56a6d76f22..9b74619d741b 100644
 --- a/drivers/infiniband/core/cma.c
 +++ b/drivers/infiniband/core/cma.c
-@@ -3212,19 +3212,26 @@ int rdma_resolve_addr(struct rdma_cm_id *id, struct sockaddr *src_addr,
+@@ -3155,19 +3155,26 @@ int rdma_resolve_addr(struct rdma_cm_id *id, struct sockaddr *src_addr,
  	int ret;
  
  	id_priv = container_of(id, struct rdma_id_private, id);
@@ -64,5 +65,5 @@ index 72f032160c4b..2dec3a02ab9f 100644
  		ret = cma_resolve_loopback(id_priv);
  	} else {
 -- 
-2.17.1
+2.7.4
 

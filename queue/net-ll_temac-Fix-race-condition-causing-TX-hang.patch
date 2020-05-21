@@ -1,4 +1,4 @@
-From 84823ff80f7403752b59e00bb198724100dc611c Mon Sep 17 00:00:00 2001
+From 5aaba8503e49e51bc8bec760ee1903c01d568d66 Mon Sep 17 00:00:00 2001
 From: Esben Haabendal <esben@geanix.com>
 Date: Fri, 21 Feb 2020 07:47:21 +0100
 Subject: [PATCH] net: ll_temac: Fix race condition causing TX hang
@@ -20,12 +20,13 @@ commit 7de44285c1f6 ("net: axienet: Fix race condition causing TX hang").
 Fixes: 23ecc4bde21f ("net: ll_temac: fix checksum offload logic")
 Signed-off-by: Esben Haabendal <esben@geanix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/xilinx/ll_temac_main.c b/drivers/net/ethernet/xilinx/ll_temac_main.c
-index 6f11f52c9a9e..996004ef8bd4 100644
+index 14870d659f7d..2053001fc36e 100644
 --- a/drivers/net/ethernet/xilinx/ll_temac_main.c
 +++ b/drivers/net/ethernet/xilinx/ll_temac_main.c
-@@ -788,6 +788,9 @@ static void temac_start_xmit_done(struct net_device *ndev)
+@@ -704,6 +704,9 @@ static void temac_start_xmit_done(struct net_device *ndev)
  		stat = be32_to_cpu(cur_p->app0);
  	}
  
@@ -35,7 +36,7 @@ index 6f11f52c9a9e..996004ef8bd4 100644
  	netif_wake_queue(ndev);
  }
  
-@@ -830,9 +833,19 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
+@@ -746,9 +749,19 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
  	cur_p = &lp->tx_bd_v[lp->tx_bd_tail];
  
  	if (temac_check_tx_bd_space(lp, num_frag + 1)) {
@@ -59,5 +60,5 @@ index 6f11f52c9a9e..996004ef8bd4 100644
  
  	cur_p->app0 = 0;
 -- 
-2.17.1
+2.7.4
 

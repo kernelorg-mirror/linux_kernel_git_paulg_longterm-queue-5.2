@@ -1,4 +1,4 @@
-From 76e1ef1d81a4129d7e2fb8c48c83b166d1c8e040 Mon Sep 17 00:00:00 2001
+From 9293db289f064ec9ea50f5041cf382f50702b4ed Mon Sep 17 00:00:00 2001
 From: Eugeniu Rosca <erosca@de.adit-jv.com>
 Date: Fri, 15 May 2020 00:02:46 +0200
 Subject: [PATCH] usb: core: hub: limit HUB_QUIRK_DISABLE_AUTOSUSPEND to
@@ -41,12 +41,13 @@ Signed-off-by: Eugeniu Rosca <erosca@de.adit-jv.com>
 Tested-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Link: https://lore.kernel.org/r/20200514220246.13290-1-erosca@de.adit-jv.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 2b6565c06c23..fc748c731832 100644
+index d37d0588216b..9fd7dff86bbb 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -39,6 +39,7 @@
+@@ -38,6 +38,7 @@
  
  #define USB_VENDOR_GENESYS_LOGIC		0x05e3
  #define USB_VENDOR_SMSC				0x0424
@@ -54,7 +55,7 @@ index 2b6565c06c23..fc748c731832 100644
  #define HUB_QUIRK_CHECK_PORT_AUTOSUSPEND	0x01
  #define HUB_QUIRK_DISABLE_AUTOSUSPEND		0x02
  
-@@ -5621,8 +5622,11 @@ static void hub_event(struct work_struct *work)
+@@ -5506,8 +5507,11 @@ static void hub_event(struct work_struct *work)
  }
  
  static const struct usb_device_id hub_id_table[] = {

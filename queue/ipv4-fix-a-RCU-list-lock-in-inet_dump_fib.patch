@@ -1,4 +1,4 @@
-From dddeb30bfc43926620f954266fd12c65a7206f07 Mon Sep 17 00:00:00 2001
+From b65bc7e797c326ae6b409f3a49b057ae704c9452 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Thu, 19 Mar 2020 22:54:21 -0400
 Subject: [PATCH] ipv4: fix a RCU-list lock in inet_dump_fib()
@@ -46,12 +46,13 @@ Fixes: 18a8021a7be3 ("net/ipv4: Plumb support for filtering route dumps")
 Signed-off-by: Qian Cai <cai@lca.pw>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_frontend.c b/net/ipv4/fib_frontend.c
-index 577db1d50a24..213be9c050ad 100644
+index 48137d37695e..0aef5667da96 100644
 --- a/net/ipv4/fib_frontend.c
 +++ b/net/ipv4/fib_frontend.c
-@@ -997,7 +997,9 @@ static int inet_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -964,7 +964,9 @@ static int inet_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
  			return -ENOENT;
  		}
  

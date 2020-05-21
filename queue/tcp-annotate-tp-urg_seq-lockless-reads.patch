@@ -1,4 +1,4 @@
-From d9b55bf7b6788ec0bd1db1acefbc4feb1399144a Mon Sep 17 00:00:00 2001
+From 50c5e28a3cc9a68d59ead03cef82aea38b7a1707 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 10 Oct 2019 20:17:43 -0700
 Subject: [PATCH] tcp: annotate tp->urg_seq lockless reads
@@ -14,9 +14,10 @@ store-tearing.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 652568750cb1..577a8c6eef9f 100644
+index 3ce531ba6f4f..bcdcca023972 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
 @@ -546,7 +546,7 @@ __poll_t tcp_poll(struct file *file, struct socket *sock, poll_table *wait)
@@ -39,10 +40,10 @@ index 652568750cb1..577a8c6eef9f 100644
  	case SIOCOUTQ:
  		if (sk->sk_state == TCP_LISTEN)
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index a30aae3a6a18..16342e043ab3 100644
+index 7fb81ca86612..f9e6cc739d68 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -5356,7 +5356,7 @@ static void tcp_check_urg(struct sock *sk, const struct tcphdr *th)
+@@ -5313,7 +5313,7 @@ static void tcp_check_urg(struct sock *sk, const struct tcphdr *th)
  	}
  
  	tp->urg_data = TCP_URG_NOTYET;

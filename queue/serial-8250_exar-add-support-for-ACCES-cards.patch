@@ -1,4 +1,4 @@
-From 10c5ccc3c6d32f3d7d6c07de1d3f0f4b52f3e3ab Mon Sep 17 00:00:00 2001
+From 3eeb7a0c486b5f684d195870bf6aab26be41a3eb Mon Sep 17 00:00:00 2001
 From: Jay Dolan <jay.dolan@accesio.com>
 Date: Thu, 5 Mar 2020 06:05:04 -0800
 Subject: [PATCH] serial: 8250_exar: add support for ACCES cards
@@ -11,12 +11,13 @@ Signed-off-by: Jay Dolan <jay.dolan@accesio.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200305140504.22237-1-jay.dolan@accesio.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_exar.c b/drivers/tty/serial/8250/8250_exar.c
-index 91e9b070d36d..d330da76d6b6 100644
+index edd6dfe055bf..6f730c357bee 100644
 --- a/drivers/tty/serial/8250/8250_exar.c
 +++ b/drivers/tty/serial/8250/8250_exar.c
-@@ -25,6 +25,14 @@
+@@ -24,6 +24,14 @@
  
  #include "8250.h"
  
@@ -31,7 +32,7 @@ index 91e9b070d36d..d330da76d6b6 100644
  #define PCI_DEVICE_ID_COMMTECH_4224PCI335	0x0002
  #define PCI_DEVICE_ID_COMMTECH_4222PCI335	0x0004
  #define PCI_DEVICE_ID_COMMTECH_2324PCI335	0x000a
-@@ -677,6 +685,22 @@ static int __maybe_unused exar_resume(struct device *dev)
+@@ -574,6 +582,22 @@ static int __maybe_unused exar_resume(struct device *dev)
  
  static SIMPLE_DEV_PM_OPS(exar_pci_pm, exar_suspend, exar_resume);
  
@@ -54,7 +55,7 @@ index 91e9b070d36d..d330da76d6b6 100644
  static const struct exar8250_board pbn_fastcom335_2 = {
  	.num_ports	= 2,
  	.setup		= pci_fastcom335_setup,
-@@ -745,6 +769,15 @@ static const struct exar8250_board pbn_exar_XR17V8358 = {
+@@ -642,6 +666,15 @@ static const struct exar8250_board pbn_exar_XR17V8358 = {
  	}
  
  static const struct pci_device_id exar_pci_tbl[] = {
@@ -71,5 +72,5 @@ index 91e9b070d36d..d330da76d6b6 100644
  	CONNECT_DEVICE(XR17C154, UART_4_232, pbn_connect),
  	CONNECT_DEVICE(XR17C158, UART_8_232, pbn_connect),
 -- 
-2.17.1
+2.7.4
 

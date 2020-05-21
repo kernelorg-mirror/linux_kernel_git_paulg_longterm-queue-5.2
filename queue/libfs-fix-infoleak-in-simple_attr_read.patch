@@ -1,4 +1,4 @@
-From a65cab7d7f05c2061a3e2490257d3086ff3202c6 Mon Sep 17 00:00:00 2001
+From 60eb9918333c0401f6821260a7eeac8b96d748d6 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Sat, 7 Mar 2020 18:38:49 -0800
 Subject: [PATCH] libfs: fix infoleak in simple_attr_read()
@@ -45,12 +45,13 @@ Signed-off-by: Eric Biggers <ebiggers@google.com>
 Acked-by: Kees Cook <keescook@chromium.org>
 Link: https://lore.kernel.org/r/20200308023849.988264-1-ebiggers@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/libfs.c b/fs/libfs.c
-index c686bd9caac6..3759fbacf522 100644
+index 7ac2d4bb4735..0d95cc9d3f2f 100644
 --- a/fs/libfs.c
 +++ b/fs/libfs.c
-@@ -891,7 +891,7 @@ int simple_attr_open(struct inode *inode, struct file *file,
+@@ -805,7 +805,7 @@ int simple_attr_open(struct inode *inode, struct file *file,
  {
  	struct simple_attr *attr;
  
@@ -59,7 +60,7 @@ index c686bd9caac6..3759fbacf522 100644
  	if (!attr)
  		return -ENOMEM;
  
-@@ -931,9 +931,11 @@ ssize_t simple_attr_read(struct file *file, char __user *buf,
+@@ -845,9 +845,11 @@ ssize_t simple_attr_read(struct file *file, char __user *buf,
  	if (ret)
  		return ret;
  

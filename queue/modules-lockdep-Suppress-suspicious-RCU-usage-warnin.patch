@@ -1,4 +1,4 @@
-From bf08949cc8b98b7d1e20cfbba169a5938d42dae8 Mon Sep 17 00:00:00 2001
+From fcde25b1ce34fa979ed098ee9af80770750f2feb Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 3 Dec 2019 15:14:04 +0900
 Subject: [PATCH] modules: lockdep: Suppress suspicious RCU usage warning
@@ -44,12 +44,13 @@ mod_find() and each_symbol_section().
 
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Jessica Yu <jeyu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/module.c b/kernel/module.c
-index 3a486f826224..155349275b8e 100644
+index 1ebdba80d447..d5a4d7e493a6 100644
 --- a/kernel/module.c
 +++ b/kernel/module.c
-@@ -214,7 +214,8 @@ static struct module *mod_find(unsigned long addr)
+@@ -208,7 +208,8 @@ static struct module *mod_find(unsigned long addr)
  {
  	struct module *mod;
  
@@ -59,7 +60,7 @@ index 3a486f826224..155349275b8e 100644
  		if (within_module(addr, mod))
  			return mod;
  	}
-@@ -448,7 +449,8 @@ bool each_symbol_section(bool (*fn)(const struct symsearch *arr,
+@@ -442,7 +443,8 @@ bool each_symbol_section(bool (*fn)(const struct symsearch *arr,
  	if (each_symbol_in_section(arr, ARRAY_SIZE(arr), NULL, fn, data))
  		return true;
  
@@ -69,7 +70,7 @@ index 3a486f826224..155349275b8e 100644
  		struct symsearch arr[] = {
  			{ mod->syms, mod->syms + mod->num_syms, mod->crcs,
  			  NOT_GPL_ONLY, false },
-@@ -616,7 +618,8 @@ static struct module *find_module_all(const char *name, size_t len,
+@@ -602,7 +604,8 @@ static struct module *find_module_all(const char *name, size_t len,
  
  	module_assert_mutex_or_preempt();
  

@@ -1,4 +1,4 @@
-From ab4e846a82d0ae00176de19f2db3c5c64f8eb5f2 Mon Sep 17 00:00:00 2001
+From 2aeb6f4d3a5ba635372459739d36972e270ac62c Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 10 Oct 2019 20:17:46 -0700
 Subject: [PATCH] tcp: annotate sk->sk_wmem_queued lockless reads
@@ -17,12 +17,13 @@ available.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sock.h b/include/net/sock.h
-index 3d1e7502333e..f69b58bff7e5 100644
+index a961062fc31e..f6209a438f8d 100644
 --- a/include/net/sock.h
 +++ b/include/net/sock.h
-@@ -878,12 +878,17 @@ static inline bool sk_acceptq_is_full(const struct sock *sk)
+@@ -883,12 +883,17 @@ static inline bool sk_acceptq_is_full(const struct sock *sk)
   */
  static inline int sk_stream_min_wspace(const struct sock *sk)
  {
@@ -42,7 +43,7 @@ index 3d1e7502333e..f69b58bff7e5 100644
  }
  
  void sk_stream_write_space(struct sock *sk);
-@@ -1207,7 +1212,7 @@ static inline void sk_refcnt_debug_release(const struct sock *sk)
+@@ -1212,7 +1217,7 @@ static inline void sk_refcnt_debug_release(const struct sock *sk)
  
  static inline bool __sk_stream_memory_free(const struct sock *sk, int wake)
  {
@@ -51,7 +52,7 @@ index 3d1e7502333e..f69b58bff7e5 100644
  		return false;
  
  	return sk->sk_prot->stream_memory_free ?
-@@ -1467,7 +1472,7 @@ DECLARE_STATIC_KEY_FALSE(tcp_tx_skb_cache_key);
+@@ -1472,7 +1477,7 @@ DECLARE_STATIC_KEY_FALSE(tcp_tx_skb_cache_key);
  static inline void sk_wmem_free_skb(struct sock *sk, struct sk_buff *skb)
  {
  	sock_set_flag(sk, SOCK_QUEUE_SHRUNK);
@@ -60,7 +61,7 @@ index 3d1e7502333e..f69b58bff7e5 100644
  	sk_mem_uncharge(sk, skb->truesize);
  	if (static_branch_unlikely(&tcp_tx_skb_cache_key) &&
  	    !sk->sk_tx_skb_cache && !skb_cloned(skb)) {
-@@ -2014,7 +2019,7 @@ static inline int skb_copy_to_page_nocache(struct sock *sk, struct iov_iter *fro
+@@ -2019,7 +2024,7 @@ static inline int skb_copy_to_page_nocache(struct sock *sk, struct iov_iter *fro
  	skb->len	     += copy;
  	skb->data_len	     += copy;
  	skb->truesize	     += copy;
@@ -83,7 +84,7 @@ index f720c32e7dfd..51fe9f6719eb 100644
  	),
  
 diff --git a/net/core/datagram.c b/net/core/datagram.c
-index 4cc8dc5db2b7..c210fc116103 100644
+index 5dc112ec7286..615b6fc7ab2c 100644
 --- a/net/core/datagram.c
 +++ b/net/core/datagram.c
 @@ -640,7 +640,7 @@ int __zerocopy_sg_from_iter(struct sock *sk, struct sk_buff *skb,
@@ -96,10 +97,10 @@ index 4cc8dc5db2b7..c210fc116103 100644
  		} else {
  			refcount_add(truesize, &skb->sk->sk_wmem_alloc);
 diff --git a/net/core/sock.c b/net/core/sock.c
-index cd075bc86407..a515392ba84b 100644
+index 3d4f768e4495..cfd54a129dd4 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -3212,7 +3212,7 @@ void sk_get_meminfo(const struct sock *sk, u32 *mem)
+@@ -3208,7 +3208,7 @@ void sk_get_meminfo(const struct sock *sk, u32 *mem)
  	mem[SK_MEMINFO_WMEM_ALLOC] = sk_wmem_alloc_get(sk);
  	mem[SK_MEMINFO_SNDBUF] = READ_ONCE(sk->sk_sndbuf);
  	mem[SK_MEMINFO_FWD_ALLOC] = sk->sk_forward_alloc;
@@ -109,10 +110,10 @@ index cd075bc86407..a515392ba84b 100644
  	mem[SK_MEMINFO_BACKLOG] = READ_ONCE(sk->sk_backlog.len);
  	mem[SK_MEMINFO_DROPS] = atomic_read(&sk->sk_drops);
 diff --git a/net/ipv4/inet_diag.c b/net/ipv4/inet_diag.c
-index bbb005eb5218..7dc79b973e6e 100644
+index 6b2230cfd942..5b68bdaa8bff 100644
 --- a/net/ipv4/inet_diag.c
 +++ b/net/ipv4/inet_diag.c
-@@ -193,7 +193,7 @@ int inet_sk_diag_fill(struct sock *sk, struct inet_connection_sock *icsk,
+@@ -207,7 +207,7 @@ int inet_sk_diag_fill(struct sock *sk, struct inet_connection_sock *icsk,
  	if (ext & (1 << (INET_DIAG_MEMINFO - 1))) {
  		struct inet_diag_meminfo minfo = {
  			.idiag_rmem = sk_rmem_alloc_get(sk),
@@ -122,7 +123,7 @@ index bbb005eb5218..7dc79b973e6e 100644
  			.idiag_tmem = sk_wmem_alloc_get(sk),
  		};
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 111853262972..b2ac4f074e2d 100644
+index 7051fb3d2ada..2abb74276ef9 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
 @@ -659,7 +659,7 @@ static void skb_entail(struct sock *sk, struct sk_buff *skb)
@@ -144,10 +145,10 @@ index 111853262972..b2ac4f074e2d 100644
  		skb->ip_summed = CHECKSUM_PARTIAL;
  		WRITE_ONCE(tp->write_seq, tp->write_seq + copy);
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index a115a991dfb5..0488607c5cd3 100644
+index ae3404704f7f..a7c9728d7fca 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -1199,7 +1199,7 @@ static void tcp_queue_skb(struct sock *sk, struct sk_buff *skb)
+@@ -1190,7 +1190,7 @@ static void tcp_queue_skb(struct sock *sk, struct sk_buff *skb)
  	WRITE_ONCE(tp->write_seq, TCP_SKB_CB(skb)->end_seq);
  	__skb_header_release(skb);
  	tcp_add_write_queue_tail(sk, skb);
@@ -156,7 +157,7 @@ index a115a991dfb5..0488607c5cd3 100644
  	sk_mem_charge(sk, skb->truesize);
  }
  
-@@ -1333,7 +1333,7 @@ int tcp_fragment(struct sock *sk, enum tcp_queue tcp_queue,
+@@ -1324,7 +1324,7 @@ int tcp_fragment(struct sock *sk, enum tcp_queue tcp_queue,
  		return -ENOMEM; /* We'll just try again later. */
  	skb_copy_decrypted(buff, skb);
  
@@ -165,7 +166,7 @@ index a115a991dfb5..0488607c5cd3 100644
  	sk_mem_charge(sk, buff->truesize);
  	nlen = skb->len - len - nsize;
  	buff->truesize += nlen;
-@@ -1443,7 +1443,7 @@ int tcp_trim_head(struct sock *sk, struct sk_buff *skb, u32 len)
+@@ -1434,7 +1434,7 @@ int tcp_trim_head(struct sock *sk, struct sk_buff *skb, u32 len)
  
  	if (delta_truesize) {
  		skb->truesize	   -= delta_truesize;
@@ -174,7 +175,7 @@ index a115a991dfb5..0488607c5cd3 100644
  		sk_mem_uncharge(sk, delta_truesize);
  		sock_set_flag(sk, SOCK_QUEUE_SHRUNK);
  	}
-@@ -1888,7 +1888,7 @@ static int tso_fragment(struct sock *sk, struct sk_buff *skb, unsigned int len,
+@@ -1879,7 +1879,7 @@ static int tso_fragment(struct sock *sk, struct sk_buff *skb, unsigned int len,
  		return -ENOMEM;
  	skb_copy_decrypted(buff, skb);
  
@@ -183,7 +184,7 @@ index a115a991dfb5..0488607c5cd3 100644
  	sk_mem_charge(sk, buff->truesize);
  	buff->truesize += nlen;
  	skb->truesize -= nlen;
-@@ -2152,7 +2152,7 @@ static int tcp_mtu_probe(struct sock *sk)
+@@ -2143,7 +2143,7 @@ static int tcp_mtu_probe(struct sock *sk)
  	nskb = sk_stream_alloc_skb(sk, probe_size, GFP_ATOMIC, false);
  	if (!nskb)
  		return -1;
@@ -192,7 +193,7 @@ index a115a991dfb5..0488607c5cd3 100644
  	sk_mem_charge(sk, nskb->truesize);
  
  	skb = tcp_send_head(sk);
-@@ -3222,7 +3222,7 @@ int tcp_send_synack(struct sock *sk)
+@@ -3210,7 +3210,7 @@ int tcp_send_synack(struct sock *sk)
  			tcp_rtx_queue_unlink_and_free(skb, sk);
  			__skb_header_release(nskb);
  			tcp_rbtree_insert(&sk->tcp_rtx_queue, nskb);
@@ -201,7 +202,7 @@ index a115a991dfb5..0488607c5cd3 100644
  			sk_mem_charge(sk, nskb->truesize);
  			skb = nskb;
  		}
-@@ -3447,7 +3447,7 @@ static void tcp_connect_queue_skb(struct sock *sk, struct sk_buff *skb)
+@@ -3432,7 +3432,7 @@ static void tcp_connect_queue_skb(struct sock *sk, struct sk_buff *skb)
  
  	tcb->end_seq += skb->len;
  	__skb_header_release(skb);
@@ -211,7 +212,7 @@ index a115a991dfb5..0488607c5cd3 100644
  	WRITE_ONCE(tp->write_seq, tcb->end_seq);
  	tp->packets_out += tcp_skb_pcount(skb);
 diff --git a/net/sched/em_meta.c b/net/sched/em_meta.c
-index 4c9122fc35c9..3177dcb17316 100644
+index 82bd14e7ac93..ff9c9b711a74 100644
 --- a/net/sched/em_meta.c
 +++ b/net/sched/em_meta.c
 @@ -446,7 +446,7 @@ META_COLLECTOR(int_sk_wmem_queued)

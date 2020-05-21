@@ -1,4 +1,4 @@
-From a500f3bd787f8224341e44b238f318c407b10897 Mon Sep 17 00:00:00 2001
+From c4bc09638476b2dd7b3606c3f044841b0b2377e2 Mon Sep 17 00:00:00 2001
 From: Eugen Hristev <eugen.hristev@microchip.com>
 Date: Tue, 28 Jan 2020 12:57:39 +0000
 Subject: [PATCH] iio: adc: at91-sama5d2_adc: fix differential channels in
@@ -14,9 +14,10 @@ Fixes: 5e1a1da0f8c9 ("iio: adc: at91-sama5d2_adc: add hw trigger and buffer supp
 Signed-off-by: Eugen Hristev <eugen.hristev@microchip.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/at91-sama5d2_adc.c b/drivers/iio/adc/at91-sama5d2_adc.c
-index a5c7771227d5..9d96f7d08b95 100644
+index d384cf0250ff..5759534886a6 100644
 --- a/drivers/iio/adc/at91-sama5d2_adc.c
 +++ b/drivers/iio/adc/at91-sama5d2_adc.c
 @@ -723,6 +723,7 @@ static int at91_adc_configure_trigger(struct iio_trigger *trig, bool state)
@@ -27,11 +28,10 @@ index a5c7771227d5..9d96f7d08b95 100644
  
  		if (!chan)
  			continue;
-@@ -731,6 +732,20 @@ static int at91_adc_configure_trigger(struct iio_trigger *trig, bool state)
- 		    chan->type == IIO_PRESSURE)
+@@ -732,6 +733,20 @@ static int at91_adc_configure_trigger(struct iio_trigger *trig, bool state)
  			continue;
  
-+		if (state) {
+ 		if (state) {
 +			cor = at91_adc_readl(st, AT91_SAMA5D2_COR);
 +
 +			if (chan->differential)
@@ -45,9 +45,10 @@ index a5c7771227d5..9d96f7d08b95 100644
 +			at91_adc_writel(st, AT91_SAMA5D2_COR, cor);
 +		}
 +
- 		if (state) {
++		if (state) {
  			at91_adc_writel(st, AT91_SAMA5D2_CHER,
  					BIT(chan->channel));
+ 			/* enable irq only if not using DMA */
 -- 
-2.17.1
+2.7.4
 

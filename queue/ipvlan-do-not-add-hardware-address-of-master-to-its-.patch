@@ -1,4 +1,4 @@
-From 63aae7b17344d4b08a7d05cb07044de4c0f9dcc6 Mon Sep 17 00:00:00 2001
+From d20de5b6afda34dc7786ee8233ca3b3bf7ab9ddb Mon Sep 17 00:00:00 2001
 From: Jiri Wiesner <jwiesner@suse.com>
 Date: Sat, 7 Mar 2020 13:31:57 +0100
 Subject: [PATCH] ipvlan: do not add hardware address of master to its unicast
@@ -34,12 +34,13 @@ Signed-off-by: Jiri Wiesner <jwiesner@suse.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Acked-by: Mahesh Bandewar <maheshb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ipvlan/ipvlan_main.c b/drivers/net/ipvlan/ipvlan_main.c
-index a70662261a5a..f195f278a83a 100644
+index 1c96bed5a7c4..f55d8853248e 100644
 --- a/drivers/net/ipvlan/ipvlan_main.c
 +++ b/drivers/net/ipvlan/ipvlan_main.c
-@@ -164,7 +164,6 @@ static void ipvlan_uninit(struct net_device *dev)
+@@ -165,7 +165,6 @@ static void ipvlan_uninit(struct net_device *dev)
  static int ipvlan_open(struct net_device *dev)
  {
  	struct ipvl_dev *ipvlan = netdev_priv(dev);
@@ -47,7 +48,7 @@ index a70662261a5a..f195f278a83a 100644
  	struct ipvl_addr *addr;
  
  	if (ipvlan->port->mode == IPVLAN_MODE_L3 ||
-@@ -178,7 +177,7 @@ static int ipvlan_open(struct net_device *dev)
+@@ -179,7 +178,7 @@ static int ipvlan_open(struct net_device *dev)
  		ipvlan_ht_addr_add(ipvlan, addr);
  	rcu_read_unlock();
  
@@ -56,7 +57,7 @@ index a70662261a5a..f195f278a83a 100644
  }
  
  static int ipvlan_stop(struct net_device *dev)
-@@ -190,8 +189,6 @@ static int ipvlan_stop(struct net_device *dev)
+@@ -191,8 +190,6 @@ static int ipvlan_stop(struct net_device *dev)
  	dev_uc_unsync(phy_dev, dev);
  	dev_mc_unsync(phy_dev, dev);
  
@@ -66,5 +67,5 @@ index a70662261a5a..f195f278a83a 100644
  	list_for_each_entry_rcu(addr, &ipvlan->addrs, anode)
  		ipvlan_ht_addr_del(addr);
 -- 
-2.17.1
+2.7.4
 

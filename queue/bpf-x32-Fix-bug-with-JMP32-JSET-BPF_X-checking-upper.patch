@@ -1,4 +1,4 @@
-From 80f1f85036355e5581ec0b99913410345ad3491b Mon Sep 17 00:00:00 2001
+From 3468ba2c0b102685eb7266a0259a291f0bfe439c Mon Sep 17 00:00:00 2001
 From: Luke Nelson <lukenels@cs.washington.edu>
 Date: Thu, 5 Mar 2020 15:44:12 -0800
 Subject: [PATCH] bpf, x32: Fix bug with JMP32 JSET BPF_X checking upper bits
@@ -56,12 +56,13 @@ Signed-off-by: Xi Wang <xi.wang@gmail.com>
 Signed-off-by: Luke Nelson <luke.r.nels@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20200305234416.31597-1-luke.r.nels@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/net/bpf_jit_comp32.c b/arch/x86/net/bpf_jit_comp32.c
-index 393d251798c0..4d2a7a764602 100644
+index b29e82f190c7..8369f976483f 100644
 --- a/arch/x86/net/bpf_jit_comp32.c
 +++ b/arch/x86/net/bpf_jit_comp32.c
-@@ -2039,10 +2039,12 @@ static int do_jit(struct bpf_prog *bpf_prog, int *addrs, u8 *image,
+@@ -2241,10 +2241,12 @@ static int do_jit(struct bpf_prog *bpf_prog, int *addrs, u8 *image,
  			}
  			/* and dreg_lo,sreg_lo */
  			EMIT2(0x23, add_2reg(0xC0, sreg_lo, dreg_lo));

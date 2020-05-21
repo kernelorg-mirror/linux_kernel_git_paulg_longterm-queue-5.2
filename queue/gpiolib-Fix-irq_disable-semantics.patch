@@ -1,4 +1,4 @@
-From 8959b304c7062889b1276092cc8590dc1ba98f65 Mon Sep 17 00:00:00 2001
+From f541500b6663b869c9d81d9a8decd9eace1f4f05 Mon Sep 17 00:00:00 2001
 From: Linus Walleij <linus.walleij@linaro.org>
 Date: Fri, 6 Mar 2020 14:23:26 +0100
 Subject: [PATCH] gpiolib: Fix irq_disable() semantics
@@ -31,12 +31,13 @@ Reviewed-by: Bartosz Golaszewski <bgolaszewski@baylibre.com>
 Fixes: 461c1a7d4733 ("gpiolib: override irq_enable/disable")
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
 Link: https://lore.kernel.org/r/20200306132326.1329640-1-linus.walleij@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpiolib.c b/drivers/gpio/gpiolib.c
-index 4d0106ceeba7..00fb91feba70 100644
+index 8d27c632e41d..b393dbab1844 100644
 --- a/drivers/gpio/gpiolib.c
 +++ b/drivers/gpio/gpiolib.c
-@@ -2306,9 +2306,16 @@ static void gpiochip_irq_disable(struct irq_data *d)
+@@ -1884,9 +1884,16 @@ static void gpiochip_irq_disable(struct irq_data *d)
  {
  	struct gpio_chip *chip = irq_data_get_irq_chip_data(d);
  

@@ -1,4 +1,4 @@
-From d752a4986532cb6305dfd5290a614cde8072769d Mon Sep 17 00:00:00 2001
+From ef4fb4e5adca4c53de59d66b46e4f8f5be238073 Mon Sep 17 00:00:00 2001
 From: Shakeel Butt <shakeelb@google.com>
 Date: Mon, 9 Mar 2020 22:16:06 -0700
 Subject: [PATCH] net: memcg: late association of sock to memcg
@@ -22,12 +22,13 @@ already used and reserved by the socket.
 Signed-off-by: Shakeel Butt <shakeelb@google.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index 1cf41ee22258..2058b8da18db 100644
+index e8502d2b7b1b..b95391b7663a 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
-@@ -6682,20 +6682,6 @@ void mem_cgroup_sk_alloc(struct sock *sk)
+@@ -6452,20 +6452,6 @@ void mem_cgroup_sk_alloc(struct sock *sk)
  	if (!mem_cgroup_sockets_enabled)
  		return;
  
@@ -49,10 +50,10 @@ index 1cf41ee22258..2058b8da18db 100644
  	if (in_interrupt())
  		return;
 diff --git a/net/core/sock.c b/net/core/sock.c
-index a4c8fac781ff..8f71684305c3 100644
+index da1af81e346c..365832769bc2 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -1830,7 +1830,10 @@ struct sock *sk_clone_lock(const struct sock *sk, const gfp_t priority)
+@@ -1826,7 +1826,10 @@ struct sock *sk_clone_lock(const struct sock *sk, const gfp_t priority)
  		atomic_set(&newsk->sk_zckey, 0);
  
  		sock_reset_flag(newsk, SOCK_DONE);
@@ -65,7 +66,7 @@ index a4c8fac781ff..8f71684305c3 100644
  
  		rcu_read_lock();
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index a4db79b1b643..65a3b2565102 100644
+index 2a16c83a866c..042b86433544 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
 @@ -482,6 +482,26 @@ struct sock *inet_csk_accept(struct sock *sk, int flags, int *err, bool kern)
@@ -96,5 +97,5 @@ index a4db79b1b643..65a3b2565102 100644
  	release_sock(sk);
  	if (req)
 -- 
-2.17.1
+2.7.4
 

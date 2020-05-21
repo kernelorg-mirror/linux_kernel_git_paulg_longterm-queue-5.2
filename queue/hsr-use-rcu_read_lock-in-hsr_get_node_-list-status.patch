@@ -1,4 +1,4 @@
-From 173756b86803655d70af7732079b3aa935e6ab68 Mon Sep 17 00:00:00 2001
+From 9b98e1899085a9ed649120bd7398a9e1de25b415 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Fri, 13 Mar 2020 06:50:14 +0000
 Subject: [PATCH] hsr: use rcu_read_lock() in hsr_get_node_{list/status}()
@@ -15,9 +15,10 @@ are used instead of __dev_get_by_index().
 Fixes: f421436a591d ("net/hsr: Add support for the High-availability Seamless Redundancy protocol (HSRv0)")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_framereg.c b/net/hsr/hsr_framereg.c
-index 3ba7f61be107..a64bb64935a6 100644
+index 27dc65d7de67..002f341f3564 100644
 --- a/net/hsr/hsr_framereg.c
 +++ b/net/hsr/hsr_framereg.c
 @@ -482,12 +482,9 @@ int hsr_get_node_data(struct hsr_priv *hsr,
@@ -107,7 +108,7 @@ index 8dc0547f01d0..d6760df2ad1f 100644
  invalid:
  	netlink_ack(skb_in, nlmsg_hdr(skb_in), -EINVAL, NULL);
  	return 0;
-@@ -351,6 +352,7 @@ nla_put_failure:
+@@ -351,6 +352,7 @@ static int hsr_get_node_status(struct sk_buff *skb_in, struct genl_info *info)
  	/* Fall through */
  
  fail:
@@ -162,7 +163,7 @@ index 8dc0547f01d0..d6760df2ad1f 100644
  invalid:
  	netlink_ack(skb_in, nlmsg_hdr(skb_in), -EINVAL, NULL);
  	return 0;
-@@ -431,6 +433,7 @@ nla_put_failure:
+@@ -431,6 +433,7 @@ static int hsr_get_node_list(struct sk_buff *skb_in, struct genl_info *info)
  	/* Fall through */
  
  fail:

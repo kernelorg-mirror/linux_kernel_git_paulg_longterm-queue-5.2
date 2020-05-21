@@ -1,4 +1,4 @@
-From f50b7dacccbab2b9e3ef18f52a6dcc18ed2050b9 Mon Sep 17 00:00:00 2001
+From 4f6d5245006ca022c47a4a95125aa0f684708471 Mon Sep 17 00:00:00 2001
 From: Cristian Marussi <cristian.marussi@arm.com>
 Date: Wed, 11 Mar 2020 17:12:45 +0000
 Subject: [PATCH] arm64: smp: fix crash_smp_send_stop() behaviour
@@ -84,12 +84,13 @@ Fixes: 78fd584cdec05 ("arm64: kdump: implement machine_crash_shutdown()")
 Acked-by: Mark Rutland <mark.rutland@arm.com>
 Signed-off-by: Cristian Marussi <cristian.marussi@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/smp.c b/arch/arm64/kernel/smp.c
-index e4dc241c5a8e..5407bf5d98ac 100644
+index fc77014389ea..538b4ba66f5f 100644
 --- a/arch/arm64/kernel/smp.c
 +++ b/arch/arm64/kernel/smp.c
-@@ -1012,7 +1012,11 @@ void crash_smp_send_stop(void)
+@@ -1013,7 +1013,11 @@ void crash_smp_send_stop(void)
  
  	cpus_stopped = 1;
  
@@ -102,7 +103,7 @@ index e4dc241c5a8e..5407bf5d98ac 100644
  		sdei_mask_local_cpu();
  		return;
  	}
-@@ -1020,7 +1024,7 @@ void crash_smp_send_stop(void)
+@@ -1021,7 +1025,7 @@ void crash_smp_send_stop(void)
  	cpumask_copy(&mask, cpu_online_mask);
  	cpumask_clear_cpu(smp_processor_id(), &mask);
  
@@ -112,5 +113,5 @@ index e4dc241c5a8e..5407bf5d98ac 100644
  	pr_crit("SMP: stopping secondary CPUs\n");
  	smp_cross_call(&mask, IPI_CPU_CRASH_STOP);
 -- 
-2.17.1
+2.7.4
 

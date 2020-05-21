@@ -1,4 +1,4 @@
-From 60380488e4e0b95e9e82aa68aa9705baa86de84c Mon Sep 17 00:00:00 2001
+From 1cef8cffc2c2f025d7b6ce87c337cb6a8c58437e Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Tue, 10 Mar 2020 15:27:37 +0800
 Subject: [PATCH] ipv6/addrconf: call ipv6_mc_up() for non-Ethernet interface
@@ -54,12 +54,13 @@ Fixes: 74235a25c673 ("[IPV6] addrconf: Fix IPv6 on tuntap tunnels")
 Fixes: 1666d49e1d41 ("mld: do not remove mld souce list info when set link down")
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index e6e1290ea06f..46d614b611db 100644
+index ef566ddd6384..8730f11b03d1 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
-@@ -3347,6 +3347,10 @@ static void addrconf_dev_config(struct net_device *dev)
+@@ -3343,6 +3343,10 @@ static void addrconf_dev_config(struct net_device *dev)
  	    (dev->type != ARPHRD_NONE) &&
  	    (dev->type != ARPHRD_RAWIP)) {
  		/* Alas, we support only Ethernet autoconfiguration. */
@@ -71,5 +72,5 @@ index e6e1290ea06f..46d614b611db 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 

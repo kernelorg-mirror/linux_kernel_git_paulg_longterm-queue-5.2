@@ -1,4 +1,4 @@
-From 14afc59361976c0ba39e3a9589c3eaa43ebc7e1d Mon Sep 17 00:00:00 2001
+From 99fec430f7028454bcaa2bef75357cada98e3044 Mon Sep 17 00:00:00 2001
 From: Carlo Nonato <carlo.nonato95@gmail.com>
 Date: Fri, 6 Mar 2020 13:27:31 +0100
 Subject: [PATCH] block, bfq: fix overwrite of bfq_group pointer in
@@ -29,12 +29,13 @@ Reported-by: Kwon Je Oh <kwonje.oh2@gmail.com>
 Signed-off-by: Carlo Nonato <carlo.nonato95@gmail.com>
 Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index 09b69a3ed490..f0ff6654af28 100644
+index 0ad66e52ce19..31f29db65a89 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -610,12 +610,13 @@ struct bfq_group *bfq_find_set_group(struct bfq_data *bfqd,
+@@ -516,12 +516,13 @@ struct bfq_group *bfq_find_set_group(struct bfq_data *bfqd,
  	 */
  	entity = &bfqg->entity;
  	for_each_entity(entity) {
@@ -53,5 +54,5 @@ index 09b69a3ed490..f0ff6654af28 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 

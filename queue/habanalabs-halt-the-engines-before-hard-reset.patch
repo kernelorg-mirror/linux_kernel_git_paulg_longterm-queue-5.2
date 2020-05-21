@@ -1,4 +1,4 @@
-From 908087ffbe896c100ed73d5f0ce11a5b7264af4a Mon Sep 17 00:00:00 2001
+From a8d15ffc168c6e4520621f5cb58e6515645b3254 Mon Sep 17 00:00:00 2001
 From: Oded Gabbay <oded.gabbay@gmail.com>
 Date: Mon, 23 Dec 2019 17:51:48 +0200
 Subject: [PATCH] habanalabs: halt the engines before hard-reset
@@ -11,12 +11,13 @@ didn't do that and this patch fixes it.
 
 Reviewed-by: Tomer Tayar <ttayar@habana.ai>
 Signed-off-by: Oded Gabbay <oded.gabbay@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/misc/habanalabs/device.c b/drivers/misc/habanalabs/device.c
-index b155e9549076..166883b64725 100644
+index 0b19d3eefb98..065cb7f127fb 100644
 --- a/drivers/misc/habanalabs/device.c
 +++ b/drivers/misc/habanalabs/device.c
-@@ -1189,6 +1189,7 @@ int hl_device_init(struct hl_device *hdev, struct class *hclass)
+@@ -934,6 +934,7 @@ int hl_device_init(struct hl_device *hdev, struct class *hclass)
  	if (hdev->asic_funcs->get_hw_state(hdev) == HL_DEVICE_HW_STATE_DIRTY) {
  		dev_info(hdev->dev,
  			"H/W state is dirty, must reset before initializing\n");
@@ -25,10 +26,10 @@ index b155e9549076..166883b64725 100644
  	}
  
 diff --git a/drivers/misc/habanalabs/goya/goya.c b/drivers/misc/habanalabs/goya/goya.c
-index 7344e8a222ae..f24fe909b88d 100644
+index 4957f65f4683..369a5dfbb9ae 100644
 --- a/drivers/misc/habanalabs/goya/goya.c
 +++ b/drivers/misc/habanalabs/goya/goya.c
-@@ -895,6 +895,11 @@ void goya_init_dma_qmans(struct hl_device *hdev)
+@@ -826,6 +826,11 @@ void goya_init_dma_qmans(struct hl_device *hdev)
   */
  static void goya_disable_external_queues(struct hl_device *hdev)
  {
@@ -40,7 +41,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	WREG32(mmDMA_QM_0_GLBL_CFG0, 0);
  	WREG32(mmDMA_QM_1_GLBL_CFG0, 0);
  	WREG32(mmDMA_QM_2_GLBL_CFG0, 0);
-@@ -956,6 +961,11 @@ static int goya_stop_external_queues(struct hl_device *hdev)
+@@ -887,6 +892,11 @@ static int goya_stop_external_queues(struct hl_device *hdev)
  {
  	int rc, retval = 0;
  
@@ -52,7 +53,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	rc = goya_stop_queue(hdev,
  			mmDMA_QM_0_GLBL_CFG1,
  			mmDMA_QM_0_CP_STS,
-@@ -1744,9 +1754,18 @@ void goya_init_tpc_qmans(struct hl_device *hdev)
+@@ -1678,9 +1688,18 @@ void goya_init_tpc_qmans(struct hl_device *hdev)
   */
  static void goya_disable_internal_queues(struct hl_device *hdev)
  {
@@ -71,7 +72,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	WREG32(mmTPC0_QM_GLBL_CFG0, 0);
  	WREG32(mmTPC0_CMDQ_GLBL_CFG0, 0);
  
-@@ -1782,8 +1801,12 @@ static void goya_disable_internal_queues(struct hl_device *hdev)
+@@ -1716,8 +1735,12 @@ static void goya_disable_internal_queues(struct hl_device *hdev)
   */
  static int goya_stop_internal_queues(struct hl_device *hdev)
  {
@@ -84,7 +85,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	/*
  	 * Each queue (QMAN) is a separate H/W logic. That means that each
  	 * QMAN can be stopped independently and failure to stop one does NOT
-@@ -1810,6 +1833,10 @@ static int goya_stop_internal_queues(struct hl_device *hdev)
+@@ -1744,6 +1767,10 @@ static int goya_stop_internal_queues(struct hl_device *hdev)
  		retval = -EIO;
  	}
  
@@ -95,7 +96,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	rc = goya_stop_queue(hdev,
  			mmTPC0_QM_GLBL_CFG1,
  			mmTPC0_QM_CP_STS,
-@@ -1975,6 +2002,11 @@ static int goya_stop_internal_queues(struct hl_device *hdev)
+@@ -1909,6 +1936,11 @@ static int goya_stop_internal_queues(struct hl_device *hdev)
  
  static void goya_dma_stall(struct hl_device *hdev)
  {
@@ -107,7 +108,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	WREG32(mmDMA_QM_0_GLBL_CFG1, 1 << DMA_QM_0_GLBL_CFG1_DMA_STOP_SHIFT);
  	WREG32(mmDMA_QM_1_GLBL_CFG1, 1 << DMA_QM_1_GLBL_CFG1_DMA_STOP_SHIFT);
  	WREG32(mmDMA_QM_2_GLBL_CFG1, 1 << DMA_QM_2_GLBL_CFG1_DMA_STOP_SHIFT);
-@@ -1984,6 +2016,11 @@ static void goya_dma_stall(struct hl_device *hdev)
+@@ -1918,6 +1950,11 @@ static void goya_dma_stall(struct hl_device *hdev)
  
  static void goya_tpc_stall(struct hl_device *hdev)
  {
@@ -119,7 +120,7 @@ index 7344e8a222ae..f24fe909b88d 100644
  	WREG32(mmTPC0_CFG_TPC_STALL, 1 << TPC0_CFG_TPC_STALL_V_SHIFT);
  	WREG32(mmTPC1_CFG_TPC_STALL, 1 << TPC1_CFG_TPC_STALL_V_SHIFT);
  	WREG32(mmTPC2_CFG_TPC_STALL, 1 << TPC2_CFG_TPC_STALL_V_SHIFT);
-@@ -1996,6 +2033,11 @@ static void goya_tpc_stall(struct hl_device *hdev)
+@@ -1930,6 +1967,11 @@ static void goya_tpc_stall(struct hl_device *hdev)
  
  static void goya_mme_stall(struct hl_device *hdev)
  {
@@ -132,5 +133,5 @@ index 7344e8a222ae..f24fe909b88d 100644
  }
  
 -- 
-2.17.1
+2.7.4
 

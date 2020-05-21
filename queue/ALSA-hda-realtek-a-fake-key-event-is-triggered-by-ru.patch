@@ -1,4 +1,4 @@
-From 476c02e0b4fd9071d158f6a1a1dfea1d36ee0ffd Mon Sep 17 00:00:00 2001
+From 898681282d2f6157338abb11f8ec501c17975008 Mon Sep 17 00:00:00 2001
 From: Hui Wang <hui.wang@canonical.com>
 Date: Sun, 29 Mar 2020 16:20:18 +0800
 Subject: [PATCH] ALSA: hda/realtek - a fake key event is triggered by running
@@ -32,9 +32,10 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Hui Wang <hui.wang@canonical.com>
 Link: https://lore.kernel.org/r/20200329082018.20486-1-hui.wang@canonical.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 1ad8c2e2d1af..0af33f00617a 100644
+index fa750906cb9e..92f584764574 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
 @@ -107,6 +107,7 @@ struct alc_spec {
@@ -45,7 +46,7 @@ index 1ad8c2e2d1af..0af33f00617a 100644
  
  	/* for PLL fix */
  	hda_nid_t pll_nid;
-@@ -2982,6 +2983,107 @@ static int alc269_parse_auto_config(struct hda_codec *codec)
+@@ -2978,6 +2979,107 @@ static int alc269_parse_auto_config(struct hda_codec *codec)
  	return alc_parse_auto_config(codec, alc269_ignore, ssids);
  }
  
@@ -153,7 +154,7 @@ index 1ad8c2e2d1af..0af33f00617a 100644
  static void alc269vb_toggle_power_output(struct hda_codec *codec, int power_up)
  {
  	alc_update_coef_idx(codec, 0x04, 1 << 11, power_up ? (1 << 11) : 0);
-@@ -3372,6 +3474,8 @@ static void alc225_shutup(struct hda_codec *codec)
+@@ -3374,6 +3476,8 @@ static void alc225_shutup(struct hda_codec *codec)
  
  	if (!hp_pin)
  		hp_pin = 0x21;
@@ -162,7 +163,7 @@ index 1ad8c2e2d1af..0af33f00617a 100644
  	/* 3k pull low control for Headset jack. */
  	alc_update_coef_idx(codec, 0x4a, 0, 3 << 10);
  
-@@ -3411,6 +3515,9 @@ static void alc225_shutup(struct hda_codec *codec)
+@@ -3413,6 +3517,9 @@ static void alc225_shutup(struct hda_codec *codec)
  		alc_update_coef_idx(codec, 0x4a, 3<<4, 2<<4);
  		msleep(30);
  	}
@@ -172,7 +173,7 @@ index 1ad8c2e2d1af..0af33f00617a 100644
  }
  
  static void alc_default_init(struct hda_codec *codec)
-@@ -5668,69 +5775,6 @@ static void alc285_fixup_invalidate_dacs(struct hda_codec *codec,
+@@ -5653,69 +5760,6 @@ static void alc285_fixup_invalidate_dacs(struct hda_codec *codec,
  	snd_hda_override_wcaps(codec, 0x03, 0);
  }
  

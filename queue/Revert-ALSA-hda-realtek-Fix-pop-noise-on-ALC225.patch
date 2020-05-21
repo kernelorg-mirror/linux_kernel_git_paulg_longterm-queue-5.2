@@ -1,4 +1,4 @@
-From f41224efcf8aafe80ea47ac870c5e32f3209ffc8 Mon Sep 17 00:00:00 2001
+From 346ad06e6152c48449271ffb7eeff78311ac031f Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Sun, 3 May 2020 23:24:46 +0800
 Subject: [PATCH] Revert "ALSA: hda/realtek: Fix pop noise on ALC225"
@@ -15,12 +15,13 @@ BugLink: https://bugs.launchpad.net/bugs/1875916
 Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Link: https://lore.kernel.org/r/20200503152449.22761-1-kai.heng.feng@canonical.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index c16f63957c5a..7bb025fb120a 100644
+index 92f584764574..8b1ce86ce810 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -8209,8 +8209,6 @@ static int patch_alc269(struct hda_codec *codec)
+@@ -8089,8 +8089,6 @@ static int patch_alc269(struct hda_codec *codec)
  		spec->gen.mixer_nid = 0;
  		break;
  	case 0x10ec0225:

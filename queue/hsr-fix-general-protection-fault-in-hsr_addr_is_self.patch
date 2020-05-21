@@ -1,4 +1,4 @@
-From 3a303cfdd28d5f930a307c82e8a9d996394d5ebd Mon Sep 17 00:00:00 2001
+From 7da901a4b708a8ad75ac7584f6c83de5f4de0cba Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sat, 21 Mar 2020 06:46:50 +0000
 Subject: [PATCH] hsr: fix general protection fault in hsr_addr_is_self()
@@ -109,9 +109,10 @@ Reported-by: syzbot+fcf5dd39282ceb27108d@syzkaller.appspotmail.com
 Fixes: c5a759117210 ("net/hsr: Use list_head (and rcu) instead of array for slave devices.")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/hsr/hsr_slave.c b/net/hsr/hsr_slave.c
-index fbfd0db182b7..a9104d42aafb 100644
+index b0e3e482b734..279f2503d157 100644
 --- a/net/hsr/hsr_slave.c
 +++ b/net/hsr/hsr_slave.c
 @@ -145,16 +145,16 @@ int hsr_add_port(struct hsr_priv *hsr, struct net_device *dev,

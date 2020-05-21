@@ -1,4 +1,4 @@
-From 52974d94a206ce428d9d9b6eaa208238024be82a Mon Sep 17 00:00:00 2001
+From 49d210e02b2ef55567dbc443d61737f55ffcb3a0 Mon Sep 17 00:00:00 2001
 From: Mans Rullgard <mans@mansr.com>
 Date: Mon, 16 Mar 2020 16:11:35 -0500
 Subject: [PATCH] usb: musb: fix crash with highmen PIO and usbmon
@@ -21,12 +21,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Link: https://lore.kernel.org/r/20200316211136.2274-8-b-liu@ti.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/musb/musb_host.c b/drivers/usb/musb/musb_host.c
-index 1c813c37462a..8736f4251a22 100644
+index eb308ec35c66..cb3d7f857d7e 100644
 --- a/drivers/usb/musb/musb_host.c
 +++ b/drivers/usb/musb/musb_host.c
-@@ -1436,10 +1436,7 @@ done:
+@@ -1462,10 +1462,7 @@ void musb_host_tx(struct musb *musb, u8 epnum)
  	 * We need to map sg if the transfer_buffer is
  	 * NULL.
  	 */
@@ -38,7 +39,7 @@ index 1c813c37462a..8736f4251a22 100644
  		/* sg_miter_start is already done in musb_ep_program */
  		if (!sg_miter_next(&qh->sg_miter)) {
  			dev_err(musb->controller, "error: sg list empty\n");
-@@ -1447,9 +1444,8 @@ done:
+@@ -1473,9 +1470,8 @@ void musb_host_tx(struct musb *musb, u8 epnum)
  			status = -EINVAL;
  			goto done;
  		}
@@ -49,7 +50,7 @@ index 1c813c37462a..8736f4251a22 100644
  		qh->sg_miter.consumed = length;
  		sg_miter_stop(&qh->sg_miter);
  	} else {
-@@ -1458,11 +1454,6 @@ done:
+@@ -1484,11 +1480,6 @@ void musb_host_tx(struct musb *musb, u8 epnum)
  
  	qh->segsize = length;
  
@@ -61,7 +62,7 @@ index 1c813c37462a..8736f4251a22 100644
  	musb_ep_select(mbase, epnum);
  	musb_writew(epio, MUSB_TXCSR,
  			MUSB_TXCSR_H_WZC_BITS | MUSB_TXCSR_TXPKTRDY);
-@@ -1977,8 +1968,10 @@ finish:
+@@ -2003,8 +1994,10 @@ void musb_host_rx(struct musb *musb, u8 epnum)
  	urb->actual_length += xfer_len;
  	qh->offset += xfer_len;
  	if (done) {

@@ -1,4 +1,4 @@
-From d288bddd8374e0a043ac9dde64a1ae6a09411d74 Mon Sep 17 00:00:00 2001
+From e17a38f4d61b11f87a95009974bc50b89bd83011 Mon Sep 17 00:00:00 2001
 From: Martin Fuzzey <martin.fuzzey@flowbird.group>
 Date: Wed, 29 Jan 2020 14:40:06 +0100
 Subject: [PATCH] dmaengine: imx-sdma: fix context cache
@@ -45,12 +45,13 @@ Fixes: ad0d92d7ba6a ("dmaengine: imx-sdma: refine to load context only once")
 Reviewed-by: Fabio Estevam <festevam@gmail.com>
 Link: https://lore.kernel.org/r/1580305274-27274-1-git-send-email-martin.fuzzey@flowbird.group
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/imx-sdma.c b/drivers/dma/imx-sdma.c
-index 066b21a32232..332ca5034504 100644
+index 3ba0e9499c37..713f4a7dbe96 100644
 --- a/drivers/dma/imx-sdma.c
 +++ b/drivers/dma/imx-sdma.c
-@@ -1338,6 +1338,7 @@ static void sdma_free_chan_resources(struct dma_chan *chan)
+@@ -1335,6 +1335,7 @@ static void sdma_free_chan_resources(struct dma_chan *chan)
  
  	sdmac->event_id0 = 0;
  	sdmac->event_id1 = 0;
@@ -59,5 +60,5 @@ index 066b21a32232..332ca5034504 100644
  	sdma_set_channel_priority(sdmac, 0);
  
 -- 
-2.17.1
+2.7.4
 

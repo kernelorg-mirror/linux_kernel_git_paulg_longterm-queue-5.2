@@ -1,4 +1,4 @@
-From 7db48e983930285b765743ebd665aecf9850582b Mon Sep 17 00:00:00 2001
+From b4ace05d27d8cf627fe249d30ec61454a58ee5ca Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 10 Oct 2019 20:17:40 -0700
 Subject: [PATCH] tcp: annotate tp->copied_seq lockless reads
@@ -16,9 +16,10 @@ Note that tcp_inq_hint() was already using READ_ONCE(tp->copied_seq)
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 883ee863db43..c322ad071e17 100644
+index 2480a09cb52e..d55ff2f83dc3 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
 @@ -477,7 +477,7 @@ static void tcp_tx_timestamp(struct sock *sk, u16 tsflags)
@@ -48,7 +49,7 @@ index 883ee863db43..c322ad071e17 100644
  		break;
  	case SIOCOUTQ:
  		if (sk->sk_state == TCP_LISTEN)
-@@ -1668,9 +1668,9 @@ int tcp_read_sock(struct sock *sk, read_descriptor_t *desc,
+@@ -1665,9 +1665,9 @@ int tcp_read_sock(struct sock *sk, read_descriptor_t *desc,
  		sk_eat_skb(sk, skb);
  		if (!desc->count)
  			break;
@@ -60,7 +61,7 @@ index 883ee863db43..c322ad071e17 100644
  
  	tcp_rcv_space_adjust(sk);
  
-@@ -1819,7 +1819,7 @@ static int tcp_zerocopy_receive(struct sock *sk,
+@@ -1816,7 +1816,7 @@ static int tcp_zerocopy_receive(struct sock *sk,
  out:
  	up_read(&current->mm->mmap_sem);
  	if (length) {
@@ -69,7 +70,7 @@ index 883ee863db43..c322ad071e17 100644
  		tcp_rcv_space_adjust(sk);
  
  		/* Clean up data we have read: This will do ACK frames. */
-@@ -2117,7 +2117,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
+@@ -2113,7 +2113,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
  			if (urg_offset < used) {
  				if (!urg_offset) {
  					if (!sock_flag(sk, SOCK_URGINLINE)) {
@@ -78,7 +79,7 @@ index 883ee863db43..c322ad071e17 100644
  						urg_hole++;
  						offset++;
  						used--;
-@@ -2139,7 +2139,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
+@@ -2135,7 +2135,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
  			}
  		}
  
@@ -87,7 +88,7 @@ index 883ee863db43..c322ad071e17 100644
  		copied += used;
  		len -= used;
  
-@@ -2166,7 +2166,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
+@@ -2161,7 +2161,7 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
  
  found_fin_ok:
  		/* Process the FIN. */
@@ -96,7 +97,7 @@ index 883ee863db43..c322ad071e17 100644
  		if (!(flags & MSG_PEEK))
  			sk_eat_skb(sk, skb);
  		break;
-@@ -2588,7 +2588,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2584,7 +2584,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  		__kfree_skb(sk->sk_rx_skb_cache);
  		sk->sk_rx_skb_cache = NULL;
  	}
@@ -106,7 +107,7 @@ index 883ee863db43..c322ad071e17 100644
  	tcp_write_queue_purge(sk);
  	tcp_fastopen_active_disable_ofo_check(sk);
 diff --git a/net/ipv4/tcp_diag.c b/net/ipv4/tcp_diag.c
-index cd219161f106..66273c8a55c2 100644
+index a9745d8a7514..035c549f623c 100644
 --- a/net/ipv4/tcp_diag.c
 +++ b/net/ipv4/tcp_diag.c
 @@ -26,7 +26,8 @@ static void tcp_diag_get_info(struct sock *sk, struct inet_diag_msg *r,
@@ -120,10 +121,10 @@ index cd219161f106..66273c8a55c2 100644
  	}
  	if (info)
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 5b7c8768ed5f..a30aae3a6a18 100644
+index 56d267ce6d80..7fb81ca86612 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -5961,7 +5961,7 @@ static int tcp_rcv_synsent_state_process(struct sock *sk, struct sk_buff *skb,
+@@ -5918,7 +5918,7 @@ static int tcp_rcv_synsent_state_process(struct sock *sk, struct sk_buff *skb,
  		/* Remember, tcp_poll() does not lock socket!
  		 * Change state from SYN-SENT only after copied_seq
  		 * is initialized. */
@@ -132,7 +133,7 @@ index 5b7c8768ed5f..a30aae3a6a18 100644
  
  		smc_check_reset_syn(tp);
  
-@@ -6036,7 +6036,7 @@ static int tcp_rcv_synsent_state_process(struct sock *sk, struct sk_buff *skb,
+@@ -5993,7 +5993,7 @@ static int tcp_rcv_synsent_state_process(struct sock *sk, struct sk_buff *skb,
  		}
  
  		WRITE_ONCE(tp->rcv_nxt, TCP_SKB_CB(skb)->seq + 1);
@@ -141,7 +142,7 @@ index 5b7c8768ed5f..a30aae3a6a18 100644
  		tp->rcv_wup = TCP_SKB_CB(skb)->seq + 1;
  
  		/* RFC1323: The window in SYN & SYN/ACK segments is
-@@ -6216,7 +6216,7 @@ int tcp_rcv_state_process(struct sock *sk, struct sk_buff *skb)
+@@ -6173,7 +6173,7 @@ int tcp_rcv_state_process(struct sock *sk, struct sk_buff *skb)
  			tcp_try_undo_spurious_syn(sk);
  			tp->retrans_stamp = 0;
  			tcp_init_transfer(sk, BPF_SOCK_OPS_PASSIVE_ESTABLISHED_CB);
@@ -151,10 +152,10 @@ index 5b7c8768ed5f..a30aae3a6a18 100644
  		smp_mb();
  		tcp_set_state(sk, TCP_ESTABLISHED);
 diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
-index 5089dd6bee0f..39560f482e0b 100644
+index 748cb5dbcdd6..b900ce920f51 100644
 --- a/net/ipv4/tcp_ipv4.c
 +++ b/net/ipv4/tcp_ipv4.c
-@@ -2456,7 +2456,7 @@ static void get_tcp4_sock(struct sock *sk, struct seq_file *f, int i)
+@@ -2432,7 +2432,7 @@ static void get_tcp4_sock(struct sock *sk, struct seq_file *f, int i)
  		 * we might find a transient negative value.
  		 */
  		rx_queue = max_t(int, READ_ONCE(tp->rcv_nxt) -
@@ -164,10 +165,10 @@ index 5089dd6bee0f..39560f482e0b 100644
  	seq_printf(f, "%4d: %08X:%04X %08X:%04X %02X %08X:%08X %02X:%08lX "
  			"%08X %5u %8d %lu %d %pK %lu %lu %u %u %d",
 diff --git a/net/ipv4/tcp_minisocks.c b/net/ipv4/tcp_minisocks.c
-index adc6ce486a38..c4731d26ab4a 100644
+index 772136bd2ace..2775a5be74bc 100644
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
-@@ -478,7 +478,7 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
+@@ -476,7 +476,7 @@ struct sock *tcp_create_openreq_child(const struct sock *sk,
  
  	seq = treq->rcv_isn + 1;
  	newtp->rcv_wup = seq;
@@ -177,10 +178,10 @@ index adc6ce486a38..c4731d26ab4a 100644
  	newtp->segs_in = 1;
  
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index 84ae4d1449ea..7dda12720169 100644
+index e1a68a159254..87ce98a1022b 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -3433,7 +3433,7 @@ static void tcp_connect_init(struct sock *sk)
+@@ -3418,7 +3418,7 @@ static void tcp_connect_init(struct sock *sk)
  	else
  		tp->rcv_tstamp = tcp_jiffies32;
  	tp->rcv_wup = tp->rcv_nxt;
@@ -190,10 +191,10 @@ index 84ae4d1449ea..7dda12720169 100644
  	inet_csk(sk)->icsk_rto = tcp_timeout_init(sk);
  	inet_csk(sk)->icsk_retransmits = 0;
 diff --git a/net/ipv6/tcp_ipv6.c b/net/ipv6/tcp_ipv6.c
-index 89ea0a7018b5..a62c7042fc4a 100644
+index b7a6772a7d94..41d616a8a967 100644
 --- a/net/ipv6/tcp_ipv6.c
 +++ b/net/ipv6/tcp_ipv6.c
-@@ -1896,7 +1896,7 @@ static void get_tcp6_sock(struct seq_file *seq, struct sock *sp, int i)
+@@ -1853,7 +1853,7 @@ static void get_tcp6_sock(struct seq_file *seq, struct sock *sp, int i)
  		 * we might find a transient negative value.
  		 */
  		rx_queue = max_t(int, READ_ONCE(tp->rcv_nxt) -

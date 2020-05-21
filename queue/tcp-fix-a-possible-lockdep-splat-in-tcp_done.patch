@@ -1,4 +1,4 @@
-From cab209e571a9375f7dc6db69a6c40d2d98e57e3b Mon Sep 17 00:00:00 2001
+From 57115451c7e5428b752b689b3af32c84fdc1ae34 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 14 Oct 2019 06:47:57 -0700
 Subject: [PATCH] tcp: fix a possible lockdep splat in tcp_done()
@@ -16,12 +16,13 @@ Fixes: d983ea6f16b8 ("tcp: add rcu protection around tp->fastopen_rsk")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index b2ac4f074e2d..42187a3b82f4 100644
+index cea071def651..de6c051e8f6d 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3842,8 +3842,12 @@ void tcp_done(struct sock *sk)
+@@ -3809,8 +3809,12 @@ void tcp_done(struct sock *sk)
  {
  	struct request_sock *req;
  

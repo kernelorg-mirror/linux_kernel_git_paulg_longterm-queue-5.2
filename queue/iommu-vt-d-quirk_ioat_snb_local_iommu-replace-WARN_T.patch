@@ -1,4 +1,4 @@
-From 81ee85d0462410de8eeeec1b9761941fd6ed8c7b Mon Sep 17 00:00:00 2001
+From d8693c7508e32c2f5e2ac2f903fff0939317c4f3 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Mon, 9 Mar 2020 19:25:10 +0100
 Subject: [PATCH] iommu/vt-d: quirk_ioat_snb_local_iommu: replace WARN_TAINT
@@ -27,12 +27,13 @@ Acked-by: Lu Baolu <baolu.lu@linux.intel.com>
 Link: https://lore.kernel.org/r/20200309182510.373875-1-hdegoede@redhat.com
 BugLink: https://bugzilla.redhat.com/show_bug.cgi?id=701847
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/intel-iommu.c b/drivers/iommu/intel-iommu.c
-index bdcdfff6015b..2943d3600b7c 100644
+index 7dc4d09e963d..f54596d895ca 100644
 --- a/drivers/iommu/intel-iommu.c
 +++ b/drivers/iommu/intel-iommu.c
-@@ -4261,10 +4261,11 @@ static void quirk_ioat_snb_local_iommu(struct pci_dev *pdev)
+@@ -4016,10 +4016,11 @@ static void quirk_ioat_snb_local_iommu(struct pci_dev *pdev)
  
  	/* we know that the this iommu should be at offset 0xa000 from vtbar */
  	drhd = dmar_find_matched_drhd_unit(pdev);
@@ -48,5 +49,5 @@ index bdcdfff6015b..2943d3600b7c 100644
  DECLARE_PCI_FIXUP_ENABLE(PCI_VENDOR_ID_INTEL, PCI_DEVICE_ID_INTEL_IOAT_SNB, quirk_ioat_snb_local_iommu);
  
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 84b3268027641401bb8ad4427a90a3cce2eb86f5 Mon Sep 17 00:00:00 2001
+From d87e50221186c9d7e21b99fc770248aa3b61c26c Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Wed, 26 Feb 2020 19:47:34 +0100
 Subject: [PATCH] netlink: Use netlink header as base to calculate bad
@@ -13,12 +13,13 @@ header as base to calculate the bad attribute offset.
 Fixes: 2d4bc93368f5 ("netlink: extended ACK reporting")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netlink/af_netlink.c b/net/netlink/af_netlink.c
-index edf3e285e242..5313f1cec170 100644
+index bd056ec269f1..b7db1f99fc70 100644
 --- a/net/netlink/af_netlink.c
 +++ b/net/netlink/af_netlink.c
-@@ -2434,7 +2434,7 @@ void netlink_ack(struct sk_buff *in_skb, struct nlmsghdr *nlh, int err,
+@@ -2439,7 +2439,7 @@ void netlink_ack(struct sk_buff *in_skb, struct nlmsghdr *nlh, int err,
  							       in_skb->len))
  				WARN_ON(nla_put_u32(skb, NLMSGERR_ATTR_OFFS,
  						    (u8 *)extack->bad_attr -
@@ -28,5 +29,5 @@ index edf3e285e242..5313f1cec170 100644
  			if (extack->cookie_len)
  				WARN_ON(nla_put(skb, NLMSGERR_ATTR_COOKIE,
 -- 
-2.17.1
+2.7.4
 

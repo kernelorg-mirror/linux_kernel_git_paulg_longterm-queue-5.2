@@ -1,4 +1,4 @@
-From 70c2655849a25431f31b505a07fe0c861e5e41fb Mon Sep 17 00:00:00 2001
+From 11c8f44a73c9d35433ac91fc078b0fb146697d11 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 9 Oct 2019 15:41:03 -0700
 Subject: [PATCH] net: silence KCSAN warnings about sk->sk_backlog.len reads
@@ -68,9 +68,10 @@ Hardware name: Google Google Compute Engine/Google Compute Engine, BIOS Google 0
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Jakub Kicinski <jakub.kicinski@netronome.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 88e63d64c698..35f6f7e0fdc2 100644
+index b6e69e6c81fd..9eea14060456 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
 @@ -1380,7 +1380,8 @@ static inline int tcp_win_from_space(const struct sock *sk, int space)
@@ -84,10 +85,10 @@ index 88e63d64c698..35f6f7e0fdc2 100644
  }
  
 diff --git a/net/core/sock.c b/net/core/sock.c
-index b7c5c6ea51ba..2a053999df11 100644
+index 365832769bc2..e66d0b946868 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -3210,7 +3210,7 @@ void sk_get_meminfo(const struct sock *sk, u32 *mem)
+@@ -3206,7 +3206,7 @@ void sk_get_meminfo(const struct sock *sk, u32 *mem)
  	mem[SK_MEMINFO_FWD_ALLOC] = sk->sk_forward_alloc;
  	mem[SK_MEMINFO_WMEM_QUEUED] = sk->sk_wmem_queued;
  	mem[SK_MEMINFO_OPTMEM] = atomic_read(&sk->sk_omem_alloc);
@@ -97,7 +98,7 @@ index b7c5c6ea51ba..2a053999df11 100644
  }
  
 diff --git a/net/sctp/diag.c b/net/sctp/diag.c
-index fc9a4c6629ce..0851166b9175 100644
+index 160faa227ae8..ba9f64fdfd23 100644
 --- a/net/sctp/diag.c
 +++ b/net/sctp/diag.c
 @@ -175,7 +175,7 @@ static int inet_sctp_diag_fill(struct sock *sk, struct sctp_association *asoc,
@@ -110,10 +111,10 @@ index fc9a4c6629ce..0851166b9175 100644
  
  		if (nla_put(skb, INET_DIAG_SKMEMINFO, sizeof(mem), &mem) < 0)
 diff --git a/net/tipc/socket.c b/net/tipc/socket.c
-index 7c736cfec57f..f8bbc4aab213 100644
+index b0ff9027f8d1..648d15045855 100644
 --- a/net/tipc/socket.c
 +++ b/net/tipc/socket.c
-@@ -3790,7 +3790,7 @@ int tipc_sk_dump(struct sock *sk, u16 dqueues, char *buf)
+@@ -3797,7 +3797,7 @@ int tipc_sk_dump(struct sock *sk, u16 dqueues, char *buf)
  	i += scnprintf(buf + i, sz - i, " %d", sk->sk_sndbuf);
  	i += scnprintf(buf + i, sz - i, " | %d", sk_rmem_alloc_get(sk));
  	i += scnprintf(buf + i, sz - i, " %d", sk->sk_rcvbuf);

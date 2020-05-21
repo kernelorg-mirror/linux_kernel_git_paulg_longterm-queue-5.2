@@ -1,4 +1,4 @@
-From 253216ffb2a002a682c6f68bd3adff5b98b71de8 Mon Sep 17 00:00:00 2001
+From d2cd75efc87e4de239ab546e8dbb879eadea0007 Mon Sep 17 00:00:00 2001
 From: Madhuparna Bhowmik <madhuparnabhowmik10@gmail.com>
 Date: Sun, 23 Feb 2020 20:03:02 +0530
 Subject: [PATCH] mac80211: rx: avoid RCU list traversal under mutex
@@ -14,12 +14,13 @@ Therefore use list_for_each_entry();
 Signed-off-by: Madhuparna Bhowmik <madhuparnabhowmik10@gmail.com>
 Link: https://lore.kernel.org/r/20200223143302.15390-1-madhuparnabhowmik10@gmail.com
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/rx.c b/net/mac80211/rx.c
-index 0e05ff037672..0ba98ad9bc85 100644
+index 768d14c9a716..78354f748d34 100644
 --- a/net/mac80211/rx.c
 +++ b/net/mac80211/rx.c
-@@ -4114,7 +4114,7 @@ void __ieee80211_check_fast_rx_iface(struct ieee80211_sub_if_data *sdata)
+@@ -4105,7 +4105,7 @@ void __ieee80211_check_fast_rx_iface(struct ieee80211_sub_if_data *sdata)
  
  	lockdep_assert_held(&local->sta_mtx);
  
@@ -29,5 +30,5 @@ index 0e05ff037672..0ba98ad9bc85 100644
  		    (!sta->sdata->bss || sta->sdata->bss != sdata->bss))
  			continue;
 -- 
-2.17.1
+2.7.4
 

@@ -1,4 +1,4 @@
-From 6c89ffea60aa3b2a33ae7987de1e84bfb89e4c9e Mon Sep 17 00:00:00 2001
+From d1236852c12f9a834de19a7522c1a8ccd82c1e18 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Tue, 18 Feb 2020 12:17:37 +0100
 Subject: [PATCH] ASoC: pcm: Fix possible buffer overflow in dpcm state sysfs
@@ -20,12 +20,13 @@ Signed-off-by: Takashi Iwai <tiwai@suse.de>
 Acked-by: Cezary Rojewski <cezary.rojewski@intel.com>
 Link: https://lore.kernel.org/r/20200218111737.14193-4-tiwai@suse.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-pcm.c b/sound/soc/soc-pcm.c
-index e66ac9ce321b..42fb03a99cb1 100644
+index e1526548cfe8..34f832e1e4c3 100644
 --- a/sound/soc/soc-pcm.c
 +++ b/sound/soc/soc-pcm.c
-@@ -3171,16 +3171,16 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
+@@ -3405,16 +3405,16 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
  	unsigned long flags;
  
  	/* FE state */
@@ -45,7 +46,7 @@ index e66ac9ce321b..42fb03a99cb1 100644
  				"Hardware Params: "
  				"Format = %s, Channels = %d, Rate = %d\n",
  				snd_pcm_format_name(params_format(params)),
-@@ -3188,10 +3188,10 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
+@@ -3422,10 +3422,10 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
  				params_rate(params));
  
  	/* BEs state */
@@ -58,7 +59,7 @@ index e66ac9ce321b..42fb03a99cb1 100644
  				" No active DSP links\n");
  		goto out;
  	}
-@@ -3201,16 +3201,16 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
+@@ -3435,16 +3435,16 @@ static ssize_t dpcm_show_state(struct snd_soc_pcm_runtime *fe,
  		struct snd_soc_pcm_runtime *be = dpcm->be;
  		params = &dpcm->hw_params;
  
@@ -79,5 +80,5 @@ index e66ac9ce321b..42fb03a99cb1 100644
  				"Format = %s, Channels = %d, Rate = %d\n",
  				snd_pcm_format_name(params_format(params)),
 -- 
-2.17.1
+2.7.4
 

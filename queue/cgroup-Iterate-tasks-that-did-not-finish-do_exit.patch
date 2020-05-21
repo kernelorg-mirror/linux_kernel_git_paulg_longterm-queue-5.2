@@ -1,4 +1,4 @@
-From 9c974c77246460fa6a92c18554c3311c8c83c160 Mon Sep 17 00:00:00 2001
+From 9800b963b19b313bbb9082033f08748c036b5edd Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Michal=20Koutn=C3=BD?= <mkoutny@suse.com>
 Date: Fri, 24 Jan 2020 12:40:15 +0100
 Subject: [PATCH] cgroup: Iterate tasks that did not finish do_exit()
@@ -25,9 +25,10 @@ Reported-by: Suren Baghdasaryan <surenb@google.com>
 Fixes: c03cd7738a83 ("cgroup: Include dying leaders with live threads in PROCS iterations")
 Signed-off-by: Michal Koutný <mkoutny@suse.com>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/cgroup.h b/include/linux/cgroup.h
-index d7ddebd0cdec..e75d2191226b 100644
+index 0297f930a56e..62df5facf63c 100644
 --- a/include/linux/cgroup.h
 +++ b/include/linux/cgroup.h
 @@ -62,6 +62,7 @@ struct css_task_iter {
@@ -39,10 +40,10 @@ index d7ddebd0cdec..e75d2191226b 100644
  	struct css_set			*cur_dcset;
  	struct task_struct		*cur_task;
 diff --git a/kernel/cgroup/cgroup.c b/kernel/cgroup/cgroup.c
-index 927f7b82e5c1..c719a4154d6d 100644
+index f0a11e734bae..09f6aaa714ff 100644
 --- a/kernel/cgroup/cgroup.c
 +++ b/kernel/cgroup/cgroup.c
-@@ -4400,12 +4400,16 @@ static void css_task_iter_advance_css_set(struct css_task_iter *it)
+@@ -4417,12 +4417,16 @@ static void css_task_iter_advance_css_set(struct css_task_iter *it)
  		}
  	} while (!css_set_populated(cset) && list_empty(&cset->dying_tasks));
  
@@ -62,7 +63,7 @@ index 927f7b82e5c1..c719a4154d6d 100644
  
  	it->tasks_head = &cset->tasks;
  	it->mg_tasks_head = &cset->mg_tasks;
-@@ -4463,10 +4467,14 @@ static void css_task_iter_advance(struct css_task_iter *it)
+@@ -4480,10 +4484,14 @@ static void css_task_iter_advance(struct css_task_iter *it)
  		else
  			it->task_pos = it->task_pos->next;
  
@@ -79,7 +80,7 @@ index 927f7b82e5c1..c719a4154d6d 100644
  		if (it->task_pos == it->dying_tasks_head)
  			css_task_iter_advance_css_set(it);
  	} else {
-@@ -4485,11 +4493,12 @@ static void css_task_iter_advance(struct css_task_iter *it)
+@@ -4502,11 +4510,12 @@ static void css_task_iter_advance(struct css_task_iter *it)
  			goto repeat;
  
  		/* and dying leaders w/o live member threads */
@@ -95,5 +96,5 @@ index 927f7b82e5c1..c719a4154d6d 100644
  	}
  }
 -- 
-2.17.1
+2.7.4
 

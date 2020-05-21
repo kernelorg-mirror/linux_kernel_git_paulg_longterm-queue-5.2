@@ -1,4 +1,4 @@
-From bcf3588d8ed3517e6ffaf083f034812aee9dc8e2 Mon Sep 17 00:00:00 2001
+From 4fb8a236be447625eb24299aac4d144a9854d52e Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa@the-dreams.de>
 Date: Tue, 3 Mar 2020 13:50:46 +0100
 Subject: [PATCH] macintosh: windfarm: fix MODINFO regression
@@ -19,6 +19,7 @@ Tested-by: Erhard Furtner <erhard_f@mailbox.org>
 Acked-by: Michael Ellerman <mpe@ellerman.id.au> (powerpc)
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
 Cc: stable@kernel.org # v4.17+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/macintosh/windfarm_ad7417_sensor.c b/drivers/macintosh/windfarm_ad7417_sensor.c
 index 125605987b44..e7dec328c7cf 100644
@@ -42,10 +43,10 @@ index 125605987b44..e7dec328c7cf 100644
  	.probe		= wf_ad7417_probe,
  	.remove		= wf_ad7417_remove,
 diff --git a/drivers/macintosh/windfarm_fcu_controls.c b/drivers/macintosh/windfarm_fcu_controls.c
-index 67daeec94b44..2470e5a725c8 100644
+index 3c971297b6dc..89b48e8ac6ef 100644
 --- a/drivers/macintosh/windfarm_fcu_controls.c
 +++ b/drivers/macintosh/windfarm_fcu_controls.c
-@@ -580,9 +580,16 @@ static const struct i2c_device_id wf_fcu_id[] = {
+@@ -582,9 +582,16 @@ static const struct i2c_device_id wf_fcu_id[] = {
  };
  MODULE_DEVICE_TABLE(i2c, wf_fcu_id);
  
@@ -109,7 +110,7 @@ index 282c28a17ea1..1e5fa09845e7 100644
  	.probe		= wf_lm75_probe,
  	.remove		= wf_lm75_remove,
 diff --git a/drivers/macintosh/windfarm_lm87_sensor.c b/drivers/macintosh/windfarm_lm87_sensor.c
-index b03a33b803b7..d011899c0a8a 100644
+index e44525b19071..1a1f8f3f0abc 100644
 --- a/drivers/macintosh/windfarm_lm87_sensor.c
 +++ b/drivers/macintosh/windfarm_lm87_sensor.c
 @@ -166,9 +166,16 @@ static const struct i2c_device_id wf_lm87_id[] = {
@@ -172,5 +173,5 @@ index c84ec49c3741..cb75dc035616 100644
  	.probe		= wf_sat_probe,
  	.remove		= wf_sat_remove,
 -- 
-2.17.1
+2.7.4
 

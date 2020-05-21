@@ -1,4 +1,4 @@
-From 236ebc20d9afc5e9ff52f3cf3f365a91583aac10 Mon Sep 17 00:00:00 2001
+From e100b9b1b6cf52334b8630a29050f9bbd6b4e6d1 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Tue, 10 Mar 2020 12:13:53 +0000
 Subject: [PATCH] btrfs: fix log context list corruption after rename whiteout
@@ -23,12 +23,13 @@ Fixes: d4682ba03ef618 ("Btrfs: sync log after logging new name")
 CC: stable@vger.kernel.org # 4.19+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 27076ebadb36..d267eb5caa7b 100644
+index ac6698bcd8ae..cba20e93d050 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -9496,6 +9496,10 @@ static int btrfs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -10100,6 +10100,10 @@ static int btrfs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		ret = btrfs_sync_log(trans, BTRFS_I(old_inode)->root, &ctx);
  		if (ret)
  			commit_transaction = true;
@@ -40,5 +41,5 @@ index 27076ebadb36..d267eb5caa7b 100644
  	if (commit_transaction) {
  		ret = btrfs_commit_transaction(trans);
 -- 
-2.17.1
+2.7.4
 

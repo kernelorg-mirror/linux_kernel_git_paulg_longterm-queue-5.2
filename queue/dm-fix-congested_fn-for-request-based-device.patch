@@ -1,4 +1,4 @@
-From 974f51e8633f0f3f33e8f86bbb5ae66758aa63c7 Mon Sep 17 00:00:00 2001
+From 7fe6e38e478bd2a35810470b0a2c811a3925312a Mon Sep 17 00:00:00 2001
 From: Hou Tao <houtao1@huawei.com>
 Date: Tue, 3 Mar 2020 16:45:01 +0800
 Subject: [PATCH] dm: fix congested_fn for request-based device
@@ -15,12 +15,13 @@ Fixes: 4aa9c692e052 ("bdi: separate out congested state into a separate struct")
 Cc: stable@vger.kernel.org
 Signed-off-by: Hou Tao <houtao1@huawei.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm.c b/drivers/md/dm.c
-index d01ad6a35dd0..0413018c8305 100644
+index 14ca75ae68b5..d7c278748593 100644
 --- a/drivers/md/dm.c
 +++ b/drivers/md/dm.c
-@@ -1788,7 +1788,8 @@ static int dm_any_congested(void *congested_data, int bdi_bits)
+@@ -1811,7 +1811,8 @@ static int dm_any_congested(void *congested_data, int bdi_bits)
  			 * With request-based DM we only need to check the
  			 * top-level queue for congestion.
  			 */
@@ -30,7 +31,7 @@ index d01ad6a35dd0..0413018c8305 100644
  		} else {
  			map = dm_get_live_table_fast(md);
  			if (map)
-@@ -1854,15 +1855,6 @@ static const struct dax_operations dm_dax_ops;
+@@ -1877,15 +1878,6 @@ static const struct dax_operations dm_dax_ops;
  
  static void dm_wq_work(struct work_struct *work);
  
@@ -46,7 +47,7 @@ index d01ad6a35dd0..0413018c8305 100644
  static void cleanup_mapped_device(struct mapped_device *md)
  {
  	if (md->wq)
-@@ -2249,6 +2241,12 @@ struct queue_limits *dm_get_queue_limits(struct mapped_device *md)
+@@ -2271,6 +2263,12 @@ struct queue_limits *dm_get_queue_limits(struct mapped_device *md)
  }
  EXPORT_SYMBOL_GPL(dm_get_queue_limits);
  
@@ -59,7 +60,7 @@ index d01ad6a35dd0..0413018c8305 100644
  /*
   * Setup the DM device's queue based on md's type
   */
-@@ -2265,11 +2263,12 @@ int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
+@@ -2287,11 +2285,12 @@ int dm_setup_md_queue(struct mapped_device *md, struct dm_table *t)
  			DMERR("Cannot initialize queue for request-based dm-mq mapped device");
  			return r;
  		}
@@ -74,5 +75,5 @@ index d01ad6a35dd0..0413018c8305 100644
  	case DM_TYPE_NONE:
  		WARN_ON_ONCE(true);
 -- 
-2.17.1
+2.7.4
 

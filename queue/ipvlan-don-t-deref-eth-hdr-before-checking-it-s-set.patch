@@ -1,4 +1,4 @@
-From ad8192767c9f9cf97da57b9ffcea70fb100febef Mon Sep 17 00:00:00 2001
+From b037dbca39d66ced8642baafde7974c3e9a84e8c Mon Sep 17 00:00:00 2001
 From: Mahesh Bandewar <maheshb@google.com>
 Date: Mon, 9 Mar 2020 15:56:56 -0700
 Subject: [PATCH] ipvlan: don't deref eth hdr before checking it's set
@@ -16,12 +16,13 @@ Fixes: 2ad7bf363841 (“ipvlan: Initial check-in of the IPVLAN driver.”)
 Signed-off-by: Mahesh Bandewar <maheshb@google.com>
 Reported-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ipvlan/ipvlan_core.c b/drivers/net/ipvlan/ipvlan_core.c
-index 30cd0c4f0be0..53dac397db37 100644
+index 57617ff5565f..8801d093135c 100644
 --- a/drivers/net/ipvlan/ipvlan_core.c
 +++ b/drivers/net/ipvlan/ipvlan_core.c
-@@ -498,19 +498,21 @@ static int ipvlan_process_outbound(struct sk_buff *skb)
+@@ -499,19 +499,21 @@ static int ipvlan_process_outbound(struct sk_buff *skb)
  	struct ethhdr *ethh = eth_hdr(skb);
  	int ret = NET_XMIT_DROP;
  
@@ -52,5 +53,5 @@ index 30cd0c4f0be0..53dac397db37 100644
  		skb->mac_header = (typeof(skb->mac_header))~0U;
  		skb_reset_network_header(skb);
 -- 
-2.17.1
+2.7.4
 

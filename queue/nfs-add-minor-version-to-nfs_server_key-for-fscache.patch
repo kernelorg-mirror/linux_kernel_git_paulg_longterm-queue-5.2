@@ -1,4 +1,4 @@
-From 55dee1bc0d72877b99805e42e0205087e98b9edd Mon Sep 17 00:00:00 2001
+From d181bd5a1fa6d94583ee1a04fd017129fdcdb774 Mon Sep 17 00:00:00 2001
 From: Scott Mayhew <smayhew@redhat.com>
 Date: Mon, 24 Feb 2020 16:29:32 -0500
 Subject: [PATCH] nfs: add minor version to nfs_server_key for fscache
@@ -18,12 +18,13 @@ Link: https://bugzilla.kernel.org/show_bug.cgi?id=200145
 Signed-off-by: Scott Mayhew <smayhew@redhat.com>
 Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/client.c b/fs/nfs/client.c
-index 989c30c98511..f1ff3076e4a4 100644
+index 4d90f5bf0b0a..cbd06b916d30 100644
 --- a/fs/nfs/client.c
 +++ b/fs/nfs/client.c
-@@ -153,6 +153,7 @@ struct nfs_client *nfs_alloc_client(const struct nfs_client_initdata *cl_init)
+@@ -152,6 +152,7 @@ struct nfs_client *nfs_alloc_client(const struct nfs_client_initdata *cl_init)
  	if ((clp = kzalloc(sizeof(*clp), GFP_KERNEL)) == NULL)
  		goto error_0;
  
@@ -32,7 +33,7 @@ index 989c30c98511..f1ff3076e4a4 100644
  	if (!try_module_get(clp->cl_nfs_mod->owner))
  		goto error_dealloc;
 diff --git a/fs/nfs/fscache.c b/fs/nfs/fscache.c
-index 52270bfac120..1abf126c2df4 100644
+index 3800ab6f08fa..a6dcc2151e77 100644
 --- a/fs/nfs/fscache.c
 +++ b/fs/nfs/fscache.c
 @@ -31,6 +31,7 @@ static DEFINE_SPINLOCK(nfs_fscache_keys_lock);
@@ -52,7 +53,7 @@ index 52270bfac120..1abf126c2df4 100644
  
  	switch (clp->cl_addr.ss_family) {
 diff --git a/fs/nfs/nfs4client.c b/fs/nfs/nfs4client.c
-index 0cd767e5c977..0bd77cc1f639 100644
+index 208a236dc235..8b96a4dd6c4a 100644
 --- a/fs/nfs/nfs4client.c
 +++ b/fs/nfs/nfs4client.c
 @@ -216,7 +216,6 @@ struct nfs_client *nfs4_alloc_client(const struct nfs_client_initdata *cl_init)

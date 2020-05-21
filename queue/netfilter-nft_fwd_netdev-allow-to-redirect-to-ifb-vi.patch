@@ -1,4 +1,4 @@
-From bcfabee1afd99484b6ba067361b8678e28bbc065 Mon Sep 17 00:00:00 2001
+From 67b0ec166a40eb3d9769422ae62d39db3e8060b3 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Mon, 23 Mar 2020 19:53:10 +0100
 Subject: [PATCH] netfilter: nft_fwd_netdev: allow to redirect to ifb via
@@ -16,12 +16,13 @@ to run from ingress path.
 
 Fixes: 39e6dea28adc ("netfilter: nf_tables: add forward expression to the netdev family")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nft_fwd_netdev.c b/net/netfilter/nft_fwd_netdev.c
-index ddd28de810b6..74f050ba6bad 100644
+index 51578cd0b0b7..2fe2d9d2016e 100644
 --- a/net/netfilter/nft_fwd_netdev.c
 +++ b/net/netfilter/nft_fwd_netdev.c
-@@ -28,6 +28,10 @@ static void nft_fwd_netdev_eval(const struct nft_expr *expr,
+@@ -27,6 +27,10 @@ static void nft_fwd_netdev_eval(const struct nft_expr *expr,
  	struct nft_fwd_netdev *priv = nft_expr_priv(expr);
  	int oif = regs->data[priv->sreg_dev];
  

@@ -1,4 +1,4 @@
-From e876ecc67db80dfdb8e237f71e5b43bb88ae549c Mon Sep 17 00:00:00 2001
+From e9aed1c89664490adc47587338077863cf0fb250 Mon Sep 17 00:00:00 2001
 From: Shakeel Butt <shakeelb@google.com>
 Date: Mon, 9 Mar 2020 22:16:05 -0700
 Subject: [PATCH] cgroup: memcg: net: do not associate sock with unrelated
@@ -89,12 +89,13 @@ Fixes: d979a39d7242 ("cgroup: duplicate cgroup reference when cloning sockets")
 Signed-off-by: Shakeel Butt <shakeelb@google.com>
 Reviewed-by: Roman Gushchin <guro@fb.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/cgroup/cgroup.c b/kernel/cgroup/cgroup.c
-index 75f687301bbf..6b2fc56b2201 100644
+index cd443087fcd9..1c28cdb921bc 100644
 --- a/kernel/cgroup/cgroup.c
 +++ b/kernel/cgroup/cgroup.c
-@@ -6258,6 +6258,10 @@ void cgroup_sk_alloc(struct sock_cgroup_data *skcd)
+@@ -6292,6 +6292,10 @@ void cgroup_sk_alloc(struct sock_cgroup_data *skcd)
  		return;
  	}
  
@@ -106,10 +107,10 @@ index 75f687301bbf..6b2fc56b2201 100644
  
  	while (true) {
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index d09776cd6e10..1cf41ee22258 100644
+index 3600e85ab053..e8502d2b7b1b 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
-@@ -6696,6 +6696,10 @@ void mem_cgroup_sk_alloc(struct sock *sk)
+@@ -6466,6 +6466,10 @@ void mem_cgroup_sk_alloc(struct sock *sk)
  		return;
  	}
  
@@ -121,5 +122,5 @@ index d09776cd6e10..1cf41ee22258 100644
  	memcg = mem_cgroup_from_task(current);
  	if (memcg == root_mem_cgroup)
 -- 
-2.17.1
+2.7.4
 

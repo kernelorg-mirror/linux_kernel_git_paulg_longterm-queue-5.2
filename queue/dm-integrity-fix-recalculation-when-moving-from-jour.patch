@@ -1,4 +1,4 @@
-From d5bdf66108419cdb39da361b58ded661c29ff66e Mon Sep 17 00:00:00 2001
+From e51c466a1019f5c5a7e6f7464974837c3dbe544c Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Fri, 7 Feb 2020 11:42:30 -0500
 Subject: [PATCH] dm integrity: fix recalculation when moving from journal mode
@@ -14,12 +14,13 @@ Fixes: 468dfca38b1a ("dm integrity: add a bitmap mode")
 Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-integrity.c b/drivers/md/dm-integrity.c
-index b225b3e445fa..166727a47cef 100644
+index 29a5e5b4c63c..c0d29eadf175 100644
 --- a/drivers/md/dm-integrity.c
 +++ b/drivers/md/dm-integrity.c
-@@ -2888,17 +2888,24 @@ static void dm_integrity_resume(struct dm_target *ti)
+@@ -2871,17 +2871,24 @@ static void dm_integrity_resume(struct dm_target *ti)
  	} else {
  		replay_journal(ic);
  		if (ic->mode == 'B') {
@@ -50,5 +51,5 @@ index b225b3e445fa..166727a47cef 100644
  					   ic->n_bitmap_blocks * (BITMAP_BLOCK_SIZE >> SECTOR_SHIFT), NULL);
  		}
 -- 
-2.17.1
+2.7.4
 

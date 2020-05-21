@@ -1,4 +1,4 @@
-From a7ee7d44b57c9ae174088e53a668852b7f4f452d Mon Sep 17 00:00:00 2001
+From 2da57c901098bbb0a490928e6d7020e9bff0f0cd Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Fri, 21 Feb 2020 10:44:50 +0100
 Subject: [PATCH] cfg80211: check reg_rule for NULL in handle_channel_custom()
@@ -12,9 +12,10 @@ check if this is the case and bail out if so.
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 Link: https://lore.kernel.org/r/20200221104449.3b558a50201c.I4ad3725c4dacaefd2d18d3cc65ba6d18acd5dbfe@changeid
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/reg.c b/net/wireless/reg.c
-index fff9a74891fc..1a8218f1bbe0 100644
+index a393df3c8952..017340a4b818 100644
 --- a/net/wireless/reg.c
 +++ b/net/wireless/reg.c
 @@ -2276,7 +2276,7 @@ static void handle_channel_custom(struct wiphy *wiphy,
@@ -27,5 +28,5 @@ index fff9a74891fc..1a8218f1bbe0 100644
  			 chan->center_freq);
  		if (wiphy->regulatory_flags & REGULATORY_WIPHY_SELF_MANAGED) {
 -- 
-2.17.1
+2.7.4
 
