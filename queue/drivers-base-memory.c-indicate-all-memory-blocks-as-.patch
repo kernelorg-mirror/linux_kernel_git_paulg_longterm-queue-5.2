@@ -1,4 +1,4 @@
-From 53cdc1cb29e87ce5a61de5bb393eb08925d14ede Mon Sep 17 00:00:00 2001
+From d4fab4b5e57b45277dbb796beca92eb0f418e169 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Sat, 28 Mar 2020 19:17:19 -0700
 Subject: [PATCH] drivers/base/memory.c: indicate all memory blocks as
@@ -98,26 +98,23 @@ Link: http://lkml.kernel.org/r/20200128093542.6908-1-david@redhat.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/drivers/base/memory.c b/drivers/base/memory.c
-index b9f474c11393..4086718f6876 100644
+index acd5814ed20e..94e37a56df6f 100644
 --- a/drivers/base/memory.c
 +++ b/drivers/base/memory.c
-@@ -97,30 +97,13 @@ static ssize_t phys_index_show(struct device *dev,
+@@ -121,27 +121,13 @@ static ssize_t phys_index_show(struct device *dev,
  }
  
  /*
-- * Show whether the memory block is likely to be offlineable (or is already
-- * offline). Once offline, the memory block could be removed. The return
-- * value does, however, not indicate that there is a way to remove the
-- * memory block.
+- * Show whether the section of memory is likely to be hot-removable
 + * Legacy interface that we cannot remove. Always indicate "removable"
 + * with CONFIG_MEMORY_HOTREMOVE - bad heuristic.
   */
  static ssize_t removable_show(struct device *dev, struct device_attribute *attr,
  			      char *buf)
  {
+-	unsigned long i, pfn;
+-	int ret = 1;
 -	struct memory_block *mem = to_memory_block(dev);
--	unsigned long pfn;
--	int ret = 1, i;
 -
 -	if (mem->state != MEM_ONLINE)
 -		goto out;
