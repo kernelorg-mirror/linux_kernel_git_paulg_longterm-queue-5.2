@@ -1,4 +1,4 @@
-From 384d91c267e621e0926062cfb3f20cb72dc16928 Mon Sep 17 00:00:00 2001
+From 245e48fcfd1313a12084a9264f5e01c6d76f313d Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 18 Mar 2020 13:28:09 +0000
 Subject: [PATCH] vxlan: check return value of gro_cells_init()
@@ -13,10 +13,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/vxlan.c b/drivers/net/vxlan.c
-index d3b08b76b1ec..45308b3350cf 100644
+index f741ae5eed69..2a1892ab5514 100644
 --- a/drivers/net/vxlan.c
 +++ b/drivers/net/vxlan.c
-@@ -2779,10 +2779,19 @@ static void vxlan_vs_add_dev(struct vxlan_sock *vs, struct vxlan_dev *vxlan,
+@@ -2765,10 +2765,19 @@ static void vxlan_vs_add_dev(struct vxlan_sock *vs, struct vxlan_dev *vxlan,
  /* Setup stats when device is created */
  static int vxlan_init(struct net_device *dev)
  {
@@ -36,15 +36,15 @@ index d3b08b76b1ec..45308b3350cf 100644
  	return 0;
  }
  
-@@ -3043,8 +3052,6 @@ static void vxlan_setup(struct net_device *dev)
+@@ -3028,8 +3037,6 @@ static void vxlan_setup(struct net_device *dev)
  
  	vxlan->dev = dev;
  
 -	gro_cells_init(&vxlan->gro_cells, dev);
 -
- 	for (h = 0; h < FDB_HASH_SIZE; ++h) {
- 		spin_lock_init(&vxlan->hash_lock[h]);
+ 	for (h = 0; h < FDB_HASH_SIZE; ++h)
  		INIT_HLIST_HEAD(&vxlan->fdb_head[h]);
+ }
 -- 
 2.7.4
 
