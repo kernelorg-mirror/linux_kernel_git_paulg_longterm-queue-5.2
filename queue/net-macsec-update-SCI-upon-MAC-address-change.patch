@@ -1,4 +1,4 @@
-From 6fc498bc82929ee23aa2f35a828c6178dfd3f823 Mon Sep 17 00:00:00 2001
+From e5b0090bb202e90445d939a450d0cd6163649ff2 Mon Sep 17 00:00:00 2001
 From: Dmitry Bogdanov <dbogdanov@marvell.com>
 Date: Tue, 10 Mar 2020 18:22:24 +0300
 Subject: [PATCH] net: macsec: update SCI upon MAC address change.
@@ -14,10 +14,10 @@ Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/macsec.c b/drivers/net/macsec.c
-index 5af424eeea86..66c6392251bc 100644
+index 1bd113b142ea..1ca6f20f7775 100644
 --- a/drivers/net/macsec.c
 +++ b/drivers/net/macsec.c
-@@ -424,6 +424,11 @@ static struct macsec_eth_header *macsec_ethhdr(struct sk_buff *skb)
+@@ -533,6 +533,11 @@ static struct macsec_eth_header *macsec_ethhdr(struct sk_buff *skb)
  	return (struct macsec_eth_header *)skb_mac_header(skb);
  }
  
@@ -26,10 +26,10 @@ index 5af424eeea86..66c6392251bc 100644
 +	return make_sci(dev->dev_addr, port);
 +}
 +
- static void __macsec_pn_wrapped(struct macsec_secy *secy,
- 				struct macsec_tx_sa *tx_sa)
+ static u32 tx_sa_update_pn(struct macsec_tx_sa *tx_sa, struct macsec_secy *secy)
  {
-@@ -3268,6 +3273,7 @@ static int macsec_set_mac_address(struct net_device *dev, void *p)
+ 	u32 pn;
+@@ -2905,6 +2910,7 @@ static int macsec_set_mac_address(struct net_device *dev, void *p)
  
  out:
  	ether_addr_copy(dev->dev_addr, addr->sa_data);
@@ -37,7 +37,7 @@ index 5af424eeea86..66c6392251bc 100644
  	return 0;
  }
  
-@@ -3593,11 +3599,6 @@ static bool sci_exists(struct net_device *dev, sci_t sci)
+@@ -3184,11 +3190,6 @@ static bool sci_exists(struct net_device *dev, sci_t sci)
  	return false;
  }
  
@@ -50,5 +50,5 @@ index 5af424eeea86..66c6392251bc 100644
  {
  	struct macsec_dev *macsec = macsec_priv(dev);
 -- 
-2.17.1
+2.7.4
 
