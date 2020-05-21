@@ -1,4 +1,4 @@
-From 53dd0a7cd65edc83b0c243d1c08377c8b876b2ee Mon Sep 17 00:00:00 2001
+From 08a9c136d811eb65b7c97161df6a4dbc65caa132 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Sun, 15 Mar 2020 17:44:25 +0100
 Subject: [PATCH] mmc: sdhci-of-at91: fix cd-gpios for SAMA5D2
@@ -23,20 +23,20 @@ Link: https://lore.kernel.org/r/8d10950d9940468577daef4772b82a071b204716.1584290
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci-of-at91.c b/drivers/mmc/host/sdhci-of-at91.c
-index ab2bd314a390..fcef5c0d0908 100644
+index 9378d5dc86c8..881f8138e7de 100644
 --- a/drivers/mmc/host/sdhci-of-at91.c
 +++ b/drivers/mmc/host/sdhci-of-at91.c
-@@ -132,7 +132,8 @@ static void sdhci_at91_reset(struct sdhci_host *host, u8 mask)
- 
+@@ -118,7 +118,8 @@ static void sdhci_at91_reset(struct sdhci_host *host, u8 mask)
+ {
  	sdhci_reset(host, mask);
  
 -	if (host->mmc->caps & MMC_CAP_NONREMOVABLE)
 +	if ((host->mmc->caps & MMC_CAP_NONREMOVABLE)
 +	    || mmc_gpio_get_cd(host->mmc) >= 0)
  		sdhci_at91_set_force_card_detect(host);
+ }
  
- 	if (priv->cal_always_on && (mask & SDHCI_RESET_ALL))
-@@ -427,8 +428,11 @@ static int sdhci_at91_probe(struct platform_device *pdev)
+@@ -397,8 +398,11 @@ static int sdhci_at91_probe(struct platform_device *pdev)
  	 * detection procedure using the SDMCC_CD signal is bypassed.
  	 * This bit is reset when a software reset for all command is performed
  	 * so we need to implement our own reset function to set back this bit.
@@ -50,5 +50,5 @@ index ab2bd314a390..fcef5c0d0908 100644
  
  	pm_runtime_put_autosuspend(&pdev->dev);
 -- 
-2.17.1
+2.7.4
 
