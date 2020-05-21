@@ -1,4 +1,4 @@
-From 5af29028fd6db9438b5584ab7179710a0a22569d Mon Sep 17 00:00:00 2001
+From e7777c6c54309b1a58b78b2d24c4b7f3d7a55779 Mon Sep 17 00:00:00 2001
 From: Kailang Yang <kailang@realtek.com>
 Date: Fri, 17 Jan 2020 14:04:01 +0800
 Subject: [PATCH] ALSA: hda/realtek - Add Headset Mic supported for HP cPC
@@ -12,10 +12,10 @@ Link: https://lore.kernel.org/r/06a9d2b176e14706976d6584cbe2d92a@realtek.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 27b522b9dfda..3b38a13abb7a 100644
+index 32e2f41927a7..09158ca011c4 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -8484,6 +8484,29 @@ static void alc662_fixup_aspire_ethos_hp(struct hda_codec *codec,
+@@ -8463,6 +8463,29 @@ static void alc662_fixup_usi_headset_mic(struct hda_codec *codec,
  	}
  }
  
@@ -45,17 +45,17 @@ index 27b522b9dfda..3b38a13abb7a 100644
  static const struct coef_fw alc668_coefs[] = {
  	WRITE_COEF(0x01, 0xbebe), WRITE_COEF(0x02, 0xaaaa), WRITE_COEF(0x03,    0x0),
  	WRITE_COEF(0x04, 0x0180), WRITE_COEF(0x06,    0x0), WRITE_COEF(0x07, 0x0f80),
-@@ -8557,6 +8580,7 @@ enum {
+@@ -8534,6 +8557,7 @@ enum {
+ 	ALC662_FIXUP_USI_FUNC,
+ 	ALC662_FIXUP_USI_HEADSET_MODE,
  	ALC662_FIXUP_LENOVO_MULTI_CODECS,
- 	ALC669_FIXUP_ACER_ASPIRE_ETHOS,
- 	ALC669_FIXUP_ACER_ASPIRE_ETHOS_HEADSET,
 +	ALC671_FIXUP_HP_HEADSET_MIC2,
  };
  
  static const struct hda_fixup alc662_fixups[] = {
-@@ -8898,6 +8922,10 @@ static const struct hda_fixup alc662_fixups[] = {
- 		.chained = true,
- 		.chain_id = ALC669_FIXUP_ACER_ASPIRE_ETHOS_HEADSET
+@@ -8860,6 +8884,10 @@ static const struct hda_fixup alc662_fixups[] = {
+ 		.type = HDA_FIXUP_FUNC,
+ 		.v.func = alc233_alc662_fixup_lenovo_dual_codecs,
  	},
 +	[ALC671_FIXUP_HP_HEADSET_MIC2] = {
 +		.type = HDA_FIXUP_FUNC,
@@ -64,7 +64,7 @@ index 27b522b9dfda..3b38a13abb7a 100644
  };
  
  static const struct snd_pci_quirk alc662_fixup_tbl[] = {
-@@ -9080,6 +9108,22 @@ static const struct snd_hda_pin_quirk alc662_pin_fixup_tbl[] = {
+@@ -9040,6 +9068,22 @@ static const struct snd_hda_pin_quirk alc662_pin_fixup_tbl[] = {
  		{0x12, 0x90a60130},
  		{0x14, 0x90170110},
  		{0x15, 0x0321101f}),
@@ -88,5 +88,5 @@ index 27b522b9dfda..3b38a13abb7a 100644
  };
  
 -- 
-2.17.1
+2.7.4
 
