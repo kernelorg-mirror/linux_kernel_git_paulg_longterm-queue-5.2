@@ -1,4 +1,4 @@
-From b09fe70ef520e011ba4a64f4b93f948a8f14717b Mon Sep 17 00:00:00 2001
+From 78a2df7a7387585f3e2ea0ebd1c236dc38158d32 Mon Sep 17 00:00:00 2001
 From: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Date: Mon, 9 Mar 2020 10:39:53 -0700
 Subject: [PATCH] taprio: Fix sending packets without dequeueing them
@@ -144,10 +144,10 @@ Acked-by: Andre Guedes <andre.guedes@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/sched/sch_taprio.c b/net/sched/sch_taprio.c
-index ee717e05372b..b1eb12d33b9a 100644
+index 2ef34b7b4874..bc18daa3ba51 100644
 --- a/net/sched/sch_taprio.c
 +++ b/net/sched/sch_taprio.c
-@@ -564,8 +564,10 @@ static struct sk_buff *taprio_dequeue_soft(struct Qdisc *sch)
+@@ -234,8 +234,10 @@ static struct sk_buff *taprio_dequeue(struct Qdisc *sch)
  		prio = skb->priority;
  		tc = netdev_get_prio_tc_map(dev, prio);
  
@@ -158,8 +158,8 @@ index ee717e05372b..b1eb12d33b9a 100644
 +		}
  
  		len = qdisc_pkt_len(skb);
- 		guard = ktime_add_ns(taprio_get_time(q),
-@@ -575,13 +577,17 @@ static struct sk_buff *taprio_dequeue_soft(struct Qdisc *sch)
+ 		guard = ktime_add_ns(q->get_time(),
+@@ -245,13 +247,17 @@ static struct sk_buff *taprio_dequeue(struct Qdisc *sch)
  		 * guard band ...
  		 */
  		if (gate_mask != TAPRIO_ALL_GATES_OPEN &&
@@ -180,5 +180,5 @@ index ee717e05372b..b1eb12d33b9a 100644
  		skb = child->ops->dequeue(child);
  		if (unlikely(!skb))
 -- 
-2.17.1
+2.7.4
 
