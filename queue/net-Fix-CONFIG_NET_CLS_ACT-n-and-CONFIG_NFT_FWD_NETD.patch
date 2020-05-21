@@ -1,4 +1,4 @@
-From 2c64605b590edadb3fb46d1ec6badb49e940b479 Mon Sep 17 00:00:00 2001
+From c27b8919ec50f7f91601b26ab646c0ccb3b28e87 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Wed, 25 Mar 2020 13:47:18 +0100
 Subject: [PATCH] net: Fix CONFIG_NET_CLS_ACT=n and CONFIG_NFT_FWD_NETDEV={y,
@@ -32,12 +32,13 @@ Reported-by: noreply@ellerman.id.au
 Reported-by: Geert Uytterhoeven <geert@linux-m68k.org>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: drop wireguard chunk - not present in older v5.2.x codebase.]
 
 diff --git a/drivers/net/Kconfig b/drivers/net/Kconfig
-index 25a8f9387d5a..db8884ad6d40 100644
+index 48e209e55843..01c7ff2d006b 100644
 --- a/drivers/net/Kconfig
 +++ b/drivers/net/Kconfig
-@@ -149,6 +149,7 @@ config NET_FC
+@@ -106,6 +106,7 @@ config NET_FC
  config IFB
  	tristate "Intermediate Functional Block support"
  	depends on NET_CLS_ACT
@@ -76,25 +77,11 @@ index 242b9b0943f8..7fe306e76281 100644
  		dev_kfree_skb(skb);
  		dev->stats.rx_dropped++;
  		return NETDEV_TX_OK;
-diff --git a/drivers/net/wireguard/queueing.h b/drivers/net/wireguard/queueing.h
-index cf1e0e2376d8..3432232afe06 100644
---- a/drivers/net/wireguard/queueing.h
-+++ b/drivers/net/wireguard/queueing.h
-@@ -100,8 +100,8 @@ static inline void wg_reset_packet(struct sk_buff *skb)
- 	skb->dev = NULL;
- #ifdef CONFIG_NET_SCHED
- 	skb->tc_index = 0;
--	skb_reset_tc(skb);
- #endif
-+	skb_reset_redirect(skb);
- 	skb->hdr_len = skb_headroom(skb);
- 	skb_reset_mac_header(skb);
- 	skb_reset_network_header(skb);
 diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
-index 5b50278c4bc8..e59620234415 100644
+index 8b9c1d361db5..a3b1a7e2b017 100644
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -645,8 +645,8 @@ typedef unsigned char *sk_buff_data_t;
+@@ -639,8 +639,8 @@ typedef unsigned char *sk_buff_data_t;
   *	@offload_l3_fwd_mark: Packet was L3-forwarded in hardware
   *	@tc_skip_classify: do not classify packet. set by IFB device
   *	@tc_at_ingress: used within tc_classify to distinguish in/egress
@@ -105,7 +92,7 @@ index 5b50278c4bc8..e59620234415 100644
   *	@peeked: this packet has been seen already, so stats have been
   *		done for it, don't do them again
   *	@nf_trace: netfilter packet trace flag
-@@ -848,8 +848,10 @@ struct sk_buff {
+@@ -821,8 +821,10 @@ struct sk_buff {
  #ifdef CONFIG_NET_CLS_ACT
  	__u8			tc_skip_classify:1;
  	__u8			tc_at_ingress:1;
@@ -118,7 +105,7 @@ index 5b50278c4bc8..e59620234415 100644
  #endif
  #ifdef CONFIG_TLS_DEVICE
  	__u8			decrypted:1;
-@@ -4579,5 +4581,31 @@ static inline __wsum lco_csum(struct sk_buff *skb)
+@@ -4432,5 +4434,31 @@ static inline __wsum lco_csum(struct sk_buff *skb)
  	return csum_partial(l4_hdr, csum_start - l4_hdr, partial);
  }
  
@@ -151,10 +138,10 @@ index 5b50278c4bc8..e59620234415 100644
  #endif	/* __KERNEL__ */
  #endif	/* _LINUX_SKBUFF_H */
 diff --git a/include/net/sch_generic.h b/include/net/sch_generic.h
-index 151208704ed2..c30f914867e6 100644
+index 666d2ea202e8..05596b2c31b9 100644
 --- a/include/net/sch_generic.h
 +++ b/include/net/sch_generic.h
-@@ -675,22 +675,6 @@ void __qdisc_calculate_pkt_len(struct sk_buff *skb,
+@@ -698,22 +698,6 @@ void __qdisc_calculate_pkt_len(struct sk_buff *skb,
  			       const struct qdisc_size_table *stab);
  int skb_do_redirect(struct sk_buff *);
  
@@ -178,7 +165,7 @@ index 151208704ed2..c30f914867e6 100644
  {
  #ifdef CONFIG_NET_CLS_ACT
 diff --git a/net/Kconfig b/net/Kconfig
-index 2eeb0e55f7c9..df8d8c9bd021 100644
+index d122f53c6fa2..539f08416ccf 100644
 --- a/net/Kconfig
 +++ b/net/Kconfig
 @@ -52,6 +52,9 @@ config NET_INGRESS
@@ -192,10 +179,10 @@ index 2eeb0e55f7c9..df8d8c9bd021 100644
  	bool
  
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 402a986659cf..500bba8874b0 100644
+index 4c709c1fee22..b4634968a7f8 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -4516,7 +4516,7 @@ static u32 netif_receive_generic_xdp(struct sk_buff *skb,
+@@ -4325,7 +4325,7 @@ static u32 netif_receive_generic_xdp(struct sk_buff *skb,
  	/* Reinjected packets coming from act_mirred or similar should
  	 * not get XDP generic processing.
  	 */
@@ -204,7 +191,7 @@ index 402a986659cf..500bba8874b0 100644
  		return XDP_PASS;
  
  	/* XDP packets must be linear and must have sufficient headroom
-@@ -5063,7 +5063,7 @@ static int __netif_receive_skb_core(struct sk_buff *skb, bool pfmemalloc,
+@@ -4876,7 +4876,7 @@ static int __netif_receive_skb_core(struct sk_buff *skb, bool pfmemalloc,
  			goto out;
  	}
  #endif
@@ -214,7 +201,7 @@ index 402a986659cf..500bba8874b0 100644
  	if (pfmemalloc && !skb_pfmemalloc_protocol(skb))
  		goto drop;
 diff --git a/net/core/pktgen.c b/net/core/pktgen.c
-index acc849df60b5..d0641bba6b81 100644
+index f975c5e2a369..52d27ac4023b 100644
 --- a/net/core/pktgen.c
 +++ b/net/core/pktgen.c
 @@ -3362,7 +3362,7 @@ static void pktgen_xmit(struct pktgen_dev *pkt_dev)
@@ -227,10 +214,10 @@ index acc849df60b5..d0641bba6b81 100644
  		goto out; /* Skips xmit_mode M_START_XMIT */
  	} else if (pkt_dev->xmit_mode == M_QUEUE_XMIT) {
 diff --git a/net/netfilter/nft_fwd_netdev.c b/net/netfilter/nft_fwd_netdev.c
-index 74f050ba6bad..3087e23297db 100644
+index 2fe2d9d2016e..42afcd2bc6f8 100644
 --- a/net/netfilter/nft_fwd_netdev.c
 +++ b/net/netfilter/nft_fwd_netdev.c
-@@ -28,9 +28,8 @@ static void nft_fwd_netdev_eval(const struct nft_expr *expr,
+@@ -27,9 +27,8 @@ static void nft_fwd_netdev_eval(const struct nft_expr *expr,
  	struct nft_fwd_netdev *priv = nft_expr_priv(expr);
  	int oif = regs->data[priv->sreg_dev];
  
@@ -243,10 +230,10 @@ index 74f050ba6bad..3087e23297db 100644
  	nf_fwd_netdev_egress(pkt, oif);
  	regs->verdict.code = NF_STOLEN;
 diff --git a/net/sched/act_mirred.c b/net/sched/act_mirred.c
-index 1ad300e6dbc0..83dd82fc9f40 100644
+index 394db3cb55c2..a82400f219f3 100644
 --- a/net/sched/act_mirred.c
 +++ b/net/sched/act_mirred.c
-@@ -284,10 +284,8 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
+@@ -272,10 +272,8 @@ static int tcf_mirred_act(struct sk_buff *skb, const struct tc_action *a,
  
  	/* mirror is always swallowed */
  	if (is_redirect) {
