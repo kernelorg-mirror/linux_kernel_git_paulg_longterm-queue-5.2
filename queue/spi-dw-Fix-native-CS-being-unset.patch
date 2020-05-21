@@ -1,4 +1,4 @@
-From 9aea644ca17b94f82ad7fa767cbc4509642f4420 Mon Sep 17 00:00:00 2001
+From 8e23438c08d8acfea23f298a0c85627fe14628b3 Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Fri, 15 May 2020 13:47:43 +0300
 Subject: [PATCH] spi: dw: Fix native CS being unset
@@ -44,14 +44,18 @@ Link: https://lore.kernel.org/r/20200515104758.6934-5-Sergey.Semin@baikalelectro
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index 6de196df9c96..450c8218caeb 100644
+index 11cac7e10663..4d3ec45a3885 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
-@@ -124,8 +124,16 @@ static inline void dw_spi_debugfs_remove(struct dw_spi *dws)
- void dw_spi_set_cs(struct spi_device *spi, bool enable)
+@@ -128,12 +128,20 @@ void dw_spi_set_cs(struct spi_device *spi, bool enable)
  {
  	struct dw_spi *dws = spi_controller_get_devdata(spi->controller);
+ 	struct chip_data *chip = spi_get_ctldata(spi);
 +	bool cs_high = !!(spi->mode & SPI_CS_HIGH);
+ 
+ 	/* Chip select logic is inverted from spi_set_cs() */
+ 	if (chip && chip->cs_control)
+ 		chip->cs_control(!enable);
  
 -	if (!enable)
 +	/*
