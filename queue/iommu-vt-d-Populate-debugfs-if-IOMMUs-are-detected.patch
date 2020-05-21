@@ -1,4 +1,4 @@
-From 1da8347d8505c137fb07ff06bbcd3f2bf37409bc Mon Sep 17 00:00:00 2001
+From 835f69be83e555330ac4c43d51d678090f088f00 Mon Sep 17 00:00:00 2001
 From: Megha Dey <megha.dey@linux.intel.com>
 Date: Sat, 14 Mar 2020 11:39:59 +0800
 Subject: [PATCH] iommu/vt-d: Populate debugfs if IOMMUs are detected
@@ -19,10 +19,10 @@ Signed-off-by: Lu Baolu <baolu.lu@linux.intel.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
 
 diff --git a/drivers/iommu/intel-iommu-debugfs.c b/drivers/iommu/intel-iommu-debugfs.c
-index 0a7791934a16..3eb1fe240fb0 100644
+index 5739be7f7316..e077ceb0aae0 100644
 --- a/drivers/iommu/intel-iommu-debugfs.c
 +++ b/drivers/iommu/intel-iommu-debugfs.c
-@@ -282,9 +282,16 @@ static int dmar_translation_struct_show(struct seq_file *m, void *unused)
+@@ -192,9 +192,16 @@ static int dmar_translation_struct_show(struct seq_file *m, void *unused)
  {
  	struct dmar_drhd_unit *drhd;
  	struct intel_iommu *iommu;
@@ -36,10 +36,10 @@ index 0a7791934a16..3eb1fe240fb0 100644
 +				   iommu->name);
 +			continue;
 +		}
- 		root_tbl_walk(m, iommu);
+ 		root_tbl_entry_show(m, iommu);
  		seq_putc(m, '\n');
  	}
-@@ -425,6 +432,7 @@ static int ir_translation_struct_show(struct seq_file *m, void *unused)
+@@ -264,6 +271,7 @@ static int ir_translation_struct_show(struct seq_file *m, void *unused)
  	struct dmar_drhd_unit *drhd;
  	struct intel_iommu *iommu;
  	u64 irta;
@@ -47,7 +47,7 @@ index 0a7791934a16..3eb1fe240fb0 100644
  
  	rcu_read_lock();
  	for_each_active_iommu(iommu, drhd) {
-@@ -434,7 +442,8 @@ static int ir_translation_struct_show(struct seq_file *m, void *unused)
+@@ -273,7 +281,8 @@ static int ir_translation_struct_show(struct seq_file *m, void *unused)
  		seq_printf(m, "Remapped Interrupt supported on IOMMU: %s\n",
  			   iommu->name);
  
@@ -58,10 +58,10 @@ index 0a7791934a16..3eb1fe240fb0 100644
  			seq_printf(m, " IR table address:%llx\n", irta);
  			ir_tbl_remap_entry_show(m, iommu);
 diff --git a/drivers/iommu/intel-iommu.c b/drivers/iommu/intel-iommu.c
-index 2943d3600b7c..4be549478691 100644
+index c35ff0122d26..6722d93074e0 100644
 --- a/drivers/iommu/intel-iommu.c
 +++ b/drivers/iommu/intel-iommu.c
-@@ -5133,6 +5133,9 @@ int __init intel_iommu_init(void)
+@@ -4858,6 +4858,9 @@ int __init intel_iommu_init(void)
  
  	down_write(&dmar_global_lock);
  
@@ -71,9 +71,9 @@ index 2943d3600b7c..4be549478691 100644
  	if (no_iommu || dmar_disabled) {
  		/*
  		 * We exit the function here to ensure IOMMU's remapping and
-@@ -5228,7 +5231,6 @@ int __init intel_iommu_init(void)
- 	pr_info("Intel(R) Virtualization Technology for Directed I/O\n");
- 
+@@ -4930,7 +4933,6 @@ int __init intel_iommu_init(void)
+ 	cpuhp_setup_state(CPUHP_IOMMU_INTEL_DEAD, "iommu/intel:dead", NULL,
+ 			  intel_iommu_cpu_dead);
  	intel_iommu_enabled = 1;
 -	intel_iommu_debugfs_init();
  
