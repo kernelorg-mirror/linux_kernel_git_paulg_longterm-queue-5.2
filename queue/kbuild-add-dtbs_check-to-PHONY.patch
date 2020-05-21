@@ -1,4 +1,4 @@
-From 964a596db8db8c77c9903dd05655696696e6b3ad Mon Sep 17 00:00:00 2001
+From 6928cadd356b43f43ac0fdb4b869707c4a0c7eb6 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Sun, 23 Feb 2020 04:04:33 +0900
 Subject: [PATCH] kbuild: add dtbs_check to PHONY
@@ -18,18 +18,18 @@ Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 Acked-by: Rob Herring <robh@kernel.org>
 
 diff --git a/Makefile b/Makefile
-index 2afa692b39ff..51df13599211 100644
+index b3da3d5647ce..dcf4515af42a 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -1239,7 +1239,7 @@ ifneq ($(dtstree),)
- %.dtb: include/config/kernel.release scripts_dtc
+@@ -1246,7 +1246,7 @@ ifneq ($(dtstree),)
+ %.dtb: prepare3 scripts_dtc
  	$(Q)$(MAKE) $(build)=$(dtstree) $(dtstree)/$@
  
 -PHONY += dtbs dtbs_install dt_binding_check
 +PHONY += dtbs dtbs_install dtbs_check dt_binding_check
- dtbs dtbs_check: include/config/kernel.release scripts_dtc
+ dtbs dtbs_check: prepare3 scripts_dtc
  	$(Q)$(MAKE) $(build)=$(dtstree)
  
 -- 
-2.17.1
+2.7.4
 
