@@ -1,4 +1,4 @@
-From b16798f5b907733966fd1a558fca823b3c67e4a1 Mon Sep 17 00:00:00 2001
+From df17f5c1bea67aeeb9258ae799a091f21ca01f7b Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Thu, 26 Mar 2020 15:51:35 +0100
 Subject: [PATCH] mac80211: mark station unauthorized before key removal
@@ -15,19 +15,19 @@ Link: https://lore.kernel.org/r/20200326155133.ccb4fb0bb356.If48f0f0504efdcf16b8
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 
 diff --git a/net/mac80211/sta_info.c b/net/mac80211/sta_info.c
-index 0f5f40678885..e3572be307d6 100644
+index 044db4c698e9..9dae48c47d70 100644
 --- a/net/mac80211/sta_info.c
 +++ b/net/mac80211/sta_info.c
 @@ -4,7 +4,7 @@
   * Copyright 2006-2007	Jiri Benc <jbenc@suse.cz>
   * Copyright 2013-2014  Intel Mobile Communications GmbH
   * Copyright (C) 2015 - 2017 Intel Deutschland GmbH
-- * Copyright (C) 2018-2019 Intel Corporation
+- * Copyright (C) 2018 Intel Corporation
 + * Copyright (C) 2018-2020 Intel Corporation
   */
  
  #include <linux/module.h>
-@@ -1049,6 +1049,11 @@ static void __sta_info_destroy_part2(struct sta_info *sta)
+@@ -991,6 +991,11 @@ static void __sta_info_destroy_part2(struct sta_info *sta)
  	might_sleep();
  	lockdep_assert_held(&local->sta_mtx);
  
