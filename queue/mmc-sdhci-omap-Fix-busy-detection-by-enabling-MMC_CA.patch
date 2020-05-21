@@ -1,4 +1,4 @@
-From 055e04830d4544c57f2a5192a26c9e25915c29c0 Mon Sep 17 00:00:00 2001
+From 446baaacec64a61250ea0d7b7d2357afafcc9dde Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Tue, 10 Mar 2020 15:05:02 +0100
 Subject: [PATCH] mmc: sdhci-omap: Fix busy detection by enabling
@@ -23,12 +23,12 @@ Tested-by: Faiz Abbas <faiz_abbas@ti.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci-omap.c b/drivers/mmc/host/sdhci-omap.c
-index 882053151a47..c4978177ef88 100644
+index 083e7e053c95..d3135249b2e4 100644
 --- a/drivers/mmc/host/sdhci-omap.c
 +++ b/drivers/mmc/host/sdhci-omap.c
-@@ -1192,6 +1192,9 @@ static int sdhci_omap_probe(struct platform_device *pdev)
- 	if (of_find_property(dev->of_node, "dmas", NULL))
- 		sdhci_switch_external_dma(host, true);
+@@ -1134,6 +1134,9 @@ static int sdhci_omap_probe(struct platform_device *pdev)
+ 	host->mmc_host_ops.execute_tuning = sdhci_omap_execute_tuning;
+ 	host->mmc_host_ops.enable_sdio_irq = sdhci_omap_enable_sdio_irq;
  
 +	/* R1B responses is required to properly manage HW busy detection. */
 +	mmc->caps |= MMC_CAP_NEED_RSP_BUSY;
