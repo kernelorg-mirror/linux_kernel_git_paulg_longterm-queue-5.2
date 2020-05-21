@@ -1,4 +1,4 @@
-From e2bcb65782f91390952e849e21b82ed7cb05697f Mon Sep 17 00:00:00 2001
+From b578d9cdfa88b42ad097549d68d30bef87dbde75 Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Fri, 17 Apr 2020 16:21:22 +0200
 Subject: [PATCH] ASoC: stm32: sai: fix sai probe
@@ -14,10 +14,10 @@ Link: https://lore.kernel.org/r/20200417142122.10212-1-olivier.moysan@st.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/stm/stm32_sai_sub.c b/sound/soc/stm/stm32_sai_sub.c
-index 34a7c3d6fb91..41f01c3e639e 100644
+index 77547aa0b18f..79e6e18a0bde 100644
 --- a/sound/soc/stm/stm32_sai_sub.c
 +++ b/sound/soc/stm/stm32_sai_sub.c
-@@ -1547,6 +1547,9 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
+@@ -1540,6 +1540,9 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
  		return ret;
  	}
  
@@ -26,8 +26,8 @@ index 34a7c3d6fb91..41f01c3e639e 100644
 +
  	ret = snd_dmaengine_pcm_register(&pdev->dev, conf, 0);
  	if (ret) {
- 		if (ret != -EPROBE_DEFER)
-@@ -1556,15 +1559,10 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
+ 		dev_err(&pdev->dev, "Could not register pcm dma\n");
+@@ -1548,15 +1551,10 @@ static int stm32_sai_sub_probe(struct platform_device *pdev)
  
  	ret = snd_soc_register_component(&pdev->dev, &stm32_component,
  					 &sai->cpu_dai_drv, 1);
