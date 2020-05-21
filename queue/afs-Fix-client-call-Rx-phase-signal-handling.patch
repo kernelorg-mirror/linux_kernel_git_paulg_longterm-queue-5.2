@@ -1,4 +1,4 @@
-From 7d7587db0d7fd1138f2afcffdc46a8e15630b944 Mon Sep 17 00:00:00 2001
+From 1542b7672c5d6a555cf5511ce788bbf8386dbf00 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 12 Mar 2020 21:40:06 +0000
 Subject: [PATCH] afs: Fix client call Rx-phase signal handling
@@ -16,12 +16,13 @@ for older servers.
 
 Fixes: bc5e3a546d55 ("rxrpc: Use MSG_WAITALL to tell sendmsg() to temporarily ignore signals")
 Signed-off-by: David Howells <dhowells@redhat.com>
+[PG: one less rtt2 deletion in older v5.2 code base.]
 
 diff --git a/fs/afs/rxrpc.c b/fs/afs/rxrpc.c
-index 972e3aafa361..1ecc67da6c1a 100644
+index 77c1f8509a68..b0a841b2bd3a 100644
 --- a/fs/afs/rxrpc.c
 +++ b/fs/afs/rxrpc.c
-@@ -604,11 +604,7 @@ call_complete:
+@@ -603,11 +603,7 @@ static void afs_deliver_to_call(struct afs_call *call)
  long afs_wait_for_call_to_complete(struct afs_call *call,
  				   struct afs_addr_cursor *ac)
  {
@@ -33,7 +34,7 @@ index 972e3aafa361..1ecc67da6c1a 100644
  	bool rxrpc_complete = false;
  
  	DECLARE_WAITQUEUE(myself, current);
-@@ -619,14 +615,6 @@ long afs_wait_for_call_to_complete(struct afs_call *call,
+@@ -618,14 +614,6 @@ long afs_wait_for_call_to_complete(struct afs_call *call,
  	if (ret < 0)
  		goto out;
  
@@ -48,14 +49,7 @@ index 972e3aafa361..1ecc67da6c1a 100644
  	add_wait_queue(&call->waitq, &myself);
  	for (;;) {
  		set_current_state(TASK_UNINTERRUPTIBLE);
-@@ -637,37 +625,19 @@ long afs_wait_for_call_to_complete(struct afs_call *call,
- 			call->need_attention = false;
- 			__set_current_state(TASK_RUNNING);
- 			afs_deliver_to_call(call);
--			timeout = rtt2;
- 			continue;
- 		}
- 
+@@ -642,30 +630,13 @@ long afs_wait_for_call_to_complete(struct afs_call *call,
  		if (afs_check_call_state(call, AFS_CALL_COMPLETE))
  			break;
  
@@ -89,10 +83,10 @@ index 972e3aafa361..1ecc67da6c1a 100644
  
  	remove_wait_queue(&call->waitq, &myself);
 diff --git a/include/net/af_rxrpc.h b/include/net/af_rxrpc.h
-index 8e547b4d88c8..04e97bab6f28 100644
+index 1abae3c340a5..299240df79e4 100644
 --- a/include/net/af_rxrpc.h
 +++ b/include/net/af_rxrpc.h
-@@ -64,9 +64,7 @@ int rxrpc_kernel_charge_accept(struct socket *, rxrpc_notify_rx_t,
+@@ -58,9 +58,7 @@ int rxrpc_kernel_charge_accept(struct socket *, rxrpc_notify_rx_t,
  			       rxrpc_user_attach_call_t, unsigned long, gfp_t,
  			       unsigned int);
  void rxrpc_kernel_set_tx_length(struct socket *, struct rxrpc_call *, s64);
@@ -104,7 +98,7 @@ index 8e547b4d88c8..04e97bab6f28 100644
  bool rxrpc_kernel_get_reply_time(struct socket *, struct rxrpc_call *,
  				 ktime_t *);
 diff --git a/net/rxrpc/af_rxrpc.c b/net/rxrpc/af_rxrpc.c
-index 7603cf811f75..15ee92d79581 100644
+index 530cd1066852..58ba17483872 100644
 --- a/net/rxrpc/af_rxrpc.c
 +++ b/net/rxrpc/af_rxrpc.c
 @@ -371,45 +371,18 @@ EXPORT_SYMBOL(rxrpc_kernel_end_call);
@@ -157,10 +151,10 @@ index 7603cf811f75..15ee92d79581 100644
   * @sock: The socket the call is on
   * @call: The call to query
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 1f72f43b082d..3eb1ab40ca5c 100644
+index 2a6eacc1e479..877d10d8d674 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
-@@ -675,7 +675,6 @@ struct rxrpc_call {
+@@ -664,7 +664,6 @@ struct rxrpc_call {
  
  	/* transmission-phase ACK management */
  	ktime_t			acks_latest_ts;	/* Timestamp of latest ACK received */
@@ -169,10 +163,10 @@ index 1f72f43b082d..3eb1ab40ca5c 100644
  	rxrpc_seq_t		acks_lost_top;	/* tx_top at the time lost-ack ping sent */
  	rxrpc_serial_t		acks_lost_ping;	/* Serial number of probe ACK */
 diff --git a/net/rxrpc/input.c b/net/rxrpc/input.c
-index ef10fbf71b15..69e09d69c896 100644
+index 3275b402ae8b..eb360dc037cc 100644
 --- a/net/rxrpc/input.c
 +++ b/net/rxrpc/input.c
-@@ -882,7 +882,6 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
+@@ -872,7 +872,6 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
  	    before(prev_pkt, call->ackr_prev_seq))
  		goto out;
  	call->acks_latest_ts = skb->tstamp;
