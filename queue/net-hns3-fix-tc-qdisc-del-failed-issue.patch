@@ -1,4 +1,4 @@
-From 5eb01ddfcfb25e6ebc404a41deae946bde776731 Mon Sep 17 00:00:00 2001
+From 07cda01c16ed8f3db512892291fa276bd823dbbc Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Thu, 12 Mar 2020 15:11:03 +0800
 Subject: [PATCH] net: hns3: fix "tc qdisc del" failed issue
@@ -18,11 +18,11 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-index acb796cc10d0..a7f40aa1a0ea 100644
+index 7a8595967ad2..5a3900865503 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-@@ -1711,7 +1711,7 @@ static int hns3_setup_tc(struct net_device *netdev, void *type_data)
- 	netif_dbg(h, drv, netdev, "setup tc: num_tc=%u\n", tc);
+@@ -1561,7 +1561,7 @@ static int hns3_setup_tc(struct net_device *netdev, void *type_data)
+ 	kinfo = &h->kinfo;
  
  	return (kinfo->dcb_ops && kinfo->dcb_ops->setup_tc) ?
 -		kinfo->dcb_ops->setup_tc(h, tc, prio_tc) : -EOPNOTSUPP;
