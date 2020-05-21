@@ -1,4 +1,4 @@
-From 1d63b8d66d146deaaedbe16c80de105f685ea012 Mon Sep 17 00:00:00 2001
+From ef12df4ece3d85c3a703fcfb69f817532cf417b7 Mon Sep 17 00:00:00 2001
 From: Esben Haabendal <esben@geanix.com>
 Date: Fri, 21 Feb 2020 07:47:58 +0100
 Subject: [PATCH] net: ll_temac: Handle DMA halt condition caused by buffer
@@ -17,7 +17,7 @@ Signed-off-by: Esben Haabendal <esben@geanix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/xilinx/ll_temac.h b/drivers/net/ethernet/xilinx/ll_temac.h
-index 99fe059e5c7f..53fb8141f1a6 100644
+index 479af475d39e..b274ac234c39 100644
 --- a/drivers/net/ethernet/xilinx/ll_temac.h
 +++ b/drivers/net/ethernet/xilinx/ll_temac.h
 @@ -380,6 +380,9 @@ struct temac_local {
@@ -31,18 +31,18 @@ index 99fe059e5c7f..53fb8141f1a6 100644
  
  /* Wrappers for temac_ior()/temac_iow() function pointers above */
 diff --git a/drivers/net/ethernet/xilinx/ll_temac_main.c b/drivers/net/ethernet/xilinx/ll_temac_main.c
-index 255207f2fd27..9461acec6f70 100644
+index 8acf467b0e88..3a6ae1f3c45d 100644
 --- a/drivers/net/ethernet/xilinx/ll_temac_main.c
 +++ b/drivers/net/ethernet/xilinx/ll_temac_main.c
-@@ -51,6 +51,7 @@
+@@ -52,6 +52,7 @@
  #include <linux/ip.h>
  #include <linux/slab.h>
  #include <linux/interrupt.h>
 +#include <linux/workqueue.h>
  #include <linux/dma-mapping.h>
- #include <linux/processor.h>
  #include <linux/platform_data/xilinx-ll-temac.h>
-@@ -866,8 +867,11 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
+ 
+@@ -782,8 +783,11 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
  	skb_dma_addr = dma_map_single(ndev->dev.parent, skb->data,
  				      skb_headlen(skb), DMA_TO_DEVICE);
  	cur_p->len = cpu_to_be32(skb_headlen(skb));
@@ -56,7 +56,7 @@ index 255207f2fd27..9461acec6f70 100644
  	cur_p->phys = cpu_to_be32(skb_dma_addr);
  	ptr_to_txbd((void *)skb, cur_p);
  
-@@ -897,7 +901,9 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
+@@ -813,7 +817,9 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
  			dma_unmap_single(ndev->dev.parent,
  					 be32_to_cpu(cur_p->phys),
  					 skb_headlen(skb), DMA_TO_DEVICE);
@@ -67,7 +67,7 @@ index 255207f2fd27..9461acec6f70 100644
  		}
  		cur_p->phys = cpu_to_be32(skb_dma_addr);
  		cur_p->len = cpu_to_be32(skb_frag_size(frag));
-@@ -920,6 +926,17 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
+@@ -836,6 +842,17 @@ temac_start_xmit(struct sk_buff *skb, struct net_device *ndev)
  	return NETDEV_TX_OK;
  }
  
@@ -85,7 +85,7 @@ index 255207f2fd27..9461acec6f70 100644
  
  static void ll_temac_recv(struct net_device *ndev)
  {
-@@ -990,6 +1007,18 @@ static void ll_temac_recv(struct net_device *ndev)
+@@ -906,6 +923,18 @@ static void ll_temac_recv(struct net_device *ndev)
  			lp->rx_bd_ci = 0;
  	} while (rx_bd != lp->rx_bd_tail);
  
@@ -104,7 +104,7 @@ index 255207f2fd27..9461acec6f70 100644
  	/* Allocate new buffers for those buffer descriptors that were
  	 * passed to network stack.  Note that GFP_ATOMIC allocations
  	 * can fail (e.g. when a larger burst of GFP_ATOMIC
-@@ -1045,6 +1074,18 @@ static void ll_temac_recv(struct net_device *ndev)
+@@ -961,6 +990,18 @@ static void ll_temac_recv(struct net_device *ndev)
  	spin_unlock_irqrestore(&lp->rx_lock, flags);
  }
  
@@ -123,7 +123,7 @@ index 255207f2fd27..9461acec6f70 100644
  static irqreturn_t ll_temac_tx_irq(int irq, void *_ndev)
  {
  	struct net_device *ndev = _ndev;
-@@ -1137,6 +1178,8 @@ static int temac_stop(struct net_device *ndev)
+@@ -1053,6 +1094,8 @@ static int temac_stop(struct net_device *ndev)
  
  	dev_dbg(&ndev->dev, "temac_close()\n");
  
@@ -132,7 +132,7 @@ index 255207f2fd27..9461acec6f70 100644
  	free_irq(lp->tx_irq, ndev);
  	free_irq(lp->rx_irq, ndev);
  
-@@ -1258,6 +1301,7 @@ static int temac_probe(struct platform_device *pdev)
+@@ -1185,6 +1228,7 @@ static int temac_probe(struct platform_device *pdev)
  	lp->dev = &pdev->dev;
  	lp->options = XTE_OPTION_DEFAULTS;
  	spin_lock_init(&lp->rx_lock);
@@ -140,7 +140,7 @@ index 255207f2fd27..9461acec6f70 100644
  
  	/* Setup mutex for synchronization of indirect register access */
  	if (pdata) {
-@@ -1364,6 +1408,7 @@ static int temac_probe(struct platform_device *pdev)
+@@ -1291,6 +1335,7 @@ static int temac_probe(struct platform_device *pdev)
  		 */
  		lp->tx_chnl_ctrl = 0x10220000;
  		lp->rx_chnl_ctrl = 0xff070000;
@@ -148,7 +148,7 @@ index 255207f2fd27..9461acec6f70 100644
  
  		/* Finished with the DMA node; drop the reference */
  		of_node_put(dma_np);
-@@ -1395,11 +1440,14 @@ static int temac_probe(struct platform_device *pdev)
+@@ -1322,11 +1367,14 @@ static int temac_probe(struct platform_device *pdev)
  				(pdata->tx_irq_count << 16);
  		else
  			lp->tx_chnl_ctrl = 0x10220000;
@@ -166,5 +166,5 @@ index 255207f2fd27..9461acec6f70 100644
  
  	/* Error handle returned DMA RX and TX interrupts */
 -- 
-2.17.1
+2.7.4
 
