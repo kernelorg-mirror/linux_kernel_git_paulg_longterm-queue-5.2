@@ -1,4 +1,4 @@
-From 6c282d0fa0a7c6eb149e1a9d70d5d27eb5665cf4 Mon Sep 17 00:00:00 2001
+From 98d58f08bc79c963c1e190d32f58bb44fe341b35 Mon Sep 17 00:00:00 2001
 From: Christian Brauner <christian.brauner@ubuntu.com>
 Date: Tue, 3 Mar 2020 17:43:40 +0100
 Subject: [PATCH] binder: prevent UAF for binderfs devices II
@@ -149,7 +149,7 @@ index 7502f16b2e62..5db56af96240 100644
  	binder_device->context.name = name;
  	mutex_init(&binder_device->context.context_mgr_node_lock);
 diff --git a/drivers/android/binder_internal.h b/drivers/android/binder_internal.h
-index 6600da87febe..0ffbe4db3e24 100644
+index 6600da87febe..31da3d935039 100644
 --- a/drivers/android/binder_internal.h
 +++ b/drivers/android/binder_internal.h
 @@ -8,6 +8,7 @@
@@ -160,11 +160,8 @@ index 6600da87febe..0ffbe4db3e24 100644
  #include <linux/stddef.h>
  #include <linux/types.h>
  #include <linux/uidgid.h>
-@@ -17,21 +18,9 @@ struct binder_context {
- 	struct mutex context_mgr_node_lock;
- 	kuid_t binder_context_mgr_uid;
+@@ -19,19 +20,6 @@ struct binder_context {
  	const char *name;
-+	refcount_t ref;
  };
  
 -static inline struct binder_device *binderfs_device_get(struct binder_device *dev)
@@ -183,6 +180,14 @@ index 6600da87febe..0ffbe4db3e24 100644
  /**
   * struct binder_device - information about a binder device node
   * @hlist:          list of binder devices (only used for devices requested via
+@@ -46,6 +34,7 @@ struct binder_device {
+ 	struct miscdevice miscdev;
+ 	struct binder_context context;
+ 	struct inode *binderfs_inode;
++	refcount_t ref;
+ };
+ 
+ extern const struct file_operations binder_fops;
 diff --git a/drivers/android/binderfs.c b/drivers/android/binderfs.c
 index e773f45d19d9..86b8dc3acbd6 100644
 --- a/drivers/android/binderfs.c
