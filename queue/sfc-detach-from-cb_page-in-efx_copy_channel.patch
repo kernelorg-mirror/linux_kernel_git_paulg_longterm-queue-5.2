@@ -1,4 +1,4 @@
-From 4b1bd9db078f7d5332c8601a2f5bd43cf0458fd4 Mon Sep 17 00:00:00 2001
+From 13a4dfd0e23cfaef71d9ca11fd46eac91f10bd75 Mon Sep 17 00:00:00 2001
 From: Edward Cree <ecree@solarflare.com>
 Date: Mon, 9 Mar 2020 18:16:24 +0000
 Subject: [PATCH] sfc: detach from cb_page in efx_copy_channel()
@@ -19,11 +19,11 @@ Suggested-by: Derek Shute <Derek.Shute@stratus.com>
 Signed-off-by: Edward Cree <ecree@solarflare.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
-diff --git a/drivers/net/ethernet/sfc/efx_channels.c b/drivers/net/ethernet/sfc/efx_channels.c
-index aeb5e8aa2f2a..73d4e39b5b16 100644
---- a/drivers/net/ethernet/sfc/efx_channels.c
-+++ b/drivers/net/ethernet/sfc/efx_channels.c
-@@ -583,6 +583,7 @@ struct efx_channel *efx_copy_channel(const struct efx_channel *old_channel)
+diff --git a/drivers/net/ethernet/sfc/efx.c b/drivers/net/ethernet/sfc/efx.c
+index 53b726bfe945..413ad2d029f8 100644
+--- a/drivers/net/ethernet/sfc/efx.c
++++ b/drivers/net/ethernet/sfc/efx.c
+@@ -519,6 +519,7 @@ efx_copy_channel(const struct efx_channel *old_channel)
  		if (tx_queue->channel)
  			tx_queue->channel = channel;
  		tx_queue->buffer = NULL;
@@ -32,5 +32,5 @@ index aeb5e8aa2f2a..73d4e39b5b16 100644
  	}
  
 -- 
-2.17.1
+2.7.4
 
