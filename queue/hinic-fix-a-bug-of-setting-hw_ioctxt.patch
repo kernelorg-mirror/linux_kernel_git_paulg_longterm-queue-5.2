@@ -1,4 +1,4 @@
-From d2ed69ce9ed3477e2a9527e6b89fe4689d99510e Mon Sep 17 00:00:00 2001
+From 8760fd14a34d5714b4d6b9c69b38f955bb80ef92 Mon Sep 17 00:00:00 2001
 From: Luo bin <luobin9@huawei.com>
 Date: Thu, 27 Feb 2020 06:34:43 +0000
 Subject: [PATCH] hinic: fix a bug of setting hw_ioctxt
@@ -13,10 +13,10 @@ Signed-off-by: Luo bin <luobin9@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
-index 6f2cf569a283..79b3d53f2fbf 100644
+index 408705687de6..813f48dede92 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
-@@ -297,6 +297,7 @@ static int set_hw_ioctxt(struct hinic_hwdev *hwdev, unsigned int rq_depth,
+@@ -300,6 +300,7 @@ static int set_hw_ioctxt(struct hinic_hwdev *hwdev, unsigned int rq_depth,
  	}
  
  	hw_ioctxt.func_idx = HINIC_HWIF_FUNC_IDX(hwif);
@@ -25,12 +25,12 @@ index 6f2cf569a283..79b3d53f2fbf 100644
  	hw_ioctxt.set_cmdq_depth = HW_IOCTXT_SET_CMDQ_DEPTH_DEFAULT;
  	hw_ioctxt.cmdq_depth = 0;
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.h b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.h
-index b069045de416..66fd2340d447 100644
+index a0a5b7434ad7..e052a2636991 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.h
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.h
-@@ -151,8 +151,8 @@ struct hinic_cmd_hw_ioctxt {
+@@ -99,8 +99,8 @@ struct hinic_cmd_hw_ioctxt {
  
- 	u8      lro_en;
+ 	u8      rsvd2;
  	u8      rsvd3;
 +	u8      ppf_idx;
  	u8      rsvd4;
@@ -51,5 +51,5 @@ index 517794509eb2..c7bb9ceca72c 100644
  #define HINIC_FUNC_TYPE(hwif)           ((hwif)->attr.func_type)
  #define HINIC_IS_PF(hwif)               (HINIC_FUNC_TYPE(hwif) == HINIC_PF)
 -- 
-2.17.1
+2.7.4
 
