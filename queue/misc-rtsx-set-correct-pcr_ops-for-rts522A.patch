@@ -1,4 +1,4 @@
-From 10cea23b6aae15e8324f4101d785687f2c514fe5 Mon Sep 17 00:00:00 2001
+From acf43207922599ebed4fbb40ab9eabf3819e1654 Mon Sep 17 00:00:00 2001
 From: YueHaibing <yuehaibing@huawei.com>
 Date: Thu, 26 Mar 2020 11:26:18 +0800
 Subject: [PATCH] misc: rtsx: set correct pcr_ops for rts522A
@@ -15,17 +15,17 @@ Link: https://lore.kernel.org/r/20200326032618.20472-1-yuehaibing@huawei.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/misc/cardreader/rts5227.c b/drivers/misc/cardreader/rts5227.c
-index 423fecc19fc4..3a9467aaa435 100644
+index 4feed296a327..9d8fe08dbc75 100644
 --- a/drivers/misc/cardreader/rts5227.c
 +++ b/drivers/misc/cardreader/rts5227.c
-@@ -394,6 +394,7 @@ static const struct pcr_ops rts522a_pcr_ops = {
- void rts522a_init_params(struct rtsx_pcr *pcr)
+@@ -395,6 +395,7 @@ void rts522a_init_params(struct rtsx_pcr *pcr)
  {
  	rts5227_init_params(pcr);
+ 
 +	pcr->ops = &rts522a_pcr_ops;
- 	pcr->tx_initial_phase = SET_CLOCK_PHASE(20, 20, 11);
  	pcr->reg_pm_ctrl3 = RTS522A_PM_CTRL3;
  
+ 	pcr->option.ocp_en = 1;
 -- 
 2.7.4
 
