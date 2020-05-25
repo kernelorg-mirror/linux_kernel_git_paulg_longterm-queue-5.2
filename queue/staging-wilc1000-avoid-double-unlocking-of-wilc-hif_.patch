@@ -1,4 +1,4 @@
-From 6c411581caef6e3b2c286871641018364c6db50a Mon Sep 17 00:00:00 2001
+From 31a366bab23291424c7d86920181475c666e8029 Mon Sep 17 00:00:00 2001
 From: Ajay Singh <ajay.kathat@microchip.com>
 Date: Fri, 21 Feb 2020 11:30:20 +0000
 Subject: [PATCH] staging: wilc1000: avoid double unlocking of 'wilc->hif_cs'
@@ -19,12 +19,12 @@ Signed-off-by: Ajay Singh <ajay.kathat@microchip.com>
 Link: https://lore.kernel.org/r/20200221170120.15739-1-ajay.kathat@microchip.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
-diff --git a/drivers/staging/wilc1000/wlan.c b/drivers/staging/wilc1000/wlan.c
-index f633c6b9f0a9..3aeca882f431 100644
---- a/drivers/staging/wilc1000/wlan.c
-+++ b/drivers/staging/wilc1000/wlan.c
-@@ -575,7 +575,6 @@ int wilc_wlan_handle_txq(struct wilc *wilc, u32 *txq_count)
- 				entries = FIELD_GET(WILC_VMM_ENTRY_COUNT, reg);
+diff --git a/drivers/staging/wilc1000/wilc_wlan.c b/drivers/staging/wilc1000/wilc_wlan.c
+index 95eaf8fdf4f2..c38a0023b1f1 100644
+--- a/drivers/staging/wilc1000/wilc_wlan.c
++++ b/drivers/staging/wilc1000/wilc_wlan.c
+@@ -586,7 +586,6 @@ int wilc_wlan_handle_txq(struct net_device *dev, u32 *txq_count)
+ 				entries = ((reg >> 3) & 0x3f);
  				break;
  			}
 -			release_bus(wilc, WILC_BUS_RELEASE_ALLOW_SLEEP);
