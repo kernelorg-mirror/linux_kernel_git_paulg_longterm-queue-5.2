@@ -1,4 +1,4 @@
-From e138aa7d3271ac1b0690ae2c9b04d51468dce1d6 Mon Sep 17 00:00:00 2001
+From 2fbd2c0e6a874868c0c37293c207614a3a0fe83a Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 13 Mar 2020 09:22:09 +0000
 Subject: [PATCH] rxrpc: Fix call interruptibility handling
@@ -23,10 +23,10 @@ Fixes: bc5e3a546d55 ("rxrpc: Use MSG_WAITALL to tell sendmsg() to temporarily ig
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/fs/afs/rxrpc.c b/fs/afs/rxrpc.c
-index 58d396592250..4c28712bb7f6 100644
+index 7fe79abc385f..924609d69445 100644
 --- a/fs/afs/rxrpc.c
 +++ b/fs/afs/rxrpc.c
-@@ -413,7 +413,8 @@ void afs_make_call(struct afs_addr_cursor *ac, struct afs_call *call, gfp_t gfp)
+@@ -414,7 +414,8 @@ void afs_make_call(struct afs_addr_cursor *ac, struct afs_call *call, gfp_t gfp)
  					  afs_wake_up_async_call :
  					  afs_wake_up_call_waiter),
  					 call->upgrade,
@@ -37,7 +37,7 @@ index 58d396592250..4c28712bb7f6 100644
  	if (IS_ERR(rxcall)) {
  		ret = PTR_ERR(rxcall);
 diff --git a/include/net/af_rxrpc.h b/include/net/af_rxrpc.h
-index 1abae3c340a5..8e547b4d88c8 100644
+index 299240df79e4..04e97bab6f28 100644
 --- a/include/net/af_rxrpc.h
 +++ b/include/net/af_rxrpc.h
 @@ -16,6 +16,12 @@ struct sock;
@@ -63,7 +63,7 @@ index 1abae3c340a5..8e547b4d88c8 100644
  int rxrpc_kernel_send_data(struct socket *, struct rxrpc_call *,
  			   struct msghdr *, size_t,
 diff --git a/net/rxrpc/af_rxrpc.c b/net/rxrpc/af_rxrpc.c
-index fe42f986cd94..7603cf811f75 100644
+index 58ba17483872..102c5715106f 100644
 --- a/net/rxrpc/af_rxrpc.c
 +++ b/net/rxrpc/af_rxrpc.c
 @@ -285,7 +285,7 @@ struct rxrpc_call *rxrpc_kernel_begin_call(struct socket *sock,
@@ -85,10 +85,10 @@ index fe42f986cd94..7603cf811f75 100644
  	memset(&cp, 0, sizeof(cp));
  	cp.local		= rx->local;
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 7d730c438404..1f72f43b082d 100644
+index 877d10d8d674..640a58e836f9 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
-@@ -489,7 +489,6 @@ enum rxrpc_call_flag {
+@@ -480,7 +480,6 @@ enum rxrpc_call_flag {
  	RXRPC_CALL_BEGAN_RX_TIMER,	/* We began the expect_rx_by timer */
  	RXRPC_CALL_RX_HEARD,		/* The peer responded at least once to this call */
  	RXRPC_CALL_RX_UNDERRUN,		/* Got data underrun */
@@ -96,7 +96,7 @@ index 7d730c438404..1f72f43b082d 100644
  	RXRPC_CALL_DISCONNECTED,	/* The call has been disconnected */
  };
  
-@@ -598,6 +597,7 @@ struct rxrpc_call {
+@@ -587,6 +586,7 @@ struct rxrpc_call {
  	atomic_t		usage;
  	u16			service_id;	/* service ID */
  	u8			security_ix;	/* Security type */
@@ -104,7 +104,7 @@ index 7d730c438404..1f72f43b082d 100644
  	u32			call_id;	/* call ID on connection  */
  	u32			cid;		/* connection ID plus channel index */
  	int			debug_id;	/* debug ID for printks */
-@@ -721,7 +721,7 @@ struct rxrpc_call_params {
+@@ -709,7 +709,7 @@ struct rxrpc_call_params {
  		u32		normal;		/* Max time since last call packet (msec) */
  	} timeouts;
  	u8			nr_timeouts;	/* Number of timeouts specified */
@@ -114,7 +114,7 @@ index 7d730c438404..1f72f43b082d 100644
  
  struct rxrpc_send_params {
 diff --git a/net/rxrpc/call_object.c b/net/rxrpc/call_object.c
-index c9f34b0a11df..f07970207b54 100644
+index 871dc0cc0149..f596139a822a 100644
 --- a/net/rxrpc/call_object.c
 +++ b/net/rxrpc/call_object.c
 @@ -237,8 +237,7 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
@@ -125,13 +125,13 @@ index c9f34b0a11df..f07970207b54 100644
 -		__set_bit(RXRPC_CALL_IS_INTR, &call->flags);
 +	call->interruptibility = p->interruptibility;
  	call->tx_total_len = p->tx_total_len;
- 	trace_rxrpc_call(call->debug_id, rxrpc_call_new_client,
- 			 atomic_read(&call->usage),
+ 	trace_rxrpc_call(call, rxrpc_call_new_client, atomic_read(&call->usage),
+ 			 here, (const void *)p->user_call_ID);
 diff --git a/net/rxrpc/conn_client.c b/net/rxrpc/conn_client.c
-index ea7d4c21f889..f2a1a5dbb5a7 100644
+index 4d225f16ece1..90a51c0ee46d 100644
 --- a/net/rxrpc/conn_client.c
 +++ b/net/rxrpc/conn_client.c
-@@ -655,13 +655,20 @@ static int rxrpc_wait_for_channel(struct rxrpc_call *call, gfp_t gfp)
+@@ -651,13 +651,20 @@ static int rxrpc_wait_for_channel(struct rxrpc_call *call, gfp_t gfp)
  
  		add_wait_queue_exclusive(&call->waitq, &myself);
  		for (;;) {
@@ -156,7 +156,7 @@ index ea7d4c21f889..f2a1a5dbb5a7 100644
  				ret = -ERESTARTSYS;
  				break;
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index a13051d38097..1eccfb92c9e1 100644
+index 5cfa0614be51..b50265259585 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
 @@ -62,7 +62,7 @@ static int rxrpc_wait_for_tx_window_intr(struct rxrpc_sock *rx,
@@ -229,7 +229,7 @@ index a13051d38097..1eccfb92c9e1 100644
  
  	remove_wait_queue(&call->waitq, &myself);
  	set_current_state(TASK_RUNNING);
-@@ -628,7 +656,7 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
+@@ -627,7 +655,7 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
  		.call.tx_total_len	= -1,
  		.call.user_call_ID	= 0,
  		.call.nr_timeouts	= 0,
