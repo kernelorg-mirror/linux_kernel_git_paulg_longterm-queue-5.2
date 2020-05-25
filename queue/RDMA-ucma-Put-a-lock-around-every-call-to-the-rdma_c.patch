@@ -1,4 +1,4 @@
-From 7c11910783a1ea17e88777552ef146cace607b3c Mon Sep 17 00:00:00 2001
+From bcfdaf35c49ec62258c3ec18ca33f6885be9635f Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Tue, 18 Feb 2020 15:45:38 -0400
 Subject: [PATCH] RDMA/ucma: Put a lock around every call to the rdma_cm layer
@@ -34,10 +34,10 @@ Reported-by: syzbot+68b44a1597636e0b342c@syzkaller.appspotmail.com
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/core/ucma.c b/drivers/infiniband/core/ucma.c
-index 66ad29c672fc..16b6cf57fa85 100644
+index 140a338a135f..176738311020 100644
 --- a/drivers/infiniband/core/ucma.c
 +++ b/drivers/infiniband/core/ucma.c
-@@ -91,6 +91,7 @@ struct ucma_context {
+@@ -89,6 +89,7 @@ struct ucma_context {
  
  	struct ucma_file	*file;
  	struct rdma_cm_id	*cm_id;
@@ -45,15 +45,15 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	u64			uid;
  
  	struct list_head	list;
-@@ -216,6 +217,7 @@ static struct ucma_context *ucma_alloc_ctx(struct ucma_file *file)
+@@ -215,6 +216,7 @@ static struct ucma_context *ucma_alloc_ctx(struct ucma_file *file)
  	init_completion(&ctx->comp);
  	INIT_LIST_HEAD(&ctx->mc_list);
  	ctx->file = file;
 +	mutex_init(&ctx->mutex);
  
- 	if (xa_alloc(&ctx_table, &ctx->id, ctx, xa_limit_32b, GFP_KERNEL))
- 		goto error;
-@@ -589,6 +591,7 @@ static int ucma_free_ctx(struct ucma_context *ctx)
+ 	mutex_lock(&mut);
+ 	ctx->id = idr_alloc(&ctx_idr, ctx, 0, 0, GFP_KERNEL);
+@@ -596,6 +598,7 @@ static int ucma_free_ctx(struct ucma_context *ctx)
  	}
  
  	events_reported = ctx->events_reported;
@@ -61,7 +61,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	kfree(ctx);
  	return events_reported;
  }
-@@ -658,7 +661,10 @@ static ssize_t ucma_bind_ip(struct ucma_file *file, const char __user *inbuf,
+@@ -665,7 +668,10 @@ static ssize_t ucma_bind_ip(struct ucma_file *file, const char __user *inbuf,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -72,7 +72,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -681,7 +687,9 @@ static ssize_t ucma_bind(struct ucma_file *file, const char __user *inbuf,
+@@ -688,7 +694,9 @@ static ssize_t ucma_bind(struct ucma_file *file, const char __user *inbuf,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -82,7 +82,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -705,8 +713,10 @@ static ssize_t ucma_resolve_ip(struct ucma_file *file,
+@@ -712,8 +720,10 @@ static ssize_t ucma_resolve_ip(struct ucma_file *file,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -93,7 +93,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -731,8 +741,10 @@ static ssize_t ucma_resolve_addr(struct ucma_file *file,
+@@ -738,8 +748,10 @@ static ssize_t ucma_resolve_addr(struct ucma_file *file,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -104,7 +104,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -752,7 +764,9 @@ static ssize_t ucma_resolve_route(struct ucma_file *file,
+@@ -759,7 +771,9 @@ static ssize_t ucma_resolve_route(struct ucma_file *file,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -114,7 +114,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -841,6 +855,7 @@ static ssize_t ucma_query_route(struct ucma_file *file,
+@@ -848,6 +862,7 @@ static ssize_t ucma_query_route(struct ucma_file *file,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -122,7 +122,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	memset(&resp, 0, sizeof resp);
  	addr = (struct sockaddr *) &ctx->cm_id->route.addr.src_addr;
  	memcpy(&resp.src_addr, addr, addr->sa_family == AF_INET ?
-@@ -864,6 +879,7 @@ static ssize_t ucma_query_route(struct ucma_file *file,
+@@ -871,6 +886,7 @@ static ssize_t ucma_query_route(struct ucma_file *file,
  		ucma_copy_iw_route(&resp, &ctx->cm_id->route);
  
  out:
@@ -130,7 +130,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	if (copy_to_user(u64_to_user_ptr(cmd.response),
  			 &resp, sizeof(resp)))
  		ret = -EFAULT;
-@@ -1014,6 +1030,7 @@ static ssize_t ucma_query(struct ucma_file *file,
+@@ -1022,6 +1038,7 @@ static ssize_t ucma_query(struct ucma_file *file,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -138,7 +138,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	switch (cmd.option) {
  	case RDMA_USER_CM_QUERY_ADDR:
  		ret = ucma_query_addr(ctx, response, out_len);
-@@ -1028,6 +1045,7 @@ static ssize_t ucma_query(struct ucma_file *file,
+@@ -1036,6 +1053,7 @@ static ssize_t ucma_query(struct ucma_file *file,
  		ret = -ENOSYS;
  		break;
  	}
@@ -146,7 +146,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  
  	ucma_put_ctx(ctx);
  	return ret;
-@@ -1068,7 +1086,9 @@ static ssize_t ucma_connect(struct ucma_file *file, const char __user *inbuf,
+@@ -1076,7 +1094,9 @@ static ssize_t ucma_connect(struct ucma_file *file, const char __user *inbuf,
  		return PTR_ERR(ctx);
  
  	ucma_copy_conn_param(ctx->cm_id, &conn_param, &cmd.conn_param);
@@ -156,7 +156,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -1089,7 +1109,9 @@ static ssize_t ucma_listen(struct ucma_file *file, const char __user *inbuf,
+@@ -1097,7 +1117,9 @@ static ssize_t ucma_listen(struct ucma_file *file, const char __user *inbuf,
  
  	ctx->backlog = cmd.backlog > 0 && cmd.backlog < max_backlog ?
  		       cmd.backlog : max_backlog;
@@ -166,7 +166,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -1112,13 +1134,17 @@ static ssize_t ucma_accept(struct ucma_file *file, const char __user *inbuf,
+@@ -1120,13 +1142,17 @@ static ssize_t ucma_accept(struct ucma_file *file, const char __user *inbuf,
  	if (cmd.conn_param.valid) {
  		ucma_copy_conn_param(ctx->cm_id, &conn_param, &cmd.conn_param);
  		mutex_lock(&file->mut);
@@ -186,7 +186,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -1137,7 +1163,9 @@ static ssize_t ucma_reject(struct ucma_file *file, const char __user *inbuf,
+@@ -1145,7 +1171,9 @@ static ssize_t ucma_reject(struct ucma_file *file, const char __user *inbuf,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -196,7 +196,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -1156,7 +1184,9 @@ static ssize_t ucma_disconnect(struct ucma_file *file, const char __user *inbuf,
+@@ -1164,7 +1192,9 @@ static ssize_t ucma_disconnect(struct ucma_file *file, const char __user *inbuf,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -206,7 +206,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	ucma_put_ctx(ctx);
  	return ret;
  }
-@@ -1187,7 +1217,9 @@ static ssize_t ucma_init_qp_attr(struct ucma_file *file,
+@@ -1195,7 +1225,9 @@ static ssize_t ucma_init_qp_attr(struct ucma_file *file,
  	resp.qp_attr_mask = 0;
  	memset(&qp_attr, 0, sizeof qp_attr);
  	qp_attr.qp_state = cmd.qp_state;
@@ -216,7 +216,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	if (ret)
  		goto out;
  
-@@ -1273,9 +1305,13 @@ static int ucma_set_ib_path(struct ucma_context *ctx,
+@@ -1281,9 +1313,13 @@ static int ucma_set_ib_path(struct ucma_context *ctx,
  		struct sa_path_rec opa;
  
  		sa_convert_path_ib_to_opa(&opa, &sa_path);
@@ -230,7 +230,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	}
  	if (ret)
  		return ret;
-@@ -1308,7 +1344,9 @@ static int ucma_set_option_level(struct ucma_context *ctx, int level,
+@@ -1316,7 +1352,9 @@ static int ucma_set_option_level(struct ucma_context *ctx, int level,
  
  	switch (level) {
  	case RDMA_OPTION_ID:
@@ -240,7 +240,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  		break;
  	case RDMA_OPTION_IB:
  		ret = ucma_set_option_ib(ctx, optname, optval, optlen);
-@@ -1368,8 +1406,10 @@ static ssize_t ucma_notify(struct ucma_file *file, const char __user *inbuf,
+@@ -1376,8 +1414,10 @@ static ssize_t ucma_notify(struct ucma_file *file, const char __user *inbuf,
  	if (IS_ERR(ctx))
  		return PTR_ERR(ctx);
  
@@ -251,7 +251,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  
  	ucma_put_ctx(ctx);
  	return ret;
-@@ -1412,8 +1452,10 @@ static ssize_t ucma_process_join(struct ucma_file *file,
+@@ -1420,8 +1460,10 @@ static ssize_t ucma_process_join(struct ucma_file *file,
  	mc->join_state = join_state;
  	mc->uid = cmd->uid;
  	memcpy(&mc->addr, addr, cmd->addr_size);
@@ -262,7 +262,7 @@ index 66ad29c672fc..16b6cf57fa85 100644
  	if (ret)
  		goto err2;
  
-@@ -1513,7 +1555,10 @@ static ssize_t ucma_leave_multicast(struct ucma_file *file,
+@@ -1525,7 +1567,10 @@ static ssize_t ucma_leave_multicast(struct ucma_file *file,
  		goto out;
  	}
  
