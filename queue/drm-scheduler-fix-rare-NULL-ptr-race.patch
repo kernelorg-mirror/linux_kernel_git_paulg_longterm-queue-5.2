@@ -1,4 +1,4 @@
-From 77bb2f204f1f0a53a602a8fd15816d6826212077 Mon Sep 17 00:00:00 2001
+From 0825a5ea640040bf3282a00902533ed9b4e3213d Mon Sep 17 00:00:00 2001
 From: Yintian Tao <yttao@amd.com>
 Date: Mon, 23 Mar 2020 19:19:37 +0800
 Subject: [PATCH] drm/scheduler: fix rare NULL ptr race
@@ -53,19 +53,19 @@ Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/scheduler/sched_main.c b/drivers/gpu/drm/scheduler/sched_main.c
-index a18eabf692e4..8e731ed0d9d9 100644
+index a3688a5c166a..eba7731ce681 100644
 --- a/drivers/gpu/drm/scheduler/sched_main.c
 +++ b/drivers/gpu/drm/scheduler/sched_main.c
-@@ -651,7 +651,9 @@ static void drm_sched_process_job(struct dma_fence *f, struct dma_fence_cb *cb)
- 
- 	trace_drm_sched_process_job(s_fence);
+@@ -618,7 +618,9 @@ static void drm_sched_process_job(struct dma_fence *f, struct dma_fence_cb *cb)
+ 	list_del_init(&s_job->node);
+ 	spin_unlock_irqrestore(&sched->job_list_lock, flags);
  
 +	dma_fence_get(&s_fence->finished);
  	drm_sched_fence_finished(s_fence);
 +	dma_fence_put(&s_fence->finished);
- 	wake_up_interruptible(&sched->wake_up_worker);
- }
  
+ 	trace_drm_sched_process_job(s_fence);
+ 	wake_up_interruptible(&sched->wake_up_worker);
 -- 
 2.7.4
 
