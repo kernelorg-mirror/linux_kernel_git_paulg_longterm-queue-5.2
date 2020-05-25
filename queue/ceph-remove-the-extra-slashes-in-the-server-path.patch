@@ -1,7 +1,9 @@
 From 4fbc0c711b2464ee1551850b85002faae0b775d5 Mon Sep 17 00:00:00 2001
 From: Xiubo Li <xiubli@redhat.com>
 Date: Fri, 20 Dec 2019 09:34:04 -0500
-Subject: [PATCH] ceph: remove the extra slashes in the server path
+Subject: ceph: remove the extra slashes in the server path
+
+From: Xiubo Li <xiubli@redhat.com>
 
 commit 4fbc0c711b2464ee1551850b85002faae0b775d5 upstream.
 
@@ -41,12 +43,16 @@ URL: https://tracker.ceph.com/issues/42771
 Signed-off-by: Xiubo Li <xiubli@redhat.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Luis Henriques <lhenriques@suse.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4.32-stable backport version for v5.2.x]
+---
+ fs/ceph/super.c |  120 +++++++++++++++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 101 insertions(+), 19 deletions(-)
 
-diff --git a/fs/ceph/super.c b/fs/ceph/super.c
-index 430dcf329723..112927dbd2f2 100644
 --- a/fs/ceph/super.c
 +++ b/fs/ceph/super.c
-@@ -107,7 +107,6 @@ static int ceph_statfs(struct dentry *dentry, struct kstatfs *buf)
+@@ -106,7 +106,6 @@ static int ceph_statfs(struct dentry *de
  	return 0;
  }
  
@@ -54,37 +60,7 @@ index 430dcf329723..112927dbd2f2 100644
  static int ceph_sync_fs(struct super_block *sb, int wait)
  {
  	struct ceph_fs_client *fsc = ceph_sb_to_client(sb);
-@@ -211,7 +210,6 @@ struct ceph_parse_opts_ctx {
- 
- /*
-  * Parse the source parameter.  Distinguish the server list from the path.
-- * Internally we do not include the leading '/' in the path.
-  *
-  * The source will look like:
-  *     <server_spec>[,<server_spec>...]:[<path>]
-@@ -232,12 +230,15 @@ static int ceph_parse_source(struct fs_parameter *param, struct fs_context *fc)
- 
- 	dev_name_end = strchr(dev_name, '/');
- 	if (dev_name_end) {
--		if (strlen(dev_name_end) > 1) {
--			kfree(fsopt->server_path);
--			fsopt->server_path = kstrdup(dev_name_end, GFP_KERNEL);
--			if (!fsopt->server_path)
--				return -ENOMEM;
--		}
-+		kfree(fsopt->server_path);
-+
-+		/*
-+		 * The server_path will include the whole chars from userland
-+		 * including the leading '/'.
-+		 */
-+		fsopt->server_path = kstrdup(dev_name_end, GFP_KERNEL);
-+		if (!fsopt->server_path)
-+			return -ENOMEM;
- 	} else {
- 		dev_name_end = dev_name + strlen(dev_name);
- 	}
-@@ -461,6 +462,73 @@ static int strcmp_null(const char *s1, const char *s2)
+@@ -430,6 +429,73 @@ static int strcmp_null(const char *s1, c
  	return strcmp(s1, s2);
  }
  
@@ -158,7 +134,7 @@ index 430dcf329723..112927dbd2f2 100644
  static int compare_mount_options(struct ceph_mount_options *new_fsopt,
  				 struct ceph_options *new_opt,
  				 struct ceph_fs_client *fsc)
-@@ -468,6 +536,7 @@ static int compare_mount_options(struct ceph_mount_options *new_fsopt,
+@@ -437,6 +503,7 @@ static int compare_mount_options(struct
  	struct ceph_mount_options *fsopt1 = new_fsopt;
  	struct ceph_mount_options *fsopt2 = fsc->mount_options;
  	int ofs = offsetof(struct ceph_mount_options, snapdir_name);
@@ -166,7 +142,7 @@ index 430dcf329723..112927dbd2f2 100644
  	int ret;
  
  	ret = memcmp(fsopt1, fsopt2, ofs);
-@@ -480,9 +549,21 @@ static int compare_mount_options(struct ceph_mount_options *new_fsopt,
+@@ -449,9 +516,21 @@ static int compare_mount_options(struct
  	ret = strcmp_null(fsopt1->mds_namespace, fsopt2->mds_namespace);
  	if (ret)
  		return ret;
@@ -189,7 +165,28 @@ index 430dcf329723..112927dbd2f2 100644
  	ret = strcmp_null(fsopt1->fscache_uniq, fsopt2->fscache_uniq);
  	if (ret)
  		return ret;
-@@ -788,7 +869,6 @@ static void destroy_caches(void)
+@@ -507,12 +586,14 @@ static int parse_mount_options(struct ce
+ 	 */
+ 	dev_name_end = strchr(dev_name, '/');
+ 	if (dev_name_end) {
+-		if (strlen(dev_name_end) > 1) {
+-			fsopt->server_path = kstrdup(dev_name_end, GFP_KERNEL);
+-			if (!fsopt->server_path) {
+-				err = -ENOMEM;
+-				goto out;
+-			}
++		/*
++		 * The server_path will include the whole chars from userland
++		 * including the leading '/'.
++		 */
++		fsopt->server_path = kstrdup(dev_name_end, GFP_KERNEL);
++		if (!fsopt->server_path) {
++			err = -ENOMEM;
++			goto out;
+ 		}
+ 	} else {
+ 		dev_name_end = dev_name + strlen(dev_name);
+@@ -842,7 +923,6 @@ static void destroy_caches(void)
  	ceph_fscache_unregister();
  }
  
@@ -197,7 +194,7 @@ index 430dcf329723..112927dbd2f2 100644
  /*
   * ceph_umount_begin - initiate forced umount.  Tear down down the
   * mount, skipping steps that may hang while waiting for server(s).
-@@ -868,9 +948,6 @@ static struct dentry *open_root_dentry(struct ceph_fs_client *fsc,
+@@ -929,9 +1009,6 @@ out:
  	return root;
  }
  
@@ -207,7 +204,7 @@ index 430dcf329723..112927dbd2f2 100644
  /*
   * mount: join the ceph cluster, and open root directory.
   */
-@@ -885,7 +962,7 @@ static struct dentry *ceph_real_mount(struct ceph_fs_client *fsc,
+@@ -945,7 +1022,7 @@ static struct dentry *ceph_real_mount(st
  	mutex_lock(&fsc->client->mount_mutex);
  
  	if (!fsc->sb->s_root) {
@@ -216,7 +213,7 @@ index 430dcf329723..112927dbd2f2 100644
  		err = __ceph_open_session(fsc->client, started);
  		if (err < 0)
  			goto out;
-@@ -897,17 +974,22 @@ static struct dentry *ceph_real_mount(struct ceph_fs_client *fsc,
+@@ -957,17 +1034,22 @@ static struct dentry *ceph_real_mount(st
  				goto out;
  		}
  
@@ -245,6 +242,3 @@ index 430dcf329723..112927dbd2f2 100644
  		if (IS_ERR(root)) {
  			err = PTR_ERR(root);
  			goto out;
--- 
-2.7.4
-
