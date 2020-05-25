@@ -1,9 +1,7 @@
-From b27a939e8376a3f1ed09b9c33ef44d20f18ec3d0 Mon Sep 17 00:00:00 2001
+From 03ecd6f6296f363b29dcef0dfcc3aafcec80d132 Mon Sep 17 00:00:00 2001
 From: Ilya Dryomov <idryomov@gmail.com>
 Date: Mon, 10 Feb 2020 22:51:08 +0100
-Subject: ceph: canonicalize server path in place
-
-From: Ilya Dryomov <idryomov@gmail.com>
+Subject: [PATCH] ceph: canonicalize server path in place
 
 commit b27a939e8376a3f1ed09b9c33ef44d20f18ec3d0 upstream.
 
@@ -25,14 +23,12 @@ Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Luis Henriques <lhenriques@suse.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 [PG: use v5.4.32-stable backport version for v5.2.x]
----
- fs/ceph/super.c |  118 ++++++++++++--------------------------------------------
- fs/ceph/super.h |    2 
- 2 files changed, 28 insertions(+), 92 deletions(-)
 
+diff --git a/fs/ceph/super.c b/fs/ceph/super.c
+index 08cf8b5187e2..e7b2f6038428 100644
 --- a/fs/ceph/super.c
 +++ b/fs/ceph/super.c
-@@ -214,6 +214,26 @@ static match_table_t fsopt_tokens = {
+@@ -212,6 +212,26 @@ static match_table_t fsopt_tokens = {
  	{-1, NULL}
  };
  
@@ -59,7 +55,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  static int parse_fsopt_token(char *c, void *private)
  {
  	struct ceph_mount_options *fsopt = private;
-@@ -429,73 +449,6 @@ static int strcmp_null(const char *s1, c
+@@ -416,73 +436,6 @@ static int strcmp_null(const char *s1, const char *s2)
  	return strcmp(s1, s2);
  }
  
@@ -133,7 +129,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  static int compare_mount_options(struct ceph_mount_options *new_fsopt,
  				 struct ceph_options *new_opt,
  				 struct ceph_fs_client *fsc)
-@@ -503,7 +456,6 @@ static int compare_mount_options(struct
+@@ -490,7 +443,6 @@ static int compare_mount_options(struct ceph_mount_options *new_fsopt,
  	struct ceph_mount_options *fsopt1 = new_fsopt;
  	struct ceph_mount_options *fsopt2 = fsc->mount_options;
  	int ofs = offsetof(struct ceph_mount_options, snapdir_name);
@@ -141,7 +137,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	int ret;
  
  	ret = memcmp(fsopt1, fsopt2, ofs);
-@@ -513,21 +465,12 @@ static int compare_mount_options(struct
+@@ -500,21 +452,12 @@ static int compare_mount_options(struct ceph_mount_options *new_fsopt,
  	ret = strcmp_null(fsopt1->snapdir_name, fsopt2->snapdir_name);
  	if (ret)
  		return ret;
@@ -165,7 +161,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	if (ret)
  		return ret;
  
-@@ -595,6 +538,8 @@ static int parse_mount_options(struct ce
+@@ -582,6 +525,8 @@ static int parse_mount_options(struct ceph_mount_options **pfsopt,
  			err = -ENOMEM;
  			goto out;
  		}
@@ -174,7 +170,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	} else {
  		dev_name_end = dev_name + strlen(dev_name);
  	}
-@@ -1022,7 +967,9 @@ static struct dentry *ceph_real_mount(st
+@@ -1003,7 +948,9 @@ static struct dentry *ceph_real_mount(struct ceph_fs_client *fsc)
  	mutex_lock(&fsc->client->mount_mutex);
  
  	if (!fsc->sb->s_root) {
@@ -185,7 +181,7 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  		err = __ceph_open_session(fsc->client, started);
  		if (err < 0)
  			goto out;
-@@ -1034,22 +981,11 @@ static struct dentry *ceph_real_mount(st
+@@ -1015,16 +962,6 @@ static struct dentry *ceph_real_mount(struct ceph_fs_client *fsc)
  				goto out;
  		}
  
@@ -201,16 +197,20 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 -			path = p;
  		dout("mount opening path '%s'\n", path);
  
- 		ceph_fs_debugfs_init(fsc);
+ 		err = ceph_fs_debugfs_init(fsc);
+@@ -1032,7 +969,6 @@ static struct dentry *ceph_real_mount(struct ceph_fs_client *fsc)
+ 			goto out;
  
  		root = open_root_dentry(fsc, path, started);
 -		kfree(p);
  		if (IS_ERR(root)) {
  			err = PTR_ERR(root);
  			goto out;
+diff --git a/fs/ceph/super.h b/fs/ceph/super.h
+index 38b42d7594b6..1283a5774920 100644
 --- a/fs/ceph/super.h
 +++ b/fs/ceph/super.h
-@@ -92,7 +92,7 @@ struct ceph_mount_options {
+@@ -90,7 +90,7 @@ struct ceph_mount_options {
  
  	char *snapdir_name;   /* default ".snap" */
  	char *mds_namespace;  /* default NULL */
@@ -219,3 +219,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	char *fscache_uniq;   /* default NULL */
  };
  
+-- 
+2.7.4
+
