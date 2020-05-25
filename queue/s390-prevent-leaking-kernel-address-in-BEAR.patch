@@ -1,4 +1,4 @@
-From 0b38b5e1d0e2f361e418e05c179db05bb688bbd6 Mon Sep 17 00:00:00 2001
+From 683eae4415a4c669c85e296153c9b0a8ee209262 Mon Sep 17 00:00:00 2001
 From: Sven Schnelle <svens@linux.ibm.com>
 Date: Wed, 22 Jan 2020 13:38:22 +0100
 Subject: [PATCH] s390: prevent leaking kernel address in BEAR
@@ -36,10 +36,10 @@ index 237ee0c4169f..612ed3c6d581 100644
  	/*
  	 * 0xe00 contains the address of the IPL Parameter Information
 diff --git a/arch/s390/include/asm/processor.h b/arch/s390/include/asm/processor.h
-index 361ef5eda468..c9522346799f 100644
+index b0fcbc37b637..2c0b8b5fe19a 100644
 --- a/arch/s390/include/asm/processor.h
 +++ b/arch/s390/include/asm/processor.h
-@@ -162,6 +162,7 @@ typedef struct thread_struct thread_struct;
+@@ -161,6 +161,7 @@ typedef struct thread_struct thread_struct;
  #define INIT_THREAD {							\
  	.ksp = sizeof(init_stack) + (unsigned long) &init_stack,	\
  	.fpu.regs = (void *) init_task.thread.fpu.fprs,			\
@@ -48,18 +48,18 @@ index 361ef5eda468..c9522346799f 100644
  
  /*
 diff --git a/arch/s390/include/asm/setup.h b/arch/s390/include/asm/setup.h
-index b241ddb67caf..534f212753d6 100644
+index 925889d360c1..eb83a57cb503 100644
 --- a/arch/s390/include/asm/setup.h
 +++ b/arch/s390/include/asm/setup.h
 @@ -8,6 +8,7 @@
  
- #include <linux/bits.h>
+ #include <linux/const.h>
  #include <uapi/asm/setup.h>
 +#include <linux/build_bug.h>
  
  #define EP_OFFSET		0x10008
  #define EP_STRING		"S390EP"
-@@ -162,6 +163,12 @@ static inline unsigned long kaslr_offset(void)
+@@ -153,6 +154,12 @@ static inline unsigned long kaslr_offset(void)
  	return __kaslr_offset;
  }
  
@@ -73,10 +73,10 @@ index b241ddb67caf..534f212753d6 100644
  
  #define IPL_DEVICE	(IPL_DEVICE_OFFSET)
 diff --git a/arch/s390/kernel/asm-offsets.c b/arch/s390/kernel/asm-offsets.c
-index ce33406cfe83..e80f0e6f5972 100644
+index 41ac4ad21311..b6628586ab70 100644
 --- a/arch/s390/kernel/asm-offsets.c
 +++ b/arch/s390/kernel/asm-offsets.c
-@@ -124,6 +124,8 @@ int main(void)
+@@ -125,6 +125,8 @@ int main(void)
  	OFFSET(__LC_EXT_DAMAGE_CODE, lowcore, external_damage_code);
  	OFFSET(__LC_MCCK_FAIL_STOR_ADDR, lowcore, failing_storage_address);
  	OFFSET(__LC_LAST_BREAK, lowcore, breaking_event_addr);
@@ -86,7 +86,7 @@ index ce33406cfe83..e80f0e6f5972 100644
  	OFFSET(__LC_EXT_OLD_PSW, lowcore, external_old_psw);
  	OFFSET(__LC_SVC_OLD_PSW, lowcore, svc_old_psw);
 diff --git a/arch/s390/kernel/entry.S b/arch/s390/kernel/entry.S
-index 9205add8481d..3ae64914bd14 100644
+index 3f4d272577d3..6f53bab301fd 100644
 --- a/arch/s390/kernel/entry.S
 +++ b/arch/s390/kernel/entry.S
 @@ -115,26 +115,29 @@ _LPP_OFFSET	= __LC_LPP
@@ -226,7 +226,7 @@ index 9205add8481d..3ae64914bd14 100644
  .Lio_done:
  
  #
-@@ -1214,7 +1224,7 @@ ENTRY(mcck_int_handler)
+@@ -1216,7 +1226,7 @@ ENTRY(mcck_int_handler)
  	stpt	__LC_EXIT_TIMER
  	mvc	__VDSO_ECTG_BASE(16,%r14),__LC_EXIT_TIMER
  0:	lmg	%r11,%r15,__PT_R11(%r11)
@@ -235,7 +235,7 @@ index 9205add8481d..3ae64914bd14 100644
  
  .Lmcck_panic:
  	lg	%r15,__LC_NODAT_STACK
-@@ -1271,6 +1281,8 @@ ENDPROC(stack_overflow)
+@@ -1273,6 +1283,8 @@ ENDPROC(stack_overflow)
  #endif
  
  ENTRY(cleanup_critical)
@@ -244,7 +244,7 @@ index 9205add8481d..3ae64914bd14 100644
  #if IS_ENABLED(CONFIG_KVM)
  	clg	%r9,BASED(.Lcleanup_table_sie)	# .Lsie_gmap
  	jl	0f
-@@ -1424,6 +1436,7 @@ ENDPROC(cleanup_critical)
+@@ -1426,6 +1438,7 @@ ENDPROC(cleanup_critical)
  	mvc	__LC_RETURN_PSW(16),__PT_PSW(%r9)
  	mvc	0(64,%r11),__PT_R8(%r9)
  	lmg	%r0,%r7,__PT_R0(%r9)
@@ -253,10 +253,10 @@ index 9205add8481d..3ae64914bd14 100644
  	BR_EX	%r14,%r11
  .Lcleanup_sysc_restore_insn:
 diff --git a/arch/s390/kernel/process.c b/arch/s390/kernel/process.c
-index 6ccef5f29761..eb6e23ad15a2 100644
+index 9f2727bf3cbe..e72b1cde227d 100644
 --- a/arch/s390/kernel/process.c
 +++ b/arch/s390/kernel/process.c
-@@ -106,6 +106,7 @@ int copy_thread_tls(unsigned long clone_flags, unsigned long new_stackp,
+@@ -105,6 +105,7 @@ int copy_thread_tls(unsigned long clone_flags, unsigned long new_stackp,
  	p->thread.system_timer = 0;
  	p->thread.hardirq_timer = 0;
  	p->thread.softirq_timer = 0;
@@ -265,7 +265,7 @@ index 6ccef5f29761..eb6e23ad15a2 100644
  	frame->sf.back_chain = 0;
  	/* new return point is ret_from_fork */
 diff --git a/arch/s390/kernel/setup.c b/arch/s390/kernel/setup.c
-index 1158a63a8e0e..26de59256466 100644
+index 10557bfc2cfb..8fe09a672396 100644
 --- a/arch/s390/kernel/setup.c
 +++ b/arch/s390/kernel/setup.c
 @@ -73,6 +73,7 @@
@@ -276,9 +276,9 @@ index 1158a63a8e0e..26de59256466 100644
  #include "entry.h"
  
  /*
-@@ -450,6 +451,8 @@ static void __init setup_lowcore_dat_off(void)
- 	lc->spinlock_index = 0;
+@@ -467,6 +468,8 @@ static void __init setup_lowcore_dat_off(void)
  	arch_spin_lock_setup(0);
+ #endif
  	lc->br_r1_trampoline = 0x07f1;	/* br %r1 */
 +	lc->return_lpswe = gen_lpswe(__LC_RETURN_PSW);
 +	lc->return_mcck_lpswe = gen_lpswe(__LC_RETURN_MCCK_PSW);
@@ -286,7 +286,7 @@ index 1158a63a8e0e..26de59256466 100644
  	set_prefix((u32)(unsigned long) lc);
  	lowcore_ptr[0] = lc;
 diff --git a/arch/s390/kernel/smp.c b/arch/s390/kernel/smp.c
-index a08bd2522dd9..f87d4e14269c 100644
+index 89fdf9b9e96f..9760101e9d47 100644
 --- a/arch/s390/kernel/smp.c
 +++ b/arch/s390/kernel/smp.c
 @@ -212,6 +212,8 @@ static int pcpu_alloc_lowcore(struct pcpu *pcpu, int cpu)
