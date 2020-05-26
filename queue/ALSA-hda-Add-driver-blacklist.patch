@@ -1,4 +1,4 @@
-From 3c6fd1f07ed03a04debbb9a9d782205f1ef5e2ab Mon Sep 17 00:00:00 2001
+From de11486607ef35f243f9a7e69f5f37e68eb0553b Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 8 Apr 2020 16:04:49 +0200
 Subject: [PATCH] ALSA: hda: Add driver blacklist
@@ -23,12 +23,12 @@ Link: https://lore.kernel.org/r/20200408140449.22319-2-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 92a042e34d3e..bd093593f8fb 100644
+index 680e1cd778a6..5e2aedad412c 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
-@@ -2076,6 +2076,17 @@ static void pcm_mmap_prepare(struct snd_pcm_substream *substream,
- #endif
- }
+@@ -2080,6 +2080,17 @@ static const struct hdac_io_ops pci_hda_io_ops = {
+ 	.dma_free_pages = dma_free_pages,
+ };
  
 +/* Blacklist for skipping the whole probe:
 + * some HD-audio PCI entries are exposed without any codecs, and such devices
@@ -44,7 +44,7 @@ index 92a042e34d3e..bd093593f8fb 100644
  static const struct hda_controller_ops pci_hda_ops = {
  	.disable_msi_reset_irq = disable_msi_reset_irq,
  	.pcm_mmap_prepare = pcm_mmap_prepare,
-@@ -2092,6 +2103,11 @@ static int azx_probe(struct pci_dev *pci,
+@@ -2096,6 +2107,11 @@ static int azx_probe(struct pci_dev *pci,
  	bool schedule_probe;
  	int err;
  
