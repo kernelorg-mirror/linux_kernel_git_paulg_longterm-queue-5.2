@@ -1,4 +1,4 @@
-From 9ff78289356af640941bbb0dd3f46af2063f0046 Mon Sep 17 00:00:00 2001
+From 37477e171c7566c30b4cbdcb08169227a685d56b Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Wed, 13 Nov 2019 13:47:02 -0600
 Subject: [PATCH] gfs2: Do log_flush in gfs2_ail_empty_gl even if ail list is
@@ -27,10 +27,10 @@ Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 Reviewed-by: Andreas Gruenbacher <agruenba@redhat.com>
 
 diff --git a/fs/gfs2/glops.c b/fs/gfs2/glops.c
-index b58924482d9a..bbbcae8d853c 100644
+index cf4c767005b1..02cb8dc2d76a 100644
 --- a/fs/gfs2/glops.c
 +++ b/fs/gfs2/glops.c
-@@ -92,8 +92,32 @@ static void gfs2_ail_empty_gl(struct gfs2_glock *gl)
+@@ -89,8 +89,32 @@ static void gfs2_ail_empty_gl(struct gfs2_glock *gl)
  	INIT_LIST_HEAD(&tr.tr_databuf);
  	tr.tr_revokes = atomic_read(&gl->gl_ail_count);
  
@@ -64,7 +64,7 @@ index b58924482d9a..bbbcae8d853c 100644
  
  	/* A shortened, inline version of gfs2_trans_begin()
           * tr->alloced is not set since the transaction structure is
-@@ -108,6 +132,7 @@ static void gfs2_ail_empty_gl(struct gfs2_glock *gl)
+@@ -105,6 +129,7 @@ static void gfs2_ail_empty_gl(struct gfs2_glock *gl)
  	__gfs2_ail_flush(gl, 0, tr.tr_revokes);
  
  	gfs2_trans_end(sdp);
@@ -73,10 +73,10 @@ index b58924482d9a..bbbcae8d853c 100644
  		       GFS2_LFC_AIL_EMPTY_GL);
  }
 diff --git a/fs/gfs2/log.c b/fs/gfs2/log.c
-index 578c1e0cd415..c37f81470792 100644
+index d2a3bfdd350f..c2b238d1a9dd 100644
 --- a/fs/gfs2/log.c
 +++ b/fs/gfs2/log.c
-@@ -537,7 +537,7 @@ static void log_pull_tail(struct gfs2_sbd *sdp, unsigned int new_tail)
+@@ -513,7 +513,7 @@ static void log_pull_tail(struct gfs2_sbd *sdp, unsigned int new_tail)
  }
  
  
@@ -86,7 +86,7 @@ index 578c1e0cd415..c37f81470792 100644
  	DEFINE_WAIT(wait);
  
 diff --git a/fs/gfs2/log.h b/fs/gfs2/log.h
-index c0a65e5a126b..c1cd6ae17659 100644
+index c762da494546..52b9bf27e918 100644
 --- a/fs/gfs2/log.h
 +++ b/fs/gfs2/log.h
 @@ -73,6 +73,7 @@ extern void gfs2_log_flush(struct gfs2_sbd *sdp, struct gfs2_glock *gl,
@@ -95,8 +95,8 @@ index c0a65e5a126b..c1cd6ae17659 100644
  extern void gfs2_ail1_flush(struct gfs2_sbd *sdp, struct writeback_control *wbc);
 +extern void log_flush_wait(struct gfs2_sbd *sdp);
  
+ extern void gfs2_log_shutdown(struct gfs2_sbd *sdp);
  extern int gfs2_logd(void *data);
- extern void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd);
 -- 
 2.7.4
 
