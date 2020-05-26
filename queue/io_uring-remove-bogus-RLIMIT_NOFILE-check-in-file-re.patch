@@ -1,4 +1,4 @@
-From c336e992cb1cb1db9ee608dfb30342ae781057ab Mon Sep 17 00:00:00 2001
+From 251450a20273b9b732c15dde7a4c895b7e34ba6b Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Fri, 3 Apr 2020 13:54:26 -0600
 Subject: [PATCH] io_uring: remove bogus RLIMIT_NOFILE check in file
@@ -15,12 +15,12 @@ Cc: stable@vger.kernel.org # v5.1+
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/fs/io_uring.c b/fs/io_uring.c
-index 2460c3333f70..ce76157c2f95 100644
+index a6dd8cea8853..a4fde73f5630 100644
 --- a/fs/io_uring.c
 +++ b/fs/io_uring.c
-@@ -6216,13 +6216,6 @@ static int __io_sqe_files_scm(struct io_ring_ctx *ctx, int nr, int offset)
+@@ -2391,13 +2391,6 @@ static int __io_sqe_files_scm(struct io_ring_ctx *ctx, int nr, int offset)
  	struct sk_buff *skb;
- 	int i, nr_files;
+ 	int i;
  
 -	if (!capable(CAP_SYS_RESOURCE) && !capable(CAP_SYS_ADMIN)) {
 -		unsigned long inflight = ctx->user->unix_inflight + nr;
