@@ -1,4 +1,4 @@
-From 275678e7a9be6a0ea9c1bb493e48abf2f4a01be5 Mon Sep 17 00:00:00 2001
+From 9d6be8df9cc7bc07de6c2f9c0378c3ebc1f0a696 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 18 Feb 2020 04:31:50 +0000
 Subject: [PATCH] debugfs: Check module state before warning in
@@ -72,13 +72,13 @@ Link: https://lore.kernel.org/r/20200218043150.29447-1-ap420073@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/fs/debugfs/file.c b/fs/debugfs/file.c
-index db987b5110a9..f34757e8f25f 100644
+index ddd708b09fa1..d7cfc8fb4632 100644
 --- a/fs/debugfs/file.c
 +++ b/fs/debugfs/file.c
-@@ -175,8 +175,13 @@ static int open_proxy_open(struct inode *inode, struct file *filp)
- 	if (r)
- 		goto out;
+@@ -147,8 +147,13 @@ static int open_proxy_open(struct inode *inode, struct file *filp)
+ 		return r == -EIO ? -ENOENT : r;
  
+ 	real_fops = debugfs_real_fops(filp);
 -	real_fops = fops_get(real_fops);
 -	if (!real_fops) {
 +	if (!fops_get(real_fops)) {
@@ -91,10 +91,10 @@ index db987b5110a9..f34757e8f25f 100644
  		/* Huh? Module did not clean up after itself at exit? */
  		WARN(1, "debugfs file owner did not clean up at exit: %pd",
  			dentry);
-@@ -305,8 +310,13 @@ static int full_proxy_open(struct inode *inode, struct file *filp)
- 	if (r)
- 		goto out;
+@@ -272,8 +277,13 @@ static int full_proxy_open(struct inode *inode, struct file *filp)
+ 		return r == -EIO ? -ENOENT : r;
  
+ 	real_fops = debugfs_real_fops(filp);
 -	real_fops = fops_get(real_fops);
 -	if (!real_fops) {
 +	if (!fops_get(real_fops)) {
