@@ -1,4 +1,4 @@
-From 3d51507f29f2153a658df4a0674ec5b592b62085 Mon Sep 17 00:00:00 2001
+From c42176b59bdbf45cdfdac7bff5b47d5283678762 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Tue, 25 Feb 2020 22:36:37 +0100
 Subject: [PATCH] x86/entry/32: Add missing ASM_CLAC to general_protection
@@ -18,17 +18,17 @@ Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20200225220216.219537887@linutronix.de
 
 diff --git a/arch/x86/entry/entry_32.S b/arch/x86/entry/entry_32.S
-index 7e0560442538..39243df98100 100644
+index f07baf0388bc..390edb763826 100644
 --- a/arch/x86/entry/entry_32.S
 +++ b/arch/x86/entry/entry_32.S
-@@ -1694,6 +1694,7 @@ SYM_CODE_START(int3)
- SYM_CODE_END(int3)
+@@ -1647,6 +1647,7 @@ ENTRY(int3)
+ END(int3)
  
- SYM_CODE_START(general_protection)
+ ENTRY(general_protection)
 +	ASM_CLAC
  	pushl	$do_general_protection
  	jmp	common_exception
- SYM_CODE_END(general_protection)
+ END(general_protection)
 -- 
 2.7.4
 
