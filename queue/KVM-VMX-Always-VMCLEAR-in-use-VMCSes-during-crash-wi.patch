@@ -1,4 +1,4 @@
-From 31603d4fc2bb4f0815245d496cb970b27b4f636a Mon Sep 17 00:00:00 2001
+From e229283609fc86c8da8b2ff9acd240eae824267e Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Sat, 21 Mar 2020 12:37:49 -0700
 Subject: [PATCH] KVM: VMX: Always VMCLEAR in-use VMCSes during crash with
@@ -54,10 +54,10 @@ Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 07299a957d4a..efaca09455bf 100644
+index 3663785262ae..92670007d9bc 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -663,43 +663,15 @@ void loaded_vmcs_init(struct loaded_vmcs *loaded_vmcs)
+@@ -575,43 +575,15 @@ void loaded_vmcs_init(struct loaded_vmcs *loaded_vmcs)
  }
  
  #ifdef CONFIG_KEXEC_CORE
@@ -101,7 +101,7 @@ index 07299a957d4a..efaca09455bf 100644
  #endif /* CONFIG_KEXEC_CORE */
  
  static void __loaded_vmcs_clear(void *arg)
-@@ -711,19 +683,24 @@ static void __loaded_vmcs_clear(void *arg)
+@@ -623,19 +595,24 @@ static void __loaded_vmcs_clear(void *arg)
  		return; /* vcpu migration can race with cpu offline */
  	if (per_cpu(current_vmcs, cpu) == loaded_vmcs->vmcs)
  		per_cpu(current_vmcs, cpu) = NULL;
@@ -133,7 +133,7 @@ index 07299a957d4a..efaca09455bf 100644
  }
  
  void loaded_vmcs_clear(struct loaded_vmcs *loaded_vmcs)
-@@ -1342,18 +1319,17 @@ void vmx_vcpu_load_vmcs(struct kvm_vcpu *vcpu, int cpu)
+@@ -1229,18 +1206,17 @@ void vmx_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
  	if (!already_loaded) {
  		loaded_vmcs_clear(vmx->loaded_vmcs);
  		local_irq_disable();
@@ -156,7 +156,7 @@ index 07299a957d4a..efaca09455bf 100644
  		local_irq_enable();
  	}
  
-@@ -2279,17 +2255,6 @@ static int hardware_enable(void)
+@@ -2112,17 +2088,6 @@ static int hardware_enable(void)
  	INIT_LIST_HEAD(&per_cpu(blocked_vcpu_on_cpu, cpu));
  	spin_lock_init(&per_cpu(blocked_vcpu_on_cpu_lock, cpu));
  
@@ -171,9 +171,9 @@ index 07299a957d4a..efaca09455bf 100644
 -	 */
 -	crash_enable_local_vmclear(cpu);
 -
- 	kvm_cpu_vmxon(phys_addr);
- 	if (enable_ept)
- 		ept_sync_global();
+ 	rdmsrl(MSR_IA32_FEATURE_CONTROL, old);
+ 
+ 	test_bits = FEATURE_CONTROL_LOCKED;
 -- 
 2.7.4
 
