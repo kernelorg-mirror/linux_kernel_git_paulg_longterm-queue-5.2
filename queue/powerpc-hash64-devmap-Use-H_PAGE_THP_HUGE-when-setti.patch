@@ -1,4 +1,4 @@
-From 36b78402d97a3b9aeab136feb9b00d8647ec2c20 Mon Sep 17 00:00:00 2001
+From ce2849699a1a8ab746c8df6f0efe620766a6d5ca Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Fri, 13 Mar 2020 15:18:42 +0530
 Subject: [PATCH] powerpc/hash64/devmap: Use H_PAGE_THP_HUGE when setting up
@@ -103,10 +103,10 @@ index d1d9177d9ebd..0729c034e56f 100644
  
  #endif /* _ASM_POWERPC_BOOK3S_64_HASH_64K_H */
 diff --git a/arch/powerpc/include/asm/book3s/64/pgtable.h b/arch/powerpc/include/asm/book3s/64/pgtable.h
-index 201a69e6a355..368b136517e0 100644
+index ccf00a8b98c6..daae0757807b 100644
 --- a/arch/powerpc/include/asm/book3s/64/pgtable.h
 +++ b/arch/powerpc/include/asm/book3s/64/pgtable.h
-@@ -1303,7 +1303,9 @@ extern void serialize_against_pte_lookup(struct mm_struct *mm);
+@@ -1295,7 +1295,9 @@ extern void serialize_against_pte_lookup(struct mm_struct *mm);
  
  static inline pmd_t pmd_mkdevmap(pmd_t pmd)
  {
@@ -118,11 +118,11 @@ index 201a69e6a355..368b136517e0 100644
  
  static inline int pmd_devmap(pmd_t pmd)
 diff --git a/arch/powerpc/include/asm/book3s/64/radix.h b/arch/powerpc/include/asm/book3s/64/radix.h
-index d97db3ad9aae..a1c60d5b50af 100644
+index 574eca33f893..0efada5b4600 100644
 --- a/arch/powerpc/include/asm/book3s/64/radix.h
 +++ b/arch/powerpc/include/asm/book3s/64/radix.h
-@@ -263,6 +263,11 @@ static inline int radix__has_transparent_hugepage(void)
- }
+@@ -257,6 +257,11 @@ extern pmd_t radix__pmdp_huge_get_and_clear(struct mm_struct *mm,
+ extern int radix__has_transparent_hugepage(void);
  #endif
  
 +static inline pmd_t radix__pmd_mkdevmap(pmd_t pmd)
