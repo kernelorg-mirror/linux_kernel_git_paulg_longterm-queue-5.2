@@ -1,4 +1,4 @@
-From a1c77abb8d93381e25a8d2df3a917388244ba776 Mon Sep 17 00:00:00 2001
+From b409328292b4deb89768a536f8b23d949c5fdda0 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Mon, 2 Mar 2020 22:27:35 -0800
 Subject: [PATCH] KVM: nVMX: Properly handle userspace interrupt window request
@@ -35,10 +35,10 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index 642273712e6a..6093ff1f3bdb 100644
+index 2a3a84f859e1..d13742e2d9df 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -1180,7 +1180,7 @@ struct kvm_x86_ops {
+@@ -1127,7 +1127,7 @@ struct kvm_x86_ops {
  	bool (*pt_supported)(void);
  	bool (*pku_supported)(void);
  
@@ -48,11 +48,11 @@ index 642273712e6a..6093ff1f3bdb 100644
  
  	void (*sched_in)(struct kvm_vcpu *kvm, int cpu);
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index 966a5c394c06..300d87ff23c2 100644
+index 8e1ee1dfceb1..30f23f4b439e 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -3603,7 +3603,7 @@ static void nested_vmx_update_pending_dbg(struct kvm_vcpu *vcpu)
- 			    vcpu->arch.exception.payload);
+@@ -3367,7 +3367,7 @@ static void nested_vmx_inject_exception_vmexit(struct kvm_vcpu *vcpu,
+ 	nested_vmx_vmexit(vcpu, EXIT_REASON_EXCEPTION_NMI, intr_info, exit_qual);
  }
  
 -static int vmx_check_nested_events(struct kvm_vcpu *vcpu, bool external_intr)
@@ -60,7 +60,7 @@ index 966a5c394c06..300d87ff23c2 100644
  {
  	struct vcpu_vmx *vmx = to_vmx(vcpu);
  	unsigned long exit_qual;
-@@ -3679,8 +3679,7 @@ static int vmx_check_nested_events(struct kvm_vcpu *vcpu, bool external_intr)
+@@ -3405,8 +3405,7 @@ static int vmx_check_nested_events(struct kvm_vcpu *vcpu, bool external_intr)
  		return 0;
  	}
  
@@ -70,7 +70,7 @@ index 966a5c394c06..300d87ff23c2 100644
  		if (block_nested_events)
  			return -EBUSY;
  		nested_vmx_vmexit(vcpu, EXIT_REASON_EXTERNAL_INTERRUPT, 0, 0);
-@@ -4328,17 +4327,8 @@ void nested_vmx_vmexit(struct kvm_vcpu *vcpu, u32 exit_reason,
+@@ -3980,17 +3979,8 @@ void nested_vmx_vmexit(struct kvm_vcpu *vcpu, u32 exit_reason,
  	vcpu->arch.mp_state = KVM_MP_STATE_RUNNABLE;
  
  	if (likely(!vmx->fail)) {
@@ -91,10 +91,10 @@ index 966a5c394c06..300d87ff23c2 100644
  			WARN_ON(irq < 0);
  			vmcs12->vm_exit_intr_info = irq |
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index a7314b28ee3a..de4bf790b3f4 100644
+index e814351ec049..3663785262ae 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -4493,8 +4493,13 @@ static int vmx_nmi_allowed(struct kvm_vcpu *vcpu)
+@@ -4348,8 +4348,13 @@ static int vmx_nmi_allowed(struct kvm_vcpu *vcpu)
  
  static int vmx_interrupt_allowed(struct kvm_vcpu *vcpu)
  {
@@ -111,10 +111,10 @@ index a7314b28ee3a..de4bf790b3f4 100644
  			(GUEST_INTR_STATE_STI | GUEST_INTR_STATE_MOV_SS));
  }
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 78e34c968ab5..b15092c9593d 100644
+index 6859c61835c4..e9902b74d483 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -7579,7 +7579,7 @@ static void update_cr8_intercept(struct kvm_vcpu *vcpu)
+@@ -7411,7 +7411,7 @@ static void update_cr8_intercept(struct kvm_vcpu *vcpu)
  	kvm_x86_ops->update_cr8_intercept(vcpu, tpr, max_irr);
  }
  
@@ -123,7 +123,7 @@ index 78e34c968ab5..b15092c9593d 100644
  {
  	int r;
  
-@@ -7615,7 +7615,7 @@ static int inject_pending_event(struct kvm_vcpu *vcpu, bool req_int_win)
+@@ -7447,7 +7447,7 @@ static int inject_pending_event(struct kvm_vcpu *vcpu, bool req_int_win)
  	 * from L2 to L1.
  	 */
  	if (is_guest_mode(vcpu) && kvm_x86_ops->check_nested_events) {
@@ -132,7 +132,7 @@ index 78e34c968ab5..b15092c9593d 100644
  		if (r != 0)
  			return r;
  	}
-@@ -7677,7 +7677,7 @@ static int inject_pending_event(struct kvm_vcpu *vcpu, bool req_int_win)
+@@ -7509,7 +7509,7 @@ static int inject_pending_event(struct kvm_vcpu *vcpu, bool req_int_win)
  		 * KVM_REQ_EVENT only on certain events and not unconditionally?
  		 */
  		if (is_guest_mode(vcpu) && kvm_x86_ops->check_nested_events) {
@@ -141,7 +141,7 @@ index 78e34c968ab5..b15092c9593d 100644
  			if (r != 0)
  				return r;
  		}
-@@ -8210,7 +8210,7 @@ static int vcpu_enter_guest(struct kvm_vcpu *vcpu)
+@@ -7982,7 +7982,7 @@ static int vcpu_enter_guest(struct kvm_vcpu *vcpu)
  			goto out;
  		}
  
@@ -150,7 +150,7 @@ index 78e34c968ab5..b15092c9593d 100644
  			req_immediate_exit = true;
  		else {
  			/* Enable SMI/NMI/IRQ window open exits if needed.
-@@ -8438,7 +8438,7 @@ static inline int vcpu_block(struct kvm *kvm, struct kvm_vcpu *vcpu)
+@@ -8199,7 +8199,7 @@ static inline int vcpu_block(struct kvm *kvm, struct kvm_vcpu *vcpu)
  static inline bool kvm_vcpu_running(struct kvm_vcpu *vcpu)
  {
  	if (is_guest_mode(vcpu) && kvm_x86_ops->check_nested_events)
