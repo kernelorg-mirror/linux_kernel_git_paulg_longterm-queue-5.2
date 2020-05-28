@@ -1,4 +1,4 @@
-From 1aaea8476d9f014667d2cb24819f9bcaf3ebb7a4 Mon Sep 17 00:00:00 2001
+From 6efed77a05603b401787d24e5a8e354ea77c0186 Mon Sep 17 00:00:00 2001
 From: Chris Wilson <chris@chris-wilson.co.uk>
 Date: Mon, 6 Apr 2020 12:48:21 +0100
 Subject: [PATCH] drm/i915/gem: Flush all the reloc_gpu batch
@@ -17,11 +17,11 @@ Link: https://patchwork.freedesktop.org/patch/msgid/20200406114821.10949-1-chris
 (cherry picked from commit 30c88a47f1abd5744908d3681f54dcf823fe2a12)
 Signed-off-by: Rodrigo Vivi <rodrigo.vivi@intel.com>
 
-diff --git a/drivers/gpu/drm/i915/gem/i915_gem_execbuffer.c b/drivers/gpu/drm/i915/gem/i915_gem_execbuffer.c
-index cb2c0a64f8b9..b7440f06c5e2 100644
---- a/drivers/gpu/drm/i915/gem/i915_gem_execbuffer.c
-+++ b/drivers/gpu/drm/i915/gem/i915_gem_execbuffer.c
-@@ -896,11 +896,13 @@ static inline struct i915_ggtt *cache_to_ggtt(struct reloc_cache *cache)
+diff --git a/drivers/gpu/drm/i915/i915_gem_execbuffer.c b/drivers/gpu/drm/i915/i915_gem_execbuffer.c
+index f31acf44a541..a5e5425b018c 100644
+--- a/drivers/gpu/drm/i915/i915_gem_execbuffer.c
++++ b/drivers/gpu/drm/i915/i915_gem_execbuffer.c
+@@ -1000,11 +1000,13 @@ static inline struct i915_ggtt *cache_to_ggtt(struct reloc_cache *cache)
  
  static void reloc_gpu_flush(struct reloc_cache *cache)
  {
@@ -36,7 +36,7 @@ index cb2c0a64f8b9..b7440f06c5e2 100644
 +	__i915_gem_object_flush_map(obj, 0, sizeof(u32) * (cache->rq_size + 1));
 +	i915_gem_object_unpin_map(obj);
  
- 	intel_gt_chipset_flush(cache->rq->engine->gt);
+ 	i915_gem_chipset_flush(cache->rq->i915);
  
 -- 
 2.7.4
