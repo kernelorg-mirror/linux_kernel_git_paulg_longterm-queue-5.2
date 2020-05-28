@@ -1,4 +1,4 @@
-From dbef2808af6c594922fe32833b30f55f35e9da6d Mon Sep 17 00:00:00 2001
+From e5d2b20310d00cbaef7331cf51a8a0eb36d646a8 Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Wed, 1 Apr 2020 10:13:48 +0200
 Subject: [PATCH] KVM: VMX: fix crash cleanup when KVM wasn't used
@@ -32,10 +32,10 @@ Reviewed-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 91749f1254e8..8959514eaf0f 100644
+index fd8cdf401de7..455612c1825f 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -2261,10 +2261,6 @@ static int hardware_enable(void)
+@@ -2084,10 +2084,6 @@ static int hardware_enable(void)
  	    !hv_get_vp_assist_page(cpu))
  		return -EFAULT;
  
@@ -43,10 +43,10 @@ index 91749f1254e8..8959514eaf0f 100644
 -	INIT_LIST_HEAD(&per_cpu(blocked_vcpu_on_cpu, cpu));
 -	spin_lock_init(&per_cpu(blocked_vcpu_on_cpu_lock, cpu));
 -
- 	r = kvm_cpu_vmxon(phys_addr);
- 	if (r)
- 		return r;
-@@ -8044,7 +8040,7 @@ module_exit(vmx_exit);
+ 	rdmsrl(MSR_IA32_FEATURE_CONTROL, old);
+ 
+ 	test_bits = FEATURE_CONTROL_LOCKED;
+@@ -7845,7 +7841,7 @@ module_exit(vmx_exit);
  
  static int __init vmx_init(void)
  {
@@ -55,8 +55,8 @@ index 91749f1254e8..8959514eaf0f 100644
  
  #if IS_ENABLED(CONFIG_HYPERV)
  	/*
-@@ -8098,6 +8094,12 @@ static int __init vmx_init(void)
- 		return r;
+@@ -7896,6 +7892,12 @@ static int __init vmx_init(void)
+ 		}
  	}
  
 +	for_each_possible_cpu(cpu) {
