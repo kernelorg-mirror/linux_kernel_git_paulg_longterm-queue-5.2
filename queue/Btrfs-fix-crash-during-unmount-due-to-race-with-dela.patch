@@ -1,4 +1,4 @@
-From f0cc2cd70164efe8f75c5d99560f0f69969c72e4 Mon Sep 17 00:00:00 2001
+From 0d2e2f3737f2c136c02aa298c7f0987513305615 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Fri, 28 Feb 2020 13:04:36 +0000
 Subject: [PATCH] Btrfs: fix crash during unmount due to race with delayed
@@ -168,10 +168,10 @@ Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/async-thread.c b/fs/btrfs/async-thread.c
-index 1d32a07bb2d1..309516e6a968 100644
+index 906d88368adb..29e28cee0e3e 100644
 --- a/fs/btrfs/async-thread.c
 +++ b/fs/btrfs/async-thread.c
-@@ -395,3 +395,11 @@ void btrfs_set_work_high_priority(struct btrfs_work *work)
+@@ -400,3 +400,11 @@ void btrfs_set_work_high_priority(struct btrfs_work *work)
  {
  	set_bit(WORK_HIGH_PRIO_BIT, &work->flags);
  }
@@ -184,21 +184,21 @@ index 1d32a07bb2d1..309516e6a968 100644
 +	flush_workqueue(wq->normal->normal_wq);
 +}
 diff --git a/fs/btrfs/async-thread.h b/fs/btrfs/async-thread.h
-index a4434301d84d..3204daa51b95 100644
+index c5bf2b117c05..714ab6855423 100644
 --- a/fs/btrfs/async-thread.h
 +++ b/fs/btrfs/async-thread.h
 @@ -44,5 +44,6 @@ void btrfs_set_work_high_priority(struct btrfs_work *work);
- struct btrfs_fs_info * __pure btrfs_work_owner(const struct btrfs_work *work);
- struct btrfs_fs_info * __pure btrfs_workqueue_owner(const struct __btrfs_workqueue *wq);
+ struct btrfs_fs_info *btrfs_work_owner(const struct btrfs_work *work);
+ struct btrfs_fs_info *btrfs_workqueue_owner(const struct __btrfs_workqueue *wq);
  bool btrfs_workqueue_normal_congested(const struct btrfs_workqueue *wq);
 +void btrfs_flush_workqueue(struct btrfs_workqueue *wq);
  
  #endif
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index f01f19c76cf5..483b54077d01 100644
+index b9feeab4bed1..bb33bbc7348f 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -4067,6 +4067,19 @@ void __cold close_ctree(struct btrfs_fs_info *fs_info)
+@@ -3995,6 +3995,19 @@ void close_ctree(struct btrfs_fs_info *fs_info)
  		 */
  		btrfs_delete_unused_bgs(fs_info);
  
