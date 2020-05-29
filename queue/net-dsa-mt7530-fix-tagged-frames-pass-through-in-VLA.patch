@@ -1,4 +1,4 @@
-From e045124e93995fe01e42ed530003ddba5d55db4f Mon Sep 17 00:00:00 2001
+From 9f8da1e7e84635c85f683ab1d00298283c669f42 Mon Sep 17 00:00:00 2001
 From: DENG Qingfang <dqfext@gmail.com>
 Date: Tue, 14 Apr 2020 14:34:08 +0800
 Subject: [PATCH] net: dsa: mt7530: fix tagged frames pass-through in
@@ -20,10 +20,10 @@ Tested-by: René van Dorst <opensource@vdorst.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
-index 84391c8a0e16..5c444cd722bd 100644
+index c7d352da5448..edd6fdec3e76 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -773,8 +773,9 @@ mt7530_port_set_vlan_unaware(struct dsa_switch *ds, int port)
+@@ -817,8 +817,9 @@ mt7530_port_set_vlan_unaware(struct dsa_switch *ds, int port)
  	 */
  	mt7530_rmw(priv, MT7530_PCR_P(port), PCR_PORT_VLAN_MASK,
  		   MT7530_PORT_MATRIX_MODE);
@@ -35,7 +35,7 @@ index 84391c8a0e16..5c444cd722bd 100644
  
  	for (i = 0; i < MT7530_NUM_PORTS; i++) {
  		if (dsa_is_user_port(ds, i) &&
-@@ -790,8 +791,8 @@ mt7530_port_set_vlan_unaware(struct dsa_switch *ds, int port)
+@@ -834,8 +835,8 @@ mt7530_port_set_vlan_unaware(struct dsa_switch *ds, int port)
  	if (all_user_ports_removed) {
  		mt7530_write(priv, MT7530_PCR_P(MT7530_CPU_PORT),
  			     PCR_MATRIX(dsa_user_ports(priv->ds)));
@@ -46,7 +46,7 @@ index 84391c8a0e16..5c444cd722bd 100644
  	}
  }
  
-@@ -817,8 +818,9 @@ mt7530_port_set_vlan_aware(struct dsa_switch *ds, int port)
+@@ -861,8 +862,9 @@ mt7530_port_set_vlan_aware(struct dsa_switch *ds, int port)
  	/* Set the port as a user port which is to be able to recognize VID
  	 * from incoming packets before fetching entry within the VLAN table.
  	 */
@@ -58,7 +58,7 @@ index 84391c8a0e16..5c444cd722bd 100644
  }
  
  static void
-@@ -1303,6 +1305,10 @@ mt7530_setup(struct dsa_switch *ds)
+@@ -1287,6 +1289,10 @@ mt7530_setup(struct dsa_switch *ds)
  			mt7530_cpu_port_enable(priv, i);
  		else
  			mt7530_port_disable(ds, i);
@@ -68,12 +68,12 @@ index 84391c8a0e16..5c444cd722bd 100644
 +			   PVC_EG_TAG(MT7530_VLAN_EG_CONSISTENT));
  	}
  
- 	/* Setup port 5 */
+ 	/* Flush the FDB table */
 diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
-index 4aef6024441b..979bb6374678 100644
+index 4331429969fa..df27c7ea8caa 100644
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
-@@ -172,9 +172,16 @@ enum mt7530_port_mode {
+@@ -167,9 +167,16 @@ enum mt7530_port_mode {
  /* Register for port vlan control */
  #define MT7530_PVC_P(x)			(0x2010 + ((x) * 0x100))
  #define  PORT_SPEC_TAG			BIT(5)
