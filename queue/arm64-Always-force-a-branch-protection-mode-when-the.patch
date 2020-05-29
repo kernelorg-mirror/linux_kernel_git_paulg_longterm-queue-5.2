@@ -1,4 +1,4 @@
-From b8fdef311a0bd9223f10754f94fdcf1a594a3457 Mon Sep 17 00:00:00 2001
+From 2f9b8c78d804550e5244ed80747af7c0eac05a68 Mon Sep 17 00:00:00 2001
 From: Mark Brown <broonie@kernel.org>
 Date: Tue, 31 Mar 2020 20:44:59 +0100
 Subject: [PATCH] arm64: Always force a branch protection mode when the
@@ -19,36 +19,33 @@ To ensure that we get consistent and reliable behaviour always explicitly
 initialise the branch protection mode, ensuring that the kernel is built
 the same way regardless of the compiler defaults.
 
+[This is a reworked version of b8fdef311a0bd9223f1075 ("arm64: Always
+force a branch protection mode when the compiler has one") for backport.
+Kernels prior to 74afda4016a7 ("arm64: compile the kernel with ptrauth
+return address signing") don't have any Makefile machinery for forcing
+on pointer auth but still have issues if the compiler defaults it on so
+need this reworked version. -- broonie]
+
 Fixes: 7503197562567 (arm64: add basic pointer authentication support)
 Reported-by: Szabolcs Nagy <szabolcs.nagy@arm.com>
 Signed-off-by: Mark Brown <broonie@kernel.org>
 Cc: stable@vger.kernel.org
 [catalin.marinas@arm.com: remove Kconfig option in favour of Makefile check]
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4.33-stable version for v5.2 ; see v5.7-rc1~34^2~6^2~2]
 
 diff --git a/arch/arm64/Makefile b/arch/arm64/Makefile
-index f15f92ba53e6..85e4149cc5d5 100644
+index e9d2e578cbe6..20bd72e1b8fe 100644
 --- a/arch/arm64/Makefile
 +++ b/arch/arm64/Makefile
-@@ -65,6 +65,10 @@ stack_protector_prepare: prepare0
+@@ -67,6 +67,10 @@ stack_protector_prepare: prepare0
  					include/generated/asm-offsets.h))
  endif
  
 +# Ensure that if the compiler supports branch protection we default it
-+# off, this will be overridden if we are using branch protection.
-+branch-prot-flags-y += $(call cc-option,-mbranch-protection=none)
-+
- ifeq ($(CONFIG_ARM64_PTR_AUTH),y)
- branch-prot-flags-$(CONFIG_CC_HAS_SIGN_RETURN_ADDRESS) := -msign-return-address=all
- branch-prot-flags-$(CONFIG_CC_HAS_BRANCH_PROT_PAC_RET) := -mbranch-protection=pac-ret+leaf
-@@ -73,9 +77,10 @@ branch-prot-flags-$(CONFIG_CC_HAS_BRANCH_PROT_PAC_RET) := -mbranch-protection=pa
- # we pass it only to the assembler. This option is utilized only in case of non
- # integrated assemblers.
- branch-prot-flags-$(CONFIG_AS_HAS_PAC) += -Wa,-march=armv8.3-a
--KBUILD_CFLAGS += $(branch-prot-flags-y)
- endif
- 
-+KBUILD_CFLAGS += $(branch-prot-flags-y)
++# off.
++KBUILD_CFLAGS += $(call cc-option,-mbranch-protection=none)
 +
  ifeq ($(CONFIG_CPU_BIG_ENDIAN), y)
  KBUILD_CPPFLAGS	+= -mbig-endian
