@@ -1,4 +1,4 @@
-From f21cf9c77ee82ef8adfeb2143adfacf21ec1d5cc Mon Sep 17 00:00:00 2001
+From 6e4d721ed18efd09cbe37821f38ca804a14853d9 Mon Sep 17 00:00:00 2001
 From: Stephen Boyd <sboyd@kernel.org>
 Date: Wed, 5 Feb 2020 15:27:59 -0800
 Subject: [PATCH] clk: Don't cache errors from clk_ops::get_phase()
@@ -20,10 +20,10 @@ Link: https://lkml.kernel.org/r/20200205232802.29184-2-sboyd@kernel.org
 Acked-by: Jerome Brunet <jbrunet@baylibre.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index f0f2b599fd7e..82d96d4071b1 100644
+index 0ae52b9309e8..04181de06ac6 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -2660,12 +2660,14 @@ static int clk_core_get_phase(struct clk_core *core)
+@@ -2631,12 +2631,14 @@ static int clk_core_get_phase(struct clk_core *core)
  {
  	int ret;
  
@@ -43,7 +43,7 @@ index f0f2b599fd7e..82d96d4071b1 100644
  
  	return ret;
  }
-@@ -2679,10 +2681,16 @@ static int clk_core_get_phase(struct clk_core *core)
+@@ -2650,10 +2652,16 @@ static int clk_core_get_phase(struct clk_core *core)
   */
  int clk_get_phase(struct clk *clk)
  {
@@ -61,13 +61,16 @@ index f0f2b599fd7e..82d96d4071b1 100644
  }
  EXPORT_SYMBOL_GPL(clk_get_phase);
  
-@@ -2896,13 +2904,21 @@ static struct hlist_head *orphan_list[] = {
+@@ -2873,16 +2881,24 @@ static struct hlist_head *orphan_list[] = {
  static void clk_summary_show_one(struct seq_file *s, struct clk_core *c,
  				 int level)
  {
--	seq_printf(s, "%*s%-*s %7d %8d %8d %11lu %10lu %5d %6d\n",
 +	int phase;
 +
+ 	if (!c)
+ 		return;
+ 
+-	seq_printf(s, "%*s%-*s %7d %8d %8d %11lu %10lu %5d %6d\n",
 +	seq_printf(s, "%*s%-*s %7d %8d %8d %11lu %10lu ",
  		   level * 3 + 1, "",
  		   30 - level * 3, c->name,
@@ -87,17 +90,17 @@ index f0f2b599fd7e..82d96d4071b1 100644
  }
  
  static void clk_summary_show_subtree(struct seq_file *s, struct clk_core *c,
-@@ -2939,6 +2955,7 @@ DEFINE_SHOW_ATTRIBUTE(clk_summary);
+@@ -2922,6 +2938,7 @@ DEFINE_SHOW_ATTRIBUTE(clk_summary);
  
  static void clk_dump_one(struct seq_file *s, struct clk_core *c, int level)
  {
 +	int phase;
- 	unsigned long min_rate, max_rate;
+ 	if (!c)
+ 		return;
  
- 	clk_core_get_boundaries(c, &min_rate, &max_rate);
-@@ -2952,7 +2969,9 @@ static void clk_dump_one(struct seq_file *s, struct clk_core *c, int level)
- 	seq_printf(s, "\"min_rate\": %lu,", min_rate);
- 	seq_printf(s, "\"max_rate\": %lu,", max_rate);
+@@ -2932,7 +2949,9 @@ static void clk_dump_one(struct seq_file *s, struct clk_core *c, int level)
+ 	seq_printf(s, "\"protect_count\": %d,", c->protect_count);
+ 	seq_printf(s, "\"rate\": %lu,", clk_core_get_rate(c));
  	seq_printf(s, "\"accuracy\": %lu,", clk_core_get_accuracy(c));
 -	seq_printf(s, "\"phase\": %d,", clk_core_get_phase(c));
 +	phase = clk_core_get_phase(c);
@@ -106,7 +109,7 @@ index f0f2b599fd7e..82d96d4071b1 100644
  	seq_printf(s, "\"duty_cycle\": %u",
  		   clk_core_get_scaled_duty_cycle(c, 100000));
  }
-@@ -3434,14 +3453,11 @@ static int __clk_core_init(struct clk_core *core)
+@@ -3331,14 +3350,11 @@ static int __clk_core_init(struct clk_core *core)
  		core->accuracy = 0;
  
  	/*
