@@ -1,4 +1,4 @@
-From b8fdd090376a7a46d17db316638fe54b965c2fb0 Mon Sep 17 00:00:00 2001
+From 6cb75ffb62f6bd25ea5be52d68cb015385b38543 Mon Sep 17 00:00:00 2001
 From: Bob Liu <bob.liu@oracle.com>
 Date: Tue, 24 Mar 2020 21:22:45 +0800
 Subject: [PATCH] dm zoned: remove duplicate nr_rnd_zones increase in
@@ -20,17 +20,17 @@ Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
 
 diff --git a/drivers/md/dm-zoned-metadata.c b/drivers/md/dm-zoned-metadata.c
-index 516c7b671d25..369de15c4e80 100644
+index 086a870087cf..53eb21343b11 100644
 --- a/drivers/md/dm-zoned-metadata.c
 +++ b/drivers/md/dm-zoned-metadata.c
-@@ -1109,7 +1109,6 @@ static int dmz_init_zone(struct blk_zone *blkz, unsigned int idx, void *data)
- 	switch (blkz->type) {
- 	case BLK_ZONE_TYPE_CONVENTIONAL:
+@@ -1105,7 +1105,6 @@ static int dmz_init_zone(struct dmz_metadata *zmd, struct dm_zone *zone,
+ 
+ 	if (blkz->type == BLK_ZONE_TYPE_CONVENTIONAL) {
  		set_bit(DMZ_RND, &zone->flags);
 -		zmd->nr_rnd_zones++;
- 		break;
- 	case BLK_ZONE_TYPE_SEQWRITE_REQ:
- 	case BLK_ZONE_TYPE_SEQWRITE_PREF:
+ 	} else if (blkz->type == BLK_ZONE_TYPE_SEQWRITE_REQ ||
+ 		   blkz->type == BLK_ZONE_TYPE_SEQWRITE_PREF) {
+ 		set_bit(DMZ_SEQ, &zone->flags);
 -- 
 2.7.4
 
