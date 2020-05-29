@@ -1,4 +1,4 @@
-From 4faab8c446def7667adf1f722456c2f4c304069c Mon Sep 17 00:00:00 2001
+From 1fa4153633d88e841b5171f853e2d9526ee35cfc Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 7 Apr 2020 13:23:21 +0000
 Subject: [PATCH] hsr: check protocol version in hsr_newlink()
@@ -25,10 +25,10 @@ Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/hsr/hsr_netlink.c b/net/hsr/hsr_netlink.c
-index 5465a395da04..1decb25f6764 100644
+index fae21c863b1f..55c0b2e872a5 100644
 --- a/net/hsr/hsr_netlink.c
 +++ b/net/hsr/hsr_netlink.c
-@@ -69,10 +69,16 @@ static int hsr_newlink(struct net *src_net, struct net_device *dev,
+@@ -61,10 +61,16 @@ static int hsr_newlink(struct net *src_net, struct net_device *dev,
  	else
  		multicast_spec = nla_get_u8(data[IFLA_HSR_MULTICAST_SPEC]);
  
@@ -45,7 +45,7 @@ index 5465a395da04..1decb25f6764 100644
 +		}
 +	}
  
- 	return hsr_dev_finalize(dev, link, multicast_spec, hsr_version, extack);
+ 	return hsr_dev_finalize(dev, link, multicast_spec, hsr_version);
  }
 -- 
 2.7.4
