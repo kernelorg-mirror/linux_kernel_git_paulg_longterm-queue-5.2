@@ -1,4 +1,4 @@
-From 99e3a236dd43d06c65af0a2ef9cb44306aef6e02 Mon Sep 17 00:00:00 2001
+From 553c9f2d49b870394b07249675c96722ce8a4db2 Mon Sep 17 00:00:00 2001
 From: Magnus Karlsson <magnus.karlsson@intel.com>
 Date: Tue, 14 Apr 2020 09:35:15 +0200
 Subject: [PATCH] xsk: Add missing check on user supplied headroom size
@@ -20,21 +20,21 @@ Link: https://bugzilla.kernel.org/show_bug.cgi?id=207225
 Link: https://lore.kernel.org/bpf/1586849715-23490-1-git-send-email-magnus.karlsson@intel.com
 
 diff --git a/net/xdp/xdp_umem.c b/net/xdp/xdp_umem.c
-index fa7bb5e060d0..ed7a6060f73c 100644
+index 6ad8031c0a54..36741b7d5534 100644
 --- a/net/xdp/xdp_umem.c
 +++ b/net/xdp/xdp_umem.c
-@@ -343,7 +343,7 @@ static int xdp_umem_reg(struct xdp_umem *umem, struct xdp_umem_reg *mr)
+@@ -311,7 +311,7 @@ static int xdp_umem_reg(struct xdp_umem *umem, struct xdp_umem_reg *mr)
  	u32 chunk_size = mr->chunk_size, headroom = mr->headroom;
  	unsigned int chunks, chunks_per_page;
  	u64 addr = mr->addr, size = mr->len;
--	int size_chk, err;
-+	int err;
+-	int size_chk, err, i;
++	int err, i;
  
  	if (chunk_size < XDP_UMEM_MIN_CHUNK_SIZE || chunk_size > PAGE_SIZE) {
  		/* Strictly speaking we could support this, if:
-@@ -382,8 +382,7 @@ static int xdp_umem_reg(struct xdp_umem *umem, struct xdp_umem_reg *mr)
- 			return -EINVAL;
- 	}
+@@ -346,8 +346,7 @@ static int xdp_umem_reg(struct xdp_umem *umem, struct xdp_umem_reg *mr)
+ 
+ 	headroom = ALIGN(headroom, 64);
  
 -	size_chk = chunk_size - headroom - XDP_PACKET_HEADROOM;
 -	if (size_chk < 0)
