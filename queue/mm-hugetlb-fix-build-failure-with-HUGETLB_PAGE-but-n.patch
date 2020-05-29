@@ -1,4 +1,4 @@
-From bb297bb2de517e41199185021f043bbc5d75b377 Mon Sep 17 00:00:00 2001
+From 61a3eee17f711723475be50aea17ea51793728dc Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Wed, 1 Apr 2020 21:11:54 -0700
 Subject: [PATCH] mm/hugetlb: fix build failure with HUGETLB_PAGE but not
@@ -35,33 +35,26 @@ Link: https://patchwork.ozlabs.org/patch/1255548/#2386036
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/include/linux/hugetlb.h b/include/linux/hugetlb.h
-index 219962c9517e..5ea05879a0a9 100644
+index edf476c8cfb9..aa0553357534 100644
 --- a/include/linux/hugetlb.h
 +++ b/include/linux/hugetlb.h
-@@ -443,7 +443,10 @@ static inline bool is_file_hugepages(struct file *file)
+@@ -316,10 +316,15 @@ static inline bool is_file_hugepages(struct file *file)
  	return is_file_shm_hugepages(file);
  }
  
--
 +static inline struct hstate *hstate_inode(struct inode *i)
 +{
 +	return HUGETLBFS_SB(i->i_sb)->hstate;
 +}
+ 
  #else /* !CONFIG_HUGETLBFS */
  
  #define is_file_hugepages(file)			false
-@@ -455,6 +458,10 @@ hugetlb_file_setup(const char *name, size_t size, vm_flags_t acctflag,
- 	return ERR_PTR(-ENOSYS);
- }
- 
-+static inline struct hstate *hstate_inode(struct inode *i)
-+{
-+	return NULL;
-+}
- #endif /* !CONFIG_HUGETLBFS */
- 
- #ifdef HAVE_ARCH_HUGETLB_UNMAPPED_AREA
-@@ -525,11 +532,6 @@ extern unsigned int default_hstate_idx;
++#define hstate_inode(i)				NULL
+ static inline struct file *
+ hugetlb_file_setup(const char *name, size_t size, vm_flags_t acctflag,
+ 		struct user_struct **user, int creat_flags,
+@@ -397,11 +402,6 @@ extern unsigned int default_hstate_idx;
  
  #define default_hstate (hstates[default_hstate_idx])
  
@@ -73,18 +66,14 @@ index 219962c9517e..5ea05879a0a9 100644
  static inline struct hstate *hstate_file(struct file *f)
  {
  	return hstate_inode(file_inode(f));
-@@ -782,11 +784,6 @@ static inline struct hstate *hstate_vma(struct vm_area_struct *vma)
- 	return NULL;
- }
- 
--static inline struct hstate *hstate_inode(struct inode *i)
--{
--	return NULL;
--}
--
- static inline struct hstate *page_hstate(struct page *page)
- {
- 	return NULL;
+@@ -616,7 +616,6 @@ struct hstate {};
+ #define hstate_file(f) NULL
+ #define hstate_sizelog(s) NULL
+ #define hstate_vma(v) NULL
+-#define hstate_inode(i) NULL
+ #define page_hstate(page) NULL
+ #define huge_page_size(h) PAGE_SIZE
+ #define huge_page_mask(h) PAGE_MASK
 -- 
 2.7.4
 
