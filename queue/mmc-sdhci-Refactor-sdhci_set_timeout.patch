@@ -1,4 +1,4 @@
-From 7d76ed77cfbd39468ae58d419f537d35ca892d83 Mon Sep 17 00:00:00 2001
+From 4427ff6b57c8b7eb9875cbbca199c0a22d665e7f Mon Sep 17 00:00:00 2001
 From: Faiz Abbas <faiz_abbas@ti.com>
 Date: Thu, 16 Jan 2020 16:21:50 +0530
 Subject: [PATCH] mmc: sdhci: Refactor sdhci_set_timeout()
@@ -15,10 +15,10 @@ Link: https://lore.kernel.org/r/20200116105154.7685-7-faiz_abbas@ti.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci.c b/drivers/mmc/host/sdhci.c
-index 8fa8a955605b..fe465964a312 100644
+index 599abc124682..89ff43b43de9 100644
 --- a/drivers/mmc/host/sdhci.c
 +++ b/drivers/mmc/host/sdhci.c
-@@ -1004,27 +1004,29 @@ void sdhci_set_data_timeout_irq(struct sdhci_host *host, bool enable)
+@@ -988,27 +988,29 @@ void sdhci_set_data_timeout_irq(struct sdhci_host *host, bool enable)
  }
  EXPORT_SYMBOL_GPL(sdhci_set_data_timeout_irq);
  
@@ -26,15 +26,16 @@ index 8fa8a955605b..fe465964a312 100644
 +void __sdhci_set_timeout(struct sdhci_host *host, struct mmc_command *cmd)
  {
 -	u8 count;
-+	bool too_big = false;
-+	u8 count = sdhci_calc_timeout(host, cmd, &too_big);
- 
+-
 -	if (host->ops->set_timeout) {
 -		host->ops->set_timeout(host, cmd);
 -	} else {
 -		bool too_big = false;
 -
 -		count = sdhci_calc_timeout(host, cmd, &too_big);
++	bool too_big = false;
++	u8 count = sdhci_calc_timeout(host, cmd, &too_big);
++
 +	if (too_big &&
 +	    host->quirks2 & SDHCI_QUIRK2_DISABLE_HW_TIMEOUT) {
 +		sdhci_calc_sw_timeout(host, cmd);
@@ -64,14 +65,14 @@ index 8fa8a955605b..fe465964a312 100644
 +		__sdhci_set_timeout(host, cmd);
  }
  
- static void sdhci_initialize_data(struct sdhci_host *host,
+ static void sdhci_prepare_data(struct sdhci_host *host, struct mmc_command *cmd)
 diff --git a/drivers/mmc/host/sdhci.h b/drivers/mmc/host/sdhci.h
-index 928c6f35fcad..1fe230c2ed84 100644
+index 6e2c7c5ae818..f69bebe51520 100644
 --- a/drivers/mmc/host/sdhci.h
 +++ b/drivers/mmc/host/sdhci.h
-@@ -804,5 +804,6 @@ void sdhci_send_tuning(struct sdhci_host *host, u32 opcode);
- void sdhci_abort_tuning(struct sdhci_host *host, u32 opcode);
- void sdhci_switch_external_dma(struct sdhci_host *host, bool en);
+@@ -800,5 +800,6 @@ void sdhci_end_tuning(struct sdhci_host *host);
+ void sdhci_reset_tuning(struct sdhci_host *host);
+ void sdhci_send_tuning(struct sdhci_host *host, u32 opcode);
  void sdhci_set_data_timeout_irq(struct sdhci_host *host, bool enable);
 +void __sdhci_set_timeout(struct sdhci_host *host, struct mmc_command *cmd);
  
