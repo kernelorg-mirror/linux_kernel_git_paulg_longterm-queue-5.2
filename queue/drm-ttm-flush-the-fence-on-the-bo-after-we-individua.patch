@@ -1,4 +1,4 @@
-From 1bbcf69e42fe7fd49b6f4339c970729d0e343753 Mon Sep 17 00:00:00 2001
+From c3eeee02d08c073c8812496ae2263920d55715c0 Mon Sep 17 00:00:00 2001
 From: xinhui pan <xinhui.pan@amd.com>
 Date: Wed, 15 Jan 2020 14:07:45 +0800
 Subject: [PATCH] drm/ttm: flush the fence on the bo after we individualize the
@@ -25,17 +25,17 @@ Link: https://patchwork.freedesktop.org/series/72339/
 Signed-off-by: Christian König <christian.koenig@amd.com>
 
 diff --git a/drivers/gpu/drm/ttm/ttm_bo.c b/drivers/gpu/drm/ttm/ttm_bo.c
-index 06f6d650827f..1fbc36f05d89 100644
+index 2845fceb2fbd..720cc129369e 100644
 --- a/drivers/gpu/drm/ttm/ttm_bo.c
 +++ b/drivers/gpu/drm/ttm/ttm_bo.c
-@@ -491,8 +491,10 @@ static void ttm_bo_cleanup_refs_or_queue(struct ttm_buffer_object *bo)
+@@ -508,8 +508,10 @@ static void ttm_bo_cleanup_refs_or_queue(struct ttm_buffer_object *bo)
  
- 		dma_resv_unlock(bo->base.resv);
+ 		reservation_object_unlock(bo->resv);
  	}
--	if (bo->base.resv != &bo->base._resv)
-+	if (bo->base.resv != &bo->base._resv) {
+-	if (bo->resv != &bo->ttm_resv)
++	if (bo->resv != &bo->ttm_resv) {
 +		ttm_bo_flush_all_fences(bo);
- 		dma_resv_unlock(&bo->base._resv);
+ 		reservation_object_unlock(&bo->ttm_resv);
 +	}
  
  error:
