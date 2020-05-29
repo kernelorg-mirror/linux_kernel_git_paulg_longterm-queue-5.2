@@ -1,4 +1,4 @@
-From 3946d0d04bb360acca72db5efe9ae8440012d9dc Mon Sep 17 00:00:00 2001
+From 9d97ba86615149e7b51f31162320ddfb6c918178 Mon Sep 17 00:00:00 2001
 From: Long Li <longli@microsoft.com>
 Date: Thu, 26 Mar 2020 22:09:20 -0700
 Subject: [PATCH] cifs: Allocate encryption header through kmalloc
@@ -15,7 +15,7 @@ Signed-off-by: Long Li <longli@microsoft.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 
 diff --git a/fs/cifs/transport.c b/fs/cifs/transport.c
-index cb3ee916f527..c97570eb2c18 100644
+index 953e2bbc0701..5bb87a61d913 100644
 --- a/fs/cifs/transport.c
 +++ b/fs/cifs/transport.c
 @@ -466,7 +466,7 @@ smb_send_rqst(struct TCP_Server_Info *server, int num_rqst,
@@ -41,8 +41,8 @@ index cb3ee916f527..c97570eb2c18 100644
 -	cur_rqst[0].rq_nvec = 1;
 -
  	if (!server->ops->init_transform_rq) {
- 		cifs_server_dbg(VFS, "Encryption requested but transform "
- 				"callback is missing\n");
+ 		cifs_dbg(VFS, "Encryption requested but transform callback "
+ 			 "is missing\n");
  		return -EIO;
  	}
  
