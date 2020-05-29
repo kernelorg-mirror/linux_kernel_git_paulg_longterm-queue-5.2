@@ -1,4 +1,4 @@
-From 74347a99e73ae00b8385f1209aaea193c670f901 Mon Sep 17 00:00:00 2001
+From aab9180ca3da8147cc7afac05e832c84a339dfa7 Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Mon, 6 Apr 2020 08:53:26 -0700
 Subject: [PATCH] x86/Hyper-V: Unload vmbus channel in hv panic callback
@@ -27,10 +27,10 @@ Link: https://lore.kernel.org/r/20200406155331.2105-2-Tianyu.Lan@microsoft.com
 Signed-off-by: Wei Liu <wei.liu@kernel.org>
 
 diff --git a/drivers/hv/channel_mgmt.c b/drivers/hv/channel_mgmt.c
-index 0370364169c4..501c43c5851d 100644
+index addcef50df7a..93907dc3f02f 100644
 --- a/drivers/hv/channel_mgmt.c
 +++ b/drivers/hv/channel_mgmt.c
-@@ -839,6 +839,9 @@ void vmbus_initiate_unload(bool crash)
+@@ -827,6 +827,9 @@ void vmbus_initiate_unload(bool crash)
  {
  	struct vmbus_channel_message_header hdr;
  
@@ -41,10 +41,10 @@ index 0370364169c4..501c43c5851d 100644
  	if (vmbus_proto_version < VERSION_WIN8_1)
  		return;
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 029378c27421..6478240d11ab 100644
+index 524d1c6ff915..da406fecc0c9 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
-@@ -53,9 +53,12 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
+@@ -50,9 +50,12 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
  {
  	struct pt_regs *regs;
  
@@ -59,7 +59,7 @@ index 029378c27421..6478240d11ab 100644
  	return NOTIFY_DONE;
  }
  
-@@ -1391,10 +1394,16 @@ static int vmbus_bus_init(void)
+@@ -1308,10 +1311,16 @@ static int vmbus_bus_init(void)
  		}
  
  		register_die_notifier(&hyperv_die_block);
@@ -78,31 +78,31 @@ index 029378c27421..6478240d11ab 100644
  	vmbus_request_offers();
  
  	return 0;
-@@ -2204,8 +2213,6 @@ static int vmbus_bus_suspend(struct device *dev)
- 
+@@ -2050,8 +2059,6 @@ static int vmbus_bus_suspend(struct device *dev)
+ {
  	vmbus_initiate_unload(false);
  
 -	vmbus_connection.conn_state = DISCONNECTED;
 -
- 	/* Reset the event for the next resume. */
- 	reinit_completion(&vmbus_connection.ready_for_resume_event);
+ 	return 0;
+ }
  
-@@ -2289,7 +2296,6 @@ static void hv_kexec_handler(void)
+@@ -2125,7 +2132,6 @@ static void hv_kexec_handler(void)
  {
- 	hv_stimer_global_cleanup();
+ 	hv_synic_clockevents_cleanup();
  	vmbus_initiate_unload(false);
 -	vmbus_connection.conn_state = DISCONNECTED;
  	/* Make sure conn_state is set as hv_synic_cleanup checks for it */
  	mb();
  	cpuhp_remove_state(hyperv_cpuhp_online);
-@@ -2306,7 +2312,6 @@ static void hv_crash_handler(struct pt_regs *regs)
+@@ -2140,7 +2146,6 @@ static void hv_crash_handler(struct pt_regs *regs)
  	 * doing the cleanup for current CPU only. This should be sufficient
  	 * for kdump.
  	 */
 -	vmbus_connection.conn_state = DISCONNECTED;
- 	cpu = smp_processor_id();
- 	hv_stimer_cleanup(cpu);
- 	hv_synic_disable_regs(cpu);
+ 	hv_synic_cleanup(smp_processor_id());
+ 	hyperv_cleanup();
+ };
 -- 
 2.7.4
 
