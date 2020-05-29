@@ -1,4 +1,4 @@
-From c3b10649a80e9da2892c1fd3038c53abd57588f6 Mon Sep 17 00:00:00 2001
+From eabe364c24914bc7b3730aa4cb9f2d6607d983f3 Mon Sep 17 00:00:00 2001
 From: Jin Yao <yao.jin@linux.intel.com>
 Date: Fri, 13 Mar 2020 21:46:07 +0800
 Subject: [PATCH] perf report: Fix no branch type statistics report issue
@@ -45,17 +45,17 @@ Link: http://lore.kernel.org/lkml/20200313134607.12873-1-yao.jin@linux.intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/builtin-report.c b/tools/perf/builtin-report.c
-index d7c905f7520f..5f4045df76f4 100644
+index 1b63dc0d8257..3aaa1463ff75 100644
 --- a/tools/perf/builtin-report.c
 +++ b/tools/perf/builtin-report.c
-@@ -186,24 +186,23 @@ static int hist_iter__branch_callback(struct hist_entry_iter *iter,
+@@ -170,24 +170,23 @@ static int hist_iter__branch_callback(struct hist_entry_iter *iter,
  {
  	struct hist_entry *he = iter->he;
  	struct report *rep = arg;
 -	struct branch_info *bi;
 +	struct branch_info *bi = he->branch_info;
  	struct perf_sample *sample = iter->sample;
- 	struct evsel *evsel = iter->evsel;
+ 	struct perf_evsel *evsel = iter->evsel;
  	int err;
  
 +	branch_type_count(&rep->brtype_stat, &bi->flags,
