@@ -1,4 +1,4 @@
-From a9117eca1de6b738e713d2142126db2cfbf6fb36 Mon Sep 17 00:00:00 2001
+From e8ebfe407c92d2f03116f68d3509a0af0c9612e4 Mon Sep 17 00:00:00 2001
 From: Chao Yu <yuchao0@huawei.com>
 Date: Fri, 14 Feb 2020 17:45:11 +0800
 Subject: [PATCH] f2fs: fix to show norecovery mount option
@@ -12,10 +12,10 @@ Signed-off-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
 
 diff --git a/fs/f2fs/f2fs.h b/fs/f2fs/f2fs.h
-index 59d6ade50e22..221d035729f6 100644
+index 6744f29997a9..dfb70a0e2fc9 100644
 --- a/fs/f2fs/f2fs.h
 +++ b/fs/f2fs/f2fs.h
-@@ -100,6 +100,7 @@ extern const char *f2fs_fault_name[FAULT_MAX];
+@@ -99,6 +99,7 @@ extern const char *f2fs_fault_name[FAULT_MAX];
  #define F2FS_MOUNT_INLINE_XATTR_SIZE	0x00800000
  #define F2FS_MOUNT_RESERVE_ROOT		0x01000000
  #define F2FS_MOUNT_DISABLE_CHECKPOINT	0x02000000
@@ -24,10 +24,10 @@ index 59d6ade50e22..221d035729f6 100644
  #define F2FS_OPTION(sbi)	((sbi)->mount_opt)
  #define clear_opt(sbi, option)	(F2FS_OPTION(sbi).opt &= ~F2FS_MOUNT_##option)
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index dcf9042d246c..a05139b56737 100644
+index 7311df665eac..d3c0e4ece4cf 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -446,7 +446,7 @@ static int parse_options(struct super_block *sb, char *options)
+@@ -409,7 +409,7 @@ static int parse_options(struct super_block *sb, char *options)
  			break;
  		case Opt_norecovery:
  			/* this option mounts f2fs with ro */
@@ -36,7 +36,7 @@ index dcf9042d246c..a05139b56737 100644
  			if (!f2fs_readonly(sb))
  				return -EINVAL;
  			break;
-@@ -1447,6 +1447,8 @@ static int f2fs_show_options(struct seq_file *seq, struct dentry *root)
+@@ -1327,6 +1327,8 @@ static int f2fs_show_options(struct seq_file *seq, struct dentry *root)
  	}
  	if (test_opt(sbi, DISABLE_ROLL_FORWARD))
  		seq_puts(seq, ",disable_roll_forward");
@@ -44,8 +44,8 @@ index dcf9042d246c..a05139b56737 100644
 +		seq_puts(seq, ",norecovery");
  	if (test_opt(sbi, DISCARD))
  		seq_puts(seq, ",discard");
- 	else
-@@ -3599,7 +3601,8 @@ static int f2fs_fill_super(struct super_block *sb, void *data, int silent)
+ 	if (test_opt(sbi, NOHEAP))
+@@ -3401,7 +3403,8 @@ static int f2fs_fill_super(struct super_block *sb, void *data, int silent)
  		goto reset_checkpoint;
  
  	/* recover fsynced data */
