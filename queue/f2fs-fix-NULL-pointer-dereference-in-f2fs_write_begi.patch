@@ -1,4 +1,4 @@
-From 62f63eea291b50a5677ae7503ac128803174698a Mon Sep 17 00:00:00 2001
+From 3d63772bd7149d56133c1d95b2c1dbb0a14cc384 Mon Sep 17 00:00:00 2001
 From: Chao Yu <yuchao0@huawei.com>
 Date: Thu, 19 Mar 2020 19:58:00 +0800
 Subject: [PATCH] f2fs: fix NULL pointer dereference in f2fs_write_begin()
@@ -37,10 +37,10 @@ Signed-off-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
 
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index 9f435191f1e5..252d4ea926bf 100644
+index d3c0e4ece4cf..4b4ac8535f74 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1929,6 +1929,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
+@@ -1797,6 +1797,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
  	int offset = off & (sb->s_blocksize - 1);
  	size_t towrite = len;
  	struct page *page;
@@ -48,7 +48,7 @@ index 9f435191f1e5..252d4ea926bf 100644
  	char *kaddr;
  	int err = 0;
  	int tocopy;
-@@ -1938,7 +1939,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
+@@ -1806,7 +1807,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
  								towrite);
  retry:
  		err = a_ops->write_begin(NULL, mapping, off, tocopy, 0,
@@ -56,8 +56,8 @@ index 9f435191f1e5..252d4ea926bf 100644
 +							&page, &fsdata);
  		if (unlikely(err)) {
  			if (err == -ENOMEM) {
- 				congestion_wait(BLK_RW_ASYNC,
-@@ -1955,7 +1956,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
+ 				congestion_wait(BLK_RW_ASYNC, HZ/50);
+@@ -1822,7 +1823,7 @@ static ssize_t f2fs_quota_write(struct super_block *sb, int type,
  		flush_dcache_page(page);
  
  		a_ops->write_end(NULL, mapping, off, tocopy, tocopy,
