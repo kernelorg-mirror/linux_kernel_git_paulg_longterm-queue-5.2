@@ -1,4 +1,4 @@
-From 487eca11a321ef33bcf4ca5adb3c0c4954db1b58 Mon Sep 17 00:00:00 2001
+From 8274d22bc7a6cd5922706c4fd88d3c0aafc27cf5 Mon Sep 17 00:00:00 2001
 From: Prike Liang <Prike.Liang@amd.com>
 Date: Tue, 7 Apr 2020 20:21:26 +0800
 Subject: [PATCH] drm/amdgpu: fix gfx hang during suspend with video playback
@@ -20,10 +20,10 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
-index faa3e7102156..559dc24ef436 100644
+index 5f12205657c7..83fd9fb61d6a 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
-@@ -2340,8 +2340,6 @@ static int amdgpu_device_ip_suspend_phase1(struct amdgpu_device *adev)
+@@ -2046,8 +2046,6 @@ static int amdgpu_device_ip_suspend_phase1(struct amdgpu_device *adev)
  {
  	int i, r;
  
@@ -32,16 +32,16 @@ index faa3e7102156..559dc24ef436 100644
  
  	for (i = adev->num_ip_blocks - 1; i >= 0; i--) {
  		if (!adev->ip_blocks[i].status.valid)
-@@ -3356,6 +3354,9 @@ int amdgpu_device_suspend(struct drm_device *dev, bool fbcon)
+@@ -2849,6 +2847,9 @@ int amdgpu_device_suspend(struct drm_device *dev, bool suspend, bool fbcon)
  		}
  	}
  
 +	amdgpu_device_set_pg_state(adev, AMD_PG_STATE_UNGATE);
 +	amdgpu_device_set_cg_state(adev, AMD_CG_STATE_UNGATE);
 +
- 	amdgpu_amdkfd_suspend(adev, !fbcon);
+ 	amdgpu_amdkfd_suspend(adev);
  
- 	amdgpu_ras_suspend(adev);
+ 	r = amdgpu_device_ip_suspend_phase1(adev);
 -- 
 2.7.4
 
