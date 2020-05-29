@@ -1,4 +1,4 @@
-From 9c0e343d7654a329d1f9b53d253cbf7fb6eff85d Mon Sep 17 00:00:00 2001
+From a442a02438da93cbe83c3f1db91f8bfe78df77ba Mon Sep 17 00:00:00 2001
 From: Guo Ren <guoren@linux.alibaba.com>
 Date: Tue, 31 Mar 2020 23:45:52 +0800
 Subject: [PATCH] csky: Fixup get wrong psr value from phyical reg
@@ -24,7 +24,7 @@ index 21e0bd5293dd..c6bcd7f7c720 100644
  	/* FPU regs */
  	struct user_fp __aligned(16) user_fp;
 diff --git a/arch/csky/kernel/traps.c b/arch/csky/kernel/traps.c
-index b057480e7463..63715cb90ee9 100644
+index f487a9b996ae..de903b18cd2a 100644
 --- a/arch/csky/kernel/traps.c
 +++ b/arch/csky/kernel/traps.c
 @@ -115,8 +115,9 @@ asmlinkage void trap_c(struct pt_regs *regs)
@@ -38,15 +38,15 @@ index b057480e7463..63715cb90ee9 100644
  
  	switch (vector) {
  	case VEC_ZERODIV:
-@@ -129,6 +130,7 @@ asmlinkage void trap_c(struct pt_regs *regs)
+@@ -128,6 +129,7 @@ asmlinkage void trap_c(struct pt_regs *regs)
  		sig = SIGTRAP;
  		break;
  	case VEC_ILLEGAL:
 +		tsk->thread.trap_no = vector;
- 		die_if_kernel("Kernel mode ILLEGAL", regs, vector);
  #ifndef CONFIG_CPU_NO_USER_BKPT
  		if (*(uint16_t *)instruction_pointer(regs) != USR_BKPT)
-@@ -146,16 +148,20 @@ asmlinkage void trap_c(struct pt_regs *regs)
+ #endif
+@@ -143,15 +145,19 @@ asmlinkage void trap_c(struct pt_regs *regs)
  		sig = SIGTRAP;
  		break;
  	case VEC_ACCESS:
@@ -60,14 +60,13 @@ index b057480e7463..63715cb90ee9 100644
  #ifdef CONFIG_CPU_HAS_FPU
  	case VEC_FPE:
 +		tsk->thread.trap_no = vector;
- 		die_if_kernel("Kernel mode FPE", regs, vector);
  		return fpu_fpe(regs);
  	case VEC_PRIV:
 +		tsk->thread.trap_no = vector;
- 		die_if_kernel("Kernel mode PRIV", regs, vector);
  		if (fpu_libc_helper(regs))
  			return;
-@@ -164,5 +170,8 @@ asmlinkage void trap_c(struct pt_regs *regs)
+ #endif
+@@ -159,5 +165,8 @@ asmlinkage void trap_c(struct pt_regs *regs)
  		sig = SIGSEGV;
  		break;
  	}
@@ -77,7 +76,7 @@ index b057480e7463..63715cb90ee9 100644
  	send_sig(sig, current, 0);
  }
 diff --git a/arch/csky/mm/fault.c b/arch/csky/mm/fault.c
-index f76618b630f9..562c7f708749 100644
+index 18041f46ded1..01290c551071 100644
 --- a/arch/csky/mm/fault.c
 +++ b/arch/csky/mm/fault.c
 @@ -179,11 +179,14 @@ asmlinkage void do_page_fault(struct pt_regs *regs, unsigned long write,
@@ -85,7 +84,7 @@ index f76618b630f9..562c7f708749 100644
  	/* User mode accesses just cause a SIGSEGV */
  	if (user_mode(regs)) {
 +		tsk->thread.trap_no = (regs->sr >> 16) & 0xff;
- 		force_sig_fault(SIGSEGV, si_code, (void __user *)address);
+ 		force_sig_fault(SIGSEGV, si_code, (void __user *)address, current);
  		return;
  	}
  
