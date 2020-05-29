@@ -1,4 +1,4 @@
-From 2105c2820d366b76f38e6ad61c75771881ecc532 Mon Sep 17 00:00:00 2001
+From 3238c6a72a2b7bb2a9384f20e5208fc95b30c8d3 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 10 Apr 2020 15:23:27 +0100
 Subject: [PATCH] afs: Fix race between post-modification dir edit and
@@ -43,10 +43,10 @@ Fixes: 63a4681ff39c ("afs: Locally edit directory data for mkdir/create/unlink/.
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index 31d297e0f765..d6278616fb88 100644
+index 4e2bc3d78fc5..02052f5269ae 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -1275,6 +1275,7 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
+@@ -1224,6 +1224,7 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
  	struct afs_fs_cursor fc;
  	struct afs_vnode *dvnode = AFS_FS_I(dir);
  	struct key *key;
@@ -54,7 +54,7 @@ index 31d297e0f765..d6278616fb88 100644
  	int ret;
  
  	mode |= S_IFDIR;
-@@ -1295,7 +1296,7 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
+@@ -1244,7 +1245,7 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, dvnode, key, true)) {
@@ -63,7 +63,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		while (afs_select_fileserver(&fc)) {
  			fc.cb_break = afs_calc_vnode_cb_break(dvnode);
-@@ -1316,10 +1317,14 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
+@@ -1265,10 +1266,14 @@ static int afs_mkdir(struct inode *dir, struct dentry *dentry, umode_t mode)
  		goto error_key;
  	}
  
@@ -82,7 +82,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  	key_put(key);
  	kfree(scb);
-@@ -1360,6 +1365,7 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
+@@ -1309,6 +1314,7 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
  	struct afs_fs_cursor fc;
  	struct afs_vnode *dvnode = AFS_FS_I(dir), *vnode = NULL;
  	struct key *key;
@@ -90,7 +90,7 @@ index 31d297e0f765..d6278616fb88 100644
  	int ret;
  
  	_enter("{%llx:%llu},{%pd}",
-@@ -1391,7 +1397,7 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
+@@ -1340,7 +1346,7 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, dvnode, key, true)) {
@@ -99,7 +99,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		while (afs_select_fileserver(&fc)) {
  			fc.cb_break = afs_calc_vnode_cb_break(dvnode);
-@@ -1404,9 +1410,12 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
+@@ -1353,9 +1359,12 @@ static int afs_rmdir(struct inode *dir, struct dentry *dentry)
  		ret = afs_end_vnode_operation(&fc);
  		if (ret == 0) {
  			afs_dir_remove_subdir(dentry);
@@ -113,7 +113,7 @@ index 31d297e0f765..d6278616fb88 100644
  		}
  	}
  
-@@ -1544,10 +1553,15 @@ static int afs_unlink(struct inode *dir, struct dentry *dentry)
+@@ -1495,10 +1504,15 @@ static int afs_unlink(struct inode *dir, struct dentry *dentry)
  		ret = afs_end_vnode_operation(&fc);
  		if (ret == 0 && !(scb[1].have_status || scb[1].have_error))
  			ret = afs_dir_remove_link(dvnode, dentry, key);
@@ -133,7 +133,7 @@ index 31d297e0f765..d6278616fb88 100644
  	}
  
  	if (need_rehash && ret < 0 && ret != -ENOENT)
-@@ -1573,6 +1587,7 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
+@@ -1524,6 +1538,7 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
  	struct afs_status_cb *scb;
  	struct afs_vnode *dvnode = AFS_FS_I(dir);
  	struct key *key;
@@ -141,7 +141,7 @@ index 31d297e0f765..d6278616fb88 100644
  	int ret;
  
  	mode |= S_IFREG;
-@@ -1597,7 +1612,7 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
+@@ -1548,7 +1563,7 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, dvnode, key, true)) {
@@ -150,7 +150,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		while (afs_select_fileserver(&fc)) {
  			fc.cb_break = afs_calc_vnode_cb_break(dvnode);
-@@ -1618,9 +1633,12 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
+@@ -1569,9 +1584,12 @@ static int afs_create(struct inode *dir, struct dentry *dentry, umode_t mode,
  		goto error_key;
  	}
  
@@ -164,7 +164,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  	kfree(scb);
  	key_put(key);
-@@ -1648,6 +1666,7 @@ static int afs_link(struct dentry *from, struct inode *dir,
+@@ -1599,6 +1617,7 @@ static int afs_link(struct dentry *from, struct inode *dir,
  	struct afs_vnode *dvnode = AFS_FS_I(dir);
  	struct afs_vnode *vnode = AFS_FS_I(d_inode(from));
  	struct key *key;
@@ -172,7 +172,7 @@ index 31d297e0f765..d6278616fb88 100644
  	int ret;
  
  	_enter("{%llx:%llu},{%llx:%llu},{%pd}",
-@@ -1672,7 +1691,7 @@ static int afs_link(struct dentry *from, struct inode *dir,
+@@ -1623,7 +1642,7 @@ static int afs_link(struct dentry *from, struct inode *dir,
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, dvnode, key, true)) {
@@ -181,7 +181,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		if (mutex_lock_interruptible_nested(&vnode->io_lock, 1) < 0) {
  			afs_end_vnode_operation(&fc);
-@@ -1702,9 +1721,12 @@ static int afs_link(struct dentry *from, struct inode *dir,
+@@ -1653,9 +1672,12 @@ static int afs_link(struct dentry *from, struct inode *dir,
  		goto error_key;
  	}
  
@@ -195,7 +195,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  	key_put(key);
  	kfree(scb);
-@@ -1732,6 +1754,7 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
+@@ -1683,6 +1705,7 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
  	struct afs_status_cb *scb;
  	struct afs_vnode *dvnode = AFS_FS_I(dir);
  	struct key *key;
@@ -203,7 +203,7 @@ index 31d297e0f765..d6278616fb88 100644
  	int ret;
  
  	_enter("{%llx:%llu},{%pd},%s",
-@@ -1759,7 +1782,7 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
+@@ -1710,7 +1733,7 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, dvnode, key, true)) {
@@ -212,7 +212,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		while (afs_select_fileserver(&fc)) {
  			fc.cb_break = afs_calc_vnode_cb_break(dvnode);
-@@ -1780,9 +1803,12 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
+@@ -1731,9 +1754,12 @@ static int afs_symlink(struct inode *dir, struct dentry *dentry,
  		goto error_key;
  	}
  
@@ -226,7 +226,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  	key_put(key);
  	kfree(scb);
-@@ -1812,6 +1838,8 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1763,6 +1789,8 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	struct dentry *tmp = NULL, *rehash = NULL;
  	struct inode *new_inode;
  	struct key *key;
@@ -235,7 +235,7 @@ index 31d297e0f765..d6278616fb88 100644
  	bool new_negative = d_is_negative(new_dentry);
  	int ret;
  
-@@ -1890,9 +1918,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1841,9 +1869,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  
  	ret = -ERESTARTSYS;
  	if (afs_begin_vnode_operation(&fc, orig_dvnode, key, true)) {
@@ -245,7 +245,7 @@ index 31d297e0f765..d6278616fb88 100644
  		orig_data_version = orig_dvnode->status.data_version + 1;
  
  		if (orig_dvnode != new_dvnode) {
-@@ -1928,18 +1953,25 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1879,18 +1904,25 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	if (ret == 0) {
  		if (rehash)
  			d_rehash(rehash);
@@ -279,7 +279,7 @@ index 31d297e0f765..d6278616fb88 100644
  
  		new_inode = d_inode(new_dentry);
  		if (new_inode) {
-@@ -1958,6 +1990,7 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1909,6 +1941,7 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		afs_update_dentry_version(&fc, old_dentry, &scb[1]);
  		afs_update_dentry_version(&fc, new_dentry, &scb[1]);
  		d_move(old_dentry, new_dentry);
@@ -288,7 +288,7 @@ index 31d297e0f765..d6278616fb88 100644
  	}
  
 diff --git a/fs/afs/dir_silly.c b/fs/afs/dir_silly.c
-index 361088a5edb9..d94e2b7cddff 100644
+index 057b8d322422..bb3fcbfd3afc 100644
 --- a/fs/afs/dir_silly.c
 +++ b/fs/afs/dir_silly.c
 @@ -21,6 +21,7 @@ static int afs_do_silly_rename(struct afs_vnode *dvnode, struct afs_vnode *vnode
@@ -308,7 +308,7 @@ index 361088a5edb9..d94e2b7cddff 100644
  
  		while (afs_select_fileserver(&fc)) {
  			fc.cb_break = afs_calc_vnode_cb_break(dvnode);
-@@ -54,12 +55,15 @@ static int afs_do_silly_rename(struct afs_vnode *dvnode, struct afs_vnode *vnode
+@@ -54,13 +55,17 @@ static int afs_do_silly_rename(struct afs_vnode *dvnode, struct afs_vnode *vnode
  			dvnode->silly_key = key_get(key);
  		}
  
@@ -321,12 +321,14 @@ index 361088a5edb9..d94e2b7cddff 100644
 -		if (test_bit(AFS_VNODE_DIR_VALID, &dvnode->flags))
  			afs_edit_dir_add(dvnode, &new->d_name,
  					 &vnode->fid, afs_edit_dir_for_silly_1);
+ 
 +		}
 +		up_write(&dvnode->validate_lock);
- 	}
- 
- 	kfree(scb);
-@@ -181,10 +185,14 @@ static int afs_do_silly_unlink(struct afs_vnode *dvnode, struct afs_vnode *vnode
++
+ 		/* vfs_unlink and the like do not issue this when a file is
+ 		 * sillyrenamed, so do it here.
+ 		 */
+@@ -186,10 +191,14 @@ static int afs_do_silly_unlink(struct afs_vnode *dvnode, struct afs_vnode *vnode
  				clear_bit(AFS_VNODE_CB_PROMISED, &vnode->flags);
  			}
  		}
