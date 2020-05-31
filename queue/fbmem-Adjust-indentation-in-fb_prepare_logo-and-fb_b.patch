@@ -1,4 +1,4 @@
-From 93166f5f2e4dc593cff8ca77ef828ac6f148b0f3 Mon Sep 17 00:00:00 2001
+From ba1f1986ce809621c9511454c7bdb95aecc543c2 Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Tue, 17 Dec 2019 20:00:25 -0700
 Subject: [PATCH] fbmem: Adjust indentation in fb_prepare_logo and fb_blank
@@ -39,10 +39,10 @@ Signed-off-by: Bartlomiej Zolnierkiewicz <b.zolnierkie@samsung.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191218030025.10064-1-natechancellor@gmail.com
 
 diff --git a/drivers/video/fbdev/core/fbmem.c b/drivers/video/fbdev/core/fbmem.c
-index bb8d8dbc0461..30e73ec4ad5c 100644
+index 43a55a22c33d..aecc5f696f9b 100644
 --- a/drivers/video/fbdev/core/fbmem.c
 +++ b/drivers/video/fbdev/core/fbmem.c
-@@ -663,20 +663,20 @@ int fb_prepare_logo(struct fb_info *info, int rotate)
+@@ -673,20 +673,20 @@ int fb_prepare_logo(struct fb_info *info, int rotate)
  		fb_logo.depth = 1;
  
  
@@ -77,9 +77,9 @@ index bb8d8dbc0461..30e73ec4ad5c 100644
  
  	height = fb_logo.logo->height;
  	if (fb_center_logo)
-@@ -1065,19 +1065,19 @@ fb_blank(struct fb_info *info, int blank)
+@@ -1080,8 +1080,8 @@ fb_blank(struct fb_info *info, int blank)
  	struct fb_event event;
- 	int ret = -EINVAL;
+ 	int ret = -EINVAL, early_ret;
  
 - 	if (blank > FB_BLANK_POWERDOWN)
 - 		blank = FB_BLANK_POWERDOWN;
@@ -88,6 +88,8 @@ index bb8d8dbc0461..30e73ec4ad5c 100644
  
  	event.info = info;
  	event.data = &blank;
+@@ -1089,7 +1089,7 @@ fb_blank(struct fb_info *info, int blank)
+ 	early_ret = fb_notifier_call_chain(FB_EARLY_EVENT_BLANK, &event);
  
  	if (info->fbops->fb_blank)
 - 		ret = info->fbops->fb_blank(blank, info);
@@ -95,6 +97,9 @@ index bb8d8dbc0461..30e73ec4ad5c 100644
  
  	if (!ret)
  		fb_notifier_call_chain(FB_EVENT_BLANK, &event);
+@@ -1102,7 +1102,7 @@ fb_blank(struct fb_info *info, int blank)
+ 			fb_notifier_call_chain(FB_R_EARLY_EVENT_BLANK, &event);
+ 	}
  
 - 	return ret;
 +	return ret;
