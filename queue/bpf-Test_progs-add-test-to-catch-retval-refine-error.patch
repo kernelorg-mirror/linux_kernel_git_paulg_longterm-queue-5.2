@@ -1,4 +1,4 @@
-From d2db08c7a14e0b5eed6132baf258b80622e041a9 Mon Sep 17 00:00:00 2001
+From fdac029ff557d0295984739623a69fcae4823c95 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Mon, 30 Mar 2020 14:37:19 -0700
 Subject: [PATCH] bpf: Test_progs, add test to catch retval refine error
@@ -19,20 +19,19 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/158560423908.10843.11783152347709008373.stgit@john-Precision-5820-Tower
 
 diff --git a/tools/testing/selftests/bpf/prog_tests/get_stack_raw_tp.c b/tools/testing/selftests/bpf/prog_tests/get_stack_raw_tp.c
-index eba9a970703b..925722217edf 100644
+index c2a0a9d5591b..1b46764265f6 100644
 --- a/tools/testing/selftests/bpf/prog_tests/get_stack_raw_tp.c
 +++ b/tools/testing/selftests/bpf/prog_tests/get_stack_raw_tp.c
-@@ -82,6 +82,7 @@ static void get_stack_print_output(void *ctx, int cpu, void *data, __u32 size)
+@@ -77,12 +77,17 @@ static int get_stack_print_output(void *data, int size)
  void test_get_stack_raw_tp(void)
  {
  	const char *file = "./test_get_stack_rawtp.o";
 +	const char *file_err = "./test_get_stack_rawtp_err.o";
- 	const char *prog_name = "raw_tracepoint/sys_enter";
- 	int i, err, prog_fd, exp_cnt = MAX_CNT_RAWTP;
- 	struct perf_buffer_opts pb_opts = {};
-@@ -93,6 +94,10 @@ void test_get_stack_raw_tp(void)
- 	struct bpf_map *map;
- 	cpu_set_t cpu_set;
+ 	int i, efd, err, prog_fd, pmu_fd, perfmap_fd;
+ 	struct perf_event_attr attr = {};
+ 	struct timespec tv = {0, 10};
+ 	__u32 key = 0, duration = 0;
+ 	struct bpf_object *obj;
  
 +	err = bpf_prog_load(file_err, BPF_PROG_TYPE_RAW_TRACEPOINT, &obj, &prog_fd);
 +	if (CHECK(err >= 0, "prog_load raw tp", "err %d errno %d\n", err, errno))
