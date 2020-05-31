@@ -1,4 +1,4 @@
-From 028a12f5aa829b4ba6ac011530b815eda4960e89 Mon Sep 17 00:00:00 2001
+From fd326a76d6b60027b64da64dc44789b7683e9eca Mon Sep 17 00:00:00 2001
 From: Ben Skeggs <bskeggs@redhat.com>
 Date: Tue, 31 Mar 2020 16:08:44 +1000
 Subject: [PATCH] drm/nouveau/gr/gp107,gp108: implement workaround for HW
@@ -24,10 +24,10 @@ Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
 Reviewed-by: Karol Herbst <kherbst@redhat.com>
 
 diff --git a/drivers/gpu/drm/nouveau/nvkm/engine/gr/gf100.c b/drivers/gpu/drm/nouveau/nvkm/engine/gr/gf100.c
-index dd8f85b8b3a7..f2f5636efac4 100644
+index c578deb5867a..c71606a45d1d 100644
 --- a/drivers/gpu/drm/nouveau/nvkm/engine/gr/gf100.c
 +++ b/drivers/gpu/drm/nouveau/nvkm/engine/gr/gf100.c
-@@ -1981,8 +1981,34 @@ gf100_gr_init_(struct nvkm_gr *base)
+@@ -1988,8 +1988,34 @@ gf100_gr_init_(struct nvkm_gr *base)
  {
  	struct gf100_gr *gr = gf100_gr(base);
  	struct nvkm_subdev *subdev = &base->engine.subdev;
@@ -61,7 +61,7 @@ index dd8f85b8b3a7..f2f5636efac4 100644
 +
  	nvkm_pmu_pgob(gr->base.engine.subdev.device->pmu, false);
  
- 	ret = nvkm_falcon_get(&gr->fecs.falcon, subdev);
+ 	ret = nvkm_falcon_get(gr->fecs.falcon, subdev);
 -- 
 2.7.4
 
