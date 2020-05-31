@@ -1,4 +1,4 @@
-From 05faa64e73924556ba281911db24643e438fe7ba Mon Sep 17 00:00:00 2001
+From f209f4f6ab6f2e50a9b816386e83ead2a4f048b5 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Wed, 23 Oct 2019 13:35:58 +0300
 Subject: [PATCH] serial: 8250_dw: Avoid double error messaging when IRQ absent
@@ -16,22 +16,22 @@ Link: https://lore.kernel.org/r/20191023103558.51862-1-andriy.shevchenko@linux.i
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/serial/8250/8250_dw.c b/drivers/tty/serial/8250/8250_dw.c
-index acbf23b3e300..aab3cccc6789 100644
+index 284e8d052fc3..7af6697b760f 100644
 --- a/drivers/tty/serial/8250/8250_dw.c
 +++ b/drivers/tty/serial/8250/8250_dw.c
-@@ -385,10 +385,10 @@ static int dw8250_probe(struct platform_device *pdev)
+@@ -494,10 +494,10 @@ static int dw8250_probe(struct platform_device *pdev)
  {
- 	struct uart_8250_port uart = {}, *up = &uart;
+ 	struct uart_8250_port uart = {};
  	struct resource *regs = platform_get_resource(pdev, IORESOURCE_MEM, 0);
 -	int irq = platform_get_irq(pdev, 0);
- 	struct uart_port *p = &up->port;
+ 	struct uart_port *p = &uart.port;
  	struct device *dev = &pdev->dev;
  	struct dw8250_data *data;
 +	int irq;
  	int err;
  	u32 val;
  
-@@ -397,11 +397,9 @@ static int dw8250_probe(struct platform_device *pdev)
+@@ -506,11 +506,9 @@ static int dw8250_probe(struct platform_device *pdev)
  		return -EINVAL;
  	}
  
