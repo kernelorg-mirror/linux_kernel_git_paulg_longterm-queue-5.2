@@ -1,4 +1,4 @@
-From aab9180ca3da8147cc7afac05e832c84a339dfa7 Mon Sep 17 00:00:00 2001
+From a184f04bc17578fc9bb8224605956832db6bd201 Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Mon, 6 Apr 2020 08:53:26 -0700
 Subject: [PATCH] x86/Hyper-V: Unload vmbus channel in hv panic callback
@@ -25,6 +25,8 @@ Reviewed-by: Michael Kelley <mikelley@microsoft.com>
 Signed-off-by: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Link: https://lore.kernel.org/r/20200406155331.2105-2-Tianyu.Lan@microsoft.com
 Signed-off-by: Wei Liu <wei.liu@kernel.org>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[PG: use v4.19.x stable version instead of mainline.]
 
 diff --git a/drivers/hv/channel_mgmt.c b/drivers/hv/channel_mgmt.c
 index addcef50df7a..93907dc3f02f 100644
@@ -41,7 +43,7 @@ index addcef50df7a..93907dc3f02f 100644
  	if (vmbus_proto_version < VERSION_WIN8_1)
  		return;
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 524d1c6ff915..da406fecc0c9 100644
+index 92b1874b3eb3..ca88eb2719d0 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
 @@ -50,9 +50,12 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
@@ -78,16 +80,7 @@ index 524d1c6ff915..da406fecc0c9 100644
  	vmbus_request_offers();
  
  	return 0;
-@@ -2050,8 +2059,6 @@ static int vmbus_bus_suspend(struct device *dev)
- {
- 	vmbus_initiate_unload(false);
- 
--	vmbus_connection.conn_state = DISCONNECTED;
--
- 	return 0;
- }
- 
-@@ -2125,7 +2132,6 @@ static void hv_kexec_handler(void)
+@@ -2066,7 +2075,6 @@ static void hv_kexec_handler(void)
  {
  	hv_synic_clockevents_cleanup();
  	vmbus_initiate_unload(false);
@@ -95,7 +88,7 @@ index 524d1c6ff915..da406fecc0c9 100644
  	/* Make sure conn_state is set as hv_synic_cleanup checks for it */
  	mb();
  	cpuhp_remove_state(hyperv_cpuhp_online);
-@@ -2140,7 +2146,6 @@ static void hv_crash_handler(struct pt_regs *regs)
+@@ -2081,7 +2089,6 @@ static void hv_crash_handler(struct pt_regs *regs)
  	 * doing the cleanup for current CPU only. This should be sufficient
  	 * for kdump.
  	 */
