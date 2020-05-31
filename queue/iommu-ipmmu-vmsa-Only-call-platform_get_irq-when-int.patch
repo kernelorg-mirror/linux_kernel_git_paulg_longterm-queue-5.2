@@ -1,4 +1,4 @@
-From ec37d4e999041ae8eb507d8d444a28b338670336 Mon Sep 17 00:00:00 2001
+From 1ede3647f06f2e51ae814ba7f931b4b6225bedf1 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Tue, 1 Oct 2019 20:06:22 +0200
 Subject: [PATCH] iommu/ipmmu-vmsa: Only call platform_get_irq() when interrupt
@@ -22,19 +22,19 @@ Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
 
 diff --git a/drivers/iommu/ipmmu-vmsa.c b/drivers/iommu/ipmmu-vmsa.c
-index 9da8309f7170..237103465b82 100644
+index 9a380c10655e..1e620f7ee08a 100644
 --- a/drivers/iommu/ipmmu-vmsa.c
 +++ b/drivers/iommu/ipmmu-vmsa.c
-@@ -1086,8 +1086,6 @@ static int ipmmu_probe(struct platform_device *pdev)
- 
- 	mmu->num_ctx = min(IPMMU_CTX_MAX, mmu->features->number_of_contexts);
+@@ -1050,8 +1050,6 @@ static int ipmmu_probe(struct platform_device *pdev)
+ 	mmu->num_ctx = min_t(unsigned int, IPMMU_CTX_MAX,
+ 			     mmu->features->number_of_contexts);
  
 -	irq = platform_get_irq(pdev, 0);
 -
  	/*
  	 * Determine if this IPMMU instance is a root device by checking for
  	 * the lack of has_cache_leaf_nodes flag or renesas,ipmmu-main property.
-@@ -1106,6 +1104,7 @@ static int ipmmu_probe(struct platform_device *pdev)
+@@ -1070,6 +1068,7 @@ static int ipmmu_probe(struct platform_device *pdev)
  
  	/* Root devices have mandatory IRQs */
  	if (ipmmu_is_root(mmu)) {
