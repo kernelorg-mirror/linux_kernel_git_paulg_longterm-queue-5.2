@@ -1,4 +1,4 @@
-From 26cf52229efc87e2effa9d788f9b33c40fb3358a Mon Sep 17 00:00:00 2001
+From 89f990e9d917942a6120dbef64987181d25a6d4d Mon Sep 17 00:00:00 2001
 From: Michael Wang <yun.wang@linux.alibaba.com>
 Date: Wed, 18 Mar 2020 10:15:15 +0800
 Subject: [PATCH] sched: Avoid scale real weight down to zero
@@ -51,12 +51,13 @@ Signed-off-by: Michael Wang <yun.wang@linux.alibaba.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Reviewed-by: Vincent Guittot <vincent.guittot@linaro.org>
 Link: https://lkml.kernel.org/r/38e8e212-59a1-64b2-b247-b6d0b52d8dc1@linux.alibaba.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
-index 9e173fad0425..1e72d1b3d3ce 100644
+index 0c0ed23f315a..2a63f48194c0 100644
 --- a/kernel/sched/sched.h
 +++ b/kernel/sched/sched.h
-@@ -118,7 +118,13 @@ extern long calc_load_fold_active(struct rq *this_rq, long adjust);
+@@ -124,7 +124,13 @@ static inline void cpu_load_update_active(struct rq *this_rq) { }
  #ifdef CONFIG_64BIT
  # define NICE_0_LOAD_SHIFT	(SCHED_FIXEDPOINT_SHIFT + SCHED_FIXEDPOINT_SHIFT)
  # define scale_load(w)		((w) << SCHED_FIXEDPOINT_SHIFT)

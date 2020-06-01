@@ -1,4 +1,4 @@
-From 1493e0f944f3c319d11e067c185c904d01c17ae5 Mon Sep 17 00:00:00 2001
+From 4dc5a2b7f3a845525b021e13513bcfce2bdd6d15 Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 3 Apr 2020 17:30:48 +0200
 Subject: [PATCH] KVM: s390: vsie: Fix possible race when shadowing region 3
@@ -29,9 +29,10 @@ Link: https://lore.kernel.org/r/20200403153050.20569-4-david@redhat.com
 Reviewed-by: Claudio Imbrenda <imbrenda@linux.ibm.com>
 Reviewed-by: Christian Borntraeger <borntraeger@de.ibm.com>
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/mm/gmap.c b/arch/s390/mm/gmap.c
-index 7e9a6761f254..1a95d8809cc3 100644
+index 84b667b984bb..bc2bde4db8ae 100644
 --- a/arch/s390/mm/gmap.c
 +++ b/arch/s390/mm/gmap.c
 @@ -1844,6 +1844,7 @@ int gmap_shadow_r3t(struct gmap *sg, unsigned long saddr, unsigned long r3t,

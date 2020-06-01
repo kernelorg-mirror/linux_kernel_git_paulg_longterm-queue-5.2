@@ -1,4 +1,4 @@
-From ce35e21d82bcac8b3fd5128888f9e233f8444293 Mon Sep 17 00:00:00 2001
+From 76000674daffba1985c1bacd1f69864bdd0899ef Mon Sep 17 00:00:00 2001
 From: Bibby Hsieh <bibby.hsieh@mediatek.com>
 Date: Fri, 14 Feb 2020 12:35:45 +0800
 Subject: [PATCH] soc: mediatek: knows_txdone needs to be set in Mediatek CMDQ
@@ -15,12 +15,13 @@ Cc: stable@vger.kernel.org # v5.0+
 Signed-off-by: Bibby Hsieh <bibby.hsieh@mediatek.com>
 Reviewed-by: CK Hu <ck.hu@mediatek.com>
 Signed-off-by: Matthias Brugger <matthias.bgg@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/mediatek/mtk-cmdq-helper.c b/drivers/soc/mediatek/mtk-cmdq-helper.c
-index de20e6cba83b..db37144ae98c 100644
+index ff9fef5a032b..68fdcb466131 100644
 --- a/drivers/soc/mediatek/mtk-cmdq-helper.c
 +++ b/drivers/soc/mediatek/mtk-cmdq-helper.c
-@@ -78,6 +78,7 @@ struct cmdq_client *cmdq_mbox_create(struct device *dev, int index, u32 timeout)
+@@ -38,6 +38,7 @@ struct cmdq_client *cmdq_mbox_create(struct device *dev, int index, u32 timeout)
  	client->pkt_cnt = 0;
  	client->client.dev = dev;
  	client->client.tx_block = false;

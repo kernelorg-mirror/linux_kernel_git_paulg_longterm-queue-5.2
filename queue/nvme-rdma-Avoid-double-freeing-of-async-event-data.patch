@@ -1,4 +1,4 @@
-From 9134ae2a2546cb96abddcd4469a79c77ee3a4480 Mon Sep 17 00:00:00 2001
+From 612929c62a0da79bd758bcf0c749a9a5b9e41118 Mon Sep 17 00:00:00 2001
 From: Prabhath Sajeepa <psajeepa@purestorage.com>
 Date: Mon, 9 Mar 2020 15:07:53 -0600
 Subject: [PATCH] nvme-rdma: Avoid double freeing of async event data
@@ -25,12 +25,13 @@ Reviewed-by: Max Gurtovoy <maxg@mellanox.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Prabhath Sajeepa <psajeepa@purestorage.com>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index 3e85c5cacefd..0fe08c4dfd2f 100644
+index f441320b2ea0..d4d131661e54 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
-@@ -850,9 +850,11 @@ static int nvme_rdma_configure_admin_queue(struct nvme_rdma_ctrl *ctrl,
+@@ -843,9 +843,11 @@ static int nvme_rdma_configure_admin_queue(struct nvme_rdma_ctrl *ctrl,
  	if (new)
  		blk_mq_free_tag_set(ctrl->ctrl.admin_tagset);
  out_free_async_qe:

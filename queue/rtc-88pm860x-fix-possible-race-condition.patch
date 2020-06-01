@@ -1,4 +1,4 @@
-From 9cf4789e6e4673d0b2c96fa6bb0c35e81b43111a Mon Sep 17 00:00:00 2001
+From 093ddddd5c94c5300ce114157d18bbd0a35e045d Mon Sep 17 00:00:00 2001
 From: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Date: Wed, 11 Mar 2020 23:39:51 +0100
 Subject: [PATCH] rtc: 88pm860x: fix possible race condition
@@ -17,12 +17,13 @@ info.
 
 Link: https://lore.kernel.org/r/20200311223956.51352-1-alexandre.belloni@bootlin.com
 Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/rtc/rtc-88pm860x.c b/drivers/rtc/rtc-88pm860x.c
-index 4743b16a8d84..1526402e126b 100644
+index 434285f495e0..fb51f2b9b05e 100644
 --- a/drivers/rtc/rtc-88pm860x.c
 +++ b/drivers/rtc/rtc-88pm860x.c
-@@ -336,6 +336,10 @@ static int pm860x_rtc_probe(struct platform_device *pdev)
+@@ -338,6 +338,10 @@ static int pm860x_rtc_probe(struct platform_device *pdev)
  	info->dev = &pdev->dev;
  	dev_set_drvdata(&pdev->dev, info);
  
@@ -33,7 +34,7 @@ index 4743b16a8d84..1526402e126b 100644
  	ret = devm_request_threaded_irq(&pdev->dev, info->irq, NULL,
  					rtc_update_handler, IRQF_ONESHOT, "rtc",
  					info);
-@@ -377,13 +381,11 @@ static int pm860x_rtc_probe(struct platform_device *pdev)
+@@ -379,13 +383,11 @@ static int pm860x_rtc_probe(struct platform_device *pdev)
  		}
  	}
  

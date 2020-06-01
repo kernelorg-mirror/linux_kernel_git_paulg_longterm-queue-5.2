@@ -1,4 +1,4 @@
-From 120c9257f5f19e5d1e87efcbb5531b7cd81b7d74 Mon Sep 17 00:00:00 2001
+From abbd0d9f296e1f4ca4b98d5827550fd6cf6a5787 Mon Sep 17 00:00:00 2001
 From: Mike Snitzer <snitzer@redhat.com>
 Date: Thu, 2 Apr 2020 19:36:26 -0400
 Subject: [PATCH] Revert "dm: always call blk_queue_split() in
@@ -87,12 +87,13 @@ Cc: stable@vger.kernel.org
 Reported-by: Andreas Gruenbacher <agruenba@redhat.com>
 Tested-by: Barry Marson <bmarson@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm.c b/drivers/md/dm.c
-index 0413018c8305..df13fdebe21f 100644
+index d7c278748593..d6a08750a61f 100644
 --- a/drivers/md/dm.c
 +++ b/drivers/md/dm.c
-@@ -1739,8 +1739,9 @@ static blk_qc_t dm_process_bio(struct mapped_device *md,
+@@ -1762,8 +1762,9 @@ static blk_qc_t dm_process_bio(struct mapped_device *md,
  	 * won't be imposed.
  	 */
  	if (current->bio_list) {

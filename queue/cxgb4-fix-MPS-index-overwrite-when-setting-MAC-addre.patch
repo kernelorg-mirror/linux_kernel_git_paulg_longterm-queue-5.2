@@ -1,4 +1,4 @@
-From 41aa8561ca3fc5748391f08cc5f3e561923da52c Mon Sep 17 00:00:00 2001
+From 3cd1ba921f5e57d1ec9b220615419561fe0da942 Mon Sep 17 00:00:00 2001
 From: Herat Ramani <herat@chelsio.com>
 Date: Wed, 1 Apr 2020 01:16:09 +0530
 Subject: [PATCH] cxgb4: fix MPS index overwrite when setting MAC address
@@ -23,12 +23,13 @@ Fixes: 3f8cfd0d95e6 ("cxgb4/cxgb4vf: Program hash region for {t4/t4vf}_change_ma
 Signed-off-by: Herat Ramani <herat@chelsio.com>
 Signed-off-by: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_main.c b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_main.c
-index 75fde0d4d493..ad993d6ff586 100644
+index 715e4edcf4a2..31b98f36a8c9 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/cxgb4_main.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/cxgb4_main.c
-@@ -3132,7 +3132,6 @@ static int cxgb_set_mac_addr(struct net_device *dev, void *p)
+@@ -2940,7 +2940,6 @@ static int cxgb_set_mac_addr(struct net_device *dev, void *p)
  		return ret;
  
  	memcpy(dev->dev_addr, addr->sa_data, dev->addr_len);

@@ -1,4 +1,4 @@
-From dc9dc2febb17f72e9878eb540ad3996f7984239a Mon Sep 17 00:00:00 2001
+From d740e35e288dbf90bc5ddfa047edceafdc8f117b Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trond.myklebust@hammerspace.com>
 Date: Sun, 29 Mar 2020 19:55:05 -0400
 Subject: [PATCH] NFS: Fix use-after-free issues in nfs_pageio_add_request()
@@ -13,12 +13,13 @@ nfs_pageio_add_request_mirror() triggers I/O.
 Fixes: c917cfaf9bbe ("NFS: Fix up NFS I/O subrequest creation")
 Cc: stable@vger.kernel.org
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pagelist.c b/fs/nfs/pagelist.c
-index 0e3f0f241d83..99eb839c5778 100644
+index eae584dbfa08..fbdbe7db1192 100644
 --- a/fs/nfs/pagelist.c
 +++ b/fs/nfs/pagelist.c
-@@ -1191,38 +1191,38 @@ int nfs_pageio_add_request(struct nfs_pageio_descriptor *desc,
+@@ -1179,38 +1179,38 @@ int nfs_pageio_add_request(struct nfs_pageio_descriptor *desc,
  	if (desc->pg_error < 0)
  		goto out_failed;
  

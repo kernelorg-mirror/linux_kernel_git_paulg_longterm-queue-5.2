@@ -1,4 +1,4 @@
-From c63d6099a7959ecc919b2549dc6b71f53521f819 Mon Sep 17 00:00:00 2001
+From 70b67a437841a3bd29f844cb295b5af69e9ebdc1 Mon Sep 17 00:00:00 2001
 From: Can Guo <cang@codeaurora.org>
 Date: Mon, 10 Feb 2020 19:40:48 -0800
 Subject: [PATCH] scsi: ufs: Fix ufshcd_hold() caused scheduling while atomic
@@ -19,12 +19,13 @@ Reviewed-by: Bean Huo <beanhuo@micron.com>
 Reviewed-by: Stanley Chu <stanley.chu@mediatek.com>
 Signed-off-by: Can Guo <cang@codeaurora.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index 661ba376b4da..19270748ecd4 100644
+index 60f2a989c872..c6f8745fd32c 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -1518,6 +1518,11 @@ int ufshcd_hold(struct ufs_hba *hba, bool async)
+@@ -1537,6 +1537,11 @@ int ufshcd_hold(struct ufs_hba *hba, bool async)
  		 */
  		if (ufshcd_can_hibern8_during_gating(hba) &&
  		    ufshcd_is_link_hibern8(hba)) {

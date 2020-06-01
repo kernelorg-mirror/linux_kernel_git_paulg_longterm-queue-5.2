@@ -1,4 +1,4 @@
-From 40fc81027f892284ce31f8b6de1e497f5b47e71f Mon Sep 17 00:00:00 2001
+From 77adddc8f8df5a15b6410475f687247e125c08d4 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Sat, 11 Apr 2020 08:50:45 +0100
 Subject: [PATCH] afs: Fix afs_d_validate() to set the right directory version
@@ -15,12 +15,13 @@ accidentally clobber the current dir version.
 
 Fixes: a4ff7401fbfa ("afs: Keep track of invalid-before version for dentry coherency")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index d6278616fb88..d1e1caa23c8b 100644
+index 047de45bfcce..4e2bc3d78fc5 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -1032,7 +1032,7 @@ static int afs_d_revalidate(struct dentry *dentry, unsigned int flags)
+@@ -981,7 +981,7 @@ static int afs_d_revalidate(struct dentry *dentry, unsigned int flags)
  	struct dentry *parent;
  	struct inode *inode;
  	struct key *key;
@@ -29,7 +30,7 @@ index d6278616fb88..d1e1caa23c8b 100644
  	long de_version;
  	int ret;
  
-@@ -1084,8 +1084,8 @@ static int afs_d_revalidate(struct dentry *dentry, unsigned int flags)
+@@ -1033,8 +1033,8 @@ static int afs_d_revalidate(struct dentry *dentry, unsigned int flags)
  	if (de_version == (long)dir_version)
  		goto out_valid_noupdate;
  

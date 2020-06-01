@@ -1,4 +1,4 @@
-From 0bbe7f719985efd9adb3454679ecef0984cb6800 Mon Sep 17 00:00:00 2001
+From f147554190678773159b1fd101887d0b39ec6d89 Mon Sep 17 00:00:00 2001
 From: Xiao Yang <yangx.jy@cn.fujitsu.com>
 Date: Tue, 14 Apr 2020 09:51:45 +0800
 Subject: [PATCH] tracing: Fix the race between registering 'snapshot' event
@@ -27,12 +27,13 @@ Cc: stable@vger.kernel.org
 Fixes: 93e31ffbf417a ("tracing: Add 'snapshot' event trigger command")
 Signed-off-by: Xiao Yang <yangx.jy@cn.fujitsu.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_trigger.c b/kernel/trace/trace_events_trigger.c
-index dd34a1b46a86..3a74736da363 100644
+index cd285fb612ae..39f8b3856c3a 100644
 --- a/kernel/trace/trace_events_trigger.c
 +++ b/kernel/trace/trace_events_trigger.c
-@@ -1088,14 +1088,10 @@ register_snapshot_trigger(char *glob, struct event_trigger_ops *ops,
+@@ -1076,14 +1076,10 @@ register_snapshot_trigger(char *glob, struct event_trigger_ops *ops,
  			  struct event_trigger_data *data,
  			  struct trace_event_file *file)
  {

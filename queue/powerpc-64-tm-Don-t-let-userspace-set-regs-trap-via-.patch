@@ -1,4 +1,4 @@
-From c7def7fbdeaa25feaa19caf4a27c5d10bd8789e4 Mon Sep 17 00:00:00 2001
+From 0f87f6768f3f28bfbaf4c1be7bc8e9e4b870aa97 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Tue, 31 Mar 2020 22:47:19 +1100
 Subject: [PATCH] powerpc/64/tm: Don't let userspace set regs->trap via
@@ -41,9 +41,10 @@ Fixes: 2b0a576d15e0 ("powerpc: Add new transactional memory state to the signal 
 Cc: stable@vger.kernel.org # v3.9+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200401023836.3286664-1-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/signal_64.c b/arch/powerpc/kernel/signal_64.c
-index 84ed2e77ef9c..adfde59cf4ba 100644
+index daac21472abd..a521f82a789a 100644
 --- a/arch/powerpc/kernel/signal_64.c
 +++ b/arch/powerpc/kernel/signal_64.c
 @@ -473,8 +473,10 @@ static long restore_tm_sigcontexts(struct task_struct *tsk,

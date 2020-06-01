@@ -1,4 +1,4 @@
-From bcfbd3523f3c6eea51a74d217a8ebc5463bcb7f4 Mon Sep 17 00:00:00 2001
+From 2451e0ae307f242fe76d61e911df76ce2f04decf Mon Sep 17 00:00:00 2001
 From: Junyong Sun <sunjy516@gmail.com>
 Date: Tue, 3 Mar 2020 10:36:08 +0800
 Subject: [PATCH] firmware: fix a double abort case with fw_load_sysfs_fallback
@@ -56,12 +56,13 @@ Signed-off-by: Junyong Sun <sunjunyong@xiaomi.com>
 Acked-by: Luis Chamberlain <mcgrof@kernel.org>
 Link: https://lore.kernel.org/r/1583202968-28792-1-git-send-email-sunjunyong@xiaomi.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/firmware_loader/fallback.c b/drivers/base/firmware_loader/fallback.c
-index 8704e1bae175..1e9c96e3ed63 100644
+index 103b5d37fa86..91c5091f9c60 100644
 --- a/drivers/base/firmware_loader/fallback.c
 +++ b/drivers/base/firmware_loader/fallback.c
-@@ -525,7 +525,7 @@ static int fw_load_sysfs_fallback(struct fw_sysfs *fw_sysfs,
+@@ -572,7 +572,7 @@ static int fw_load_sysfs_fallback(struct fw_sysfs *fw_sysfs,
  	}
  
  	retval = fw_sysfs_wait_timeout(fw_priv, timeout);

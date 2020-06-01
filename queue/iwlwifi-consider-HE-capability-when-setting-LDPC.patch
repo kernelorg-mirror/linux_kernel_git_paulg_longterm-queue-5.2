@@ -1,4 +1,4 @@
-From cb377dfda1755b3bc01436755d866c8e5336a762 Mon Sep 17 00:00:00 2001
+From 671814df36b67d6ec229e3e430598cf8253b9266 Mon Sep 17 00:00:00 2001
 From: Mordechay Goodstein <mordechay.goodstein@intel.com>
 Date: Fri, 6 Mar 2020 15:16:22 +0200
 Subject: [PATCH] iwlwifi: consider HE capability when setting LDPC
@@ -15,12 +15,13 @@ Signed-off-by: Mordechay Goodstein <mordechay.goodstein@intel.com>
 Fixes: befebbb30af0 ("iwlwifi: rs: consider LDPC capability in case of HE")
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Link: https://lore.kernel.org/r/iwlwifi.20200306151128.492d167c1a25.I1ad1353dbbf6c99ae57814be750f41a1c9f7f4ac@changeid
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/rs-fw.c b/drivers/net/wireless/intel/iwlwifi/mvm/rs-fw.c
-index e2cf9e015ef8..80ef238a8488 100644
+index be62f499c595..f973e9f4862f 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/rs-fw.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/rs-fw.c
-@@ -147,7 +147,11 @@ static u16 rs_fw_get_config_flags(struct iwl_mvm *mvm,
+@@ -148,7 +148,11 @@ static u16 rs_fw_get_config_flags(struct iwl_mvm *mvm,
  	     (vht_ena && (vht_cap->cap & IEEE80211_VHT_CAP_RXLDPC))))
  		flags |= IWL_TLC_MNG_CFG_FLAGS_LDPC_MSK;
  

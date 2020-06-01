@@ -1,4 +1,4 @@
-From a83836dbc53e96f13fec248ecc201d18e1e3111d Mon Sep 17 00:00:00 2001
+From 63ad62d27b65fae20472e57596d39acabedcd246 Mon Sep 17 00:00:00 2001
 From: Libor Pechacek <lpechacek@suse.cz>
 Date: Fri, 31 Jan 2020 14:28:29 +0100
 Subject: [PATCH] powerpc/pseries: Avoid NULL pointer dereference when drmem is
@@ -49,6 +49,7 @@ Signed-off-by: Libor Pechacek <lpechacek@suse.cz>
 Signed-off-by: Michal Suchanek <msuchanek@suse.de>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200131132829.10281-1-msuchanek@suse.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/drmem.h b/arch/powerpc/include/asm/drmem.h
 index 3d76e1c388c2..28c3d936fdf3 100644
@@ -70,7 +71,7 @@ index 3d76e1c388c2..28c3d936fdf3 100644
  /*
   * The of_drconf_cell_v1 struct defines the layout of the LMB data
 diff --git a/arch/powerpc/platforms/pseries/hotplug-memory.c b/arch/powerpc/platforms/pseries/hotplug-memory.c
-index a4d40a3ceea3..fd22ec41c008 100644
+index 249664ce220c..65aaa971dc99 100644
 --- a/arch/powerpc/platforms/pseries/hotplug-memory.c
 +++ b/arch/powerpc/platforms/pseries/hotplug-memory.c
 @@ -223,7 +223,7 @@ static int get_lmb_range(u32 drc_index, int n_lmbs,

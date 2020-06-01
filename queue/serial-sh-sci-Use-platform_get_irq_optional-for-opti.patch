@@ -1,4 +1,4 @@
-From 392fb8df528b97a06e19312772afd38aec542b96 Mon Sep 17 00:00:00 2001
+From 10189684966ce0568282c146694b0ccb82c9a0dd Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Tue, 1 Oct 2019 20:07:43 +0200
 Subject: [PATCH] serial: sh-sci: Use platform_get_irq_optional() for optional
@@ -25,12 +25,13 @@ Reviewed-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Tested-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Link: https://lore.kernel.org/r/20191001180743.1041-1-geert+renesas@glider.be
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/sh-sci.c b/drivers/tty/serial/sh-sci.c
-index 4e754a4850e6..22e5d4e13714 100644
+index d18c680aa64b..d29128b34c18 100644
 --- a/drivers/tty/serial/sh-sci.c
 +++ b/drivers/tty/serial/sh-sci.c
-@@ -2894,8 +2894,12 @@ static int sci_init_single(struct platform_device *dev,
+@@ -2896,8 +2896,12 @@ static int sci_init_single(struct platform_device *dev,
  	port->mapbase = res->start;
  	sci_port->reg_size = resource_size(res);
  

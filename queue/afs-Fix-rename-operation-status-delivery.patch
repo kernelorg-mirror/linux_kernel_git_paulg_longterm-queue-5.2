@@ -1,4 +1,4 @@
-From b98f0ec91c42d87a70da42726b852ac8d78a3257 Mon Sep 17 00:00:00 2001
+From 7eb556ee0feff30083fbc8dcfa5fff0f6d6db31b Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 8 Apr 2020 20:56:20 +0100
 Subject: [PATCH] afs: Fix rename operation status delivery
@@ -22,12 +22,13 @@ the source dir)
 Fixes: 260a980317da ("[AFS]: Add "directory write" support.")
 Fixes: 30062bd13e36 ("afs: Implement YFS support in the fs client")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index 5c794f4b051a..31d297e0f765 100644
+index c616637671f0..047de45bfcce 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -1892,7 +1892,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1843,7 +1843,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  	if (afs_begin_vnode_operation(&fc, orig_dvnode, key, true)) {
  		afs_dataversion_t orig_data_version;
  		afs_dataversion_t new_data_version;
@@ -35,7 +36,7 @@ index 5c794f4b051a..31d297e0f765 100644
  
  		orig_data_version = orig_dvnode->status.data_version + 1;
  
-@@ -1904,7 +1903,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1855,7 +1854,6 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  			new_data_version = new_dvnode->status.data_version + 1;
  		} else {
  			new_data_version = orig_data_version;
@@ -43,7 +44,7 @@ index 5c794f4b051a..31d297e0f765 100644
  		}
  
  		while (afs_select_fileserver(&fc)) {
-@@ -1912,7 +1910,7 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1863,7 +1861,7 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  			fc.cb_break_2 = afs_calc_vnode_cb_break(new_dvnode);
  			afs_fs_rename(&fc, old_dentry->d_name.name,
  				      new_dvnode, new_dentry->d_name.name,
@@ -52,7 +53,7 @@ index 5c794f4b051a..31d297e0f765 100644
  		}
  
  		afs_vnode_commit_status(&fc, orig_dvnode, fc.cb_break,
-@@ -1957,13 +1955,8 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
+@@ -1908,13 +1906,8 @@ static int afs_rename(struct inode *old_dir, struct dentry *old_dentry,
  		 * Note that if we ever implement RENAME_EXCHANGE, we'll have
  		 * to update both dentries with opposing dir versions.
  		 */
@@ -69,10 +70,10 @@ index 5c794f4b051a..31d297e0f765 100644
  		goto error_tmp;
  	}
 diff --git a/fs/afs/fsclient.c b/fs/afs/fsclient.c
-index de4331670c84..68fc46634346 100644
+index 00ef33bd3464..f1cfbccfbdd6 100644
 --- a/fs/afs/fsclient.c
 +++ b/fs/afs/fsclient.c
-@@ -986,16 +986,16 @@ static int afs_deliver_fs_rename(struct afs_call *call)
+@@ -987,16 +987,16 @@ static int afs_deliver_fs_rename(struct afs_call *call)
  	if (ret < 0)
  		return ret;
  
@@ -96,10 +97,10 @@ index de4331670c84..68fc46634346 100644
  
  	_leave(" = 0 [done]");
 diff --git a/fs/afs/yfsclient.c b/fs/afs/yfsclient.c
-index a0f7c3186645..83b6d67325f6 100644
+index 505f9cb298dc..f6a11527b4eb 100644
 --- a/fs/afs/yfsclient.c
 +++ b/fs/afs/yfsclient.c
-@@ -1157,11 +1157,9 @@ static int yfs_deliver_fs_rename(struct afs_call *call)
+@@ -1155,11 +1155,9 @@ static int yfs_deliver_fs_rename(struct afs_call *call)
  	ret = xdr_decode_YFSFetchStatus(&bp, call, call->out_dir_scb);
  	if (ret < 0)
  		return ret;

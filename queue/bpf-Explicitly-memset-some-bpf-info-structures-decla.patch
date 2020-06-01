@@ -1,4 +1,4 @@
-From 5c6f25887963f15492b604dd25cb149c501bbabf Mon Sep 17 00:00:00 2001
+From 56292976673ff7e2e5ef4cba723bdac1ed78d6fe Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Fri, 20 Mar 2020 17:22:58 +0100
 Subject: [PATCH] bpf: Explicitly memset some bpf info structures declared on
@@ -17,12 +17,13 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Yonghong Song <yhs@fb.com>
 Link: https://lore.kernel.org/bpf/20200320162258.GA794295@kroah.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/btf.c b/kernel/bpf/btf.c
-index 32ab9225026e..7787bdcb5d68 100644
+index 577b7b3e7bfe..6d37931145d8 100644
 --- a/kernel/bpf/btf.c
 +++ b/kernel/bpf/btf.c
-@@ -4564,7 +4564,7 @@ int btf_get_info_by_fd(const struct btf *btf,
+@@ -3449,7 +3449,7 @@ int btf_get_info_by_fd(const struct btf *btf,
  		       union bpf_attr __user *uattr)
  {
  	struct bpf_btf_info __user *uinfo;
@@ -31,7 +32,7 @@ index 32ab9225026e..7787bdcb5d68 100644
  	u32 info_copy, btf_copy;
  	void __user *ubtf;
  	u32 uinfo_len;
-@@ -4573,6 +4573,7 @@ int btf_get_info_by_fd(const struct btf *btf,
+@@ -3458,6 +3458,7 @@ int btf_get_info_by_fd(const struct btf *btf,
  	uinfo_len = attr->info.info_len;
  
  	info_copy = min_t(u32, uinfo_len, sizeof(info));
@@ -40,10 +41,10 @@ index 32ab9225026e..7787bdcb5d68 100644
  		return -EFAULT;
  
 diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
-index 3ac1629cf00e..966b7b34cde0 100644
+index 502274a7cea2..7af0e2f39065 100644
 --- a/kernel/bpf/syscall.c
 +++ b/kernel/bpf/syscall.c
-@@ -2795,7 +2795,7 @@ static int bpf_prog_get_info_by_fd(struct bpf_prog *prog,
+@@ -2275,7 +2275,7 @@ static int bpf_prog_get_info_by_fd(struct bpf_prog *prog,
  				   union bpf_attr __user *uattr)
  {
  	struct bpf_prog_info __user *uinfo = u64_to_user_ptr(attr->info.info);
@@ -52,7 +53,7 @@ index 3ac1629cf00e..966b7b34cde0 100644
  	u32 info_len = attr->info.info_len;
  	struct bpf_prog_stats stats;
  	char __user *uinsns;
-@@ -2807,6 +2807,7 @@ static int bpf_prog_get_info_by_fd(struct bpf_prog *prog,
+@@ -2287,6 +2287,7 @@ static int bpf_prog_get_info_by_fd(struct bpf_prog *prog,
  		return err;
  	info_len = min_t(u32, sizeof(info), info_len);
  
@@ -60,7 +61,7 @@ index 3ac1629cf00e..966b7b34cde0 100644
  	if (copy_from_user(&info, uinfo, info_len))
  		return -EFAULT;
  
-@@ -3070,7 +3071,7 @@ static int bpf_map_get_info_by_fd(struct bpf_map *map,
+@@ -2550,7 +2551,7 @@ static int bpf_map_get_info_by_fd(struct bpf_map *map,
  				  union bpf_attr __user *uattr)
  {
  	struct bpf_map_info __user *uinfo = u64_to_user_ptr(attr->info.info);
@@ -69,7 +70,7 @@ index 3ac1629cf00e..966b7b34cde0 100644
  	u32 info_len = attr->info.info_len;
  	int err;
  
-@@ -3079,6 +3080,7 @@ static int bpf_map_get_info_by_fd(struct bpf_map *map,
+@@ -2559,6 +2560,7 @@ static int bpf_map_get_info_by_fd(struct bpf_map *map,
  		return err;
  	info_len = min_t(u32, sizeof(info), info_len);
  

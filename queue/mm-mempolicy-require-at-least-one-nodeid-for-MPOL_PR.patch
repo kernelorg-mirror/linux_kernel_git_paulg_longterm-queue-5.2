@@ -1,4 +1,4 @@
-From aa9f7d5172fac9bf1f09e678c35e287a40a7b7dd Mon Sep 17 00:00:00 2001
+From c6eb2b21e572604da376fae116352522d4f0a83d Mon Sep 17 00:00:00 2001
 From: Randy Dunlap <rdunlap@infradead.org>
 Date: Wed, 1 Apr 2020 21:10:58 -0700
 Subject: [PATCH] mm: mempolicy: require at least one nodeid for MPOL_PREFERRED
@@ -24,12 +24,13 @@ Tested-by: syzbot+b055b1a6b2b958707a21@syzkaller.appspotmail.com
 Cc: Lee Schermerhorn <lee.schermerhorn@hp.com>
 Link: http://lkml.kernel.org/r/89526377-7eb6-b662-e1d8-4430928abde9@infradead.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/mempolicy.c b/mm/mempolicy.c
-index 460683bbe58c..5fb427aed612 100644
+index c8c8ec6e788a..b28d0616f002 100644
 --- a/mm/mempolicy.c
 +++ b/mm/mempolicy.c
-@@ -2898,7 +2898,9 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
+@@ -2812,7 +2812,9 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
  	switch (mode) {
  	case MPOL_PREFERRED:
  		/*
@@ -40,7 +41,7 @@ index 460683bbe58c..5fb427aed612 100644
  		 */
  		if (nodelist) {
  			char *rest = nodelist;
-@@ -2906,6 +2908,8 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
+@@ -2820,6 +2822,8 @@ int mpol_parse_str(char *str, struct mempolicy **mpol)
  				rest++;
  			if (*rest)
  				goto out;

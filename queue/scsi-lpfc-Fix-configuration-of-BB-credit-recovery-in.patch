@@ -1,4 +1,4 @@
-From 6bfb1620829825c01e1dcdd63b6a7700352babd9 Mon Sep 17 00:00:00 2001
+From 7b037f04fb753847b5c7f43ea9507e8cd518af57 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Mon, 4 Nov 2019 16:56:59 -0800
 Subject: [PATCH] scsi: lpfc: Fix configuration of BB credit recovery in
@@ -22,12 +22,13 @@ Link: https://lore.kernel.org/r/20191105005708.7399-3-jsmart2021@gmail.com
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_hbadisc.c b/drivers/scsi/lpfc/lpfc_hbadisc.c
-index 40075b391546..88507aa4e920 100644
+index e417a834f878..6d3d4a4c9cd4 100644
 --- a/drivers/scsi/lpfc/lpfc_hbadisc.c
 +++ b/drivers/scsi/lpfc/lpfc_hbadisc.c
-@@ -1138,7 +1138,6 @@ void
+@@ -1132,7 +1132,6 @@ void
  lpfc_mbx_cmpl_local_config_link(struct lpfc_hba *phba, LPFC_MBOXQ_t *pmb)
  {
  	struct lpfc_vport *vport = pmb->vport;
@@ -35,7 +36,7 @@ index 40075b391546..88507aa4e920 100644
  
  	if (pmb->u.mb.mbxStatus)
  		goto out;
-@@ -1165,17 +1164,11 @@ lpfc_mbx_cmpl_local_config_link(struct lpfc_hba *phba, LPFC_MBOXQ_t *pmb)
+@@ -1159,17 +1158,11 @@ lpfc_mbx_cmpl_local_config_link(struct lpfc_hba *phba, LPFC_MBOXQ_t *pmb)
  	/* Start discovery by sending a FLOGI. port_state is identically
  	 * LPFC_FLOGI while waiting for FLOGI cmpl
  	 */

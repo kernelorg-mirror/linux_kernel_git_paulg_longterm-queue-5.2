@@ -1,4 +1,4 @@
-From f925ab926d1a9c2112d34ecb59fbb050bb58646c Mon Sep 17 00:00:00 2001
+From f27c53852755ad5b0f3f907280d8fd203d1feb22 Mon Sep 17 00:00:00 2001
 From: Benjamin Coddington <bcodding@redhat.com>
 Date: Mon, 16 Sep 2019 07:59:38 -0400
 Subject: [PATCH] SUNRPC: Rename xdr_buf_read_netobj to xdr_buf_read_mic
@@ -10,12 +10,13 @@ is the last object in the buffer.
 
 Signed-off-by: Benjamin Coddington <bcodding@redhat.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/sunrpc/xdr.h b/include/linux/sunrpc/xdr.h
-index 8a87d8bcb197..f33e5013bdfb 100644
+index 9ee3970ba59c..a6b63e47a79b 100644
 --- a/include/linux/sunrpc/xdr.h
 +++ b/include/linux/sunrpc/xdr.h
-@@ -186,7 +186,7 @@ xdr_adjust_iovec(struct kvec *iov, __be32 *p)
+@@ -179,7 +179,7 @@ xdr_adjust_iovec(struct kvec *iov, __be32 *p)
  extern void xdr_shift_buf(struct xdr_buf *, size_t);
  extern void xdr_buf_from_iov(struct kvec *, struct xdr_buf *);
  extern int xdr_buf_subsegment(struct xdr_buf *, struct xdr_buf *, unsigned int, unsigned int);
@@ -25,10 +26,10 @@ index 8a87d8bcb197..f33e5013bdfb 100644
  extern int write_bytes_to_xdr_buf(struct xdr_buf *, unsigned int, void *, unsigned int);
  
 diff --git a/net/sunrpc/auth_gss/auth_gss.c b/net/sunrpc/auth_gss/auth_gss.c
-index 4ce42c62458e..d75fddca44c9 100644
+index ea5b04b75b01..f9e1a7e61eda 100644
 --- a/net/sunrpc/auth_gss/auth_gss.c
 +++ b/net/sunrpc/auth_gss/auth_gss.c
-@@ -1960,7 +1960,7 @@ gss_unwrap_resp_integ(struct rpc_task *task, struct rpc_cred *cred,
+@@ -1961,7 +1961,7 @@ gss_unwrap_resp_integ(struct rpc_task *task, struct rpc_cred *cred,
  
  	if (xdr_buf_subsegment(rcv_buf, &integ_buf, data_offset, integ_len))
  		goto unwrap_failed;
@@ -38,10 +39,10 @@ index 4ce42c62458e..d75fddca44c9 100644
  	maj_stat = gss_verify_mic(ctx->gc_gss_ctx, &integ_buf, &mic);
  	if (maj_stat == GSS_S_CONTEXT_EXPIRED)
 diff --git a/net/sunrpc/xdr.c b/net/sunrpc/xdr.c
-index 24ec2ab5bfa5..14ba9e72a204 100644
+index db116fc8ff44..8be5b0f16cae 100644
 --- a/net/sunrpc/xdr.c
 +++ b/net/sunrpc/xdr.c
-@@ -1236,52 +1236,60 @@ xdr_encode_word(struct xdr_buf *buf, unsigned int base, u32 obj)
+@@ -1235,52 +1235,60 @@ xdr_encode_word(struct xdr_buf *buf, unsigned int base, u32 obj)
  }
  EXPORT_SYMBOL_GPL(xdr_encode_word);
  

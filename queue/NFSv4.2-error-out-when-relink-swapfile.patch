@@ -1,4 +1,4 @@
-From f5fdf1243fb750598b46305dd03c553949cfa14f Mon Sep 17 00:00:00 2001
+From cac4dc064409510bbe520a1ab299e5501e758cc6 Mon Sep 17 00:00:00 2001
 From: Murphy Zhou <jencce.kernel@gmail.com>
 Date: Fri, 14 Feb 2020 22:34:09 +0800
 Subject: [PATCH] NFSv4.2: error out when relink swapfile
@@ -9,12 +9,13 @@ This fixes xfstests generic/356 failure on NFSv4.2.
 
 Signed-off-by: Murphy Zhou <jencce.kernel@gmail.com>
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/nfs4file.c b/fs/nfs/nfs4file.c
-index 1297919e0fce..8e5d6223ddd3 100644
+index 49544e706c18..cec32338562a 100644
 --- a/fs/nfs/nfs4file.c
 +++ b/fs/nfs/nfs4file.c
-@@ -252,6 +252,9 @@ static loff_t nfs42_remap_file_range(struct file *src_file, loff_t src_off,
+@@ -193,6 +193,9 @@ static loff_t nfs42_remap_file_range(struct file *src_file, loff_t src_off,
  	if (remap_flags & ~REMAP_FILE_ADVISORY)
  		return -EINVAL;
  

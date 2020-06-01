@@ -1,4 +1,4 @@
-From afa3b592953bfaecfb4f2f335ec5f935cff56804 Mon Sep 17 00:00:00 2001
+From edb5e86b2c63e92c4ba23d7abe522cd233bd4bde Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Sun, 5 Apr 2020 13:00:30 -0700
 Subject: [PATCH] net: dsa: bcm_sf2: Ensure correct sub-node is parsed
@@ -16,12 +16,13 @@ Fixes: d9338023fb8e ("net: dsa: bcm_sf2: Make it a real platform device driver")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Reviewed-by: Vivien Didelot <vivien.didelot@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2.c b/drivers/net/dsa/bcm_sf2.c
-index cc95adc5ab4b..c7ac63f41918 100644
+index 7b84ef852b9c..223e22536a6b 100644
 --- a/drivers/net/dsa/bcm_sf2.c
 +++ b/drivers/net/dsa/bcm_sf2.c
-@@ -1079,6 +1079,7 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
+@@ -1044,6 +1044,7 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
  	const struct bcm_sf2_of_data *data;
  	struct b53_platform_data *pdata;
  	struct dsa_switch_ops *ops;
@@ -29,7 +30,7 @@ index cc95adc5ab4b..c7ac63f41918 100644
  	struct bcm_sf2_priv *priv;
  	struct b53_device *dev;
  	struct dsa_switch *ds;
-@@ -1146,7 +1147,11 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
+@@ -1107,7 +1108,11 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
  	set_bit(0, priv->cfp.used);
  	set_bit(0, priv->cfp.unique);
  

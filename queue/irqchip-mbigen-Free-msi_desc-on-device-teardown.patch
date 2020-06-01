@@ -1,4 +1,4 @@
-From edfc23f6f9fdbd7825d50ac1f380243cde19b679 Mon Sep 17 00:00:00 2001
+From 4f9efc1331e519043b39e5899411e6eb303684ec Mon Sep 17 00:00:00 2001
 From: Zenghui Yu <yuzenghui@huawei.com>
 Date: Wed, 8 Apr 2020 19:43:52 +0800
 Subject: [PATCH] irqchip/mbigen: Free msi_desc on device teardown
@@ -13,9 +13,10 @@ Fixes: 9650c60ebfec0 ("irqchip/mbigen: Create irq domain for each mbigen device"
 Signed-off-by: Zenghui Yu <yuzenghui@huawei.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Link: https://lore.kernel.org/r/20200408114352.1604-1-yuzenghui@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/irqchip/irq-mbigen.c b/drivers/irqchip/irq-mbigen.c
-index 6b566bba263b..ff7627b57772 100644
+index 2c0b353cca1a..cad4e07880cf 100644
 --- a/drivers/irqchip/irq-mbigen.c
 +++ b/drivers/irqchip/irq-mbigen.c
 @@ -220,10 +220,16 @@ static int mbigen_irq_domain_alloc(struct irq_domain *domain,

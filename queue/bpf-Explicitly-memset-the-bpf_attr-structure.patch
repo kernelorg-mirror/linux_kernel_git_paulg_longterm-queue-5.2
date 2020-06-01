@@ -1,4 +1,4 @@
-From 8096f229421f7b22433775e928d506f0342e5907 Mon Sep 17 00:00:00 2001
+From 069aacfd1ed36741c766d7c3d23ebb83a5328507 Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Fri, 20 Mar 2020 10:48:13 +0100
 Subject: [PATCH] bpf: Explicitly memset the bpf_attr structure
@@ -25,12 +25,13 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Yonghong Song <yhs@fb.com>
 Link: https://android-review.googlesource.com/c/kernel/common/+/1235490
 Link: https://lore.kernel.org/bpf/20200320094813.GA421650@kroah.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
-index 2857b7dda382..3ac1629cf00e 100644
+index f7a181f4d680..502274a7cea2 100644
 --- a/kernel/bpf/syscall.c
 +++ b/kernel/bpf/syscall.c
-@@ -3362,7 +3362,7 @@ static int bpf_map_do_batch(const union bpf_attr *attr,
+@@ -2786,7 +2786,7 @@ static int bpf_task_fd_query(const union bpf_attr *attr,
  
  SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, size)
  {
@@ -39,7 +40,7 @@ index 2857b7dda382..3ac1629cf00e 100644
  	int err;
  
  	if (sysctl_unprivileged_bpf_disabled && !capable(CAP_SYS_ADMIN))
-@@ -3374,6 +3374,7 @@ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, siz
+@@ -2798,6 +2798,7 @@ SYSCALL_DEFINE3(bpf, int, cmd, union bpf_attr __user *, uattr, unsigned int, siz
  	size = min_t(u32, size, sizeof(attr));
  
  	/* copy attributes from user space, may be less than sizeof(bpf_attr) */

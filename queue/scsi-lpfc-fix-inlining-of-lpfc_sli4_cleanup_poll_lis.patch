@@ -1,4 +1,4 @@
-From d480e57809a043333a3b9e755c0bdd43e10a9f12 Mon Sep 17 00:00:00 2001
+From 95e68e2f91796ec51135c53ca7264fa6978ec6c8 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Mon, 11 Nov 2019 15:03:58 -0800
 Subject: [PATCH] scsi: lpfc: fix inlining of lpfc_sli4_cleanup_poll_list()
@@ -17,12 +17,13 @@ Reviewed-by: Ewan D. Milne <emilne@redhat.com>
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_crtn.h b/drivers/scsi/lpfc/lpfc_crtn.h
-index d91aa5330306..ee353c84a097 100644
+index 9892236ded14..4aa91d0b6291 100644
 --- a/drivers/scsi/lpfc/lpfc_crtn.h
 +++ b/drivers/scsi/lpfc/lpfc_crtn.h
-@@ -215,7 +215,7 @@ irqreturn_t lpfc_sli_fp_intr_handler(int, void *);
+@@ -214,7 +214,7 @@ irqreturn_t lpfc_sli_fp_intr_handler(int, void *);
  irqreturn_t lpfc_sli4_intr_handler(int, void *);
  irqreturn_t lpfc_sli4_hba_intr_handler(int, void *);
  
@@ -32,10 +33,10 @@ index d91aa5330306..ee353c84a097 100644
  void lpfc_sli4_poll_hbtimer(struct timer_list *t);
  void lpfc_sli4_start_polling(struct lpfc_queue *q);
 diff --git a/drivers/scsi/lpfc/lpfc_sli.c b/drivers/scsi/lpfc/lpfc_sli.c
-index 613fbf4a7da9..5286c78645ac 100644
+index 20723e2f3d6b..c77a5fcb2383 100644
 --- a/drivers/scsi/lpfc/lpfc_sli.c
 +++ b/drivers/scsi/lpfc/lpfc_sli.c
-@@ -14466,7 +14466,7 @@ static inline void lpfc_sli4_remove_from_poll_list(struct lpfc_queue *eq)
+@@ -14410,7 +14410,7 @@ static inline void lpfc_sli4_remove_from_poll_list(struct lpfc_queue *eq)
  		del_timer_sync(&phba->cpuhp_poll_timer);
  }
  

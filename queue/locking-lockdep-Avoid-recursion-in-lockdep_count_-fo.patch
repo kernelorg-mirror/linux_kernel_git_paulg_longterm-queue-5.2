@@ -1,4 +1,4 @@
-From 25016bd7f4caf5fc983bbab7403d08e64cba3004 Mon Sep 17 00:00:00 2001
+From 1123d21bc161ec1b21d8cd7f95b8a4750909d414 Mon Sep 17 00:00:00 2001
 From: Boqun Feng <boqun.feng@gmail.com>
 Date: Thu, 12 Mar 2020 23:12:55 +0800
 Subject: [PATCH] locking/lockdep: Avoid recursion in
@@ -40,12 +40,13 @@ Reported-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Boqun Feng <boqun.feng@gmail.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200312151258.128036-1-boqun.feng@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/locking/lockdep.c b/kernel/locking/lockdep.c
-index e55c4ee14e64..2564950a402c 100644
+index dbc936ccf149..c56da2843ccc 100644
 --- a/kernel/locking/lockdep.c
 +++ b/kernel/locking/lockdep.c
-@@ -1723,9 +1723,11 @@ unsigned long lockdep_count_forward_deps(struct lock_class *class)
+@@ -1604,9 +1604,11 @@ unsigned long lockdep_count_forward_deps(struct lock_class *class)
  	this.class = class;
  
  	raw_local_irq_save(flags);
@@ -57,7 +58,7 @@ index e55c4ee14e64..2564950a402c 100644
  	raw_local_irq_restore(flags);
  
  	return ret;
-@@ -1750,9 +1752,11 @@ unsigned long lockdep_count_backward_deps(struct lock_class *class)
+@@ -1631,9 +1633,11 @@ unsigned long lockdep_count_backward_deps(struct lock_class *class)
  	this.class = class;
  
  	raw_local_irq_save(flags);

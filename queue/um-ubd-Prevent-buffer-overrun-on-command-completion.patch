@@ -1,4 +1,4 @@
-From 6e682d53fc1ef73a169e2a5300326cb23abb32ee Mon Sep 17 00:00:00 2001
+From 692f3f1723cdba8717e752fc48687bc2f79b65c0 Mon Sep 17 00:00:00 2001
 From: Gabriel Krisman Bertazi <krisman@collabora.com>
 Date: Mon, 16 Mar 2020 20:45:06 -0400
 Subject: [PATCH] um: ubd: Prevent buffer overrun on command completion
@@ -14,12 +14,13 @@ pipe.
 Cc: Martyn Welch <martyn.welch@collabora.com>
 Signed-off-by: Gabriel Krisman Bertazi <krisman@collabora.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/um/drivers/ubd_kern.c b/arch/um/drivers/ubd_kern.c
-index 247f95da057b..eca45ad2166c 100644
+index 40ab9ad7aa96..d75ed5e1e5eb 100644
 --- a/arch/um/drivers/ubd_kern.c
 +++ b/arch/um/drivers/ubd_kern.c
-@@ -1607,7 +1607,9 @@ int io_thread(void *arg)
+@@ -1606,7 +1606,9 @@ int io_thread(void *arg)
  		written = 0;
  
  		do {

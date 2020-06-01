@@ -1,4 +1,4 @@
-From 822cab6150d3002952407a8297ff5a0d32bb7b54 Mon Sep 17 00:00:00 2001
+From c6b41e7c8c6003d5a280d99589287300209414ba Mon Sep 17 00:00:00 2001
 From: Ralph Campbell <rcampbell@nvidia.com>
 Date: Tue, 3 Mar 2020 16:13:37 -0800
 Subject: [PATCH] drm/nouveau/svm: check for SVM initialized before migrating
@@ -12,12 +12,13 @@ of the API.
 
 Signed-off-by: Ralph Campbell <rcampbell@nvidia.com>
 Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/nouveau_svm.c b/drivers/gpu/drm/nouveau/nouveau_svm.c
-index 169320409286..c567526b75b8 100644
+index 93ed43c413f0..e6943fab1b5b 100644
 --- a/drivers/gpu/drm/nouveau/nouveau_svm.c
 +++ b/drivers/gpu/drm/nouveau/nouveau_svm.c
-@@ -171,6 +171,11 @@ nouveau_svmm_bind(struct drm_device *dev, void *data,
+@@ -173,6 +173,11 @@ nouveau_svmm_bind(struct drm_device *dev, void *data,
  	mm = get_task_mm(current);
  	down_read(&mm->mmap_sem);
  

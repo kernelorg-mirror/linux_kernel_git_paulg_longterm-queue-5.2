@@ -1,4 +1,4 @@
-From ff77042296d0a54535ddf74412c5ae92cb4ec76a Mon Sep 17 00:00:00 2001
+From 337684bed4ebf22f2f577d7ca8cd8d245a89d614 Mon Sep 17 00:00:00 2001
 From: Alexey Dobriyan <adobriyan@gmail.com>
 Date: Wed, 12 Feb 2020 23:23:20 +0300
 Subject: [PATCH] null_blk: fix spurious IO errors after failed past-wp access
@@ -23,12 +23,13 @@ The fix is of course to clear ->error where necessary.
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Alexey Dobriyan (SK hynix) <adobriyan@gmail.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/null_blk_main.c b/drivers/block/null_blk_main.c
-index 89bb16a99007..8060ffa4bc75 100644
+index 893497c54a07..fef05888032a 100644
 --- a/drivers/block/null_blk_main.c
 +++ b/drivers/block/null_blk_main.c
-@@ -615,6 +615,7 @@ static struct nullb_cmd *__alloc_cmd(struct nullb_queue *nq)
+@@ -579,6 +579,7 @@ static struct nullb_cmd *__alloc_cmd(struct nullb_queue *nq)
  	if (tag != -1U) {
  		cmd = &nq->cmds[tag];
  		cmd->tag = tag;
@@ -36,7 +37,7 @@ index 89bb16a99007..8060ffa4bc75 100644
  		cmd->nq = nq;
  		if (nq->dev->irqmode == NULL_IRQ_TIMER) {
  			hrtimer_init(&cmd->timer, CLOCK_MONOTONIC,
-@@ -1395,6 +1396,7 @@ static blk_status_t null_queue_rq(struct blk_mq_hw_ctx *hctx,
+@@ -1329,6 +1330,7 @@ static blk_status_t null_queue_rq(struct blk_mq_hw_ctx *hctx,
  		cmd->timer.function = null_cmd_timer_expired;
  	}
  	cmd->rq = bd->rq;

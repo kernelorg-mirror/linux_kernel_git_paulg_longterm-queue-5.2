@@ -1,4 +1,4 @@
-From d87f639258a6a5980183f11876c884931ad93da2 Mon Sep 17 00:00:00 2001
+From 54f63428538e1b81860e997f24379a65c5caba38 Mon Sep 17 00:00:00 2001
 From: Roman Gushchin <guro@fb.com>
 Date: Fri, 28 Feb 2020 16:14:11 -0800
 Subject: [PATCH] ext4: use non-movable memory for superblock readahead
@@ -28,12 +28,13 @@ Fixes: 85c8f176a611 ("ext4: preload block group descriptors")
 Signed-off-by: Roman Gushchin <guro@fb.com>
 Link: https://lore.kernel.org/r/20200229001411.128010-1-guro@fb.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/buffer.c b/fs/buffer.c
-index f73276d746bb..599a0bf7257b 100644
+index f04694a6499d..3a4b88555ca1 100644
 --- a/fs/buffer.c
 +++ b/fs/buffer.c
-@@ -1371,6 +1371,17 @@ void __breadahead(struct block_device *bdev, sector_t block, unsigned size)
+@@ -1337,6 +1337,17 @@ void __breadahead(struct block_device *bdev, sector_t block, unsigned size)
  }
  EXPORT_SYMBOL(__breadahead);
  
@@ -52,10 +53,10 @@ index f73276d746bb..599a0bf7257b 100644
   *  __bread_gfp() - reads a specified block and returns the bh
   *  @bdev: the block_device to read from
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index 68f6c0af8e5d..2a4aae6acdcb 100644
+index d863ef29e030..971375fd4181 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -4364,7 +4364,7 @@ static int __ext4_get_inode_loc(struct inode *inode,
+@@ -4713,7 +4713,7 @@ static int __ext4_get_inode_loc(struct inode *inode,
  			if (end > table)
  				end = table;
  			while (b <= end)
@@ -65,10 +66,10 @@ index 68f6c0af8e5d..2a4aae6acdcb 100644
  
  		/*
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index 9728e7b0e84f..83413f0f1e28 100644
+index 16d2316b0b5e..85f09bb2978b 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -4340,7 +4340,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -4269,7 +4269,7 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  	/* Pre-read the descriptors into the buffer cache */
  	for (i = 0; i < db_count; i++) {
  		block = descriptor_loc(sb, logical_sb_block, i);
@@ -78,7 +79,7 @@ index 9728e7b0e84f..83413f0f1e28 100644
  
  	for (i = 0; i < db_count; i++) {
 diff --git a/include/linux/buffer_head.h b/include/linux/buffer_head.h
-index e0b020eaf32e..15b765a181b8 100644
+index 7b73ef7f902d..b56cc825f64d 100644
 --- a/include/linux/buffer_head.h
 +++ b/include/linux/buffer_head.h
 @@ -189,6 +189,8 @@ struct buffer_head *__getblk_gfp(struct block_device *bdev, sector_t block,

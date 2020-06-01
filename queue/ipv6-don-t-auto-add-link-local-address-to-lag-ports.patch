@@ -1,4 +1,4 @@
-From 744fdc8233f6aa9582ce08a51ca06e59796a3196 Mon Sep 17 00:00:00 2001
+From df24decb4b3effd70fb9cf0c583ea6e92bcbe8d0 Mon Sep 17 00:00:00 2001
 From: Jarod Wilson <jarod@redhat.com>
 Date: Mon, 30 Mar 2020 11:22:19 -0400
 Subject: [PATCH] ipv6: don't auto-add link-local address to lag ports
@@ -69,12 +69,13 @@ CC: Marcelo Ricardo Leitner <mleitner@redhat.com>
 CC: netdev@vger.kernel.org
 Signed-off-by: Jarod Wilson <jarod@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/addrconf.c b/net/ipv6/addrconf.c
-index a11fd4d67832..84a28b539c43 100644
+index 758dff881c79..a18e52f9776c 100644
 --- a/net/ipv6/addrconf.c
 +++ b/net/ipv6/addrconf.c
-@@ -3298,6 +3298,10 @@ static void addrconf_addr_gen(struct inet6_dev *idev, bool prefix_route)
+@@ -3294,6 +3294,10 @@ static void addrconf_addr_gen(struct inet6_dev *idev, bool prefix_route)
  	if (netif_is_l3_master(idev->dev))
  		return;
  

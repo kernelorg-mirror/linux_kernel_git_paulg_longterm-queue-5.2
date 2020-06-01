@@ -1,4 +1,4 @@
-From d7d27cfc5cf0766a26a8f56868c5ad5434735126 Mon Sep 17 00:00:00 2001
+From a72fd1e748de50aec8e0a9c1fc78938704b9e353 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Fri, 10 Apr 2020 14:33:43 -0700
 Subject: [PATCH] kmod: make request_module() return an error when autoloading
@@ -79,9 +79,10 @@ Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200310223731.126894-1-ebiggers@kernel.org
 Link: http://lkml.kernel.org/r/20200312202552.241885-1-ebiggers@kernel.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/kmod.c b/kernel/kmod.c
-index 8b2b311afa95..37c3c4b97b8e 100644
+index bc6addd9152b..a2de58de6ab6 100644
 --- a/kernel/kmod.c
 +++ b/kernel/kmod.c
 @@ -120,7 +120,7 @@ static int call_modprobe(char *module_name, int wait)

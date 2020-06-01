@@ -1,4 +1,4 @@
-From 21f8b2fa3ca5b01f7a2b51b89ce97a3705a15aa0 Mon Sep 17 00:00:00 2001
+From 327eb276f61587ee7bfde3f057f4f2304eede41a Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Tue, 18 Feb 2020 19:38:27 +0000
 Subject: [PATCH] powerpc/kprobes: Ignore traps that happened in real mode
@@ -52,9 +52,10 @@ Reviewed-by: Masami Hiramatsu <mhiramat@kernel.org>
 Reviewed-by: Naveen N. Rao <naveen.n.rao@linux.vnet.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/424331e2006e7291a1bfe40e7f3fa58825f565e1.1582054578.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/kprobes.c b/arch/powerpc/kernel/kprobes.c
-index 3aaff3365134..81efb605113e 100644
+index 2d27ec4feee4..9b340af02c38 100644
 --- a/arch/powerpc/kernel/kprobes.c
 +++ b/arch/powerpc/kernel/kprobes.c
 @@ -264,6 +264,9 @@ int kprobe_handler(struct pt_regs *regs)

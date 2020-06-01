@@ -1,4 +1,4 @@
-From 69efea712f5b0489e67d07565aad5c94e09a3e52 Mon Sep 17 00:00:00 2001
+From 0086aed7cdde919a050f6a9d8ea2f57ad760d793 Mon Sep 17 00:00:00 2001
 From: "Jason A. Donenfeld" <Jason@zx2c4.com>
 Date: Fri, 21 Feb 2020 21:10:37 +0100
 Subject: [PATCH] random: always use batched entropy for get_random_u{32,64}
@@ -48,12 +48,13 @@ Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Link: https://lore.kernel.org/r/20200221201037.30231-1-Jason@zx2c4.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/random.c b/drivers/char/random.c
-index 02a85b87b993..c33e7a3cdb13 100644
+index e416cbe993cd..009c4499ee96 100644
 --- a/drivers/char/random.c
 +++ b/drivers/char/random.c
-@@ -2177,11 +2177,11 @@ struct batched_entropy {
+@@ -2298,11 +2298,11 @@ struct batched_entropy {
  
  /*
   * Get a random word for internal kernel use only. The quality of the random
@@ -69,7 +70,7 @@ index 02a85b87b993..c33e7a3cdb13 100644
   */
  static DEFINE_PER_CPU(struct batched_entropy, batched_entropy_u64) = {
  	.batch_lock	= __SPIN_LOCK_UNLOCKED(batched_entropy_u64.lock),
-@@ -2194,15 +2194,6 @@ u64 get_random_u64(void)
+@@ -2315,15 +2315,6 @@ u64 get_random_u64(void)
  	struct batched_entropy *batch;
  	static void *previous;
  
@@ -85,7 +86,7 @@ index 02a85b87b993..c33e7a3cdb13 100644
  	warn_unseeded_randomness(&previous);
  
  	batch = raw_cpu_ptr(&batched_entropy_u64);
-@@ -2227,9 +2218,6 @@ u32 get_random_u32(void)
+@@ -2348,9 +2339,6 @@ u32 get_random_u32(void)
  	struct batched_entropy *batch;
  	static void *previous;
  

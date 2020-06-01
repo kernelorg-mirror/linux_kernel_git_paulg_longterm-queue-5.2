@@ -1,4 +1,4 @@
-From b88bf6c3b6ff77948c153cac4e564642b0b90632 Mon Sep 17 00:00:00 2001
+From 1fda621a27516c07479637c3f153c7cd483a0b85 Mon Sep 17 00:00:00 2001
 From: Sean V Kelley <sean.v.kelley@linux.intel.com>
 Date: Thu, 20 Feb 2020 11:29:29 -0800
 Subject: [PATCH] PCI: Add boot interrupt quirk mechanism for Xeon chipsets
@@ -56,12 +56,13 @@ Signed-off-by: Sean V Kelley <sean.v.kelley@linux.intel.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 29f473ebf20f..b7347bc6a24d 100644
+index 0fca7700046e..0899a8fde573 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -1970,26 +1970,92 @@ DECLARE_PCI_FIXUP_RESUME(PCI_VENDOR_ID_INTEL,	PCI_DEVICE_ID_INTEL_80332_1,	quirk
+@@ -1971,26 +1971,92 @@ DECLARE_PCI_FIXUP_RESUME(PCI_VENDOR_ID_INTEL,	PCI_DEVICE_ID_INTEL_80332_1,	quirk
  /*
   * IO-APIC1 on 6300ESB generates boot interrupts, see Intel order no
   * 300641-004US, section 5.7.3.

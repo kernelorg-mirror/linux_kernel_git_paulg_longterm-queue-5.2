@@ -1,4 +1,4 @@
-From 3fe260e00cd0bf0be853c48fcc1e19853df615bb Mon Sep 17 00:00:00 2001
+From 9470f72aa3139e18163c37bfae59aca73d27abc7 Mon Sep 17 00:00:00 2001
 From: Gilberto Bertin <me@jibi.io>
 Date: Fri, 10 Apr 2020 18:20:59 +0200
 Subject: [PATCH] net: tun: record RX queue in skb before do_xdp_generic()
@@ -11,12 +11,13 @@ XDP program will contain the correct RX queue index.
 
 Signed-off-by: Gilberto Bertin <me@jibi.io>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/tun.c b/drivers/net/tun.c
-index 07476c6510f2..44889eba1dbc 100644
+index 96be656e2eae..b95caa64f6f5 100644
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -1888,6 +1888,7 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
+@@ -1926,6 +1926,7 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
  
  	skb_reset_network_header(skb);
  	skb_probe_transport_header(skb);
@@ -24,7 +25,7 @@ index 07476c6510f2..44889eba1dbc 100644
  
  	if (skb_xdp) {
  		struct bpf_prog *xdp_prog;
-@@ -2459,6 +2460,7 @@ static int tun_xdp_one(struct tun_struct *tun,
+@@ -2493,6 +2494,7 @@ static int tun_xdp_one(struct tun_struct *tun,
  	skb->protocol = eth_type_trans(skb, tun->dev);
  	skb_reset_network_header(skb);
  	skb_probe_transport_header(skb);
@@ -32,7 +33,7 @@ index 07476c6510f2..44889eba1dbc 100644
  
  	if (skb_xdp) {
  		err = do_xdp_generic(xdp_prog, skb);
-@@ -2470,7 +2472,6 @@ static int tun_xdp_one(struct tun_struct *tun,
+@@ -2504,7 +2506,6 @@ static int tun_xdp_one(struct tun_struct *tun,
  	    !tfile->detached)
  		rxhash = __skb_get_hash_symmetric(skb);
  

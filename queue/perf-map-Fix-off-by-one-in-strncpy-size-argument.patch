@@ -1,4 +1,4 @@
-From db2c549407d4a76563c579e4768f7d6d32afefba Mon Sep 17 00:00:00 2001
+From a4044843dee302f69f6576e1e472899645abe059 Mon Sep 17 00:00:00 2001
 From: disconnect3d <dominik.b.czarnota@gmail.com>
 Date: Mon, 9 Mar 2020 11:48:53 +0100
 Subject: [PATCH] perf map: Fix off by one in strncpy() size argument
@@ -34,12 +34,13 @@ Cc: Song Liu <songliubraving@fb.com>
 Cc: Stephane Eranian <eranian@google.com>
 Link: http://lore.kernel.org/lkml/20200309104855.3775-1-dominik.b.czarnota@gmail.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/map.c b/tools/perf/util/map.c
-index 95428511300d..b342f744b1fc 100644
+index e6458145a428..b7c20d14a611 100644
 --- a/tools/perf/util/map.c
 +++ b/tools/perf/util/map.c
-@@ -89,7 +89,7 @@ static inline bool replace_android_lib(const char *filename, char *newfilename)
+@@ -87,7 +87,7 @@ static inline bool replace_android_lib(const char *filename, char *newfilename)
  		return true;
  	}
  

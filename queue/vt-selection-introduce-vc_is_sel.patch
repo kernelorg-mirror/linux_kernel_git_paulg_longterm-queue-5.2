@@ -1,4 +1,4 @@
-From dce05aa6eec977f1472abed95ccd71276b9a3864 Mon Sep 17 00:00:00 2001
+From 77e078cd5331d512ce81ceb7a173433459238341 Mon Sep 17 00:00:00 2001
 From: Jiri Slaby <jslaby@suse.cz>
 Date: Wed, 19 Feb 2020 08:39:43 +0100
 Subject: [PATCH] vt: selection, introduce vc_is_sel
@@ -12,12 +12,13 @@ help putting sel_cons to a struct later.
 Signed-off-by: Jiri Slaby <jslaby@suse.cz>
 Link: https://lore.kernel.org/r/20200219073951.16151-1-jslaby@suse.cz
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/selection.c b/drivers/tty/vt/selection.c
-index 78732feaf65b..f3ec0037a0e3 100644
+index d7d2e4b844bc..7556139cd0da 100644
 --- a/drivers/tty/vt/selection.c
 +++ b/drivers/tty/vt/selection.c
-@@ -84,6 +84,11 @@ void clear_selection(void)
+@@ -88,6 +88,11 @@ void clear_selection(void)
  }
  EXPORT_SYMBOL_GPL(clear_selection);
  
@@ -30,7 +31,7 @@ index 78732feaf65b..f3ec0037a0e3 100644
   * User settable table: what characters are to be considered alphabetic?
   * 128 bits. Locked by the console lock.
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index 35d21cdb60d0..a2bbff602999 100644
+index 48aebcfd2b56..663f5d30ec29 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
 @@ -890,8 +890,9 @@ static void hide_softcursor(struct vc_data *vc)
@@ -53,7 +54,7 @@ index 35d21cdb60d0..a2bbff602999 100644
  			clear_selection();
  		add_softcursor(vc);
  		if ((vc->vc_cursor_type & 0x0f) != 1)
-@@ -1196,7 +1197,7 @@ static int vc_do_resize(struct tty_struct *tty, struct vc_data *vc,
+@@ -1207,7 +1208,7 @@ static int vc_do_resize(struct tty_struct *tty, struct vc_data *vc,
  		}
  	}
  
@@ -63,7 +64,7 @@ index 35d21cdb60d0..a2bbff602999 100644
  
  	old_rows = vc->vc_rows;
 diff --git a/drivers/tty/vt/vt_ioctl.c b/drivers/tty/vt/vt_ioctl.c
-index 8b0ed139592f..dc8c5a34f8eb 100644
+index ee6c91ef1f6c..bf4daa0c7930 100644
 --- a/drivers/tty/vt/vt_ioctl.c
 +++ b/drivers/tty/vt/vt_ioctl.c
 @@ -43,7 +43,7 @@ char vt_dont_switch;

@@ -1,4 +1,4 @@
-From 39f23ce07b9355d05a64ae303ce20d1c4b92b957 Mon Sep 17 00:00:00 2001
+From f74c650ca1dd8f0bf89d8e3da3e71cba48c91b25 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Wed, 13 May 2020 15:55:28 +0200
 Subject: [PATCH] sched/fair: Fix unthrottle_cfs_rq() for leaf_cfs_rq list
@@ -18,12 +18,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Reviewed-by: Phil Auld <pauld@redhat.com>
 Reviewed-by: Ben Segall <bsegall@google.com>
 Link: https://lkml.kernel.org/r/20200513135528.4742-1-vincent.guittot@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index c6d57c334d51..538ba5d94e99 100644
+index 67701177d69d..00bdfc044049 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4774,7 +4774,6 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4556,7 +4556,6 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  	struct rq *rq = rq_of(cfs_rq);
  	struct cfs_bandwidth *cfs_b = tg_cfs_bandwidth(cfs_rq->tg);
  	struct sched_entity *se;
@@ -31,7 +32,7 @@ index c6d57c334d51..538ba5d94e99 100644
  	long task_delta, idle_task_delta;
  
  	se = cfs_rq->tg->se[cpu_of(rq)];
-@@ -4798,26 +4797,44 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4580,26 +4579,44 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  	idle_task_delta = cfs_rq->idle_h_nr_running;
  	for_each_sched_entity(se) {
  		if (se->on_rq)
@@ -86,7 +87,7 @@ index c6d57c334d51..538ba5d94e99 100644
  	/*
  	 * The cfs_rq_throttled() breaks in the above iteration can result in
  	 * incomplete leaf list maintenance, resulting in triggering the
-@@ -4826,7 +4843,8 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4608,7 +4625,8 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
  

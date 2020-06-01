@@ -1,4 +1,4 @@
-From 621a7b780bd8b7054647d53d5071961f2c9e0873 Mon Sep 17 00:00:00 2001
+From a6ce5520cf2155d849b4494e7437841d82816220 Mon Sep 17 00:00:00 2001
 From: Frieder Schrempf <frieder.schrempf@kontron.de>
 Date: Tue, 18 Feb 2020 10:05:25 +0000
 Subject: [PATCH] mtd: spinand: Explicitly use MTD_OPS_RAW to write the bad
@@ -19,12 +19,13 @@ Signed-off-by: Frieder Schrempf <frieder.schrempf@kontron.de>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200218100432.32433-3-frieder.schrempf@kontron.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/spi/core.c b/drivers/mtd/nand/spi/core.c
-index 137d31dae3ce..ee1eea857367 100644
+index 5a9d5d423dd8..53050305bbce 100644
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -611,6 +611,7 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
+@@ -609,6 +609,7 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
  		.ooboffs = 0,
  		.ooblen = sizeof(marker),
  		.oobbuf.out = marker,

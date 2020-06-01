@@ -1,4 +1,4 @@
-From 36eb7dc1bd42fe5f850329c893768ff89b696fba Mon Sep 17 00:00:00 2001
+From c3e30d13af2076b4592cc1caf527592d713f5d39 Mon Sep 17 00:00:00 2001
 From: Christoph Niedermaier <cniedermaier@dh-electronics.com>
 Date: Tue, 11 Feb 2020 12:58:07 +0100
 Subject: [PATCH] cpufreq: imx6q: Fixes unwanted cpu overclocking on i.MX6ULL
@@ -18,12 +18,13 @@ node "fsl,imx6ull-ocotp" in old dtbs without nvmem-cell speed grade.
 Fixes: 2733fb0d0699 ("cpufreq: imx6q: read OCOTP through nvmem for imx6ul/imx6ull")
 Signed-off-by: Christoph Niedermaier <cniedermaier@dh-electronics.com>
 Signed-off-by: Viresh Kumar <viresh.kumar@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpufreq/imx6q-cpufreq.c b/drivers/cpufreq/imx6q-cpufreq.c
-index 648a09a1778a..1fcbbd53a48a 100644
+index 47ccfa6b17b7..7c5a01d7e3a0 100644
 --- a/drivers/cpufreq/imx6q-cpufreq.c
 +++ b/drivers/cpufreq/imx6q-cpufreq.c
-@@ -281,6 +281,9 @@ static int imx6ul_opp_check_speed_grading(struct device *dev)
+@@ -283,6 +283,9 @@ static int imx6ul_opp_check_speed_grading(struct device *dev)
  
  		np = of_find_compatible_node(NULL, NULL, "fsl,imx6ul-ocotp");
  		if (!np)

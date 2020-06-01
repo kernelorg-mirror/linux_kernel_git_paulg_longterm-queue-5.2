@@ -1,4 +1,4 @@
-From 1f50cc1705350a4697923203fedd7d8fb1087fe2 Mon Sep 17 00:00:00 2001
+From 56ee8ce78cb5501cb162bd3d3d13cd20321712bc Mon Sep 17 00:00:00 2001
 From: Michael Roth <mdroth@linux.vnet.ibm.com>
 Date: Tue, 10 Mar 2020 16:11:28 -0500
 Subject: [PATCH] KVM: PPC: Book3S HV: Fix H_CEDE return code for nested guests
@@ -43,12 +43,13 @@ Cc: Paul Mackerras <paulus@ozlabs.org>
 Signed-off-by: Michael Roth <mdroth@linux.vnet.ibm.com>
 Reviewed-by: David Gibson <david@gibson.dropbear.id.au>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_hv.c b/arch/powerpc/kvm/book3s_hv.c
-index fbc55a12b691..18675bd48e90 100644
+index a46f93045fea..cc4279bc6da6 100644
 --- a/arch/powerpc/kvm/book3s_hv.c
 +++ b/arch/powerpc/kvm/book3s_hv.c
-@@ -3615,6 +3615,7 @@ int kvmhv_p9_guest_entry(struct kvm_vcpu *vcpu, u64 time_limit,
+@@ -3620,6 +3620,7 @@ int kvmhv_p9_guest_entry(struct kvm_vcpu *vcpu, u64 time_limit,
  		if (trap == BOOK3S_INTERRUPT_SYSCALL && !vcpu->arch.nested &&
  		    kvmppc_get_gpr(vcpu, 3) == H_CEDE) {
  			kvmppc_nested_cede(vcpu);

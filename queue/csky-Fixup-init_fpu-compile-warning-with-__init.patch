@@ -1,4 +1,4 @@
-From 12879bda3c2a974b7e4fe199a9c21f0c5f6bca04 Mon Sep 17 00:00:00 2001
+From 8db45b11f06e81dfaaf7866fea5cfb3444bfac89 Mon Sep 17 00:00:00 2001
 From: Guo Ren <guoren@linux.alibaba.com>
 Date: Wed, 26 Feb 2020 10:23:26 +0800
 Subject: [PATCH] csky: Fixup init_fpu compile warning with __init
@@ -15,9 +15,10 @@ annotation or the annotation of init_fpu is wrong.
 
 Reported-by: Lu Chongzhi <chongzhi.lcz@alibaba-inc.com>
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/csky/abiv2/fpu.c b/arch/csky/abiv2/fpu.c
-index 86d187d4e5af..5acc5c2e544e 100644
+index e7e11344005a..ff92bf4af7df 100644
 --- a/arch/csky/abiv2/fpu.c
 +++ b/arch/csky/abiv2/fpu.c
 @@ -10,11 +10,6 @@
@@ -47,7 +48,7 @@ index 22ca3cf2794a..09e2700a3693 100644
  void save_to_user_fp(struct user_fp *user_fp);
  void restore_from_user_fp(struct user_fp *user_fp);
 diff --git a/arch/csky/kernel/smp.c b/arch/csky/kernel/smp.c
-index 0bb0954d5570..df2e2174dbd0 100644
+index 0ac7fbf19a63..609123c975c1 100644
 --- a/arch/csky/kernel/smp.c
 +++ b/arch/csky/kernel/smp.c
 @@ -22,6 +22,9 @@

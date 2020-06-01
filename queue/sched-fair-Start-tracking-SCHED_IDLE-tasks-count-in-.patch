@@ -1,4 +1,4 @@
-From 43e9f7f231e40e4534fc3a735da152911a085c16 Mon Sep 17 00:00:00 2001
+From f145a0637324f2edf863d3938718608fe15e70fd Mon Sep 17 00:00:00 2001
 From: Viresh Kumar <viresh.kumar@linaro.org>
 Date: Wed, 26 Jun 2019 10:36:29 +0530
 Subject: [PATCH] sched/fair: Start tracking SCHED_IDLE tasks count in cfs_rq
@@ -23,12 +23,13 @@ Cc: subhra.mazumdar@oracle.com
 Cc: tkjos@google.com
 Link: https://lkml.kernel.org/r/0d3cdc427fc68808ad5bccc40e86ed0bf9da8bb4.1561523542.git.viresh.kumar@linaro.org
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 9be36ffb5689..9ed5ab53872f 100644
+index db8d7b097c79..a49fddb29d07 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4555,7 +4555,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4491,7 +4491,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
  	struct rq *rq = rq_of(cfs_rq);
  	struct cfs_bandwidth *cfs_b = tg_cfs_bandwidth(cfs_rq->tg);
  	struct sched_entity *se;
@@ -37,7 +38,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  	bool empty;
  
  	se = cfs_rq->tg->se[cpu_of(rq_of(cfs_rq))];
-@@ -4566,6 +4566,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4502,6 +4502,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
  	rcu_read_unlock();
  
  	task_delta = cfs_rq->h_nr_running;
@@ -45,7 +46,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  	for_each_sched_entity(se) {
  		struct cfs_rq *qcfs_rq = cfs_rq_of(se);
  		/* throttled entity or throttle-on-deactivate */
-@@ -4575,6 +4576,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4511,6 +4512,7 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
  		if (dequeue)
  			dequeue_entity(qcfs_rq, se, DEQUEUE_SLEEP);
  		qcfs_rq->h_nr_running -= task_delta;
@@ -53,7 +54,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  		if (qcfs_rq->load.weight)
  			dequeue = 0;
-@@ -4614,7 +4616,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4550,7 +4552,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  	struct cfs_bandwidth *cfs_b = tg_cfs_bandwidth(cfs_rq->tg);
  	struct sched_entity *se;
  	int enqueue = 1;
@@ -62,7 +63,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  	se = cfs_rq->tg->se[cpu_of(rq)];
  
-@@ -4634,6 +4636,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4570,6 +4572,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  		return;
  
  	task_delta = cfs_rq->h_nr_running;
@@ -70,7 +71,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  	for_each_sched_entity(se) {
  		if (se->on_rq)
  			enqueue = 0;
-@@ -4642,6 +4645,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4578,6 +4581,7 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  		if (enqueue)
  			enqueue_entity(cfs_rq, se, ENQUEUE_WAKEUP);
  		cfs_rq->h_nr_running += task_delta;
@@ -78,7 +79,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  		if (cfs_rq_throttled(cfs_rq))
  			break;
-@@ -5255,6 +5259,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5191,6 +5195,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  {
  	struct cfs_rq *cfs_rq;
  	struct sched_entity *se = &p->se;
@@ -86,7 +87,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  	/*
  	 * The code below (indirectly) updates schedutil which looks at
-@@ -5287,6 +5292,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5223,6 +5228,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		if (cfs_rq_throttled(cfs_rq))
  			break;
  		cfs_rq->h_nr_running++;
@@ -94,7 +95,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  		flags = ENQUEUE_WAKEUP;
  	}
-@@ -5294,6 +5300,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5230,6 +5236,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
  		cfs_rq->h_nr_running++;
@@ -102,7 +103,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  		if (cfs_rq_throttled(cfs_rq))
  			break;
-@@ -5355,6 +5362,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5291,6 +5298,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  	struct cfs_rq *cfs_rq;
  	struct sched_entity *se = &p->se;
  	int task_sleep = flags & DEQUEUE_SLEEP;
@@ -110,7 +111,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
-@@ -5369,6 +5377,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5305,6 +5313,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		if (cfs_rq_throttled(cfs_rq))
  			break;
  		cfs_rq->h_nr_running--;
@@ -118,7 +119,7 @@ index 9be36ffb5689..9ed5ab53872f 100644
  
  		/* Don't dequeue parent if it has other entities besides us */
  		if (cfs_rq->load.weight) {
-@@ -5388,6 +5397,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5324,6 +5333,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
  		cfs_rq->h_nr_running--;
@@ -127,10 +128,10 @@ index 9be36ffb5689..9ed5ab53872f 100644
  		if (cfs_rq_throttled(cfs_rq))
  			break;
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
-index 802b1f3405f2..aaca0e743776 100644
+index 2a63f48194c0..85b5c6974c3e 100644
 --- a/kernel/sched/sched.h
 +++ b/kernel/sched/sched.h
-@@ -483,7 +483,8 @@ struct cfs_rq {
+@@ -493,7 +493,8 @@ struct cfs_rq {
  	struct load_weight	load;
  	unsigned long		runnable_weight;
  	unsigned int		nr_running;

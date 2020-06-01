@@ -1,4 +1,4 @@
-From 1d72f7aec3595249dbb83291ccac041a2d676c57 Mon Sep 17 00:00:00 2001
+From be40768409faab1f31e05af985b31381d95163b2 Mon Sep 17 00:00:00 2001
 From: John Garry <john.garry@huawei.com>
 Date: Fri, 28 Feb 2020 19:33:35 +0800
 Subject: [PATCH] libata: Remove extra scsi_host_put() in ata_scsi_add_hosts()
@@ -116,12 +116,13 @@ leave this to ata_devres_release().
 Fixes: f31871951b38 ("libata: separate out ata_host_alloc() and ata_host_register()")
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libata-scsi.c b/drivers/ata/libata-scsi.c
-index eb2eb599e602..061eebf85e6d 100644
+index 76d0f9de767b..daa23dc2ce3f 100644
 --- a/drivers/ata/libata-scsi.c
 +++ b/drivers/ata/libata-scsi.c
-@@ -4562,22 +4562,19 @@ int ata_scsi_add_hosts(struct ata_host *host, struct scsi_host_template *sht)
+@@ -4553,22 +4553,19 @@ int ata_scsi_add_hosts(struct ata_host *host, struct scsi_host_template *sht)
  		 */
  		shost->max_host_blocked = 1;
  

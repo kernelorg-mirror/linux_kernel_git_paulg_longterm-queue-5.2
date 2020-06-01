@@ -1,4 +1,4 @@
-From b0ecf1c6c6e82da4847900fad0272abfd014666d Mon Sep 17 00:00:00 2001
+From c7ae622c07b16f401492889887eea26595ab2ca4 Mon Sep 17 00:00:00 2001
 From: Claudiu Beznea <claudiu.beznea@microchip.com>
 Date: Fri, 17 Jan 2020 13:36:46 +0200
 Subject: [PATCH] clk: at91: usb: continue if clk_hw_round_rate() return zero
@@ -23,9 +23,10 @@ cycle on SAM9X60.
 Signed-off-by: Claudiu Beznea <claudiu.beznea@microchip.com>
 Link: https://lkml.kernel.org/r/1579261009-4573-2-git-send-email-claudiu.beznea@microchip.com
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/at91/clk-usb.c b/drivers/clk/at91/clk-usb.c
-index 22aede42a336..3c0bd7e51b09 100644
+index bda92980e015..c0895c993cce 100644
 --- a/drivers/clk/at91/clk-usb.c
 +++ b/drivers/clk/at91/clk-usb.c
 @@ -75,6 +75,9 @@ static int at91sam9x5_clk_usb_determine_rate(struct clk_hw *hw,

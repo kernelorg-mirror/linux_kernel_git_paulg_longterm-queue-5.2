@@ -1,4 +1,4 @@
-From 7723f4c5ecdb8d832f049f8483beb0d1081cedf6 Mon Sep 17 00:00:00 2001
+From ac3139e60f4614ca41fd4a6277b28540f933dd5a Mon Sep 17 00:00:00 2001
 From: Stephen Boyd <swboyd@chromium.org>
 Date: Mon, 29 Jul 2019 22:38:43 -0700
 Subject: [PATCH] driver core: platform: Add an error message to
@@ -26,12 +26,13 @@ Reviewed-by: Andy Shevchenko <andy.shevchenko@gmail.com>
 Signed-off-by: Stephen Boyd <swboyd@chromium.org>
 Link: https://lore.kernel.org/r/20190730053845.126834-2-swboyd@chromium.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/platform.c b/drivers/base/platform.c
-index a174ce5ea17c..9426736551b5 100644
+index 16f49b75321a..157b18c9ab9c 100644
 --- a/drivers/base/platform.c
 +++ b/drivers/base/platform.c
-@@ -99,12 +99,7 @@ void __iomem *devm_platform_ioremap_resource(struct platform_device *pdev,
+@@ -100,12 +100,7 @@ void __iomem *devm_platform_ioremap_resource(struct platform_device *pdev,
  EXPORT_SYMBOL_GPL(devm_platform_ioremap_resource);
  #endif /* CONFIG_HAS_IOMEM */
  
@@ -45,7 +46,7 @@ index a174ce5ea17c..9426736551b5 100644
  {
  #ifdef CONFIG_SPARC
  	/* sparc does not have irqs represented as IORESOURCE_IRQ resources */
-@@ -163,6 +158,33 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
+@@ -169,6 +164,33 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
  	return -ENXIO;
  #endif
  }
@@ -79,7 +80,7 @@ index a174ce5ea17c..9426736551b5 100644
  EXPORT_SYMBOL_GPL(platform_get_irq);
  
  /**
-@@ -175,7 +197,7 @@ int platform_irq_count(struct platform_device *dev)
+@@ -204,7 +226,7 @@ int platform_irq_count(struct platform_device *dev)
  {
  	int ret, nr = 0;
  
@@ -88,7 +89,7 @@ index a174ce5ea17c..9426736551b5 100644
  		nr++;
  
  	if (ret == -EPROBE_DEFER)
-@@ -228,7 +250,11 @@ int platform_get_irq_byname(struct platform_device *dev, const char *name)
+@@ -257,7 +279,11 @@ int platform_get_irq_byname(struct platform_device *dev, const char *name)
  	}
  
  	r = platform_get_resource_byname(dev, IORESOURCE_IRQ, name);

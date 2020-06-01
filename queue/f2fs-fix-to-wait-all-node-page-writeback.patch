@@ -1,4 +1,4 @@
-From dc5a941223edd803f476a153abd950cc3a83c3e1 Mon Sep 17 00:00:00 2001
+From bfe209cac50987c36114239e699dd94fae149f0e Mon Sep 17 00:00:00 2001
 From: Chao Yu <yuchao0@huawei.com>
 Date: Fri, 14 Feb 2020 17:45:12 +0800
 Subject: [PATCH] f2fs: fix to wait all node page writeback
@@ -22,12 +22,13 @@ writeback, fix it.
 Fixes: 50fa53eccf9f ("f2fs: fix to avoid broken of dnode block list")
 Signed-off-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/node.c b/fs/f2fs/node.c
-index 9d02cdcdbb07..e58c4c628834 100644
+index ad024b7b1d43..e1e035db99b3 100644
 --- a/fs/f2fs/node.c
 +++ b/fs/f2fs/node.c
-@@ -1562,15 +1562,16 @@ static int __write_node_page(struct page *page, bool atomic, bool *submitted,
+@@ -1565,15 +1565,16 @@ static int __write_node_page(struct page *page, bool atomic, bool *submitted,
  	if (atomic && !test_opt(sbi, NOBARRIER))
  		fio.op_flags |= REQ_PREFLUSH | REQ_FUA;
  

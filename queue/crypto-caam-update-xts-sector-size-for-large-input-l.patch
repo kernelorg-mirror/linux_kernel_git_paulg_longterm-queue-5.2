@@ -1,4 +1,4 @@
-From 3f142b6a7b573bde6cff926f246da05652c61eb4 Mon Sep 17 00:00:00 2001
+From f18bcb572c494fc7cbaeeed58f59fba0238afc71 Mon Sep 17 00:00:00 2001
 From: Andrei Botila <andrei.botila@nxp.com>
 Date: Fri, 28 Feb 2020 12:46:48 +0200
 Subject: [PATCH] crypto: caam - update xts sector size for large input length
@@ -20,12 +20,13 @@ Cc: <stable@vger.kernel.org> # v4.12+
 Signed-off-by: Andrei Botila <andrei.botila@nxp.com>
 Reviewed-by: Horia Geantă <horia.geanta@nxp.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/caam/caamalg_desc.c b/drivers/crypto/caam/caamalg_desc.c
-index 6171a8118b5a..d6c58184bb57 100644
+index bb47ae5dca38..2cae1824bc06 100644
 --- a/drivers/crypto/caam/caamalg_desc.c
 +++ b/drivers/crypto/caam/caamalg_desc.c
-@@ -1524,7 +1524,13 @@ EXPORT_SYMBOL(cnstr_shdsc_skcipher_decap);
+@@ -1512,7 +1512,13 @@ EXPORT_SYMBOL(cnstr_shdsc_skcipher_decap);
   */
  void cnstr_shdsc_xts_skcipher_encap(u32 * const desc, struct alginfo *cdata)
  {
@@ -40,7 +41,7 @@ index 6171a8118b5a..d6c58184bb57 100644
  	u32 *key_jump_cmd;
  
  	init_sh_desc(desc, HDR_SHARE_SERIAL | HDR_SAVECTX);
-@@ -1577,7 +1583,13 @@ EXPORT_SYMBOL(cnstr_shdsc_xts_skcipher_encap);
+@@ -1563,7 +1569,13 @@ EXPORT_SYMBOL(cnstr_shdsc_xts_skcipher_encap);
   */
  void cnstr_shdsc_xts_skcipher_decap(u32 * const desc, struct alginfo *cdata)
  {

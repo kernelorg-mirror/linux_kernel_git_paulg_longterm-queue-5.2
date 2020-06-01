@@ -1,4 +1,4 @@
-From b2a7e9735ab2864330be9d00d7f38c961c28de5d Mon Sep 17 00:00:00 2001
+From 4da0d6277fbfe80921f03df487c0f682c656e6fc Mon Sep 17 00:00:00 2001
 From: Prike Liang <Prike.Liang@amd.com>
 Date: Mon, 13 Apr 2020 21:41:14 +0800
 Subject: [PATCH] drm/amdgpu: fix the hw hang during perform system reboot and
@@ -17,12 +17,13 @@ Tested-by: Paul Menzel <pmenzel@molgen.mpg.de>
 Acked-by: Alex Deucher <alexander.deucher@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
-index 7d35b0a366a2..f84f9e35a73b 100644
+index 83fd9fb61d6a..9cf9cb820913 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
-@@ -2356,6 +2356,8 @@ static int amdgpu_device_ip_suspend_phase1(struct amdgpu_device *adev)
+@@ -2046,6 +2046,8 @@ static int amdgpu_device_ip_suspend_phase1(struct amdgpu_device *adev)
  {
  	int i, r;
  

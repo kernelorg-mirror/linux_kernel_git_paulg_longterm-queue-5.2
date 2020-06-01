@@ -1,4 +1,4 @@
-From 28936b62e71e41600bab319f262ea9f9b1027629 Mon Sep 17 00:00:00 2001
+From b21e1a91e13abaff3731c15b0cccbe392cff9e2a Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Fri, 21 Feb 2020 23:32:58 -0500
 Subject: [PATCH] ext4: fix a data race at inode->i_blocks
@@ -69,12 +69,13 @@ Link: https://lore.kernel.org/r/20200222043258.2279-1-cai@lca.pw
 Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index 416aec6d6c65..fa70ae21d032 100644
+index ac4d3c9fbd79..d863ef29e030 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -4810,7 +4810,7 @@ static int ext4_inode_blocks_set(handle_t *handle,
+@@ -5168,7 +5168,7 @@ static int ext4_inode_blocks_set(handle_t *handle,
  				struct ext4_inode_info *ei)
  {
  	struct inode *inode = &(ei->vfs_inode);

@@ -1,4 +1,4 @@
-From 536fab5bf5826404534a6c271f622ad2930d9119 Mon Sep 17 00:00:00 2001
+From 677fb9d6cce9214a86b72fc8fa798845fb932dc0 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Sat, 4 Apr 2020 14:35:17 -0700
 Subject: [PATCH] net: dsa: bcm_sf2: Do not register slave MDIO bus with OF
@@ -33,12 +33,13 @@ Fixes: 461cd1b03e32 ("net: dsa: bcm_sf2: Register our slave MDIO bus")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Reviewed-by: Vivien Didelot <vivien.didelot@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2.c b/drivers/net/dsa/bcm_sf2.c
-index affa5c6e135c..cc95adc5ab4b 100644
+index 0725e1e92177..7b84ef852b9c 100644
 --- a/drivers/net/dsa/bcm_sf2.c
 +++ b/drivers/net/dsa/bcm_sf2.c
-@@ -480,7 +480,7 @@ static int bcm_sf2_mdio_register(struct dsa_switch *ds)
+@@ -456,7 +456,7 @@ static int bcm_sf2_mdio_register(struct dsa_switch *ds)
  	priv->slave_mii_bus->parent = ds->dev->parent;
  	priv->slave_mii_bus->phy_mask = ~priv->indir_phy_mask;
  

@@ -1,4 +1,4 @@
-From c96e2b8564adfb8ac14469ebc51ddc1bfecb3ae2 Mon Sep 17 00:00:00 2001
+From 44f1f4699d1da4532c1923909e78c7c274512570 Mon Sep 17 00:00:00 2001
 From: Eric Sandeen <sandeen@redhat.com>
 Date: Wed, 18 Mar 2020 14:19:38 -0500
 Subject: [PATCH] ext4: do not commit super on read-only bdev
@@ -24,12 +24,13 @@ Signed-off-by: Eric Sandeen <sandeen@redhat.com>
 Reviewed-by: Andreas Dilger <adilger@dilger.ca>
 Link: https://lore.kernel.org/r/4b6e774d-cc00-3469-7abb-108eb151071a@sandeen.net
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index 27ab130a40d1..4d460747cca7 100644
+index 85f09bb2978b..4cce28b85f25 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -372,7 +372,8 @@ static void save_error_info(struct super_block *sb, const char *func,
+@@ -389,7 +389,8 @@ static void save_error_info(struct super_block *sb, const char *func,
  			    unsigned int line)
  {
  	__save_error_info(sb, func, line);

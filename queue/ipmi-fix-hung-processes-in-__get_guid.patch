@@ -1,4 +1,4 @@
-From 32830a0534700f86366f371b150b17f0f0d140d7 Mon Sep 17 00:00:00 2001
+From 2f8fd98bde49782ee025208a274f007d85363fb5 Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Fri, 3 Apr 2020 17:04:08 +0800
 Subject: [PATCH] ipmi: fix hung processes in __get_guid()
@@ -45,12 +45,13 @@ Cc: linux-kernel@vger.kernel.org
 Cc: stable@vger.kernel.org # 2.6.17-
 Message-Id: <20200403090408.58745-1-wenyang@linux.alibaba.com>
 Signed-off-by: Corey Minyard <cminyard@mvista.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/ipmi/ipmi_msghandler.c b/drivers/char/ipmi/ipmi_msghandler.c
-index 64ba16dcb681..c48d8f086382 100644
+index 1a53b07e8028..ba2aad18a0ae 100644
 --- a/drivers/char/ipmi/ipmi_msghandler.c
 +++ b/drivers/char/ipmi/ipmi_msghandler.c
-@@ -3193,8 +3193,8 @@ static void __get_guid(struct ipmi_smi *intf)
+@@ -3204,8 +3204,8 @@ static void __get_guid(struct ipmi_smi *intf)
  	if (rv)
  		/* Send failed, no GUID available. */
  		bmc->dyn_guid_set = 0;

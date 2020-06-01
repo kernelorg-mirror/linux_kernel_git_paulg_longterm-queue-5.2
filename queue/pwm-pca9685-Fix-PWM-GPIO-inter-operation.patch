@@ -1,4 +1,4 @@
-From 9cc5f232a4b6a0ef6e9b57876d61b88f61bdd7c2 Mon Sep 17 00:00:00 2001
+From 2f9ccaa064e17a0d3f254b2b97351380f493236a Mon Sep 17 00:00:00 2001
 From: Sven Van Asbroeck <TheSven73@gmail.com>
 Date: Wed, 1 Apr 2020 19:01:06 +0200
 Subject: [PATCH] pwm: pca9685: Fix PWM/GPIO inter-operation
@@ -41,9 +41,10 @@ Tested-by: Clemens Gruber <clemens.gruber@pqgruber.com>
 Reviewed-by: Sven Van Asbroeck <TheSven73@gmail.com> # cg's rebase
 Link: https://lore.kernel.org/lkml/20200330160238.GD2817345@ulmo/
 Signed-off-by: Thierry Reding <thierry.reding@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pwm/pwm-pca9685.c b/drivers/pwm/pwm-pca9685.c
-index 20bdc59a0cbb..76cd22bd6614 100644
+index b07bdca3d510..590375be5214 100644
 --- a/drivers/pwm/pwm-pca9685.c
 +++ b/drivers/pwm/pwm-pca9685.c
 @@ -20,6 +20,7 @@
@@ -54,7 +55,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  
  /*
   * Because the PCA9685 has only one prescaler per chip, changing the period of
-@@ -73,6 +74,7 @@ struct pca9685 {
+@@ -74,6 +75,7 @@ struct pca9685 {
  #if IS_ENABLED(CONFIG_GPIOLIB)
  	struct mutex lock;
  	struct gpio_chip gpio;
@@ -62,7 +63,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  #endif
  };
  
-@@ -82,51 +84,51 @@ static inline struct pca9685 *to_pca(struct pwm_chip *chip)
+@@ -83,51 +85,51 @@ static inline struct pca9685 *to_pca(struct pwm_chip *chip)
  }
  
  #if IS_ENABLED(CONFIG_GPIOLIB)
@@ -148,7 +149,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  }
  
  static int pca9685_pwm_gpio_get(struct gpio_chip *gpio, unsigned int offset)
-@@ -161,6 +163,7 @@ static void pca9685_pwm_gpio_free(struct gpio_chip *gpio, unsigned int offset)
+@@ -162,6 +164,7 @@ static void pca9685_pwm_gpio_free(struct gpio_chip *gpio, unsigned int offset)
  
  	pca9685_pwm_gpio_set(gpio, offset, 0);
  	pm_runtime_put(pca->chip.dev);
@@ -156,7 +157,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  }
  
  static int pca9685_pwm_gpio_get_direction(struct gpio_chip *chip,
-@@ -212,12 +215,17 @@ static int pca9685_pwm_gpio_probe(struct pca9685 *pca)
+@@ -213,12 +216,17 @@ static int pca9685_pwm_gpio_probe(struct pca9685 *pca)
  	return devm_gpiochip_add_data(dev, &pca->gpio, pca);
  }
  #else
@@ -176,7 +177,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  static inline int pca9685_pwm_gpio_probe(struct pca9685 *pca)
  {
  	return 0;
-@@ -399,7 +407,7 @@ static int pca9685_pwm_request(struct pwm_chip *chip, struct pwm_device *pwm)
+@@ -402,7 +410,7 @@ static int pca9685_pwm_request(struct pwm_chip *chip, struct pwm_device *pwm)
  {
  	struct pca9685 *pca = to_pca(chip);
  
@@ -185,7 +186,7 @@ index 20bdc59a0cbb..76cd22bd6614 100644
  		return -EBUSY;
  	pm_runtime_get_sync(chip->dev);
  
-@@ -408,8 +416,11 @@ static int pca9685_pwm_request(struct pwm_chip *chip, struct pwm_device *pwm)
+@@ -411,8 +419,11 @@ static int pca9685_pwm_request(struct pwm_chip *chip, struct pwm_device *pwm)
  
  static void pca9685_pwm_free(struct pwm_chip *chip, struct pwm_device *pwm)
  {

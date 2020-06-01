@@ -1,4 +1,4 @@
-From 1ad53d9fa3f6168ebcf48a50e08b170432da2257 Mon Sep 17 00:00:00 2001
+From 606c4677696091ccb32267b3ad3971b6233979e6 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Wed, 1 Apr 2020 21:04:23 -0700
 Subject: [PATCH] slub: improve bit diffusion for freelist ptr obfuscation
@@ -48,12 +48,13 @@ Cc: Joonsoo Kim <iamjoonsoo.kim@lge.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/202003051623.AF4F8CB@keescook
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index fc911c222b11..bc949e3428c9 100644
+index 2179d722a1c3..6fa661d13fd2 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -259,7 +259,7 @@ static inline void *freelist_ptr(const struct kmem_cache *s, void *ptr,
+@@ -261,7 +261,7 @@ static inline void *freelist_ptr(const struct kmem_cache *s, void *ptr,
  	 * freepointer to be restored incorrectly.
  	 */
  	return (void *)((unsigned long)ptr ^ s->random ^

@@ -1,4 +1,4 @@
-From 7e934cf5ace1dceeb804f7493fa28bb697ed3c52 Mon Sep 17 00:00:00 2001
+From d0c8142e01aedd25a901a18c5bb14fbf50da392c Mon Sep 17 00:00:00 2001
 From: "Matthew Wilcox (Oracle)" <willy@infradead.org>
 Date: Thu, 12 Mar 2020 17:29:11 -0400
 Subject: [PATCH] xarray: Fix early termination of xas_for_each_marked
@@ -33,12 +33,13 @@ Reported-by: Jan Kara <jack@suse.cz>
 CC: stable@vger.kernel.org
 Fixes: ef8e5717db01 ("page cache: Convert delete_batch to XArray")
 Signed-off-by: Matthew Wilcox (Oracle) <willy@infradead.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/xarray.h b/include/linux/xarray.h
-index a491653d8882..14c893433139 100644
+index 5921599b6dc4..b27ba7a0b8d7 100644
 --- a/include/linux/xarray.h
 +++ b/include/linux/xarray.h
-@@ -1648,6 +1648,7 @@ static inline void *xas_next_marked(struct xa_state *xas, unsigned long max,
+@@ -1613,6 +1613,7 @@ static inline void *xas_next_marked(struct xa_state *xas, unsigned long max,
  								xa_mark_t mark)
  {
  	struct xa_node *node = xas->xa_node;
@@ -46,7 +47,7 @@ index a491653d8882..14c893433139 100644
  	unsigned int offset;
  
  	if (unlikely(xas_not_node(node) || node->shift))
-@@ -1659,7 +1660,10 @@ static inline void *xas_next_marked(struct xa_state *xas, unsigned long max,
+@@ -1624,7 +1625,10 @@ static inline void *xas_next_marked(struct xa_state *xas, unsigned long max,
  		return NULL;
  	if (offset == XA_CHUNK_SIZE)
  		return xas_find_marked(xas, max, mark);
@@ -59,7 +60,7 @@ index a491653d8882..14c893433139 100644
  
  /*
 diff --git a/lib/xarray.c b/lib/xarray.c
-index f448bcd263ac..e9e641d3c0c3 100644
+index 05324cf571f4..08d71c7b7599 100644
 --- a/lib/xarray.c
 +++ b/lib/xarray.c
 @@ -1208,6 +1208,8 @@ void *xas_find_marked(struct xa_state *xas, unsigned long max, xa_mark_t mark)

@@ -1,4 +1,4 @@
-From a4837980fd9fa4c70a821d11831698901baef56b Mon Sep 17 00:00:00 2001
+From 0595bf2d802c9a01d10d8358e852ef0c3bab2d4b Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Mon, 6 Apr 2020 14:39:32 +0300
 Subject: [PATCH] net: revert default NAPI poll timeout to 2 jiffies
@@ -14,12 +14,13 @@ Fixes: 7acf8a1e8a28 ("Replace 2 jiffies with sysctl netdev_budget_usecs to enabl
 Reported-by: Dmitry Yakunin <zeil@yandex-team.ru>
 Signed-off-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 9c9e763bfe0e..df8097b8e286 100644
+index f9212f3b0aee..dbda20205ddb 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -4140,7 +4140,8 @@ EXPORT_SYMBOL(netdev_max_backlog);
+@@ -3953,7 +3953,8 @@ EXPORT_SYMBOL(netdev_max_backlog);
  
  int netdev_tstamp_prequeue __read_mostly = 1;
  int netdev_budget __read_mostly = 300;

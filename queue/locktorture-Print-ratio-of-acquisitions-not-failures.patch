@@ -1,4 +1,4 @@
-From 80c503e0e68fbe271680ab48f0fe29bc034b01b7 Mon Sep 17 00:00:00 2001
+From 9ae1b77f31ea2484c73e69510b1d5902ff1c6985 Mon Sep 17 00:00:00 2001
 From: "Paul E. McKenney" <paulmck@kernel.org>
 Date: Thu, 23 Jan 2020 09:19:01 -0800
 Subject: [PATCH] locktorture: Print ratio of acquisitions, not failures
@@ -23,12 +23,13 @@ Acked-by: Will Deacon <will@kernel.org>
 Cc: Davidlohr Bueso <dave@stgolabs.net>
 Cc: Josh Triplett <josh@joshtriplett.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/locking/locktorture.c b/kernel/locking/locktorture.c
-index 99475a66c94f..687c1d83dc20 100644
+index 80a463d31a8d..a9768d89e521 100644
 --- a/kernel/locking/locktorture.c
 +++ b/kernel/locking/locktorture.c
-@@ -696,10 +696,10 @@ static void __torture_print_stats(char *page,
+@@ -697,10 +697,10 @@ static void __torture_print_stats(char *page,
  		if (statp[i].n_lock_fail)
  			fail = true;
  		sum += statp[i].n_lock_acquired;

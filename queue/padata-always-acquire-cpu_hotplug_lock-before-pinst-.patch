@@ -1,4 +1,4 @@
-From 38228e8848cd7dd86ccb90406af32de0cad24be3 Mon Sep 17 00:00:00 2001
+From ccfe2fb1ed3e11b80eba9f2b0330fcecad08f295 Mon Sep 17 00:00:00 2001
 From: Daniel Jordan <daniel.m.jordan@oracle.com>
 Date: Tue, 3 Dec 2019 14:31:11 -0500
 Subject: [PATCH] padata: always acquire cpu_hotplug_lock before pinst->lock
@@ -35,12 +35,13 @@ Cc: Steffen Klassert <steffen.klassert@secunet.com>
 Cc: linux-crypto@vger.kernel.org
 Cc: linux-kernel@vger.kernel.org
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/padata.c b/kernel/padata.c
-index 1e6500d64846..f5964f015139 100644
+index 161bda8370a6..4f39a5e7a853 100644
 --- a/kernel/padata.c
 +++ b/kernel/padata.c
-@@ -643,8 +643,8 @@ int padata_set_cpumask(struct padata_instance *pinst, int cpumask_type,
+@@ -671,8 +671,8 @@ int padata_set_cpumask(struct padata_instance *pinst, int cpumask_type,
  	struct cpumask *serial_mask, *parallel_mask;
  	int err = -EINVAL;
  
@@ -50,7 +51,7 @@ index 1e6500d64846..f5964f015139 100644
  
  	switch (cpumask_type) {
  	case PADATA_CPU_PARALLEL:
-@@ -662,8 +662,8 @@ int padata_set_cpumask(struct padata_instance *pinst, int cpumask_type,
+@@ -690,8 +690,8 @@ int padata_set_cpumask(struct padata_instance *pinst, int cpumask_type,
  	err =  __padata_set_cpumasks(pinst, parallel_mask, serial_mask);
  
  out:

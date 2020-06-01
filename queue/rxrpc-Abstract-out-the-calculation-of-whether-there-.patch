@@ -1,4 +1,4 @@
-From 158fe6665389964a1de212818b4a5c52b7f7aff4 Mon Sep 17 00:00:00 2001
+From 4b3d5fa1e1d02c66d898612a84e4e9d944ef7b5c Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 13 Mar 2020 09:05:38 +0000
 Subject: [PATCH] rxrpc: Abstract out the calculation of whether there's Tx
@@ -10,9 +10,10 @@ Abstract out the calculation of there being sufficient Tx buffer space.
 This is reproduced several times in the rxrpc sendmsg code.
 
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index 813fd6888142..a13051d38097 100644
+index 959db2f16e97..5cfa0614be51 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
 @@ -18,6 +18,21 @@

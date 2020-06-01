@@ -1,4 +1,4 @@
-From 849f8583e955dbe3a1806e03ecacd5e71cce0a08 Mon Sep 17 00:00:00 2001
+From f38ebf1d0db08df6b8f06079455906aba609cbf0 Mon Sep 17 00:00:00 2001
 From: Li Bin <huawei.libin@huawei.com>
 Date: Mon, 13 Apr 2020 19:29:21 +0800
 Subject: [PATCH] scsi: sg: add sg_remove_request in sg_common_write
@@ -13,12 +13,13 @@ Fixes: f930c7043663 ("scsi: sg: only check for dxfer_len greater than 256M")
 Acked-by: Douglas Gilbert <dgilbert@interlog.com>
 Signed-off-by: Li Bin <huawei.libin@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/sg.c b/drivers/scsi/sg.c
-index 4e6af592f018..9c0ee192f0f9 100644
+index d586d5943747..9c6bf13daaee 100644
 --- a/drivers/scsi/sg.c
 +++ b/drivers/scsi/sg.c
-@@ -793,8 +793,10 @@ sg_common_write(Sg_fd * sfp, Sg_request * srp,
+@@ -805,8 +805,10 @@ sg_common_write(Sg_fd * sfp, Sg_request * srp,
  			"sg_common_write:  scsi opcode=0x%02x, cmd_size=%d\n",
  			(int) cmnd[0], (int) hp->cmd_len));
  

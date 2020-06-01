@@ -1,4 +1,4 @@
-From 2f95fa5c955d0a9987ffdc3a095e2f4e62c5f2a9 Mon Sep 17 00:00:00 2001
+From 3d7ce57529ac9614a7e70e273fd75219df5e7762 Mon Sep 17 00:00:00 2001
 From: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Date: Thu, 19 Mar 2020 19:18:13 +0800
 Subject: [PATCH] block, bfq: fix use-after-free in bfq_idle_slice_timer_body
@@ -121,12 +121,13 @@ Reported-by: Wang Wang <wangwang2@huawei.com>
 Signed-off-by: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Signed-off-by: Feilong Lin <linfeilong@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-iosched.c b/block/bfq-iosched.c
-index 8c436abfaf14..4a44c7f19435 100644
+index 2e5ec2684332..cb2f2249fb61 100644
 --- a/block/bfq-iosched.c
 +++ b/block/bfq-iosched.c
-@@ -6215,20 +6215,28 @@ static struct bfq_queue *bfq_init_rq(struct request *rq)
+@@ -5776,20 +5776,28 @@ static struct bfq_queue *bfq_init_rq(struct request *rq)
  	return bfqq;
  }
  
@@ -158,7 +159,7 @@ index 8c436abfaf14..4a44c7f19435 100644
  	if (bfq_bfqq_budget_timeout(bfqq))
  		/*
  		 * Also here the queue can be safely expired
-@@ -6273,7 +6281,7 @@ static enum hrtimer_restart bfq_idle_slice_timer(struct hrtimer *timer)
+@@ -5834,7 +5842,7 @@ static enum hrtimer_restart bfq_idle_slice_timer(struct hrtimer *timer)
  	 * early.
  	 */
  	if (bfqq)

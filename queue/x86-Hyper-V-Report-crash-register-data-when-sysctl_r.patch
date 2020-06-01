@@ -1,4 +1,4 @@
-From 040026df7088c56ccbad28f7042308f67bde63df Mon Sep 17 00:00:00 2001
+From 42232ef9ea1b992e4eb30e8d1be18c4a184a4214 Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Mon, 6 Apr 2020 08:53:30 -0700
 Subject: [PATCH] x86/Hyper-V: Report crash register data when
@@ -15,12 +15,13 @@ Reviewed-by: Michael Kelley <mikelley@microsoft.com>
 Signed-off-by: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Link: https://lore.kernel.org/r/20200406155331.2105-6-Tianyu.Lan@microsoft.com
 Signed-off-by: Wei Liu <wei.liu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 333dad39b1c1..172ceae69abb 100644
+index f7f080bbb3db..3406d6e9b125 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
-@@ -48,6 +48,18 @@ static int hyperv_cpuhp_online;
+@@ -45,6 +45,18 @@ static int hyperv_cpuhp_online;
  
  static void *hv_panic_page;
  
@@ -39,7 +40,7 @@ index 333dad39b1c1..172ceae69abb 100644
  static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
  			      void *args)
  {
-@@ -61,7 +73,7 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
+@@ -58,7 +70,7 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
  	 * the notification here.
  	 */
  	if (ms_hyperv.misc_features & HV_FEATURE_GUEST_CRASH_MSR_AVAILABLE
@@ -48,7 +49,7 @@ index 333dad39b1c1..172ceae69abb 100644
  		regs = current_pt_regs();
  		hyperv_report_panic(regs, val);
  	}
-@@ -79,7 +91,7 @@ static int hyperv_die_event(struct notifier_block *nb, unsigned long val,
+@@ -76,7 +88,7 @@ static int hyperv_die_event(struct notifier_block *nb, unsigned long val,
  	 * doing hyperv_report_panic_msg() later with kmsg data, don't do
  	 * the notification here.
  	 */
@@ -57,7 +58,7 @@ index 333dad39b1c1..172ceae69abb 100644
  		hyperv_report_panic(regs, val);
  	return NOTIFY_DONE;
  }
-@@ -1268,13 +1280,6 @@ static void vmbus_isr(void)
+@@ -1184,13 +1196,6 @@ static void vmbus_isr(void)
  }
  
  /*

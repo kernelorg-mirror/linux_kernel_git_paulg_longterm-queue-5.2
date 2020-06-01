@@ -1,4 +1,4 @@
-From 87f2d1c662fa1761359fdf558246f97e484d177a Mon Sep 17 00:00:00 2001
+From 0be7e133bf17430e6ceaf46f5f420121df69b999 Mon Sep 17 00:00:00 2001
 From: Alexander Sverdlin <alexander.sverdlin@nokia.com>
 Date: Fri, 6 Mar 2020 18:47:20 +0100
 Subject: [PATCH] genirq/irqdomain: Check pointer in
@@ -27,12 +27,13 @@ Code: bad PC value
 Signed-off-by: Alexander Sverdlin <alexander.sverdlin@nokia.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20200306174720.82604-1-alexander.sverdlin@nokia.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/irq/irqdomain.c b/kernel/irq/irqdomain.c
-index fdfc2132d2a9..35b8d97c3a1d 100644
+index 4e0801c020c9..ee549d1007a4 100644
 --- a/kernel/irq/irqdomain.c
 +++ b/kernel/irq/irqdomain.c
-@@ -1310,6 +1310,11 @@ int irq_domain_alloc_irqs_hierarchy(struct irq_domain *domain,
+@@ -1291,6 +1291,11 @@ int irq_domain_alloc_irqs_hierarchy(struct irq_domain *domain,
  				    unsigned int irq_base,
  				    unsigned int nr_irqs, void *arg)
  {
@@ -44,7 +45,7 @@ index fdfc2132d2a9..35b8d97c3a1d 100644
  	return domain->ops->alloc(domain, irq_base, nr_irqs, arg);
  }
  
-@@ -1347,11 +1352,6 @@ int __irq_domain_alloc_irqs(struct irq_domain *domain, int irq_base,
+@@ -1328,11 +1333,6 @@ int __irq_domain_alloc_irqs(struct irq_domain *domain, int irq_base,
  			return -EINVAL;
  	}
  

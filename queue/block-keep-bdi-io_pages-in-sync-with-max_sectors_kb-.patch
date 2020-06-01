@@ -1,4 +1,4 @@
-From e74d93e96d721c4297f2a900ad0191890d2fc2b0 Mon Sep 17 00:00:00 2001
+From 76598d66ce3b0ffe431a312346706b1d8138286a Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Fri, 28 Feb 2020 17:51:48 +0300
 Subject: [PATCH] block: keep bdi->io_pages in sync with max_sectors_kb for
@@ -23,12 +23,13 @@ Reviewed-by: Paul Menzel <pmenzel@molgen.mpg.de>
 Reviewed-by: Bob Liu <bob.liu@oracle.com>
 Signed-off-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-settings.c b/block/blk-settings.c
-index c8eda2e7b91e..be1dca0103a4 100644
+index db7d01fd921b..2790f5365523 100644
 --- a/block/blk-settings.c
 +++ b/block/blk-settings.c
-@@ -664,6 +664,9 @@ void disk_stack_limits(struct gendisk *disk, struct block_device *bdev,
+@@ -663,6 +663,9 @@ void disk_stack_limits(struct gendisk *disk, struct block_device *bdev,
  		printk(KERN_NOTICE "%s: Warning: Device %s is misaligned\n",
  		       top, bottom);
  	}

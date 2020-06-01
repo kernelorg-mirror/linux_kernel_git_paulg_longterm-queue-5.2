@@ -1,4 +1,4 @@
-From 783fda856e1034dee90a873f7654c418212d12d7 Mon Sep 17 00:00:00 2001
+From 3f36da61fc5c2a34861ce7055fec239466d32077 Mon Sep 17 00:00:00 2001
 From: Changwei Ge <chge@linux.alibaba.com>
 Date: Fri, 10 Apr 2020 14:32:38 -0700
 Subject: [PATCH] ocfs2: no need try to truncate file beyond i_size
@@ -36,12 +36,13 @@ Cc: Jun Piao <piaojun@huawei.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200407082754.17565-1-chge@linux.alibaba.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/alloc.c b/fs/ocfs2/alloc.c
-index 65b3abbcce4e..2f834add165b 100644
+index d1348fc4ca6d..6984ec05d8d5 100644
 --- a/fs/ocfs2/alloc.c
 +++ b/fs/ocfs2/alloc.c
-@@ -7402,6 +7402,10 @@ int ocfs2_truncate_inline(struct inode *inode, struct buffer_head *di_bh,
+@@ -7385,6 +7385,10 @@ int ocfs2_truncate_inline(struct inode *inode, struct buffer_head *di_bh,
  	struct ocfs2_dinode *di = (struct ocfs2_dinode *)di_bh->b_data;
  	struct ocfs2_inline_data *idata = &di->id2.i_data;
  

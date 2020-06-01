@@ -1,4 +1,4 @@
-From 2420a0b1798d7a78d1f9b395f09f3c80d92cc588 Mon Sep 17 00:00:00 2001
+From ad2fc68b109f84d98b0c0f43cb4cffc8da82982b Mon Sep 17 00:00:00 2001
 From: Daniel Drake <drake@endlessm.com>
 Date: Thu, 9 May 2019 13:54:17 +0800
 Subject: [PATCH] x86/tsc: Set LAPIC timer period to crystal clock frequency
@@ -38,12 +38,13 @@ Link: http://lkml.kernel.org/r/20190509055417.13152-3-drake@endlessm.com
 Link: https://lkml.kernel.org/r/20190419083533.32388-1-drake@endlessm.com
 Link: https://lkml.kernel.org/r/alpine.DEB.2.21.1904031206440.1967@nanos.tec.linutronix.de
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/tsc.c b/arch/x86/kernel/tsc.c
-index 6e6d933fb99c..8f47c4862c56 100644
+index c42baeaf8100..f30730621c8a 100644
 --- a/arch/x86/kernel/tsc.c
 +++ b/arch/x86/kernel/tsc.c
-@@ -671,6 +671,16 @@ unsigned long native_calibrate_tsc(void)
+@@ -665,6 +665,16 @@ unsigned long native_calibrate_tsc(void)
  	if (boot_cpu_data.x86_model == INTEL_FAM6_ATOM_GOLDMONT)
  		setup_force_cpu_cap(X86_FEATURE_TSC_RELIABLE);
  

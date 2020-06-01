@@ -1,4 +1,4 @@
-From 1edaa447d958bec24c6a79685a5790d98976fd16 Mon Sep 17 00:00:00 2001
+From 2f47be3577a41aacb42cee2763c89804be906cee Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Fri, 27 Mar 2020 07:22:36 -0400
 Subject: [PATCH] dm writecache: add cond_resched to avoid CPU hangs
@@ -12,12 +12,13 @@ to avoid warnings that the CPU is stuck.
 Cc: stable@vger.kernel.org # v4.18+
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-writecache.c b/drivers/md/dm-writecache.c
-index e274e5a4d425..114927da9cc9 100644
+index 80fb617748b0..b3a7dcee732b 100644
 --- a/drivers/md/dm-writecache.c
 +++ b/drivers/md/dm-writecache.c
-@@ -925,6 +925,7 @@ static int writecache_alloc_entries(struct dm_writecache *wc)
+@@ -873,6 +873,7 @@ static int writecache_alloc_entries(struct dm_writecache *wc)
  		struct wc_entry *e = &wc->entries[b];
  		e->index = b;
  		e->write_in_progress = false;
@@ -25,7 +26,7 @@ index e274e5a4d425..114927da9cc9 100644
  	}
  
  	return 0;
-@@ -979,6 +980,7 @@ static void writecache_resume(struct dm_target *ti)
+@@ -927,6 +928,7 @@ static void writecache_resume(struct dm_target *ti)
  			e->original_sector = le64_to_cpu(wme.original_sector);
  			e->seq_count = le64_to_cpu(wme.seq_count);
  		}
@@ -33,7 +34,7 @@ index e274e5a4d425..114927da9cc9 100644
  	}
  #endif
  	for (b = 0; b < wc->n_blocks; b++) {
-@@ -1886,8 +1888,10 @@ static int init_memory(struct dm_writecache *wc)
+@@ -1758,8 +1760,10 @@ static int init_memory(struct dm_writecache *wc)
  	pmem_assign(sb(wc)->n_blocks, cpu_to_le64(wc->n_blocks));
  	pmem_assign(sb(wc)->seq_count, cpu_to_le64(0));
  

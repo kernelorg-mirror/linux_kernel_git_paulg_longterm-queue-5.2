@@ -1,4 +1,4 @@
-From d4a8e98621543d5798421eed177978bf2b3cdd11 Mon Sep 17 00:00:00 2001
+From 3f2fd4a07a0d04d3da671a21045afecf8e102a4c Mon Sep 17 00:00:00 2001
 From: Daniel Axtens <dja@axtens.net>
 Date: Fri, 20 Mar 2020 14:21:15 +1100
 Subject: [PATCH] powerpc/64: Setup a paca before parsing device tree etc.
@@ -44,9 +44,10 @@ Signed-off-by: Daniel Axtens <dja@axtens.net>
 [mpe: Reword comments & change log a bit to mention stack protector]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200320032116.1024773-1-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/dt_cpu_ftrs.c b/arch/powerpc/kernel/dt_cpu_ftrs.c
-index 182b4047c1ef..36bc0d5c4f3a 100644
+index 864cc55fa03c..16cafdd40e7c 100644
 --- a/arch/powerpc/kernel/dt_cpu_ftrs.c
 +++ b/arch/powerpc/kernel/dt_cpu_ftrs.c
 @@ -139,7 +139,6 @@ static void __init cpufeatures_setup_cpu(void)
@@ -58,10 +59,10 @@ index 182b4047c1ef..36bc0d5c4f3a 100644
  		mtspr(SPRN_HFSCR, 0);
  	}
 diff --git a/arch/powerpc/kernel/paca.c b/arch/powerpc/kernel/paca.c
-index 949eceb254d8..0ee6308541b1 100644
+index e3ad8aa4730d..93203f87e44a 100644
 --- a/arch/powerpc/kernel/paca.c
 +++ b/arch/powerpc/kernel/paca.c
-@@ -214,11 +214,15 @@ void setup_paca(struct paca_struct *new_paca)
+@@ -172,11 +172,15 @@ void setup_paca(struct paca_struct *new_paca)
  	/* On Book3E, initialize the TLB miss exception frames */
  	mtspr(SPRN_SPRG_TLB_EXFRAME, local_paca->extlb);
  #else
@@ -81,10 +82,10 @@ index 949eceb254d8..0ee6308541b1 100644
  #endif
  	mtspr(SPRN_SPRG_PACA, local_paca);
 diff --git a/arch/powerpc/kernel/setup_64.c b/arch/powerpc/kernel/setup_64.c
-index e05e6dd67ae6..17886d147dd0 100644
+index 44b4c432a273..dcbb4f8a1476 100644
 --- a/arch/powerpc/kernel/setup_64.c
 +++ b/arch/powerpc/kernel/setup_64.c
-@@ -285,18 +285,36 @@ void __init early_setup(unsigned long dt_ptr)
+@@ -290,18 +290,36 @@ void __init early_setup(unsigned long dt_ptr)
  
  	/* -------- printk is _NOT_ safe to use here ! ------- */
  

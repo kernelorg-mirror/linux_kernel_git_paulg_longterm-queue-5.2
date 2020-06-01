@@ -1,4 +1,4 @@
-From 6b40bec3b13278d21fa6c1ae7a0bdf2e550eed5f Mon Sep 17 00:00:00 2001
+From 897e6624d2be682ec4b15e8f99e39b29fc1986ca Mon Sep 17 00:00:00 2001
 From: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Date: Tue, 11 Feb 2020 11:10:04 +0100
 Subject: [PATCH] md: check arrays is suspended in mddev_detach before call
@@ -41,12 +41,13 @@ And it also causes calltrace as follows in [1].
 
 Signed-off-by: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/md.c b/drivers/md/md.c
-index 469f551863be..0b30ada971c1 100644
+index dc44de8f228a..c03b36d8fd69 100644
 --- a/drivers/md/md.c
 +++ b/drivers/md/md.c
-@@ -6184,7 +6184,7 @@ EXPORT_SYMBOL_GPL(md_stop_writes);
+@@ -5891,7 +5891,7 @@ EXPORT_SYMBOL_GPL(md_stop_writes);
  static void mddev_detach(struct mddev *mddev)
  {
  	md_bitmap_wait_behind_writes(mddev);

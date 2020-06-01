@@ -1,4 +1,4 @@
-From b3fb36ed694b05738d45218ea72cf7feb10ce2b1 Mon Sep 17 00:00:00 2001
+From 4b639acb3506486f61f63e770b63363a443d4897 Mon Sep 17 00:00:00 2001
 From: Frank Rowand <frank.rowand@sony.com>
 Date: Thu, 16 Apr 2020 16:42:46 -0500
 Subject: [PATCH] of: unittest: kmemleak on changeset destroy
@@ -17,12 +17,13 @@ Fixes: 201c910bd689 ("of: Transactional DT support.")
 Reported-by: Erhard F. <erhard_f@mailbox.org>
 Signed-off-by: Frank Rowand <frank.rowand@sony.com>
 Signed-off-by: Rob Herring <robh@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/of/unittest.c b/drivers/of/unittest.c
-index 7e27670c3616..20ff2dfc3143 100644
+index 4c019e264e21..d99426f699ef 100644
 --- a/drivers/of/unittest.c
 +++ b/drivers/of/unittest.c
-@@ -861,6 +861,10 @@ static void __init of_unittest_changeset(void)
+@@ -776,6 +776,10 @@ static void __init of_unittest_changeset(void)
  	unittest(!of_changeset_revert(&chgset), "revert failed\n");
  
  	of_changeset_destroy(&chgset);

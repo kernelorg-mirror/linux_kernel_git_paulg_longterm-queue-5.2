@@ -1,4 +1,4 @@
-From b645ad39d56846618704e463b24bb994c9585c7f Mon Sep 17 00:00:00 2001
+From e6079208494ce7a02d5d8a3a3c708b44ed0f7629 Mon Sep 17 00:00:00 2001
 From: Frieder Schrempf <frieder.schrempf@kontron.de>
 Date: Tue, 18 Feb 2020 10:05:35 +0000
 Subject: [PATCH] mtd: spinand: Do not erase the block before writing a bad
@@ -22,12 +22,13 @@ Signed-off-by: Frieder Schrempf <frieder.schrempf@kontron.de>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200218100432.32433-4-frieder.schrempf@kontron.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/spi/core.c b/drivers/mtd/nand/spi/core.c
-index ee1eea857367..b6bb358b96ce 100644
+index 0c88cc49b8c1..5a9d5d423dd8 100644
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -615,7 +615,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
+@@ -612,7 +612,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
  	};
  	int ret;
  
@@ -35,7 +36,7 @@ index ee1eea857367..b6bb358b96ce 100644
  	ret = spinand_select_target(spinand, pos->target);
  	if (ret)
  		return ret;
-@@ -624,8 +623,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
+@@ -621,8 +620,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
  	if (ret)
  		return ret;
  

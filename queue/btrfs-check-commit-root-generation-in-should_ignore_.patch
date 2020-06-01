@@ -1,4 +1,4 @@
-From 4d4225fc228e46948486d8b8207955f0c031b92e Mon Sep 17 00:00:00 2001
+From 1ffe9898097f89f7083be472a0601b67b9eabd3b Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Thu, 2 Apr 2020 15:51:18 -0400
 Subject: [PATCH] btrfs: check commit root generation in should_ignore_root
@@ -31,12 +31,13 @@ CC: stable@vger.kernel.org # 4.9+
 Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index f65595602aa8..7e362a6935fd 100644
+index f3876884e714..b2446101d5f0 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -611,8 +611,8 @@ static int should_ignore_root(struct btrfs_root *root)
+@@ -527,8 +527,8 @@ static int should_ignore_root(struct btrfs_root *root)
  	if (!reloc_root)
  		return 0;
  

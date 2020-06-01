@@ -1,4 +1,4 @@
-From 696ac2e3bf267f5a2b2ed7d34e64131f2287d0ad Mon Sep 17 00:00:00 2001
+From 63fc1af740678a4c6e768ca7b3404cf359218021 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Fri, 3 Apr 2020 10:03:45 -0400
 Subject: [PATCH] x86: ACPI: fix CPU hotplug deadlock
@@ -104,12 +104,13 @@ Signed-off-by: Qian Cai <cai@lca.pw>
 Tested-by: Borislav Petkov <bp@suse.de>
 [ rjw: Subject ]
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/acpi/cstate.c b/arch/x86/kernel/acpi/cstate.c
-index caf2edccbad2..49ae4e1ac9cd 100644
+index a5e5484988fd..a5d650a15d55 100644
 --- a/arch/x86/kernel/acpi/cstate.c
 +++ b/arch/x86/kernel/acpi/cstate.c
-@@ -161,7 +161,8 @@ int acpi_processor_ffh_cstate_probe(unsigned int cpu,
+@@ -146,7 +146,8 @@ int acpi_processor_ffh_cstate_probe(unsigned int cpu,
  
  	/* Make sure we are running on right CPU */
  
@@ -138,10 +139,10 @@ index 532a1ae3595a..a0bd56ece3ff 100644
  {
  	if (!pr)
 diff --git a/include/acpi/processor.h b/include/acpi/processor.h
-index 47805172e73d..683e124ad517 100644
+index 1194a4c78d55..5b9eab15a1e6 100644
 --- a/include/acpi/processor.h
 +++ b/include/acpi/processor.h
-@@ -297,6 +297,14 @@ static inline void acpi_processor_ffh_cstate_enter(struct acpi_processor_cx
+@@ -293,6 +293,14 @@ static inline void acpi_processor_ffh_cstate_enter(struct acpi_processor_cx
  }
  #endif
  

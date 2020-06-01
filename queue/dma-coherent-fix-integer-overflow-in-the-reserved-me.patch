@@ -1,4 +1,4 @@
-From 286c21de32b904131f8cf6a36ce40b8b0c9c5da3 Mon Sep 17 00:00:00 2001
+From f95dca6c6b4292065a81946071f5ca02f4aba058 Mon Sep 17 00:00:00 2001
 From: Kevin Grandemange <kevin.grandemange@allegrodvt.com>
 Date: Thu, 12 Mar 2020 15:41:45 +0000
 Subject: [PATCH] dma-coherent: fix integer overflow in the reserved-memory dma
@@ -25,12 +25,13 @@ reserved-memory {
 
 Signed-off-by: Kevin Grandemange <kevin.grandemange@allegrodvt.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/dma/coherent.c b/kernel/dma/coherent.c
-index 551b0eb7028a..2a0c4985f38e 100644
+index 99b21efe2649..3fe6e0119ee6 100644
 --- a/kernel/dma/coherent.c
 +++ b/kernel/dma/coherent.c
-@@ -134,7 +134,7 @@ static void *__dma_alloc_from_coherent(struct device *dev,
+@@ -146,7 +146,7 @@ static void *__dma_alloc_from_coherent(struct device *dev,
  
  	spin_lock_irqsave(&mem->spinlock, flags);
  
@@ -39,7 +40,7 @@ index 551b0eb7028a..2a0c4985f38e 100644
  		goto err;
  
  	pageno = bitmap_find_free_region(mem->bitmap, mem->size, order);
-@@ -144,8 +144,9 @@ static void *__dma_alloc_from_coherent(struct device *dev,
+@@ -156,8 +156,9 @@ static void *__dma_alloc_from_coherent(struct device *dev,
  	/*
  	 * Memory was found in the coherent area.
  	 */
@@ -51,7 +52,7 @@ index 551b0eb7028a..2a0c4985f38e 100644
  	spin_unlock_irqrestore(&mem->spinlock, flags);
  	memset(ret, 0, size);
  	return ret;
-@@ -194,7 +195,7 @@ static int __dma_release_from_coherent(struct dma_coherent_mem *mem,
+@@ -206,7 +207,7 @@ static int __dma_release_from_coherent(struct dma_coherent_mem *mem,
  				       int order, void *vaddr)
  {
  	if (mem && vaddr >= mem->virt_base && vaddr <
@@ -60,7 +61,7 @@ index 551b0eb7028a..2a0c4985f38e 100644
  		int page = (vaddr - mem->virt_base) >> PAGE_SHIFT;
  		unsigned long flags;
  
-@@ -238,10 +239,10 @@ static int __dma_mmap_from_coherent(struct dma_coherent_mem *mem,
+@@ -250,10 +251,10 @@ static int __dma_mmap_from_coherent(struct dma_coherent_mem *mem,
  		struct vm_area_struct *vma, void *vaddr, size_t size, int *ret)
  {
  	if (mem && vaddr >= mem->virt_base && vaddr + size <=

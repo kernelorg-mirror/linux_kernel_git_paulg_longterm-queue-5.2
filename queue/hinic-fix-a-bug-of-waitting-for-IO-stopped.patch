@@ -1,4 +1,4 @@
-From 96758117dc528e6d84bd23d205e8cf7f31eda029 Mon Sep 17 00:00:00 2001
+From d9d500b6c0ef17a0a4462a517cdd4eb1cc9bb404 Mon Sep 17 00:00:00 2001
 From: Luo bin <luobin9@huawei.com>
 Date: Fri, 20 Mar 2020 23:13:16 +0000
 Subject: [PATCH] hinic: fix a bug of waitting for IO stopped
@@ -11,12 +11,13 @@ freeing resources
 
 Signed-off-by: Luo bin <luobin9@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
-index 79b3d53f2fbf..c7c75b772a86 100644
+index 813f48dede92..e69178694f28 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_hw_dev.c
-@@ -360,50 +360,6 @@ static int wait_for_db_state(struct hinic_hwdev *hwdev)
+@@ -361,50 +361,6 @@ static int wait_for_db_state(struct hinic_hwdev *hwdev)
  	return -EFAULT;
  }
  
@@ -67,7 +68,7 @@ index 79b3d53f2fbf..c7c75b772a86 100644
  /**
   * clear_io_resource - set the IO resources as not active in the NIC
   * @hwdev: the NIC HW device
-@@ -423,11 +379,8 @@ static int clear_io_resources(struct hinic_hwdev *hwdev)
+@@ -424,11 +380,8 @@ static int clear_io_resources(struct hinic_hwdev *hwdev)
  		return -EINVAL;
  	}
  

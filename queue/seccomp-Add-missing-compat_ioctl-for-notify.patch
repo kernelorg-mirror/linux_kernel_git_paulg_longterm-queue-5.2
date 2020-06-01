@@ -1,4 +1,4 @@
-From 3db81afd99494a33f1c3839103f0429c8f30cb9d Mon Sep 17 00:00:00 2001
+From 21d9ddc99511bb0c9022cd1d531bacb157c4e0b6 Mon Sep 17 00:00:00 2001
 From: Sven Schnelle <svens@linux.ibm.com>
 Date: Tue, 10 Mar 2020 13:33:32 +0100
 Subject: [PATCH] seccomp: Add missing compat_ioctl for notify
@@ -14,12 +14,13 @@ Fixes: 6a21cc50f0c7 ("seccomp: add a return code to trap to userspace")
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200310123332.42255-1-svens@linux.ibm.com
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/seccomp.c b/kernel/seccomp.c
-index 29022c1bbe18..ec5c606bc3a1 100644
+index 811b4a86cdf6..733f7524a2c3 100644
 --- a/kernel/seccomp.c
 +++ b/kernel/seccomp.c
-@@ -1225,6 +1225,7 @@ static const struct file_operations seccomp_notify_ops = {
+@@ -1198,6 +1198,7 @@ static const struct file_operations seccomp_notify_ops = {
  	.poll = seccomp_notify_poll,
  	.release = seccomp_notify_release,
  	.unlocked_ioctl = seccomp_notify_ioctl,

@@ -1,4 +1,4 @@
-From 4d38a87fbb77fb9ff2ff4e914162a8ae6453eff5 Mon Sep 17 00:00:00 2001
+From 6ee39a7dd280cf282441c6a82189730fbf053454 Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Sat, 21 Mar 2020 10:45:21 +0100
 Subject: [PATCH] block, bfq: invoke flush_idle_tree after
@@ -20,12 +20,13 @@ bfq_flush_idle_tree() and bfq_reparent_active_queues().
 Tested-by: cki-project@redhat.com
 Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index efb89db7ba24..68882b9b8f11 100644
+index 6df4cb195ed4..52c2ab6c9d14 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -894,13 +894,6 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
+@@ -800,13 +800,6 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
  		st = bfqg->sched_data.service_tree + i;
  
  		/*
@@ -39,7 +40,7 @@ index efb89db7ba24..68882b9b8f11 100644
  		 * It may happen that some queues are still active
  		 * (busy) upon group destruction (if the corresponding
  		 * processes have been forced to terminate). We move
-@@ -913,6 +906,19 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
+@@ -819,6 +812,19 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
  		 * scheduler has taken no reference.
  		 */
  		bfq_reparent_active_queues(bfqd, bfqg, st, i);

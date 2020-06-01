@@ -1,4 +1,4 @@
-From 6db73f17c5f155dbcfd5e48e621c706270b84df0 Mon Sep 17 00:00:00 2001
+From c828ace6ee38def7bc8f074fc89b297141cf2c89 Mon Sep 17 00:00:00 2001
 From: Thomas Hellstrom <thellstrom@vmware.com>
 Date: Wed, 4 Mar 2020 12:45:26 +0100
 Subject: [PATCH] x86: Don't let pgprot_modify() change the page encryption bit
@@ -21,12 +21,13 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Reviewed-by: Dave Hansen <dave.hansen@linux.intel.com>
 Acked-by: Tom Lendacky <thomas.lendacky@amd.com>
 Link: https://lkml.kernel.org/r/20200304114527.3636-2-thomas_os@shipmail.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/pgtable.h b/arch/x86/include/asm/pgtable.h
-index 7e118660bbd9..64a03f226ab7 100644
+index 5e0509b41986..64cc0a584ab8 100644
 --- a/arch/x86/include/asm/pgtable.h
 +++ b/arch/x86/include/asm/pgtable.h
-@@ -627,12 +627,15 @@ static inline pmd_t pmd_modify(pmd_t pmd, pgprot_t newprot)
+@@ -624,12 +624,15 @@ static inline pmd_t pmd_modify(pmd_t pmd, pgprot_t newprot)
  	return __pmd(val);
  }
  
@@ -45,10 +46,10 @@ index 7e118660bbd9..64a03f226ab7 100644
  }
  
 diff --git a/arch/x86/include/asm/pgtable_types.h b/arch/x86/include/asm/pgtable_types.h
-index 0239998d8cdc..65c2ecd730c5 100644
+index d6ff0bbdb394..9484b06291ec 100644
 --- a/arch/x86/include/asm/pgtable_types.h
 +++ b/arch/x86/include/asm/pgtable_types.h
-@@ -118,7 +118,7 @@
+@@ -124,7 +124,7 @@
   */
  #define _PAGE_CHG_MASK	(PTE_PFN_MASK | _PAGE_PCD | _PAGE_PWT |		\
  			 _PAGE_SPECIAL | _PAGE_ACCESSED | _PAGE_DIRTY |	\

@@ -1,4 +1,4 @@
-From f1a64f56663e9d03e509439016dcbddd0166b2da Mon Sep 17 00:00:00 2001
+From 51e6ed60492f730124786cbb3c0f8d88bd638c3c Mon Sep 17 00:00:00 2001
 From: Dongchun Zhu <dongchun.zhu@mediatek.com>
 Date: Wed, 11 Mar 2020 11:47:28 +0100
 Subject: [PATCH] media: i2c: ov5695: Fix power on and off sequences
@@ -30,12 +30,13 @@ Signed-off-by: Dongchun Zhu <dongchun.zhu@mediatek.com>
 Signed-off-by: Tomasz Figa <tfiga@chromium.org>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/ov5695.c b/drivers/media/i2c/ov5695.c
-index d6cd15bb699a..cc678d9d2e0d 100644
+index 5d107c53364d..be242bb8fefc 100644
 --- a/drivers/media/i2c/ov5695.c
 +++ b/drivers/media/i2c/ov5695.c
-@@ -971,16 +971,9 @@ static int ov5695_s_stream(struct v4l2_subdev *sd, int on)
+@@ -974,16 +974,9 @@ static int ov5695_s_stream(struct v4l2_subdev *sd, int on)
  	return ret;
  }
  
@@ -53,7 +54,7 @@ index d6cd15bb699a..cc678d9d2e0d 100644
  	struct device *dev = &ov5695->client->dev;
  
  	ret = clk_prepare_enable(ov5695->xvclk);
-@@ -991,21 +984,28 @@ static int __ov5695_power_on(struct ov5695 *ov5695)
+@@ -994,21 +987,28 @@ static int __ov5695_power_on(struct ov5695 *ov5695)
  
  	gpiod_set_value_cansleep(ov5695->reset_gpio, 1);
  
@@ -90,7 +91,7 @@ index d6cd15bb699a..cc678d9d2e0d 100644
  	clk_disable_unprepare(ov5695->xvclk);
  
  	return ret;
-@@ -1013,9 +1013,22 @@ static int __ov5695_power_on(struct ov5695 *ov5695)
+@@ -1016,9 +1016,22 @@ static int __ov5695_power_on(struct ov5695 *ov5695)
  
  static void __ov5695_power_off(struct ov5695 *ov5695)
  {
@@ -114,7 +115,7 @@ index d6cd15bb699a..cc678d9d2e0d 100644
  }
  
  static int __maybe_unused ov5695_runtime_resume(struct device *dev)
-@@ -1285,7 +1298,7 @@ static int ov5695_probe(struct i2c_client *client,
+@@ -1288,7 +1301,7 @@ static int ov5695_probe(struct i2c_client *client,
  	if (clk_get_rate(ov5695->xvclk) != OV5695_XVCLK_FREQ)
  		dev_warn(dev, "xvclk mismatched, modes are based on 24MHz\n");
  

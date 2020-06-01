@@ -1,4 +1,4 @@
-From e42b0c24389d5a1602e77db4f6def0d5a19e3e43 Mon Sep 17 00:00:00 2001
+From 6d28120c50699cf55dff35451c93dfa0fa244d5b Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Wed, 26 Feb 2020 16:21:21 +0300
 Subject: [PATCH] watchdog: iTCO_wdt: Make ICH_RES_IO_SMI optional
@@ -13,12 +13,13 @@ so that ICH_RES_IO_SMI is optional if the two conditions are not met.
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Reviewed-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/iTCO_wdt.c b/drivers/watchdog/iTCO_wdt.c
-index 156360e37714..e707c4797f76 100644
+index 89cea6ce9a08..d21e9761e4ac 100644
 --- a/drivers/watchdog/iTCO_wdt.c
 +++ b/drivers/watchdog/iTCO_wdt.c
-@@ -459,13 +459,25 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
+@@ -443,13 +443,25 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
  	if (!p->tco_res)
  		return -ENODEV;
  
@@ -48,7 +49,7 @@ index 156360e37714..e707c4797f76 100644
  	iTCO_wdt_no_reboot_bit_setup(p, pdata);
  
  	/*
-@@ -492,14 +504,6 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
+@@ -475,14 +487,6 @@ static int iTCO_wdt_probe(struct platform_device *pdev)
  	/* Set the NO_REBOOT bit to prevent later reboots, just for sure */
  	p->update_no_reboot_bit(p->no_reboot_priv, true);
  

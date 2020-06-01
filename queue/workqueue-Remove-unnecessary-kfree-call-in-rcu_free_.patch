@@ -1,4 +1,4 @@
-From 342ed2400b78072cc01c0130ce41240dec60d56d Mon Sep 17 00:00:00 2001
+From 7cf76420f5420f91c64a2d7aff02fb34676eecea Mon Sep 17 00:00:00 2001
 From: Zhang Qiang <qiang.zhang@windriver.com>
 Date: Wed, 27 May 2020 15:57:15 +0800
 Subject: [PATCH] workqueue: Remove unnecessary kfree() call in rcu_free_wq()
@@ -18,12 +18,13 @@ Fixes: def98c84b6cd ("workqueue: Fix spurious sanity check failures in destroy_w
 Suggested-by: Markus Elfring <Markus.Elfring@web.de>
 Signed-off-by: Zhang Qiang <qiang.zhang@windriver.com>
 Signed-off-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/workqueue.c b/kernel/workqueue.c
-index 10ed8d761e0b..7a1fc9fe6314 100644
+index cc98bd34d925..6bf536113bc1 100644
 --- a/kernel/workqueue.c
 +++ b/kernel/workqueue.c
-@@ -3491,7 +3491,6 @@ static void rcu_free_wq(struct rcu_head *rcu)
+@@ -3496,7 +3496,6 @@ static void rcu_free_wq(struct rcu_head *rcu)
  	else
  		free_workqueue_attrs(wq->unbound_attrs);
  

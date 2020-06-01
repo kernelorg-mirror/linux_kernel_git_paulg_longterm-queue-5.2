@@ -1,4 +1,4 @@
-From 300b124fcf6ad2cd99a7b721e0f096785e0a3134 Mon Sep 17 00:00:00 2001
+From 75c8acbee9de684ba63d7a222cccdba7a3dbf9a3 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Tue, 19 Nov 2019 15:36:14 +0200
 Subject: [PATCH] ovl: fix value of i_ino for lower hardlink corner case
@@ -21,12 +21,13 @@ can initialize i_ino correctly.
 Fixes: 6dde1e42f497 ("ovl: make i_ino consistent with st_ino in more ...")
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/overlayfs/inode.c b/fs/overlayfs/inode.c
-index 79e8994e3bc1..3f993c114829 100644
+index b045cf1826fc..bb980721502d 100644
 --- a/fs/overlayfs/inode.c
 +++ b/fs/overlayfs/inode.c
-@@ -891,7 +891,7 @@ struct inode *ovl_get_inode(struct super_block *sb,
+@@ -881,7 +881,7 @@ struct inode *ovl_get_inode(struct super_block *sb,
  	struct dentry *lowerdentry = lowerpath ? lowerpath->dentry : NULL;
  	bool bylower = ovl_hash_bylower(sb, upperdentry, lowerdentry,
  					oip->index);
@@ -35,7 +36,7 @@ index 79e8994e3bc1..3f993c114829 100644
  	bool is_dir, metacopy = false;
  	unsigned long ino = 0;
  	int err = oip->newinode ? -EEXIST : -ENOMEM;
-@@ -941,6 +941,8 @@ struct inode *ovl_get_inode(struct super_block *sb,
+@@ -931,6 +931,8 @@ struct inode *ovl_get_inode(struct super_block *sb,
  			err = -ENOMEM;
  			goto out_err;
  		}

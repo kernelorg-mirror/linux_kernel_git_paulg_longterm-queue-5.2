@@ -1,4 +1,4 @@
-From 32302085a8d90859c40cf1a5e8313f575d06ec75 Mon Sep 17 00:00:00 2001
+From 1df9b8b1f3cc6902d8467c6e4670a27bfd282f34 Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Tue, 17 Mar 2020 12:40:02 +0100
 Subject: [PATCH] ext2: fix debug reference to ext2_xattr_cache
@@ -25,12 +25,13 @@ since otherwise we'd have to export the mbcache structure just for that.
 Fixes: be0726d33cb8 ("ext2: convert to mbcache2")
 Reported-by: Randy Dunlap <rdunlap@infradead.org>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext2/xattr.c b/fs/ext2/xattr.c
-index 9ad07c7ef0b3..6d9731b03715 100644
+index 6aff06397ad5..4dc725d8b0c7 100644
 --- a/fs/ext2/xattr.c
 +++ b/fs/ext2/xattr.c
-@@ -872,8 +872,7 @@ ext2_xattr_cache_insert(struct mb_cache *cache, struct buffer_head *bh)
+@@ -841,8 +841,7 @@ ext2_xattr_cache_insert(struct mb_cache *cache, struct buffer_head *bh)
  				      true);
  	if (error) {
  		if (error == -EBUSY) {

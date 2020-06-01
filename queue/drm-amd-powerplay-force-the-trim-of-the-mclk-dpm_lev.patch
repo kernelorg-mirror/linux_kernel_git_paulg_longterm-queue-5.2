@@ -1,4 +1,4 @@
-From 8c7f0a44b4b4ef16df8f44fbaee6d1f5d1593c83 Mon Sep 17 00:00:00 2001
+From 696701bf4b6c3842998a6164d9c5e17d33925402 Mon Sep 17 00:00:00 2001
 From: Sergei Lopatin <magist3r@gmail.com>
 Date: Wed, 26 Jun 2019 14:56:59 +0500
 Subject: [PATCH] drm/amd/powerplay: force the trim of the mclk dpm_levels if
@@ -16,12 +16,13 @@ bug: https://gitlab.freedesktop.org/drm/amd/-/issues/628
 Signed-off-by: Sergei Lopatin <magist3r@gmail.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/hwmgr/smu7_hwmgr.c b/drivers/gpu/drm/amd/powerplay/hwmgr/smu7_hwmgr.c
-index 7740488999df..4795eb66b2b2 100644
+index fc01e20a5242..16fc8b857b0a 100644
 --- a/drivers/gpu/drm/amd/powerplay/hwmgr/smu7_hwmgr.c
 +++ b/drivers/gpu/drm/amd/powerplay/hwmgr/smu7_hwmgr.c
-@@ -3804,9 +3804,12 @@ static int smu7_trim_single_dpm_states(struct pp_hwmgr *hwmgr,
+@@ -3800,9 +3800,12 @@ static int smu7_trim_single_dpm_states(struct pp_hwmgr *hwmgr,
  {
  	uint32_t i;
  

@@ -1,4 +1,4 @@
-From ea36ec8623f56791c6ff6738d0509b7920f85220 Mon Sep 17 00:00:00 2001
+From 2544e6a052e7c1f5ce449e9e6bd1021d0fbb5e2d Mon Sep 17 00:00:00 2001
 From: Chris Wilson <chris@chris-wilson.co.uk>
 Date: Sun, 2 Feb 2020 17:16:31 +0000
 Subject: [PATCH] drm: Remove PageReserved manipulation from drm_pci_alloc
@@ -28,12 +28,13 @@ Signed-off-by: Chris Wilson <chris@chris-wilson.co.uk>
 Cc: <stable@vger.kernel.org> # v4.5+
 Reviewed-by: Alex Deucher <alexander.deucher@amd.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200202171635.4039044-1-chris@chris-wilson.co.uk
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_pci.c b/drivers/gpu/drm/drm_pci.c
-index f2e43d341980..d16dac4325f9 100644
+index 693748ad8b88..18f070634170 100644
 --- a/drivers/gpu/drm/drm_pci.c
 +++ b/drivers/gpu/drm/drm_pci.c
-@@ -51,8 +51,6 @@
+@@ -46,8 +46,6 @@
  drm_dma_handle_t *drm_pci_alloc(struct drm_device * dev, size_t size, size_t align)
  {
  	drm_dma_handle_t *dmah;
@@ -42,7 +43,7 @@ index f2e43d341980..d16dac4325f9 100644
  
  	/* pci_alloc_consistent only guarantees alignment to the smallest
  	 * PAGE_SIZE order which is greater than or equal to the requested size.
-@@ -68,20 +66,13 @@ drm_dma_handle_t *drm_pci_alloc(struct drm_device * dev, size_t size, size_t ali
+@@ -63,20 +61,13 @@ drm_dma_handle_t *drm_pci_alloc(struct drm_device * dev, size_t size, size_t ali
  	dmah->size = size;
  	dmah->vaddr = dma_alloc_coherent(&dev->pdev->dev, size,
  					 &dmah->busaddr,
@@ -64,7 +65,7 @@ index f2e43d341980..d16dac4325f9 100644
  	return dmah;
  }
  
-@@ -94,19 +85,9 @@ EXPORT_SYMBOL(drm_pci_alloc);
+@@ -89,19 +80,9 @@ EXPORT_SYMBOL(drm_pci_alloc);
   */
  void __drm_legacy_pci_free(struct drm_device * dev, drm_dma_handle_t * dmah)
  {

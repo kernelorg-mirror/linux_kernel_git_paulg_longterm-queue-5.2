@@ -1,4 +1,4 @@
-From 770cbf89f90b0663499dbb3f03aa81b3322757ec Mon Sep 17 00:00:00 2001
+From 1029518e204d049136328a49c768cf4a3c5c315f Mon Sep 17 00:00:00 2001
 From: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Date: Tue, 10 Mar 2020 17:06:24 +0100
 Subject: [PATCH] media: imx: imx7_mipi_csis: Power off the source when
@@ -14,12 +14,13 @@ Signed-off-by: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Reviewed-by: Rui Miguel Silva <rmfrfs@gmail.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/media/imx/imx7-mipi-csis.c b/drivers/staging/media/imx/imx7-mipi-csis.c
-index 383abecb3bec..0053e8b0b88e 100644
+index 44dc140fcfbe..56a977932ddf 100644
 --- a/drivers/staging/media/imx/imx7-mipi-csis.c
 +++ b/drivers/staging/media/imx/imx7-mipi-csis.c
-@@ -577,7 +577,7 @@ static int mipi_csis_s_stream(struct v4l2_subdev *mipi_sd, int enable)
+@@ -579,7 +579,7 @@ static int mipi_csis_s_stream(struct v4l2_subdev *mipi_sd, int enable)
  		state->flags |= ST_STREAMING;
  	} else {
  		v4l2_subdev_call(state->src_sd, video, s_stream, 0);

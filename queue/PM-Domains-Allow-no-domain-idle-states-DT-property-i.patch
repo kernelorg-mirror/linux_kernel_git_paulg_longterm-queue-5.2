@@ -1,4 +1,4 @@
-From 56cb26891ea4180121265dc6b596015772c4a4b8 Mon Sep 17 00:00:00 2001
+From ebf902ad6e444e2796ca789eb148edbbef67438d Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Tue, 10 Mar 2020 11:40:23 +0100
 Subject: [PATCH] PM / Domains: Allow no domain-idle-states DT property in
@@ -21,12 +21,13 @@ Cc: 4.20+ <stable@vger.kernel.org> # 4.20+
 Reviewed-by: Sudeep Holla <sudeep.holla@arm.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/power/domain.c b/drivers/base/power/domain.c
-index 959d6d5eb000..0a01df608849 100644
+index 33c30c1e6a30..dc135a7dfbe9 100644
 --- a/drivers/base/power/domain.c
 +++ b/drivers/base/power/domain.c
-@@ -2653,7 +2653,7 @@ static int genpd_iterate_idle_states(struct device_node *dn,
+@@ -2618,7 +2618,7 @@ static int genpd_iterate_idle_states(struct device_node *dn,
  
  	ret = of_count_phandle_with_args(dn, "domain-idle-states", NULL);
  	if (ret <= 0)

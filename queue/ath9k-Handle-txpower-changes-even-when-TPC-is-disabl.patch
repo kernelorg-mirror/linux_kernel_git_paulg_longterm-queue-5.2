@@ -1,4 +1,4 @@
-From 968ae2caad0782db5dbbabb560d3cdefd2945d38 Mon Sep 17 00:00:00 2001
+From 92c728cce886b4ffec8c1aff442b6114b9e08d2a Mon Sep 17 00:00:00 2001
 From: Remi Pommarel <repk@triplefau.lt>
 Date: Sat, 29 Feb 2020 17:13:47 +0100
 Subject: [PATCH] ath9k: Handle txpower changes even when TPC is disabled
@@ -35,9 +35,10 @@ Fixes: 283dd11994cde ("ath9k: add per-vif TX power capability")
 Cc: stable@vger.kernel.org
 Signed-off-by: Remi Pommarel <repk@triplefau.lt>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath9k/main.c b/drivers/net/wireless/ath/ath9k/main.c
-index 0548aa3702e3..ef2b856670e1 100644
+index f23cb2f3d296..ca49cc56efcc 100644
 --- a/drivers/net/wireless/ath/ath9k/main.c
 +++ b/drivers/net/wireless/ath/ath9k/main.c
 @@ -1457,6 +1457,9 @@ static int ath9k_config(struct ieee80211_hw *hw, u32 changed)

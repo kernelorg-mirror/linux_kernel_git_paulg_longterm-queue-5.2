@@ -1,4 +1,4 @@
-From fe61468b2cbc2b7ce5f8d3bf32ae5001d4c434e9 Mon Sep 17 00:00:00 2001
+From e7c7ffd0bc47695341c3aa84b2ae0ecb1381131c Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Fri, 6 Mar 2020 14:52:57 +0100
 Subject: [PATCH] sched/fair: Fix enqueue_task_fair warning
@@ -27,12 +27,13 @@ Tested-by: Dietmar Eggemann <dietmar.eggemann@arm.com>
 Cc: stable@vger.kernel.org
 Cc: stable@vger.kernel.org #v5.1+
 Link: https://lkml.kernel.org/r/20200306135257.25044-1-vincent.guittot@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 1dea8554ead0..c7aaae2b1030 100644
+index 46198a9adf55..db8d7b097c79 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4136,6 +4136,7 @@ static inline void check_schedstat_required(void)
+@@ -3909,6 +3909,7 @@ static inline void check_schedstat_required(void)
  #endif
  }
  
@@ -40,7 +41,7 @@ index 1dea8554ead0..c7aaae2b1030 100644
  
  /*
   * MIGRATION
-@@ -4214,10 +4215,16 @@ enqueue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
+@@ -3987,10 +3988,16 @@ enqueue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
  		__enqueue_entity(cfs_rq, se);
  	se->on_rq = 1;
  
@@ -59,7 +60,7 @@ index 1dea8554ead0..c7aaae2b1030 100644
  }
  
  static void __clear_buddies_last(struct sched_entity *se)
-@@ -4808,11 +4815,22 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4576,11 +4583,22 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  			break;
  	}
  

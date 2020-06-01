@@ -1,4 +1,4 @@
-From ce2e1ca703071723ca2dd94d492a5ab6d15050da Mon Sep 17 00:00:00 2001
+From 3152deea4592ec4137481fa851b0cef043197bd0 Mon Sep 17 00:00:00 2001
 From: Jouni Malinen <jouni@codeaurora.org>
 Date: Thu, 26 Mar 2020 15:51:34 +0100
 Subject: [PATCH] mac80211: Check port authorization in the
@@ -18,12 +18,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Jouni Malinen <jouni@codeaurora.org>
 Link: https://lore.kernel.org/r/20200326155133.ced84317ea29.I34d4c47cd8cc8a4042b38a76f16a601fbcbfd9b3@changeid
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/tx.c b/net/mac80211/tx.c
-index 7dbfb9e3cd84..455eb8e6a459 100644
+index 47470d20f026..1b79185391bc 100644
 --- a/net/mac80211/tx.c
 +++ b/net/mac80211/tx.c
-@@ -3604,8 +3604,25 @@ struct sk_buff *ieee80211_tx_dequeue(struct ieee80211_hw *hw,
+@@ -3587,8 +3587,25 @@ struct sk_buff *ieee80211_tx_dequeue(struct ieee80211_hw *hw,
  	tx.skb = skb;
  	tx.sdata = vif_to_sdata(info->control.vif);
  

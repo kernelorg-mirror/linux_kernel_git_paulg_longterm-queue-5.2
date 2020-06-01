@@ -1,4 +1,4 @@
-From 95418ed1d10774cd9a49af6f39e216c1256f1eeb Mon Sep 17 00:00:00 2001
+From 333995d1bd68d9976fc87c58672b41be370c341e Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 9 Mar 2020 12:41:05 +0000
 Subject: [PATCH] btrfs: fix missing file extent item for hole after ranged
@@ -75,12 +75,13 @@ CC: stable@vger.kernel.org # 4.19+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file.c b/fs/btrfs/file.c
-index 31c72371a164..4a536387e992 100644
+index 95c3b7b22e06..c5a0ca8e4cf8 100644
 --- a/fs/btrfs/file.c
 +++ b/fs/btrfs/file.c
-@@ -2072,6 +2072,16 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
+@@ -2082,6 +2082,16 @@ int btrfs_sync_file(struct file *file, loff_t start, loff_t end, int datasync)
  	btrfs_init_log_ctx(&ctx, inode);
  
  	/*

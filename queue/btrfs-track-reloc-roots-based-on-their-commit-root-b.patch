@@ -1,4 +1,4 @@
-From ea287ab157c2816bf12aad4cece41372f9d146b4 Mon Sep 17 00:00:00 2001
+From 6ac6370856fdbe59790c584e6e2d5152dab972fd Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 13 Mar 2020 17:17:08 -0400
 Subject: [PATCH] btrfs: track reloc roots based on their commit root bytenr
@@ -36,12 +36,13 @@ for delayed refs.
 
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index b9abbbb1a72b..f65595602aa8 100644
+index a91ae5320f02..95ff8f631d06 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -1339,7 +1339,7 @@ static int __must_check __add_reloc_root(struct btrfs_root *root)
+@@ -1264,7 +1264,7 @@ static int __must_check __add_reloc_root(struct btrfs_root *root)
  	if (!node)
  		return -ENOMEM;
  
@@ -50,7 +51,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  	node->data = root;
  
  	spin_lock(&rc->reloc_root_tree.lock);
-@@ -1371,10 +1371,11 @@ static void __del_reloc_root(struct btrfs_root *root)
+@@ -1295,10 +1295,11 @@ static void __del_reloc_root(struct btrfs_root *root)
  	if (rc && root->node) {
  		spin_lock(&rc->reloc_root_tree.lock);
  		rb_node = tree_search(&rc->reloc_root_tree.rb_root,
@@ -63,7 +64,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  		}
  		spin_unlock(&rc->reloc_root_tree.lock);
  		if (!node)
-@@ -1405,7 +1406,7 @@ static void __del_reloc_root(struct btrfs_root *root)
+@@ -1316,7 +1317,7 @@ static void __del_reloc_root(struct btrfs_root *root)
   * helper to update the 'address of tree root -> reloc tree'
   * mapping
   */
@@ -72,7 +73,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  {
  	struct btrfs_fs_info *fs_info = root->fs_info;
  	struct rb_node *rb_node;
-@@ -1414,7 +1415,7 @@ static int __update_reloc_root(struct btrfs_root *root, u64 new_bytenr)
+@@ -1325,7 +1326,7 @@ static int __update_reloc_root(struct btrfs_root *root, u64 new_bytenr)
  
  	spin_lock(&rc->reloc_root_tree.lock);
  	rb_node = tree_search(&rc->reloc_root_tree.rb_root,
@@ -81,7 +82,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  	if (rb_node) {
  		node = rb_entry(rb_node, struct mapping_node, rb_node);
  		rb_erase(&node->rb_node, &rc->reloc_root_tree.rb_root);
-@@ -1426,7 +1427,7 @@ static int __update_reloc_root(struct btrfs_root *root, u64 new_bytenr)
+@@ -1337,7 +1338,7 @@ static int __update_reloc_root(struct btrfs_root *root, u64 new_bytenr)
  	BUG_ON((struct btrfs_root *)node->data != root);
  
  	spin_lock(&rc->reloc_root_tree.lock);
@@ -90,7 +91,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  	rb_node = tree_insert(&rc->reloc_root_tree.rb_root,
  			      node->bytenr, &node->rb_node);
  	spin_unlock(&rc->reloc_root_tree.lock);
-@@ -1595,6 +1596,7 @@ int btrfs_update_reloc_root(struct btrfs_trans_handle *trans,
+@@ -1491,6 +1492,7 @@ int btrfs_update_reloc_root(struct btrfs_trans_handle *trans,
  	}
  
  	if (reloc_root->commit_root != reloc_root->node) {
@@ -98,7 +99,7 @@ index b9abbbb1a72b..f65595602aa8 100644
  		btrfs_set_root_node(root_item, reloc_root->node);
  		free_extent_buffer(reloc_root->commit_root);
  		reloc_root->commit_root = btrfs_root_node(reloc_root);
-@@ -4660,11 +4662,6 @@ int btrfs_reloc_cow_block(struct btrfs_trans_handle *trans,
+@@ -4675,11 +4677,6 @@ int btrfs_reloc_cow_block(struct btrfs_trans_handle *trans,
  	BUG_ON(rc->stage == UPDATE_DATA_PTRS &&
  	       root->root_key.objectid == BTRFS_DATA_RELOC_TREE_OBJECTID);
  

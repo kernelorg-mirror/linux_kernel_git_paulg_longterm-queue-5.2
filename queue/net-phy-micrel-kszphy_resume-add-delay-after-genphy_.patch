@@ -1,4 +1,4 @@
-From 6110dff776f7fa65c35850ef65b41d3b39e2fac2 Mon Sep 17 00:00:00 2001
+From 460ea5de421e54e25a063e6332fa1bcb45b890b9 Mon Sep 17 00:00:00 2001
 From: Oleksij Rempel <o.rempel@pengutronix.de>
 Date: Fri, 3 Apr 2020 09:53:25 +0200
 Subject: [PATCH] net: phy: micrel: kszphy_resume(): add delay after
@@ -32,9 +32,10 @@ Signed-off-by: Oleksij Rempel <o.rempel@pengutronix.de>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/micrel.c b/drivers/net/phy/micrel.c
-index 2ec19e5540bf..05d20343b816 100644
+index 63dedec0433d..51b64f087717 100644
 --- a/drivers/net/phy/micrel.c
 +++ b/drivers/net/phy/micrel.c
 @@ -25,6 +25,7 @@
@@ -45,7 +46,7 @@ index 2ec19e5540bf..05d20343b816 100644
  
  /* Operation Mode Strap Override */
  #define MII_KSZPHY_OMSO				0x16
-@@ -952,6 +953,12 @@ static int kszphy_resume(struct phy_device *phydev)
+@@ -902,6 +903,12 @@ static int kszphy_resume(struct phy_device *phydev)
  
  	genphy_resume(phydev);
  

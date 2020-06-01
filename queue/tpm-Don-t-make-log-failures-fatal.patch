@@ -1,4 +1,4 @@
-From 805fa88e0780b7ce1cc9b649dd91a0a7164c6eb4 Mon Sep 17 00:00:00 2001
+From 37e7ccd3d1c8f03d0a341a0dc31278cbee8dfb94 Mon Sep 17 00:00:00 2001
 From: Matthew Garrett <matthewgarrett@google.com>
 Date: Thu, 2 Jan 2020 13:55:18 -0800
 Subject: [PATCH] tpm: Don't make log failures fatal
@@ -16,6 +16,7 @@ Cc: stable@vger.kernel.org # 4.19.x
 Reviewed-by: Jerry Snitselaar <jsnitsel@redhat.com>
 Reviewed-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
 Signed-off-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/tpm/eventlog/common.c b/drivers/char/tpm/eventlog/common.c
 index 7a0fca659b6a..7460f230bae4 100644
@@ -60,10 +61,10 @@ index 7a0fca659b6a..7460f230bae4 100644
  
  void tpm_bios_log_teardown(struct tpm_chip *chip)
 diff --git a/drivers/char/tpm/tpm-chip.c b/drivers/char/tpm/tpm-chip.c
-index 3d6d394a8661..58073836b555 100644
+index 4838c6a9f0f2..b12ac1ae107b 100644
 --- a/drivers/char/tpm/tpm-chip.c
 +++ b/drivers/char/tpm/tpm-chip.c
-@@ -596,9 +596,7 @@ int tpm_chip_register(struct tpm_chip *chip)
+@@ -599,9 +599,7 @@ int tpm_chip_register(struct tpm_chip *chip)
  
  	tpm_sysfs_add_device(chip);
  
@@ -75,10 +76,10 @@ index 3d6d394a8661..58073836b555 100644
  	tpm_add_ppi(chip);
  
 diff --git a/drivers/char/tpm/tpm.h b/drivers/char/tpm/tpm.h
-index 5620747da0cf..2b2c225e1190 100644
+index a7fea3e0ca86..218cb496222a 100644
 --- a/drivers/char/tpm/tpm.h
 +++ b/drivers/char/tpm/tpm.h
-@@ -235,7 +235,7 @@ int tpm2_prepare_space(struct tpm_chip *chip, struct tpm_space *space, u8 *cmd,
+@@ -464,7 +464,7 @@ int tpm2_prepare_space(struct tpm_chip *chip, struct tpm_space *space, u8 *cmd,
  int tpm2_commit_space(struct tpm_chip *chip, struct tpm_space *space, void *buf,
  		      size_t *bufsiz);
  

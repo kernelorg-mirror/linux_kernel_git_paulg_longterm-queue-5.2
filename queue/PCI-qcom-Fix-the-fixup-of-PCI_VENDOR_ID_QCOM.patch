@@ -1,4 +1,4 @@
-From 604f3956524a6a53c1e3dd27b4b685b664d181ec Mon Sep 17 00:00:00 2001
+From 71ff89d9c1d115cee17ccb9a7b7de5328b05801b Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Thu, 26 Dec 2019 17:27:17 -0800
 Subject: [PATCH] PCI: qcom: Fix the fixup of PCI_VENDOR_ID_QCOM
@@ -13,12 +13,13 @@ Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Stanimir Varbanov <svarbanov@mm-sol.com>
 Cc: stable@vger.kernel.org # v5.2+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/dwc/pcie-qcom.c b/drivers/pci/controller/dwc/pcie-qcom.c
-index 5ea527a6bd9f..138e1a2d21cc 100644
+index 5d1713069d14..fbf7a006d854 100644
 --- a/drivers/pci/controller/dwc/pcie-qcom.c
 +++ b/drivers/pci/controller/dwc/pcie-qcom.c
-@@ -1439,7 +1439,13 @@ static void qcom_fixup_class(struct pci_dev *dev)
+@@ -1298,7 +1298,13 @@ static void qcom_fixup_class(struct pci_dev *dev)
  {
  	dev->class = PCI_CLASS_BRIDGE_PCI << 8;
  }

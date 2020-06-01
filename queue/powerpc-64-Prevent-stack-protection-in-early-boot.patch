@@ -1,4 +1,4 @@
-From 7053f80d96967d8e72e9f2a724bbfc3906ce2b07 Mon Sep 17 00:00:00 2001
+From b3f1716cbaab44271c817f555cd4636c1137159a Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Fri, 20 Mar 2020 14:21:16 +1100
 Subject: [PATCH] powerpc/64: Prevent stack protection in early boot
@@ -38,12 +38,13 @@ Fixes: 06ec27aea9fc ("powerpc/64: add stack protector support")
 Cc: stable@vger.kernel.org # v4.20+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200320032116.1024773-2-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/paca.c b/arch/powerpc/kernel/paca.c
-index 0ee6308541b1..3f91ccaa9c74 100644
+index 93203f87e44a..01800e5c4118 100644
 --- a/arch/powerpc/kernel/paca.c
 +++ b/arch/powerpc/kernel/paca.c
-@@ -176,7 +176,7 @@ static struct slb_shadow * __init new_slb_shadow(int cpu, unsigned long limit)
+@@ -134,7 +134,7 @@ static struct slb_shadow * __init new_slb_shadow(int cpu, unsigned long limit)
  struct paca_struct **paca_ptrs __read_mostly;
  EXPORT_SYMBOL(paca_ptrs);
  
@@ -52,7 +53,7 @@ index 0ee6308541b1..3f91ccaa9c74 100644
  {
  #ifdef CONFIG_PPC_PSERIES
  	new_paca->lppaca_ptr = NULL;
-@@ -205,7 +205,7 @@ void __init initialise_paca(struct paca_struct *new_paca, int cpu)
+@@ -163,7 +163,7 @@ void __init initialise_paca(struct paca_struct *new_paca, int cpu)
  }
  
  /* Put the paca pointer into r13 and SPRG_PACA */
@@ -62,7 +63,7 @@ index 0ee6308541b1..3f91ccaa9c74 100644
  	/* Setup r13 */
  	local_paca = new_paca;
 diff --git a/arch/powerpc/kernel/setup.h b/arch/powerpc/kernel/setup.h
-index 2dd0d9cb5a20..2ec835574cc9 100644
+index c82577c4b15d..1b02d338a5f5 100644
 --- a/arch/powerpc/kernel/setup.h
 +++ b/arch/powerpc/kernel/setup.h
 @@ -8,6 +8,12 @@
@@ -79,10 +80,10 @@ index 2dd0d9cb5a20..2ec835574cc9 100644
  void irqstack_early_init(void);
  
 diff --git a/arch/powerpc/kernel/setup_64.c b/arch/powerpc/kernel/setup_64.c
-index 17886d147dd0..438a9befce41 100644
+index dcbb4f8a1476..d7ff21316cfa 100644
 --- a/arch/powerpc/kernel/setup_64.c
 +++ b/arch/powerpc/kernel/setup_64.c
-@@ -279,7 +279,7 @@ void __init record_spr_defaults(void)
+@@ -284,7 +284,7 @@ void __init record_spr_defaults(void)
   * device-tree is not accessible via normal means at this point.
   */
  

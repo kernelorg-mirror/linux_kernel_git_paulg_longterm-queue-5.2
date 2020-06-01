@@ -1,4 +1,4 @@
-From 6dbf02acef69b0742c238574583b3068afbd227c Mon Sep 17 00:00:00 2001
+From 6d6da9459b7e964b86bac5f35bbd68c1bd7bfa89 Mon Sep 17 00:00:00 2001
 From: Wang Wenhu <wenhu.wang@vivo.com>
 Date: Wed, 8 Apr 2020 19:53:53 -0700
 Subject: [PATCH] net: qrtr: send msgs from local of same id as broadcast
@@ -16,12 +16,13 @@ static unsigned int qrtr_local_nid = NUMA_NO_NODE;
 Fixes: fdf5fd397566 ("net: qrtr: Broadcast messages only from control port")
 Signed-off-by: Wang Wenhu <wenhu.wang@vivo.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/qrtr/qrtr.c b/net/qrtr/qrtr.c
-index e22092e4a783..7ed31b5e77e4 100644
+index 3d24d45be5f4..930f48a20546 100644
 --- a/net/qrtr/qrtr.c
 +++ b/net/qrtr/qrtr.c
-@@ -906,20 +906,21 @@ static int qrtr_sendmsg(struct socket *sock, struct msghdr *msg, size_t len)
+@@ -763,20 +763,21 @@ static int qrtr_sendmsg(struct socket *sock, struct msghdr *msg, size_t len)
  
  	node = NULL;
  	if (addr->sq_node == QRTR_NODE_BCAST) {

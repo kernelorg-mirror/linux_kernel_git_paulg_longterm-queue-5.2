@@ -1,4 +1,4 @@
-From 0e012b4e4b5ec8e064be3502382579dd0bb43269 Mon Sep 17 00:00:00 2001
+From b77a4fa8fd14f520f05f27b338ab426937f61658 Mon Sep 17 00:00:00 2001
 From: Johannes Berg <johannes.berg@intel.com>
 Date: Sun, 12 Apr 2020 00:40:30 +0200
 Subject: [PATCH] nl80211: fix NL80211_ATTR_FTM_RESPONDER policy
@@ -13,12 +13,13 @@ Cc: stable@vger.kernel.org
 Fixes: 81e54d08d9d8 ("cfg80211: support FTM responder configuration/statistics")
 Link: https://lore.kernel.org/r/20200412004029.9d0722bb56c8.Ie690bfcc4a1a61ff8d8ca7e475d59fcaa52fb2da@changeid
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/wireless/nl80211.c b/net/wireless/nl80211.c
-index 5fa402144cda..692bcd35f809 100644
+index 07f97226f971..79e3e1f8a62c 100644
 --- a/net/wireless/nl80211.c
 +++ b/net/wireless/nl80211.c
-@@ -644,10 +644,8 @@ const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
+@@ -602,10 +602,8 @@ const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
  	[NL80211_ATTR_HE_CAPABILITY] = { .type = NLA_BINARY,
  					 .len = NL80211_HE_MAX_CAPABILITY_LEN },
  

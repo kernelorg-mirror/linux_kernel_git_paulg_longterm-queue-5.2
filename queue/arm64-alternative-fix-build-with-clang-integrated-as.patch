@@ -1,4 +1,4 @@
-From 6f5459da2b8736720afdbd67c4bd2d1edba7d0e3 Mon Sep 17 00:00:00 2001
+From ff0687b37fa923ecbbee25b8baeff96d77011fa1 Mon Sep 17 00:00:00 2001
 From: Ilie Halip <ilie.halip@gmail.com>
 Date: Thu, 19 Mar 2020 23:45:28 +0200
 Subject: [PATCH] arm64: alternative: fix build with clang integrated assembler
@@ -26,12 +26,13 @@ Fixes: 290622efc76e ("arm64: fix "dc cvau" cache operation on errata-affected co
 Link: https://github.com/ClangBuiltLinux/linux/issues/924
 Signed-off-by: Ilie Halip <ilie.halip@gmail.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/alternative.h b/arch/arm64/include/asm/alternative.h
-index 324e7d5ab37e..5e5dc05d63a0 100644
+index b9f8d787eea9..97624ee1aaa3 100644
 --- a/arch/arm64/include/asm/alternative.h
 +++ b/arch/arm64/include/asm/alternative.h
-@@ -221,7 +221,7 @@ alternative_endif
+@@ -211,7 +211,7 @@ alternative_endif
  
  .macro user_alt, label, oldinstr, newinstr, cond
  9999:	alternative_insn "\oldinstr", "\newinstr", \cond

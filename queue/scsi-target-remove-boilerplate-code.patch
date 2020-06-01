@@ -1,4 +1,4 @@
-From e49a7d994379278d3353d7ffc7994672752fb0ad Mon Sep 17 00:00:00 2001
+From dc08a4cb6343038b3e685f929377606dc7d5affc Mon Sep 17 00:00:00 2001
 From: Maurizio Lombardi <mlombard@redhat.com>
 Date: Fri, 13 Mar 2020 18:06:54 +0100
 Subject: [PATCH] scsi: target: remove boilerplate code
@@ -12,12 +12,13 @@ Link: https://lore.kernel.org/r/20200313170656.9716-2-mlombard@redhat.com
 Tested-by: Rahul Kundu <rahul.kundu@chelsio.com>
 Signed-off-by: Maurizio Lombardi <mlombard@redhat.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/iscsi/iscsi_target.c b/drivers/target/iscsi/iscsi_target.c
-index b94ed4e30770..928df1c30686 100644
+index d19e051f2bc2..dda735cfb156 100644
 --- a/drivers/target/iscsi/iscsi_target.c
 +++ b/drivers/target/iscsi/iscsi_target.c
-@@ -4573,49 +4573,6 @@ void iscsit_fail_session(struct iscsi_session *sess)
+@@ -4569,49 +4569,6 @@ void iscsit_fail_session(struct iscsi_session *sess)
  	sess->session_state = TARG_SESS_STATE_FAILED;
  }
  
@@ -67,7 +68,7 @@ index b94ed4e30770..928df1c30686 100644
  void iscsit_stop_session(
  	struct iscsi_session *sess,
  	int session_sleep,
-@@ -4700,7 +4657,8 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
+@@ -4696,7 +4653,8 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
  	list_for_each_entry_safe(se_sess, se_sess_tmp, &free_list, sess_list) {
  		sess = (struct iscsi_session *)se_sess->fabric_sess_ptr;
  

@@ -1,4 +1,4 @@
-From dc51f25752bfcb5f1edbac1ca4ce16af7b3bd507 Mon Sep 17 00:00:00 2001
+From cbe8d63f91180a0c1c42214225d6744c5bb55ac0 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Date: Wed, 12 Jun 2019 18:19:53 +0200
 Subject: [PATCH] crypto: arc4 - refactor arc4 core code into separate library
@@ -12,12 +12,13 @@ and improve its robustness against incorrect use.
 
 Signed-off-by: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/MAINTAINERS b/MAINTAINERS
-index 5cfbea4ce575..8d579935ffb9 100644
+index 7e845c9851f6..4e7dac2ddfb6 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -4229,6 +4229,7 @@ F:	crypto/
+@@ -4251,6 +4251,7 @@ F:	crypto/
  F:	drivers/crypto/
  F:	include/crypto/
  F:	include/linux/crypto*
@@ -26,10 +27,10 @@ index 5cfbea4ce575..8d579935ffb9 100644
  CRYPTOGRAPHIC RANDOM NUMBER GENERATOR
  M:	Neil Horman <nhorman@tuxdriver.com>
 diff --git a/crypto/Kconfig b/crypto/Kconfig
-index 8c588ed36253..e801450bcb1c 100644
+index 3d056e7da65f..5114b35ef3b4 100644
 --- a/crypto/Kconfig
 +++ b/crypto/Kconfig
-@@ -1237,9 +1237,13 @@ config CRYPTO_ANUBIS
+@@ -1230,9 +1230,13 @@ config CRYPTO_ANUBIS
  	  <https://www.cosic.esat.kuleuven.be/nessie/reports/>
  	  <http://www.larc.usp.br/~pbarreto/AnubisPage.html>
  
@@ -44,10 +45,10 @@ index 8c588ed36253..e801450bcb1c 100644
  	  ARC4 cipher algorithm.
  
 diff --git a/crypto/arc4.c b/crypto/arc4.c
-index b78dcb390a7e..d303b7ff1fed 100644
+index a2120e06bf84..6974dba1b7b9 100644
 --- a/crypto/arc4.c
 +++ b/crypto/arc4.c
-@@ -18,33 +18,12 @@
+@@ -13,33 +13,12 @@
  #include <linux/init.h>
  #include <linux/module.h>
  
@@ -82,7 +83,7 @@ index b78dcb390a7e..d303b7ff1fed 100644
  }
  
  static int arc4_set_key_skcipher(struct crypto_skcipher *tfm, const u8 *in_key,
-@@ -53,43 +32,6 @@ static int arc4_set_key_skcipher(struct crypto_skcipher *tfm, const u8 *in_key,
+@@ -48,43 +27,6 @@ static int arc4_set_key_skcipher(struct crypto_skcipher *tfm, const u8 *in_key,
  	return arc4_set_key(&tfm->base, in_key, key_len);
  }
  
@@ -150,7 +151,7 @@ index 5b2c24ab0139..f3c22fe01704 100644
 +
  #endif /* _CRYPTO_ARC4_H */
 diff --git a/lib/Makefile b/lib/Makefile
-index fb7697031a79..d3daedf93c5a 100644
+index 7c3c1ad21afc..87b3be3c336d 100644
 --- a/lib/Makefile
 +++ b/lib/Makefile
 @@ -102,7 +102,7 @@ endif

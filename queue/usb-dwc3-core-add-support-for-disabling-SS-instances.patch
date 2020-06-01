@@ -1,4 +1,4 @@
-From 7ba6b09fda5e0cb741ee56f3264665e0edc64822 Mon Sep 17 00:00:00 2001
+From 33a6ede8bff598819e78de8f6146e7aa2c27594d Mon Sep 17 00:00:00 2001
 From: Neil Armstrong <narmstrong@baylibre.com>
 Date: Fri, 21 Feb 2020 10:15:31 +0100
 Subject: [PATCH] usb: dwc3: core: add support for disabling SS instances in
@@ -35,12 +35,13 @@ Cc: Jun Li <lijun.kernel@gmail.com>
 Reported-by: Tim <elatllat@gmail.com>
 Signed-off-by: Neil Armstrong <narmstrong@baylibre.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/core.c b/drivers/usb/dwc3/core.c
-index 1d85c42b9c67..43bd5b1ea9e2 100644
+index c745eb1f3a6e..c91596efa3e8 100644
 --- a/drivers/usb/dwc3/core.c
 +++ b/drivers/usb/dwc3/core.c
-@@ -1029,6 +1029,9 @@ static int dwc3_core_init(struct dwc3 *dwc)
+@@ -982,6 +982,9 @@ static int dwc3_core_init(struct dwc3 *dwc)
  		if (dwc->dis_tx_ipgap_linecheck_quirk)
  			reg |= DWC3_GUCTL1_TX_IPGAP_LINECHECK_DIS;
  
@@ -50,7 +51,7 @@ index 1d85c42b9c67..43bd5b1ea9e2 100644
  		dwc3_writel(dwc->regs, DWC3_GUCTL1, reg);
  	}
  
-@@ -1342,6 +1345,8 @@ static void dwc3_get_properties(struct dwc3 *dwc)
+@@ -1292,6 +1295,8 @@ static void dwc3_get_properties(struct dwc3 *dwc)
  				"snps,dis-del-phy-power-chg-quirk");
  	dwc->dis_tx_ipgap_linecheck_quirk = device_property_read_bool(dev,
  				"snps,dis-tx-ipgap-linecheck-quirk");
@@ -60,7 +61,7 @@ index 1d85c42b9c67..43bd5b1ea9e2 100644
  	dwc->tx_de_emphasis_quirk = device_property_read_bool(dev,
  				"snps,tx_de_emphasis_quirk");
 diff --git a/drivers/usb/dwc3/core.h b/drivers/usb/dwc3/core.h
-index 77c4a9abe365..3ecc69c5b150 100644
+index 1cb48000e4d9..21ac0174c861 100644
 --- a/drivers/usb/dwc3/core.h
 +++ b/drivers/usb/dwc3/core.h
 @@ -249,6 +249,7 @@
@@ -80,7 +81,7 @@ index 77c4a9abe365..3ecc69c5b150 100644
   * @tx_de_emphasis_quirk: set if we enable Tx de-emphasis quirk
   * @tx_de_emphasis: Tx de-emphasis value
   * 	0	- -6dB de-emphasis
-@@ -1215,6 +1218,7 @@ struct dwc3 {
+@@ -1211,6 +1214,7 @@ struct dwc3 {
  	unsigned		dis_u2_freeclk_exists_quirk:1;
  	unsigned		dis_del_phy_power_chg_quirk:1;
  	unsigned		dis_tx_ipgap_linecheck_quirk:1;

@@ -1,4 +1,4 @@
-From ce0fc6db38decf0d2919bfe783de6d6b76e421a9 Mon Sep 17 00:00:00 2001
+From 0bf3291da54be5f9817331408d3b6f14440a36cf Mon Sep 17 00:00:00 2001
 From: Gilad Ben-Yossef <gilad@benyossef.com>
 Date: Wed, 29 Jan 2020 16:37:54 +0200
 Subject: [PATCH] crypto: ccree - protect against empty or NULL scatterlists
@@ -17,9 +17,10 @@ Reported-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Tested-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Gilad Ben-Yossef <gilad@benyossef.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccree/cc_buffer_mgr.c b/drivers/crypto/ccree/cc_buffer_mgr.c
-index a72586eccd81..b938ceae7ae7 100644
+index c81ad33f9115..29eb96499966 100644
 --- a/drivers/crypto/ccree/cc_buffer_mgr.c
 +++ b/drivers/crypto/ccree/cc_buffer_mgr.c
 @@ -87,6 +87,8 @@ static unsigned int cc_get_sgl_nents(struct device *dev,
@@ -39,7 +40,7 @@ index a72586eccd81..b938ceae7ae7 100644
  	dev_dbg(dev, "nents %d last bytes %d\n", nents, *lbytes);
  	return nents;
  }
-@@ -290,37 +293,25 @@ static int cc_map_sg(struct device *dev, struct scatterlist *sg,
+@@ -311,37 +314,25 @@ static int cc_map_sg(struct device *dev, struct scatterlist *sg,
  		     unsigned int nbytes, int direction, u32 *nents,
  		     u32 max_sg_nents, u32 *lbytes, u32 *mapped_nents)
  {
@@ -94,7 +95,7 @@ index a72586eccd81..b938ceae7ae7 100644
  	return 0;
  }
  
-@@ -555,11 +546,12 @@ void cc_unmap_aead_request(struct device *dev, struct aead_request *req)
+@@ -576,11 +567,12 @@ void cc_unmap_aead_request(struct device *dev, struct aead_request *req)
  		sg_virt(req->src), areq_ctx->src.nents, areq_ctx->assoc.nents,
  		areq_ctx->assoclen, req->cryptlen);
  
@@ -109,7 +110,7 @@ index a72586eccd81..b938ceae7ae7 100644
  			     DMA_BIDIRECTIONAL);
  	}
  	if (drvdata->coherent &&
-@@ -881,7 +873,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
+@@ -902,7 +894,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
  					    &src_last_bytes);
  	sg_index = areq_ctx->src_sgl->length;
  	//check where the data starts
@@ -118,7 +119,7 @@ index a72586eccd81..b938ceae7ae7 100644
  		src_mapped_nents--;
  		offset -= areq_ctx->src_sgl->length;
  		sgl = sg_next(areq_ctx->src_sgl);
-@@ -908,7 +900,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
+@@ -929,7 +921,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
  			size_for_map += crypto_aead_ivsize(tfm);
  
  		rc = cc_map_sg(dev, req->dst, size_for_map, DMA_BIDIRECTIONAL,
@@ -127,7 +128,7 @@ index a72586eccd81..b938ceae7ae7 100644
  			       LLI_MAX_NUM_OF_DATA_ENTRIES, &dst_last_bytes,
  			       &dst_mapped_nents);
  		if (rc)
-@@ -921,7 +913,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
+@@ -942,7 +934,7 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
  	offset = size_to_skip;
  
  	//check where the data starts
@@ -136,7 +137,7 @@ index a72586eccd81..b938ceae7ae7 100644
  		dst_mapped_nents--;
  		offset -= areq_ctx->dst_sgl->length;
  		sgl = sg_next(areq_ctx->dst_sgl);
-@@ -1123,7 +1115,7 @@ int cc_map_aead_request(struct cc_drvdata *drvdata, struct aead_request *req)
+@@ -1144,7 +1136,7 @@ int cc_map_aead_request(struct cc_drvdata *drvdata, struct aead_request *req)
  	if (is_gcm4543)
  		size_to_map += crypto_aead_ivsize(tfm);
  	rc = cc_map_sg(dev, req->src, size_to_map, DMA_BIDIRECTIONAL,
@@ -146,7 +147,7 @@ index a72586eccd81..b938ceae7ae7 100644
  			LLI_MAX_NUM_OF_DATA_ENTRIES),
  		       &dummy, &mapped_nents);
 diff --git a/drivers/crypto/ccree/cc_buffer_mgr.h b/drivers/crypto/ccree/cc_buffer_mgr.h
-index af434872c6ff..827b6cb1236e 100644
+index a726016bdbc1..846b262a9029 100644
 --- a/drivers/crypto/ccree/cc_buffer_mgr.h
 +++ b/drivers/crypto/ccree/cc_buffer_mgr.h
 @@ -25,6 +25,7 @@ enum cc_sg_cpy_direct {

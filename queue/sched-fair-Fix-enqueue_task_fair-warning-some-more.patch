@@ -1,4 +1,4 @@
-From b34cb07dde7c2346dec73d053ce926aeaa087303 Mon Sep 17 00:00:00 2001
+From 68f453100365dbb1f8300370da887cfae0a015b2 Mon Sep 17 00:00:00 2001
 From: Phil Auld <pauld@redhat.com>
 Date: Tue, 12 May 2020 09:52:22 -0400
 Subject: [PATCH] sched/fair: Fix enqueue_task_fair() warning some more
@@ -27,12 +27,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Reviewed-by: Dietmar Eggemann <dietmar.eggemann@arm.com>
 Reviewed-by: Vincent Guittot <vincent.guittot@linaro.org>
 Link: https://lkml.kernel.org/r/20200512135222.GC2201@lorien.usersys.redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 02f323b85b6d..c6d57c334d51 100644
+index 199b83c97283..6bb00916621c 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -5479,6 +5479,13 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5241,6 +5241,13 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		/* end evaluation on encountering a throttled cfs_rq */
  		if (cfs_rq_throttled(cfs_rq))
  			goto enqueue_throttle;

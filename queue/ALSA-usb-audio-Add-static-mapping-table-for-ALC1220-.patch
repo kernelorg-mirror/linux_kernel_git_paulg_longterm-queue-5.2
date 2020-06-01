@@ -1,4 +1,4 @@
-From a43c1c41bc5145971d06edc42a6b1e8faa0e2bc3 Mon Sep 17 00:00:00 2001
+From 1cf5ae84faf63bc6f4e1fdfb292ad4182a860d8b Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Mon, 20 Apr 2020 08:20:36 +0200
 Subject: [PATCH] ALSA: usb-audio: Add static mapping table for
@@ -20,12 +20,13 @@ With this patch applied, the new UCM profiles will be effective.
 BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=206873
 Link: https://lore.kernel.org/r/20200420062036.28567-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/mixer.c b/sound/usb/mixer.c
-index e7b9040a54e6..ecd5036a0b44 100644
+index 36a1c851064a..fa2ff7344438 100644
 --- a/sound/usb/mixer.c
 +++ b/sound/usb/mixer.c
-@@ -1776,8 +1776,10 @@ static void build_connector_control(struct usb_mixer_interface *mixer,
+@@ -1755,8 +1755,10 @@ static void build_connector_control(struct usb_mixer_interface *mixer,
  {
  	struct snd_kcontrol *kctl;
  	struct usb_mixer_elem_info *cval;
@@ -37,7 +38,7 @@ index e7b9040a54e6..ecd5036a0b44 100644
  		return;
  
  	cval = kzalloc(sizeof(*cval), GFP_KERNEL);
-@@ -1809,8 +1811,12 @@ static void build_connector_control(struct usb_mixer_interface *mixer,
+@@ -1788,8 +1790,12 @@ static void build_connector_control(struct usb_mixer_interface *mixer,
  		usb_mixer_elem_info_free(cval);
  		return;
  	}
@@ -53,10 +54,10 @@ index e7b9040a54e6..ecd5036a0b44 100644
  	snd_usb_mixer_add_control(&cval->head, kctl);
  }
 diff --git a/sound/usb/mixer_maps.c b/sound/usb/mixer_maps.c
-index b4e77000f441..fb2c4a992951 100644
+index 3a54ca04ec4c..28eec0e0aa5e 100644
 --- a/sound/usb/mixer_maps.c
 +++ b/sound/usb/mixer_maps.c
-@@ -369,6 +369,24 @@ static const struct usbmix_name_map asus_rog_map[] = {
+@@ -359,6 +359,24 @@ static const struct usbmix_name_map asus_rog_map[] = {
  	{}
  };
  
@@ -81,7 +82,7 @@ index b4e77000f441..fb2c4a992951 100644
  /*
   * Control map entries
   */
-@@ -500,7 +518,7 @@ static const struct usbmix_ctl_map usbmix_ctl_maps[] = {
+@@ -480,7 +498,7 @@ static struct usbmix_ctl_map usbmix_ctl_maps[] = {
  	},
  	{	/* Gigabyte TRX40 Aorus Pro WiFi */
  		.id = USB_ID(0x0414, 0xa002),
@@ -90,7 +91,7 @@ index b4e77000f441..fb2c4a992951 100644
  	},
  	{	/* ASUS ROG Zenith II */
  		.id = USB_ID(0x0b05, 0x1916),
-@@ -512,11 +530,11 @@ static const struct usbmix_ctl_map usbmix_ctl_maps[] = {
+@@ -492,11 +510,11 @@ static struct usbmix_ctl_map usbmix_ctl_maps[] = {
  	},
  	{	/* MSI TRX40 Creator */
  		.id = USB_ID(0x0db0, 0x0d64),
@@ -105,10 +106,10 @@ index b4e77000f441..fb2c4a992951 100644
  	{ 0 } /* terminator */
  };
 diff --git a/sound/usb/quirks-table.h b/sound/usb/quirks-table.h
-index e009d584e7d0..7598d6d6740c 100644
+index 96261198c65b..0f41251eaf08 100644
 --- a/sound/usb/quirks-table.h
 +++ b/sound/usb/quirks-table.h
-@@ -3635,4 +3635,18 @@ AU0828_DEVICE(0x2040, 0x7270, "Hauppauge", "HVR-950Q"),
+@@ -3536,4 +3536,18 @@ AU0828_DEVICE(0x2040, 0x7270, "Hauppauge", "HVR-950Q"),
  	}
  },
  

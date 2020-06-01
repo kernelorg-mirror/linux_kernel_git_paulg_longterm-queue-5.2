@@ -1,4 +1,4 @@
-From 576682fa52cbd95deb3773449566274f206acc58 Mon Sep 17 00:00:00 2001
+From 73f04238f21a5510ebcf4ef614fd76a575827fad Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Sat, 21 Mar 2020 10:45:20 +0100
 Subject: [PATCH] block, bfq: make reparent_leaf_entity actually work only on
@@ -23,12 +23,13 @@ guaranteed to exist when bfq_reparent_leaf_entity() is invoked.
 Tested-by: cki-project@redhat.com
 Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index 72c6151ace96..efb89db7ba24 100644
+index 280a0b8c537d..6df4cb195ed4 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -815,39 +815,53 @@ static void bfq_flush_idle_tree(struct bfq_service_tree *st)
+@@ -721,39 +721,53 @@ static void bfq_flush_idle_tree(struct bfq_service_tree *st)
  /**
   * bfq_reparent_leaf_entity - move leaf entity to the root_group.
   * @bfqd: the device data structure with the root group.
@@ -98,7 +99,7 @@ index 72c6151ace96..efb89db7ba24 100644
  }
  
  /**
-@@ -898,7 +912,7 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
+@@ -804,7 +818,7 @@ static void bfq_pd_offline(struct blkg_policy_data *pd)
  		 * There is no need to put the sync queues, as the
  		 * scheduler has taken no reference.
  		 */

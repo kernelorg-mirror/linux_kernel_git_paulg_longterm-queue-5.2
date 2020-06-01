@@ -1,4 +1,4 @@
-From d191aaffe3687d1e73e644c185f5f0550ec242b5 Mon Sep 17 00:00:00 2001
+From ed2e802688fb520cb64649d8022eb083bcd612c7 Mon Sep 17 00:00:00 2001
 From: Huacai Chen <chenhc@lemote.com>
 Date: Wed, 25 Mar 2020 11:44:54 +0800
 Subject: [PATCH] MIPS/tlbex: Fix LDDIR usage in setup_pw() for Loongson-3
@@ -16,12 +16,13 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Pei Huang <huangpei@loongson.cn>
 Signed-off-by: Huacai Chen <chenhc@lemote.com>
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/mips/mm/tlbex.c b/arch/mips/mm/tlbex.c
-index 344e6e9ea43b..da407cdc2135 100644
+index b0f70006bd85..7c8282399bf1 100644
 --- a/arch/mips/mm/tlbex.c
 +++ b/arch/mips/mm/tlbex.c
-@@ -1480,6 +1480,7 @@ static void build_r4000_tlb_refill_handler(void)
+@@ -1482,6 +1482,7 @@ static void build_r4000_tlb_refill_handler(void)
  
  static void setup_pw(void)
  {
@@ -29,7 +30,7 @@ index 344e6e9ea43b..da407cdc2135 100644
  	unsigned long pgd_i, pgd_w;
  #ifndef __PAGETABLE_PMD_FOLDED
  	unsigned long pmd_i, pmd_w;
-@@ -1506,6 +1507,7 @@ static void setup_pw(void)
+@@ -1508,6 +1509,7 @@ static void setup_pw(void)
  
  	pte_i = ilog2(_PAGE_GLOBAL);
  	pte_w = 0;
@@ -37,7 +38,7 @@ index 344e6e9ea43b..da407cdc2135 100644
  
  #ifndef __PAGETABLE_PMD_FOLDED
  	write_c0_pwfield(pgd_i << 24 | pmd_i << 12 | pt_i << 6 | pte_i);
-@@ -1516,8 +1518,9 @@ static void setup_pw(void)
+@@ -1518,8 +1520,9 @@ static void setup_pw(void)
  #endif
  
  #ifdef CONFIG_MIPS_HUGE_TLB_SUPPORT

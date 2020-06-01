@@ -1,4 +1,4 @@
-From 31a8d8fa84c51d3ab00bf059158d5de6178cf890 Mon Sep 17 00:00:00 2001
+From 725049129a613d65ee2fa2cb4f86497192f6a3b3 Mon Sep 17 00:00:00 2001
 From: Anson Huang <Anson.Huang@nxp.com>
 Date: Wed, 9 Oct 2019 17:49:19 +0800
 Subject: [PATCH] tty: serial: imx: Use platform_get_irq_optional() for
@@ -17,12 +17,13 @@ Fixes: 7723f4c5ecdb8d83 ("driver core: platform: Add an error message to platfor
 Signed-off-by: Anson Huang <Anson.Huang@nxp.com>
 Link: https://lore.kernel.org/r/1570614559-11900-1-git-send-email-Anson.Huang@nxp.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/imx.c b/drivers/tty/serial/imx.c
-index 87c58f9f6390..5e08f2657b90 100644
+index 97dc1cfe68ad..3a7ad301ee8c 100644
 --- a/drivers/tty/serial/imx.c
 +++ b/drivers/tty/serial/imx.c
-@@ -2222,8 +2222,8 @@ static int imx_uart_probe(struct platform_device *pdev)
+@@ -2246,8 +2246,8 @@ static int imx_uart_probe(struct platform_device *pdev)
  		return PTR_ERR(base);
  
  	rxirq = platform_get_irq(pdev, 0);

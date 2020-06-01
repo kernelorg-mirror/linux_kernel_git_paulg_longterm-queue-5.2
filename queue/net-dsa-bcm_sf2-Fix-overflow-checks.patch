@@ -1,4 +1,4 @@
-From d0802dc411f469569a537283b6f3833af47aece9 Mon Sep 17 00:00:00 2001
+From 8ff2d368ca40055a8b1ac89b1c8c4dfba74bc4c2 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 30 Mar 2020 14:38:46 -0700
 Subject: [PATCH] net: dsa: bcm_sf2: Fix overflow checks
@@ -18,9 +18,10 @@ greater than or equal to greater than accordingly.
 Fixes: f949a12fd697 ("net: dsa: bcm_sf2: fix buffer overflow doing set_rxnfc")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2_cfp.c b/drivers/net/dsa/bcm_sf2_cfp.c
-index 1962c8330daa..f9785027c096 100644
+index 471837cf0b21..e15d18bb981e 100644
 --- a/drivers/net/dsa/bcm_sf2_cfp.c
 +++ b/drivers/net/dsa/bcm_sf2_cfp.c
 @@ -882,17 +882,14 @@ static int bcm_sf2_cfp_rule_set(struct dsa_switch *ds, int port,

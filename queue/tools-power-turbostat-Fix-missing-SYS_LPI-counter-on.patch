@@ -1,4 +1,4 @@
-From 1f81c5efc020314b2db30d77efe228b7e117750d Mon Sep 17 00:00:00 2001
+From 8294f04b95c2f89f8b43f719be521b70debe1b7e Mon Sep 17 00:00:00 2001
 From: Len Brown <len.brown@intel.com>
 Date: Thu, 19 Mar 2020 18:26:05 -0400
 Subject: [PATCH] tools/power turbostat: Fix missing SYS_LPI counter on some
@@ -14,12 +14,13 @@ When these sysfs attributes are missing, check the debugfs attrubte
 from the pmc_core driver, which accesses the same counter value.
 
 Signed-off-by: Len Brown <len.brown@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/power/x86/turbostat/turbostat.c b/tools/power/x86/turbostat/turbostat.c
-index 761146c4f9bc..3ecbf709a48c 100644
+index eead7b44ce2f..3b7b299b7a2c 100644
 --- a/tools/power/x86/turbostat/turbostat.c
 +++ b/tools/power/x86/turbostat/turbostat.c
-@@ -304,6 +304,10 @@ int *irqs_per_cpu;		/* indexed by cpu_num */
+@@ -302,6 +302,10 @@ int *irqs_per_cpu;		/* indexed by cpu_num */
  
  void setup_all_buffers(void);
  
@@ -30,7 +31,7 @@ index 761146c4f9bc..3ecbf709a48c 100644
  int cpu_is_not_present(int cpu)
  {
  	return !CPU_ISSET_S(cpu, cpu_present_setsize, cpu_present_set);
-@@ -2916,8 +2920,6 @@ int snapshot_gfx_mhz(void)
+@@ -2909,8 +2913,6 @@ int snapshot_gfx_mhz(void)
   *
   * record snapshot of
   * /sys/devices/system/cpu/cpuidle/low_power_idle_cpu_residency_us
@@ -39,7 +40,7 @@ index 761146c4f9bc..3ecbf709a48c 100644
   */
  int snapshot_cpu_lpi_us(void)
  {
-@@ -2941,17 +2943,14 @@ int snapshot_cpu_lpi_us(void)
+@@ -2934,17 +2936,14 @@ int snapshot_cpu_lpi_us(void)
  /*
   * snapshot_sys_lpi()
   *
@@ -59,7 +60,7 @@ index 761146c4f9bc..3ecbf709a48c 100644
  
  	retval = fscanf(fp, "%lld", &cpuidle_cur_sys_lpi_us);
  	if (retval != 1) {
-@@ -4946,10 +4945,16 @@ void process_cpuid()
+@@ -4886,10 +4885,16 @@ void process_cpuid()
  	else
  		BIC_NOT_PRESENT(BIC_CPU_LPI);
  

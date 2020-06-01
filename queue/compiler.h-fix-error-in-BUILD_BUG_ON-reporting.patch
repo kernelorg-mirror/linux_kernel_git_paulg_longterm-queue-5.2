@@ -1,4 +1,4 @@
-From af9c5d2e3b355854ff0e4acfbfbfadcd5198a349 Mon Sep 17 00:00:00 2001
+From 8deeaa1a3f36b8b4bfce73ba97be38b269c3342c Mon Sep 17 00:00:00 2001
 From: Vegard Nossum <vegard.nossum@oracle.com>
 Date: Mon, 6 Apr 2020 20:09:37 -0700
 Subject: [PATCH] compiler.h: fix error in BUILD_BUG_ON() reporting
@@ -45,12 +45,13 @@ Cc: Ian Abbott <abbotti@mev.co.uk>
 Cc: Joe Perches <joe@perches.com>
 Link: http://lkml.kernel.org/r/20200331112637.25047-1-vegard.nossum@oracle.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/compiler.h b/include/linux/compiler.h
-index 5e88e7e33abe..034b0a644efc 100644
+index 8aaf7cd026b0..18ac4fc767eb 100644
 --- a/include/linux/compiler.h
 +++ b/include/linux/compiler.h
-@@ -347,7 +347,7 @@ static inline void *offset_to_ptr(const int *off)
+@@ -342,7 +342,7 @@ static inline void *offset_to_ptr(const int *off)
   * compiler has support to do so.
   */
  #define compiletime_assert(condition, msg) \

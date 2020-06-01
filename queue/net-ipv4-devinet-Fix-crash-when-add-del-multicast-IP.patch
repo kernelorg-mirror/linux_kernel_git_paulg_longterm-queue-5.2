@@ -1,4 +1,4 @@
-From 690cc86321eb9bcee371710252742fb16fe96824 Mon Sep 17 00:00:00 2001
+From b8e33541f524eb6e6b27983ebd8b38917f0240b8 Mon Sep 17 00:00:00 2001
 From: Taras Chornyi <taras.chornyi@plvision.eu>
 Date: Thu, 9 Apr 2020 20:25:24 +0300
 Subject: [PATCH] net: ipv4: devinet: Fix crash when add/del multicast IP with
@@ -44,12 +44,13 @@ Fixes: 93a714d6b53d ("multicast: Extend ip address command to enable multicast g
 Signed-off-by: Taras Chornyi <taras.chornyi@plvision.eu>
 Signed-off-by: Vadym Kochan <vadym.kochan@plvision.eu>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/devinet.c b/net/ipv4/devinet.c
-index 30fa42f5997d..c0dd561aa190 100644
+index af0c3ea78c45..e931efcadf5f 100644
 --- a/net/ipv4/devinet.c
 +++ b/net/ipv4/devinet.c
-@@ -614,12 +614,15 @@ struct in_ifaddr *inet_ifa_byprefix(struct in_device *in_dev, __be32 prefix,
+@@ -593,12 +593,15 @@ struct in_ifaddr *inet_ifa_byprefix(struct in_device *in_dev, __be32 prefix,
  	return NULL;
  }
  
@@ -66,7 +67,7 @@ index 30fa42f5997d..c0dd561aa190 100644
  	int ret;
  
  	ASSERT_RTNL();
-@@ -632,6 +635,9 @@ static int ip_mc_config(struct sock *sk, bool join, const struct in_ifaddr *ifa)
+@@ -611,6 +614,9 @@ static int ip_mc_config(struct sock *sk, bool join, const struct in_ifaddr *ifa)
  	release_sock(sk);
  
  	return ret;
@@ -76,7 +77,7 @@ index 30fa42f5997d..c0dd561aa190 100644
  }
  
  static int inet_rtm_deladdr(struct sk_buff *skb, struct nlmsghdr *nlh,
-@@ -675,7 +681,7 @@ static int inet_rtm_deladdr(struct sk_buff *skb, struct nlmsghdr *nlh,
+@@ -652,7 +658,7 @@ static int inet_rtm_deladdr(struct sk_buff *skb, struct nlmsghdr *nlh,
  			continue;
  
  		if (ipv4_is_multicast(ifa->ifa_address))
@@ -85,7 +86,7 @@ index 30fa42f5997d..c0dd561aa190 100644
  		__inet_del_ifa(in_dev, ifap, 1, nlh, NETLINK_CB(skb).portid);
  		return 0;
  	}
-@@ -940,8 +946,7 @@ static int inet_rtm_newaddr(struct sk_buff *skb, struct nlmsghdr *nlh,
+@@ -914,8 +920,7 @@ static int inet_rtm_newaddr(struct sk_buff *skb, struct nlmsghdr *nlh,
  		 */
  		set_ifa_lifetime(ifa, valid_lft, prefered_lft);
  		if (ifa->ifa_flags & IFA_F_MCAUTOJOIN) {

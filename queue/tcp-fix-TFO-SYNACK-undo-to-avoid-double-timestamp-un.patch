@@ -1,4 +1,4 @@
-From dad8cea7add96a353fa1898b5ccefbb72da66f29 Mon Sep 17 00:00:00 2001
+From 1ec4d094e5da76c7fc65ff41376bcd7898509777 Mon Sep 17 00:00:00 2001
 From: Neal Cardwell <ncardwell@google.com>
 Date: Sat, 22 Feb 2020 11:21:15 -0500
 Subject: [PATCH] tcp: fix TFO SYNACK undo to avoid double-timestamp-undo
@@ -43,12 +43,13 @@ Signed-off-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: Yuchung Cheng <ycheng@google.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 316ebdf8151d..6b6b57000dad 100644
+index c709f691b9b5..9a06783c7f54 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -6124,7 +6124,11 @@ static void tcp_rcv_synrecv_state_fastopen(struct sock *sk)
+@@ -6048,7 +6048,11 @@ static void tcp_rcv_synrecv_state_fastopen(struct sock *sk)
  {
  	struct request_sock *req;
  

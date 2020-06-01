@@ -1,4 +1,4 @@
-From 934b96594ed66b07dbc7e576d28814466df3a494 Mon Sep 17 00:00:00 2001
+From abbb5442f159b71096a7b3075d5db4a52ceb97b4 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Sun, 12 Apr 2020 10:13:31 +0200
 Subject: [PATCH] ALSA: usb-audio: Check mapping at creating connector
@@ -15,12 +15,13 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=206873
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200412081331.4742-5-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/mixer.c b/sound/usb/mixer.c
-index ab9c908a8771..e7b9040a54e6 100644
+index cb8da76b8826..36a1c851064a 100644
 --- a/sound/usb/mixer.c
 +++ b/sound/usb/mixer.c
-@@ -1771,11 +1771,15 @@ static void get_connector_control_name(struct usb_mixer_interface *mixer,
+@@ -1750,11 +1750,15 @@ static void get_connector_control_name(struct usb_mixer_interface *mixer,
  
  /* Build a mixer control for a UAC connector control (jack-detect) */
  static void build_connector_control(struct usb_mixer_interface *mixer,
@@ -36,7 +37,7 @@ index ab9c908a8771..e7b9040a54e6 100644
  	cval = kzalloc(sizeof(*cval), GFP_KERNEL);
  	if (!cval)
  		return;
-@@ -2111,7 +2115,7 @@ static int parse_audio_input_terminal(struct mixer_build *state, int unitid,
+@@ -2090,7 +2094,7 @@ static int parse_audio_input_terminal(struct mixer_build *state, int unitid,
  	/* Check for jack detection. */
  	if ((iterm.type & 0xff00) != 0x0100 &&
  	    uac_v2v3_control_is_readable(bmctls, control))
@@ -45,7 +46,7 @@ index ab9c908a8771..e7b9040a54e6 100644
  
  	return 0;
  }
-@@ -3072,13 +3076,13 @@ static int snd_usb_mixer_controls_badd(struct usb_mixer_interface *mixer,
+@@ -3051,13 +3055,13 @@ static int snd_usb_mixer_controls_badd(struct usb_mixer_interface *mixer,
  		memset(&iterm, 0, sizeof(iterm));
  		iterm.id = UAC3_BADD_IT_ID4;
  		iterm.type = UAC_BIDIR_TERMINAL_HEADSET;
@@ -61,7 +62,7 @@ index ab9c908a8771..e7b9040a54e6 100644
  	}
  
  	return 0;
-@@ -3153,8 +3157,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
+@@ -3132,8 +3136,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
  			if ((state.oterm.type & 0xff00) != 0x0100 &&
  			    uac_v2v3_control_is_readable(le16_to_cpu(desc->bmControls),
  							 UAC2_TE_CONNECTOR)) {
@@ -72,7 +73,7 @@ index ab9c908a8771..e7b9040a54e6 100644
  			}
  		} else {  /* UAC_VERSION_3 */
  			struct uac3_output_terminal_descriptor *desc = p;
-@@ -3179,8 +3183,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
+@@ -3158,8 +3162,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
  			if ((state.oterm.type & 0xff00) != 0x0100 &&
  			    uac_v2v3_control_is_readable(le32_to_cpu(desc->bmControls),
  							 UAC3_TE_INSERTION)) {
@@ -84,10 +85,10 @@ index ab9c908a8771..e7b9040a54e6 100644
  		}
  	}
 diff --git a/sound/usb/mixer_maps.c b/sound/usb/mixer_maps.c
-index 72b575c34860..b4e77000f441 100644
+index f6a67eecb063..3a54ca04ec4c 100644
 --- a/sound/usb/mixer_maps.c
 +++ b/sound/usb/mixer_maps.c
-@@ -360,9 +360,11 @@ static const struct usbmix_name_map corsair_virtuoso_map[] = {
+@@ -350,9 +350,11 @@ static const struct usbmix_name_map dell_alc4020_map[] = {
  };
  
  /* Some mobos shipped with a dummy HD-audio show the invalid GET_MIN/GET_MAX

@@ -1,4 +1,4 @@
-From 8732fe46b20c951493bfc4dba0ad08efdf41de81 Mon Sep 17 00:00:00 2001
+From faf3235a78b07ea6ade3ab9cede819b507048abd Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Wed, 22 Jan 2020 14:43:20 -0500
 Subject: [PATCH] drm/dp_mst: Fix clearing payload state on topology disable
@@ -50,12 +50,13 @@ Cc: stable@vger.kernel.org # v4.4+
 Signed-off-by: Lyude Paul <lyude@redhat.com>
 Reviewed-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200122194321.14953-1-lyude@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_dp_mst_topology.c b/drivers/gpu/drm/drm_dp_mst_topology.c
-index e78c73e975ed..4104f15f4594 100644
+index 688242bc69bb..c5b2ead913b4 100644
 --- a/drivers/gpu/drm/drm_dp_mst_topology.c
 +++ b/drivers/gpu/drm/drm_dp_mst_topology.c
-@@ -3447,6 +3447,7 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
+@@ -2569,6 +2569,7 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
  	int ret = 0;
  	struct drm_dp_mst_branch *mstb = NULL;
  
@@ -63,7 +64,7 @@ index e78c73e975ed..4104f15f4594 100644
  	mutex_lock(&mgr->lock);
  	if (mst_state == mgr->mst_state)
  		goto out_unlock;
-@@ -3505,7 +3506,10 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
+@@ -2627,7 +2628,10 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
  		/* this can fail if the device is gone */
  		drm_dp_dpcd_writeb(mgr->aux, DP_MSTM_CTRL, 0);
  		ret = 0;
@@ -75,7 +76,7 @@ index e78c73e975ed..4104f15f4594 100644
  		mgr->payload_mask = 0;
  		set_bit(0, &mgr->payload_mask);
  		mgr->vcpi_mask = 0;
-@@ -3514,6 +3518,7 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
+@@ -2635,6 +2639,7 @@ int drm_dp_mst_topology_mgr_set_mst(struct drm_dp_mst_topology_mgr *mgr, bool ms
  
  out_unlock:
  	mutex_unlock(&mgr->lock);

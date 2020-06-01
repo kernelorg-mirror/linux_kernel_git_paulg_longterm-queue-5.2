@@ -1,4 +1,4 @@
-From f1da567f1dc1b55d178b8f2d0cfe8353858aac19 Mon Sep 17 00:00:00 2001
+From 13a00b9f8df01c113fafaddfd50eef312fe3797e Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 5 Oct 2019 23:04:47 +0200
 Subject: [PATCH] driver core: platform: Add platform_get_irq_byname_optional()
@@ -17,12 +17,13 @@ Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Reviewed-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Link: https://lore.kernel.org/r/20191005210449.3926-2-hdegoede@redhat.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/platform.c b/drivers/base/platform.c
-index b6c6c7d97d5b..b230beb6ccb4 100644
+index 157b18c9ab9c..1deb7d50c7fa 100644
 --- a/drivers/base/platform.c
 +++ b/drivers/base/platform.c
-@@ -241,12 +241,8 @@ struct resource *platform_get_resource_byname(struct platform_device *dev,
+@@ -261,12 +261,8 @@ struct resource *platform_get_resource_byname(struct platform_device *dev,
  }
  EXPORT_SYMBOL_GPL(platform_get_resource_byname);
  
@@ -37,7 +38,7 @@ index b6c6c7d97d5b..b230beb6ccb4 100644
  {
  	struct resource *r;
  
-@@ -262,12 +258,48 @@ int platform_get_irq_byname(struct platform_device *dev, const char *name)
+@@ -282,12 +278,48 @@ int platform_get_irq_byname(struct platform_device *dev, const char *name)
  	if (r)
  		return r->start;
  
@@ -88,10 +89,10 @@ index b6c6c7d97d5b..b230beb6ccb4 100644
   * @devs: array of platform devices to add
   * @num: number of platform devices in array
 diff --git a/include/linux/platform_device.h b/include/linux/platform_device.h
-index 1b5cec067533..f2688404d1cd 100644
+index 0f3db1b2e723..6837544d6899 100644
 --- a/include/linux/platform_device.h
 +++ b/include/linux/platform_device.h
-@@ -64,6 +64,8 @@ extern struct resource *platform_get_resource_byname(struct platform_device *,
+@@ -61,6 +61,8 @@ extern struct resource *platform_get_resource_byname(struct platform_device *,
  						     unsigned int,
  						     const char *);
  extern int platform_get_irq_byname(struct platform_device *, const char *);

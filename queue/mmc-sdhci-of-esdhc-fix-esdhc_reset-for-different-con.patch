@@ -1,4 +1,4 @@
-From 2aa3d826adb578b26629a79b775a552cfe3fedf7 Mon Sep 17 00:00:00 2001
+From 090225dc5989079d0751578282f5b9443e7c243b Mon Sep 17 00:00:00 2001
 From: Yangbo Lu <yangbo.lu@nxp.com>
 Date: Wed, 8 Jan 2020 12:07:12 +0800
 Subject: [PATCH] mmc: sdhci-of-esdhc: fix esdhc_reset() for different
@@ -16,12 +16,13 @@ Signed-off-by: Yangbo Lu <yangbo.lu@nxp.com>
 Acked-by: Adrian Hunter <adrian.hunter@intel.com>
 Link: https://lore.kernel.org/r/20200108040713.38888-1-yangbo.lu@nxp.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/sdhci-of-esdhc.c b/drivers/mmc/host/sdhci-of-esdhc.c
-index cc478950fedb..d23b96ecec15 100644
+index 276e4449edca..e7b5a98d2622 100644
 --- a/drivers/mmc/host/sdhci-of-esdhc.c
 +++ b/drivers/mmc/host/sdhci-of-esdhc.c
-@@ -758,23 +758,58 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
+@@ -704,23 +704,58 @@ static void esdhc_reset(struct sdhci_host *host, u8 mask)
  {
  	struct sdhci_pltfm_host *pltfm_host = sdhci_priv(host);
  	struct sdhci_esdhc *esdhc = sdhci_pltfm_priv(pltfm_host);

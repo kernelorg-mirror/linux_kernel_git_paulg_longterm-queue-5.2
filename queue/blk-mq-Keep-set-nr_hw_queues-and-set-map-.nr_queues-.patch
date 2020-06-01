@@ -1,4 +1,4 @@
-From 6e66b49392419f3fe134e1be583323ef75da1e4b Mon Sep 17 00:00:00 2001
+From 51013267bed327a68385ed5291e65e039044e5e2 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Mon, 9 Mar 2020 21:26:17 -0700
 Subject: [PATCH] blk-mq: Keep set->nr_hw_queues and set->map[].nr_queues in
@@ -30,12 +30,13 @@ Cc: Hannes Reinecke <hare@suse.com>
 Cc: Ming Lei <ming.lei@redhat.com>
 Cc: Christoph Hellwig <hch@infradead.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index d92088dec6c3..d4bd9b961726 100644
+index 9a86ef77060e..94e04f269769 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -3023,6 +3023,14 @@ static int blk_mq_alloc_rq_maps(struct blk_mq_tag_set *set)
+@@ -3008,6 +3008,14 @@ static int blk_mq_alloc_rq_maps(struct blk_mq_tag_set *set)
  
  static int blk_mq_update_queue_map(struct blk_mq_tag_set *set)
  {

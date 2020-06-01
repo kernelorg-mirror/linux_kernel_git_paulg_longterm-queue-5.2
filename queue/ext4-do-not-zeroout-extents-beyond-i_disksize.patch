@@ -1,4 +1,4 @@
-From 801674f34ecfed033b062a0f217506b93c8d5e8a Mon Sep 17 00:00:00 2001
+From e8b5fbab76f0ddcb42571cbed0163f300df7299a Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Tue, 31 Mar 2020 12:50:16 +0200
 Subject: [PATCH] ext4: do not zeroout extents beyond i_disksize
@@ -29,12 +29,13 @@ Signed-off-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Link: https://lore.kernel.org/r/20200331105016.8674-1-jack@suse.cz
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/extents.c b/fs/ext4/extents.c
-index 031752cfb6f7..f2b577b315a0 100644
+index 7a72cde366f7..4c04a0abace0 100644
 --- a/fs/ext4/extents.c
 +++ b/fs/ext4/extents.c
-@@ -3374,8 +3374,8 @@ static int ext4_ext_convert_to_initialized(handle_t *handle,
+@@ -3503,8 +3503,8 @@ static int ext4_ext_convert_to_initialized(handle_t *handle,
  		(unsigned long long)map->m_lblk, map_len);
  
  	sbi = EXT4_SB(inode->i_sb);
@@ -45,7 +46,7 @@ index 031752cfb6f7..f2b577b315a0 100644
  	if (eof_block < map->m_lblk + map_len)
  		eof_block = map->m_lblk + map_len;
  
-@@ -3627,8 +3627,8 @@ static int ext4_split_convert_extents(handle_t *handle,
+@@ -3759,8 +3759,8 @@ static int ext4_split_convert_extents(handle_t *handle,
  		  __func__, inode->i_ino,
  		  (unsigned long long)map->m_lblk, map->m_len);
  

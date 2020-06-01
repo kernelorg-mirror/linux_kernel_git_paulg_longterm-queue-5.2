@@ -1,4 +1,4 @@
-From 7dc3c5a0172e6c0449502103356c3628d05bc0e0 Mon Sep 17 00:00:00 2001
+From 3e5dd4a1b25a131a18e26d78ddf94bf1cf9dc440 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Sun, 12 Apr 2020 10:13:30 +0200
 Subject: [PATCH] ALSA: usb-audio: Don't create jack controls for PCM terminals
@@ -14,12 +14,13 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=206873
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200412081331.4742-4-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/mixer.c b/sound/usb/mixer.c
-index 83926b1be53b..ab9c908a8771 100644
+index 52cdc5c4593a..cb8da76b8826 100644
 --- a/sound/usb/mixer.c
 +++ b/sound/usb/mixer.c
-@@ -2109,7 +2109,8 @@ static int parse_audio_input_terminal(struct mixer_build *state, int unitid,
+@@ -2088,7 +2088,8 @@ static int parse_audio_input_terminal(struct mixer_build *state, int unitid,
  	check_input_term(state, term_id, &iterm);
  
  	/* Check for jack detection. */
@@ -29,7 +30,7 @@ index 83926b1be53b..ab9c908a8771 100644
  		build_connector_control(state->mixer, &iterm, true);
  
  	return 0;
-@@ -3149,7 +3150,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
+@@ -3128,7 +3129,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
  			if (err < 0 && err != -EINVAL)
  				return err;
  
@@ -39,7 +40,7 @@ index 83926b1be53b..ab9c908a8771 100644
  							 UAC2_TE_CONNECTOR)) {
  				build_connector_control(state.mixer, &state.oterm,
  							false);
-@@ -3174,7 +3176,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
+@@ -3153,7 +3155,8 @@ static int snd_usb_mixer_controls(struct usb_mixer_interface *mixer)
  			if (err < 0 && err != -EINVAL)
  				return err;
  

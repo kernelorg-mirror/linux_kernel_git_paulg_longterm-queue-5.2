@@ -1,4 +1,4 @@
-From fc191af1bb0d069dc7e981076e8b80af21f1e61d Mon Sep 17 00:00:00 2001
+From 55ec4dfc7b21cf8f7f2455893232cd794389be14 Mon Sep 17 00:00:00 2001
 From: Markus Fuchs <mklntf@gmail.com>
 Date: Fri, 6 Mar 2020 17:38:48 +0100
 Subject: [PATCH] net: stmmac: platform: Fix misleading interrupt error msg
@@ -13,12 +13,13 @@ debugging on platforms which use these interrupts.
 
 Signed-off-by: Markus Fuchs <mklntf@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
-index d10ac54bf385..13fafd905db8 100644
+index fb8f6e2fe989..a4473143f582 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_platform.c
-@@ -663,16 +663,22 @@ int stmmac_get_platform_resources(struct platform_device *pdev,
+@@ -636,16 +636,22 @@ int stmmac_get_platform_resources(struct platform_device *pdev,
  	 * In case the wake up interrupt is not passed from the platform
  	 * so the driver will continue to use the mac irq (ndev->irq)
  	 */

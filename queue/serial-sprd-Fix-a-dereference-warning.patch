@@ -1,4 +1,4 @@
-From efc176929a3505a30c3993ddd393b40893649bd2 Mon Sep 17 00:00:00 2001
+From 56c81989055a860eb0b0b1821939048da1c08eab Mon Sep 17 00:00:00 2001
 From: Lanqing Liu <liuhhome@gmail.com>
 Date: Mon, 16 Mar 2020 11:13:33 +0800
 Subject: [PATCH] serial: sprd: Fix a dereference warning
@@ -17,12 +17,13 @@ Signed-off-by: Lanqing Liu <liuhhome@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/e2bd92691538e95b04a2c2a728f3292e1617018f.1584325957.git.liuhhome@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/sprd_serial.c b/drivers/tty/serial/sprd_serial.c
-index 914862844790..509781ee26bf 100644
+index 6f267662bd83..538d7c588cf0 100644
 --- a/drivers/tty/serial/sprd_serial.c
 +++ b/drivers/tty/serial/sprd_serial.c
-@@ -1132,14 +1132,13 @@ static int sprd_remove(struct platform_device *dev)
+@@ -1086,14 +1086,13 @@ static int sprd_remove(struct platform_device *dev)
  	if (sup) {
  		uart_remove_one_port(&sprd_uart_driver, &sup->port);
  		sprd_port[sup->port.line] = NULL;

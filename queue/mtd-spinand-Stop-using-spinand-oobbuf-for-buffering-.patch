@@ -1,4 +1,4 @@
-From 2148937501ee3d663e0010e519a553fea67ad103 Mon Sep 17 00:00:00 2001
+From 2ce4f4c40f042057d50e5b4372a380c29c24a02c Mon Sep 17 00:00:00 2001
 From: Frieder Schrempf <frieder.schrempf@kontron.de>
 Date: Tue, 18 Feb 2020 10:05:14 +0000
 Subject: [PATCH] mtd: spinand: Stop using spinand->oobbuf for buffering bad
@@ -28,12 +28,13 @@ Signed-off-by: Frieder Schrempf <frieder.schrempf@kontron.de>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200218100432.32433-2-frieder.schrempf@kontron.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/spi/core.c b/drivers/mtd/nand/spi/core.c
-index a9e9cbad942f..137d31dae3ce 100644
+index 20560c0b1f5d..0c88cc49b8c1 100644
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -570,18 +570,18 @@ static int spinand_mtd_write(struct mtd_info *mtd, loff_t to,
+@@ -568,18 +568,18 @@ static int spinand_mtd_write(struct mtd_info *mtd, loff_t to,
  static bool spinand_isbad(struct nand_device *nand, const struct nand_pos *pos)
  {
  	struct spinand_device *spinand = nand_to_spinand(nand);
@@ -56,7 +57,7 @@ index a9e9cbad942f..137d31dae3ce 100644
  		return true;
  
  	return false;
-@@ -605,11 +605,12 @@ static int spinand_mtd_block_isbad(struct mtd_info *mtd, loff_t offs)
+@@ -603,11 +603,12 @@ static int spinand_mtd_block_isbad(struct mtd_info *mtd, loff_t offs)
  static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
  {
  	struct spinand_device *spinand = nand_to_spinand(nand);
@@ -71,7 +72,7 @@ index a9e9cbad942f..137d31dae3ce 100644
  	};
  	int ret;
  
-@@ -624,7 +625,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
+@@ -622,7 +623,6 @@ static int spinand_markbad(struct nand_device *nand, const struct nand_pos *pos)
  
  	spinand_erase_op(spinand, pos);
  

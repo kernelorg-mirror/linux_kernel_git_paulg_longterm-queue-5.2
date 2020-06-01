@@ -1,4 +1,4 @@
-From 1db56284b9da9056093681f28db48a09a243274b Mon Sep 17 00:00:00 2001
+From 854dab36d3f10476a21779b3118d19d759a1378f Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Mon, 2 Mar 2020 14:56:52 +0100
 Subject: [PATCH] media: ti-vpe: cal: fix disable_irqs to only the intended
@@ -13,12 +13,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Benoit Parrot <bparrot@ti.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/ti-vpe/cal.c b/drivers/media/platform/ti-vpe/cal.c
-index 6e009e479be3..6d4cbb8782ed 100644
+index 9e86d761546b..92947d7df05a 100644
 --- a/drivers/media/platform/ti-vpe/cal.c
 +++ b/drivers/media/platform/ti-vpe/cal.c
-@@ -722,16 +722,16 @@ static void enable_irqs(struct cal_ctx *ctx)
+@@ -537,16 +537,16 @@ static void enable_irqs(struct cal_ctx *ctx)
  
  static void disable_irqs(struct cal_ctx *ctx)
  {

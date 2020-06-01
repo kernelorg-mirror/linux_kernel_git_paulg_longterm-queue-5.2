@@ -1,4 +1,4 @@
-From af6cf95c4d003fccd6c2ecc99a598fb854b537e7 Mon Sep 17 00:00:00 2001
+From bb2863c33210cf69976a6ac5ac32f14e1af775d5 Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Mon, 23 Mar 2020 15:27:29 -0700
 Subject: [PATCH] powerpc/maple: Fix declaration made after definition
@@ -31,12 +31,13 @@ Suggested-by: Ilie Halip <ilie.halip@gmail.com>
 Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200323222729.15365-1-natechancellor@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/maple/setup.c b/arch/powerpc/platforms/maple/setup.c
-index 6f019df37916..15b2c6eb506d 100644
+index 9cd6f3e1000b..09a0594350b6 100644
 --- a/arch/powerpc/platforms/maple/setup.c
 +++ b/arch/powerpc/platforms/maple/setup.c
-@@ -291,23 +291,6 @@ static int __init maple_probe(void)
+@@ -294,23 +294,6 @@ static int __init maple_probe(void)
  	return 1;
  }
  
@@ -60,7 +61,7 @@ index 6f019df37916..15b2c6eb506d 100644
  #ifdef CONFIG_EDAC
  /*
   * Register a platform device for CPC925 memory controller on
-@@ -364,3 +347,20 @@ static int __init maple_cpc925_edac_setup(void)
+@@ -367,3 +350,20 @@ static int __init maple_cpc925_edac_setup(void)
  }
  machine_device_initcall(maple, maple_cpc925_edac_setup);
  #endif

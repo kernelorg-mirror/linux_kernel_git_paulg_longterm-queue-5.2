@@ -1,4 +1,4 @@
-From 1d179d6bd67369a52edea8562154b31ee20be1cc Mon Sep 17 00:00:00 2001
+From 1a9a84ba816ba4a7c0ed25ae8e01be9980c517b6 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trond.myklebust@hammerspace.com>
 Date: Fri, 7 Feb 2020 19:32:49 -0500
 Subject: [PATCH] NFS: alloc_nfs_open_context() must use the file cred when
@@ -11,12 +11,13 @@ we must use the cred assigned to that file.
 
 Fixes: a52458b48af1 ("NFS/NFSD/SUNRPC: replace generic creds with 'struct cred'.")
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/inode.c b/fs/nfs/inode.c
-index 11bf15800ac9..a10fb87c6ac3 100644
+index 53777813ca95..2c9b7bbf0fac 100644
 --- a/fs/nfs/inode.c
 +++ b/fs/nfs/inode.c
-@@ -959,16 +959,16 @@ struct nfs_open_context *alloc_nfs_open_context(struct dentry *dentry,
+@@ -957,16 +957,16 @@ struct nfs_open_context *alloc_nfs_open_context(struct dentry *dentry,
  						struct file *filp)
  {
  	struct nfs_open_context *ctx;

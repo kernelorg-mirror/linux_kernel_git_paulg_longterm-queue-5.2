@@ -1,4 +1,4 @@
-From 86d32f9a7c54ad74f4514d7fef7c847883207291 Mon Sep 17 00:00:00 2001
+From d235dec7e7f01e2ef2f1120992b0359381d3f781 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Tue, 14 Apr 2020 21:33:16 +0100
 Subject: [PATCH] keys: Fix proc_keys_next to increase position index
@@ -49,9 +49,10 @@ Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/keys/proc.c b/security/keys/proc.c
-index 415f3f1c2da0..d0cde6685627 100644
+index 4e3266a2529e..bc892a93e527 100644
 --- a/security/keys/proc.c
 +++ b/security/keys/proc.c
 @@ -139,6 +139,8 @@ static void *proc_keys_next(struct seq_file *p, void *v, loff_t *_pos)

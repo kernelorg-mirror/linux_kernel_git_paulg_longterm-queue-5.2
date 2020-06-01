@@ -1,4 +1,4 @@
-From 21fca8bdbb64df1297e8c65a746c4c9f4a689751 Mon Sep 17 00:00:00 2001
+From c3e620770d1e24654f93dfc82dda953fd3ffd3b5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?=EC=9D=B4=EA=B2=BD=ED=83=9D?= <gt82.lee@samsung.com>
 Date: Wed, 1 Apr 2020 10:04:21 +0900
 Subject: [PATCH] ASoC: dpcm: allow start or stop during pause for backend
@@ -17,12 +17,13 @@ Signed-off-by: Gyeongtaek Lee <gt82.lee@samsung.com>
 Reviewed-by: Vinod Koul <vkoul@kernel.org>
 Link: https://lore.kernel.org/r/004d01d607c1$7a3d5250$6eb7f6f0$@samsung.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-pcm.c b/sound/soc/soc-pcm.c
-index e256d438ee68..289aebc15529 100644
+index 34f832e1e4c3..67eede91c695 100644
 --- a/sound/soc/soc-pcm.c
 +++ b/sound/soc/soc-pcm.c
-@@ -2324,7 +2324,8 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
+@@ -2300,7 +2300,8 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
  		switch (cmd) {
  		case SNDRV_PCM_TRIGGER_START:
  			if ((be->dpcm[stream].state != SND_SOC_DPCM_STATE_PREPARE) &&
@@ -32,7 +33,7 @@ index e256d438ee68..289aebc15529 100644
  				continue;
  
  			ret = dpcm_do_trigger(dpcm, be_substream, cmd);
-@@ -2354,7 +2355,8 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
+@@ -2330,7 +2331,8 @@ int dpcm_be_dai_trigger(struct snd_soc_pcm_runtime *fe, int stream,
  			be->dpcm[stream].state = SND_SOC_DPCM_STATE_START;
  			break;
  		case SNDRV_PCM_TRIGGER_STOP:

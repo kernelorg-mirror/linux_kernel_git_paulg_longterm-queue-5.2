@@ -1,4 +1,4 @@
-From 5c15abc4328ad696fa61e2f3604918ed0c207755 Mon Sep 17 00:00:00 2001
+From e9e279aa6038ca1624cd4594cc692640c44bdac6 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Thu, 26 Mar 2020 12:38:07 -0400
 Subject: [PATCH] IB/hfi1: Fix memory leaks in sysfs registration and
@@ -43,12 +43,13 @@ Reviewed-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/sysfs.c b/drivers/infiniband/hw/hfi1/sysfs.c
-index 90f62c4bddba..f1bcecf92535 100644
+index 37e9861adc07..074ec71772d2 100644
 --- a/drivers/infiniband/hw/hfi1/sysfs.c
 +++ b/drivers/infiniband/hw/hfi1/sysfs.c
-@@ -853,8 +853,13 @@ int hfi1_verbs_register_sysfs(struct hfi1_devdata *dd)
+@@ -856,8 +856,13 @@ int hfi1_verbs_register_sysfs(struct hfi1_devdata *dd)
  
  	return 0;
  bail:
@@ -64,7 +65,7 @@ index 90f62c4bddba..f1bcecf92535 100644
  
  	return ret;
  }
-@@ -867,6 +872,10 @@ void hfi1_verbs_unregister_sysfs(struct hfi1_devdata *dd)
+@@ -870,6 +875,10 @@ void hfi1_verbs_unregister_sysfs(struct hfi1_devdata *dd)
  	struct hfi1_pportdata *ppd;
  	int i;
  

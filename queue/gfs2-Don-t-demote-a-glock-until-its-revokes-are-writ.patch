@@ -1,4 +1,4 @@
-From df5db5f9ee112e76b5202fbc331f990a0fc316d6 Mon Sep 17 00:00:00 2001
+From de51dedaaa8ed97e170ae8632669de64f46e27cd Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Wed, 13 Nov 2019 14:08:45 -0600
 Subject: [PATCH] gfs2: Don't demote a glock until its revokes are written
@@ -20,12 +20,13 @@ a glock until its count of pending revokes reaches zero.
 
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 Reviewed-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/glock.c b/fs/gfs2/glock.c
-index 6af1edabef05..73cb5bcc37a7 100644
+index f1ebcb42cbf5..ecd861ef512b 100644
 --- a/fs/gfs2/glock.c
 +++ b/fs/gfs2/glock.c
-@@ -710,6 +710,9 @@ __acquires(&gl->gl_lockref.lock)
+@@ -634,6 +634,9 @@ __acquires(&gl->gl_lockref.lock)
  			goto out_unlock;
  		if (nonblock)
  			goto out_sched;

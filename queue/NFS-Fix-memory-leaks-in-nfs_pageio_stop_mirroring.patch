@@ -1,4 +1,4 @@
-From 862f35c94730c9270833f3ad05bd758a29f204ed Mon Sep 17 00:00:00 2001
+From 336e2fc4e25301621b7c76a47491195f4a6bd22f Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trond.myklebust@hammerspace.com>
 Date: Sun, 29 Mar 2020 20:06:45 -0400
 Subject: [PATCH] NFS: Fix memory leaks in nfs_pageio_stop_mirroring()
@@ -9,12 +9,13 @@ If we just set the mirror count to 1 without first clearing out
 the mirrors, we can leak queued up requests.
 
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pagelist.c b/fs/nfs/pagelist.c
-index 99eb839c5778..1fd4862217e0 100644
+index fbdbe7db1192..64d87576a6c1 100644
 --- a/fs/nfs/pagelist.c
 +++ b/fs/nfs/pagelist.c
-@@ -900,15 +900,6 @@ static void nfs_pageio_setup_mirroring(struct nfs_pageio_descriptor *pgio,
+@@ -888,15 +888,6 @@ static void nfs_pageio_setup_mirroring(struct nfs_pageio_descriptor *pgio,
  	pgio->pg_mirror_count = mirror_count;
  }
  
@@ -30,7 +31,7 @@ index 99eb839c5778..1fd4862217e0 100644
  static void nfs_pageio_cleanup_mirroring(struct nfs_pageio_descriptor *pgio)
  {
  	pgio->pg_mirror_count = 1;
-@@ -1334,6 +1325,14 @@ void nfs_pageio_cond_complete(struct nfs_pageio_descriptor *desc, pgoff_t index)
+@@ -1322,6 +1313,14 @@ void nfs_pageio_cond_complete(struct nfs_pageio_descriptor *desc, pgoff_t index)
  	}
  }
  

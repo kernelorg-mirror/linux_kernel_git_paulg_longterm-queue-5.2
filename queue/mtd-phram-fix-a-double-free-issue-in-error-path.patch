@@ -1,4 +1,4 @@
-From 49c64df880570034308e4a9a49c4bc95cf8cdb33 Mon Sep 17 00:00:00 2001
+From 44664c0665c46b6e563a94dd43cf3f68f20304cc Mon Sep 17 00:00:00 2001
 From: Wen Yang <wenyang@linux.alibaba.com>
 Date: Wed, 18 Mar 2020 23:31:56 +0800
 Subject: [PATCH] mtd: phram: fix a double free issue in error path
@@ -20,9 +20,10 @@ Cc: linux-mtd@lists.infradead.org
 Cc: linux-kernel@vger.kernel.org
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200318153156.25612-1-wenyang@linux.alibaba.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/devices/phram.c b/drivers/mtd/devices/phram.c
-index 931e5c2481b5..b50ec7ecd10c 100644
+index c467286ca007..52a1c86874e6 100644
 --- a/drivers/mtd/devices/phram.c
 +++ b/drivers/mtd/devices/phram.c
 @@ -243,22 +243,25 @@ static int phram_setup(const char *val)

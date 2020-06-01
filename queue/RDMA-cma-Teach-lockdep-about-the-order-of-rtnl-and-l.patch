@@ -1,4 +1,4 @@
-From 32ac9e4399b12d3e54d312a0e0e30ed5cd19bd4e Mon Sep 17 00:00:00 2001
+From 43b66c8becc15ff3238ce5863b2477fa037f9b16 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Thu, 27 Feb 2020 16:36:51 -0400
 Subject: [PATCH] RDMA/cma: Teach lockdep about the order of rtnl and lock
@@ -16,12 +16,13 @@ See https://syzkaller.appspot.com/bug?extid=55de90ab5f44172b0c90
 
 Link: https://lore.kernel.org/r/20200227203651.GA27185@ziepe.ca
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/cma.c b/drivers/infiniband/core/cma.c
-index 468814e8c504..4df75ab4ee9d 100644
+index 9b74619d741b..d98ffc5e9682 100644
 --- a/drivers/infiniband/core/cma.c
 +++ b/drivers/infiniband/core/cma.c
-@@ -4796,6 +4796,19 @@ static int __init cma_init(void)
+@@ -4719,6 +4719,19 @@ static int __init cma_init(void)
  {
  	int ret;
  

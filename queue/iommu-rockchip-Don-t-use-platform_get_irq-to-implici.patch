@@ -1,4 +1,4 @@
-From f9258156c73c2b2aa96731cd78bc23c4c4aac83d Mon Sep 17 00:00:00 2001
+From 7634019e80ccc6ffcd9502d8644d249b91703e54 Mon Sep 17 00:00:00 2001
 From: Heiko Stuebner <heiko@sntech.de>
 Date: Wed, 25 Sep 2019 20:43:46 +0200
 Subject: [PATCH] iommu/rockchip: Don't use platform_get_irq to implicitly
@@ -18,9 +18,10 @@ Fixes: 7723f4c5ecdb ("driver core: platform: Add an error message to platform_ge
 Signed-off-by: Heiko Stuebner <heiko@sntech.de>
 Tested-by: Enric Balletbo i Serra <enric.balletbo@collabora.com>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/rockchip-iommu.c b/drivers/iommu/rockchip-iommu.c
-index 26290f310f90..4dcbf68dfda4 100644
+index 16e056d1407c..9a94af7bfd0f 100644
 --- a/drivers/iommu/rockchip-iommu.c
 +++ b/drivers/iommu/rockchip-iommu.c
 @@ -100,6 +100,7 @@ struct rk_iommu {
@@ -31,7 +32,7 @@ index 26290f310f90..4dcbf68dfda4 100644
  	struct clk_bulk_data *clocks;
  	int num_clocks;
  	bool reset_disabled;
-@@ -1136,7 +1137,7 @@ static int rk_iommu_probe(struct platform_device *pdev)
+@@ -1139,7 +1140,7 @@ static int rk_iommu_probe(struct platform_device *pdev)
  	struct rk_iommu *iommu;
  	struct resource *res;
  	int num_res = pdev->num_resources;
@@ -40,7 +41,7 @@ index 26290f310f90..4dcbf68dfda4 100644
  
  	iommu = devm_kzalloc(dev, sizeof(*iommu), GFP_KERNEL);
  	if (!iommu)
-@@ -1163,6 +1164,10 @@ static int rk_iommu_probe(struct platform_device *pdev)
+@@ -1166,6 +1167,10 @@ static int rk_iommu_probe(struct platform_device *pdev)
  	if (iommu->num_mmu == 0)
  		return PTR_ERR(iommu->bases[0]);
  
@@ -51,7 +52,7 @@ index 26290f310f90..4dcbf68dfda4 100644
  	iommu->reset_disabled = device_property_read_bool(dev,
  					"rockchip,disable-mmu-reset");
  
-@@ -1219,8 +1224,9 @@ static int rk_iommu_probe(struct platform_device *pdev)
+@@ -1222,8 +1227,9 @@ static int rk_iommu_probe(struct platform_device *pdev)
  
  	pm_runtime_enable(dev);
  
@@ -63,7 +64,7 @@ index 26290f310f90..4dcbf68dfda4 100644
  		if (irq < 0)
  			return irq;
  
-@@ -1245,10 +1251,13 @@ static int rk_iommu_probe(struct platform_device *pdev)
+@@ -1248,10 +1254,13 @@ static int rk_iommu_probe(struct platform_device *pdev)
  static void rk_iommu_shutdown(struct platform_device *pdev)
  {
  	struct rk_iommu *iommu = platform_get_drvdata(pdev);

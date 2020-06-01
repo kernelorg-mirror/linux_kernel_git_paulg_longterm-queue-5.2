@@ -1,4 +1,4 @@
-From 48cc42973509afac24e83d6edc23901d102872d1 Mon Sep 17 00:00:00 2001
+From dbe9bf0e6ddbd8ffad38fcffdf2c5dd6d8e4a56c Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Sun, 12 Apr 2020 10:13:28 +0200
 Subject: [PATCH] ALSA: usb-audio: Filter error from connector kctl ops, too
@@ -17,12 +17,13 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=206873
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200412081331.4742-2-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/mixer.c b/sound/usb/mixer.c
-index 721d12130d0c..d27e390dcd32 100644
+index edae32da5b40..a7dfb4fead47 100644
 --- a/sound/usb/mixer.c
 +++ b/sound/usb/mixer.c
-@@ -1457,7 +1457,7 @@ static int mixer_ctl_connector_get(struct snd_kcontrol *kcontrol,
+@@ -1446,7 +1446,7 @@ static int mixer_ctl_connector_get(struct snd_kcontrol *kcontrol,
  		usb_audio_err(chip,
  			"cannot get connectors status: req = %#x, wValue = %#x, wIndex = %#x, type = %d\n",
  			UAC_GET_CUR, validx, idx, cval->val_type);

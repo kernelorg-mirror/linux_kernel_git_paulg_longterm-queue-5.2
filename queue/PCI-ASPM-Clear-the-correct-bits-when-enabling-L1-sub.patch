@@ -1,4 +1,4 @@
-From 58a3862a10a317a81097ab0c78aecebabb1704f5 Mon Sep 17 00:00:00 2001
+From 9b9abe371da531a7d52d4729510ef568ec4e6dbd Mon Sep 17 00:00:00 2001
 From: Yicong Yang <yangyicong@hisilicon.com>
 Date: Fri, 13 Mar 2020 17:53:47 +0800
 Subject: [PATCH] PCI/ASPM: Clear the correct bits when enabling L1 substates
@@ -18,12 +18,13 @@ Link: https://lore.kernel.org/r/1584093227-1292-1-git-send-email-yangyicong@hisi
 Signed-off-by: Yicong Yang <yangyicong@hisilicon.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 CC: stable@vger.kernel.org	# v4.11+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pcie/aspm.c b/drivers/pci/pcie/aspm.c
-index 0dcd44308228..c2596e79ec63 100644
+index fd4cb75088f9..535ee64da45e 100644
 --- a/drivers/pci/pcie/aspm.c
 +++ b/drivers/pci/pcie/aspm.c
-@@ -747,9 +747,9 @@ static void pcie_config_aspm_l1ss(struct pcie_link_state *link, u32 state)
+@@ -743,9 +743,9 @@ static void pcie_config_aspm_l1ss(struct pcie_link_state *link, u32 state)
  
  	/* Enable what we need to enable */
  	pci_clear_and_set_dword(parent, up_cap_ptr + PCI_L1SS_CTL1,

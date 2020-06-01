@@ -1,4 +1,4 @@
-From a1d032a49522cb5368e5dfb945a85899b4c74f65 Mon Sep 17 00:00:00 2001
+From 13f7752c18f4de973433e0c046caaf4ac1a12d4b Mon Sep 17 00:00:00 2001
 From: David Hildenbrand <david@redhat.com>
 Date: Fri, 3 Apr 2020 17:30:46 +0200
 Subject: [PATCH] KVM: s390: vsie: Fix region 1 ASCE sanity shadow address
@@ -25,9 +25,10 @@ Reviewed-by: Claudio Imbrenda <imbrenda@linux.ibm.com>
 Reviewed-by: Christian Borntraeger <borntraeger@de.ibm.com>
 [borntraeger@de.ibm.com: fix patch description, remove WARN_ON_ONCE]
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/mm/gmap.c b/arch/s390/mm/gmap.c
-index 2fbece47ef6f..7e9a6761f254 100644
+index 1e668b95e0c6..84b667b984bb 100644
 --- a/arch/s390/mm/gmap.c
 +++ b/arch/s390/mm/gmap.c
 @@ -787,14 +787,18 @@ static void gmap_call_notifier(struct gmap *gmap, unsigned long start,

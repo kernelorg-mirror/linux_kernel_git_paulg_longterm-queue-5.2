@@ -1,4 +1,4 @@
-From 6e11d1578fba8d09d03a286740ffcf336d53928c Mon Sep 17 00:00:00 2001
+From 7a3f98b7e50910176de18b5017c445d82e62fc60 Mon Sep 17 00:00:00 2001
 From: Amritha Nambiar <amritha.nambiar@intel.com>
 Date: Mon, 24 Feb 2020 10:56:00 -0800
 Subject: [PATCH] net: Fix Tx hash bound checking
@@ -21,12 +21,13 @@ Signed-off-by: Amritha Nambiar <amritha.nambiar@intel.com>
 Reviewed-by: Alexander Duyck <alexander.h.duyck@linux.intel.com>
 Reviewed-by: Sridhar Samudrala <sridhar.samudrala@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index e10bd680dc03..c6c985fe7b1b 100644
+index b4634968a7f8..f9212f3b0aee 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -3076,6 +3076,8 @@ static u16 skb_tx_hash(const struct net_device *dev,
+@@ -2877,6 +2877,8 @@ static u16 skb_tx_hash(const struct net_device *dev,
  
  	if (skb_rx_queue_recorded(skb)) {
  		hash = skb_get_rx_queue(skb);

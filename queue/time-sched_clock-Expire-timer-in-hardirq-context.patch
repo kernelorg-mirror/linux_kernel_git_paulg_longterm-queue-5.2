@@ -1,4 +1,4 @@
-From 2c8bd58812ee3dbf0d78b566822f7eacd34bdd7b Mon Sep 17 00:00:00 2001
+From 20bb813c0fefeeb650843364250971b66e5c11c9 Mon Sep 17 00:00:00 2001
 From: "Ahmed S. Darwish" <a.darwish@linutronix.de>
 Date: Mon, 9 Mar 2020 18:15:29 +0000
 Subject: [PATCH] time/sched_clock: Expire timer in hardirq context
@@ -18,12 +18,13 @@ Mark the sched_clock_timer for expiry in hard interrupt context.
 Signed-off-by: Ahmed S. Darwish <a.darwish@linutronix.de>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20200309181529.26558-1-a.darwish@linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/sched_clock.c b/kernel/time/sched_clock.c
-index e4332e3e2d56..fa3f800d7d76 100644
+index 142b07619918..3f16750ec7a3 100644
 --- a/kernel/time/sched_clock.c
 +++ b/kernel/time/sched_clock.c
-@@ -208,7 +208,8 @@ sched_clock_register(u64 (*read)(void), int bits, unsigned long rate)
+@@ -205,7 +205,8 @@ sched_clock_register(u64 (*read)(void), int bits, unsigned long rate)
  
  	if (sched_clock_timer.function != NULL) {
  		/* update timeout for clock wrap */
@@ -33,7 +34,7 @@ index e4332e3e2d56..fa3f800d7d76 100644
  	}
  
  	r = rate;
-@@ -254,9 +255,9 @@ void __init generic_sched_clock_init(void)
+@@ -249,9 +250,9 @@ void __init generic_sched_clock_init(void)
  	 * Start the timer to keep sched_clock() properly updated and
  	 * sets the initial epoch.
  	 */
@@ -45,7 +46,7 @@ index e4332e3e2d56..fa3f800d7d76 100644
  }
  
  /*
-@@ -293,7 +294,7 @@ void sched_clock_resume(void)
+@@ -288,7 +289,7 @@ void sched_clock_resume(void)
  	struct clock_read_data *rd = &cd.read_data[0];
  
  	rd->epoch_cyc = cd.actual_read_sched_clock();

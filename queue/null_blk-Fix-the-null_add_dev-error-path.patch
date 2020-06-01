@@ -1,4 +1,4 @@
-From 2004bfdef945fe55196db6b9cdf321fbc75bb0de Mon Sep 17 00:00:00 2001
+From b2400dbb4acb6ce059556ebacd365cd272736bdd Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Mon, 9 Mar 2020 21:26:21 -0700
 Subject: [PATCH] null_blk: Fix the null_add_dev() error path
@@ -73,12 +73,13 @@ Cc: Hannes Reinecke <hare@suse.com>
 Cc: Ming Lei <ming.lei@redhat.com>
 Cc: Christoph Hellwig <hch@infradead.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/null_blk_main.c b/drivers/block/null_blk_main.c
-index 83e31b81db3c..80d3dcb8722c 100644
+index 2a4f8bc4f930..d108b9739142 100644
 --- a/drivers/block/null_blk_main.c
 +++ b/drivers/block/null_blk_main.c
-@@ -1817,6 +1817,7 @@ static int null_add_dev(struct nullb_device *dev)
+@@ -1728,6 +1728,7 @@ static int null_add_dev(struct nullb_device *dev)
  	cleanup_queues(nullb);
  out_free_nullb:
  	kfree(nullb);

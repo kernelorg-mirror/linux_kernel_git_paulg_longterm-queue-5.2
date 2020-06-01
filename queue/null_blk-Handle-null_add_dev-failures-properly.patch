@@ -1,4 +1,4 @@
-From 9b03b713082a31a5b90e0a893c72aa620e255c26 Mon Sep 17 00:00:00 2001
+From 98b5d221d5c7efd3a05fe852fcd6568c4ac46b12 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Mon, 9 Mar 2020 21:26:22 -0700
 Subject: [PATCH] null_blk: Handle null_add_dev() failures properly
@@ -34,12 +34,13 @@ Cc: Hannes Reinecke <hare@suse.com>
 Cc: Ming Lei <ming.lei@redhat.com>
 Cc: Christoph Hellwig <hch@infradead.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/null_blk_main.c b/drivers/block/null_blk_main.c
-index 80d3dcb8722c..d21c82c8863f 100644
+index d108b9739142..893497c54a07 100644
 --- a/drivers/block/null_blk_main.c
 +++ b/drivers/block/null_blk_main.c
-@@ -1469,7 +1469,12 @@ static const struct blk_mq_ops null_mq_ops = {
+@@ -1376,7 +1376,12 @@ static void cleanup_queues(struct nullb *nullb)
  
  static void null_del_dev(struct nullb *nullb)
  {

@@ -1,4 +1,4 @@
-From cc41f11a21a51d6869d71e525a7264c748d7c0d7 Mon Sep 17 00:00:00 2001
+From 860fde32e5ff083a98b0f871310648d97f5019fb Mon Sep 17 00:00:00 2001
 From: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Date: Fri, 27 Mar 2020 05:52:43 -0400
 Subject: [PATCH] scsi: mpt3sas: Fix kernel panic observed on soft HBA unplug
@@ -42,12 +42,13 @@ Fixes: c666d3be99c0 ("scsi: mpt3sas: wait for and flush running commands on shut
 Cc: stable@vger.kernel.org #v4.14.174+
 Signed-off-by: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mpt3sas/mpt3sas_scsih.c b/drivers/scsi/mpt3sas/mpt3sas_scsih.c
-index 778d5e6ce385..04a40afe60e3 100644
+index 1ccfbc7eebe0..4c5a8e460b50 100644
 --- a/drivers/scsi/mpt3sas/mpt3sas_scsih.c
 +++ b/drivers/scsi/mpt3sas/mpt3sas_scsih.c
-@@ -9908,8 +9908,8 @@ static void scsih_remove(struct pci_dev *pdev)
+@@ -9673,8 +9673,8 @@ static void scsih_remove(struct pci_dev *pdev)
  
  	ioc->remove_host = 1;
  
@@ -58,7 +59,7 @@ index 778d5e6ce385..04a40afe60e3 100644
  
  	_scsih_fw_event_cleanup_queue(ioc);
  
-@@ -9992,8 +9992,8 @@ scsih_shutdown(struct pci_dev *pdev)
+@@ -9750,8 +9750,8 @@ scsih_shutdown(struct pci_dev *pdev)
  
  	ioc->remove_host = 1;
  

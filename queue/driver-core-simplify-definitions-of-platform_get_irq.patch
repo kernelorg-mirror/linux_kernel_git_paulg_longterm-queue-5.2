@@ -1,4 +1,4 @@
-From ec4e29068839e00ff99ae94ccbb46123f0a0ba9d Mon Sep 17 00:00:00 2001
+From 8b8ab4a0889619598ce4ccc6ec0a22670e7237d3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Uwe=20Kleine-K=C3=B6nig?= <uwe@kleine-koenig.org>
 Date: Wed, 9 Oct 2019 11:37:46 +0200
 Subject: [PATCH] driver core: simplify definitions of platform_get_irq*
@@ -17,12 +17,13 @@ Signed-off-by: Uwe Kleine-König <uwe@kleine-koenig.org>
 Reviewed-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Link: https://lore.kernel.org/r/20191009093746.12095-1-uwe@kleine-koenig.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/platform.c b/drivers/base/platform.c
-index be1e67ee3af6..b0263dcf068f 100644
+index ecb8d88089f5..eebe95600d1e 100644
 --- a/drivers/base/platform.c
 +++ b/drivers/base/platform.c
-@@ -80,7 +80,24 @@ void __iomem *devm_platform_ioremap_resource(struct platform_device *pdev,
+@@ -100,7 +100,24 @@ void __iomem *devm_platform_ioremap_resource(struct platform_device *pdev,
  EXPORT_SYMBOL_GPL(devm_platform_ioremap_resource);
  #endif /* CONFIG_HAS_IOMEM */
  
@@ -48,7 +49,7 @@ index be1e67ee3af6..b0263dcf068f 100644
  {
  #ifdef CONFIG_SPARC
  	/* sparc does not have irqs represented as IORESOURCE_IRQ resources */
-@@ -144,6 +161,7 @@ static int __platform_get_irq(struct platform_device *dev, unsigned int num)
+@@ -161,6 +178,7 @@ static int __platform_get_irq(struct platform_device *dev, unsigned int num)
  	return -ENXIO;
  #endif
  }
@@ -56,7 +57,7 @@ index be1e67ee3af6..b0263dcf068f 100644
  
  /**
   * platform_get_irq - get an IRQ for a device
-@@ -165,7 +183,7 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
+@@ -182,7 +200,7 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
  {
  	int ret;
  
@@ -65,7 +66,7 @@ index be1e67ee3af6..b0263dcf068f 100644
  	if (ret < 0 && ret != -EPROBE_DEFER)
  		dev_err(&dev->dev, "IRQ index %u not found\n", num);
  
-@@ -174,29 +192,6 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
+@@ -191,29 +209,6 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
  EXPORT_SYMBOL_GPL(platform_get_irq);
  
  /**
@@ -95,7 +96,7 @@ index be1e67ee3af6..b0263dcf068f 100644
   * platform_irq_count - Count the number of IRQs a platform device uses
   * @dev: platform device
   *
-@@ -206,7 +201,7 @@ int platform_irq_count(struct platform_device *dev)
+@@ -223,7 +218,7 @@ int platform_irq_count(struct platform_device *dev)
  {
  	int ret, nr = 0;
  

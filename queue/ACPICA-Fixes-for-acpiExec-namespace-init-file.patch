@@ -1,4 +1,4 @@
-From 9a1ae80412dcaa67a29eecf19de44f32b5f1c357 Mon Sep 17 00:00:00 2001
+From e583c33df7d010677b45f13ba0ebe71ce7468744 Mon Sep 17 00:00:00 2001
 From: Bob Moore <robert.moore@intel.com>
 Date: Fri, 27 Mar 2020 15:21:09 -0700
 Subject: [PATCH] ACPICA: Fixes for acpiExec namespace init file
@@ -18,12 +18,13 @@ Link: https://github.com/acpica/acpica/commit/6803997e
 Signed-off-by: Bob Moore <robert.moore@intel.com>
 Signed-off-by: Erik Kaneda <erik.kaneda@intel.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/acpica/acnamesp.h b/drivers/acpi/acpica/acnamesp.h
-index e618ddfab2fd..40f6a3c33a15 100644
+index 39812fc4386a..28fe8767ccda 100644
 --- a/drivers/acpi/acpica/acnamesp.h
 +++ b/drivers/acpi/acpica/acnamesp.h
-@@ -256,6 +256,8 @@ u32
+@@ -258,6 +258,8 @@ u32
  acpi_ns_build_normalized_path(struct acpi_namespace_node *node,
  			      char *full_path, u32 path_size, u8 no_trailing);
  
@@ -33,10 +34,10 @@ index e618ddfab2fd..40f6a3c33a15 100644
  				      u8 no_trailing);
  
 diff --git a/drivers/acpi/acpica/dbinput.c b/drivers/acpi/acpica/dbinput.c
-index aa71f65395d2..ee6a1b77af3f 100644
+index 3e5f95390f0d..8b9a0f09d0bc 100644
 --- a/drivers/acpi/acpica/dbinput.c
 +++ b/drivers/acpi/acpica/dbinput.c
-@@ -468,16 +468,14 @@ char *acpi_db_get_next_token(char *string,
+@@ -464,16 +464,14 @@ char *acpi_db_get_next_token(char *string,
  		return (NULL);
  	}
  
@@ -59,7 +60,7 @@ index aa71f65395d2..ee6a1b77af3f 100644
  	}
  
  	switch (*string) {
-@@ -570,7 +568,7 @@ char *acpi_db_get_next_token(char *string,
+@@ -551,7 +549,7 @@ char *acpi_db_get_next_token(char *string,
  
  		/* Find end of token */
  
@@ -69,7 +70,7 @@ index aa71f65395d2..ee6a1b77af3f 100644
  		}
  		break;
 diff --git a/drivers/acpi/acpica/dswexec.c b/drivers/acpi/acpica/dswexec.c
-index 5e81a1ae44cf..1d4f8c81028c 100644
+index d75aae304595..a68237b97c4c 100644
 --- a/drivers/acpi/acpica/dswexec.c
 +++ b/drivers/acpi/acpica/dswexec.c
 @@ -16,6 +16,9 @@
@@ -127,7 +128,7 @@ index 5e81a1ae44cf..1d4f8c81028c 100644
  
  		case AML_TYPE_CREATE_OBJECT:
 diff --git a/drivers/acpi/acpica/dswload.c b/drivers/acpi/acpica/dswload.c
-index 697974e37edf..27069325b6de 100644
+index 4bcf15bf03de..6cf93fae4d07 100644
 --- a/drivers/acpi/acpica/dswload.c
 +++ b/drivers/acpi/acpica/dswload.c
 @@ -14,7 +14,6 @@
@@ -147,7 +148,7 @@ index 697974e37edf..27069325b6de 100644
  	u8 param_count;
  #endif
 diff --git a/drivers/acpi/acpica/dswload2.c b/drivers/acpi/acpica/dswload2.c
-index b31457ca926c..edadbe146506 100644
+index 935a8e2623e4..15d92bf15f0b 100644
 --- a/drivers/acpi/acpica/dswload2.c
 +++ b/drivers/acpi/acpica/dswload2.c
 @@ -15,6 +15,9 @@
@@ -214,7 +215,7 @@ index b31457ca926c..edadbe146506 100644
  
  		case AML_METHOD_OP:
 diff --git a/drivers/acpi/acpica/nsnames.c b/drivers/acpi/acpica/nsnames.c
-index d4d26147610e..d91153f65700 100644
+index 370bbc867745..c717fff7d9b5 100644
 --- a/drivers/acpi/acpica/nsnames.c
 +++ b/drivers/acpi/acpica/nsnames.c
 @@ -13,9 +13,6 @@

@@ -1,4 +1,4 @@
-From 04e046ca57ebed3943422dee10eec9e73aec081e Mon Sep 17 00:00:00 2001
+From 52ddaba3dfce9ce1971aa6b00faec28b368a85b3 Mon Sep 17 00:00:00 2001
 From: Kishon Vijay Abraham I <kishon@ti.com>
 Date: Mon, 24 Feb 2020 15:23:36 +0530
 Subject: [PATCH] PCI: endpoint: Fix for concurrent memory allocation in OB
@@ -17,6 +17,7 @@ allocation API from returning incorrect addresses.
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Cc: stable@vger.kernel.org # v4.14+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/endpoint/pci-epc-mem.c b/drivers/pci/endpoint/pci-epc-mem.c
 index d2b174ce15de..abfac1109a13 100644
@@ -70,7 +71,7 @@ index d2b174ce15de..abfac1109a13 100644
  EXPORT_SYMBOL_GPL(pci_epc_mem_free_addr);
  
 diff --git a/include/linux/pci-epc.h b/include/linux/pci-epc.h
-index 9dd60f2e9705..4e3e527c49d1 100644
+index f641badc2c61..0c12d69dde92 100644
 --- a/include/linux/pci-epc.h
 +++ b/include/linux/pci-epc.h
 @@ -71,6 +71,7 @@ struct pci_epc_ops {

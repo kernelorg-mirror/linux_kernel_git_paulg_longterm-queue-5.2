@@ -1,4 +1,4 @@
-From 6212437f0f6043e825e021e4afc5cd63e248a2b4 Mon Sep 17 00:00:00 2001
+From 08c3c3c20743ecb6b56a59e5baa89554c9bb23b3 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Thu, 27 Feb 2020 16:41:15 +0100
 Subject: [PATCH] sched/fair: Fix runnable_avg for throttled cfs
@@ -16,12 +16,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Fixes: 9f68395333ad ("sched/pelt: Add a new runnable average signal")
 Link: https://lkml.kernel.org/r/20200227154115.8332-1-vincent.guittot@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 3887b7323abd..54bd6280676e 100644
+index 6bb00916621c..67701177d69d 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4720,8 +4720,13 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4509,8 +4509,13 @@ static void throttle_cfs_rq(struct cfs_rq *cfs_rq)
  		if (!se->on_rq)
  			break;
  
@@ -36,7 +37,7 @@ index 3887b7323abd..54bd6280676e 100644
  		qcfs_rq->h_nr_running -= task_delta;
  		qcfs_rq->idle_h_nr_running -= idle_task_delta;
  
-@@ -4789,8 +4794,13 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
+@@ -4578,8 +4583,13 @@ void unthrottle_cfs_rq(struct cfs_rq *cfs_rq)
  			enqueue = 0;
  
  		cfs_rq = cfs_rq_of(se);

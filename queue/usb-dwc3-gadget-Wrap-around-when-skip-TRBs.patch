@@ -1,4 +1,4 @@
-From 2dedea035ae82c5af0595637a6eda4655532b21e Mon Sep 17 00:00:00 2001
+From 0199cab6224642255f410d5d1fc40b7179b3c14b Mon Sep 17 00:00:00 2001
 From: Thinh Nguyen <Thinh.Nguyen@synopsys.com>
 Date: Thu, 5 Mar 2020 13:24:01 -0800
 Subject: [PATCH] usb: dwc3: gadget: Wrap around when skip TRBs
@@ -13,12 +13,13 @@ Cc: stable <stable@vger.kernel.org>
 Fixes: 7746a8dfb3f9 ("usb: dwc3: gadget: extract dwc3_gadget_ep_skip_trbs()")
 Signed-off-by: Thinh Nguyen <thinhn@synopsys.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index b032e62fff0f..4d3c79d90a6e 100644
+index 34259ebc249c..5a146d689ec0 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -1521,7 +1521,7 @@ static void dwc3_gadget_ep_skip_trbs(struct dwc3_ep *dep, struct dwc3_request *r
+@@ -1518,7 +1518,7 @@ static void dwc3_gadget_ep_skip_trbs(struct dwc3_ep *dep, struct dwc3_request *r
  	for (i = 0; i < req->num_trbs; i++) {
  		struct dwc3_trb *trb;
  

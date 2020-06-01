@@ -1,4 +1,4 @@
-From 5fdb373570b2119abf00d909a277ebf4ea2c078f Mon Sep 17 00:00:00 2001
+From 612b2ed7dd9602549efd442856e997e98f7044ce Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Date: Wed, 12 Jun 2019 18:19:54 +0200
 Subject: [PATCH] net/mac80211: move WEP handling to ARC4 library interface
@@ -15,12 +15,13 @@ interface directly.
 
 Signed-off-by: Ard Biesheuvel <ard.biesheuvel@linaro.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/Kconfig b/net/mac80211/Kconfig
-index be471fe95048..8e0b0b8d5e41 100644
+index 0227cce9685e..0c93b1b7a826 100644
 --- a/net/mac80211/Kconfig
 +++ b/net/mac80211/Kconfig
-@@ -2,7 +2,7 @@ config MAC80211
+@@ -3,7 +3,7 @@ config MAC80211
  	tristate "Generic IEEE 802.11 Networking Stack (mac80211)"
  	depends on CFG80211
  	select CRYPTO
@@ -30,10 +31,10 @@ index be471fe95048..8e0b0b8d5e41 100644
  	select CRYPTO_CCM
  	select CRYPTO_GCM
 diff --git a/net/mac80211/cfg.c b/net/mac80211/cfg.c
-index 52e6a091b7e4..83c6d2844427 100644
+index 76c06aab5caf..496cc4074e74 100644
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -15,6 +15,7 @@
+@@ -14,6 +14,7 @@
  #include <linux/slab.h>
  #include <net/net_namespace.h>
  #include <linux/rcupdate.h>
@@ -41,7 +42,7 @@ index 52e6a091b7e4..83c6d2844427 100644
  #include <linux/if_ether.h>
  #include <net/cfg80211.h>
  #include "ieee80211_i.h"
-@@ -403,9 +404,8 @@ static int ieee80211_add_key(struct wiphy *wiphy, struct net_device *dev,
+@@ -402,9 +403,8 @@ static int ieee80211_add_key(struct wiphy *wiphy, struct net_device *dev,
  	case WLAN_CIPHER_SUITE_WEP40:
  	case WLAN_CIPHER_SUITE_TKIP:
  	case WLAN_CIPHER_SUITE_WEP104:
@@ -53,10 +54,10 @@ index 52e6a091b7e4..83c6d2844427 100644
  	case WLAN_CIPHER_SUITE_CCMP_256:
  	case WLAN_CIPHER_SUITE_AES_CMAC:
 diff --git a/net/mac80211/ieee80211_i.h b/net/mac80211/ieee80211_i.h
-index 073a8235ae1b..412da8cfbc36 100644
+index 6396d46a9a71..004e2e3adb88 100644
 --- a/net/mac80211/ieee80211_i.h
 +++ b/net/mac80211/ieee80211_i.h
-@@ -1258,8 +1258,8 @@ struct ieee80211_local {
+@@ -1255,8 +1255,8 @@ struct ieee80211_local {
  
  	struct rate_control_ref *rate_ctrl;
  
@@ -68,10 +69,10 @@ index 073a8235ae1b..412da8cfbc36 100644
  
  	/* see iface.c */
 diff --git a/net/mac80211/key.h b/net/mac80211/key.h
-index f06fbd03d235..6c5bbaebd02c 100644
+index be118c39433f..b8b9cd743bf4 100644
 --- a/net/mac80211/key.h
 +++ b/net/mac80211/key.h
-@@ -14,6 +14,7 @@
+@@ -11,6 +11,7 @@
  #include <linux/list.h>
  #include <linux/crypto.h>
  #include <linux/rcupdate.h>
@@ -80,10 +81,10 @@ index f06fbd03d235..6c5bbaebd02c 100644
  
  #define NUM_DEFAULT_KEYS 4
 diff --git a/net/mac80211/main.c b/net/mac80211/main.c
-index 2b608044ae23..93c4a2d0623e 100644
+index 55583b71ffaf..087c90e461b5 100644
 --- a/net/mac80211/main.c
 +++ b/net/mac80211/main.c
-@@ -13,6 +13,7 @@
+@@ -10,6 +10,7 @@
  
  #include <net/mac80211.h>
  #include <linux/module.h>
@@ -91,7 +92,7 @@ index 2b608044ae23..93c4a2d0623e 100644
  #include <linux/init.h>
  #include <linux/netdevice.h>
  #include <linux/types.h>
-@@ -733,8 +734,7 @@ EXPORT_SYMBOL(ieee80211_alloc_hw_nm);
+@@ -730,8 +731,7 @@ EXPORT_SYMBOL(ieee80211_alloc_hw_nm);
  
  static int ieee80211_init_cipher_suites(struct ieee80211_local *local)
  {
@@ -101,7 +102,7 @@ index 2b608044ae23..93c4a2d0623e 100644
  	bool have_mfp = ieee80211_hw_check(&local->hw, MFP_CAPABLE);
  	int n_suites = 0, r = 0, w = 0;
  	u32 *suites;
-@@ -1301,7 +1301,6 @@ int ieee80211_register_hw(struct ieee80211_hw *hw)
+@@ -1298,7 +1298,6 @@ int ieee80211_register_hw(struct ieee80211_hw *hw)
   fail_rate:
  	rtnl_unlock();
  	ieee80211_led_exit(local);
@@ -109,7 +110,7 @@ index 2b608044ae23..93c4a2d0623e 100644
   fail_flows:
  	destroy_workqueue(local->workqueue);
   fail_workqueue:
-@@ -1358,7 +1357,6 @@ void ieee80211_unregister_hw(struct ieee80211_hw *hw)
+@@ -1355,7 +1354,6 @@ void ieee80211_unregister_hw(struct ieee80211_hw *hw)
  
  	destroy_workqueue(local->workqueue);
  	wiphy_unregister(local->hw.wiphy);
@@ -118,10 +119,10 @@ index 2b608044ae23..93c4a2d0623e 100644
  	kfree(local->int_scan_req);
  }
 diff --git a/net/mac80211/mlme.c b/net/mac80211/mlme.c
-index b7a9fe3d5fcb..048a07b101b4 100644
+index 2f1fb262571f..f5c2fbe8c622 100644
 --- a/net/mac80211/mlme.c
 +++ b/net/mac80211/mlme.c
-@@ -15,6 +15,7 @@
+@@ -12,6 +12,7 @@
   */
  
  #include <linux/delay.h>
@@ -129,7 +130,7 @@ index b7a9fe3d5fcb..048a07b101b4 100644
  #include <linux/if_ether.h>
  #include <linux/skbuff.h>
  #include <linux/if_arp.h>
-@@ -5038,7 +5039,7 @@ int ieee80211_mgd_auth(struct ieee80211_sub_if_data *sdata,
+@@ -5052,7 +5053,7 @@ int ieee80211_mgd_auth(struct ieee80211_sub_if_data *sdata,
  		auth_alg = WLAN_AUTH_OPEN;
  		break;
  	case NL80211_AUTHTYPE_SHARED_KEY:
@@ -139,10 +140,10 @@ index b7a9fe3d5fcb..048a07b101b4 100644
  		auth_alg = WLAN_AUTH_SHARED_KEY;
  		break;
 diff --git a/net/mac80211/tkip.c b/net/mac80211/tkip.c
-index b3622823bad2..96b87fc7122e 100644
+index 2e7bd8b9f43c..e7f57bb18f6e 100644
 --- a/net/mac80211/tkip.c
 +++ b/net/mac80211/tkip.c
-@@ -222,7 +222,7 @@ EXPORT_SYMBOL(ieee80211_get_tkip_p2k);
+@@ -219,7 +219,7 @@ EXPORT_SYMBOL(ieee80211_get_tkip_p2k);
   * @payload_len is the length of payload (_not_ including IV/ICV length).
   * @ta is the transmitter addresses.
   */
@@ -151,7 +152,7 @@ index b3622823bad2..96b87fc7122e 100644
  				struct ieee80211_key *key,
  				struct sk_buff *skb,
  				u8 *payload, size_t payload_len)
-@@ -231,7 +231,7 @@ int ieee80211_tkip_encrypt_data(struct crypto_cipher *tfm,
+@@ -228,7 +228,7 @@ int ieee80211_tkip_encrypt_data(struct crypto_cipher *tfm,
  
  	ieee80211_get_tkip_p2k(&key->conf, skb, rc4key);
  
@@ -160,7 +161,7 @@ index b3622823bad2..96b87fc7122e 100644
  					  payload, payload_len);
  }
  
-@@ -239,7 +239,7 @@ int ieee80211_tkip_encrypt_data(struct crypto_cipher *tfm,
+@@ -236,7 +236,7 @@ int ieee80211_tkip_encrypt_data(struct crypto_cipher *tfm,
   * beginning of the buffer containing IEEE 802.11 header payload, i.e.,
   * including IV, Ext. IV, real data, Michael MIC, ICV. @payload_len is the
   * length of payload, including IV, Ext. IV, MIC, ICV.  */
@@ -169,7 +170,7 @@ index b3622823bad2..96b87fc7122e 100644
  				struct ieee80211_key *key,
  				u8 *payload, size_t payload_len, u8 *ta,
  				u8 *ra, int only_iv, int queue,
-@@ -297,7 +297,7 @@ int ieee80211_tkip_decrypt_data(struct crypto_cipher *tfm,
+@@ -306,7 +306,7 @@ int ieee80211_tkip_decrypt_data(struct crypto_cipher *tfm,
  
  	tkip_mixing_phase2(tk, &rx_ctx->ctx, iv16, rc4key);
  
@@ -179,10 +180,10 @@ index b3622823bad2..96b87fc7122e 100644
  	if (res == TKIP_DECRYPT_OK) {
  		/*
 diff --git a/net/mac80211/tkip.h b/net/mac80211/tkip.h
-index a1bcbfbefe7c..798583056201 100644
+index 676a7babdf5d..9d2f8bd36cc7 100644
 --- a/net/mac80211/tkip.h
 +++ b/net/mac80211/tkip.h
-@@ -13,7 +13,7 @@
+@@ -10,7 +10,7 @@
  #include <linux/crypto.h>
  #include "key.h"
  
@@ -191,7 +192,7 @@ index a1bcbfbefe7c..798583056201 100644
  				struct ieee80211_key *key,
  				struct sk_buff *skb,
  				u8 *payload, size_t payload_len);
-@@ -24,7 +24,7 @@ enum {
+@@ -21,7 +21,7 @@ enum {
  	TKIP_DECRYPT_INVALID_KEYIDX = -2,
  	TKIP_DECRYPT_REPLAY = -3,
  };
@@ -201,10 +202,10 @@ index a1bcbfbefe7c..798583056201 100644
  				u8 *payload, size_t payload_len, u8 *ta,
  				u8 *ra, int only_iv, int queue,
 diff --git a/net/mac80211/wep.c b/net/mac80211/wep.c
-index bfe9ed9f4c48..9f5673736967 100644
+index 3d9e92867ef0..b75c2c54e665 100644
 --- a/net/mac80211/wep.c
 +++ b/net/mac80211/wep.c
-@@ -30,30 +30,9 @@ int ieee80211_wep_init(struct ieee80211_local *local)
+@@ -27,30 +27,9 @@ int ieee80211_wep_init(struct ieee80211_local *local)
  	/* start WEP IV from a random value */
  	get_random_bytes(&local->wep_iv, IEEE80211_WEP_IV_LEN);
  
@@ -235,7 +236,7 @@ index bfe9ed9f4c48..9f5673736967 100644
  static inline bool ieee80211_wep_weak_iv(u32 iv, int keylen)
  {
  	/*
-@@ -131,21 +110,17 @@ static void ieee80211_wep_remove_iv(struct ieee80211_local *local,
+@@ -128,21 +107,17 @@ static void ieee80211_wep_remove_iv(struct ieee80211_local *local,
  /* Perform WEP encryption using given key. data buffer must have tailroom
   * for 4-byte ICV. data_len must not include this ICV. Note: this function
   * does _not_ add IV. data = RC4(data | CRC32(data)) */
@@ -261,7 +262,7 @@ index bfe9ed9f4c48..9f5673736967 100644
  
  	return 0;
  }
-@@ -184,7 +159,7 @@ int ieee80211_wep_encrypt(struct ieee80211_local *local,
+@@ -181,7 +156,7 @@ int ieee80211_wep_encrypt(struct ieee80211_local *local,
  	/* Add room for ICV */
  	skb_put(skb, IEEE80211_WEP_ICV_LEN);
  
@@ -270,7 +271,7 @@ index bfe9ed9f4c48..9f5673736967 100644
  					  iv + IEEE80211_WEP_IV_LEN, len);
  }
  
-@@ -192,18 +167,14 @@ int ieee80211_wep_encrypt(struct ieee80211_local *local,
+@@ -189,18 +164,14 @@ int ieee80211_wep_encrypt(struct ieee80211_local *local,
  /* Perform WEP decryption using given key. data buffer includes encrypted
   * payload, including 4-byte ICV, but _not_ IV. data_len must not include ICV.
   * Return 0 on success and -1 on ICV mismatch. */
@@ -293,7 +294,7 @@ index bfe9ed9f4c48..9f5673736967 100644
  
  	crc = cpu_to_le32(~crc32_le(~0, data, data_len));
  	if (memcmp(&crc, data + data_len, IEEE80211_WEP_ICV_LEN) != 0)
-@@ -256,7 +227,7 @@ static int ieee80211_wep_decrypt(struct ieee80211_local *local,
+@@ -253,7 +224,7 @@ static int ieee80211_wep_decrypt(struct ieee80211_local *local,
  	/* Copy rest of the WEP key (the secret part) */
  	memcpy(rc4key + 3, key->conf.key, key->conf.keylen);
  
@@ -303,10 +304,10 @@ index bfe9ed9f4c48..9f5673736967 100644
  				       IEEE80211_WEP_IV_LEN, len))
  		ret = -1;
 diff --git a/net/mac80211/wep.h b/net/mac80211/wep.h
-index 9615749d1f65..3644f4a5bb87 100644
+index 866a6798c9ef..997a034233c2 100644
 --- a/net/mac80211/wep.h
 +++ b/net/mac80211/wep.h
-@@ -17,13 +17,12 @@
+@@ -14,13 +14,12 @@
  #include "key.h"
  
  int ieee80211_wep_init(struct ieee80211_local *local);
@@ -323,10 +324,10 @@ index 9615749d1f65..3644f4a5bb87 100644
  
  ieee80211_rx_result
 diff --git a/net/mac80211/wpa.c b/net/mac80211/wpa.c
-index 58d0b258b684..02e8ab7b2b4c 100644
+index a51c7909366e..ee72779729e5 100644
 --- a/net/mac80211/wpa.c
 +++ b/net/mac80211/wpa.c
-@@ -242,7 +242,7 @@ static int tkip_encrypt_skb(struct ieee80211_tx_data *tx, struct sk_buff *skb)
+@@ -239,7 +239,7 @@ static int tkip_encrypt_skb(struct ieee80211_tx_data *tx, struct sk_buff *skb)
  	/* Add room for ICV */
  	skb_put(skb, IEEE80211_TKIP_ICV_LEN);
  
@@ -335,7 +336,7 @@ index 58d0b258b684..02e8ab7b2b4c 100644
  					   key, skb, pos, len);
  }
  
-@@ -293,7 +293,7 @@ ieee80211_crypto_tkip_decrypt(struct ieee80211_rx_data *rx)
+@@ -290,7 +290,7 @@ ieee80211_crypto_tkip_decrypt(struct ieee80211_rx_data *rx)
  	if (status->flag & RX_FLAG_DECRYPTED)
  		hwaccel = 1;
  

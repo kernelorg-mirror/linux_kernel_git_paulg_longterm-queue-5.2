@@ -1,4 +1,4 @@
-From b139f8b00db4a8ea75a4174346eafa48041aa489 Mon Sep 17 00:00:00 2001
+From af6ffe8c5fab9644ac285d3bc6e370866e31e419 Mon Sep 17 00:00:00 2001
 From: Qiujun Huang <hqjagain@gmail.com>
 Date: Sun, 29 Mar 2020 16:56:47 +0800
 Subject: [PATCH] fbcon: fix null-ptr-deref in fbcon_switch
@@ -36,12 +36,13 @@ Acked-by: Sam Ravnborg <sam@ravnborg.org>
 Cc: stable@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200329085647.25133-1-hqjagain@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/fbdev/core/fbcon.c b/drivers/video/fbdev/core/fbcon.c
-index 28335788e76e..9d28a8e3328f 100644
+index a9c69ae30878..405ce0357f1b 100644
 --- a/drivers/video/fbdev/core/fbcon.c
 +++ b/drivers/video/fbdev/core/fbcon.c
-@@ -1282,6 +1282,9 @@ static void fbcon_deinit(struct vc_data *vc)
+@@ -1254,6 +1254,9 @@ static void fbcon_deinit(struct vc_data *vc)
  	if (!con_is_bound(&fb_con))
  		fbcon_exit();
  

@@ -1,4 +1,4 @@
-From dd09fad9d2caad2325a39b766ce9e79cfc690184 Mon Sep 17 00:00:00 2001
+From 11f09aac9584f15dff237c2a6106eceebddac844 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Sun, 8 Mar 2020 09:08:51 +0100
 Subject: [PATCH] efi/x86: Ignore the memory attributes table on i386
@@ -52,12 +52,13 @@ Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Link: https://lore.kernel.org/r/20200304165917.5893-1-ardb@kernel.org
 Link: https://lore.kernel.org/r/20200308080859.21568-21-ardb@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/efi.c b/drivers/firmware/efi/efi.c
-index 3f41947a4d66..911a2bd0f6b7 100644
+index f9d8406c80e3..185d24c8eb75 100644
 --- a/drivers/firmware/efi/efi.c
 +++ b/drivers/firmware/efi/efi.c
-@@ -600,7 +600,7 @@ int __init efi_config_parse_tables(const efi_config_table_t *config_tables,
+@@ -573,7 +573,7 @@ int __init efi_config_parse_tables(void *config_tables, int count, int sz,
  		}
  	}
  

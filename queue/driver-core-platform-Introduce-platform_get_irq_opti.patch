@@ -1,4 +1,4 @@
-From 8973ea47901c81a1912bd05f1577bed9b5b52506 Mon Sep 17 00:00:00 2001
+From 4c30379282d8ef78632ef19ee9d2bbac050b0e9f Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Wed, 28 Aug 2019 10:34:10 +0200
 Subject: [PATCH] driver core: platform: Introduce platform_get_irq_optional()
@@ -13,12 +13,13 @@ Signed-off-by: Thierry Reding <treding@nvidia.com>
 Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Link: https://lore.kernel.org/r/20190828083411.2496-1-thierry.reding@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/platform.c b/drivers/base/platform.c
-index 8ad701068c11..0dda6ade50fd 100644
+index 8550d63754b5..53fdc3b1e6f9 100644
 --- a/drivers/base/platform.c
 +++ b/drivers/base/platform.c
-@@ -193,6 +193,28 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
+@@ -172,6 +172,28 @@ int platform_get_irq(struct platform_device *dev, unsigned int num)
  EXPORT_SYMBOL_GPL(platform_get_irq);
  
  /**
@@ -48,10 +49,10 @@ index 8ad701068c11..0dda6ade50fd 100644
   * @dev: platform device
   *
 diff --git a/include/linux/platform_device.h b/include/linux/platform_device.h
-index 37e15a935a42..35bc4355a9df 100644
+index beb25f277889..0f3db1b2e723 100644
 --- a/include/linux/platform_device.h
 +++ b/include/linux/platform_device.h
-@@ -58,6 +58,7 @@ extern void __iomem *
+@@ -55,6 +55,7 @@ extern void __iomem *
  devm_platform_ioremap_resource(struct platform_device *pdev,
  			       unsigned int index);
  extern int platform_get_irq(struct platform_device *, unsigned int);

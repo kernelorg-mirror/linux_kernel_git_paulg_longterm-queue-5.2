@@ -1,4 +1,4 @@
-From c72057b56f7e24865840a6961d801a7f21d30a5f Mon Sep 17 00:00:00 2001
+From 3a6308af7c7b5e68ae9ea1f677aab150f00f45f6 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 8 Apr 2020 16:13:20 +0100
 Subject: [PATCH] afs: Fix missing XDR advance in
@@ -26,12 +26,13 @@ Fix this by unconditionally advancing the xdr pointer.
 
 Fixes: 684b0f68cf1c ("afs: Fix AFSFetchStatus decoder to provide OpenAFS compatibility")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/fsclient.c b/fs/afs/fsclient.c
-index 1f9c5d8e6fe5..fae73e13976a 100644
+index a1ef0266422a..451c709e1f50 100644
 --- a/fs/afs/fsclient.c
 +++ b/fs/afs/fsclient.c
-@@ -65,6 +65,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
+@@ -67,6 +67,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
  	bool inline_error = (call->operation_ID == afs_FS_InlineBulkStatus);
  	u64 data_version, size;
  	u32 type, abort_code;
@@ -39,7 +40,7 @@ index 1f9c5d8e6fe5..fae73e13976a 100644
  
  	abort_code = ntohl(xdr->abort_code);
  
-@@ -78,7 +79,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
+@@ -80,7 +81,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
  			 */
  			status->abort_code = abort_code;
  			scb->have_error = true;
@@ -48,7 +49,7 @@ index 1f9c5d8e6fe5..fae73e13976a 100644
  		}
  
  		pr_warn("Unknown AFSFetchStatus version %u\n", ntohl(xdr->if_version));
-@@ -87,7 +88,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
+@@ -89,7 +90,7 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
  
  	if (abort_code != 0 && inline_error) {
  		status->abort_code = abort_code;
@@ -57,7 +58,7 @@ index 1f9c5d8e6fe5..fae73e13976a 100644
  	}
  
  	type = ntohl(xdr->type);
-@@ -123,13 +124,16 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
+@@ -125,13 +126,16 @@ static int xdr_decode_AFSFetchStatus(const __be32 **_bp,
  	data_version |= (u64)ntohl(xdr->data_version_hi) << 32;
  	status->data_version = data_version;
  	scb->have_status = true;
@@ -78,7 +79,7 @@ index 1f9c5d8e6fe5..fae73e13976a 100644
  
  static time64_t xdr_decode_expiry(struct afs_call *call, u32 expiry)
 diff --git a/fs/afs/yfsclient.c b/fs/afs/yfsclient.c
-index a26126ac7bf1..a0f7c3186645 100644
+index a1baf3f1f14d..505f9cb298dc 100644
 --- a/fs/afs/yfsclient.c
 +++ b/fs/afs/yfsclient.c
 @@ -186,13 +186,14 @@ static int xdr_decode_YFSFetchStatus(const __be32 **_bp,

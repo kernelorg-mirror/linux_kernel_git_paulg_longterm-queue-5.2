@@ -1,4 +1,4 @@
-From 8cc4fd73501d9f1370c3eebb70cfe8cc9e24062b Mon Sep 17 00:00:00 2001
+From ec1f1957bbf4cc4a58877214061a52fd5f38e25f Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Tue, 10 Mar 2020 19:12:49 +0900
 Subject: [PATCH] kconfig: introduce m32-flag and m64-flag
@@ -57,12 +57,13 @@ The consensus was to go as far as possible with the static functions.
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 Tested-by: George Spelvin <lkml@sdf.org>
 Reviewed-by: Nathan Chancellor <natechancellor@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/Kconfig.include b/scripts/Kconfig.include
-index 85334dc8c997..496d11c92c97 100644
+index 35d6c4f8da46..e9551628ca6c 100644
 --- a/scripts/Kconfig.include
 +++ b/scripts/Kconfig.include
-@@ -44,3 +44,10 @@ $(error-if,$(success, $(LD) -v | grep -q gold), gold linker '$(LD)' not supporte
+@@ -37,3 +37,10 @@ $(error-if,$(failure,command -v $(LD)),linker '$(LD)' not found)
  
  # gcc version including patch level
  gcc-version := $(shell,$(srctree)/scripts/gcc-version.sh $(CC))

@@ -1,4 +1,4 @@
-From 57c46e9f33da530a2485fa01aa27b6d18c28c796 Mon Sep 17 00:00:00 2001
+From 54cdc80c781c530dddd81928ba471654c264f342 Mon Sep 17 00:00:00 2001
 From: Maurizio Lombardi <mlombard@redhat.com>
 Date: Fri, 13 Mar 2020 18:06:55 +0100
 Subject: [PATCH] scsi: target: fix hang when multiple threads try to destroy
@@ -59,12 +59,13 @@ Tested-by: Matt Coleman <mcoleman@datto.com>
 Tested-by: Rahul Kundu <rahul.kundu@chelsio.com>
 Signed-off-by: Maurizio Lombardi <mlombard@redhat.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/iscsi/iscsi_target.c b/drivers/target/iscsi/iscsi_target.c
-index 928df1c30686..8ef5cf6eb5b4 100644
+index dda735cfb156..d1ce94c608a9 100644
 --- a/drivers/target/iscsi/iscsi_target.c
 +++ b/drivers/target/iscsi/iscsi_target.c
-@@ -4307,30 +4307,37 @@ int iscsit_close_connection(
+@@ -4303,30 +4303,37 @@ int iscsit_close_connection(
  	if (!atomic_read(&sess->session_reinstatement) &&
  	     atomic_read(&sess->session_fall_back_to_erl0)) {
  		spin_unlock_bh(&sess->conn_lock);
@@ -111,7 +112,7 @@ index 928df1c30686..8ef5cf6eb5b4 100644
  
  		return 0;
  	}
-@@ -4436,9 +4443,9 @@ static void iscsit_logout_post_handler_closesession(
+@@ -4432,9 +4439,9 @@ static void iscsit_logout_post_handler_closesession(
  	complete(&conn->conn_logout_comp);
  
  	iscsit_dec_conn_usage_count(conn);
@@ -122,7 +123,7 @@ index 928df1c30686..8ef5cf6eb5b4 100644
  }
  
  static void iscsit_logout_post_handler_samecid(
-@@ -4583,8 +4590,6 @@ void iscsit_stop_session(
+@@ -4579,8 +4586,6 @@ void iscsit_stop_session(
  	int is_last;
  
  	spin_lock_bh(&sess->conn_lock);
@@ -131,7 +132,7 @@ index 928df1c30686..8ef5cf6eb5b4 100644
  
  	if (connection_sleep) {
  		list_for_each_entry_safe(conn, conn_tmp, &sess->sess_conn_list,
-@@ -4642,12 +4647,15 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
+@@ -4638,12 +4643,15 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
  		spin_lock(&sess->conn_lock);
  		if (atomic_read(&sess->session_fall_back_to_erl0) ||
  		    atomic_read(&sess->session_logout) ||
@@ -147,7 +148,7 @@ index 928df1c30686..8ef5cf6eb5b4 100644
  		spin_unlock(&sess->conn_lock);
  
  		list_move_tail(&se_sess->sess_list, &free_list);
-@@ -4657,8 +4665,9 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
+@@ -4653,8 +4661,9 @@ int iscsit_release_sessions_for_tpg(struct iscsi_portal_group *tpg, int force)
  	list_for_each_entry_safe(se_sess, se_sess_tmp, &free_list, sess_list) {
  		sess = (struct iscsi_session *)se_sess->fabric_sess_ptr;
  

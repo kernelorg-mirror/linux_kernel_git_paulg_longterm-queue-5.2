@@ -1,4 +1,4 @@
-From 03e2a984b6165621f287fadf5f4b5cd8b58dcaba Mon Sep 17 00:00:00 2001
+From a4a66c44eddb4cfbbf5341588646d90dee96dc84 Mon Sep 17 00:00:00 2001
 From: Tim Stallard <code@timstallard.me.uk>
 Date: Fri, 3 Apr 2020 21:26:21 +0100
 Subject: [PATCH] net: ipv6: do not consider routes via gateways for anycast
@@ -48,12 +48,13 @@ unreachable ICMP replies.
 Fixes: 45e4fd26683c ("ipv6: Only create RTF_CACHE routes after encountering pmtu exception")
 Signed-off-by: Tim Stallard <code@timstallard.me.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/ip6_route.h b/include/net/ip6_route.h
-index f7543c095b33..9947eb1e9eb6 100644
+index ee7405e759ba..77c5a171703d 100644
 --- a/include/net/ip6_route.h
 +++ b/include/net/ip6_route.h
-@@ -254,6 +254,7 @@ static inline bool ipv6_anycast_destination(const struct dst_entry *dst,
+@@ -235,6 +235,7 @@ static inline bool ipv6_anycast_destination(const struct dst_entry *dst,
  
  	return rt->rt6i_flags & RTF_ANYCAST ||
  		(rt->rt6i_dst.plen < 127 &&

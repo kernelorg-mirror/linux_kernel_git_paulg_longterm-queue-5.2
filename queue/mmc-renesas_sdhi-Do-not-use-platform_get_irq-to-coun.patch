@@ -1,4 +1,4 @@
-From e8307ec51efebf579da5966aa5da5ab5353c61c7 Mon Sep 17 00:00:00 2001
+From b6e8917dcdcd68c9b198987662684d71846f4485 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Wed, 2 Oct 2019 17:29:46 +0200
 Subject: [PATCH] mmc: renesas_sdhi: Do not use platform_get_irq() to count
@@ -22,12 +22,13 @@ Reviewed-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Tested-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Tested-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/renesas_sdhi_core.c b/drivers/mmc/host/renesas_sdhi_core.c
-index d4ada5cca2d1..234551a68739 100644
+index 5f8d57ac084f..474df33de02b 100644
 --- a/drivers/mmc/host/renesas_sdhi_core.c
 +++ b/drivers/mmc/host/renesas_sdhi_core.c
-@@ -646,8 +646,8 @@ int renesas_sdhi_probe(struct platform_device *pdev,
+@@ -644,8 +644,8 @@ int renesas_sdhi_probe(struct platform_device *pdev,
  	struct tmio_mmc_dma *dma_priv;
  	struct tmio_mmc_host *host;
  	struct renesas_sdhi *priv;
@@ -37,7 +38,7 @@ index d4ada5cca2d1..234551a68739 100644
  	u16 ver;
  
  	of_data = of_device_get_match_data(&pdev->dev);
-@@ -825,24 +825,31 @@ int renesas_sdhi_probe(struct platform_device *pdev,
+@@ -823,24 +823,31 @@ int renesas_sdhi_probe(struct platform_device *pdev,
  		host->hs400_complete = renesas_sdhi_hs400_complete;
  	}
  

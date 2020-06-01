@@ -1,4 +1,4 @@
-From 50dbbb71c79df89532ec41d118d59386e5a877e3 Mon Sep 17 00:00:00 2001
+From 4f6b4cc4602efba1f52655f739f07b3dc8877760 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 13 Mar 2020 17:17:07 -0400
 Subject: [PATCH] btrfs: restart relocate_tree_blocks properly
@@ -29,12 +29,13 @@ out of relocate_tree_blocks() either for delayed ref flushing or enospc.
 
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 73d9dc192fbb..b9abbbb1a72b 100644
+index 16a9ee6f49b4..a91ae5320f02 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -3269,9 +3269,8 @@ int relocate_tree_blocks(struct btrfs_trans_handle *trans,
+@@ -3133,9 +3133,8 @@ int relocate_tree_blocks(struct btrfs_trans_handle *trans,
  		ret = relocate_tree_block(trans, rc, node, &block->key,
  					  path);
  		if (ret < 0) {
@@ -46,7 +47,7 @@ index 73d9dc192fbb..b9abbbb1a72b 100644
  		}
  	}
  out:
-@@ -4051,12 +4050,6 @@ static noinline_for_stack int relocate_block_group(struct reloc_control *rc)
+@@ -4111,12 +4110,6 @@ static noinline_for_stack int relocate_block_group(struct reloc_control *rc)
  		if (!RB_EMPTY_ROOT(&blocks)) {
  			ret = relocate_tree_blocks(trans, rc, &blocks);
  			if (ret < 0) {

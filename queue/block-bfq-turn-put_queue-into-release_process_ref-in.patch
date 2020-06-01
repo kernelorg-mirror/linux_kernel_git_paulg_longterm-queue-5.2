@@ -1,4 +1,4 @@
-From c8997736650060594845e42c5d01d3118aec8d25 Mon Sep 17 00:00:00 2001
+From 1cba2611568254375c906cd0aa7d265a9d4ea444 Mon Sep 17 00:00:00 2001
 From: Paolo Valente <paolo.valente@linaro.org>
 Date: Sat, 21 Mar 2020 10:45:19 +0100
 Subject: [PATCH] block, bfq: turn put_queue into release_process_ref in
@@ -16,12 +16,13 @@ bfq_release_process_ref().
 Tested-by: cki-project@redhat.com
 Signed-off-by: Paolo Valente <paolo.valente@linaro.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bfq-cgroup.c b/block/bfq-cgroup.c
-index 9d963ed518d1..72c6151ace96 100644
+index 2b3122fe8602..280a0b8c537d 100644
 --- a/block/bfq-cgroup.c
 +++ b/block/bfq-cgroup.c
-@@ -714,10 +714,7 @@ static struct bfq_group *__bfq_bic_change_cgroup(struct bfq_data *bfqd,
+@@ -620,10 +620,7 @@ static struct bfq_group *__bfq_bic_change_cgroup(struct bfq_data *bfqd,
  
  		if (entity->sched_data != &bfqg->sched_data) {
  			bic_set_bfqq(bic, NULL, 0);
@@ -34,10 +35,10 @@ index 9d963ed518d1..72c6151ace96 100644
  	}
  
 diff --git a/block/bfq-iosched.c b/block/bfq-iosched.c
-index 4a44c7f19435..78ba57efd16b 100644
+index cb2f2249fb61..a4d558acc48b 100644
 --- a/block/bfq-iosched.c
 +++ b/block/bfq-iosched.c
-@@ -2716,8 +2716,6 @@ static void bfq_bfqq_save_state(struct bfq_queue *bfqq)
+@@ -2536,8 +2536,6 @@ static void bfq_bfqq_save_state(struct bfq_queue *bfqq)
  	}
  }
  
@@ -47,10 +48,10 @@ index 4a44c7f19435..78ba57efd16b 100644
  {
  	/*
 diff --git a/block/bfq-iosched.h b/block/bfq-iosched.h
-index d1233af9c684..cd224aaf9f52 100644
+index 777dd8136f32..5e5e922b23bc 100644
 --- a/block/bfq-iosched.h
 +++ b/block/bfq-iosched.h
-@@ -955,6 +955,7 @@ void bfq_bfqq_expire(struct bfq_data *bfqd, struct bfq_queue *bfqq,
+@@ -919,6 +919,7 @@ void bfq_bfqq_expire(struct bfq_data *bfqd, struct bfq_queue *bfqq,
  		     bool compensate, enum bfqq_expiration reason);
  void bfq_put_queue(struct bfq_queue *bfqq);
  void bfq_end_wr_async_queues(struct bfq_data *bfqd, struct bfq_group *bfqg);

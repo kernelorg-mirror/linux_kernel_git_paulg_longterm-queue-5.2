@@ -1,4 +1,4 @@
-From a114c4ca64bd522aec1790c7e5c60c882f699d8f Mon Sep 17 00:00:00 2001
+From 6e6a793b426660a43ebb9753dcebcf6b93f8b830 Mon Sep 17 00:00:00 2001
 From: Thinh Nguyen <Thinh.Nguyen@synopsys.com>
 Date: Thu, 5 Mar 2020 13:23:49 -0800
 Subject: [PATCH] usb: dwc3: gadget: Don't clear flags before transfer ended
@@ -12,12 +12,13 @@ with restarting transfer before END_TRANSFER command finishes.
 Fixes: 6d8a019614f3 ("usb: dwc3: gadget: check for Missed Isoc from event status")
 Signed-off-by: Thinh Nguyen <thinhn@synopsys.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index 1e00bf2d65a2..b032e62fff0f 100644
+index 5a146d689ec0..023a55452c01 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -2570,10 +2570,8 @@ static void dwc3_gadget_endpoint_transfer_in_progress(struct dwc3_ep *dep,
+@@ -2529,10 +2529,8 @@ static void dwc3_gadget_endpoint_transfer_in_progress(struct dwc3_ep *dep,
  
  	dwc3_gadget_ep_cleanup_completed_requests(dep, event, status);
  

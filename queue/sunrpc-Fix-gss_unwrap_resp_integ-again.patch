@@ -1,4 +1,4 @@
-From 4047aa909c4a40fceebc36fff708d465a4d3c6e2 Mon Sep 17 00:00:00 2001
+From 3ad200d387ad56a4d70c038be2951cf502642853 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Wed, 11 Mar 2020 11:21:07 -0400
 Subject: [PATCH] sunrpc: Fix gss_unwrap_resp_integ() again
@@ -51,12 +51,13 @@ as that is its only caller.
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Reviewed-by: Benjamin Coddington <bcodding@redhat.com>
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/auth_gss/auth_gss.c b/net/sunrpc/auth_gss/auth_gss.c
-index 24ca861815b1..98b2c8bc8f40 100644
+index f9e1a7e61eda..ff5fcb3e1208 100644
 --- a/net/sunrpc/auth_gss/auth_gss.c
 +++ b/net/sunrpc/auth_gss/auth_gss.c
-@@ -1934,35 +1934,69 @@ gss_unwrap_resp_auth(struct rpc_cred *cred)
+@@ -1935,35 +1935,69 @@ gss_unwrap_resp_auth(struct rpc_cred *cred)
  	return 0;
  }
  
@@ -140,7 +141,7 @@ index 24ca861815b1..98b2c8bc8f40 100644
  	if (maj_stat == GSS_S_CONTEXT_EXPIRED)
  		clear_bit(RPCAUTH_CRED_UPTODATE, &cred->cr_flags);
  	if (maj_stat != GSS_S_COMPLETE)
-@@ -1970,16 +2004,21 @@ gss_unwrap_resp_integ(struct rpc_task *task, struct rpc_cred *cred,
+@@ -1971,16 +2005,21 @@ gss_unwrap_resp_integ(struct rpc_task *task, struct rpc_cred *cred,
  
  	auth->au_rslack = auth->au_verfsize + 2 + 1 + XDR_QUADLEN(mic.len);
  	auth->au_ralign = auth->au_verfsize + 2;

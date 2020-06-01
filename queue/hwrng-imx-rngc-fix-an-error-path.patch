@@ -1,4 +1,4 @@
-From 47a1f8e8b3637ff5f7806587883d7d94068d9ee8 Mon Sep 17 00:00:00 2001
+From 1707ce20167242e48c362c27a2a4b76e8bf4f580 Mon Sep 17 00:00:00 2001
 From: Martin Kaiser <martin@kaiser.cx>
 Date: Thu, 5 Mar 2020 21:58:20 +0100
 Subject: [PATCH] hwrng: imx-rngc - fix an error path
@@ -14,9 +14,10 @@ Fixes: 1d5449445bd0 ("hwrng: mx-rngc - add a driver for Freescale RNGC")
 Reviewed-by: PrasannaKumar Muralidharan <prasannatsmkumar@gmail.com>
 Signed-off-by: Martin Kaiser <martin@kaiser.cx>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/hw_random/imx-rngc.c b/drivers/char/hw_random/imx-rngc.c
-index 30cf00f8e9a0..0576801944fd 100644
+index 69f537980004..76ac1365646e 100644
 --- a/drivers/char/hw_random/imx-rngc.c
 +++ b/drivers/char/hw_random/imx-rngc.c
 @@ -105,8 +105,10 @@ static int imx_rngc_self_test(struct imx_rngc *rngc)

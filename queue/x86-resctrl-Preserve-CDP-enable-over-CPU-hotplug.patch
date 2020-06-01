@@ -1,4 +1,4 @@
-From 9fe0450785abbc04b0ed5d3cf61fcdb8ab656b4b Mon Sep 17 00:00:00 2001
+From c29a36c0f23a1ff88336f709d0fe6bc9aef49a24 Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Fri, 21 Feb 2020 16:21:05 +0000
 Subject: [PATCH] x86/resctrl: Preserve CDP enable over CPU hotplug
@@ -20,6 +20,7 @@ Signed-off-by: James Morse <james.morse@arm.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200221162105.154163-1-james.morse@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/core.c b/arch/x86/kernel/cpu/resctrl/core.c
 index 89049b343c7a..d8cc5223b7ce 100644
@@ -46,10 +47,10 @@ index 181c992f448c..3dd13f3a8b23 100644
  
  #endif /* _ASM_X86_RESCTRL_INTERNAL_H */
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index 9d4e73a9b5a9..5a359d9fcc05 100644
+index 5bd770ed4b1c..008526962681 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-@@ -1859,6 +1859,19 @@ static int set_cache_qos_cfg(int level, bool enable)
+@@ -1769,6 +1769,19 @@ static int set_cache_qos_cfg(int level, bool enable)
  	return 0;
  }
  

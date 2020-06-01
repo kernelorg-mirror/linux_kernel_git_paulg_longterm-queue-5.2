@@ -1,4 +1,4 @@
-From 504e84abec7a635b861afd8d7f92ecd13eaa2b09 Mon Sep 17 00:00:00 2001
+From 5e92185223c85a01683cbf817c595b2cfb676755 Mon Sep 17 00:00:00 2001
 From: Gilad Ben-Yossef <gilad@benyossef.com>
 Date: Wed, 29 Jan 2020 16:37:55 +0200
 Subject: [PATCH] crypto: ccree - only try to map auth tag if needed
@@ -15,12 +15,13 @@ Tested-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Gilad Ben-Yossef <gilad@benyossef.com>
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccree/cc_buffer_mgr.c b/drivers/crypto/ccree/cc_buffer_mgr.c
-index b938ceae7ae7..885347b5b372 100644
+index 29eb96499966..abf6080f7256 100644
 --- a/drivers/crypto/ccree/cc_buffer_mgr.c
 +++ b/drivers/crypto/ccree/cc_buffer_mgr.c
-@@ -1109,9 +1109,11 @@ int cc_map_aead_request(struct cc_drvdata *drvdata, struct aead_request *req)
+@@ -1130,9 +1130,11 @@ int cc_map_aead_request(struct cc_drvdata *drvdata, struct aead_request *req)
  	}
  
  	size_to_map = req->cryptlen + areq_ctx->assoclen;

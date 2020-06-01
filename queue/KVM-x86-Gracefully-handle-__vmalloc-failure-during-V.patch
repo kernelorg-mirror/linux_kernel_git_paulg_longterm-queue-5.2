@@ -1,4 +1,4 @@
-From d18b2f43b9147c8005ae0844fb445d8cc6a87e31 Mon Sep 17 00:00:00 2001
+From 775f33385ea93024837668a1f5ab2a5aa3735ea8 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Sun, 26 Jan 2020 16:41:11 -0800
 Subject: [PATCH] KVM: x86: Gracefully handle __vmalloc() failure during VM
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/svm.c b/arch/x86/kvm/svm.c
-index ad3f5b178a03..0455bd105bbe 100644
+index 7e7cd306af31..a242cf17bf7b 100644
 --- a/arch/x86/kvm/svm.c
 +++ b/arch/x86/kvm/svm.c
-@@ -1949,6 +1949,10 @@ static struct kvm *svm_vm_alloc(void)
+@@ -1918,6 +1918,10 @@ static struct kvm *svm_vm_alloc(void)
  	struct kvm_svm *kvm_svm = __vmalloc(sizeof(struct kvm_svm),
  					    GFP_KERNEL_ACCOUNT | __GFP_ZERO,
  					    PAGE_KERNEL);
@@ -31,10 +32,10 @@ index ad3f5b178a03..0455bd105bbe 100644
  }
  
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 15ddaf857552..933c72b97b50 100644
+index 92670007d9bc..fd8cdf401de7 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -6684,6 +6684,10 @@ static struct kvm *vmx_vm_alloc(void)
+@@ -6538,6 +6538,10 @@ static struct kvm *vmx_vm_alloc(void)
  	struct kvm_vmx *kvm_vmx = __vmalloc(sizeof(struct kvm_vmx),
  					    GFP_KERNEL_ACCOUNT | __GFP_ZERO,
  					    PAGE_KERNEL);

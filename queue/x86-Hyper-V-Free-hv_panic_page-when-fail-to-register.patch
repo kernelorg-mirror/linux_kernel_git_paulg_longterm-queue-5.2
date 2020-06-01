@@ -1,4 +1,4 @@
-From c460bb523310e907af9fbfb587248ac11c723138 Mon Sep 17 00:00:00 2001
+From cce33f6669a35053a3e86797f74c6dd024369432 Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Mon, 6 Apr 2020 08:53:27 -0700
 Subject: [PATCH] x86/Hyper-V: Free hv_panic_page when fail to register kmsg
@@ -14,9 +14,10 @@ Reviewed-by: Michael Kelley <mikelley@microsoft.com>
 Signed-off-by: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Link: https://lore.kernel.org/r/20200406155331.2105-3-Tianyu.Lan@microsoft.com
 Signed-off-by: Wei Liu <wei.liu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 113e2bdc3b3e..2d5caef7e653 100644
+index 7ff0e8dbf5ef..3163664c74dd 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
 @@ -1319,9 +1319,12 @@ static int vmbus_bus_init(void)

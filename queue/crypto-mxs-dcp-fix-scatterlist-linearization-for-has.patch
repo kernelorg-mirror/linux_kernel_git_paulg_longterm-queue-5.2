@@ -1,4 +1,4 @@
-From fa03481b6e2e82355c46644147b614f18c7a8161 Mon Sep 17 00:00:00 2001
+From c32b8f4ed796893cf78a48300e2adf01a6ab4da6 Mon Sep 17 00:00:00 2001
 From: Rosioru Dragos <dragos.rosioru@nxp.com>
 Date: Tue, 25 Feb 2020 17:05:52 +0200
 Subject: [PATCH] crypto: mxs-dcp - fix scatterlist linearization for hash
@@ -18,9 +18,10 @@ Fixes: 15b59e7c3733 ("crypto: mxs - Add Freescale MXS DCP driver")
 Signed-off-by: Rosioru Dragos <dragos.rosioru@nxp.com>
 Reviewed-by: Horia Geantă <horia.geanta@nxp.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/mxs-dcp.c b/drivers/crypto/mxs-dcp.c
-index 435ac1c83df9..d84530293036 100644
+index bdc4c42d3ac8..c06e81802813 100644
 --- a/drivers/crypto/mxs-dcp.c
 +++ b/drivers/crypto/mxs-dcp.c
 @@ -20,6 +20,7 @@
@@ -31,7 +32,7 @@ index 435ac1c83df9..d84530293036 100644
  
  #define DCP_MAX_CHANS	4
  #define DCP_BUF_SZ	PAGE_SIZE
-@@ -611,49 +612,46 @@ static int dcp_sha_req_to_buf(struct crypto_async_request *arq)
+@@ -621,49 +622,46 @@ static int dcp_sha_req_to_buf(struct crypto_async_request *arq)
  	struct dcp_async_ctx *actx = crypto_ahash_ctx(tfm);
  	struct dcp_sha_req_ctx *rctx = ahash_request_ctx(req);
  	struct hash_alg_common *halg = crypto_hash_alg_common(tfm);

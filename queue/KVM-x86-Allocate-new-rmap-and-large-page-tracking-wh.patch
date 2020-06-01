@@ -1,4 +1,4 @@
-From edd4fa37baa6ee8e44dc65523b27bd6fe44c94de Mon Sep 17 00:00:00 2001
+From 99c88014031de382dfce0b0b9e17b84750c3d23d Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 18 Feb 2020 13:07:15 -0800
 Subject: [PATCH] KVM: x86: Allocate new rmap and large page tracking when
@@ -66,12 +66,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Reviewed-by: Peter Xu <peterx@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 4f026f877fc1..6387917d08ec 100644
+index e9902b74d483..c4b4fc435d19 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -9878,6 +9878,13 @@ int kvm_arch_create_memslot(struct kvm *kvm, struct kvm_memory_slot *slot,
+@@ -9560,6 +9560,13 @@ int kvm_arch_create_memslot(struct kvm *kvm, struct kvm_memory_slot *slot,
  {
  	int i;
  
@@ -85,7 +86,7 @@ index 4f026f877fc1..6387917d08ec 100644
  	for (i = 0; i < KVM_NR_PAGE_SIZES; ++i) {
  		struct kvm_lpage_info *linfo;
  		unsigned long ugfn;
-@@ -9959,6 +9966,10 @@ int kvm_arch_prepare_memory_region(struct kvm *kvm,
+@@ -9641,6 +9648,10 @@ int kvm_arch_prepare_memory_region(struct kvm *kvm,
  				const struct kvm_userspace_memory_region *mem,
  				enum kvm_mr_change change)
  {

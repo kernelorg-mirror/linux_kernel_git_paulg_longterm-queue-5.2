@@ -1,4 +1,4 @@
-From 72ae194704da212e2ec312ab182a96799d070755 Mon Sep 17 00:00:00 2001
+From 19a88c52c069c92105fec93328fe838108b70565 Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Thu, 12 Mar 2020 16:45:09 +0200
 Subject: [PATCH] xhci: bail out early if driver can't accress host in resume
@@ -17,9 +17,10 @@ when remove is called.
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200312144517.1593-2-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
-index dbac0fa9748d..fe38275363e0 100644
+index d3dd7264c928..ab3a59d0b8d8 100644
 --- a/drivers/usb/host/xhci.c
 +++ b/drivers/usb/host/xhci.c
 @@ -1157,8 +1157,10 @@ int xhci_resume(struct xhci_hcd *xhci, bool hibernated)

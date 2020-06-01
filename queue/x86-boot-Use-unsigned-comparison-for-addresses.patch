@@ -1,4 +1,4 @@
-From 81a34892c2c7c809f9c4e22c5ac936ae673fb9a2 Mon Sep 17 00:00:00 2001
+From 4d3bb00d3d845bf0a46bd17df947cc8b837a52ec Mon Sep 17 00:00:00 2001
 From: Arvind Sankar <nivedita@alum.mit.edu>
 Date: Sun, 8 Mar 2020 09:08:44 +0100
 Subject: [PATCH] x86/boot: Use unsigned comparison for addresses
@@ -23,12 +23,13 @@ Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Link: https://lore.kernel.org/r/20200301230436.2246909-6-nivedita@alum.mit.edu
 Link: https://lore.kernel.org/r/20200308080859.21568-14-ardb@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/boot/compressed/head_32.S b/arch/x86/boot/compressed/head_32.S
-index e013bdc1237b..46bbe7ab4adf 100644
+index 37380c0d5999..01d628ea3402 100644
 --- a/arch/x86/boot/compressed/head_32.S
 +++ b/arch/x86/boot/compressed/head_32.S
-@@ -105,7 +105,7 @@ SYM_FUNC_START(startup_32)
+@@ -106,7 +106,7 @@ ENTRY(startup_32)
  	notl	%eax
  	andl    %eax, %ebx
  	cmpl	$LOAD_PHYSICAL_ADDR, %ebx
@@ -38,10 +39,10 @@ index e013bdc1237b..46bbe7ab4adf 100644
  	movl	$LOAD_PHYSICAL_ADDR, %ebx
  1:
 diff --git a/arch/x86/boot/compressed/head_64.S b/arch/x86/boot/compressed/head_64.S
-index 6a4ff919008c..5d8338a693ce 100644
+index 02ded42e9f66..514f8797a475 100644
 --- a/arch/x86/boot/compressed/head_64.S
 +++ b/arch/x86/boot/compressed/head_64.S
-@@ -105,7 +105,7 @@ SYM_FUNC_START(startup_32)
+@@ -106,7 +106,7 @@ ENTRY(startup_32)
  	notl	%eax
  	andl	%eax, %ebx
  	cmpl	$LOAD_PHYSICAL_ADDR, %ebx
@@ -50,7 +51,7 @@ index 6a4ff919008c..5d8338a693ce 100644
  #endif
  	movl	$LOAD_PHYSICAL_ADDR, %ebx
  1:
-@@ -305,7 +305,7 @@ SYM_CODE_START(startup_64)
+@@ -297,7 +297,7 @@ ENTRY(startup_64)
  	notq	%rax
  	andq	%rax, %rbp
  	cmpq	$LOAD_PHYSICAL_ADDR, %rbp

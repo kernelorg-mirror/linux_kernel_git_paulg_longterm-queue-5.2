@@ -1,4 +1,4 @@
-From ca4463bf8438b403596edd0ec961ca0d4fbe0220 Mon Sep 17 00:00:00 2001
+From 9e1af75943b1f979fb23582763405012167f0830 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Sat, 21 Mar 2020 20:43:04 -0700
 Subject: [PATCH] vt: vt_ioctl: fix VT_DISALLOCATE freeing in-use virtual
@@ -78,9 +78,10 @@ Acked-by: Jiri Slaby <jslaby@suse.cz>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Link: https://lore.kernel.org/r/20200322034305.210082-2-ebiggers@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index bbc26d73209a..309a39197be0 100644
+index 663f5d30ec29..bba2ce6ddb98 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
 @@ -1075,6 +1075,17 @@ static void visual_deinit(struct vc_data *vc)
@@ -109,7 +110,7 @@ index bbc26d73209a..309a39197be0 100644
  	INIT_WORK(&vc_cons[currcons].SAK_work, vc_SAK);
  
  	visual_init(vc, currcons, 1);
-@@ -3250,6 +3262,7 @@ static int con_install(struct tty_driver *driver, struct tty_struct *tty)
+@@ -3254,6 +3266,7 @@ static int con_install(struct tty_driver *driver, struct tty_struct *tty)
  
  	tty->driver_data = vc;
  	vc->port.tty = tty;
@@ -117,7 +118,7 @@ index bbc26d73209a..309a39197be0 100644
  
  	if (!tty->winsize.ws_row && !tty->winsize.ws_col) {
  		tty->winsize.ws_row = vc_cons[currcons].d->vc_rows;
-@@ -3285,6 +3298,13 @@ static void con_shutdown(struct tty_struct *tty)
+@@ -3289,6 +3302,13 @@ static void con_shutdown(struct tty_struct *tty)
  	console_unlock();
  }
  
@@ -131,7 +132,7 @@ index bbc26d73209a..309a39197be0 100644
  static int default_color           = 7; /* white */
  static int default_italic_color    = 2; // green (ASCII)
  static int default_underline_color = 3; // cyan (ASCII)
-@@ -3410,7 +3430,8 @@ static const struct tty_operations con_ops = {
+@@ -3413,7 +3433,8 @@ static const struct tty_operations con_ops = {
  	.throttle = con_throttle,
  	.unthrottle = con_unthrottle,
  	.resize = vt_resize,

@@ -1,4 +1,4 @@
-From 80264809ea0a3fd2ee8251f31a9eb85d2c3fc77e Mon Sep 17 00:00:00 2001
+From 949c1695a7a452e12b8332aa180f29ce5593d5d3 Mon Sep 17 00:00:00 2001
 From: Benoit Parrot <bparrot@ti.com>
 Date: Fri, 6 Mar 2020 14:08:39 +0100
 Subject: [PATCH] media: ti-vpe: cal: fix a kernel oops when unloading module
@@ -26,12 +26,13 @@ Signed-off-by: Benoit Parrot <bparrot@ti.com>
 Reviewed-by: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/platform/ti-vpe/cal.c b/drivers/media/platform/ti-vpe/cal.c
-index 6d4cbb8782ed..6c8f3702eac0 100644
+index 92947d7df05a..92311461cc59 100644
 --- a/drivers/media/platform/ti-vpe/cal.c
 +++ b/drivers/media/platform/ti-vpe/cal.c
-@@ -372,8 +372,6 @@ struct cal_ctx {
+@@ -266,8 +266,6 @@ struct cal_ctx {
  	struct v4l2_subdev	*sensor;
  	struct v4l2_fwnode_endpoint	endpoint;
  
@@ -40,7 +41,7 @@ index 6d4cbb8782ed..6c8f3702eac0 100644
  	struct v4l2_fh		fh;
  	struct cal_dev		*dev;
  	struct cc_data		*cc;
-@@ -2032,7 +2030,6 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
+@@ -1648,7 +1646,6 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
  
  	parent = pdev->dev.of_node;
  
@@ -48,7 +49,7 @@ index 6d4cbb8782ed..6c8f3702eac0 100644
  	endpoint = &ctx->endpoint;
  
  	ep_node = NULL;
-@@ -2079,8 +2076,6 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
+@@ -1695,8 +1692,6 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
  		ctx_dbg(3, ctx, "can't get remote parent\n");
  		goto cleanup_exit;
  	}
@@ -57,7 +58,7 @@ index 6d4cbb8782ed..6c8f3702eac0 100644
  
  	v4l2_fwnode_endpoint_parse(of_fwnode_handle(ep_node), endpoint);
  
-@@ -2110,9 +2105,17 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
+@@ -1726,9 +1721,17 @@ static int of_cal_create_instance(struct cal_ctx *ctx, int inst)
  
  	v4l2_async_notifier_init(&ctx->notifier);
  

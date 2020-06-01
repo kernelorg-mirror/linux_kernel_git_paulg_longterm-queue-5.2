@@ -1,4 +1,4 @@
-From 6ded0b61cf638bf9f8efe60ab8ba23db60ea9763 Mon Sep 17 00:00:00 2001
+From 66c64a9ae041089f8f6e86868e9551858a82db4b Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Fri, 21 Feb 2020 16:35:06 +0000
 Subject: [PATCH] firmware: arm_sdei: fix double-lock on hibernate with shared
@@ -33,9 +33,10 @@ Fixes: da351827240e ("firmware: arm_sdei: Add support for CPU and system power s
 Reported-by: Liguang Zhang <zhangliguang@linux.alibaba.com>
 Signed-off-by: James Morse <james.morse@arm.com>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/arm_sdei.c b/drivers/firmware/arm_sdei.c
-index a479023fa036..77eaa9a2fd15 100644
+index 9cd70d1a5622..eb2df89d4924 100644
 --- a/drivers/firmware/arm_sdei.c
 +++ b/drivers/firmware/arm_sdei.c
 @@ -491,11 +491,6 @@ static int _sdei_event_unregister(struct sdei_event *event)

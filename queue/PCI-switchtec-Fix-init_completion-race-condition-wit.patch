@@ -1,4 +1,4 @@
-From efbdc769601f4d50018bf7ca50fc9f7c67392ece Mon Sep 17 00:00:00 2001
+From 2fc26cc10d2854519589fe724cc5fda29466fa5e Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Sat, 21 Mar 2020 12:25:45 +0100
 Subject: [PATCH] PCI/switchtec: Fix init_completion race condition with
@@ -28,12 +28,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Acked-by: Bjorn Helgaas <bhelgaas@google.com>
 Link: https://lkml.kernel.org/r/20200313183608.2646-1-logang@deltatee.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/switch/switchtec.c b/drivers/pci/switch/switchtec.c
-index a823b4b8ef8a..81dc7ac01381 100644
+index e0936fd24594..2ad1c30b9ef1 100644
 --- a/drivers/pci/switch/switchtec.c
 +++ b/drivers/pci/switch/switchtec.c
-@@ -175,7 +175,7 @@ static int mrpc_queue_cmd(struct switchtec_user *stuser)
+@@ -171,7 +171,7 @@ static int mrpc_queue_cmd(struct switchtec_user *stuser)
  	kref_get(&stuser->kref);
  	stuser->read_len = sizeof(stuser->data);
  	stuser_set_state(stuser, MRPC_QUEUED);

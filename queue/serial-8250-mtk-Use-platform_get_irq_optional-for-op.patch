@@ -1,4 +1,4 @@
-From eb9c1a41ea1234907615fe47d6e47db8352d744b Mon Sep 17 00:00:00 2001
+From d100d39796d495cf031a7b3523e908989d54a3b0 Mon Sep 17 00:00:00 2001
 From: Frank Wunderlich <frank-w@public-files.de>
 Date: Sun, 27 Oct 2019 07:21:17 +0100
 Subject: [PATCH] serial: 8250-mtk: Use platform_get_irq_optional() for
@@ -26,12 +26,13 @@ Signed-off-by: Frank Wunderlich <frank-w@public-files.de>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20191027062117.20389-1-frank-w@public-files.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_mtk.c b/drivers/tty/serial/8250/8250_mtk.c
-index b411ba4eb5e9..4d067f515f74 100644
+index 5b94b853387d..a0145d09c3f1 100644
 --- a/drivers/tty/serial/8250/8250_mtk.c
 +++ b/drivers/tty/serial/8250/8250_mtk.c
-@@ -544,7 +544,7 @@ static int mtk8250_probe(struct platform_device *pdev)
+@@ -553,7 +553,7 @@ static int mtk8250_probe(struct platform_device *pdev)
  	pm_runtime_set_active(&pdev->dev);
  	pm_runtime_enable(&pdev->dev);
  

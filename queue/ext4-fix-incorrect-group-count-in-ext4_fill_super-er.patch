@@ -1,4 +1,4 @@
-From df41460a21b06a76437af040d90ccee03888e8e5 Mon Sep 17 00:00:00 2001
+From afeb89bc5f647077edd5c906b639596fdde99052 Mon Sep 17 00:00:00 2001
 From: Josh Triplett <josh@joshtriplett.org>
 Date: Sat, 28 Mar 2020 14:54:01 -0700
 Subject: [PATCH] ext4: fix incorrect group count in ext4_fill_super error
@@ -16,12 +16,13 @@ Signed-off-by: Josh Triplett <josh@joshtriplett.org>
 Fixes: 4ec1102813798 ("ext4: Add sanity checks for the superblock before mounting the filesystem")
 Link: https://lore.kernel.org/r/8b957cd1513fcc4550fe675c10bcce2175c33a49.1585431964.git.josh@joshtriplett.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index 2837f27947f9..0153ae330c86 100644
+index c88c6182e502..5ed361d14a66 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -4305,9 +4305,9 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
+@@ -4224,9 +4224,9 @@ static int ext4_fill_super(struct super_block *sb, void *data, int silent)
  			EXT4_BLOCKS_PER_GROUP(sb) - 1);
  	do_div(blocks_count, EXT4_BLOCKS_PER_GROUP(sb));
  	if (blocks_count > ((uint64_t)1<<32) - EXT4_DESC_PER_BLOCK(sb)) {

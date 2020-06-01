@@ -1,4 +1,4 @@
-From 8962c6d2c2b8ca51b0f188109015b15fc5f4da44 Mon Sep 17 00:00:00 2001
+From 3e0954a1540ef68298bbaff87f4cb7b744de85f0 Mon Sep 17 00:00:00 2001
 From: Gilad Ben-Yossef <gilad@benyossef.com>
 Date: Sun, 2 Feb 2020 18:19:14 +0200
 Subject: [PATCH] crypto: ccree - dec auth tag size from cryptlen map
@@ -14,12 +14,13 @@ Reported-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Cc: stable@vger.kernel.org # v4.19+
 Tested-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccree/cc_buffer_mgr.c b/drivers/crypto/ccree/cc_buffer_mgr.c
-index 885347b5b372..954f14bddf1d 100644
+index abf6080f7256..b7a043178e0c 100644
 --- a/drivers/crypto/ccree/cc_buffer_mgr.c
 +++ b/drivers/crypto/ccree/cc_buffer_mgr.c
-@@ -894,8 +894,12 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
+@@ -915,8 +915,12 @@ static int cc_aead_chain_data(struct cc_drvdata *drvdata,
  
  	if (req->src != req->dst) {
  		size_for_map = areq_ctx->assoclen + req->cryptlen;

@@ -1,4 +1,4 @@
-From 6d4d22468dae3d8757af9f8b81b848a76ef4409d Mon Sep 17 00:00:00 2001
+From 60cc5c0272b1384b996f8a0bdeb1b6f77d0467da Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Mon, 24 Feb 2020 09:52:14 +0000
 Subject: [PATCH] sched/fair: Reorder enqueue/dequeue_task_fair path
@@ -33,12 +33,13 @@ Cc: Valentin Schneider <valentin.schneider@arm.com>
 Cc: Phil Auld <pauld@redhat.com>
 Cc: Hillf Danton <hdanton@sina.com>
 Link: https://lore.kernel.org/r/20200224095223.13361-5-mgorman@techsingularity.net
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 5d9c23c134af..a6c7f8bfc0e5 100644
+index a49fddb29d07..5558256609db 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -5260,32 +5260,31 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5219,32 +5219,31 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		cfs_rq = cfs_rq_of(se);
  		enqueue_entity(cfs_rq, se, flags);
  
@@ -81,7 +82,7 @@ index 5d9c23c134af..a6c7f8bfc0e5 100644
  	if (!se) {
  		add_nr_running(rq, 1);
  		/*
-@@ -5346,17 +5345,13 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5304,17 +5303,13 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		cfs_rq = cfs_rq_of(se);
  		dequeue_entity(cfs_rq, se, flags);
  
@@ -103,7 +104,7 @@ index 5d9c23c134af..a6c7f8bfc0e5 100644
  		/* Don't dequeue parent if it has other entities besides us */
  		if (cfs_rq->load.weight) {
  			/* Avoid re-evaluating load for this entity: */
-@@ -5374,16 +5369,19 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -5332,16 +5327,19 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  
  	for_each_sched_entity(se) {
  		cfs_rq = cfs_rq_of(se);
