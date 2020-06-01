@@ -1,4 +1,4 @@
-From 01c74a4c40d6898376a06c7b94fc9df478ada280 Mon Sep 17 00:00:00 2001
+From 33f15da216a1f4566b4ec880942556ace30615df Mon Sep 17 00:00:00 2001
 From: Luo bin <luobin9@huawei.com>
 Date: Fri, 20 Mar 2020 23:13:18 +0000
 Subject: [PATCH] hinic: fix out-of-order excution in arm cpu
@@ -40,23 +40,24 @@ index 6a723c4757bc..c0b6bcb067cd 100644
  		if (event >= HINIC_MAX_AEQ_EVENTS) {
  			dev_err(&pdev->dev, "Unknown AEQ Event %d\n", event);
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_rx.c b/drivers/net/ethernet/huawei/hinic/hinic_rx.c
-index 1225e65d8bcd..c687b09d95d1 100644
+index 2695ad69fca6..815649e37cb1 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_rx.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_rx.c
-@@ -91,6 +91,8 @@ static void rx_csum(struct hinic_rxq *rxq, u16 cons_idx,
- 	u32 status;
+@@ -350,6 +350,9 @@ static int rxq_recv(struct hinic_rxq *rxq, int budget)
+ 		if (!rq_wqe)
+ 			break;
  
- 	rq = rxq->rq;
-+	/* make sure we read rx_done before packet length */
-+	dma_rmb();
- 	cqe = rq->cqe[cons_idx];
- 	status = be32_to_cpu(cqe->status);
- 	csum_err = HINIC_RQ_CQE_STATUS_GET(status, CSUM_ERR);
++		/* make sure we read rx_done before packet length */
++		dma_rmb();
++
+ 		cqe = rq->cqe[ci];
+ 		status =  be32_to_cpu(cqe->status);
+ 		hinic_rq_get_sge(rxq->rq, rq_wqe, ci, &sge);
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_tx.c b/drivers/net/ethernet/huawei/hinic/hinic_tx.c
-index b9fd8d720349..5635b840275c 100644
+index 0e13d1c7e474..375d81d03e86 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_tx.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_tx.c
-@@ -597,6 +597,8 @@ static int free_tx_poll(struct napi_struct *napi, int budget)
+@@ -622,6 +622,8 @@ static int free_tx_poll(struct napi_struct *napi, int budget)
  	do {
  		hw_ci = HW_CONS_IDX(sq) & wq->mask;
  
