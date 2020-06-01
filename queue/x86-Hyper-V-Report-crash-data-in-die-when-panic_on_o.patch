@@ -1,4 +1,4 @@
-From 4b600c57927da73afa252df0bf6e10cc44a97625 Mon Sep 17 00:00:00 2001
+From 03a0c7ecd1f598aba83fb8490c857f56e2585f6a Mon Sep 17 00:00:00 2001
 From: Tianyu Lan <Tianyu.Lan@microsoft.com>
 Date: Mon, 6 Apr 2020 08:53:31 -0700
 Subject: [PATCH] x86/Hyper-V: Report crash data in die() when panic_on_oops is
@@ -62,10 +62,18 @@ index cc60e617931c..ae44aa1f8a80 100644
  bool hv_is_hyperv_initialized(void);
  void hyperv_cleanup(void);
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 3406d6e9b125..7ff0e8dbf5ef 100644
+index 3406d6e9b125..dfecbbb21608 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
-@@ -72,7 +72,7 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
+@@ -15,6 +15,7 @@
+ #include <linux/interrupt.h>
+ #include <linux/sysctl.h>
+ #include <linux/slab.h>
++#include <linux/kernel.h>
+ #include <linux/acpi.h>
+ #include <linux/completion.h>
+ #include <linux/hyperv.h>
+@@ -72,7 +73,7 @@ static int hyperv_panic_event(struct notifier_block *nb, unsigned long val,
  	if (ms_hyperv.misc_features & HV_FEATURE_GUEST_CRASH_MSR_AVAILABLE
  	    && hyperv_report_reg()) {
  		regs = current_pt_regs();
@@ -74,7 +82,7 @@ index 3406d6e9b125..7ff0e8dbf5ef 100644
  	}
  	return NOTIFY_DONE;
  }
-@@ -89,7 +89,7 @@ static int hyperv_die_event(struct notifier_block *nb, unsigned long val,
+@@ -89,7 +90,7 @@ static int hyperv_die_event(struct notifier_block *nb, unsigned long val,
  	 * the notification here.
  	 */
  	if (hyperv_report_reg())
