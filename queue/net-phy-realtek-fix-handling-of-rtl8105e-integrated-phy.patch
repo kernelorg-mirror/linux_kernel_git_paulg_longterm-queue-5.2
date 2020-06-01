@@ -1,11 +1,7 @@
-From foo@baz Thu 09 Apr 2020 12:19:25 PM CEST
+From eb16064e3219ca685752fd8b6ee4b2626c7e6190 Mon Sep 17 00:00:00 2001
 From: Heiner Kallweit <hkallweit1@gmail.com>
-Subject: net: phy: realtek: fix handling of RTL8105e-integrated PHY
-To: David Miller <davem@davemloft.net>, Realtek linux nic maintainers <nic_swsd@realtek.com>
-Cc: "netdev@vger.kernel.org" <netdev@vger.kernel.org>
 Date: Wed, 8 Apr 2020 00:01:42 +0200
-
-From: Heiner Kallweit <hkallweit1@gmail.com>
+Subject: [PATCH] net: phy: realtek: fix handling of RTL8105e-integrated PHY
 
 [ No applicable upstream commit ]
 
@@ -18,14 +14,13 @@ because the commit message differs.
 Fixes: 2e8c339b4946 ("r8169: fix PHY driver check on platforms w/o module softdeps")
 Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
----
- drivers/net/phy/realtek.c |    9 +++++++++
- 1 file changed, 9 insertions(+)
-
+diff --git a/drivers/net/phy/realtek.c b/drivers/net/phy/realtek.c
+index a669945eb829..1f11d21391bd 100644
 --- a/drivers/net/phy/realtek.c
 +++ b/drivers/net/phy/realtek.c
-@@ -457,6 +457,15 @@ static struct phy_driver realtek_drvs[]
+@@ -270,6 +270,15 @@ static struct phy_driver realtek_drvs[] = {
  		.read_page	= rtl821x_read_page,
  		.write_page	= rtl821x_write_page,
  	}, {
@@ -41,3 +36,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  		PHY_ID_MATCH_EXACT(0x001cc910),
  		.name		= "RTL8211 Gigabit Ethernet",
  		.config_aneg	= rtl8211_config_aneg,
+-- 
+2.7.4
+
