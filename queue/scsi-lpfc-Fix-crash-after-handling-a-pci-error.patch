@@ -1,4 +1,4 @@
-From 4cd70891308dfb875ef31060c4a4aa8872630a2e Mon Sep 17 00:00:00 2001
+From 231f0b67c6fa0dd8a9d4507462ca4b32e8ddab26 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Sun, 22 Mar 2020 11:12:57 -0700
 Subject: [PATCH] scsi: lpfc: Fix crash after handling a pci error
@@ -19,12 +19,13 @@ Link: https://lore.kernel.org/r/20200322181304.37655-6-jsmart2021@gmail.com
 Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+[PG: function was renamed in upstream c00f62e6c546.]
 
 diff --git a/drivers/scsi/lpfc/lpfc_sli.c b/drivers/scsi/lpfc/lpfc_sli.c
-index 08bf2f0a1065..780ff187e9a3 100644
+index 2d47b2978f6d..ad1dfb6f4536 100644
 --- a/drivers/scsi/lpfc/lpfc_sli.c
 +++ b/drivers/scsi/lpfc/lpfc_sli.c
-@@ -4046,6 +4046,11 @@ lpfc_sli_flush_io_rings(struct lpfc_hba *phba)
+@@ -3994,6 +3994,11 @@ lpfc_sli_flush_fcp_rings(struct lpfc_hba *phba)
  	struct lpfc_iocbq *piocb, *next_iocb;
  
  	spin_lock_irq(&phba->hbalock);
@@ -34,7 +35,7 @@ index 08bf2f0a1065..780ff187e9a3 100644
 +		return;
 +	}
  	/* Indicate the I/O queues are flushed */
- 	phba->hba_flag |= HBA_IOQ_FLUSH;
+ 	phba->hba_flag |= HBA_FCP_IOQ_FLUSH;
  	spin_unlock_irq(&phba->hbalock);
 -- 
 2.7.4
