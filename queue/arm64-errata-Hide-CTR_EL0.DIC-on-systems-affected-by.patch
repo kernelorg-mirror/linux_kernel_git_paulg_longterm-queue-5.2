@@ -1,4 +1,4 @@
-From 05460849c3b51180d5ada3373d0449aea19075e4 Mon Sep 17 00:00:00 2001
+From 8225bbdd111a27ddc9fa4adfe052c173a96d412c Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Thu, 17 Oct 2019 18:42:58 +0100
 Subject: [PATCH] arm64: errata: Hide CTR_EL0.DIC on systems affected by
@@ -16,24 +16,23 @@ Reviewed-by: Suzuki K Poulose <suzuki.poulose@arm.com>
 Signed-off-by: James Morse <james.morse@arm.com>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
 
-diff --git a/Documentation/arm64/silicon-errata.rst b/Documentation/arm64/silicon-errata.rst
-index 17ea3fecddaa..d0d480dac361 100644
---- a/Documentation/arm64/silicon-errata.rst
-+++ b/Documentation/arm64/silicon-errata.rst
-@@ -88,6 +88,8 @@ stable kernels.
- +----------------+-----------------+-----------------+-----------------------------+
- | ARM            | Neoverse-N1     | #1349291        | N/A                         |
- +----------------+-----------------+-----------------+-----------------------------+
+diff --git a/Documentation/arm64/silicon-errata.txt b/Documentation/arm64/silicon-errata.txt
+index 7f0e56e43738..bb2214107a84 100644
+--- a/Documentation/arm64/silicon-errata.txt
++++ b/Documentation/arm64/silicon-errata.txt
+@@ -63,6 +63,7 @@ stable kernels.
+ | ARM            | Cortex-A76      | #1286807        | ARM64_ERRATUM_1286807       |
+ | ARM            | Cortex-A76      | #1463225        | ARM64_ERRATUM_1463225       |
+ | ARM            | Neoverse-N1     | #1188873,1418040| ARM64_ERRATUM_1418040       |
 +| ARM            | Neoverse-N1     | #1542419        | ARM64_ERRATUM_1542419       |
-++----------------+-----------------+-----------------+-----------------------------+
  | ARM            | MMU-500         | #841119,826419  | N/A                         |
- +----------------+-----------------+-----------------+-----------------------------+
- +----------------+-----------------+-----------------+-----------------------------+
+ |                |                 |                 |                             |
+ | Broadcom       | Brahma-B53      | N/A             | ARM64_ERRATUM_845719        |
 diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
-index 950a56b71ff0..7c3e3e334421 100644
+index cf5f1dafcf74..41643bc477b6 100644
 --- a/arch/arm64/Kconfig
 +++ b/arch/arm64/Kconfig
-@@ -558,6 +558,22 @@ config ARM64_ERRATUM_1463225
+@@ -539,6 +539,22 @@ config ARM64_ERRATUM_1463225
  
  	  If unsure, say Y.
  
@@ -71,7 +70,7 @@ index f19fe4b9acc4..f05afaec18cd 100644
  
  #endif /* __ASM_CPUCAPS_H */
 diff --git a/arch/arm64/kernel/cpu_errata.c b/arch/arm64/kernel/cpu_errata.c
-index f593f4cffc0d..3ae9b78b6d94 100644
+index 231e58b6a25a..97ea23091a41 100644
 --- a/arch/arm64/kernel/cpu_errata.c
 +++ b/arch/arm64/kernel/cpu_errata.c
 @@ -87,13 +87,21 @@ has_mismatched_cache_type(const struct arm64_cpu_capabilities *entry,
@@ -97,7 +96,7 @@ index f593f4cffc0d..3ae9b78b6d94 100644
  		sysreg_clear_set(sctlr_el1, SCTLR_EL1_UCT, 0);
  }
  
-@@ -623,6 +631,18 @@ check_branch_predictor(const struct arm64_cpu_capabilities *entry, int scope)
+@@ -615,6 +623,18 @@ check_branch_predictor(const struct arm64_cpu_capabilities *entry, int scope)
  	return (need_wa > 0);
  }
  
@@ -116,7 +115,7 @@ index f593f4cffc0d..3ae9b78b6d94 100644
  #ifdef CONFIG_HARDEN_EL2_VECTORS
  
  static const struct midr_range arm64_harden_el2_vectors[] = {
-@@ -852,6 +872,16 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
+@@ -879,6 +899,16 @@ const struct arm64_cpu_capabilities arm64_errata[] = {
  		.matches = has_cortex_a76_erratum_1463225,
  	},
  #endif
@@ -134,10 +133,10 @@ index f593f4cffc0d..3ae9b78b6d94 100644
  	}
  };
 diff --git a/arch/arm64/kernel/traps.c b/arch/arm64/kernel/traps.c
-index 34739e80211b..465f0a0f8f0a 100644
+index b6706a886037..9620308355a1 100644
 --- a/arch/arm64/kernel/traps.c
 +++ b/arch/arm64/kernel/traps.c
-@@ -470,6 +470,9 @@ static void ctr_read_handler(unsigned int esr, struct pt_regs *regs)
+@@ -480,6 +480,9 @@ static void ctr_read_handler(unsigned int esr, struct pt_regs *regs)
  	int rt = ESR_ELx_SYS64_ISS_RT(esr);
  	unsigned long val = arm64_ftr_reg_user_value(&arm64_ftr_reg_ctrel0);
  
