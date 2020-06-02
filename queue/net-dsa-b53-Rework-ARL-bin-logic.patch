@@ -1,4 +1,4 @@
-From 6344dbde6a27d10d16246d734b968f84887841e2 Mon Sep 17 00:00:00 2001
+From 7a73f67b42a3c8eed5923c444892664bfb603169 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 20 Apr 2020 20:26:54 -0700
 Subject: [PATCH] net: dsa: b53: Rework ARL bin logic
@@ -25,10 +25,10 @@ Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/dsa/b53/b53_common.c b/drivers/net/dsa/b53/b53_common.c
-index e937bf365490..8cb41583bbad 100644
+index 7b9735b8797b..eadc4873a878 100644
 --- a/drivers/net/dsa/b53/b53_common.c
 +++ b/drivers/net/dsa/b53/b53_common.c
-@@ -1483,6 +1483,7 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
+@@ -1434,6 +1434,7 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
  			u16 vid, struct b53_arl_entry *ent, u8 *idx,
  			bool is_valid)
  {
@@ -36,7 +36,7 @@ index e937bf365490..8cb41583bbad 100644
  	unsigned int i;
  	int ret;
  
-@@ -1490,6 +1491,8 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
+@@ -1441,6 +1442,8 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
  	if (ret)
  		return ret;
  
@@ -45,7 +45,7 @@ index e937bf365490..8cb41583bbad 100644
  	/* Read the bins */
  	for (i = 0; i < dev->num_arl_entries; i++) {
  		u64 mac_vid;
-@@ -1501,16 +1504,24 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
+@@ -1452,16 +1455,24 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
  			   B53_ARLTBL_DATA_ENTRY(i), &fwd_entry);
  		b53_arl_to_entry(ent, mac_vid, fwd_entry);
  
@@ -71,7 +71,7 @@ index e937bf365490..8cb41583bbad 100644
  	return -ENOENT;
  }
  
-@@ -1540,10 +1551,21 @@ static int b53_arl_op(struct b53_device *dev, int op, int port,
+@@ -1491,10 +1502,21 @@ static int b53_arl_op(struct b53_device *dev, int op, int port,
  	if (op)
  		return ret;
  
@@ -95,7 +95,7 @@ index e937bf365490..8cb41583bbad 100644
 +		break;
  	}
  
- 	/* For multicast address, the port is a bitmask and the validity
+ 	memset(&ent, 0, sizeof(ent));
 diff --git a/drivers/net/dsa/b53/b53_regs.h b/drivers/net/dsa/b53/b53_regs.h
 index d914e756cdab..14f617e9173d 100644
 --- a/drivers/net/dsa/b53/b53_regs.h
