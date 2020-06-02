@@ -1,4 +1,4 @@
-From 87d0f2a5536fdf5053a6d341880f96135549a644 Mon Sep 17 00:00:00 2001
+From d418ecfd9dfecb198675c0b0e7907e369c4a8e11 Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Tue, 29 Oct 2019 20:00:22 +0300
 Subject: [PATCH] PCI: pciehp: Prevent deadlock on disconnect
@@ -92,13 +92,13 @@ Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 
 diff --git a/drivers/pci/hotplug/pciehp.h b/drivers/pci/hotplug/pciehp.h
-index 882ce82c4699..aa61d4c219d7 100644
+index e316bde45c7b..e28b4fffd84d 100644
 --- a/drivers/pci/hotplug/pciehp.h
 +++ b/drivers/pci/hotplug/pciehp.h
-@@ -174,10 +174,10 @@ void pciehp_set_indicators(struct controller *ctrl, int pwr, int attn);
- 
- void pciehp_get_latch_status(struct controller *ctrl, u8 *status);
- int pciehp_query_power_fault(struct controller *ctrl);
+@@ -175,10 +175,10 @@ int pciehp_query_power_fault(struct controller *ctrl);
+ void pciehp_green_led_on(struct controller *ctrl);
+ void pciehp_green_led_off(struct controller *ctrl);
+ void pciehp_green_led_blink(struct controller *ctrl);
 -bool pciehp_card_present(struct controller *ctrl);
 -bool pciehp_card_present_or_link_active(struct controller *ctrl);
 +int pciehp_card_present(struct controller *ctrl);
@@ -110,10 +110,10 @@ index 882ce82c4699..aa61d4c219d7 100644
  
  int pciehp_sysfs_enable_slot(struct hotplug_slot *hotplug_slot);
 diff --git a/drivers/pci/hotplug/pciehp_core.c b/drivers/pci/hotplug/pciehp_core.c
-index 56daad828c9e..312cc45c44c7 100644
+index e9f82afa3773..4c032d75c874 100644
 --- a/drivers/pci/hotplug/pciehp_core.c
 +++ b/drivers/pci/hotplug/pciehp_core.c
-@@ -139,10 +139,15 @@ static int get_adapter_status(struct hotplug_slot *hotplug_slot, u8 *value)
+@@ -134,10 +134,15 @@ static int get_adapter_status(struct hotplug_slot *hotplug_slot, u8 *value)
  {
  	struct controller *ctrl = to_ctrl(hotplug_slot);
  	struct pci_dev *pdev = ctrl->pcie->port;
@@ -130,7 +130,7 @@ index 56daad828c9e..312cc45c44c7 100644
  	return 0;
  }
  
-@@ -158,13 +163,13 @@ static int get_adapter_status(struct hotplug_slot *hotplug_slot, u8 *value)
+@@ -153,13 +158,13 @@ static int get_adapter_status(struct hotplug_slot *hotplug_slot, u8 *value)
   */
  static void pciehp_check_presence(struct controller *ctrl)
  {
@@ -147,10 +147,10 @@ index 56daad828c9e..312cc45c44c7 100644
  	    (!occupied && (ctrl->state == ON_STATE ||
  			   ctrl->state == BLINKINGOFF_STATE)))
 diff --git a/drivers/pci/hotplug/pciehp_ctrl.c b/drivers/pci/hotplug/pciehp_ctrl.c
-index dd8e4a5fb282..6503d15effbb 100644
+index 1ce9ce335291..abb460c93554 100644
 --- a/drivers/pci/hotplug/pciehp_ctrl.c
 +++ b/drivers/pci/hotplug/pciehp_ctrl.c
-@@ -226,7 +226,7 @@ void pciehp_handle_disable_request(struct controller *ctrl)
+@@ -221,7 +221,7 @@ void pciehp_handle_disable_request(struct controller *ctrl)
  
  void pciehp_handle_presence_or_link_change(struct controller *ctrl, u32 events)
  {
@@ -159,7 +159,7 @@ index dd8e4a5fb282..6503d15effbb 100644
  
  	/*
  	 * If the slot is on and presence or link has changed, turn it off.
-@@ -257,7 +257,7 @@ void pciehp_handle_presence_or_link_change(struct controller *ctrl, u32 events)
+@@ -252,7 +252,7 @@ void pciehp_handle_presence_or_link_change(struct controller *ctrl, u32 events)
  	mutex_lock(&ctrl->state_lock);
  	present = pciehp_card_present(ctrl);
  	link_active = pciehp_check_link_active(ctrl);
@@ -169,10 +169,10 @@ index dd8e4a5fb282..6503d15effbb 100644
  		return;
  	}
 diff --git a/drivers/pci/hotplug/pciehp_hpc.c b/drivers/pci/hotplug/pciehp_hpc.c
-index 764384153c7d..8a2cb1764386 100644
+index 6647c1ddaaab..bbb1f23fb510 100644
 --- a/drivers/pci/hotplug/pciehp_hpc.c
 +++ b/drivers/pci/hotplug/pciehp_hpc.c
-@@ -199,17 +199,29 @@ static void pcie_write_cmd_nowait(struct controller *ctrl, u16 cmd, u16 mask)
+@@ -201,17 +201,29 @@ static void pcie_write_cmd_nowait(struct controller *ctrl, u16 cmd, u16 mask)
  	pcie_do_write_cmd(ctrl, cmd, mask, false);
  }
  
@@ -208,7 +208,7 @@ index 764384153c7d..8a2cb1764386 100644
  
  	return ret;
  }
-@@ -371,13 +383,29 @@ void pciehp_get_latch_status(struct controller *ctrl, u8 *status)
+@@ -373,13 +385,29 @@ void pciehp_get_latch_status(struct controller *ctrl, u8 *status)
  	*status = !!(slot_status & PCI_EXP_SLTSTA_MRLSS);
  }
  
@@ -241,7 +241,7 @@ index 764384153c7d..8a2cb1764386 100644
  }
  
  /**
-@@ -388,10 +416,19 @@ bool pciehp_card_present(struct controller *ctrl)
+@@ -390,10 +418,19 @@ bool pciehp_card_present(struct controller *ctrl)
   * Presence Detect State bit, this helper also returns true if the Link Active
   * bit is set.  This is a concession to broken hotplug ports which hardwire
   * Presence Detect State to zero, such as Wilocity's [1ae9:0200].
