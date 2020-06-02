@@ -1,4 +1,4 @@
-From 0b59f10b1d8fe8d50944f21f5d403df9303095a8 Mon Sep 17 00:00:00 2001
+From ef7eb7433eed5395c955b9fd1a3af42cd45e84ff Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Sat, 18 Apr 2020 22:01:49 +0100
 Subject: [PATCH] staging: vt6656: Fix pairwise key entry save.
@@ -22,7 +22,7 @@ Link: https://lore.kernel.org/r/da2f7e7f-1658-1320-6eee-0f55770ca391@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/staging/vt6656/key.c b/drivers/staging/vt6656/key.c
-index 41b73f9670e2..ac3b188984d0 100644
+index dcd933a6b66e..40c58ac4e209 100644
 --- a/drivers/staging/vt6656/key.c
 +++ b/drivers/staging/vt6656/key.c
 @@ -83,9 +83,6 @@ static int vnt_set_keymode(struct ieee80211_hw *hw, u8 *mac_addr,
@@ -43,8 +43,8 @@ index 41b73f9670e2..ac3b188984d0 100644
  	struct vnt_private *priv = hw->priv;
  	u8 *mac_addr = NULL;
  	u8 key_dec_mode = 0;
-@@ -154,16 +150,12 @@ int vnt_set_keys(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
- 		return -EOPNOTSUPP;
+@@ -151,16 +147,12 @@ int vnt_set_keys(struct ieee80211_hw *hw, struct ieee80211_sta *sta,
+ 		key->flags |= IEEE80211_KEY_FLAG_GENERATE_IV;
  	}
  
 -	if (key->flags & IEEE80211_KEY_FLAG_PAIRWISE) {
@@ -64,12 +64,12 @@ index 41b73f9670e2..ac3b188984d0 100644
  	return 0;
  }
 diff --git a/drivers/staging/vt6656/main_usb.c b/drivers/staging/vt6656/main_usb.c
-index 752bb2e95321..db310767a5c1 100644
+index 0a816dea1410..ecc96d1a1ed3 100644
 --- a/drivers/staging/vt6656/main_usb.c
 +++ b/drivers/staging/vt6656/main_usb.c
-@@ -855,8 +855,12 @@ static int vnt_set_key(struct ieee80211_hw *hw, enum set_key_cmd cmd,
- 	case SET_KEY:
- 		return vnt_set_keys(hw, sta, vif, key);
+@@ -828,8 +828,12 @@ static int vnt_set_key(struct ieee80211_hw *hw, enum set_key_cmd cmd,
+ 			return -EOPNOTSUPP;
+ 		break;
  	case DISABLE_KEY:
 -		if (test_bit(key->hw_key_idx, &priv->key_entry_inuse))
 +		if (test_bit(key->hw_key_idx, &priv->key_entry_inuse)) {
