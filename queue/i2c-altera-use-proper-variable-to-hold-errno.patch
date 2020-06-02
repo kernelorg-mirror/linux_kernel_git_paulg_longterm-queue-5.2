@@ -1,4 +1,4 @@
-From edb2c9dd3948738ef030c32b948543e84f4d3f81 Mon Sep 17 00:00:00 2001
+From b5ed40b001e95eb568a13278e19c187dc3594346 Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Date: Fri, 27 Mar 2020 23:28:26 +0100
 Subject: [PATCH] i2c: altera: use proper variable to hold errno
@@ -14,7 +14,7 @@ Reviewed-by: Thor Thayer <thor.thayer@linux.intel.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
 
 diff --git a/drivers/i2c/busses/i2c-altera.c b/drivers/i2c/busses/i2c-altera.c
-index 20ef63820c77..f5c00f903df3 100644
+index 1de23b4f3809..92d2c706c2a7 100644
 --- a/drivers/i2c/busses/i2c-altera.c
 +++ b/drivers/i2c/busses/i2c-altera.c
 @@ -384,7 +384,6 @@ static int altr_i2c_probe(struct platform_device *pdev)
@@ -45,7 +45,7 @@ index 20ef63820c77..f5c00f903df3 100644
 -	if (val) {
 +	if (ret) {
  		dev_err(&pdev->dev, "Default to 100kHz\n");
- 		idev->bus_clk_rate = I2C_MAX_STANDARD_MODE_FREQ;	/* default clock rate */
+ 		idev->bus_clk_rate = 100000;	/* default clock rate */
  	}
 -- 
 2.7.4
