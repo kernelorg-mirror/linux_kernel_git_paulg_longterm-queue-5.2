@@ -1,4 +1,4 @@
-From c95b708d5fa65b4e51f088ee077d127fd5a57b70 Mon Sep 17 00:00:00 2001
+From 64db77a856a9b118d162a1c7607665446e92c2e8 Mon Sep 17 00:00:00 2001
 From: Nick Bowler <nbowler@draconx.ca>
 Date: Sat, 28 Mar 2020 01:09:09 -0400
 Subject: [PATCH] nvme: fix compat address handling in several ioctls
@@ -33,7 +33,7 @@ Signed-off-by: Nick Bowler <nbowler@draconx.ca>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 4f907e3beda1..2db8563aeb2d 100644
+index c36e71d97e0c..54c2f124cb61 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
 @@ -6,6 +6,7 @@
@@ -44,8 +44,8 @@ index 4f907e3beda1..2db8563aeb2d 100644
  #include <linux/delay.h>
  #include <linux/errno.h>
  #include <linux/hdreg.h>
-@@ -1252,6 +1253,18 @@ static void nvme_enable_aen(struct nvme_ctrl *ctrl)
- 	queue_work(nvme_wq, &ctrl->async_event_work);
+@@ -1188,6 +1189,18 @@ static void nvme_enable_aen(struct nvme_ctrl *ctrl)
+ 			 supported_aens);
  }
  
 +/*
@@ -63,7 +63,7 @@ index 4f907e3beda1..2db8563aeb2d 100644
  static int nvme_submit_io(struct nvme_ns *ns, struct nvme_user_io __user *uio)
  {
  	struct nvme_user_io io;
-@@ -1275,7 +1288,7 @@ static int nvme_submit_io(struct nvme_ns *ns, struct nvme_user_io __user *uio)
+@@ -1211,7 +1224,7 @@ static int nvme_submit_io(struct nvme_ns *ns, struct nvme_user_io __user *uio)
  
  	length = (io.nblocks + 1) << ns->lba_shift;
  	meta_len = (io.nblocks + 1) * ns->ms;
@@ -72,7 +72,7 @@ index 4f907e3beda1..2db8563aeb2d 100644
  
  	if (ns->ext) {
  		length += meta_len;
-@@ -1298,7 +1311,7 @@ static int nvme_submit_io(struct nvme_ns *ns, struct nvme_user_io __user *uio)
+@@ -1234,7 +1247,7 @@ static int nvme_submit_io(struct nvme_ns *ns, struct nvme_user_io __user *uio)
  	c.rw.appmask = cpu_to_le16(io.appmask);
  
  	return nvme_submit_user_cmd(ns->queue, &c,
@@ -81,7 +81,7 @@ index 4f907e3beda1..2db8563aeb2d 100644
  			metadata, meta_len, lower_32_bits(io.slba), NULL, 0);
  }
  
-@@ -1418,9 +1431,9 @@ static int nvme_user_cmd(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
+@@ -1355,9 +1368,9 @@ static int nvme_user_cmd(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
  
  	effects = nvme_passthru_start(ctrl, ns, cmd.opcode);
  	status = nvme_submit_user_cmd(ns ? ns->queue : ctrl->admin_q, &c,
@@ -94,7 +94,7 @@ index 4f907e3beda1..2db8563aeb2d 100644
  	nvme_passthru_end(ctrl, effects);
  
  	if (status >= 0) {
-@@ -1465,8 +1478,8 @@ static int nvme_user_cmd64(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
+@@ -1402,8 +1415,8 @@ static int nvme_user_cmd64(struct nvme_ctrl *ctrl, struct nvme_ns *ns,
  
  	effects = nvme_passthru_start(ctrl, ns, cmd.opcode);
  	status = nvme_submit_user_cmd(ns ? ns->queue : ctrl->admin_q, &c,
