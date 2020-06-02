@@ -1,4 +1,4 @@
-From c8de8ed2dcaac82e5d76d467dc0b02e0ee79809b Mon Sep 17 00:00:00 2001
+From 0ccdd20104a6a3f38bb21119c9f462bdb912bebe Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Thu, 5 Sep 2019 17:54:42 -0500
 Subject: [PATCH] PCI: Make ACS quirk implementations more uniform
@@ -26,10 +26,10 @@ Reviewed-by: Logan Gunthorpe <logang@deltatee.com>
 Reviewed-by: Alex Williamson <alex.williamson@redhat.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 2544e210b984..59f73d084e1d 100644
+index 4a0ce3ed319a..60a8b26654d0 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4366,18 +4366,18 @@ static bool pci_quirk_cavium_acs_match(struct pci_dev *dev)
+@@ -4352,18 +4352,18 @@ static bool pci_quirk_cavium_acs_match(struct pci_dev *dev)
  
  static int pci_quirk_cavium_acs(struct pci_dev *dev, u16 acs_flags)
  {
@@ -54,7 +54,7 @@ index 2544e210b984..59f73d084e1d 100644
  
  	return acs_flags ? 0 : 1;
  }
-@@ -4395,7 +4395,7 @@ static int pci_quirk_xgene_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4381,7 +4381,7 @@ static int pci_quirk_xgene_acs(struct pci_dev *dev, u16 acs_flags)
  }
  
  /*
@@ -63,7 +63,7 @@ index 2544e210b984..59f73d084e1d 100644
   * transactions and validate bus numbers in requests, but do not provide an
   * actual PCIe ACS capability.  This is the list of device IDs known to fall
   * into that category as provided by Intel in Red Hat bugzilla 1037684.
-@@ -4443,37 +4443,34 @@ static bool pci_quirk_intel_pch_acs_match(struct pci_dev *dev)
+@@ -4429,37 +4429,34 @@ static bool pci_quirk_intel_pch_acs_match(struct pci_dev *dev)
  	return false;
  }
  
@@ -112,7 +112,7 @@ index 2544e210b984..59f73d084e1d 100644
 +	return acs_flags ? 0 : 1;
  }
  
- static int pci_quirk_al_acs(struct pci_dev *dev, u16 acs_flags)
+ /*
 -- 
 2.7.4
 
