@@ -1,4 +1,4 @@
-From 35efea32b26f9aacc99bf07e0d2cdfba2028b099 Mon Sep 17 00:00:00 2001
+From 76b438e267858d2194eb5e83c37698cb7c3666a6 Mon Sep 17 00:00:00 2001
 From: Heiner Kallweit <hkallweit1@gmail.com>
 Date: Sat, 5 Oct 2019 14:03:57 +0200
 Subject: [PATCH] PCI/ASPM: Allow re-enabling Clock PM
@@ -14,10 +14,10 @@ Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 
 diff --git a/drivers/pci/pcie/aspm.c b/drivers/pci/pcie/aspm.c
-index f8572a523a15..23e1d6b88655 100644
+index 535ee64da45e..e509a320e80d 100644
 --- a/drivers/pci/pcie/aspm.c
 +++ b/drivers/pci/pcie/aspm.c
-@@ -64,6 +64,7 @@ struct pcie_link_state {
+@@ -65,6 +65,7 @@ struct pcie_link_state {
  	u32 clkpm_capable:1;		/* Clock PM capable? */
  	u32 clkpm_enabled:1;		/* Current Clock PM state */
  	u32 clkpm_default:1;		/* Default Clock PM state by BIOS */
@@ -25,7 +25,7 @@ index f8572a523a15..23e1d6b88655 100644
  
  	/* Exit latencies */
  	struct aspm_latency latency_up;	/* Upstream direction exit latency */
-@@ -161,8 +162,11 @@ static void pcie_set_clkpm_nocheck(struct pcie_link_state *link, int enable)
+@@ -162,8 +163,11 @@ static void pcie_set_clkpm_nocheck(struct pcie_link_state *link, int enable)
  
  static void pcie_set_clkpm(struct pcie_link_state *link, int enable)
  {
@@ -39,7 +39,7 @@ index f8572a523a15..23e1d6b88655 100644
  		enable = 0;
  	/* Need nothing if the specified equals to current state */
  	if (link->clkpm_enabled == enable)
-@@ -192,7 +196,8 @@ static void pcie_clkpm_cap_init(struct pcie_link_state *link, int blacklist)
+@@ -193,7 +197,8 @@ static void pcie_clkpm_cap_init(struct pcie_link_state *link, int blacklist)
  	}
  	link->clkpm_enabled = enabled;
  	link->clkpm_default = enabled;
@@ -49,8 +49,8 @@ index f8572a523a15..23e1d6b88655 100644
  }
  
  static bool pcie_retrain_link(struct pcie_link_state *link)
-@@ -1106,10 +1111,9 @@ static int __pci_disable_link_state(struct pci_dev *pdev, int state, bool sem)
- 		link->aspm_disable |= ASPM_STATE_L1_2_PCIPM;
+@@ -1098,10 +1103,9 @@ static void __pci_disable_link_state(struct pci_dev *pdev, int state, bool sem)
+ 		link->aspm_disable |= ASPM_STATE_L1;
  	pcie_config_aspm_link(link, policy_to_aspm_state(link));
  
 -	if (state & PCIE_LINK_STATE_CLKPM) {
