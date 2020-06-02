@@ -1,4 +1,4 @@
-From e6110114d18d330c05fd6de9f31283fd086a5a3a Mon Sep 17 00:00:00 2001
+From f9d568f0569bf189dd2275a27de70de65d5ca219 Mon Sep 17 00:00:00 2001
 From: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Date: Fri, 24 Jan 2020 15:36:22 -0600
 Subject: [PATCH] ASoC: SOF: trace: fix unconditional free in trace release
@@ -16,11 +16,11 @@ Link: https://lore.kernel.org/r/20200124213625.30186-5-pierre-louis.bossart@linu
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/sof/trace.c b/sound/soc/sof/trace.c
-index 4bb65030819d..d815090252f8 100644
+index d588e4b70fad..39bafe319556 100644
 --- a/sound/soc/sof/trace.c
 +++ b/sound/soc/sof/trace.c
-@@ -343,7 +343,10 @@ void snd_sof_free_trace(struct snd_sof_dev *sdev)
- 
+@@ -291,7 +291,10 @@ void snd_sof_free_trace(struct snd_sof_dev *sdev)
+ {
  	snd_sof_release_trace(sdev);
  
 -	snd_dma_free_pages(&sdev->dmatb);
