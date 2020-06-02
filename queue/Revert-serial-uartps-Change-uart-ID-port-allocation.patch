@@ -1,4 +1,4 @@
-From 72d68197281e2ad313960504d10b0c41ff87fd55 Mon Sep 17 00:00:00 2001
+From 2f0df5adf06f144a20e7bcdb77fc8092484d9925 Mon Sep 17 00:00:00 2001
 From: Michal Simek <michal.simek@xilinx.com>
 Date: Fri, 3 Apr 2020 11:24:34 +0200
 Subject: [PATCH] Revert "serial: uartps: Change uart ID port allocation"
@@ -21,18 +21,18 @@ Link: https://lore.kernel.org/r/a94931b65ce0089f76fb1fe6b446a08731bff754.1585905
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index 9db3cd120057..58f0fa07ecdb 100644
+index 6c177cbcea64..4598570725fc 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -27,6 +27,7 @@
+@@ -30,6 +30,7 @@
  #define CDNS_UART_TTY_NAME	"ttyPS"
  #define CDNS_UART_NAME		"xuartps"
  #define CDNS_UART_MAJOR		0	/* use dynamic node allocation */
 +#define CDNS_UART_NR_PORTS	16
  #define CDNS_UART_FIFO_SIZE	64	/* FIFO size */
  #define CDNS_UART_REGISTER_SPACE	0x1000
- #define TX_TIMEOUT		500000
-@@ -1403,90 +1404,6 @@ static const struct of_device_id cdns_uart_of_match[] = {
+ 
+@@ -1385,90 +1386,6 @@ static const struct of_device_id cdns_uart_of_match[] = {
  };
  MODULE_DEVICE_TABLE(of, cdns_uart_of_match);
  
@@ -123,7 +123,7 @@ index 9db3cd120057..58f0fa07ecdb 100644
  /**
   * cdns_uart_probe - Platform driver probe
   * @pdev: Pointer to the platform device structure
-@@ -1520,17 +1437,21 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1502,17 +1419,21 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	if (!cdns_uart_uart_driver)
  		return -ENOMEM;
  
@@ -151,7 +151,7 @@ index 9db3cd120057..58f0fa07ecdb 100644
  
  	cdns_uart_uart_driver->owner = THIS_MODULE;
  	cdns_uart_uart_driver->driver_name = driver_name;
-@@ -1559,7 +1480,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1541,7 +1462,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	rc = uart_register_driver(cdns_uart_uart_driver);
  	if (rc < 0) {
  		dev_err(&pdev->dev, "Failed to register driver\n");
@@ -160,7 +160,7 @@ index 9db3cd120057..58f0fa07ecdb 100644
  	}
  
  	cdns_uart_data->cdns_uart_driver = cdns_uart_uart_driver;
-@@ -1710,10 +1631,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1691,10 +1612,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	clk_disable_unprepare(cdns_uart_data->pclk);
  err_out_unregister_driver:
  	uart_unregister_driver(cdns_uart_data->cdns_uart_driver);
@@ -172,7 +172,7 @@ index 9db3cd120057..58f0fa07ecdb 100644
  	return rc;
  }
  
-@@ -1736,9 +1654,6 @@ static int cdns_uart_remove(struct platform_device *pdev)
+@@ -1717,9 +1635,6 @@ static int cdns_uart_remove(struct platform_device *pdev)
  #endif
  	rc = uart_remove_one_port(cdns_uart_data->cdns_uart_driver, port);
  	port->mapbase = 0;
