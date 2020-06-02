@@ -1,4 +1,4 @@
-From f6cc6093a729ede1ff5658b493237c42b82ba107 Mon Sep 17 00:00:00 2001
+From 1accfd1ed67a0733e86c97df5288b29e990e362e Mon Sep 17 00:00:00 2001
 From: Oliver Neukum <oneukum@suse.com>
 Date: Wed, 15 Apr 2020 16:17:50 +0200
 Subject: [PATCH] UAS: fix deadlock in error handling and PM flushing work
@@ -19,7 +19,7 @@ Link: https://lore.kernel.org/r/20200415141750.811-2-oneukum@suse.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/usb/storage/uas.c b/drivers/usb/storage/uas.c
-index 08503e3507bf..d592071119ba 100644
+index 77805b753462..de4d33fbf6b8 100644
 --- a/drivers/usb/storage/uas.c
 +++ b/drivers/usb/storage/uas.c
 @@ -81,6 +81,19 @@ static void uas_free_streams(struct uas_dev_info *devinfo);
@@ -60,7 +60,7 @@ index 08503e3507bf..d592071119ba 100644
  }
  
  static void uas_zap_pending(struct uas_dev_info *devinfo, int result)
-@@ -1229,7 +1242,31 @@ static struct usb_driver uas_driver = {
+@@ -1230,7 +1243,31 @@ static struct usb_driver uas_driver = {
  	.id_table = uas_usb_ids,
  };
  
@@ -92,7 +92,7 @@ index 08503e3507bf..d592071119ba 100644
 +module_exit(uas_exit);
  
  MODULE_LICENSE("GPL");
- MODULE_IMPORT_NS(USB_STORAGE);
+ MODULE_AUTHOR(
 -- 
 2.7.4
 
