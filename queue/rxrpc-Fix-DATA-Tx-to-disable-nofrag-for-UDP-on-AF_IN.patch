@@ -1,4 +1,4 @@
-From 0e631eee17dcea576ab922fa70e4fdbd596ee452 Mon Sep 17 00:00:00 2001
+From d5ba0b926e5d134503d265d154981d718c11d84e Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 13 Apr 2020 13:57:14 +0100
 Subject: [PATCH] rxrpc: Fix DATA Tx to disable nofrag for UDP on AF_INET6
@@ -30,7 +30,7 @@ Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/rxrpc/local_object.c b/net/rxrpc/local_object.c
-index a6c1349e965d..01135e54d95d 100644
+index f3e14aa75610..ce65db43f36b 100644
 --- a/net/rxrpc/local_object.c
 +++ b/net/rxrpc/local_object.c
 @@ -165,15 +165,6 @@ static int rxrpc_open_socket(struct rxrpc_local *local, struct net *net)
@@ -50,7 +50,7 @@ index a6c1349e965d..01135e54d95d 100644
  		 * errors from IPv4 packets sent through the IPv6 socket.
  		 */
 diff --git a/net/rxrpc/output.c b/net/rxrpc/output.c
-index bad3d2420344..90e263c6aa69 100644
+index 54e83388b282..e08f2b630cbe 100644
 --- a/net/rxrpc/output.c
 +++ b/net/rxrpc/output.c
 @@ -474,41 +474,21 @@ int rxrpc_send_data_packet(struct rxrpc_call *call, struct sk_buff *skb,
@@ -104,9 +104,9 @@ index bad3d2420344..90e263c6aa69 100644
 +				  (char *)&opt, sizeof(opt));
  		break;
 -#endif
+ 	}
  
- 	default:
- 		BUG();
+ 	if (ret < 0)
 -- 
 2.7.4
 
