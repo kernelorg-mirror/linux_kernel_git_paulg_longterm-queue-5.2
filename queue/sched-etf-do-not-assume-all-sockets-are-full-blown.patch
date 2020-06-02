@@ -1,4 +1,4 @@
-From a1211bf9a7774706722ba3b18c6157d980319f79 Mon Sep 17 00:00:00 2001
+From 870fc0e44f57e792cd7a9e9abcdd587ec41e8b3f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 21 Apr 2020 10:00:28 -0700
 Subject: [PATCH] sched: etf: do not assume all sockets are full blown
@@ -95,19 +95,19 @@ Reviewed-by: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/sched/sch_etf.c b/net/sched/sch_etf.c
-index b1da5589a0c6..c48f91075b5c 100644
+index b244881d2b9a..e7e20a05fc13 100644
 --- a/net/sched/sch_etf.c
 +++ b/net/sched/sch_etf.c
-@@ -82,7 +82,7 @@ static bool is_packet_valid(struct Qdisc *sch, struct sk_buff *nskb)
- 	if (q->skip_sock_check)
- 		goto skip;
+@@ -77,7 +77,7 @@ static bool is_packet_valid(struct Qdisc *sch, struct sk_buff *nskb)
+ 	struct sock *sk = nskb->sk;
+ 	ktime_t now;
  
 -	if (!sk)
 +	if (!sk || !sk_fullsock(sk))
  		return false;
  
  	if (!sock_flag(sk, SOCK_TXTIME))
-@@ -137,8 +137,9 @@ static void report_sock_error(struct sk_buff *skb, u32 err, u8 code)
+@@ -131,8 +131,9 @@ static void report_sock_error(struct sk_buff *skb, u32 err, u8 code)
  	struct sock_exterr_skb *serr;
  	struct sk_buff *clone;
  	ktime_t txtime = skb->tstamp;
@@ -118,7 +118,7 @@ index b1da5589a0c6..c48f91075b5c 100644
  		return;
  
  	clone = skb_clone(skb, GFP_ATOMIC);
-@@ -154,7 +155,7 @@ static void report_sock_error(struct sk_buff *skb, u32 err, u8 code)
+@@ -148,7 +149,7 @@ static void report_sock_error(struct sk_buff *skb, u32 err, u8 code)
  	serr->ee.ee_data = (txtime >> 32); /* high part of tstamp */
  	serr->ee.ee_info = txtime; /* low part of tstamp */
  
