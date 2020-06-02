@@ -1,4 +1,4 @@
-From fc069262261c43ed11d639dadcf982e79bfe652b Mon Sep 17 00:00:00 2001
+From 9cb40634b05d15b460c63f9a74053fc1bbac05ef Mon Sep 17 00:00:00 2001
 From: Syed Nayyar Waris <syednwaris@gmail.com>
 Date: Mon, 16 Mar 2020 18:19:30 +0530
 Subject: [PATCH] counter: 104-quad-8: Add lock guards - generic interface
@@ -15,18 +15,18 @@ Signed-off-by: William Breathitt Gray <vilhelm.gray@gmail.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/counter/104-quad-8.c b/drivers/counter/104-quad-8.c
-index 9dab190c49b0..aa13708c2bc3 100644
+index 4fa2931dcb7b..2842fe0bc222 100644
 --- a/drivers/counter/104-quad-8.c
 +++ b/drivers/counter/104-quad-8.c
-@@ -44,6 +44,7 @@ MODULE_PARM_DESC(base, "ACCES 104-QUAD-8 base addresses");
+@@ -42,6 +42,7 @@ MODULE_PARM_DESC(base, "ACCES 104-QUAD-8 base addresses");
   * @base:		base port address of the IIO device
   */
  struct quad8_iio {
 +	struct mutex lock;
  	struct counter_device counter;
- 	unsigned int fck_prescaler[QUAD8_NUM_COUNTERS];
  	unsigned int preset[QUAD8_NUM_COUNTERS];
-@@ -123,6 +124,8 @@ static int quad8_read_raw(struct iio_dev *indio_dev,
+ 	unsigned int count_mode[QUAD8_NUM_COUNTERS];
+@@ -116,6 +117,8 @@ static int quad8_read_raw(struct iio_dev *indio_dev,
  		/* Borrow XOR Carry effectively doubles count range */
  		*val = (borrow ^ carry) << 24;
  
@@ -35,7 +35,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		/* Reset Byte Pointer; transfer Counter to Output Latch */
  		outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_BP | QUAD8_RLD_CNTR_OUT,
  		     base_offset + 1);
-@@ -130,6 +133,8 @@ static int quad8_read_raw(struct iio_dev *indio_dev,
+@@ -123,6 +126,8 @@ static int quad8_read_raw(struct iio_dev *indio_dev,
  		for (i = 0; i < 3; i++)
  			*val |= (unsigned int)inb(base_offset) << (8 * i);
  
@@ -44,7 +44,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		return IIO_VAL_INT;
  	case IIO_CHAN_INFO_ENABLE:
  		*val = priv->ab_enable[chan->channel];
-@@ -160,6 +165,8 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
+@@ -153,6 +158,8 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
  		if ((unsigned int)val > 0xFFFFFF)
  			return -EINVAL;
  
@@ -53,7 +53,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		/* Reset Byte Pointer */
  		outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_BP, base_offset + 1);
  
-@@ -183,12 +190,16 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
+@@ -176,12 +183,16 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
  		/* Reset Error flag */
  		outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_E, base_offset + 1);
  
@@ -70,7 +70,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		priv->ab_enable[chan->channel] = val;
  
  		ior_cfg = val | priv->preset_enable[chan->channel] << 1;
-@@ -196,11 +207,18 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
+@@ -189,11 +200,18 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
  		/* Load I/O control configuration */
  		outb(QUAD8_CTR_IOR | ior_cfg, base_offset + 1);
  
@@ -90,7 +90,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  
  		/* Only three gain states (1, 0.5, 0.25) */
  		if (val == 1 && !val2)
-@@ -214,11 +232,15 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
+@@ -207,11 +225,15 @@ static int quad8_write_raw(struct iio_dev *indio_dev,
  				priv->quadrature_scale[chan->channel] = 2;
  				break;
  			default:
@@ -107,7 +107,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		return 0;
  	}
  
-@@ -255,6 +277,8 @@ static ssize_t quad8_write_preset(struct iio_dev *indio_dev, uintptr_t private,
+@@ -248,6 +270,8 @@ static ssize_t quad8_write_preset(struct iio_dev *indio_dev, uintptr_t private,
  	if (preset > 0xFFFFFF)
  		return -EINVAL;
  
@@ -116,7 +116,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->preset[chan->channel] = preset;
  
  	/* Reset Byte Pointer */
-@@ -264,6 +288,8 @@ static ssize_t quad8_write_preset(struct iio_dev *indio_dev, uintptr_t private,
+@@ -257,6 +281,8 @@ static ssize_t quad8_write_preset(struct iio_dev *indio_dev, uintptr_t private,
  	for (i = 0; i < 3; i++)
  		outb(preset >> (8 * i), base_offset);
  
@@ -125,7 +125,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return len;
  }
  
-@@ -293,6 +319,8 @@ static ssize_t quad8_write_set_to_preset_on_index(struct iio_dev *indio_dev,
+@@ -286,6 +312,8 @@ static ssize_t quad8_write_set_to_preset_on_index(struct iio_dev *indio_dev,
  	/* Preset enable is active low in Input/Output Control register */
  	preset_enable = !preset_enable;
  
@@ -134,7 +134,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->preset_enable[chan->channel] = preset_enable;
  
  	ior_cfg = priv->ab_enable[chan->channel] |
-@@ -301,6 +329,8 @@ static ssize_t quad8_write_set_to_preset_on_index(struct iio_dev *indio_dev,
+@@ -294,6 +322,8 @@ static ssize_t quad8_write_set_to_preset_on_index(struct iio_dev *indio_dev,
  	/* Load I/O control configuration to Input / Output Control Register */
  	outb(QUAD8_CTR_IOR | ior_cfg, base_offset);
  
@@ -143,7 +143,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return len;
  }
  
-@@ -358,6 +388,8 @@ static int quad8_set_count_mode(struct iio_dev *indio_dev,
+@@ -351,6 +381,8 @@ static int quad8_set_count_mode(struct iio_dev *indio_dev,
  	unsigned int mode_cfg = cnt_mode << 1;
  	const int base_offset = priv->base + 2 * chan->channel + 1;
  
@@ -152,7 +152,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->count_mode[chan->channel] = cnt_mode;
  
  	/* Add quadrature mode configuration */
-@@ -367,6 +399,8 @@ static int quad8_set_count_mode(struct iio_dev *indio_dev,
+@@ -360,6 +392,8 @@ static int quad8_set_count_mode(struct iio_dev *indio_dev,
  	/* Load mode configuration to Counter Mode Register */
  	outb(QUAD8_CTR_CMR | mode_cfg, base_offset);
  
@@ -161,7 +161,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -394,19 +428,26 @@ static int quad8_set_synchronous_mode(struct iio_dev *indio_dev,
+@@ -387,19 +421,26 @@ static int quad8_set_synchronous_mode(struct iio_dev *indio_dev,
  	const struct iio_chan_spec *chan, unsigned int synchronous_mode)
  {
  	struct quad8_iio *const priv = iio_priv(indio_dev);
@@ -191,7 +191,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -434,8 +475,12 @@ static int quad8_set_quadrature_mode(struct iio_dev *indio_dev,
+@@ -427,8 +468,12 @@ static int quad8_set_quadrature_mode(struct iio_dev *indio_dev,
  	const struct iio_chan_spec *chan, unsigned int quadrature_mode)
  {
  	struct quad8_iio *const priv = iio_priv(indio_dev);
@@ -205,7 +205,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  
  	if (quadrature_mode)
  		mode_cfg |= (priv->quadrature_scale[chan->channel] + 1) << 3;
-@@ -453,6 +498,8 @@ static int quad8_set_quadrature_mode(struct iio_dev *indio_dev,
+@@ -446,6 +491,8 @@ static int quad8_set_quadrature_mode(struct iio_dev *indio_dev,
  	/* Load mode configuration to Counter Mode Register */
  	outb(QUAD8_CTR_CMR | mode_cfg, base_offset);
  
@@ -214,7 +214,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -480,15 +527,20 @@ static int quad8_set_index_polarity(struct iio_dev *indio_dev,
+@@ -473,15 +520,20 @@ static int quad8_set_index_polarity(struct iio_dev *indio_dev,
  	const struct iio_chan_spec *chan, unsigned int index_polarity)
  {
  	struct quad8_iio *const priv = iio_priv(indio_dev);
@@ -237,43 +237,44 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -589,7 +641,7 @@ static int quad8_signal_read(struct counter_device *counter,
+@@ -585,7 +637,7 @@ static int quad8_signal_read(struct counter_device *counter,
  static int quad8_count_read(struct counter_device *counter,
- 	struct counter_count *count, unsigned long *val)
+ 	struct counter_count *count, struct counter_count_read_value *val)
  {
 -	const struct quad8_iio *const priv = counter->priv;
 +	struct quad8_iio *const priv = counter->priv;
  	const int base_offset = priv->base + 2 * count->id;
  	unsigned int flags;
  	unsigned int borrow;
-@@ -603,6 +655,8 @@ static int quad8_count_read(struct counter_device *counter,
+@@ -600,6 +652,8 @@ static int quad8_count_read(struct counter_device *counter,
  	/* Borrow XOR Carry effectively doubles count range */
- 	*val = (unsigned long)(borrow ^ carry) << 24;
+ 	position = (unsigned long)(borrow ^ carry) << 24;
  
 +	mutex_lock(&priv->lock);
 +
  	/* Reset Byte Pointer; transfer Counter to Output Latch */
  	outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_BP | QUAD8_RLD_CNTR_OUT,
  	     base_offset + 1);
-@@ -610,13 +664,15 @@ static int quad8_count_read(struct counter_device *counter,
+@@ -607,6 +661,8 @@ static int quad8_count_read(struct counter_device *counter,
  	for (i = 0; i < 3; i++)
- 		*val |= (unsigned long)inb(base_offset) << (8 * i);
+ 		position |= (unsigned long)inb(base_offset) << (8 * i);
  
 +	mutex_unlock(&priv->lock);
 +
- 	return 0;
- }
+ 	counter_count_read_value_set(val, COUNTER_COUNT_POSITION, &position);
  
+ 	return 0;
+@@ -615,7 +671,7 @@ static int quad8_count_read(struct counter_device *counter,
  static int quad8_count_write(struct counter_device *counter,
- 	struct counter_count *count, unsigned long val)
+ 	struct counter_count *count, struct counter_count_write_value *val)
  {
 -	const struct quad8_iio *const priv = counter->priv;
 +	struct quad8_iio *const priv = counter->priv;
  	const int base_offset = priv->base + 2 * count->id;
- 	int i;
- 
-@@ -624,6 +680,8 @@ static int quad8_count_write(struct counter_device *counter,
- 	if (val > 0xFFFFFF)
+ 	int err;
+ 	unsigned long position;
+@@ -630,6 +686,8 @@ static int quad8_count_write(struct counter_device *counter,
+ 	if (position > 0xFFFFFF)
  		return -EINVAL;
  
 +	mutex_lock(&priv->lock);
@@ -281,7 +282,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	/* Reset Byte Pointer */
  	outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_BP, base_offset + 1);
  
-@@ -647,6 +705,8 @@ static int quad8_count_write(struct counter_device *counter,
+@@ -653,6 +711,8 @@ static int quad8_count_write(struct counter_device *counter,
  	/* Reset Error flag */
  	outb(QUAD8_CTR_RLD | QUAD8_RLD_RESET_E, base_offset + 1);
  
@@ -290,7 +291,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -667,13 +727,13 @@ static enum counter_count_function quad8_count_functions_list[] = {
+@@ -673,13 +733,13 @@ static enum counter_count_function quad8_count_functions_list[] = {
  static int quad8_function_get(struct counter_device *counter,
  	struct counter_count *count, size_t *function)
  {
@@ -309,7 +310,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  		case 0:
  			*function = QUAD8_COUNT_FUNCTION_QUADRATURE_X1;
  			break;
-@@ -687,6 +747,8 @@ static int quad8_function_get(struct counter_device *counter,
+@@ -693,6 +753,8 @@ static int quad8_function_get(struct counter_device *counter,
  	else
  		*function = QUAD8_COUNT_FUNCTION_PULSE_DIRECTION;
  
@@ -318,7 +319,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -697,10 +759,15 @@ static int quad8_function_set(struct counter_device *counter,
+@@ -703,10 +765,15 @@ static int quad8_function_set(struct counter_device *counter,
  	const int id = count->id;
  	unsigned int *const quadrature_mode = priv->quadrature_mode + id;
  	unsigned int *const scale = priv->quadrature_scale + id;
@@ -336,7 +337,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  
  	if (function == QUAD8_COUNT_FUNCTION_PULSE_DIRECTION) {
  		*quadrature_mode = 0;
-@@ -736,6 +803,8 @@ static int quad8_function_set(struct counter_device *counter,
+@@ -742,6 +809,8 @@ static int quad8_function_set(struct counter_device *counter,
  	/* Load mode configuration to Counter Mode Register */
  	outb(QUAD8_CTR_CMR | mode_cfg, base_offset);
  
@@ -345,7 +346,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -852,15 +921,20 @@ static int quad8_index_polarity_set(struct counter_device *counter,
+@@ -858,15 +927,20 @@ static int quad8_index_polarity_set(struct counter_device *counter,
  {
  	struct quad8_iio *const priv = counter->priv;
  	const size_t channel_id = signal->id - 16;
@@ -368,7 +369,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -887,19 +961,26 @@ static int quad8_synchronous_mode_set(struct counter_device *counter,
+@@ -893,19 +967,26 @@ static int quad8_synchronous_mode_set(struct counter_device *counter,
  {
  	struct quad8_iio *const priv = counter->priv;
  	const size_t channel_id = signal->id - 16;
@@ -398,7 +399,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -964,6 +1045,8 @@ static int quad8_count_mode_set(struct counter_device *counter,
+@@ -970,6 +1051,8 @@ static int quad8_count_mode_set(struct counter_device *counter,
  		break;
  	}
  
@@ -407,7 +408,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->count_mode[count->id] = cnt_mode;
  
  	/* Set count mode configuration value */
-@@ -976,6 +1059,8 @@ static int quad8_count_mode_set(struct counter_device *counter,
+@@ -982,6 +1065,8 @@ static int quad8_count_mode_set(struct counter_device *counter,
  	/* Load mode configuration to Counter Mode Register */
  	outb(QUAD8_CTR_CMR | mode_cfg, base_offset);
  
@@ -416,7 +417,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return 0;
  }
  
-@@ -1017,6 +1102,8 @@ static ssize_t quad8_count_enable_write(struct counter_device *counter,
+@@ -1023,6 +1108,8 @@ static ssize_t quad8_count_enable_write(struct counter_device *counter,
  	if (err)
  		return err;
  
@@ -425,7 +426,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->ab_enable[count->id] = ab_enable;
  
  	ior_cfg = ab_enable | priv->preset_enable[count->id] << 1;
-@@ -1024,6 +1111,8 @@ static ssize_t quad8_count_enable_write(struct counter_device *counter,
+@@ -1030,6 +1117,8 @@ static ssize_t quad8_count_enable_write(struct counter_device *counter,
  	/* Load I/O control configuration */
  	outb(QUAD8_CTR_IOR | ior_cfg, base_offset + 1);
  
@@ -434,7 +435,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return len;
  }
  
-@@ -1052,14 +1141,28 @@ static ssize_t quad8_count_preset_read(struct counter_device *counter,
+@@ -1058,14 +1147,28 @@ static ssize_t quad8_count_preset_read(struct counter_device *counter,
  	return sprintf(buf, "%u\n", priv->preset[count->id]);
  }
  
@@ -465,7 +466,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  
  	ret = kstrtouint(buf, 0, &preset);
  	if (ret)
-@@ -1069,14 +1172,11 @@ static ssize_t quad8_count_preset_write(struct counter_device *counter,
+@@ -1075,14 +1178,11 @@ static ssize_t quad8_count_preset_write(struct counter_device *counter,
  	if (preset > 0xFFFFFF)
  		return -EINVAL;
  
@@ -483,7 +484,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  
  	return len;
  }
-@@ -1084,15 +1184,20 @@ static ssize_t quad8_count_preset_write(struct counter_device *counter,
+@@ -1090,15 +1190,20 @@ static ssize_t quad8_count_preset_write(struct counter_device *counter,
  static ssize_t quad8_count_ceiling_read(struct counter_device *counter,
  	struct counter_count *count, void *private, char *buf)
  {
@@ -506,7 +507,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	/* By default 0x1FFFFFF (25 bits unsigned) is maximum count */
  	return sprintf(buf, "33554431\n");
  }
-@@ -1101,15 +1206,29 @@ static ssize_t quad8_count_ceiling_write(struct counter_device *counter,
+@@ -1107,15 +1212,29 @@ static ssize_t quad8_count_ceiling_write(struct counter_device *counter,
  	struct counter_count *count, void *private, const char *buf, size_t len)
  {
  	struct quad8_iio *const priv = counter->priv;
@@ -538,7 +539,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return len;
  }
  
-@@ -1137,6 +1256,8 @@ static ssize_t quad8_count_preset_enable_write(struct counter_device *counter,
+@@ -1143,6 +1262,8 @@ static ssize_t quad8_count_preset_enable_write(struct counter_device *counter,
  	/* Preset enable is active low in Input/Output Control register */
  	preset_enable = !preset_enable;
  
@@ -547,7 +548,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	priv->preset_enable[count->id] = preset_enable;
  
  	ior_cfg = priv->ab_enable[count->id] | (unsigned int)preset_enable << 1;
-@@ -1144,6 +1265,8 @@ static ssize_t quad8_count_preset_enable_write(struct counter_device *counter,
+@@ -1150,6 +1271,8 @@ static ssize_t quad8_count_preset_enable_write(struct counter_device *counter,
  	/* Load I/O control configuration to Input / Output Control Register */
  	outb(QUAD8_CTR_IOR | ior_cfg, base_offset);
  
@@ -556,7 +557,7 @@ index 9dab190c49b0..aa13708c2bc3 100644
  	return len;
  }
  
-@@ -1429,6 +1552,9 @@ static int quad8_probe(struct device *dev, unsigned int id)
+@@ -1320,6 +1443,9 @@ static int quad8_probe(struct device *dev, unsigned int id)
  	quad8iio->counter.priv = quad8iio;
  	quad8iio->base = base[id];
  
