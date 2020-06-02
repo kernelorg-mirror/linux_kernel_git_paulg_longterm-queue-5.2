@@ -1,4 +1,4 @@
-From 8da1a3940da4b0e82848ec29b835486890bc9232 Mon Sep 17 00:00:00 2001
+From f01af9bef42d691f694006fbaee56c8413a79e94 Mon Sep 17 00:00:00 2001
 From: Michal Simek <michal.simek@xilinx.com>
 Date: Fri, 3 Apr 2020 11:24:31 +0200
 Subject: [PATCH] Revert "serial: uartps: Use the same dynamic major number for
@@ -19,25 +19,24 @@ Link: https://lore.kernel.org/r/14a565fc1e14a5ec6cc6a6710deb878ae8305f22.1585905
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index b858fb14833d..4e3fefa70b56 100644
+index 9dcc4d855ddd..605354fd60b1 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -26,13 +26,13 @@
+@@ -29,12 +29,12 @@
  
  #define CDNS_UART_TTY_NAME	"ttyPS"
  #define CDNS_UART_NAME		"xuartps"
 +#define CDNS_UART_MAJOR		0	/* use dynamic node allocation */
  #define CDNS_UART_FIFO_SIZE	64	/* FIFO size */
  #define CDNS_UART_REGISTER_SPACE	0x1000
- #define TX_TIMEOUT		500000
  
  /* Rx Trigger level */
  static int rx_trigger_level = 56;
 -static int uartps_major;
- module_param(rx_trigger_level, uint, 0444);
+ module_param(rx_trigger_level, uint, S_IRUGO);
  MODULE_PARM_DESC(rx_trigger_level, "Rx trigger level, 1-63 bytes");
  
-@@ -1535,7 +1535,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1517,7 +1517,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	cdns_uart_uart_driver->owner = THIS_MODULE;
  	cdns_uart_uart_driver->driver_name = driver_name;
  	cdns_uart_uart_driver->dev_name	= CDNS_UART_TTY_NAME;
@@ -46,7 +45,7 @@ index b858fb14833d..4e3fefa70b56 100644
  	cdns_uart_uart_driver->minor = cdns_uart_data->id;
  	cdns_uart_uart_driver->nr = 1;
  
-@@ -1564,7 +1564,6 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1546,7 +1546,6 @@ static int cdns_uart_probe(struct platform_device *pdev)
  		goto err_out_id;
  	}
  
