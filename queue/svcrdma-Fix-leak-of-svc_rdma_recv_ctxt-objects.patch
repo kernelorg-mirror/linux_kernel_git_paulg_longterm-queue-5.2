@@ -1,4 +1,4 @@
-From 23cf1ee1f1869966b75518c59b5cbda4c6c92450 Mon Sep 17 00:00:00 2001
+From 5ff8c990c07a716ffd3d5c7df395d2b9b1a9ac00 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Tue, 31 Mar 2020 17:02:33 -0400
 Subject: [PATCH] svcrdma: Fix leak of svc_rdma_recv_ctxt objects
@@ -22,10 +22,10 @@ Fixes: 3a88092ee319 ("svcrdma: Preserve Receive buffer until svc_rdma_sendto")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 
 diff --git a/include/linux/sunrpc/svc_rdma.h b/include/linux/sunrpc/svc_rdma.h
-index 78fe2ac6dc6c..cbcfbd0521e3 100644
+index 981f0d726ad4..7b0ab2c86148 100644
 --- a/include/linux/sunrpc/svc_rdma.h
 +++ b/include/linux/sunrpc/svc_rdma.h
-@@ -170,6 +170,7 @@ extern bool svc_rdma_post_recvs(struct svcxprt_rdma *rdma);
+@@ -161,6 +161,7 @@ extern bool svc_rdma_post_recvs(struct svcxprt_rdma *rdma);
  extern void svc_rdma_recv_ctxt_put(struct svcxprt_rdma *rdma,
  				   struct svc_rdma_recv_ctxt *ctxt);
  extern void svc_rdma_flush_recv_queues(struct svcxprt_rdma *rdma);
@@ -34,10 +34,10 @@ index 78fe2ac6dc6c..cbcfbd0521e3 100644
  
  /* svc_rdma_rw.c */
 diff --git a/net/sunrpc/svc_xprt.c b/net/sunrpc/svc_xprt.c
-index 92f2c08c67a5..2284ff038dad 100644
+index a58c5030d03a..26384a36237e 100644
 --- a/net/sunrpc/svc_xprt.c
 +++ b/net/sunrpc/svc_xprt.c
-@@ -908,9 +908,6 @@ int svc_send(struct svc_rqst *rqstp)
+@@ -897,9 +897,6 @@ int svc_send(struct svc_rqst *rqstp)
  	if (!xprt)
  		goto out;
  
@@ -48,32 +48,32 @@ index 92f2c08c67a5..2284ff038dad 100644
  	xb = &rqstp->rq_res;
  	xb->len = xb->head[0].iov_len +
 diff --git a/net/sunrpc/svcsock.c b/net/sunrpc/svcsock.c
-index 519cf9c4f8fd..023514e392b3 100644
+index 2934dd711715..4260924ad9db 100644
 --- a/net/sunrpc/svcsock.c
 +++ b/net/sunrpc/svcsock.c
-@@ -527,6 +527,8 @@ static int svc_udp_sendto(struct svc_rqst *rqstp)
- 	unsigned int uninitialized_var(sent);
- 	int err;
+@@ -605,6 +605,8 @@ svc_udp_sendto(struct svc_rqst *rqstp)
+ {
+ 	int		error;
  
 +	svc_release_udp_skb(rqstp);
 +
- 	svc_set_cmsg_data(rqstp, cmh);
- 
- 	err = xprt_sock_sendmsg(svsk->sk_sock, &msg, xdr, 0, 0, &sent);
-@@ -1076,6 +1078,8 @@ static int svc_tcp_sendto(struct svc_rqst *rqstp)
- 	unsigned int uninitialized_var(sent);
- 	int err;
+ 	error = svc_sendto(rqstp, &rqstp->rq_res);
+ 	if (error == -ECONNREFUSED)
+ 		/* ICMP error on earlier request. */
+@@ -1137,6 +1139,8 @@ static int svc_tcp_sendto(struct svc_rqst *rqstp)
+ 	int sent;
+ 	__be32 reclen;
  
 +	svc_release_skb(rqstp);
 +
- 	err = xprt_sock_sendmsg(svsk->sk_sock, &msg, xdr, 0, marker, &sent);
- 	xdr_free_bvec(xdr);
- 	if (err < 0 || sent != (xdr->len + sizeof(marker)))
+ 	/* Set up the first element of the reply kvec.
+ 	 * Any other kvecs that may be in use have been taken
+ 	 * care of by the server implementation itself.
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_recvfrom.c b/net/sunrpc/xprtrdma/svc_rdma_recvfrom.c
-index 54469b72b25f..efa5fcb5793f 100644
+index 65e2fb9aac65..b5b77c7ecee7 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_recvfrom.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_recvfrom.c
-@@ -223,6 +223,26 @@ void svc_rdma_recv_ctxt_put(struct svcxprt_rdma *rdma,
+@@ -226,6 +226,26 @@ void svc_rdma_recv_ctxt_put(struct svcxprt_rdma *rdma,
  		svc_rdma_recv_ctxt_destroy(rdma, ctxt);
  }
  
@@ -100,7 +100,7 @@ index 54469b72b25f..efa5fcb5793f 100644
  static int __svc_rdma_post_recv(struct svcxprt_rdma *rdma,
  				struct svc_rdma_recv_ctxt *ctxt)
  {
-@@ -820,6 +840,8 @@ int svc_rdma_recvfrom(struct svc_rqst *rqstp)
+@@ -760,6 +780,8 @@ int svc_rdma_recvfrom(struct svc_rqst *rqstp)
  	__be32 *p;
  	int ret;
  
@@ -110,11 +110,11 @@ index 54469b72b25f..efa5fcb5793f 100644
  	ctxt = svc_rdma_next_recv_ctxt(&rdma_xprt->sc_read_complete_q);
  	if (ctxt) {
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_sendto.c b/net/sunrpc/xprtrdma/svc_rdma_sendto.c
-index 6a87a2379e91..b6c8643867f2 100644
+index d4d9844ae85b..93ff7967389a 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_sendto.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_sendto.c
-@@ -926,12 +926,7 @@ int svc_rdma_sendto(struct svc_rqst *rqstp)
- 	ret = svc_rdma_send_reply_msg(rdma, sctxt, rctxt, rqstp);
+@@ -873,12 +873,7 @@ int svc_rdma_sendto(struct svc_rqst *rqstp)
+ 				      wr_lst, rp_ch);
  	if (ret < 0)
  		goto err1;
 -	ret = 0;
@@ -127,7 +127,7 @@ index 6a87a2379e91..b6c8643867f2 100644
  
   err2:
  	if (ret != -E2BIG && ret != -EINVAL)
-@@ -940,16 +935,14 @@ int svc_rdma_sendto(struct svc_rqst *rqstp)
+@@ -887,14 +882,12 @@ int svc_rdma_sendto(struct svc_rqst *rqstp)
  	ret = svc_rdma_send_error_msg(rdma, sctxt, rqstp);
  	if (ret < 0)
  		goto err1;
@@ -144,10 +144,8 @@ index 6a87a2379e91..b6c8643867f2 100644
 -	goto out;
 +	return -ENOTCONN;
  }
- 
- /**
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_transport.c b/net/sunrpc/xprtrdma/svc_rdma_transport.c
-index 8bb99980ae85..ea54785db4f8 100644
+index 0004535c0188..fb96283745d1 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_transport.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_transport.c
 @@ -71,7 +71,6 @@ static struct svc_xprt *svc_rdma_create(struct svc_serv *serv,
@@ -158,7 +156,7 @@ index 8bb99980ae85..ea54785db4f8 100644
  static void svc_rdma_detach(struct svc_xprt *xprt);
  static void svc_rdma_free(struct svc_xprt *xprt);
  static int svc_rdma_has_wspace(struct svc_xprt *xprt);
-@@ -552,10 +551,6 @@ static struct svc_xprt *svc_rdma_accept(struct svc_xprt *xprt)
+@@ -559,10 +558,6 @@ static struct svc_xprt *svc_rdma_accept(struct svc_xprt *xprt)
  	return NULL;
  }
  
