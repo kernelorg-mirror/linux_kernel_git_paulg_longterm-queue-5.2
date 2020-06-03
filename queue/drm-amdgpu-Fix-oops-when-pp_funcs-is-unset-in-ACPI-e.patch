@@ -1,4 +1,4 @@
-From 5932d260a8d85a103bd6c504fbb85ff58b156bf9 Mon Sep 17 00:00:00 2001
+From 0c9912dc3d3f94ece71388b9504c255d247396d7 Mon Sep 17 00:00:00 2001
 From: Aaron Ma <aaron.ma@canonical.com>
 Date: Fri, 3 Apr 2020 22:34:19 +0800
 Subject: [PATCH] drm/amdgpu: Fix oops when pp_funcs is unset in ACPI event
@@ -15,10 +15,10 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
-index f197f1be0969..abe94a55ecad 100644
+index d55519bc34e5..7d3080fc239c 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
-@@ -89,7 +89,8 @@ void amdgpu_pm_acpi_event_handler(struct amdgpu_device *adev)
+@@ -75,7 +75,8 @@ void amdgpu_pm_acpi_event_handler(struct amdgpu_device *adev)
  			adev->pm.ac_power = true;
  		else
  			adev->pm.ac_power = false;
@@ -27,7 +27,7 @@ index f197f1be0969..abe94a55ecad 100644
 +		    adev->powerplay.pp_funcs->enable_bapm)
  			amdgpu_dpm_enable_bapm(adev, adev->pm.ac_power);
  		mutex_unlock(&adev->pm.mutex);
- 
+ 	}
 -- 
 2.7.4
 
