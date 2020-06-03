@@ -1,4 +1,4 @@
-From 132be62387c7a72a38872676c18b0dfae264adb8 Mon Sep 17 00:00:00 2001
+From b91a7a3e6b9a69d477c6368df35e546c98508982 Mon Sep 17 00:00:00 2001
 From: Niklas Cassel <niklas.cassel@wdc.com>
 Date: Mon, 27 Apr 2020 14:34:41 +0200
 Subject: [PATCH] nvme: prevent double free in nvme_alloc_ns() error handling
@@ -24,12 +24,12 @@ Signed-off-by: Niklas Cassel <niklas.cassel@wdc.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 91c1bd659947..f2adea96b04c 100644
+index 54c2f124cb61..4415bda6eb9b 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -3642,6 +3642,8 @@ static void nvme_alloc_ns(struct nvme_ctrl *ctrl, unsigned nsid)
+@@ -3433,6 +3433,8 @@ static int nvme_alloc_ns(struct nvme_ctrl *ctrl, unsigned nsid)
  
- 	return;
+ 	return 0;
   out_put_disk:
 +	/* prevent double queue cleanup */
 +	ns->disk->queue = NULL;
