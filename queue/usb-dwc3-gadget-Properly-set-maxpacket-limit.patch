@@ -1,4 +1,4 @@
-From d94ea5319813658ad5861d161ae16a194c2abf88 Mon Sep 17 00:00:00 2001
+From e64ba614485cccb89336c32893c298f6b9e2e83b Mon Sep 17 00:00:00 2001
 From: Thinh Nguyen <Thinh.Nguyen@synopsys.com>
 Date: Fri, 31 Jan 2020 16:59:27 -0800
 Subject: [PATCH] usb: dwc3: gadget: Properly set maxpacket limit
@@ -29,11 +29,11 @@ Signed-off-by: Thinh Nguyen <thinhn@synopsys.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
 
 diff --git a/drivers/usb/dwc3/core.h b/drivers/usb/dwc3/core.h
-index 02d24cc6e113..4c171a8e215f 100644
+index 21ac0174c861..679c9f25640c 100644
 --- a/drivers/usb/dwc3/core.h
 +++ b/drivers/usb/dwc3/core.h
-@@ -311,6 +311,10 @@
- #define DWC3_GTXFIFOSIZ_TXFDEP(n)	((n) & 0xffff)
+@@ -310,6 +310,10 @@
+ #define DWC3_GTXFIFOSIZ_TXFDEF(n)	((n) & 0xffff)
  #define DWC3_GTXFIFOSIZ_TXFSTADDR(n)	((n) & 0xffff0000)
  
 +/* Global RX Fifo Size Register */
@@ -44,10 +44,10 @@ index 02d24cc6e113..4c171a8e215f 100644
  #define DWC3_GEVNTSIZ_INTMASK		BIT(31)
  #define DWC3_GEVNTSIZ_SIZE(n)		((n) & 0xffff)
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index db1275bb34b8..b28b7809f590 100644
+index 36fa3924f08a..d0dca5d5b57c 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -2227,7 +2227,6 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
+@@ -2180,7 +2180,6 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
  {
  	struct dwc3 *dwc = dep->dwc;
  	int mdwidth;
@@ -55,7 +55,7 @@ index db1275bb34b8..b28b7809f590 100644
  	int size;
  
  	mdwidth = DWC3_MDWIDTH(dwc->hwparams.hwparams0);
-@@ -2243,17 +2242,17 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
+@@ -2196,17 +2195,17 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
  	/* FIFO Depth is in MDWDITH bytes. Multiply */
  	size *= mdwidth;
  
@@ -82,7 +82,7 @@ index db1275bb34b8..b28b7809f590 100644
  
  	usb_ep_set_maxpacket_limit(&dep->endpoint, size);
  
-@@ -2271,8 +2270,39 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
+@@ -2224,8 +2223,39 @@ static int dwc3_gadget_init_in_endpoint(struct dwc3_ep *dep)
  static int dwc3_gadget_init_out_endpoint(struct dwc3_ep *dep)
  {
  	struct dwc3 *dwc = dep->dwc;
