@@ -1,4 +1,4 @@
-From 87b7ebc2e16c14d32a912f18206a4d6cc9abc3e8 Mon Sep 17 00:00:00 2001
+From 574aa46df6711e1a4e2dfd26bec1181024a7441d Mon Sep 17 00:00:00 2001
 From: Rodrigo Siqueira <Rodrigo.Siqueira@amd.com>
 Date: Wed, 22 Apr 2020 17:43:26 -0400
 Subject: [PATCH] drm/amd/display: Fix green screen issue after suspend
@@ -32,10 +32,10 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index c5ba5d46a148..94c29b74c086 100644
+index 5dbe0b5885eb..0f161ecc18cc 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -3340,7 +3340,8 @@ fill_plane_dcc_attributes(struct amdgpu_device *adev,
+@@ -2511,7 +2511,8 @@ fill_plane_dcc_attributes(struct amdgpu_device *adev,
  			  const union dc_tiling_info *tiling_info,
  			  const uint64_t info,
  			  struct dc_plane_dcc_param *dcc,
@@ -45,7 +45,7 @@ index c5ba5d46a148..94c29b74c086 100644
  {
  	struct dc *dc = adev->dm.dc;
  	struct dc_dcc_surface_param input;
-@@ -3352,6 +3353,9 @@ fill_plane_dcc_attributes(struct amdgpu_device *adev,
+@@ -2523,6 +2524,9 @@ fill_plane_dcc_attributes(struct amdgpu_device *adev,
  	memset(&input, 0, sizeof(input));
  	memset(&output, 0, sizeof(output));
  
@@ -55,9 +55,9 @@ index c5ba5d46a148..94c29b74c086 100644
  	if (!offset)
  		return 0;
  
-@@ -3401,7 +3405,8 @@ fill_plane_buffer_attributes(struct amdgpu_device *adev,
+@@ -2572,7 +2576,8 @@ fill_plane_buffer_attributes(struct amdgpu_device *adev,
  			     union dc_tiling_info *tiling_info,
- 			     struct plane_size *plane_size,
+ 			     union plane_size *plane_size,
  			     struct dc_plane_dcc_param *dcc,
 -			     struct dc_plane_address *address)
 +			     struct dc_plane_address *address,
@@ -65,7 +65,7 @@ index c5ba5d46a148..94c29b74c086 100644
  {
  	const struct drm_framebuffer *fb = &afb->base;
  	int ret;
-@@ -3507,7 +3512,8 @@ fill_plane_buffer_attributes(struct amdgpu_device *adev,
+@@ -2674,7 +2679,8 @@ fill_plane_buffer_attributes(struct amdgpu_device *adev,
  
  		ret = fill_plane_dcc_attributes(adev, afb, format, rotation,
  						plane_size, tiling_info,
@@ -75,7 +75,7 @@ index c5ba5d46a148..94c29b74c086 100644
  		if (ret)
  			return ret;
  	}
-@@ -3599,7 +3605,8 @@ fill_dc_plane_info_and_addr(struct amdgpu_device *adev,
+@@ -2766,7 +2772,8 @@ fill_dc_plane_info_and_addr(struct amdgpu_device *adev,
  			    const struct drm_plane_state *plane_state,
  			    const uint64_t tiling_flags,
  			    struct dc_plane_info *plane_info,
@@ -85,7 +85,7 @@ index c5ba5d46a148..94c29b74c086 100644
  {
  	const struct drm_framebuffer *fb = plane_state->fb;
  	const struct amdgpu_framebuffer *afb =
-@@ -3681,7 +3688,8 @@ fill_dc_plane_info_and_addr(struct amdgpu_device *adev,
+@@ -2843,7 +2850,8 @@ fill_dc_plane_info_and_addr(struct amdgpu_device *adev,
  					   plane_info->rotation, tiling_flags,
  					   &plane_info->tiling_info,
  					   &plane_info->plane_size,
@@ -95,7 +95,7 @@ index c5ba5d46a148..94c29b74c086 100644
  	if (ret)
  		return ret;
  
-@@ -3704,6 +3712,7 @@ static int fill_dc_plane_attributes(struct amdgpu_device *adev,
+@@ -2865,6 +2873,7 @@ static int fill_dc_plane_attributes(struct amdgpu_device *adev,
  	struct dc_plane_info plane_info;
  	uint64_t tiling_flags;
  	int ret;
@@ -103,7 +103,7 @@ index c5ba5d46a148..94c29b74c086 100644
  
  	ret = fill_dc_scaling_info(plane_state, &scaling_info);
  	if (ret)
-@@ -3718,9 +3727,11 @@ static int fill_dc_plane_attributes(struct amdgpu_device *adev,
+@@ -2879,9 +2888,11 @@ static int fill_dc_plane_attributes(struct amdgpu_device *adev,
  	if (ret)
  		return ret;
  
@@ -116,7 +116,7 @@ index c5ba5d46a148..94c29b74c086 100644
  	if (ret)
  		return ret;
  
-@@ -5342,6 +5353,7 @@ static int dm_plane_helper_prepare_fb(struct drm_plane *plane,
+@@ -4103,6 +4114,7 @@ static int dm_plane_helper_prepare_fb(struct drm_plane *plane,
  	uint64_t tiling_flags;
  	uint32_t domain;
  	int r;
@@ -124,7 +124,7 @@ index c5ba5d46a148..94c29b74c086 100644
  
  	dm_plane_state_old = to_dm_plane_state(plane->state);
  	dm_plane_state_new = to_dm_plane_state(new_state);
-@@ -5400,11 +5412,13 @@ static int dm_plane_helper_prepare_fb(struct drm_plane *plane,
+@@ -4153,11 +4165,13 @@ static int dm_plane_helper_prepare_fb(struct drm_plane *plane,
  			dm_plane_state_old->dc_state != dm_plane_state_new->dc_state) {
  		struct dc_plane_state *plane_state = dm_plane_state_new->dc_state;
  
@@ -139,7 +139,7 @@ index c5ba5d46a148..94c29b74c086 100644
  	}
  
  	return 0;
-@@ -6676,7 +6690,12 @@ static void amdgpu_dm_commit_planes(struct drm_atomic_state *state,
+@@ -5363,7 +5377,12 @@ static void amdgpu_dm_commit_planes(struct drm_atomic_state *state,
  		fill_dc_plane_info_and_addr(
  			dm->adev, new_plane_state, tiling_flags,
  			&bundle->plane_infos[planes_count],
@@ -153,12 +153,12 @@ index c5ba5d46a148..94c29b74c086 100644
  
  		bundle->surface_updates[planes_count].plane_info =
  			&bundle->plane_infos[planes_count];
-@@ -8096,7 +8115,8 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
+@@ -6610,7 +6629,8 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
  				ret = fill_dc_plane_info_and_addr(
  					dm->adev, new_plane_state, tiling_flags,
- 					plane_info,
--					&flip_addr->address);
-+					&flip_addr->address,
+ 					&plane_info,
+-					&flip_addr.address);
++					&flip_addr.address,
 +					false);
  				if (ret)
  					goto cleanup;
