@@ -1,4 +1,4 @@
-From 4734b0fefbbf98f8c119eb8344efa19dac82cd2c Mon Sep 17 00:00:00 2001
+From be36d69828708a75145a7a17d726e382ad0aff7f Mon Sep 17 00:00:00 2001
 From: Jeremy Cline <jcline@redhat.com>
 Date: Sat, 4 Apr 2020 01:14:30 -0400
 Subject: [PATCH] libbpf: Initialize *nl_pid so gcc 10 is happy
@@ -22,10 +22,10 @@ Acked-by: Andrii Nakryiko <andriin@fb.com>
 Link: https://lore.kernel.org/bpf/20200404051430.698058-1-jcline@redhat.com
 
 diff --git a/tools/lib/bpf/netlink.c b/tools/lib/bpf/netlink.c
-index 18b5319025e1..9a14694176de 100644
+index ce3ec81b71c0..88416be2bf99 100644
 --- a/tools/lib/bpf/netlink.c
 +++ b/tools/lib/bpf/netlink.c
-@@ -142,7 +142,7 @@ static int __bpf_set_link_xdp_fd_replace(int ifindex, int fd, int old_fd,
+@@ -137,7 +137,7 @@ int bpf_set_link_xdp_fd(int ifindex, int fd, __u32 flags)
  		struct ifinfomsg ifinfo;
  		char             attrbuf[64];
  	} req;
@@ -34,7 +34,7 @@ index 18b5319025e1..9a14694176de 100644
  
  	sock = libbpf_netlink_open(&nl_pid);
  	if (sock < 0)
-@@ -288,7 +288,7 @@ int bpf_get_link_xdp_info(int ifindex, struct xdp_link_info *info,
+@@ -254,7 +254,7 @@ int bpf_get_link_xdp_id(int ifindex, __u32 *prog_id, __u32 flags)
  {
  	struct xdp_id_md xdp_id = {};
  	int sock, ret;
@@ -42,7 +42,7 @@ index 18b5319025e1..9a14694176de 100644
 +	__u32 nl_pid = 0;
  	__u32 mask;
  
- 	if (flags & ~XDP_FLAGS_MASK || !info_size)
+ 	if (flags & ~XDP_FLAGS_MASK)
 -- 
 2.7.4
 
