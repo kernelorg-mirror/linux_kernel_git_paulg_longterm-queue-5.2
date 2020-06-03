@@ -1,4 +1,4 @@
-From 027d0c7101f50cf03aeea9eebf484afd4920c8d3 Mon Sep 17 00:00:00 2001
+From 7bd0fa62b28230c805e9a77f474255c2bd711c40 Mon Sep 17 00:00:00 2001
 From: Mark Rutland <mark.rutland@arm.com>
 Date: Tue, 5 May 2020 13:59:30 +0100
 Subject: [PATCH] arm64: hugetlb: avoid potential NULL dereference
@@ -37,12 +37,12 @@ Cc: Will Deacon <will@kernel.org>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
 
 diff --git a/arch/arm64/mm/hugetlbpage.c b/arch/arm64/mm/hugetlbpage.c
-index bbeb6a5a6ba6..0be3355e3499 100644
+index f475e54fbc43..946414cd9ca9 100644
 --- a/arch/arm64/mm/hugetlbpage.c
 +++ b/arch/arm64/mm/hugetlbpage.c
 @@ -230,6 +230,8 @@ pte_t *huge_pte_alloc(struct mm_struct *mm,
  		ptep = (pte_t *)pudp;
- 	} else if (sz == (CONT_PTE_SIZE)) {
+ 	} else if (sz == (PAGE_SIZE * CONT_PTES)) {
  		pmdp = pmd_alloc(mm, pudp, addr);
 +		if (!pmdp)
 +			return NULL;
