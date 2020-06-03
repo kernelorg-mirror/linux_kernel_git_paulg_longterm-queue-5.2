@@ -1,4 +1,4 @@
-From 29f3490ba9d2399d3d1b20c4aa74592d92bd4e11 Mon Sep 17 00:00:00 2001
+From 667255fe31838ea4f9c5d3e2ec0cdae021b20217 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 24 Mar 2020 19:23:21 -0700
 Subject: [PATCH] net: use indirect call wrappers for skb_copy_datagram_iter()
@@ -23,7 +23,7 @@ Acked-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/core/datagram.c b/net/core/datagram.c
-index 4213081c6ed3..639745d4f3b9 100644
+index 615b6fc7ab2c..acb7d2b04a07 100644
 --- a/net/core/datagram.c
 +++ b/net/core/datagram.c
 @@ -51,6 +51,7 @@
@@ -34,7 +34,7 @@ index 4213081c6ed3..639745d4f3b9 100644
  
  #include <net/protocol.h>
  #include <linux/skbuff.h>
-@@ -403,6 +404,11 @@ int skb_kill_datagram(struct sock *sk, struct sk_buff *skb, unsigned int flags)
+@@ -407,6 +408,11 @@ int skb_kill_datagram(struct sock *sk, struct sk_buff *skb, unsigned int flags)
  }
  EXPORT_SYMBOL(skb_kill_datagram);
  
@@ -46,7 +46,7 @@ index 4213081c6ed3..639745d4f3b9 100644
  static int __skb_datagram_iter(const struct sk_buff *skb, int offset,
  			       struct iov_iter *to, int len, bool fault_short,
  			       size_t (*cb)(const void *, size_t, void *,
-@@ -416,7 +422,8 @@ static int __skb_datagram_iter(const struct sk_buff *skb, int offset,
+@@ -420,7 +426,8 @@ static int __skb_datagram_iter(const struct sk_buff *skb, int offset,
  	if (copy > 0) {
  		if (copy > len)
  			copy = len;
@@ -56,14 +56,14 @@ index 4213081c6ed3..639745d4f3b9 100644
  		offset += n;
  		if (n != copy)
  			goto short_copy;
-@@ -438,8 +445,9 @@ static int __skb_datagram_iter(const struct sk_buff *skb, int offset,
+@@ -442,8 +449,9 @@ static int __skb_datagram_iter(const struct sk_buff *skb, int offset,
  
  			if (copy > len)
  				copy = len;
--			n = cb(vaddr + skb_frag_off(frag) + offset - start,
--			       copy, data, to);
+-			n = cb(vaddr + frag->page_offset +
+-				offset - start, copy, data, to);
 +			n = INDIRECT_CALL_1(cb, simple_copy_to_iter,
-+					vaddr + skb_frag_off(frag) + offset - start,
++					vaddr + frag->page_offset + offset - start,
 +					copy, data, to);
  			kunmap(page);
  			offset += n;
