@@ -1,4 +1,4 @@
-From c749bb2d554825e007cbc43b791f54e124dadfce Mon Sep 17 00:00:00 2001
+From 62c87e90ae848c2dcc2aa5830fe1785c5ceaa558 Mon Sep 17 00:00:00 2001
 From: Vincent Chen <vincent.chen@sifive.com>
 Date: Mon, 27 Apr 2020 14:59:24 +0800
 Subject: [PATCH] riscv: set max_pfn to the PFN of the last page
@@ -50,11 +50,11 @@ Tested-by: Yash Shah <yash.shah@sifive.com>
 Signed-off-by: Palmer Dabbelt <palmerdabbelt@google.com>
 
 diff --git a/arch/riscv/mm/init.c b/arch/riscv/mm/init.c
-index b55be44ff9bd..5b813532db59 100644
+index 84747d7a1e85..c9dc1109ba6a 100644
 --- a/arch/riscv/mm/init.c
 +++ b/arch/riscv/mm/init.c
-@@ -150,7 +150,8 @@ void __init setup_bootmem(void)
- 	memblock_reserve(vmlinux_start, vmlinux_end - vmlinux_start);
+@@ -121,7 +121,8 @@ void __init setup_bootmem(void)
+ 	BUG_ON(mem_size == 0);
  
  	set_max_mapnr(PFN_DOWN(mem_size));
 -	max_low_pfn = PFN_DOWN(memblock_end_of_DRAM());
