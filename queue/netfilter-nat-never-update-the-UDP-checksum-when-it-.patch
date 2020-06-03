@@ -1,4 +1,4 @@
-From ea64d8d6c675c0bb712689b13810301de9d8f77a Mon Sep 17 00:00:00 2001
+From 40d51238de6f191fd5b53f0664850550c5378c5f Mon Sep 17 00:00:00 2001
 From: Guillaume Nault <gnault@redhat.com>
 Date: Tue, 21 Apr 2020 02:42:19 +0200
 Subject: [PATCH] netfilter: nat: never update the UDP checksum when it's 0
@@ -40,7 +40,7 @@ Reviewed-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
 
 diff --git a/net/netfilter/nf_nat_proto.c b/net/netfilter/nf_nat_proto.c
-index 3d816a1e5442..59151dc07fdc 100644
+index 9187863049dc..28d3313db8f9 100644
 --- a/net/netfilter/nf_nat_proto.c
 +++ b/net/netfilter/nf_nat_proto.c
 @@ -68,15 +68,13 @@ static bool udp_manip_pkt(struct sk_buff *skb,
@@ -49,7 +49,7 @@ index 3d816a1e5442..59151dc07fdc 100644
  	struct udphdr *hdr;
 -	bool do_csum;
  
- 	if (skb_ensure_writable(skb, hdroff + sizeof(*hdr)))
+ 	if (!skb_make_writable(skb, hdroff + sizeof(*hdr)))
  		return false;
  
  	hdr = (struct udphdr *)(skb->data + hdroff);
