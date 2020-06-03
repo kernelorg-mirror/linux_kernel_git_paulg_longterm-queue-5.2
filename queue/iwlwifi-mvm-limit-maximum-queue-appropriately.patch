@@ -22,6 +22,7 @@ Signed-off-by: Johannes Berg <johannes.berg@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/iwlwifi.20200417100405.98a79be2db6a.I3a4af6b03b87a6bc18db9b1ff9a812f397bee1fc@changeid
+[PG: trans_cfg --> cfg for kernels before v5.4-rc6~8^2~8^2~12^2~9.]
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/fw/api/txq.h b/drivers/net/wireless/intel/iwlwifi/fw/api/txq.h
 index 73196cbc7fbe..75d958bab0e3 100644
@@ -62,10 +63,10 @@ index 64ef3f3ba23b..251d6fbb1da5 100644
  
  	lockdep_assert_held(&mvm->mutex);
  
-+	if (WARN(maxq >= mvm->trans->trans_cfg->base_params->num_of_queues,
++	if (WARN(maxq >= mvm->trans->cfg->base_params->num_of_queues,
 +		 "max queue %d >= num_of_queues (%d)", maxq,
-+		 mvm->trans->trans_cfg->base_params->num_of_queues))
-+		maxq = mvm->trans->trans_cfg->base_params->num_of_queues - 1;
++		 mvm->trans->cfg->base_params->num_of_queues))
++		maxq = mvm->trans->cfg->base_params->num_of_queues - 1;
 +
  	/* This should not be hit with new TX path */
  	if (WARN_ON(iwl_mvm_has_new_tx_api(mvm)))
