@@ -1,4 +1,4 @@
-From a0f81bf26888048100bf017fadf438a5bdffa8d8 Mon Sep 17 00:00:00 2001
+From 1a3c350f4e78027510c777325bfd9be0afc958a2 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Sat, 25 Apr 2020 05:06:13 -0500
 Subject: [PATCH] x86/unwind/orc: Fix error path for bad ORC entry type
@@ -22,12 +22,12 @@ Cc: Vince Weaver <vincent.weaver@maine.edu>
 Link: https://lore.kernel.org/r/a7fa668ca6eabbe81ab18b2424f15adbbfdc810a.1587808742.git.jpoimboe@redhat.com
 
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index cb11567361cc..33b80a7f998f 100644
+index aba048f21b0a..e32393b396ed 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -537,7 +537,7 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -528,7 +528,7 @@ bool unwind_next_frame(struct unwind_state *state)
  	default:
- 		orc_warn("unknown .orc_unwind entry type %d at %pB\n",
+ 		orc_warn("unknown .orc_unwind entry type %d for ip %pB\n",
  			 orc->type, (void *)orig_ip);
 -		break;
 +		goto err;
