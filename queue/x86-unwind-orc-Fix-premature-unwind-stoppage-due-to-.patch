@@ -1,4 +1,4 @@
-From 81b67439d147677d844d492fcbd03712ea438f42 Mon Sep 17 00:00:00 2001
+From 6d4577b06384b72b59525b936f2783d70ce031a3 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Sat, 25 Apr 2020 05:06:14 -0500
 Subject: [PATCH] x86/unwind/orc: Fix premature unwind stoppage due to IRET
@@ -51,19 +51,19 @@ Cc: Vince Weaver <vincent.weaver@maine.edu>
 Link: https://lore.kernel.org/r/97a408167cc09f1cfa0de31a7b70dd88868d743f.1587808742.git.jpoimboe@redhat.com
 
 diff --git a/arch/x86/entry/entry_64.S b/arch/x86/entry/entry_64.S
-index 9fe0d5cad8e4..3063aa9090f9 100644
+index a356c9e8c5ba..499008b3f285 100644
 --- a/arch/x86/entry/entry_64.S
 +++ b/arch/x86/entry/entry_64.S
-@@ -511,7 +511,7 @@ SYM_CODE_END(spurious_entries_start)
+@@ -512,7 +512,7 @@ END(spurious_entries_start)
   * +----------------------------------------------------+
   */
- SYM_CODE_START(interrupt_entry)
+ ENTRY(interrupt_entry)
 -	UNWIND_HINT_FUNC
 +	UNWIND_HINT_IRET_REGS offset=16
  	ASM_CLAC
  	cld
  
-@@ -543,9 +543,9 @@ SYM_CODE_START(interrupt_entry)
+@@ -544,9 +544,9 @@ ENTRY(interrupt_entry)
  	pushq	5*8(%rdi)		/* regs->eflags */
  	pushq	4*8(%rdi)		/* regs->cs */
  	pushq	3*8(%rdi)		/* regs->ip */
@@ -88,10 +88,10 @@ index 499578f7e6d7..70fc159ebe69 100644
  	bool got_irq;
  	unsigned long *bp, *orig_sp, ip;
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index 33b80a7f998f..0ebc11a8bb45 100644
+index e32393b396ed..fb37221a1532 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -384,9 +384,38 @@ static bool deref_stack_iret_regs(struct unwind_state *state, unsigned long addr
+@@ -375,9 +375,38 @@ static bool deref_stack_iret_regs(struct unwind_state *state, unsigned long addr
  	return true;
  }
  
@@ -131,14 +131,14 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  	enum stack_type prev_type = state->stack_info.type;
  	struct orc_entry *orc;
  	bool indirect = false;
-@@ -448,39 +477,35 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -439,39 +468,35 @@ bool unwind_next_frame(struct unwind_state *state)
  		break;
  
  	case ORC_REG_R10:
 -		if (!state->regs || !state->full_regs) {
 +		if (!get_reg(state, offsetof(struct pt_regs, r10), &sp)) {
- 			orc_warn_current("missing R10 value at %pB\n",
- 					 (void *)state->ip);
+ 			orc_warn("missing regs for base reg R10 at ip %pB\n",
+ 				 (void *)state->ip);
  			goto err;
  		}
 -		sp = state->regs->r10;
@@ -147,8 +147,8 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  	case ORC_REG_R13:
 -		if (!state->regs || !state->full_regs) {
 +		if (!get_reg(state, offsetof(struct pt_regs, r13), &sp)) {
- 			orc_warn_current("missing R13 value at %pB\n",
- 					 (void *)state->ip);
+ 			orc_warn("missing regs for base reg R13 at ip %pB\n",
+ 				 (void *)state->ip);
  			goto err;
  		}
 -		sp = state->regs->r13;
@@ -157,8 +157,8 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  	case ORC_REG_DI:
 -		if (!state->regs || !state->full_regs) {
 +		if (!get_reg(state, offsetof(struct pt_regs, di), &sp)) {
- 			orc_warn_current("missing RDI value at %pB\n",
- 					 (void *)state->ip);
+ 			orc_warn("missing regs for base reg DI at ip %pB\n",
+ 				 (void *)state->ip);
  			goto err;
  		}
 -		sp = state->regs->di;
@@ -167,15 +167,15 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  	case ORC_REG_DX:
 -		if (!state->regs || !state->full_regs) {
 +		if (!get_reg(state, offsetof(struct pt_regs, dx), &sp)) {
- 			orc_warn_current("missing DX value at %pB\n",
- 					 (void *)state->ip);
+ 			orc_warn("missing regs for base reg DX at ip %pB\n",
+ 				 (void *)state->ip);
  			goto err;
  		}
 -		sp = state->regs->dx;
  		break;
  
  	default:
-@@ -507,6 +532,7 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -498,6 +523,7 @@ bool unwind_next_frame(struct unwind_state *state)
  
  		state->sp = sp;
  		state->regs = NULL;
@@ -183,7 +183,7 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  		state->signal = false;
  		break;
  
-@@ -518,6 +544,7 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -509,6 +535,7 @@ bool unwind_next_frame(struct unwind_state *state)
  		}
  
  		state->regs = (struct pt_regs *)sp;
@@ -191,7 +191,7 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  		state->full_regs = true;
  		state->signal = true;
  		break;
-@@ -529,6 +556,8 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -520,6 +547,8 @@ bool unwind_next_frame(struct unwind_state *state)
  			goto err;
  		}
  
@@ -200,7 +200,7 @@ index 33b80a7f998f..0ebc11a8bb45 100644
  		state->regs = (void *)sp - IRET_FRAME_OFFSET;
  		state->full_regs = false;
  		state->signal = true;
-@@ -543,8 +572,8 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -534,8 +563,8 @@ bool unwind_next_frame(struct unwind_state *state)
  	/* Find BP: */
  	switch (orc->bp_reg) {
  	case ORC_REG_UNDEFINED:
