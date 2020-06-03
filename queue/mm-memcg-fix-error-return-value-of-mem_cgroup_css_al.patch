@@ -1,4 +1,4 @@
-From 11d6761218d19ca06ae5387f4e3692c4fa9e7493 Mon Sep 17 00:00:00 2001
+From 8235ba4187080aaf2b307a431328966672f67cb9 Mon Sep 17 00:00:00 2001
 From: Yafang Shao <laoar.shao@gmail.com>
 Date: Thu, 7 May 2020 18:35:43 -0700
 Subject: [PATCH] mm, memcg: fix error return value of mem_cgroup_css_alloc()
@@ -35,13 +35,13 @@ Link: http://lkml.kernel.org/r/1586192163-20099-1-git-send-email-laoar.shao@gmai
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index 5beea03dd58a..a3b97f103966 100644
+index 6e5d87714853..e05bb6ea5771 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
-@@ -4990,19 +4990,22 @@ static struct mem_cgroup *mem_cgroup_alloc(void)
+@@ -4654,19 +4654,22 @@ static struct mem_cgroup *mem_cgroup_alloc(void)
+ 	struct mem_cgroup *memcg;
  	unsigned int size;
  	int node;
- 	int __maybe_unused i;
 +	long error = -ENOMEM;
  
  	size = sizeof(struct mem_cgroup);
@@ -63,7 +63,7 @@ index 5beea03dd58a..a3b97f103966 100644
  
  	memcg->vmstats_local = alloc_percpu(struct memcg_vmstats_percpu);
  	if (!memcg->vmstats_local)
-@@ -5046,7 +5049,7 @@ static struct mem_cgroup *mem_cgroup_alloc(void)
+@@ -4703,7 +4706,7 @@ static struct mem_cgroup *mem_cgroup_alloc(void)
  fail:
  	mem_cgroup_id_remove(memcg);
  	__mem_cgroup_free(memcg);
@@ -72,7 +72,7 @@ index 5beea03dd58a..a3b97f103966 100644
  }
  
  static struct cgroup_subsys_state * __ref
-@@ -5057,8 +5060,8 @@ mem_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
+@@ -4714,8 +4717,8 @@ mem_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
  	long error = -ENOMEM;
  
  	memcg = mem_cgroup_alloc();
@@ -81,9 +81,9 @@ index 5beea03dd58a..a3b97f103966 100644
 +	if (IS_ERR(memcg))
 +		return ERR_CAST(memcg);
  
- 	WRITE_ONCE(memcg->high, PAGE_COUNTER_MAX);
+ 	memcg->high = PAGE_COUNTER_MAX;
  	memcg->soft_limit = PAGE_COUNTER_MAX;
-@@ -5108,7 +5111,7 @@ mem_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
+@@ -4762,7 +4765,7 @@ mem_cgroup_css_alloc(struct cgroup_subsys_state *parent_css)
  fail:
  	mem_cgroup_id_remove(memcg);
  	mem_cgroup_free(memcg);
