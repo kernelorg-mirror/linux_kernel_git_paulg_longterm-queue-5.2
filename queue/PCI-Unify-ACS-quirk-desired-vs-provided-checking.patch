@@ -1,4 +1,4 @@
-From 7cf2cba43f15c74bac46dc5f0326805d25ef514d Mon Sep 17 00:00:00 2001
+From b8bc6564e095fe1d5685db2ebe0cd3d6adc9e974 Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Fri, 6 Sep 2019 18:36:06 -0500
 Subject: [PATCH] PCI: Unify ACS quirk desired vs provided checking
@@ -19,10 +19,10 @@ Reviewed-by: Logan Gunthorpe <logang@deltatee.com>
 Reviewed-by: Alex Williamson <alex.williamson@redhat.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 59f73d084e1d..9a1051071a81 100644
+index 046ff091d26e..21a99bce8e2b 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4297,6 +4297,24 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_CHELSIO, PCI_ANY_ID,
+@@ -4283,6 +4283,24 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_CHELSIO, PCI_ANY_ID,
  			 quirk_chelsio_T5_disable_root_port_attributes);
  
  /*
@@ -47,7 +47,7 @@ index 59f73d084e1d..9a1051071a81 100644
   * AMD has indicated that the devices below do not support peer-to-peer
   * in any system where they are found in the southbridge with an AMD
   * IOMMU in the system.  Multifunction devices that do not support
-@@ -4339,7 +4357,7 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4325,7 +4343,7 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
  	/* Filter out flags not applicable to multifunction */
  	acs_flags &= (PCI_ACS_RR | PCI_ACS_CR | PCI_ACS_EC | PCI_ACS_DT);
  
@@ -56,7 +56,7 @@ index 59f73d084e1d..9a1051071a81 100644
  #else
  	return -ENODEV;
  #endif
-@@ -4377,9 +4395,8 @@ static int pci_quirk_cavium_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4363,9 +4381,8 @@ static int pci_quirk_cavium_acs(struct pci_dev *dev, u16 acs_flags)
  	 * hardware implements and enables equivalent ACS functionality for
  	 * these flags.
  	 */
@@ -68,7 +68,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  static int pci_quirk_xgene_acs(struct pci_dev *dev, u16 acs_flags)
-@@ -4389,9 +4406,8 @@ static int pci_quirk_xgene_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4375,9 +4392,8 @@ static int pci_quirk_xgene_acs(struct pci_dev *dev, u16 acs_flags)
  	 * transactions with others, allowing masking out these bits as if they
  	 * were unimplemented in the ACS capability.
  	 */
@@ -80,7 +80,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  /*
-@@ -4443,17 +4459,16 @@ static bool pci_quirk_intel_pch_acs_match(struct pci_dev *dev)
+@@ -4429,17 +4445,16 @@ static bool pci_quirk_intel_pch_acs_match(struct pci_dev *dev)
  	return false;
  }
  
@@ -101,7 +101,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  /*
-@@ -4468,9 +4483,8 @@ static int pci_quirk_intel_pch_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4454,9 +4469,8 @@ static int pci_quirk_intel_pch_acs(struct pci_dev *dev, u16 acs_flags)
   */
  static int pci_quirk_qcom_rp_acs(struct pci_dev *dev, u16 acs_flags)
  {
@@ -112,8 +112,8 @@ index 59f73d084e1d..9a1051071a81 100644
 +		PCI_ACS_SV | PCI_ACS_RR | PCI_ACS_CR | PCI_ACS_UF);
  }
  
- static int pci_quirk_al_acs(struct pci_dev *dev, u16 acs_flags)
-@@ -4571,7 +4585,7 @@ static int pci_quirk_intel_spt_pch_acs(struct pci_dev *dev, u16 acs_flags)
+ /*
+@@ -4539,7 +4553,7 @@ static int pci_quirk_intel_spt_pch_acs(struct pci_dev *dev, u16 acs_flags)
  
  	pci_read_config_dword(dev, pos + INTEL_SPT_ACS_CTRL, &ctrl);
  
@@ -122,7 +122,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
-@@ -4585,10 +4599,9 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4553,10 +4567,9 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
  	 * perform peer-to-peer with other functions, allowing us to mask out
  	 * these bits as if they were unimplemented in the ACS capability.
  	 */
@@ -136,7 +136,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  static int pci_quirk_brcm_acs(struct pci_dev *dev, u16 acs_flags)
-@@ -4599,9 +4612,8 @@ static int pci_quirk_brcm_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4567,9 +4580,8 @@ static int pci_quirk_brcm_acs(struct pci_dev *dev, u16 acs_flags)
  	 * Allow each Root Port to be in a separate IOMMU group by masking
  	 * SV/RR/CR/UF bits.
  	 */
@@ -148,7 +148,7 @@ index 59f73d084e1d..9a1051071a81 100644
  }
  
  static const struct pci_dev_acs_enabled {
-@@ -4703,6 +4715,17 @@ static const struct pci_dev_acs_enabled {
+@@ -4669,6 +4681,17 @@ static const struct pci_dev_acs_enabled {
  	{ 0 }
  };
  
