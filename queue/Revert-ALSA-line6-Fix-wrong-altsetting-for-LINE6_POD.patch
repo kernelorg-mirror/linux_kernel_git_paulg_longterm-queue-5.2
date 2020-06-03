@@ -1,0 +1,30 @@
+From 0b091a97ee3f68abc00b58e32c656e0c8f9dba3a Mon Sep 17 00:00:00 2001
+From: Paul Gortmaker <paul.gortmaker@windriver.com>
+Date: Wed, 3 Jun 2020 15:40:37 -0400
+Subject: [PATCH] Revert "ALSA: line6: Fix wrong altsetting for
+ LINE6_PODHD500_1"
+
+This reverts commit b8e0b3ea392a7da38d46ca393c7a4e36364d45d7 which is
+commit 70256b42caaf3e13c2932c2be7903a73fbe8bb8b upstream.
+
+Since both 500_0 and 500_1 have identical context lines, it got
+applied to 500_0 instead of to 500_1 in the v5.2.5 backport.
+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
+
+diff --git a/sound/usb/line6/podhd.c b/sound/usb/line6/podhd.c
+index 53b53a9a4c6f..77a1d55334bb 100644
+--- a/sound/usb/line6/podhd.c
++++ b/sound/usb/line6/podhd.c
+@@ -413,7 +413,7 @@ static const struct line6_properties podhd_properties_table[] = {
+ 		.name = "POD HD500",
+ 		.capabilities	= LINE6_CAP_PCM
+ 				| LINE6_CAP_HWMON,
+-		.altsetting = 0,
++		.altsetting = 1,
+ 		.ep_ctrl_r = 0x81,
+ 		.ep_ctrl_w = 0x01,
+ 		.ep_audio_r = 0x86,
+-- 
+2.7.4
+
