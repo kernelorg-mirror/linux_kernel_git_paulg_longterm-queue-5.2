@@ -1,4 +1,4 @@
-From 0fa8263367db9287aa0632f96c1a5f93cc478150 Mon Sep 17 00:00:00 2001
+From c286d8187d98670720f1a8c2100a32b7685484bf Mon Sep 17 00:00:00 2001
 From: Jeff Layton <jlayton@kernel.org>
 Date: Tue, 28 Apr 2020 08:10:22 -0400
 Subject: [PATCH] ceph: fix endianness bug when handling MDS session feature
@@ -17,10 +17,10 @@ Reviewed-by: "Yan, Zheng" <zyan@redhat.com>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 
 diff --git a/fs/ceph/mds_client.c b/fs/ceph/mds_client.c
-index 486f91f9685b..7c63abf5bea9 100644
+index e8dac895d450..7d5d66116724 100644
 --- a/fs/ceph/mds_client.c
 +++ b/fs/ceph/mds_client.c
-@@ -3251,8 +3251,7 @@ static void handle_session(struct ceph_mds_session *session,
+@@ -3035,8 +3035,7 @@ static void handle_session(struct ceph_mds_session *session,
  	void *end = p + msg->front.iov_len;
  	struct ceph_mds_session_head *h;
  	u32 op;
@@ -28,9 +28,9 @@ index 486f91f9685b..7c63abf5bea9 100644
 -	unsigned long features = 0;
 +	u64 seq, features = 0;
  	int wake = 0;
- 	bool blacklisted = false;
  
-@@ -3271,9 +3270,8 @@ static void handle_session(struct ceph_mds_session *session,
+ 	/* decode */
+@@ -3054,9 +3053,8 @@ static void handle_session(struct ceph_mds_session *session,
  			goto bad;
  		/* version >= 3, feature bits */
  		ceph_decode_32_safe(&p, end, len, bad);
