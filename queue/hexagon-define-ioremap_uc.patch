@@ -1,4 +1,4 @@
-From 7312b70699252074d753c5005fc67266c547bbe3 Mon Sep 17 00:00:00 2001
+From bff64ea7f92e28848a00c7795af9f27e9fa7d436 Mon Sep 17 00:00:00 2001
 From: Nick Desaulniers <ndesaulniers@google.com>
 Date: Sat, 4 Jan 2020 13:00:26 -0800
 Subject: [PATCH] hexagon: define ioremap_uc
@@ -35,7 +35,7 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/arch/hexagon/include/asm/io.h b/arch/hexagon/include/asm/io.h
-index 539e3efcf39c..b0dbc3473172 100644
+index 89537dc1cf97..68a68147504d 100644
 --- a/arch/hexagon/include/asm/io.h
 +++ b/arch/hexagon/include/asm/io.h
 @@ -173,6 +173,7 @@ static inline void writel(u32 data, volatile void __iomem *addr)
@@ -45,7 +45,7 @@ index 539e3efcf39c..b0dbc3473172 100644
 +#define ioremap_uc(X, Y) ioremap((X), (Y))
  
  
- #define __raw_writel writel
+ static inline void iounmap(volatile void __iomem *addr)
 -- 
 2.7.4
 
