@@ -1,4 +1,4 @@
-From 12ae44a40a1be891bdc6463f8c7072b4ede746ef Mon Sep 17 00:00:00 2001
+From 849bbb3c1a90d1b1e19125b3e23bfad7b9bf41b1 Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Tue, 5 May 2020 13:59:02 +0100
 Subject: [PATCH] ceph: demote quotarealm lookup warning to a debug message
@@ -19,12 +19,12 @@ Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 
 diff --git a/fs/ceph/quota.c b/fs/ceph/quota.c
-index de56dee60540..19507e2fdb57 100644
+index d629fc857450..8534920aefa7 100644
 --- a/fs/ceph/quota.c
 +++ b/fs/ceph/quota.c
-@@ -159,8 +159,8 @@ static struct inode *lookup_quotarealm_inode(struct ceph_mds_client *mdsc,
+@@ -148,8 +148,8 @@ static struct inode *lookup_quotarealm_inode(struct ceph_mds_client *mdsc,
  	}
- 
+ 	in = ceph_lookup_inode(sb, realm->ino);
  	if (IS_ERR(in)) {
 -		pr_warn("Can't lookup inode %llx (err: %ld)\n",
 -			realm->ino, PTR_ERR(in));
