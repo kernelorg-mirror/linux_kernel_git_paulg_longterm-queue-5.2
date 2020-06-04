@@ -1,4 +1,4 @@
-From 29be86d7f9cb18df4123f309ac7857570513e8bc Mon Sep 17 00:00:00 2001
+From 5bbc9932275e4ed203f6f8b37a3f315bdc9390b2 Mon Sep 17 00:00:00 2001
 From: Seth Forshee <seth.forshee@canonical.com>
 Date: Wed, 17 Jul 2019 11:06:26 -0500
 Subject: [PATCH] kbuild: add -fcf-protection=none when using retpoline flags
@@ -14,12 +14,13 @@ prevents such build failures.
 
 Signed-off-by: Seth Forshee <seth.forshee@canonical.com>
 Signed-off-by: Masahiro Yamada <yamada.masahiro@socionext.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index 86d26c0ad9a9..fd6f7949bc1a 100644
+index 8e079e590ea1..c9955b33cf48 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -882,6 +882,12 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=designated-init)
+@@ -880,6 +880,12 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=designated-init)
  # change __FILE__ to the relative path from the srctree
  KBUILD_CFLAGS	+= $(call cc-option,-fmacro-prefix-map=$(srctree)/=)
  
