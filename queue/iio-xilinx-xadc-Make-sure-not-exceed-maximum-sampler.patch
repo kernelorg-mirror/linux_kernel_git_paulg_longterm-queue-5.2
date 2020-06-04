@@ -1,4 +1,4 @@
-From 3b7f9dbb827ce8680b98490215e698b6079a9ec5 Mon Sep 17 00:00:00 2001
+From a4ad3fc2f1a71411e888fe8985b6c909a331d29d Mon Sep 17 00:00:00 2001
 From: Lars-Peter Clausen <lars@metafoo.de>
 Date: Fri, 3 Apr 2020 15:27:16 +0200
 Subject: [PATCH] iio: xilinx-xadc: Make sure not exceed maximum samplerate
@@ -25,9 +25,10 @@ Signed-off-by: Lars-Peter Clausen <lars@metafoo.de>
 Fixes: bdc8cda1d010 ("iio:adc: Add Xilinx XADC driver")
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/xilinx-xadc-core.c b/drivers/iio/adc/xilinx-xadc-core.c
-index 1aeaeafce589..6fd06e4eff73 100644
+index bd59ace8ef24..3f0b88b13dd3 100644
 --- a/drivers/iio/adc/xilinx-xadc-core.c
 +++ b/drivers/iio/adc/xilinx-xadc-core.c
 @@ -102,6 +102,16 @@ static const unsigned int XADC_ZYNQ_UNMASK_TIMEOUT = 500;
@@ -151,7 +152,7 @@ index 1aeaeafce589..6fd06e4eff73 100644
  static const struct iio_event_spec xadc_temp_events[] = {
  	{
  		.type = IIO_EV_TYPE_THRESH,
-@@ -1234,6 +1261,21 @@ static int xadc_probe(struct platform_device *pdev)
+@@ -1236,6 +1263,21 @@ static int xadc_probe(struct platform_device *pdev)
  	if (ret)
  		goto err_free_samplerate_trigger;
  

@@ -1,4 +1,4 @@
-From bc23d0e3f717ced21fbfacab3ab887d55e5ba367 Mon Sep 17 00:00:00 2001
+From ba39e4cf8551688f46821fe64ef99a817eb28dc9 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Thu, 16 Apr 2020 10:31:20 +0200
 Subject: [PATCH] cpumap: Avoid warning when CONFIG_DEBUG_PER_CPU_MAPS is
@@ -26,12 +26,13 @@ Tested-by: Xiumei Mu <xmu@redhat.com>
 Acked-by: Jesper Dangaard Brouer <brouer@redhat.com>
 Acked-by: Song Liu <songliubraving@fb.com>
 Link: https://lore.kernel.org/bpf/20200416083120.453718-1-toke@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/cpumap.c b/kernel/bpf/cpumap.c
-index 70f71b154fa5..3fe0b006d2d2 100644
+index 8ebd0fa826f8..ae5de038f4a6 100644
 --- a/kernel/bpf/cpumap.c
 +++ b/kernel/bpf/cpumap.c
-@@ -469,7 +469,7 @@ static int cpu_map_update_elem(struct bpf_map *map, void *key, void *value,
+@@ -476,7 +476,7 @@ static int cpu_map_update_elem(struct bpf_map *map, void *key, void *value,
  		return -EOVERFLOW;
  
  	/* Make sure CPU is a valid possible cpu */

@@ -1,4 +1,4 @@
-From 4f0882491a148059a52480e753b7f07fc550e188 Mon Sep 17 00:00:00 2001
+From d853ecfa0a4d2de124cdbc6683249709745f56cf Mon Sep 17 00:00:00 2001
 From: Waiman Long <longman@redhat.com>
 Date: Sat, 21 Mar 2020 21:11:25 -0400
 Subject: [PATCH] KEYS: Avoid false positive ENOMEM error on key read
@@ -32,9 +32,10 @@ have to be iterated a large number of times, but definitely not infinite.
 
 Signed-off-by: Waiman Long <longman@redhat.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/keys/internal.h b/security/keys/internal.h
-index ba3e2da14cef..6d0ca48ae9a5 100644
+index d59bc25a9249..90a0c1d41a48 100644
 --- a/security/keys/internal.h
 +++ b/security/keys/internal.h
 @@ -16,6 +16,8 @@
@@ -46,7 +47,7 @@ index ba3e2da14cef..6d0ca48ae9a5 100644
  
  struct iovec;
  
-@@ -349,4 +351,14 @@ static inline void key_check(const struct key *key)
+@@ -338,4 +340,14 @@ static inline void key_check(const struct key *key)
  
  #endif
  
@@ -62,10 +63,10 @@ index ba3e2da14cef..6d0ca48ae9a5 100644
 +}
  #endif /* _INTERNAL_H */
 diff --git a/security/keys/keyctl.c b/security/keys/keyctl.c
-index 434ed9defd3a..0062e422e0fd 100644
+index 9d38d1b4b8f0..c358aab34992 100644
 --- a/security/keys/keyctl.c
 +++ b/security/keys/keyctl.c
-@@ -339,7 +339,7 @@ long keyctl_update_key(key_serial_t id,
+@@ -325,7 +325,7 @@ long keyctl_update_key(key_serial_t id,
  	payload = NULL;
  	if (plen) {
  		ret = -ENOMEM;
@@ -74,7 +75,7 @@ index 434ed9defd3a..0062e422e0fd 100644
  		if (!payload)
  			goto error;
  
-@@ -360,7 +360,7 @@ long keyctl_update_key(key_serial_t id,
+@@ -346,7 +346,7 @@ long keyctl_update_key(key_serial_t id,
  
  	key_ref_put(key_ref);
  error2:
@@ -83,7 +84,7 @@ index 434ed9defd3a..0062e422e0fd 100644
  error:
  	return ret;
  }
-@@ -827,7 +827,8 @@ long keyctl_read_key(key_serial_t keyid, char __user *buffer, size_t buflen)
+@@ -767,7 +767,8 @@ long keyctl_read_key(key_serial_t keyid, char __user *buffer, size_t buflen)
  	struct key *key;
  	key_ref_t key_ref;
  	long ret;
@@ -93,7 +94,7 @@ index 434ed9defd3a..0062e422e0fd 100644
  
  	/* find the key first */
  	key_ref = lookup_user_key(keyid, 0, 0);
-@@ -878,24 +879,51 @@ long keyctl_read_key(key_serial_t keyid, char __user *buffer, size_t buflen)
+@@ -818,24 +819,51 @@ long keyctl_read_key(key_serial_t keyid, char __user *buffer, size_t buflen)
  	 * Allocating a temporary buffer to hold the keys before
  	 * transferring them to user buffer to avoid potential
  	 * deadlock involving page fault and mmap_sem.

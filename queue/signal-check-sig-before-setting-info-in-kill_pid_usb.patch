@@ -1,4 +1,4 @@
-From eaec2b0bd30690575c581eebffae64bfb7f684ac Mon Sep 17 00:00:00 2001
+From 1a95d1aa2d76b7ac6923e15ca70830741df7a40a Mon Sep 17 00:00:00 2001
 From: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Date: Mon, 30 Mar 2020 10:18:33 +0800
 Subject: [PATCH] signal: check sig before setting info in kill_pid_usb_asyncio
@@ -12,12 +12,13 @@ Signed-off-by: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Link: https://lore.kernel.org/r/f525fd08-1cf7-fb09-d20c-4359145eb940@huawei.com
 Signed-off-by: Christian Brauner <christian.brauner@ubuntu.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/signal.c b/kernel/signal.c
-index e58a6c619824..3f94894d1253 100644
+index 32874a4c018a..00448edd0282 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
-@@ -1510,15 +1510,15 @@ int kill_pid_usb_asyncio(int sig, int errno, sigval_t addr,
+@@ -1491,15 +1491,15 @@ int kill_pid_usb_asyncio(int sig, int errno, sigval_t addr,
  	unsigned long flags;
  	int ret = -EINVAL;
  

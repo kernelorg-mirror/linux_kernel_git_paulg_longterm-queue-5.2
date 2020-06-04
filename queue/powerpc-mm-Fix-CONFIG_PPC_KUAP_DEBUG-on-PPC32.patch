@@ -1,4 +1,4 @@
-From feb8e960d780e170e992a70491eec9dd68f4dbf2 Mon Sep 17 00:00:00 2001
+From 1962224979e1d5391df567947ac111565b8c10c6 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 17 Apr 2020 11:58:36 +0000
 Subject: [PATCH] powerpc/mm: Fix CONFIG_PPC_KUAP_DEBUG on PPC32
@@ -18,12 +18,13 @@ Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/540242f7d4573f7cdf1b3bf46bb35f743b2cd68f.1587124651.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/entry_32.S b/arch/powerpc/kernel/entry_32.S
-index a6371fb8f761..8420abd4ea1c 100644
+index 2c609feceed9..2c46a45f53e6 100644
 --- a/arch/powerpc/kernel/entry_32.S
 +++ b/arch/powerpc/kernel/entry_32.S
-@@ -732,7 +732,7 @@ END_FTR_SECTION_IFSET(CPU_FTR_SPE)
+@@ -697,7 +697,7 @@ END_FTR_SECTION_IFSET(CPU_FTR_SPE)
  	stw	r10,_CCR(r1)
  	stw	r1,KSP(r3)	/* Set old stack pointer */
  
@@ -33,10 +34,10 @@ index a6371fb8f761..8420abd4ea1c 100644
  	/* We need a sync somewhere here to make sure that if the
  	 * previous task gets rescheduled on another CPU, it sees all
 diff --git a/arch/powerpc/platforms/Kconfig.cputype b/arch/powerpc/platforms/Kconfig.cputype
-index 0c3c1902135c..27a81c291be8 100644
+index e2f8a40f5a2c..98d824563b35 100644
 --- a/arch/powerpc/platforms/Kconfig.cputype
 +++ b/arch/powerpc/platforms/Kconfig.cputype
-@@ -397,7 +397,7 @@ config PPC_KUAP
+@@ -379,7 +379,7 @@ config PPC_KUAP
  
  config PPC_KUAP_DEBUG
  	bool "Extra debugging for Kernel Userspace Access Protection"

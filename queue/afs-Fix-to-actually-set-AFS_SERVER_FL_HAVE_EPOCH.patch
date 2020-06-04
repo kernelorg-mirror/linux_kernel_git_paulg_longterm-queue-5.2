@@ -1,4 +1,4 @@
-From 69cf3978f3ada4e54beae4ad44868b5627864884 Mon Sep 17 00:00:00 2001
+From 91107d840c029c6ec789ea9aa5b0d60ff3d32dd4 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 24 Apr 2020 11:21:14 +0100
 Subject: [PATCH] afs: Fix to actually set AFS_SERVER_FL_HAVE_EPOCH
@@ -19,9 +19,10 @@ sent to the filesystem client from the fileserver.
 
 Fixes: 3bf0fb6f33dd ("afs: Probe multiple fileservers simultaneously")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/cmservice.c b/fs/afs/cmservice.c
-index 6765949b3aab..380ad5ace7cf 100644
+index 93d7f7954b3f..5778a9b9e9bf 100644
 --- a/fs/afs/cmservice.c
 +++ b/fs/afs/cmservice.c
 @@ -169,7 +169,7 @@ static int afs_record_cm_probe(struct afs_call *call, struct afs_server *server)

@@ -1,4 +1,4 @@
-From 984998e3404e9073479281dbba8af36b104e8c00 Mon Sep 17 00:00:00 2001
+From d85ea9b79772cc94b2bac2688971ebb61682cb77 Mon Sep 17 00:00:00 2001
 From: Mika Westerberg <mika.westerberg@linux.intel.com>
 Date: Thu, 22 Aug 2019 11:55:52 +0300
 Subject: [PATCH] PCI: Make pcie_downstream_port() available outside of
@@ -14,6 +14,7 @@ Link: https://lore.kernel.org/r/20190822085553.62697-1-mika.westerberg@linux.int
 Signed-off-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/access.c b/drivers/pci/access.c
 index 544922f097c0..2fccb5762c76 100644
@@ -36,10 +37,10 @@ index 544922f097c0..2fccb5762c76 100644
  {
  	int type = pci_pcie_type(dev);
 diff --git a/drivers/pci/pci.h b/drivers/pci/pci.h
-index 97180274c60b..ce9f4d3ca075 100644
+index 8923436a671d..9e4b780d3d3a 100644
 --- a/drivers/pci/pci.h
 +++ b/drivers/pci/pci.h
-@@ -118,6 +118,15 @@ static inline bool pci_power_manageable(struct pci_dev *pci_dev)
+@@ -116,6 +116,15 @@ static inline bool pci_power_manageable(struct pci_dev *pci_dev)
  	return !pci_has_subordinate(pci_dev) || pci_dev->bridge_d3;
  }
  

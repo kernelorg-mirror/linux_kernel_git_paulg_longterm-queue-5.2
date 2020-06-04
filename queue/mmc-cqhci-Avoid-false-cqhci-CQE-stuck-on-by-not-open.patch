@@ -1,4 +1,4 @@
-From b1ac62a7ac386d76968af5f374a4a7a82a35fe31 Mon Sep 17 00:00:00 2001
+From 266bb56464cce262a9e5d441e75e6686ad53ea92 Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Mon, 13 Apr 2020 16:27:27 -0700
 Subject: [PATCH] mmc: cqhci: Avoid false "cqhci: CQE stuck on" by not
@@ -28,9 +28,10 @@ Acked-by: Adrian Hunter <adrian.hunter@intel.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200413162717.1.Idece266f5c8793193b57a1ddb1066d030c6af8e0@changeid
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/cqhci.c b/drivers/mmc/host/cqhci.c
-index c2239ee2c0ef..75934f3c117e 100644
+index 5047f7343ffc..c19f4c3f115a 100644
 --- a/drivers/mmc/host/cqhci.c
 +++ b/drivers/mmc/host/cqhci.c
 @@ -5,6 +5,7 @@
@@ -41,7 +42,7 @@ index c2239ee2c0ef..75934f3c117e 100644
  #include <linux/module.h>
  #include <linux/dma-mapping.h>
  #include <linux/slab.h>
-@@ -349,12 +350,16 @@ static int cqhci_enable(struct mmc_host *mmc, struct mmc_card *card)
+@@ -343,12 +344,16 @@ static int cqhci_enable(struct mmc_host *mmc, struct mmc_card *card)
  /* CQHCI is idle and should halt immediately, so set a small timeout */
  #define CQHCI_OFF_TIMEOUT 100
  
@@ -60,7 +61,7 @@ index c2239ee2c0ef..75934f3c117e 100644
  
  	if (!cq_host->enabled || !mmc->cqe_on || cq_host->recovery_halt)
  		return;
-@@ -364,15 +369,9 @@ static void cqhci_off(struct mmc_host *mmc)
+@@ -358,15 +363,9 @@ static void cqhci_off(struct mmc_host *mmc)
  
  	cqhci_writel(cq_host, CQHCI_HALT, CQHCI_CTL);
  

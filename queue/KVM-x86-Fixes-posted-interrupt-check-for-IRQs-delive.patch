@@ -1,4 +1,4 @@
-From 637543a8d61c6afe4e9be64bfb43c78701a83375 Mon Sep 17 00:00:00 2001
+From 3db77b14ee727c76c3f1a2fbcc9fd6d5530f8660 Mon Sep 17 00:00:00 2001
 From: Suravee Suthikulpanit <suravee.suthikulpanit@amd.com>
 Date: Tue, 7 Apr 2020 01:13:09 -0500
 Subject: [PATCH] KVM: x86: Fixes posted interrupt check for IRQs delivery
@@ -19,12 +19,13 @@ Message-Id: <1586239989-58305-1-git-send-email-suravee.suthikulpanit@amd.com>
 Reviewed-by: Maxim Levitsky <mlevitsk@redhat.com>
 Tested-by: Maxim Levitsky <mlevitsk@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index 42a2d0d3984a..0dea9f122bb9 100644
+index d13742e2d9df..4ef32aa61a72 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -1663,8 +1663,8 @@ void kvm_set_msi_irq(struct kvm *kvm, struct kvm_kernel_irq_routing_entry *e,
+@@ -1587,8 +1587,8 @@ void kvm_set_msi_irq(struct kvm *kvm, struct kvm_kernel_irq_routing_entry *e,
  static inline bool kvm_irq_is_postable(struct kvm_lapic_irq *irq)
  {
  	/* We can only post Fixed and LowPrio IRQs */

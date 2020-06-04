@@ -1,4 +1,4 @@
-From eba5cf3dcb844c82f54d4a857e124824e252206d Mon Sep 17 00:00:00 2001
+From b843e6aa13a44864daa6bb8c3abf63803d4eebfa Mon Sep 17 00:00:00 2001
 From: George Wilson <gcwilson@linux.ibm.com>
 Date: Thu, 19 Mar 2020 23:27:58 -0400
 Subject: [PATCH] tpm: ibmvtpm: retry on H_CLOSED in tpm_ibmvtpm_send()
@@ -22,9 +22,10 @@ Signed-off-by: George Wilson <gcwilson@linux.ibm.com>
 Tested-by: Linh Pham <phaml@us.ibm.com>
 Reviewed-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
 Signed-off-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/tpm/tpm_ibmvtpm.c b/drivers/char/tpm/tpm_ibmvtpm.c
-index 1a49db9e108e..09fe45246b8c 100644
+index 78cc52690177..e82013d587b4 100644
 --- a/drivers/char/tpm/tpm_ibmvtpm.c
 +++ b/drivers/char/tpm/tpm_ibmvtpm.c
 @@ -1,6 +1,6 @@
@@ -35,7 +36,7 @@ index 1a49db9e108e..09fe45246b8c 100644
   *
   * Author: Ashley Lai <ashleydlai@gmail.com>
   *
-@@ -135,6 +135,64 @@ static int tpm_ibmvtpm_recv(struct tpm_chip *chip, u8 *buf, size_t count)
+@@ -134,6 +134,64 @@ static int tpm_ibmvtpm_recv(struct tpm_chip *chip, u8 *buf, size_t count)
  }
  
  /**
@@ -100,7 +101,7 @@ index 1a49db9e108e..09fe45246b8c 100644
   * tpm_ibmvtpm_send() - Send a TPM command
   * @chip:	tpm chip struct
   * @buf:	buffer contains data to send
-@@ -147,6 +205,7 @@ static int tpm_ibmvtpm_recv(struct tpm_chip *chip, u8 *buf, size_t count)
+@@ -146,6 +204,7 @@ static int tpm_ibmvtpm_recv(struct tpm_chip *chip, u8 *buf, size_t count)
  static int tpm_ibmvtpm_send(struct tpm_chip *chip, u8 *buf, size_t count)
  {
  	struct ibmvtpm_dev *ibmvtpm = dev_get_drvdata(&chip->dev);
@@ -108,7 +109,7 @@ index 1a49db9e108e..09fe45246b8c 100644
  	int rc, sig;
  
  	if (!ibmvtpm->rtce_buf) {
-@@ -180,18 +239,27 @@ static int tpm_ibmvtpm_send(struct tpm_chip *chip, u8 *buf, size_t count)
+@@ -179,18 +238,27 @@ static int tpm_ibmvtpm_send(struct tpm_chip *chip, u8 *buf, size_t count)
  	 */
  	ibmvtpm->tpm_processing_cmd = true;
  
@@ -140,7 +141,7 @@ index 1a49db9e108e..09fe45246b8c 100644
  }
  
  static void tpm_ibmvtpm_cancel(struct tpm_chip *chip)
-@@ -270,26 +338,6 @@ static int ibmvtpm_crq_send_init_complete(struct ibmvtpm_dev *ibmvtpm)
+@@ -269,26 +337,6 @@ static int ibmvtpm_crq_send_init_complete(struct ibmvtpm_dev *ibmvtpm)
  }
  
  /**
@@ -167,7 +168,7 @@ index 1a49db9e108e..09fe45246b8c 100644
   * tpm_ibmvtpm_remove - ibm vtpm remove entry point
   * @vdev:	vio device struct
   *
-@@ -401,44 +449,6 @@ static int ibmvtpm_reset_crq(struct ibmvtpm_dev *ibmvtpm)
+@@ -400,44 +448,6 @@ static int ibmvtpm_reset_crq(struct ibmvtpm_dev *ibmvtpm)
  				  ibmvtpm->crq_dma_handle, CRQ_RES_BUF_SIZE);
  }
  

@@ -1,4 +1,4 @@
-From 657f1975e9d9c880fa13030e88ba6cc84964f1db Mon Sep 17 00:00:00 2001
+From 8f697419666e107738d619fbed4be062cd47a290 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Thu, 2 Apr 2020 09:34:54 -0700
 Subject: [PATCH] nvme: fix deadlock caused by ANA update wrong locking
@@ -38,12 +38,13 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Reviewed-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 61bf87592570..54603bd3e02d 100644
+index 8583bba2a184..d7e5570763ea 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -510,7 +510,7 @@ static int nvme_update_ana_state(struct nvme_ctrl *ctrl,
+@@ -501,7 +501,7 @@ static int nvme_update_ana_state(struct nvme_ctrl *ctrl,
  	if (!nr_nsids)
  		return 0;
  
@@ -52,7 +53,7 @@ index 61bf87592570..54603bd3e02d 100644
  	list_for_each_entry(ns, &ctrl->namespaces, list) {
  		unsigned nsid = le32_to_cpu(desc->nsids[n]);
  
-@@ -521,7 +521,7 @@ static int nvme_update_ana_state(struct nvme_ctrl *ctrl,
+@@ -512,7 +512,7 @@ static int nvme_update_ana_state(struct nvme_ctrl *ctrl,
  		if (++n == nr_nsids)
  			break;
  	}

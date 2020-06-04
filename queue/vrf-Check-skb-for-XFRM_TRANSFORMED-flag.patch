@@ -1,4 +1,4 @@
-From 16b9db1ce34ff00d6c18e82825125cfef0cdfb13 Mon Sep 17 00:00:00 2001
+From 6c4712b0de560f9640b467b5a9d14dc823c59183 Mon Sep 17 00:00:00 2001
 From: David Ahern <dsahern@gmail.com>
 Date: Mon, 20 Apr 2020 17:13:52 -0600
 Subject: [PATCH] vrf: Check skb for XFRM_TRANSFORMED flag
@@ -13,9 +13,10 @@ Fixes: 193125dbd8eb ("net: Introduce VRF device driver")
 Reported-by: Trev Larock <trev@larock.ca>
 Signed-off-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/vrf.c b/drivers/net/vrf.c
-index 66e00ddc0d42..6f5d03b7d9c0 100644
+index 3178dbf86230..c46775517185 100644
 --- a/drivers/net/vrf.c
 +++ b/drivers/net/vrf.c
 @@ -474,7 +474,8 @@ static struct sk_buff *vrf_ip6_out(struct net_device *vrf_dev,

@@ -1,4 +1,4 @@
-From 1c2e54fbf1da5e5445a0ab132c862b02ccd8d230 Mon Sep 17 00:00:00 2001
+From 3f54dbea43e9e5a3411837408bcaab64851c866a Mon Sep 17 00:00:00 2001
 From: Udipto Goswami <ugoswami@codeaurora.org>
 Date: Thu, 2 Apr 2020 10:15:21 +0530
 Subject: [PATCH] usb: f_fs: Clear OS Extended descriptor counts to zero in
@@ -25,12 +25,13 @@ Signed-off-by: Sriharsha Allenki <sallenki@codeaurora.org>
 Reviewed-by: Manu Gautam <mgautam@codeaurora.org>
 Link: https://lore.kernel.org/r/20200402044521.9312-1-sallenki@codeaurora.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/function/f_fs.c b/drivers/usb/gadget/function/f_fs.c
-index c81023b195c3..10f01f974f67 100644
+index fbde4c0709a7..74410d42c6a7 100644
 --- a/drivers/usb/gadget/function/f_fs.c
 +++ b/drivers/usb/gadget/function/f_fs.c
-@@ -1813,6 +1813,10 @@ static void ffs_data_reset(struct ffs_data *ffs)
+@@ -1821,6 +1821,10 @@ static void ffs_data_reset(struct ffs_data *ffs)
  	ffs->state = FFS_READ_DESCRIPTORS;
  	ffs->setup_state = FFS_NO_SETUP;
  	ffs->flags = 0;

@@ -1,4 +1,4 @@
-From d0550cd20e52558ecf6847a0f96ebd5d944c17e4 Mon Sep 17 00:00:00 2001
+From 4408bc7f117fbbb85e475e0fcb411b4a0ac0da99 Mon Sep 17 00:00:00 2001
 From: Thinh Nguyen <Thinh.Nguyen@synopsys.com>
 Date: Fri, 31 Jan 2020 16:25:50 -0800
 Subject: [PATCH] usb: dwc3: gadget: Do link recovery for SS and SSP
@@ -15,12 +15,13 @@ Fixes: 72246da40f37 ("usb: Introduce DesignWare USB3 DRD Driver")
 Fixes: ee5cd41c9117 ("usb: dwc3: Update speed checks for SuperSpeedPlus")
 Signed-off-by: Thinh Nguyen <thinhn@synopsys.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/gadget.c b/drivers/usb/dwc3/gadget.c
-index b28b7809f590..aca2077258c8 100644
+index c87f0decd99c..36fa3924f08a 100644
 --- a/drivers/usb/dwc3/gadget.c
 +++ b/drivers/usb/dwc3/gadget.c
-@@ -1728,7 +1728,6 @@ static int __dwc3_gadget_wakeup(struct dwc3 *dwc)
+@@ -1725,7 +1725,6 @@ static int __dwc3_gadget_wakeup(struct dwc3 *dwc)
  	u32			reg;
  
  	u8			link_state;
@@ -28,7 +29,7 @@ index b28b7809f590..aca2077258c8 100644
  
  	/*
  	 * According to the Databook Remote wakeup request should
-@@ -1738,16 +1737,13 @@ static int __dwc3_gadget_wakeup(struct dwc3 *dwc)
+@@ -1735,16 +1734,13 @@ static int __dwc3_gadget_wakeup(struct dwc3 *dwc)
  	 */
  	reg = dwc3_readl(dwc->regs, DWC3_DSTS);
  

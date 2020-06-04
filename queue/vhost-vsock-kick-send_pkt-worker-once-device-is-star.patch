@@ -1,4 +1,4 @@
-From 0b841030625cde5f784dd62aec72d6a766faae70 Mon Sep 17 00:00:00 2001
+From 5da57291264759bdc8313c67ed08979158de57a2 Mon Sep 17 00:00:00 2001
 From: Jia He <justin.he@arm.com>
 Date: Fri, 1 May 2020 12:38:40 +0800
 Subject: [PATCH] vhost: vsock: kick send_pkt worker once device is started
@@ -48,12 +48,13 @@ Signed-off-by: Jia He <justin.he@arm.com>
 Link: https://lore.kernel.org/r/20200501043840.186557-1-justin.he@arm.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Reviewed-by: Stefano Garzarella <sgarzare@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vhost/vsock.c b/drivers/vhost/vsock.c
-index e36aaf9ba7bd..0716a9cdffee 100644
+index c053af8822da..7609df5bf5c7 100644
 --- a/drivers/vhost/vsock.c
 +++ b/drivers/vhost/vsock.c
-@@ -543,6 +543,11 @@ static int vhost_vsock_start(struct vhost_vsock *vsock)
+@@ -498,6 +498,11 @@ static int vhost_vsock_start(struct vhost_vsock *vsock)
  		mutex_unlock(&vq->mutex);
  	}
  

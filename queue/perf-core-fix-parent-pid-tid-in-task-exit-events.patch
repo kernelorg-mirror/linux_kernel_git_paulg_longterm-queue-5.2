@@ -1,4 +1,4 @@
-From f3bed55e850926614b9898fe982f66d2541a36a5 Mon Sep 17 00:00:00 2001
+From 4e5aa9ad406f5b20eaf7608b2a98b8b965173476 Mon Sep 17 00:00:00 2001
 From: Ian Rogers <irogers@google.com>
 Date: Fri, 17 Apr 2020 11:28:42 -0700
 Subject: [PATCH] perf/core: fix parent pid/tid in task exit events
@@ -26,12 +26,13 @@ Reported-by: KP Singh <kpsingh@google.com>
 Signed-off-by: Ian Rogers <irogers@google.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200417182842.12522-1-irogers@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index bc9b98a9af9a..633b4ae72ed5 100644
+index cc2a71a5522a..ab650d239094 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -7491,10 +7491,17 @@ static void perf_event_task_output(struct perf_event *event,
+@@ -6959,10 +6959,17 @@ static void perf_event_task_output(struct perf_event *event,
  		goto out;
  
  	task_event->event_id.pid = perf_event_pid(event, task);

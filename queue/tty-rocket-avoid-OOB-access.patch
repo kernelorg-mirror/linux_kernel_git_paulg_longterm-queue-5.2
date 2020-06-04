@@ -1,4 +1,4 @@
-From 7127d24372bf23675a36edc64d092dc7fd92ebe8 Mon Sep 17 00:00:00 2001
+From 2310eb1b6a38e17cb4b541cd0fd182e1db74aa11 Mon Sep 17 00:00:00 2001
 From: Jiri Slaby <jslaby@suse.cz>
 Date: Fri, 17 Apr 2020 12:59:59 +0200
 Subject: [PATCH] tty: rocket, avoid OOB access
@@ -27,9 +27,10 @@ Cc: stable <stable@vger.kernel.org>
 Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Link: https://lore.kernel.org/r/20200417105959.15201-2-jslaby@suse.cz
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/rocket.c b/drivers/tty/rocket.c
-index fbaa4ec85560..e2138e7d5dc6 100644
+index 5ba6816ebf81..bbaad2887ce7 100644
 --- a/drivers/tty/rocket.c
 +++ b/drivers/tty/rocket.c
 @@ -632,18 +632,21 @@ init_r_port(int board, int aiop, int chan, struct pci_dev *pci_dev)

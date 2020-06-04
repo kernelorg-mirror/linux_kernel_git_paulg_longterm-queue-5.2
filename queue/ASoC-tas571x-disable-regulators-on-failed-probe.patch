@@ -1,4 +1,4 @@
-From 9df8ba7c63073508e5aa677dade48fcab6a6773e Mon Sep 17 00:00:00 2001
+From 0c4d5d648960f0d2b70c453b9bc9c1f57a63e468 Mon Sep 17 00:00:00 2001
 From: Philipp Puschmann <p.puschmann@pironex.de>
 Date: Tue, 14 Apr 2020 13:27:54 +0200
 Subject: [PATCH] ASoC: tas571x: disable regulators on failed probe
@@ -35,9 +35,10 @@ Fixes: 3fd6e7d9a146 (ASoC: tas571x: New driver for TI TAS571x power amplifiers)
 Signed-off-by: Philipp Puschmann <p.puschmann@pironex.de>
 Link: https://lore.kernel.org/r/20200414112754.3365406-1-p.puschmann@pironex.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/codecs/tas571x.c b/sound/soc/codecs/tas571x.c
-index 1554631cb397..5b7f9fcf6cbf 100644
+index 20798fa2988a..be4fd16bcad7 100644
 --- a/sound/soc/codecs/tas571x.c
 +++ b/sound/soc/codecs/tas571x.c
 @@ -820,8 +820,10 @@ static int tas571x_i2c_probe(struct i2c_client *client,

@@ -1,4 +1,4 @@
-From c391eb8366ae052d571bb2841f1ccb4d39f3ceb8 Mon Sep 17 00:00:00 2001
+From 79762b7cd3b4c3680d2e349225af62b75729aa8d Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 22 Apr 2020 12:36:41 +0300
 Subject: [PATCH] mlxsw: Fix some IS_ERR() vs NULL bugs
@@ -18,12 +18,13 @@ Fixes: 4cda7d8d7098 ("mlxsw: core: Introduce flexible actions support")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/core_acl_flex_actions.c b/drivers/net/ethernet/mellanox/mlxsw/core_acl_flex_actions.c
-index 70a104e728f6..c3d04319ff44 100644
+index c51b2adfc1e1..2cbfa5cfefab 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/core_acl_flex_actions.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/core_acl_flex_actions.c
-@@ -380,7 +380,7 @@ struct mlxsw_afa_block *mlxsw_afa_block_create(struct mlxsw_afa *mlxsw_afa)
+@@ -316,7 +316,7 @@ struct mlxsw_afa_block *mlxsw_afa_block_create(struct mlxsw_afa *mlxsw_afa)
  
  	block = kzalloc(sizeof(*block), GFP_KERNEL);
  	if (!block)
@@ -32,7 +33,7 @@ index 70a104e728f6..c3d04319ff44 100644
  	INIT_LIST_HEAD(&block->resource_list);
  	block->afa = mlxsw_afa;
  
-@@ -408,7 +408,7 @@ struct mlxsw_afa_block *mlxsw_afa_block_create(struct mlxsw_afa *mlxsw_afa)
+@@ -344,7 +344,7 @@ struct mlxsw_afa_block *mlxsw_afa_block_create(struct mlxsw_afa *mlxsw_afa)
  	mlxsw_afa_set_destroy(block->first_set);
  err_first_set_create:
  	kfree(block);
@@ -57,10 +58,10 @@ index 6c66a0f1b79e..ad69913f19c1 100644
  	}
  	err = mlxsw_afa_block_continue(afa_block);
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/spectrum_acl.c b/drivers/net/ethernet/mellanox/mlxsw/spectrum_acl.c
-index 67ee880a8727..01cff711bbd2 100644
+index 6931ffa21ca5..93a12b53de73 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/spectrum_acl.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/spectrum_acl.c
-@@ -464,7 +464,7 @@ mlxsw_sp_acl_rulei_create(struct mlxsw_sp_acl *acl,
+@@ -445,7 +445,7 @@ mlxsw_sp_acl_rulei_create(struct mlxsw_sp_acl *acl,
  
  	rulei = kzalloc(sizeof(*rulei), GFP_KERNEL);
  	if (!rulei)

@@ -1,4 +1,4 @@
-From 5a263892d7d0b4fe351363f8d1a14c6a75955475 Mon Sep 17 00:00:00 2001
+From ec5a6dbef12aa1a027c8c9413caae5ff95435155 Mon Sep 17 00:00:00 2001
 From: Martin Wilck <mwilck@suse.com>
 Date: Tue, 21 Apr 2020 22:46:21 +0200
 Subject: [PATCH] scsi: qla2xxx: check UNLOADING before posting async work
@@ -21,12 +21,13 @@ Acked-by: Arun Easi <aeasi@marvell.com>
 Reviewed-by: Himanshu Madhani <himanshu.madhani@oracle.com>
 Signed-off-by: Martin Wilck <mwilck@suse.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_os.c b/drivers/scsi/qla2xxx/qla_os.c
-index f6f516263a52..1d9a4866f9a7 100644
+index 06fe29fa47ef..f404c2790029 100644
 --- a/drivers/scsi/qla2xxx/qla_os.c
 +++ b/drivers/scsi/qla2xxx/qla_os.c
-@@ -4862,6 +4862,9 @@ qla2x00_alloc_work(struct scsi_qla_host *vha, enum qla_work_type type)
+@@ -4852,6 +4852,9 @@ qla2x00_alloc_work(struct scsi_qla_host *vha, enum qla_work_type type)
  	struct qla_work_evt *e;
  	uint8_t bail;
  

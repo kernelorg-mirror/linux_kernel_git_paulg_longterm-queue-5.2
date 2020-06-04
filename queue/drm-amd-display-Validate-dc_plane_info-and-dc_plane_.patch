@@ -1,4 +1,4 @@
-From 2cc450ceaae4febc1539975247d235eb06c11979 Mon Sep 17 00:00:00 2001
+From 5ccf092c361baaed8d3869d494506ec6c1f89a03 Mon Sep 17 00:00:00 2001
 From: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Date: Fri, 2 Aug 2019 10:31:29 -0400
 Subject: [PATCH] drm/amd/display: Validate dc_plane_info and dc_plane_size in
@@ -23,12 +23,13 @@ for DC in dm_determine_update_type_for_commit.
 Signed-off-by: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Reviewed-by: David Francis <david.francis@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index f5f3c44865cb..0432c312a20d 100644
+index dda5d006ffec..5dbe0b5885eb 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -7040,6 +7040,12 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
+@@ -6553,6 +6553,12 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
  			continue;
  
  		for_each_oldnew_plane_in_state(state, plane, old_plane_state, new_plane_state, j) {
@@ -41,7 +42,7 @@ index f5f3c44865cb..0432c312a20d 100644
  			new_plane_crtc = new_plane_state->crtc;
  			old_plane_crtc = old_plane_state->crtc;
  			new_dm_plane_state = to_dm_plane_state(new_plane_state);
-@@ -7083,6 +7089,24 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
+@@ -6594,6 +6600,24 @@ dm_determine_update_type_for_commit(struct amdgpu_display_manager *dm,
  
  			updates[num_plane].scaling_info = &scaling_info;
  

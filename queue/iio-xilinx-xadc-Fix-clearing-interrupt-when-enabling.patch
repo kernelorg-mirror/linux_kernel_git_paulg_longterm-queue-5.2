@@ -1,4 +1,4 @@
-From f954b098fbac4d183219ce5b42d76d6df2aed50a Mon Sep 17 00:00:00 2001
+From 1a22085be5480c9c12ef13da72ac3a17bd9abf35 Mon Sep 17 00:00:00 2001
 From: Lars-Peter Clausen <lars@metafoo.de>
 Date: Fri, 3 Apr 2020 15:27:14 +0200
 Subject: [PATCH] iio: xilinx-xadc: Fix clearing interrupt when enabling
@@ -22,9 +22,10 @@ Signed-off-by: Lars-Peter Clausen <lars@metafoo.de>
 Fixes: bdc8cda1d010 ("iio:adc: Add Xilinx XADC driver")
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/xilinx-xadc-core.c b/drivers/iio/adc/xilinx-xadc-core.c
-index f50e04a8b0ec..62ded9683a57 100644
+index 519f937a6e2e..375d2b912786 100644
 --- a/drivers/iio/adc/xilinx-xadc-core.c
 +++ b/drivers/iio/adc/xilinx-xadc-core.c
 @@ -674,7 +674,7 @@ static int xadc_trigger_set_state(struct iio_trigger *trigger, bool state)

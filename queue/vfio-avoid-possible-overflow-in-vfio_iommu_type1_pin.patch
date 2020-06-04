@@ -1,4 +1,4 @@
-From 0ea971f8dcd6dee78a9a30ea70227cf305f11ff7 Mon Sep 17 00:00:00 2001
+From 834a1d47f063da485405bb8282e4fb2610888b59 Mon Sep 17 00:00:00 2001
 From: Yan Zhao <yan.y.zhao@intel.com>
 Date: Wed, 8 Apr 2020 03:12:34 -0400
 Subject: [PATCH] vfio: avoid possible overflow in vfio_iommu_type1_pin_pages
@@ -10,12 +10,13 @@ add parentheses to avoid possible vaddr overflow.
 Fixes: a54eb55045ae ("vfio iommu type1: Add support for mediated devices")
 Signed-off-by: Yan Zhao <yan.y.zhao@intel.com>
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vfio/vfio_iommu_type1.c b/drivers/vfio/vfio_iommu_type1.c
-index aa501e826e70..fbc58284b333 100644
+index add34adfadc7..9824aae665cc 100644
 --- a/drivers/vfio/vfio_iommu_type1.c
 +++ b/drivers/vfio/vfio_iommu_type1.c
-@@ -555,7 +555,7 @@ static int vfio_iommu_type1_pin_pages(void *iommu_data,
+@@ -597,7 +597,7 @@ static int vfio_iommu_type1_pin_pages(void *iommu_data,
  			continue;
  		}
  

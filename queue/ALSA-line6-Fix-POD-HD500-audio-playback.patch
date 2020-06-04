@@ -1,4 +1,4 @@
-From cc18b2f4f3f1d7ed3125ac1840794f9feab0325c Mon Sep 17 00:00:00 2001
+From dcf7e0b5453dd5ad225c81c6d0861a2f44f5ab9a Mon Sep 17 00:00:00 2001
 From: Vasily Khoruzhick <anarsoul@gmail.com>
 Date: Sat, 25 Apr 2020 13:11:15 -0700
 Subject: [PATCH] ALSA: line6: Fix POD HD500 audio playback
@@ -13,12 +13,13 @@ Signed-off-by: Vasily Khoruzhick <anarsoul@gmail.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200425201115.3430-1-anarsoul@gmail.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/line6/podhd.c b/sound/usb/line6/podhd.c
-index d37db32ecd3b..e39dc85c355a 100644
+index 0a38457b8b65..db2395a95e3f 100644
 --- a/sound/usb/line6/podhd.c
 +++ b/sound/usb/line6/podhd.c
-@@ -21,8 +21,7 @@
+@@ -31,8 +31,7 @@ enum {
  enum {
  	LINE6_PODHD300,
  	LINE6_PODHD400,
@@ -28,7 +29,7 @@ index d37db32ecd3b..e39dc85c355a 100644
  	LINE6_PODX3,
  	LINE6_PODX3LIVE,
  	LINE6_PODHD500X,
-@@ -318,8 +317,7 @@ static const struct usb_device_id podhd_id_table[] = {
+@@ -374,8 +373,7 @@ static const struct usb_device_id podhd_id_table[] = {
  	/* TODO: no need to alloc data interfaces when only audio is used */
  	{ LINE6_DEVICE(0x5057),    .driver_info = LINE6_PODHD300 },
  	{ LINE6_DEVICE(0x5058),    .driver_info = LINE6_PODHD400 },
@@ -38,7 +39,7 @@ index d37db32ecd3b..e39dc85c355a 100644
  	{ LINE6_IF_NUM(0x414A, 0), .driver_info = LINE6_PODX3 },
  	{ LINE6_IF_NUM(0x414B, 0), .driver_info = LINE6_PODX3LIVE },
  	{ LINE6_IF_NUM(0x4159, 0), .driver_info = LINE6_PODHD500X },
-@@ -352,23 +350,13 @@ static const struct line6_properties podhd_properties_table[] = {
+@@ -408,23 +406,13 @@ static const struct line6_properties podhd_properties_table[] = {
  		.ep_audio_r = 0x82,
  		.ep_audio_w = 0x01,
  	},

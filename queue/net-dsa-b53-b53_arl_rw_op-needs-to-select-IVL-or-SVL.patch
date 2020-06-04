@@ -1,4 +1,4 @@
-From 64fec9493f7dc9bdd7233bcfe98985c45bd0e3c1 Mon Sep 17 00:00:00 2001
+From 61c94ef96aa260ee0a0950759e9ba134c225c548 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 20 Apr 2020 20:26:55 -0700
 Subject: [PATCH] net: dsa: b53: b53_arl_rw_op() needs to select IVL or SVL
@@ -12,12 +12,13 @@ learning.
 Fixes: 1da6df85c6fb ("net: dsa: b53: Implement ARL add/del/dump operations")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/b53/b53_common.c b/drivers/net/dsa/b53/b53_common.c
-index 8cb41583bbad..c283593bef17 100644
+index eadc4873a878..5ec898e4d6e1 100644
 --- a/drivers/net/dsa/b53/b53_common.c
 +++ b/drivers/net/dsa/b53/b53_common.c
-@@ -1474,6 +1474,10 @@ static int b53_arl_rw_op(struct b53_device *dev, unsigned int op)
+@@ -1425,6 +1425,10 @@ static int b53_arl_rw_op(struct b53_device *dev, unsigned int op)
  		reg |= ARLTBL_RW;
  	else
  		reg &= ~ARLTBL_RW;

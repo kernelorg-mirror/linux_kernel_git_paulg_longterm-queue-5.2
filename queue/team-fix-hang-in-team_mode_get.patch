@@ -1,4 +1,4 @@
-From 1c30fbc76b8f0c07c92a8ca4cd7c456612e17eb5 Mon Sep 17 00:00:00 2001
+From 185ace33fbe59309e98383db1d788322cc90f604 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Mon, 20 Apr 2020 15:01:33 +0000
 Subject: [PATCH] team: fix hang in team_mode_get()
@@ -61,9 +61,10 @@ Fixes: 3d249d4ca7d0 ("net: introduce ethernet teaming device")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Reviewed-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/team/team.c b/drivers/net/team/team.c
-index 4004f98e50d9..04845a4017f9 100644
+index db8d54ed8a7b..491ab83a1872 100644
 --- a/drivers/net/team/team.c
 +++ b/drivers/net/team/team.c
 @@ -468,6 +468,9 @@ static const struct team_mode *team_mode_get(const char *kind)

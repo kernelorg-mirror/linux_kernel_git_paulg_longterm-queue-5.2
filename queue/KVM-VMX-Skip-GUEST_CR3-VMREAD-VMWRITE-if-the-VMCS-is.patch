@@ -1,4 +1,4 @@
-From b17b7436f2f0c4984f98a0b317b8362fd365700d Mon Sep 17 00:00:00 2001
+From 5bd0221448aa288e2ee670e3534c6b857c74cf78 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Fri, 27 Sep 2019 14:45:17 -0700
 Subject: [PATCH] KVM: VMX: Skip GUEST_CR3 VMREAD+VMWRITE if the VMCS is
@@ -19,12 +19,13 @@ Tested-by: Reto Buerki <reet@codelabs.ch>
 Tested-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 04603f53ca36..71c7a174bdaa 100644
+index 3bc0d653e15b..9e9899e6851a 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -3009,10 +3009,12 @@ void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
+@@ -2835,10 +2835,12 @@ void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
  		/* Loading vmcs02.GUEST_CR3 is handled by nested VM-Enter. */
  		if (is_guest_mode(vcpu))
  			update_guest_cr3 = false;

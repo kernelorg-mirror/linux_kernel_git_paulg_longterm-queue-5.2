@@ -1,4 +1,4 @@
-From bd841d6154f5f41f8a32d3c1b0bc229e326e640a Mon Sep 17 00:00:00 2001
+From 28fa9a7031878732af3d68616ff65f074d7042c7 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Wed, 1 Apr 2020 13:23:25 -0500
 Subject: [PATCH] objtool: Fix CONFIG_UBSAN_TRAP unreachable warnings
@@ -23,12 +23,13 @@ Reviewed-by: Kees Cook <keescook@chromium.org>
 Reviewed-by: Miroslav Benes <mbenes@suse.cz>
 Acked-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/6653ad73c6b59c049211bd7c11ed3809c20ee9f5.1585761021.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/objtool/check.c b/tools/objtool/check.c
-index 8dd01f986fbb..481132539384 100644
+index 78b96bb8b770..ced818097459 100644
 --- a/tools/objtool/check.c
 +++ b/tools/objtool/check.c
-@@ -2364,14 +2364,27 @@ static bool ignore_unreachable_insn(struct instruction *insn)
+@@ -2294,14 +2294,27 @@ static bool ignore_unreachable_insn(struct instruction *insn)
  	    !strcmp(insn->sec->name, ".altinstr_aux"))
  		return true;
  

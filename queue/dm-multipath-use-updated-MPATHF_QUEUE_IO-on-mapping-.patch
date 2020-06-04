@@ -1,4 +1,4 @@
-From 5686dee34dbfe0238c0274e0454fa0174ac0a57a Mon Sep 17 00:00:00 2001
+From 2e07545948021d31a10cebab96fad3b410d2f3e6 Mon Sep 17 00:00:00 2001
 From: Gabriel Krisman Bertazi <krisman@collabora.com>
 Date: Mon, 27 Apr 2020 20:39:11 -0400
 Subject: [PATCH] dm multipath: use updated MPATHF_QUEUE_IO on mapping for
@@ -73,12 +73,13 @@ a7 <0f> 0b 48 83 7a 48 00 74 a5 0f 0b eb a1 89 fe 4c 89 cf e9 c8 c4 07
 Cc: stable@vger.kernel.org
 Signed-off-by: Gabriel Krisman Bertazi <krisman@collabora.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-mpath.c b/drivers/md/dm-mpath.c
-index 58fd137b6ae1..3e500098132f 100644
+index e0c32793c248..456d790c918c 100644
 --- a/drivers/md/dm-mpath.c
 +++ b/drivers/md/dm-mpath.c
-@@ -585,10 +585,12 @@ static struct pgpath *__map_bio(struct multipath *m, struct bio *bio)
+@@ -576,10 +576,12 @@ static struct pgpath *__map_bio(struct multipath *m, struct bio *bio)
  
  	/* Do we need to select a new pgpath? */
  	pgpath = READ_ONCE(m->current_pgpath);

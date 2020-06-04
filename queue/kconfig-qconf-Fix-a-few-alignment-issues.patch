@@ -1,4 +1,4 @@
-From 60969f02f07ae1445730c7b293c421d179da729c Mon Sep 17 00:00:00 2001
+From 65c0e8438f730e96e2d7e9fae2fbcf4cbd002a6d Mon Sep 17 00:00:00 2001
 From: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
 Date: Thu, 2 Apr 2020 11:28:03 +0200
 Subject: [PATCH] kconfig: qconf: Fix a few alignment issues
@@ -9,12 +9,13 @@ There are a few items with wrong alignments. Solve them.
 
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/scripts/kconfig/qconf.cc b/scripts/kconfig/qconf.cc
-index 486b16ddba59..c0ac8f7b5f1a 100644
+index ce7fc87a49a7..1ce172967b16 100644
 --- a/scripts/kconfig/qconf.cc
 +++ b/scripts/kconfig/qconf.cc
-@@ -633,7 +633,7 @@ void ConfigList::updateMenuList(ConfigItem *parent, struct menu* menu)
+@@ -627,7 +627,7 @@ void ConfigList::updateMenuList(ConfigItem *parent, struct menu* menu)
  			last = item;
  			continue;
  		}
@@ -23,7 +24,7 @@ index 486b16ddba59..c0ac8f7b5f1a 100644
  		if (item && item->menu == child) {
  			last = parent->firstChild();
  			if (last == item)
-@@ -698,7 +698,7 @@ void ConfigList::updateMenuList(ConfigList *parent, struct menu* menu)
+@@ -692,7 +692,7 @@ void ConfigList::updateMenuList(ConfigList *parent, struct menu* menu)
  			last = item;
  			continue;
  		}
@@ -32,7 +33,7 @@ index 486b16ddba59..c0ac8f7b5f1a 100644
  		if (item && item->menu == child) {
  			last = (ConfigItem*)parent->topLevelItem(0);
  			if (last == item)
-@@ -1237,10 +1237,11 @@ QMenu* ConfigInfoView::createStandardContextMenu(const QPoint & pos)
+@@ -1225,10 +1225,11 @@ QMenu* ConfigInfoView::createStandardContextMenu(const QPoint & pos)
  {
  	QMenu* popup = Parent::createStandardContextMenu(pos);
  	QAction* action = new QAction("Show Debug Info", popup);

@@ -1,4 +1,4 @@
-From 09beebd8f93b3c8bf894e342f0a203a5c612478c Mon Sep 17 00:00:00 2001
+From 301b9e2ac67c89431277ff2d66edf91529dcedf5 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Tue, 21 Apr 2020 16:21:55 +0800
 Subject: [PATCH] PM: sleep: core: Switch back to async_schedule_dev()
@@ -16,12 +16,13 @@ So switch back to the sync_schedule_dev() to improve performance
 Fixes: f2a424f6c613 ("PM / core: Introduce dpm_async_fn() helper")
 Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/power/main.c b/drivers/base/power/main.c
-index fdd508a78ffd..0e07e17c2def 100644
+index 3f53ca20d634..2445c2522218 100644
 --- a/drivers/base/power/main.c
 +++ b/drivers/base/power/main.c
-@@ -730,7 +730,7 @@ static bool dpm_async_fn(struct device *dev, async_func_t func)
+@@ -739,7 +739,7 @@ static bool dpm_async_fn(struct device *dev, async_func_t func)
  
  	if (is_async(dev)) {
  		get_device(dev);

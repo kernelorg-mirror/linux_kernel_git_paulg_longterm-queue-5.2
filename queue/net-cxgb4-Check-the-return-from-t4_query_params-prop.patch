@@ -1,4 +1,4 @@
-From c799fca8baf18d1bbbbad6c3b736eefbde8bdb90 Mon Sep 17 00:00:00 2001
+From d94e8407361c1bb0c44e8d970a743720738635d2 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Tue, 14 Apr 2020 12:27:08 -0300
 Subject: [PATCH] net/cxgb4: Check the return from t4_query_params properly
@@ -18,12 +18,13 @@ drivers/net/ethernet/chelsio/cxgb4/t4_hw.c:3747:14: warning: ‘val’ may be us
 Fixes: 01b6961410b7 ("cxgb4: Add PHY firmware support for T420-BT cards")
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/t4_hw.c b/drivers/net/ethernet/chelsio/cxgb4/t4_hw.c
-index 239f678a94ed..2a3480fc1d91 100644
+index 33d046f0ac28..b8f7fb953c84 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/t4_hw.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/t4_hw.c
-@@ -3742,7 +3742,7 @@ int t4_phy_fw_ver(struct adapter *adap, int *phy_fw_ver)
+@@ -3748,7 +3748,7 @@ int t4_phy_fw_ver(struct adapter *adap, int *phy_fw_ver)
  		 FW_PARAMS_PARAM_Z_V(FW_PARAMS_PARAM_DEV_PHYFW_VERSION));
  	ret = t4_query_params(adap, adap->mbox, adap->pf, 0, 1,
  			      &param, &val);

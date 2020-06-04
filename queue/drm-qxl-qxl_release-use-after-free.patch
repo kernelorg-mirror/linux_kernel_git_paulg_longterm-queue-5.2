@@ -1,4 +1,4 @@
-From 933db73351d359f74b14f4af095808260aff11f9 Mon Sep 17 00:00:00 2001
+From dc309a88a9311ee68e62f3d6db836222b6ba540b Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Wed, 29 Apr 2020 12:01:24 +0300
 Subject: [PATCH] drm/qxl: qxl_release use after free
@@ -20,12 +20,13 @@ Fixes: f64122c1f6ad ("drm: add new QXL driver. (v1.4)")
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Link: http://patchwork.freedesktop.org/patch/msgid/fa17b338-66ae-f299-68fe-8d32419d9071@virtuozzo.com
 Signed-off-by: Gerd Hoffmann <kraxel@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/qxl/qxl_cmd.c b/drivers/gpu/drm/qxl/qxl_cmd.c
-index fa8762d15d0f..05863b253d68 100644
+index fadb91058610..b7acf19cea8c 100644
 --- a/drivers/gpu/drm/qxl/qxl_cmd.c
 +++ b/drivers/gpu/drm/qxl/qxl_cmd.c
-@@ -500,8 +500,8 @@ int qxl_hw_surface_alloc(struct qxl_device *qdev,
+@@ -498,8 +498,8 @@ int qxl_hw_surface_alloc(struct qxl_device *qdev,
  	/* no need to add a release to the fence for this surface bo,
  	   since it is only released when we ask to destroy the surface
  	   and it would never signal otherwise */
@@ -35,7 +36,7 @@ index fa8762d15d0f..05863b253d68 100644
  
  	surf->hw_surf_alloc = true;
  	spin_lock(&qdev->surf_id_idr_lock);
-@@ -543,9 +543,8 @@ int qxl_hw_surface_dealloc(struct qxl_device *qdev,
+@@ -541,9 +541,8 @@ int qxl_hw_surface_dealloc(struct qxl_device *qdev,
  	cmd->surface_id = id;
  	qxl_release_unmap(qdev, release, &cmd->release_info);
  
@@ -47,10 +48,10 @@ index fa8762d15d0f..05863b253d68 100644
  	return 0;
  }
 diff --git a/drivers/gpu/drm/qxl/qxl_display.c b/drivers/gpu/drm/qxl/qxl_display.c
-index 09583a08e141..91f398d51cfa 100644
+index 8b319ebbb0fb..a2152cef3ca2 100644
 --- a/drivers/gpu/drm/qxl/qxl_display.c
 +++ b/drivers/gpu/drm/qxl/qxl_display.c
-@@ -510,8 +510,8 @@ static int qxl_primary_apply_cursor(struct drm_plane *plane)
+@@ -520,8 +520,8 @@ static int qxl_primary_apply_cursor(struct drm_plane *plane)
  	cmd->u.set.visible = 1;
  	qxl_release_unmap(qdev, release, &cmd->release_info);
  
@@ -60,7 +61,7 @@ index 09583a08e141..91f398d51cfa 100644
  
  	return ret;
  
-@@ -652,8 +652,8 @@ static void qxl_cursor_atomic_update(struct drm_plane *plane,
+@@ -662,8 +662,8 @@ static void qxl_cursor_atomic_update(struct drm_plane *plane,
  	cmd->u.position.y = plane->state->crtc_y + fb->hot_y;
  
  	qxl_release_unmap(qdev, release, &cmd->release_info);
@@ -70,7 +71,7 @@ index 09583a08e141..91f398d51cfa 100644
  
  	if (old_cursor_bo != NULL)
  		qxl_bo_unpin(old_cursor_bo);
-@@ -700,8 +700,8 @@ static void qxl_cursor_atomic_disable(struct drm_plane *plane,
+@@ -710,8 +710,8 @@ static void qxl_cursor_atomic_disable(struct drm_plane *plane,
  	cmd->type = QXL_CURSOR_HIDE;
  	qxl_release_unmap(qdev, release, &cmd->release_info);
  
@@ -81,10 +82,10 @@ index 09583a08e141..91f398d51cfa 100644
  
  static void qxl_update_dumb_head(struct qxl_device *qdev,
 diff --git a/drivers/gpu/drm/qxl/qxl_draw.c b/drivers/gpu/drm/qxl/qxl_draw.c
-index f8776d60d08e..3599db096973 100644
+index 37b4c29a9077..e31843add572 100644
 --- a/drivers/gpu/drm/qxl/qxl_draw.c
 +++ b/drivers/gpu/drm/qxl/qxl_draw.c
-@@ -243,8 +243,8 @@ void qxl_draw_dirty_fb(struct qxl_device *qdev,
+@@ -241,8 +241,8 @@ void qxl_draw_dirty_fb(struct qxl_device *qdev,
  	}
  	qxl_bo_kunmap(clips_bo);
  
@@ -95,10 +96,10 @@ index f8776d60d08e..3599db096973 100644
  out_release_backoff:
  	if (ret)
 diff --git a/drivers/gpu/drm/qxl/qxl_ioctl.c b/drivers/gpu/drm/qxl/qxl_ioctl.c
-index 8117a45b3610..72f3f1bbb40c 100644
+index d410e2925162..0fc0995e50b5 100644
 --- a/drivers/gpu/drm/qxl/qxl_ioctl.c
 +++ b/drivers/gpu/drm/qxl/qxl_ioctl.c
-@@ -261,11 +261,8 @@ static int qxl_process_single_command(struct qxl_device *qdev,
+@@ -258,11 +258,8 @@ static int qxl_process_single_command(struct qxl_device *qdev,
  			apply_surf_reloc(qdev, &reloc_info[i]);
  	}
  

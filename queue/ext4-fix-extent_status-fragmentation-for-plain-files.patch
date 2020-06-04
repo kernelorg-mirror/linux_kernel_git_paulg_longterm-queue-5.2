@@ -1,4 +1,4 @@
-From 4068664e3cd2312610ceac05b74c4cf1853b8325 Mon Sep 17 00:00:00 2001
+From accb2c225fe026702292e870b83aea0edb4b255a Mon Sep 17 00:00:00 2001
 From: Dmitry Monakhov <dmonakhov@gmail.com>
 Date: Wed, 6 Nov 2019 12:25:02 +0000
 Subject: [PATCH] ext4: fix extent_status fragmentation for plain files
@@ -38,12 +38,13 @@ ext4_find_extent().
 Signed-off-by: Dmitry Monakhov <dmonakhov@gmail.com>
 Link: https://lore.kernel.org/r/20191106122502.19986-1-dmonakhov@gmail.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/extents.c b/fs/ext4/extents.c
-index 393533ff0527..954013d6076b 100644
+index 4c04a0abace0..a3b04b68c2a0 100644
 --- a/fs/ext4/extents.c
 +++ b/fs/ext4/extents.c
-@@ -468,6 +468,30 @@ int ext4_ext_check_inode(struct inode *inode)
+@@ -498,6 +498,30 @@ int ext4_ext_check_inode(struct inode *inode)
  	return ext4_ext_check(inode, ext_inode_hdr(inode), ext_depth(inode), 0);
  }
  
@@ -74,7 +75,7 @@ index 393533ff0527..954013d6076b 100644
  static struct buffer_head *
  __read_extent_tree_block(const char *function, unsigned int line,
  			 struct inode *inode, ext4_fsblk_t pblk, int depth,
-@@ -502,26 +526,7 @@ __read_extent_tree_block(const char *function, unsigned int line,
+@@ -532,26 +556,7 @@ __read_extent_tree_block(const char *function, unsigned int line,
  	 */
  	if (!(flags & EXT4_EX_NOCACHE) && depth == 0) {
  		struct ext4_extent_header *eh = ext_block_hdr(bh);
@@ -102,7 +103,7 @@ index 393533ff0527..954013d6076b 100644
  	}
  	return bh;
  errout:
-@@ -871,6 +876,8 @@ ext4_find_extent(struct inode *inode, ext4_lblk_t block,
+@@ -899,6 +904,8 @@ ext4_find_extent(struct inode *inode, ext4_lblk_t block,
  	path[0].p_bh = NULL;
  
  	i = depth;

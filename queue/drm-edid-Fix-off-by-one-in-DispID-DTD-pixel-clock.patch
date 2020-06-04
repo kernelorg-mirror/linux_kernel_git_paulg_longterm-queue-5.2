@@ -1,4 +1,4 @@
-From 6292b8efe32e6be408af364132f09572aed14382 Mon Sep 17 00:00:00 2001
+From 575468a684632acfeb58b1e69e119f574dfeb633 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Ville=20Syrj=C3=A4l=C3=A4?= <ville.syrjala@linux.intel.com>
 Date: Thu, 23 Apr 2020 18:17:43 +0300
 Subject: [PATCH] drm/edid: Fix off-by-one in DispID DTD pixel clock
@@ -22,12 +22,13 @@ References: https://gitlab.freedesktop.org/drm/intel/-/issues/27
 Signed-off-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200423151743.18767-1-ville.syrjala@linux.intel.com
 Reviewed-by: Manasi Navare <manasi.d.navare@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_edid.c b/drivers/gpu/drm/drm_edid.c
-index 116451101426..4ede08a84e37 100644
+index 10ad140f1916..d6d80bdfd296 100644
 --- a/drivers/gpu/drm/drm_edid.c
 +++ b/drivers/gpu/drm/drm_edid.c
-@@ -5111,7 +5111,7 @@ static struct drm_display_mode *drm_mode_displayid_detailed(struct drm_device *d
+@@ -4688,7 +4688,7 @@ static struct drm_display_mode *drm_mode_displayid_detailed(struct drm_device *d
  	struct drm_display_mode *mode;
  	unsigned pixel_clock = (timings->pixel_clock[0] |
  				(timings->pixel_clock[1] << 8) |

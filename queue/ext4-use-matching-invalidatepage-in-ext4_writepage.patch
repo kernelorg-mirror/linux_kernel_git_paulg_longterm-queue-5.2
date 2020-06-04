@@ -1,4 +1,4 @@
-From c2a559bc0e7ed5a715ad6b947025b33cb7c05ea7 Mon Sep 17 00:00:00 2001
+From 02a66595f36d5315c87475e6097f0bfacf15f4a0 Mon Sep 17 00:00:00 2001
 From: yangerkun <yangerkun@huawei.com>
 Date: Wed, 26 Feb 2020 12:10:02 +0800
 Subject: [PATCH] ext4: use matching invalidatepage in ext4_writepage
@@ -15,12 +15,13 @@ Reviewed-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20200226041002.13914-1-yangerkun@huawei.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/inode.c b/fs/ext4/inode.c
-index e416096fc081..68f6c0af8e5d 100644
+index 971375fd4181..e5327cefc566 100644
 --- a/fs/ext4/inode.c
 +++ b/fs/ext4/inode.c
-@@ -1973,7 +1973,7 @@ static int ext4_writepage(struct page *page,
+@@ -2154,7 +2154,7 @@ static int ext4_writepage(struct page *page,
  	bool keep_towrite = false;
  
  	if (unlikely(ext4_forced_shutdown(EXT4_SB(inode->i_sb)))) {

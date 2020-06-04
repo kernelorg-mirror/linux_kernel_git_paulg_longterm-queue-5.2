@@ -1,4 +1,4 @@
-From bbf211b1ecb891c7e0cc7888834504183fc8b534 Mon Sep 17 00:00:00 2001
+From 21cb0292024033f31b894e4112c54e5a5a75b727 Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Sun, 26 Apr 2020 16:24:41 -0400
 Subject: [PATCH] bnxt_en: Return error when allocating zero size context
@@ -14,12 +14,13 @@ memory.
 Fixes: 08fe9d181606 ("bnxt_en: Add Level 2 context memory paging support.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index d8db08ec8693..070c42d3318f 100644
+index 4a4143a55539..ff5bab156117 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -6642,7 +6642,7 @@ static int bnxt_alloc_ctx_pg_tbls(struct bnxt *bp,
+@@ -6266,7 +6266,7 @@ static int bnxt_alloc_ctx_pg_tbls(struct bnxt *bp,
  	int rc;
  
  	if (!mem_size)

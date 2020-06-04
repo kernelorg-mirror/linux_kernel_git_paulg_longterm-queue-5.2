@@ -1,4 +1,4 @@
-From 15ce30609d1e88d42fb1cd948f453e6d5f188249 Mon Sep 17 00:00:00 2001
+From f2e4e0c1b43d35b95a7bd0c479197b90ec04a889 Mon Sep 17 00:00:00 2001
 From: Julien Beraud <julien.beraud@orolia.com>
 Date: Wed, 15 Apr 2020 14:24:31 +0200
 Subject: [PATCH] net: stmmac: fix enabling socfpga's ptp_ref_clock
@@ -18,12 +18,13 @@ reach emac0 or emac1 when ptp ref clock is not coming from the fpga.
 
 Signed-off-by: Julien Beraud <julien.beraud@orolia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-socfpga.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-socfpga.c
-index fa32cd5b418e..70d41783329d 100644
+index 29868557fc64..132e6317a3ba 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac-socfpga.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-socfpga.c
-@@ -291,16 +291,19 @@ static int socfpga_gen5_set_phy_mode(struct socfpga_dwmac *dwmac)
+@@ -266,16 +266,19 @@ static int socfpga_dwmac_set_phy_mode(struct socfpga_dwmac *dwmac)
  	    phymode == PHY_INTERFACE_MODE_MII ||
  	    phymode == PHY_INTERFACE_MODE_GMII ||
  	    phymode == PHY_INTERFACE_MODE_SGMII) {

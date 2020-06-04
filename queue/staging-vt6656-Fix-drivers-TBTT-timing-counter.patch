@@ -1,4 +1,4 @@
-From 09057742af98a39ebffa27fac4f889dc873132de Mon Sep 17 00:00:00 2001
+From c3f2299906621bca2b9b8d191dcea098418a96c1 Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Sat, 18 Apr 2020 17:43:24 +0100
 Subject: [PATCH] staging: vt6656: Fix drivers TBTT timing counter.
@@ -15,12 +15,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/375d0b25-e8bc-c8f7-9b10-6cc705d486ee@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/main_usb.c b/drivers/staging/vt6656/main_usb.c
-index c9c9adf48115..752bb2e95321 100644
+index a79cf2ca267b..0a816dea1410 100644
 --- a/drivers/staging/vt6656/main_usb.c
 +++ b/drivers/staging/vt6656/main_usb.c
-@@ -770,12 +770,15 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
+@@ -740,12 +740,15 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
  			vnt_mac_reg_bits_on(priv, MAC_REG_TFTCTL,
  					    TFTCTL_TSFCNTREN);
  

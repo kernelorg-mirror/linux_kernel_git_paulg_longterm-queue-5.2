@@ -1,4 +1,4 @@
-From b6467ab142b708dd076f6186ca274f14af379c72 Mon Sep 17 00:00:00 2001
+From 33f1651449ee09a3ed596c52145b1a4da9146075 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 7 Apr 2020 23:40:58 -0700
 Subject: [PATCH] KVM: Check validity of resolved slot when searching memslots
@@ -27,12 +27,13 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Message-Id: <20200408064059.8957-2-sean.j.christopherson@intel.com>
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/kvm_host.h b/include/linux/kvm_host.h
-index 6d58beb65454..01276e3d01b9 100644
+index fba302c2c692..d1e34dc7624c 100644
 --- a/include/linux/kvm_host.h
 +++ b/include/linux/kvm_host.h
-@@ -1048,7 +1048,7 @@ search_memslots(struct kvm_memslots *slots, gfn_t gfn)
+@@ -1024,7 +1024,7 @@ search_memslots(struct kvm_memslots *slots, gfn_t gfn)
  			start = slot + 1;
  	}
  

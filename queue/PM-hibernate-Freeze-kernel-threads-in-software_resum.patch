@@ -1,4 +1,4 @@
-From 2351f8d295ed63393190e39c2f7c1fee1a80578f Mon Sep 17 00:00:00 2001
+From 8e569832d4c67d710afb8532fb1edea5943d18bc Mon Sep 17 00:00:00 2001
 From: Dexuan Cui <decui@microsoft.com>
 Date: Thu, 23 Apr 2020 20:40:16 -0700
 Subject: [PATCH] PM: hibernate: Freeze kernel threads in software_resume()
@@ -20,12 +20,13 @@ since this looks like a generic issue, not only pertaining to SCSI.
 Cc: All applicable <stable@vger.kernel.org>
 Signed-off-by: Dexuan Cui <decui@microsoft.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/power/hibernate.c b/kernel/power/hibernate.c
-index 86aba8706b16..30bd28d1d418 100644
+index cd7434e6000d..9a67082bcbd8 100644
 --- a/kernel/power/hibernate.c
 +++ b/kernel/power/hibernate.c
-@@ -898,6 +898,13 @@ static int software_resume(void)
+@@ -897,6 +897,13 @@ static int software_resume(void)
  	error = freeze_processes();
  	if (error)
  		goto Close_Finish;

@@ -1,4 +1,4 @@
-From b160c94be5d2816b62c8ac338605668304242959 Mon Sep 17 00:00:00 2001
+From 6831ed760cbcc3d782da6d91f71840a2dfb25d6a Mon Sep 17 00:00:00 2001
 From: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
 Date: Sun, 12 Apr 2020 20:04:12 +0300
 Subject: [PATCH] tpm/tpm_tis: Free IRQ if probing fails
@@ -12,9 +12,10 @@ Cc: stable@vger.kernel.org # 4.5.x
 Reported-by: Hans de Goede <hdegoede@redhat.com>
 Fixes: e3837e74a06d ("tpm_tis: Refactor the interrupt setup")
 Signed-off-by: Jarkko Sakkinen <jarkko.sakkinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/tpm/tpm_tis_core.c b/drivers/char/tpm/tpm_tis_core.c
-index 27c6ca031e23..2435216bd10a 100644
+index ffa9048d8f6c..7e202796782d 100644
 --- a/drivers/char/tpm/tpm_tis_core.c
 +++ b/drivers/char/tpm/tpm_tis_core.c
 @@ -433,6 +433,9 @@ static void disable_interrupts(struct tpm_chip *chip)
@@ -27,7 +28,7 @@ index 27c6ca031e23..2435216bd10a 100644
  	rc = tpm_tis_read32(priv, TPM_INT_ENABLE(priv->locality), &intmask);
  	if (rc < 0)
  		intmask = 0;
-@@ -1062,9 +1065,12 @@ int tpm_tis_core_init(struct device *dev, struct tpm_tis_data *priv, int irq,
+@@ -984,9 +987,12 @@ int tpm_tis_core_init(struct device *dev, struct tpm_tis_data *priv, int irq,
  		if (irq) {
  			tpm_tis_probe_irq_single(chip, intmask, IRQF_SHARED,
  						 irq);

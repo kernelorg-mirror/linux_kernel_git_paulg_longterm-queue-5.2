@@ -1,4 +1,4 @@
-From c7cb2d650c9e78c03bd2d1c0db89891825f8c0f4 Mon Sep 17 00:00:00 2001
+From 920e1cc4bf155de925aa642005bcabf642dbe261 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 5 May 2020 20:53:55 -0700
 Subject: [PATCH] KVM: VMX: Explicitly clear RFLAGS.CF and RFLAGS.ZF in VM-Exit
@@ -23,12 +23,13 @@ Fixes: f2fde6a5bcfcf ("KVM: VMX: Move RSB stuffing to before the first RET after
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Message-Id: <20200506035355.2242-1-sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmenter.S b/arch/x86/kvm/vmx/vmenter.S
-index 87f3f24fef37..51d1a82742fd 100644
+index d4cb1945b2e3..f83368b5af87 100644
 --- a/arch/x86/kvm/vmx/vmenter.S
 +++ b/arch/x86/kvm/vmx/vmenter.S
-@@ -82,6 +82,9 @@ SYM_FUNC_START(vmx_vmexit)
+@@ -86,6 +86,9 @@ ENTRY(vmx_vmexit)
  	/* IMPORTANT: Stuff the RSB immediately after VM-Exit, before RET! */
  	FILL_RETURN_BUFFER %_ASM_AX, RSB_CLEAR_LOOPS, X86_FEATURE_RETPOLINE
  

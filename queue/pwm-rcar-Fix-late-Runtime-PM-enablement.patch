@@ -1,4 +1,4 @@
-From 1451a3eed24b5fd6a604683f0b6995e0e7e16c79 Mon Sep 17 00:00:00 2001
+From 40c05ded4904f7782feae7b9ab71bd2d04df80e0 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Mon, 16 Mar 2020 11:32:14 +0100
 Subject: [PATCH] pwm: rcar: Fix late Runtime PM enablement
@@ -18,12 +18,13 @@ Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Reviewed-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Reviewed-by: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Signed-off-by: Thierry Reding <thierry.reding@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pwm/pwm-rcar.c b/drivers/pwm/pwm-rcar.c
-index 2685577b6dd4..7ab9eb6616d9 100644
+index cfe7dd1b448e..e4e0aa56fffb 100644
 --- a/drivers/pwm/pwm-rcar.c
 +++ b/drivers/pwm/pwm-rcar.c
-@@ -229,24 +229,28 @@ static int rcar_pwm_probe(struct platform_device *pdev)
+@@ -228,24 +228,28 @@ static int rcar_pwm_probe(struct platform_device *pdev)
  	rcar_pwm->chip.base = -1;
  	rcar_pwm->chip.npwm = 1;
  

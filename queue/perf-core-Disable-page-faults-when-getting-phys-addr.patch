@@ -1,4 +1,4 @@
-From d3296fb372bf7497b0e5d0478c4e7a677ec6f6e9 Mon Sep 17 00:00:00 2001
+From 8c49a6bb5112ef7829696872bcb28cec2261d2d5 Mon Sep 17 00:00:00 2001
 From: Jiri Olsa <jolsa@kernel.org>
 Date: Tue, 7 Apr 2020 16:14:27 +0200
 Subject: [PATCH] perf/core: Disable page faults when getting phys address
@@ -39,12 +39,13 @@ Signed-off-by: Jiri Olsa <jolsa@kernel.org>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Link: https://lkml.kernel.org/r/20200407141427.3184722-1-jolsa@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 26de0a5ee887..bc9b98a9af9a 100644
+index b077b6b3af97..cc2a71a5522a 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -6934,9 +6934,12 @@ static u64 perf_virt_to_phys(u64 virt)
+@@ -6444,9 +6444,12 @@ static u64 perf_virt_to_phys(u64 virt)
  		 * Try IRQ-safe __get_user_pages_fast first.
  		 * If failed, leave phys_addr as 0.
  		 */

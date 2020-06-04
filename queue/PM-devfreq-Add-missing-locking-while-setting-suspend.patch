@@ -1,4 +1,4 @@
-From e1e047ace8cef6d143f38c7d769753f133becbe6 Mon Sep 17 00:00:00 2001
+From 83bec527ca28321c8275065810afa59054dd27b0 Mon Sep 17 00:00:00 2001
 From: Marek Szyprowski <m.szyprowski@samsung.com>
 Date: Tue, 12 Nov 2019 11:47:34 +0100
 Subject: [PATCH] PM / devfreq: Add missing locking while setting suspend_freq
@@ -55,12 +55,13 @@ softirqs last disabled at (9719): [<c012fe68>] irq_exit+0x16c/0x170
 Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
 Acked-by: Chanwoo Choi <cw00.choi@samsung.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/devfreq/devfreq.c b/drivers/devfreq/devfreq.c
-index f840e61e5a27..425149e8bab0 100644
+index 12dc78477194..3b04f4c86a4c 100644
 --- a/drivers/devfreq/devfreq.c
 +++ b/drivers/devfreq/devfreq.c
-@@ -921,7 +921,9 @@ int devfreq_suspend_device(struct devfreq *devfreq)
+@@ -902,7 +902,9 @@ int devfreq_suspend_device(struct devfreq *devfreq)
  	}
  
  	if (devfreq->suspend_freq) {
@@ -70,7 +71,7 @@ index f840e61e5a27..425149e8bab0 100644
  		if (ret)
  			return ret;
  	}
-@@ -949,7 +951,9 @@ int devfreq_resume_device(struct devfreq *devfreq)
+@@ -930,7 +932,9 @@ int devfreq_resume_device(struct devfreq *devfreq)
  		return 0;
  
  	if (devfreq->resume_freq) {

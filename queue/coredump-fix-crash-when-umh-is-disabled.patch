@@ -1,4 +1,4 @@
-From 3740d93e37902b31159a82da2d5c8812ed825404 Mon Sep 17 00:00:00 2001
+From c5d748abe824e11cb1df52740d68bddc1c277729 Mon Sep 17 00:00:00 2001
 From: Luis Chamberlain <mcgrof@kernel.org>
 Date: Thu, 16 Apr 2020 16:28:59 +0000
 Subject: [PATCH] coredump: fix crash when umh is disabled
@@ -81,12 +81,13 @@ Tested-by: Sergei Trofimovich <slyfox@gentoo.org>
 Signed-off-by: Luis Chamberlain <mcgrof@kernel.org>
 Link: https://lore.kernel.org/r/20200416162859.26518-1-mcgrof@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/coredump.c b/fs/coredump.c
-index 408418e6aa13..478a0d810136 100644
+index e42e17e55bfd..b24396625848 100644
 --- a/fs/coredump.c
 +++ b/fs/coredump.c
-@@ -788,6 +788,14 @@ void do_coredump(const kernel_siginfo_t *siginfo)
+@@ -753,6 +753,14 @@ void do_coredump(const kernel_siginfo_t *siginfo)
  	if (displaced)
  		put_files_struct(displaced);
  	if (!dump_interrupted()) {

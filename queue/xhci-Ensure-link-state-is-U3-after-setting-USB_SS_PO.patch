@@ -1,4 +1,4 @@
-From eb002726fac7cefb98ff39ddb89e150a1c24fe85 Mon Sep 17 00:00:00 2001
+From ab2102526b732a45a1f8582d80add0b69e238365 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Thu, 12 Mar 2020 16:45:14 +0200
 Subject: [PATCH] xhci: Ensure link state is U3 after setting USB_SS_PORT_LS_U3
@@ -20,12 +20,13 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200312144517.1593-7-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index 24835718b9c6..dde46d1d5f6f 100644
+index 578e21106ebf..d2eada5230c0 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
-@@ -1324,7 +1324,16 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
+@@ -1322,7 +1322,16 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
  			xhci_set_link_state(xhci, ports[wIndex], link_state);
  
  			spin_unlock_irqrestore(&xhci->lock, flags);

@@ -1,4 +1,4 @@
-From b4faef1739dd1f3b3981b8bf173a2266ea86b1eb Mon Sep 17 00:00:00 2001
+From 38aaebef992be1f6a3bd183364058d3dac069a9b Mon Sep 17 00:00:00 2001
 From: Hillf Danton <hdanton@sina.com>
 Date: Sat, 18 Apr 2020 16:28:32 +0800
 Subject: [PATCH] netfilter: nat: fix error handling upon registering inet hook
@@ -61,9 +61,10 @@ Cc: Florian Westphal <fw@strlen.de>
 Cc: Stefano Brivio <sbrivio@redhat.com>
 Signed-off-by: Hillf Danton <hdanton@sina.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_nat_proto.c b/net/netfilter/nf_nat_proto.c
-index 64eedc17037a..3d816a1e5442 100644
+index 3974383791a6..9187863049dc 100644
 --- a/net/netfilter/nf_nat_proto.c
 +++ b/net/netfilter/nf_nat_proto.c
 @@ -1035,8 +1035,8 @@ int nf_nat_inet_register_fn(struct net *net, const struct nf_hook_ops *ops)

@@ -1,4 +1,4 @@
-From 901789745a053286e0ced37960d44fa60267b940 Mon Sep 17 00:00:00 2001
+From 71978974ebc74a0af1066d5a7a45dfb7d7a3e596 Mon Sep 17 00:00:00 2001
 From: Badhri Jagan Sridharan <badhri@google.com>
 Date: Thu, 2 Apr 2020 14:59:47 -0700
 Subject: [PATCH] usb: typec: tcpm: Ignore CC and vbus changes in PORT_RESET
@@ -32,12 +32,13 @@ Reviewed-by: Heikki Krogerus <heikki.krogerus@linux.intel.com>
 Reviewed-by: Guenter Roeck <linux@roeck-us.net>
 Link: https://lore.kernel.org/r/20200402215947.176577-1-badhri@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/typec/tcpm/tcpm.c b/drivers/usb/typec/tcpm/tcpm.c
-index de3576e6530a..82b19ebd7838 100644
+index a3cf27120164..d780fe6c5579 100644
 --- a/drivers/usb/typec/tcpm/tcpm.c
 +++ b/drivers/usb/typec/tcpm/tcpm.c
-@@ -3794,6 +3794,14 @@ static void _tcpm_cc_change(struct tcpm_port *port, enum typec_cc_status cc1,
+@@ -3775,6 +3775,14 @@ static void _tcpm_cc_change(struct tcpm_port *port, enum typec_cc_status cc1,
  		 */
  		break;
  
@@ -52,7 +53,7 @@ index de3576e6530a..82b19ebd7838 100644
  	default:
  		if (tcpm_port_is_disconnected(port))
  			tcpm_set_state(port, unattached_state(port), 0);
-@@ -3855,6 +3863,15 @@ static void _tcpm_pd_vbus_on(struct tcpm_port *port)
+@@ -3836,6 +3844,15 @@ static void _tcpm_pd_vbus_on(struct tcpm_port *port)
  	case SRC_TRY_DEBOUNCE:
  		/* Do nothing, waiting for sink detection */
  		break;
@@ -68,7 +69,7 @@ index de3576e6530a..82b19ebd7838 100644
  	default:
  		break;
  	}
-@@ -3908,10 +3925,19 @@ static void _tcpm_pd_vbus_off(struct tcpm_port *port)
+@@ -3889,10 +3906,19 @@ static void _tcpm_pd_vbus_off(struct tcpm_port *port)
  	case PORT_RESET_WAIT_OFF:
  		tcpm_set_state(port, tcpm_default_state(port), 0);
  		break;

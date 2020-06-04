@@ -1,4 +1,4 @@
-From b91a7a3e6b9a69d477c6368df35e546c98508982 Mon Sep 17 00:00:00 2001
+From 95230755072ec72084b1f586686e9eb34ae27fdb Mon Sep 17 00:00:00 2001
 From: Niklas Cassel <niklas.cassel@wdc.com>
 Date: Mon, 27 Apr 2020 14:34:41 +0200
 Subject: [PATCH] nvme: prevent double free in nvme_alloc_ns() error handling
@@ -22,6 +22,7 @@ so this call will still free the queue.
 Fixes: 85136c010285 ("lightnvm: simplify geometry enumeration")
 Signed-off-by: Niklas Cassel <niklas.cassel@wdc.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
 index 54c2f124cb61..4415bda6eb9b 100644

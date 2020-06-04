@@ -1,4 +1,4 @@
-From 2c25b07e5ec119cab609e41407a1fb3fa61442f5 Mon Sep 17 00:00:00 2001
+From 5f3896f667aa1b148424e00a9b2d21349caf9c52 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 3 Feb 2020 13:35:35 -0800
 Subject: [PATCH] pwm: bcm2835: Dynamically allocate base
@@ -18,12 +18,13 @@ Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Acked-by: Uwe Kleine-König <u.kleine-koenig@pengutronix.de>
 Reviewed-by: Nicolas Saenz Julienne <nsaenzjulienne@suse.de>
 Signed-off-by: Thierry Reding <thierry.reding@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pwm/pwm-bcm2835.c b/drivers/pwm/pwm-bcm2835.c
-index 91e24f01b54e..d78f86f8e462 100644
+index 5652f461d994..6a1cb67f0faf 100644
 --- a/drivers/pwm/pwm-bcm2835.c
 +++ b/drivers/pwm/pwm-bcm2835.c
-@@ -166,6 +166,7 @@ static int bcm2835_pwm_probe(struct platform_device *pdev)
+@@ -163,6 +163,7 @@ static int bcm2835_pwm_probe(struct platform_device *pdev)
  
  	pc->chip.dev = &pdev->dev;
  	pc->chip.ops = &bcm2835_pwm_ops;

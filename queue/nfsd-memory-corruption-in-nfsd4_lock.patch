@@ -1,4 +1,4 @@
-From e1e8399eee72e9d5246d4d1bcacd793debe34dd3 Mon Sep 17 00:00:00 2001
+From 508421b523bdf4952a4c07d66502786997532f7f Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Fri, 27 Mar 2020 07:50:40 +0300
 Subject: [PATCH] nfsd: memory corruption in nfsd4_lock()
@@ -16,12 +16,13 @@ Fixes: 76d348fadff5 ("nfsd: have nfsd4_lock use blocking locks for v4.1+ lock")
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4state.c b/fs/nfsd/nfs4state.c
-index e32ecedece0f..c107caa56525 100644
+index 5af868b8159d..05a76b82df08 100644
 --- a/fs/nfsd/nfs4state.c
 +++ b/fs/nfsd/nfs4state.c
-@@ -267,6 +267,8 @@ find_or_allocate_block(struct nfs4_lockowner *lo, struct knfsd_fh *fh,
+@@ -253,6 +253,8 @@ find_or_allocate_block(struct nfs4_lockowner *lo, struct knfsd_fh *fh,
  	if (!nbl) {
  		nbl= kmalloc(sizeof(*nbl), GFP_KERNEL);
  		if (nbl) {

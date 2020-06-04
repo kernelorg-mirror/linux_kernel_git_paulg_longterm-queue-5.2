@@ -1,4 +1,4 @@
-From 14695212d4cd8b0c997f6121b6df8520038ce076 Mon Sep 17 00:00:00 2001
+From 032e560fae48aaf37b940fc6f601ba5032ba410f Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 25 Apr 2020 12:40:25 -0700
 Subject: [PATCH] fq_codel: fix TCA_FQ_CODEL_DROP_BATCH_SIZE sanity checks
@@ -15,12 +15,13 @@ Fixes: 9d18562a2278 ("fq_codel: add batch ability to fq_codel_drop()")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Acked-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_fq_codel.c b/net/sched/sch_fq_codel.c
-index 968519ff36e9..436160be9c18 100644
+index d59fbcc745d1..23dabff624cb 100644
 --- a/net/sched/sch_fq_codel.c
 +++ b/net/sched/sch_fq_codel.c
-@@ -416,7 +416,7 @@ static int fq_codel_change(struct Qdisc *sch, struct nlattr *opt,
+@@ -425,7 +425,7 @@ static int fq_codel_change(struct Qdisc *sch, struct nlattr *opt,
  		q->quantum = max(256U, nla_get_u32(tb[TCA_FQ_CODEL_QUANTUM]));
  
  	if (tb[TCA_FQ_CODEL_DROP_BATCH_SIZE])

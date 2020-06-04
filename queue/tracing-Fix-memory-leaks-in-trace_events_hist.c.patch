@@ -1,4 +1,4 @@
-From 9da73974eb9c965dd9989befb593b8c8da9e4bdc Mon Sep 17 00:00:00 2001
+From 3b452bbc86b8364c4e064216a4957d1f35ce2790 Mon Sep 17 00:00:00 2001
 From: Vamshi K Sthambamkadi <vamshi.k.sthambamkadi@gmail.com>
 Date: Wed, 22 Apr 2020 11:45:06 +0530
 Subject: [PATCH] tracing: Fix memory leaks in trace_events_hist.c
@@ -64,12 +64,13 @@ Link: http://lkml.kernel.org/r/20200422061503.GA5151@cosmos
 
 Signed-off-by: Vamshi K Sthambamkadi <vamshi.k.sthambamkadi@gmail.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
-index 5f6834a2bf41..fcab11cc6833 100644
+index d1dc4384b0ad..21caeb2052ef 100644
 --- a/kernel/trace/trace_events_hist.c
 +++ b/kernel/trace/trace_events_hist.c
-@@ -3320,6 +3320,9 @@ static void __destroy_hist_field(struct hist_field *hist_field)
+@@ -2412,6 +2412,9 @@ static void __destroy_hist_field(struct hist_field *hist_field)
  	kfree(hist_field->name);
  	kfree(hist_field->type);
  
@@ -79,7 +80,7 @@ index 5f6834a2bf41..fcab11cc6833 100644
  	kfree(hist_field);
  }
  
-@@ -4382,6 +4385,7 @@ static struct hist_field *create_var(struct hist_trigger_data *hist_data,
+@@ -3470,6 +3473,7 @@ static struct hist_field *create_var(struct hist_trigger_data *hist_data,
  		goto out;
  	}
  
@@ -87,7 +88,7 @@ index 5f6834a2bf41..fcab11cc6833 100644
  	var->flags = HIST_FIELD_FL_VAR;
  	var->var.idx = idx;
  	var->var.hist_data = var->hist_data = hist_data;
-@@ -5011,6 +5015,9 @@ static void destroy_field_vars(struct hist_trigger_data *hist_data)
+@@ -4099,6 +4103,9 @@ static void destroy_field_vars(struct hist_trigger_data *hist_data)
  
  	for (i = 0; i < hist_data->n_field_vars; i++)
  		destroy_field_var(hist_data->field_vars[i]);

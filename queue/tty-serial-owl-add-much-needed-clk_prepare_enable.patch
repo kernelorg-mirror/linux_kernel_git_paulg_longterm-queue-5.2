@@ -1,4 +1,4 @@
-From abf42d2f333b21bf8d33b2fbb8a85fa62037ac01 Mon Sep 17 00:00:00 2001
+From e154389aee4a4df7351d39bdfae94c89e2cce01a Mon Sep 17 00:00:00 2001
 From: Amit Singh Tomar <amittomer25@gmail.com>
 Date: Fri, 17 Apr 2020 01:41:57 +0530
 Subject: [PATCH] tty: serial: owl: add "much needed" clk_prepare_enable()
@@ -19,12 +19,13 @@ Signed-off-by: Amit Singh Tomar <amittomer25@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1587067917-1400-1-git-send-email-amittomer25@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/owl-uart.c b/drivers/tty/serial/owl-uart.c
-index 42c8cc93b603..c149f8c30007 100644
+index 73fcc6bdb031..6a0a1cdfe0a0 100644
 --- a/drivers/tty/serial/owl-uart.c
 +++ b/drivers/tty/serial/owl-uart.c
-@@ -680,6 +680,12 @@ static int owl_uart_probe(struct platform_device *pdev)
+@@ -682,6 +682,12 @@ static int owl_uart_probe(struct platform_device *pdev)
  		return PTR_ERR(owl_port->clk);
  	}
  
@@ -37,7 +38,7 @@ index 42c8cc93b603..c149f8c30007 100644
  	owl_port->port.dev = &pdev->dev;
  	owl_port->port.line = pdev->id;
  	owl_port->port.type = PORT_OWL;
-@@ -712,6 +718,7 @@ static int owl_uart_remove(struct platform_device *pdev)
+@@ -714,6 +720,7 @@ static int owl_uart_remove(struct platform_device *pdev)
  
  	uart_remove_one_port(&owl_uart_driver, &owl_port->port);
  	owl_uart_ports[pdev->id] = NULL;

@@ -1,4 +1,4 @@
-From 492cc08bc16c44e2e587362ada3f6269dee2be22 Mon Sep 17 00:00:00 2001
+From ba2944c2060ae8769797b5cb841f3f37359e2baa Mon Sep 17 00:00:00 2001
 From: Michal Simek <michal.simek@xilinx.com>
 Date: Fri, 3 Apr 2020 11:24:35 +0200
 Subject: [PATCH] Revert "serial: uartps: Move Port ID to device data
@@ -17,12 +17,13 @@ Signed-off-by: Michal Simek <michal.simek@xilinx.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/eb0ec98fecdca9b79c1a3ac0c30c668b6973b193.1585905873.git.michal.simek@xilinx.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index 58f0fa07ecdb..41d9c2f188f0 100644
+index 4598570725fc..611dc34f9286 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -189,7 +189,6 @@ MODULE_PARM_DESC(rx_timeout, "Rx timeout, 1-255");
+@@ -181,7 +181,6 @@ MODULE_PARM_DESC(rx_timeout, "Rx timeout, 1-255");
   * @pclk:		APB clock
   * @cdns_uart_driver:	Pointer to UART driver
   * @baud:		Current baud rate
@@ -30,7 +31,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
   * @clk_rate_change_nb:	Notifier block for clock changes
   * @quirks:		Flags for RXBS support.
   */
-@@ -199,7 +198,6 @@ struct cdns_uart {
+@@ -191,7 +190,6 @@ struct cdns_uart {
  	struct clk		*pclk;
  	struct uart_driver	*cdns_uart_driver;
  	unsigned int		baud;
@@ -38,7 +39,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
  	struct notifier_block	clk_rate_change_nb;
  	u32			quirks;
  	bool cts_override;
-@@ -1412,7 +1410,7 @@ MODULE_DEVICE_TABLE(of, cdns_uart_of_match);
+@@ -1394,7 +1392,7 @@ MODULE_DEVICE_TABLE(of, cdns_uart_of_match);
   */
  static int cdns_uart_probe(struct platform_device *pdev)
  {
@@ -47,7 +48,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
  	struct uart_port *port;
  	struct resource *res;
  	struct cdns_uart *cdns_uart_data;
-@@ -1438,18 +1436,18 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1420,18 +1418,18 @@ static int cdns_uart_probe(struct platform_device *pdev)
  		return -ENOMEM;
  
  	/* Look for a serialN alias */
@@ -71,7 +72,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
  	if (!driver_name)
  		return -ENOMEM;
  
-@@ -1457,7 +1455,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1439,7 +1437,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	cdns_uart_uart_driver->driver_name = driver_name;
  	cdns_uart_uart_driver->dev_name	= CDNS_UART_TTY_NAME;
  	cdns_uart_uart_driver->major = CDNS_UART_MAJOR;
@@ -80,7 +81,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
  	cdns_uart_uart_driver->nr = 1;
  
  #ifdef CONFIG_SERIAL_XILINX_PS_UART_CONSOLE
-@@ -1468,7 +1466,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1450,7 +1448,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  
  	strncpy(cdns_uart_console->name, CDNS_UART_TTY_NAME,
  		sizeof(cdns_uart_console->name));
@@ -89,7 +90,7 @@ index 58f0fa07ecdb..41d9c2f188f0 100644
  	cdns_uart_console->write = cdns_uart_console_write;
  	cdns_uart_console->device = uart_console_device;
  	cdns_uart_console->setup = cdns_uart_console_setup;
-@@ -1490,7 +1488,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1472,7 +1470,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	 * registration because tty_driver structure is not filled.
  	 * name_base is 0 by default.
  	 */

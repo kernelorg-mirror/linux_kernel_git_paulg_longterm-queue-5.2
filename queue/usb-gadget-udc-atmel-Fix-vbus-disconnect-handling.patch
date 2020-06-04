@@ -1,4 +1,4 @@
-From 12b94da411f9c6d950beb067d913024fd5617a61 Mon Sep 17 00:00:00 2001
+From eb8b1ffb47b14b105f955090c57356adfa1cfa13 Mon Sep 17 00:00:00 2001
 From: Cristian Birsan <cristian.birsan@microchip.com>
 Date: Fri, 10 Apr 2020 15:14:52 +0300
 Subject: [PATCH] usb: gadget: udc: atmel: Fix vbus disconnect handling
@@ -13,12 +13,13 @@ the clocks are stopped to prevent this issue.
 Fixes: a64ef71ddc13 ("usb: gadget: atmel_usba_udc: condition clocks to vbus state")
 Signed-off-by: Cristian Birsan <cristian.birsan@microchip.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/atmel_usba_udc.c b/drivers/usb/gadget/udc/atmel_usba_udc.c
-index 6e0432141c40..22200341c8ec 100644
+index 761e8a808857..18372025c452 100644
 --- a/drivers/usb/gadget/udc/atmel_usba_udc.c
 +++ b/drivers/usb/gadget/udc/atmel_usba_udc.c
-@@ -1951,10 +1951,10 @@ static irqreturn_t usba_vbus_irq_thread(int irq, void *devid)
+@@ -1949,10 +1949,10 @@ static irqreturn_t usba_vbus_irq_thread(int irq, void *devid)
  			usba_start(udc);
  		} else {
  			udc->suspended = false;

@@ -1,4 +1,4 @@
-From 0fe0781f29dd8ab618999e6bda33c782ebbdb109 Mon Sep 17 00:00:00 2001
+From d7ddffcda709fcb8d522df6d7015ef68c9e1d094 Mon Sep 17 00:00:00 2001
 From: Paulo Alcantara <pc@cjr.nz>
 Date: Mon, 20 Apr 2020 23:44:24 -0300
 Subject: [PATCH] cifs: fix uninitialised lease_key in open_shroot()
@@ -17,12 +17,13 @@ Signed-off-by: Steve French <stfrench@microsoft.com>
 Reviewed-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index b36c46f48705..f829f4165d38 100644
+index b5022a099ae6..6c3cde309e4a 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -687,6 +687,11 @@ int open_shroot(unsigned int xid, struct cifs_tcon *tcon,
+@@ -662,6 +662,11 @@ int open_shroot(unsigned int xid, struct cifs_tcon *tcon, struct cifs_fid *pfid)
  	if (smb3_encryption_required(tcon))
  		flags |= CIFS_TRANSFORM_REQ;
  

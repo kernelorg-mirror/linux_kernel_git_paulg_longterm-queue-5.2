@@ -1,4 +1,4 @@
-From 57d38f26d81e4275748b69372f31df545dcd9b71 Mon Sep 17 00:00:00 2001
+From 90c000694512e0baa4f494b1c1d318cb544c6850 Mon Sep 17 00:00:00 2001
 From: Nicolas Pitre <nico@fluxnic.net>
 Date: Sat, 2 May 2020 11:01:07 -0400
 Subject: [PATCH] vt: fix unicode console freeing with a common interface
@@ -21,9 +21,10 @@ Cc: <stable@vger.kernel.org>
 Reviewed-by: Sam Ravnborg <sam@ravnborg.org>
 Link: https://lore.kernel.org/r/nycvar.YSQ.7.76.2005021043110.2671@knanqh.ubzr
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index e5ffed795e4c..48a8199f7845 100644
+index a54135f6861c..95202c1c9a10 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
 @@ -365,9 +365,14 @@ static struct uni_screen *vc_uniscr_alloc(unsigned int cols, unsigned int rows)

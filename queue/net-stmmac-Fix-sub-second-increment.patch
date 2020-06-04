@@ -1,4 +1,4 @@
-From 91a2559c1dc5b0f7e1256d42b1508935e8eabfbf Mon Sep 17 00:00:00 2001
+From d6e4f09ebcd8225aa9c2eec3241e644435093401 Mon Sep 17 00:00:00 2001
 From: Julien Beraud <julien.beraud@orolia.com>
 Date: Wed, 15 Apr 2020 14:24:32 +0200
 Subject: [PATCH] net: stmmac: Fix sub-second increment
@@ -41,12 +41,13 @@ v1->v2:
 
 Signed-off-by: Julien Beraud <julien.beraud@orolia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_hwtstamp.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_hwtstamp.c
-index fcf080243a0f..d291612eeafb 100644
+index 020159622559..e5d9007c8090 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_hwtstamp.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_hwtstamp.c
-@@ -27,12 +27,16 @@ static void config_sub_second_increment(void __iomem *ioaddr,
+@@ -26,12 +26,16 @@ static void config_sub_second_increment(void __iomem *ioaddr,
  	unsigned long data;
  	u32 reg_value;
  

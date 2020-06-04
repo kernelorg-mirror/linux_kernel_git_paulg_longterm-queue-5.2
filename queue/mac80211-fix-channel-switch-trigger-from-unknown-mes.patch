@@ -1,4 +1,4 @@
-From 93e2d04a1888668183f3fb48666e90b9b31d29e6 Mon Sep 17 00:00:00 2001
+From 148c4b611f369f52ece3819bb995aead90eadaea Mon Sep 17 00:00:00 2001
 From: Tamizh chelvam <tamizhr@codeaurora.org>
 Date: Sat, 28 Mar 2020 19:23:24 +0530
 Subject: [PATCH] mac80211: fix channel switch trigger from unknown mesh peer
@@ -15,12 +15,13 @@ for channel switch.
 Signed-off-by: Tamizh chelvam <tamizhr@codeaurora.org>
 Link: https://lore.kernel.org/r/1585403604-29274-1-git-send-email-tamizhr@codeaurora.org
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/mesh.c b/net/mac80211/mesh.c
-index d09b3c789314..36978a0e5000 100644
+index 2e7fa743c892..13ec12d64428 100644
 --- a/net/mac80211/mesh.c
 +++ b/net/mac80211/mesh.c
-@@ -1257,15 +1257,15 @@ static void ieee80211_mesh_rx_bcn_presp(struct ieee80211_sub_if_data *sdata,
+@@ -1195,15 +1195,15 @@ static void ieee80211_mesh_rx_bcn_presp(struct ieee80211_sub_if_data *sdata,
  		    sdata->u.mesh.mshcfg.rssi_threshold < rx_status->signal)
  			mesh_neighbour_update(sdata, mgmt->sa, &elems,
  					      rx_status);
@@ -40,7 +41,7 @@ index d09b3c789314..36978a0e5000 100644
  }
  
  int ieee80211_mesh_finish_csa(struct ieee80211_sub_if_data *sdata)
-@@ -1373,6 +1373,9 @@ static void mesh_rx_csa_frame(struct ieee80211_sub_if_data *sdata,
+@@ -1311,6 +1311,9 @@ static void mesh_rx_csa_frame(struct ieee80211_sub_if_data *sdata,
  	ieee802_11_parse_elems(pos, len - baselen, true, &elems,
  			       mgmt->bssid, NULL);
  

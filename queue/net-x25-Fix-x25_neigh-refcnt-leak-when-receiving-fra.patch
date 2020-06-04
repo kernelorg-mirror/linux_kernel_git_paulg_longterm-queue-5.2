@@ -1,4 +1,4 @@
-From f35d12971b4d814cdb2f659d76b42f0c545270b6 Mon Sep 17 00:00:00 2001
+From 187073329deca8e1bb0596298e2a944074515552 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Thu, 23 Apr 2020 13:13:03 +0800
 Subject: [PATCH] net/x25: Fix x25_neigh refcnt leak when receiving frame
@@ -24,9 +24,10 @@ Fixes: cb101ed2c3c7 ("x25: Handle undersized/fragmented skbs")
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/x25/x25_dev.c b/net/x25/x25_dev.c
-index 00e782335cb0..25bf72ee6cad 100644
+index 5c111bc3c8ea..48b0f02592fe 100644
 --- a/net/x25/x25_dev.c
 +++ b/net/x25/x25_dev.c
 @@ -115,8 +115,10 @@ int x25_lapb_receive_frame(struct sk_buff *skb, struct net_device *dev,

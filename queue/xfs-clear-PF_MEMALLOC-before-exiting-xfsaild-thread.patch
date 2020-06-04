@@ -1,4 +1,4 @@
-From 10a98cb16d80be3595fdb165fad898bb28b8b6d2 Mon Sep 17 00:00:00 2001
+From 702354682ad07295473716c6a5d000537c90900e Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Tue, 10 Mar 2020 08:57:27 -0700
 Subject: [PATCH] xfs: clear PF_MEMALLOC before exiting xfsaild thread
@@ -67,12 +67,13 @@ Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_trans_ail.c b/fs/xfs/xfs_trans_ail.c
-index 58d4ef1b4c05..2ef0dfbfb303 100644
+index d3a4e89bf4a0..66f167aefd94 100644
 --- a/fs/xfs/xfs_trans_ail.c
 +++ b/fs/xfs/xfs_trans_ail.c
-@@ -530,8 +530,9 @@ xfsaild(
+@@ -520,8 +520,9 @@ xfsaild(
  {
  	struct xfs_ail	*ailp = data;
  	long		tout = 0;	/* milliseconds */
@@ -83,7 +84,7 @@ index 58d4ef1b4c05..2ef0dfbfb303 100644
  	set_freezable();
  
  	while (1) {
-@@ -602,6 +603,7 @@ xfsaild(
+@@ -592,6 +593,7 @@ xfsaild(
  		tout = xfsaild_push(ailp);
  	}
  

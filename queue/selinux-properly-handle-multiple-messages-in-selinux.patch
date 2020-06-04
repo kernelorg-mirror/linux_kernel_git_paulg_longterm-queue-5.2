@@ -1,4 +1,4 @@
-From fb73974172ffaaf57a7c42f35424d9aece1a5af6 Mon Sep 17 00:00:00 2001
+From 275eea8f8df5eddbe72e56d132f51e81e97cdc05 Mon Sep 17 00:00:00 2001
 From: Paul Moore <paul@paul-moore.com>
 Date: Tue, 28 Apr 2020 09:59:02 -0400
 Subject: [PATCH] selinux: properly handle multiple messages in
@@ -15,12 +15,13 @@ Cc: stable@vger.kernel.org
 Reported-by: Dmitry Vyukov <dvyukov@google.com>
 Reviewed-by: Stephen Smalley <stephen.smalley.work@gmail.com>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/hooks.c b/security/selinux/hooks.c
-index b8e09aedbc56..487d4df0e37c 100644
+index 6e47fa3a4f2e..3cdc5a22004a 100644
 --- a/security/selinux/hooks.c
 +++ b/security/selinux/hooks.c
-@@ -5842,40 +5842,60 @@ static unsigned int selinux_ipv6_postroute(void *priv,
+@@ -5801,40 +5801,60 @@ static unsigned int selinux_ipv6_postroute(void *priv,
  
  static int selinux_netlink_send(struct sock *sk, struct sk_buff *skb)
  {

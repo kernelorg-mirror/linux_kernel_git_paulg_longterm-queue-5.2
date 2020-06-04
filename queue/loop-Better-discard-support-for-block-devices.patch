@@ -1,4 +1,4 @@
-From c52abf563049e787c1341cdf15c7dbe1bfbc951b Mon Sep 17 00:00:00 2001
+From 1b519abbd6f998dd3d7dd5c931193914ae1a31a2 Mon Sep 17 00:00:00 2001
 From: Evan Green <evgreen@chromium.org>
 Date: Fri, 3 Apr 2020 16:43:04 +0200
 Subject: [PATCH] loop: Better discard support for block devices
@@ -29,12 +29,13 @@ Reviewed-by: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Signed-off-by: Andrzej Pietrasiewicz <andrzej.p@collabora.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/loop.c b/drivers/block/loop.c
-index 04cbe951862d..da693e6a834e 100644
+index 76ce623c6326..db9b71cc9aad 100644
 --- a/drivers/block/loop.c
 +++ b/drivers/block/loop.c
-@@ -429,11 +429,12 @@ static int lo_fallocate(struct loop_device *lo, struct request *rq, loff_t pos,
+@@ -435,11 +435,12 @@ static int lo_fallocate(struct loop_device *lo, struct request *rq, loff_t pos,
  	 * information.
  	 */
  	struct file *file = lo->lo_backing_file;
@@ -48,7 +49,7 @@ index 04cbe951862d..da693e6a834e 100644
  		ret = -EOPNOTSUPP;
  		goto out;
  	}
-@@ -868,27 +869,46 @@ static void loop_config_discard(struct loop_device *lo)
+@@ -872,27 +873,46 @@ static void loop_config_discard(struct loop_device *lo)
  	struct request_queue *q = lo->lo_queue;
  
  	/*

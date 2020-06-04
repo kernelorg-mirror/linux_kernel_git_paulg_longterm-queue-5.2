@@ -1,4 +1,4 @@
-From 3dc4db3662366306e54ddcbda4804acb1258e4ba Mon Sep 17 00:00:00 2001
+From 67a0fb45f2db1c5536fa551f49c61490eac72f55 Mon Sep 17 00:00:00 2001
 From: Kazuhiro Fujita <kazuhiro.fujita.jg@renesas.com>
 Date: Fri, 27 Mar 2020 18:17:28 +0000
 Subject: [PATCH] serial: sh-sci: Make sure status register SCxSR is read in
@@ -22,12 +22,13 @@ Signed-off-by: Lad Prabhakar <prabhakar.mahadev-lad.rj@bp.renesas.com>
 Tested-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Link: https://lore.kernel.org/r/1585333048-31828-1-git-send-email-kazuhiro.fujita.jg@renesas.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/sh-sci.c b/drivers/tty/serial/sh-sci.c
-index c073aa7001c4..e1179e74a2b8 100644
+index d29128b34c18..ab92562d4ea8 100644
 --- a/drivers/tty/serial/sh-sci.c
 +++ b/drivers/tty/serial/sh-sci.c
-@@ -870,9 +870,16 @@ static void sci_receive_chars(struct uart_port *port)
+@@ -873,9 +873,16 @@ static void sci_receive_chars(struct uart_port *port)
  				tty_insert_flip_char(tport, c, TTY_NORMAL);
  		} else {
  			for (i = 0; i < count; i++) {

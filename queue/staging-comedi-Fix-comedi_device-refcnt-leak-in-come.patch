@@ -1,4 +1,4 @@
-From 332e0e17ad49e084b7db670ef43b5eb59abd9e34 Mon Sep 17 00:00:00 2001
+From 8b03c4762d5e57212aec91cd081d705084c29abb Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Mon, 20 Apr 2020 13:44:16 +0800
 Subject: [PATCH] staging: comedi: Fix comedi_device refcnt leak in comedi_open
@@ -25,12 +25,13 @@ Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Ian Abbott <abbotti@mev.co.uk>
 Link: https://lore.kernel.org/r/1587361459-83622-1-git-send-email-xiyuyang19@fudan.edu.cn
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/comedi/comedi_fops.c b/drivers/staging/comedi/comedi_fops.c
-index 08d1bbbebf2d..e84b4fb493d6 100644
+index f6d1287c7b83..549eac18d0aa 100644
 --- a/drivers/staging/comedi/comedi_fops.c
 +++ b/drivers/staging/comedi/comedi_fops.c
-@@ -2725,8 +2725,10 @@ static int comedi_open(struct inode *inode, struct file *file)
+@@ -2712,8 +2712,10 @@ static int comedi_open(struct inode *inode, struct file *file)
  	}
  
  	cfp = kzalloc(sizeof(*cfp), GFP_KERNEL);

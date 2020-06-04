@@ -1,4 +1,4 @@
-From 46b2c32df7a462d0e64b68c513e5c4c1b2a399a7 Mon Sep 17 00:00:00 2001
+From d30b171e3d2e8cacda20e543ca30c50445424b16 Mon Sep 17 00:00:00 2001
 From: Abhinav Ratna <abhinav.ratna@broadcom.com>
 Date: Tue, 20 Aug 2019 10:09:45 +0530
 Subject: [PATCH] PCI: Add ACS quirk for iProc PAXB
@@ -15,12 +15,13 @@ Signed-off-by: Abhinav Ratna <abhinav.ratna@broadcom.com>
 Signed-off-by: Srinath Mannam <srinath.mannam@broadcom.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Acked-by: Scott Branden <scott.branden@broadcom.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 208aacf39329..2edbce35e8c5 100644
+index 60d7ee42ec91..0186e888b5fd 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4466,6 +4466,19 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4562,6 +4562,19 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
  	return acs_flags ? 0 : 1;
  }
  
@@ -40,7 +41,7 @@ index 208aacf39329..2edbce35e8c5 100644
  static const struct pci_dev_acs_enabled {
  	u16 vendor;
  	u16 device;
-@@ -4559,6 +4572,7 @@ static const struct pci_dev_acs_enabled {
+@@ -4655,6 +4668,7 @@ static const struct pci_dev_acs_enabled {
  	{ PCI_VENDOR_ID_AMPERE, 0xE00A, pci_quirk_xgene_acs },
  	{ PCI_VENDOR_ID_AMPERE, 0xE00B, pci_quirk_xgene_acs },
  	{ PCI_VENDOR_ID_AMPERE, 0xE00C, pci_quirk_xgene_acs },

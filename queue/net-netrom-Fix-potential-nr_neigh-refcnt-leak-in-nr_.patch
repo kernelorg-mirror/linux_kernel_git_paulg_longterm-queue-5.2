@@ -1,4 +1,4 @@
-From d03f228470a8c0a22b774d1f8d47071e0de4f6dd Mon Sep 17 00:00:00 2001
+From b8fa46284c4ffa7481d7aba2ea5eff76c867e1dc Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Wed, 15 Apr 2020 16:36:19 +0800
 Subject: [PATCH] net: netrom: Fix potential nr_neigh refcnt leak in
@@ -23,9 +23,10 @@ returns.
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netrom/nr_route.c b/net/netrom/nr_route.c
-index 79f12d8c7b86..0891ee02ca4f 100644
+index d41335bad1f8..89cd9de21594 100644
 --- a/net/netrom/nr_route.c
 +++ b/net/netrom/nr_route.c
 @@ -208,6 +208,7 @@ static int __must_check nr_add_node(ax25_address *nr, const char *mnemonic,

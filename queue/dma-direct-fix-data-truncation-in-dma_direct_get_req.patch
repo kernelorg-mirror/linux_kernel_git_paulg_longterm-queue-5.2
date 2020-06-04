@@ -1,4 +1,4 @@
-From cdcda0d1f8f4ab84efe7cd9921c98364398aefd7 Mon Sep 17 00:00:00 2001
+From 5a514fe362803f70a04d0bd092a6872a9a49460f Mon Sep 17 00:00:00 2001
 From: Kishon Vijay Abraham I <kishon@ti.com>
 Date: Mon, 6 Apr 2020 10:58:36 +0530
 Subject: [PATCH] dma-direct: fix data truncation in
@@ -16,12 +16,13 @@ in order to prevent overflow of intermediate value while evaluating
 
 Signed-off-by: Kishon Vijay Abraham I <kishon@ti.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/dma/direct.c b/kernel/dma/direct.c
-index a8560052a915..8f4bbdaf965e 100644
+index 8552edfe81fb..bebc5ee62cbb 100644
 --- a/kernel/dma/direct.c
 +++ b/kernel/dma/direct.c
-@@ -39,7 +39,8 @@ static inline struct page *dma_direct_to_page(struct device *dev,
+@@ -53,7 +53,8 @@ static inline dma_addr_t phys_to_dma_direct(struct device *dev,
  
  u64 dma_direct_get_required_mask(struct device *dev)
  {

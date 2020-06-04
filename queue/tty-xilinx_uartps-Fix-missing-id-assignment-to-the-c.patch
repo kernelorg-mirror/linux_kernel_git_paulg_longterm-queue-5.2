@@ -1,4 +1,4 @@
-From 2ae11c46d5fdc46cb396e35911c713d271056d35 Mon Sep 17 00:00:00 2001
+From a7684beacbf0eb92534fd24a815653f4017de005 Mon Sep 17 00:00:00 2001
 From: Shubhrajyoti Datta <shubhrajyoti.datta@xilinx.com>
 Date: Mon, 4 May 2020 16:27:28 +0200
 Subject: [PATCH] tty: xilinx_uartps: Fix missing id assignment to the console
@@ -20,12 +20,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Michal Simek <michal.simek@xilinx.com>
 Link: https://lore.kernel.org/r/ed3111533ef5bd342ee5ec504812240b870f0853.1588602446.git.michal.simek@xilinx.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index ac137b6a1dc1..35e9e8faf8de 100644
+index f0e9ff4a2a41..053b03c1b210 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -1459,6 +1459,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1441,6 +1441,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  		cdns_uart_uart_driver.nr = CDNS_UART_NR_PORTS;
  #ifdef CONFIG_SERIAL_XILINX_PS_UART_CONSOLE
  		cdns_uart_uart_driver.cons = &cdns_uart_console;

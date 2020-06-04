@@ -1,4 +1,4 @@
-From f367a62a7cad2447d835a9f14fc63997a9137246 Mon Sep 17 00:00:00 2001
+From e6b4cc77ab8839b8b1e370741d9033327c47e6ea Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Thu, 19 Mar 2020 17:10:16 +0200
 Subject: [PATCH] fanotify: merge duplicate events on parent and child
@@ -25,12 +25,13 @@ reported on parent will be merged with the event reported on the child.
 Link: https://lore.kernel.org/r/20200319151022.31456-9-amir73il@gmail.com
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/notify/fanotify/fanotify.c b/fs/notify/fanotify/fanotify.c
-index 6a202aaf941f..97d34b958761 100644
+index 14d0ac466459..f5d30573f4a9 100644
 --- a/fs/notify/fanotify/fanotify.c
 +++ b/fs/notify/fanotify/fanotify.c
-@@ -312,7 +312,12 @@ struct fanotify_event *fanotify_alloc_event(struct fsnotify_group *group,
+@@ -314,7 +314,12 @@ struct fanotify_event *fanotify_alloc_event(struct fsnotify_group *group,
  	if (!event)
  		goto out;
  init: __maybe_unused

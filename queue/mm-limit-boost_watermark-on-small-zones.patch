@@ -1,4 +1,4 @@
-From 14f69140ff9c92a0928547ceefb153a842e8492c Mon Sep 17 00:00:00 2001
+From a5e4af8c833d6569d0d9dc3665b93c3543259be6 Mon Sep 17 00:00:00 2001
 From: Henry Willard <henry.willard@oracle.com>
 Date: Thu, 7 May 2020 18:36:27 -0700
 Subject: [PATCH] mm: limit boost_watermark on small zones
@@ -55,12 +55,13 @@ Cc: Vlastimil Babka <vbabka@suse.cz>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/1588294148-6586-1-git-send-email-henry.willard@oracle.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index f31eda080823..13cc653122b7 100644
+index 07a27e3746be..744af5f2dc06 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -2401,6 +2401,14 @@ static inline void boost_watermark(struct zone *zone)
+@@ -2290,6 +2290,14 @@ static inline void boost_watermark(struct zone *zone)
  
  	if (!watermark_boost_factor)
  		return;

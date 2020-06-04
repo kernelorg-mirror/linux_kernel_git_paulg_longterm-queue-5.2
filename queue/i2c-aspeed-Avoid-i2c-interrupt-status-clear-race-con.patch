@@ -1,4 +1,4 @@
-From c926c87b8e36dcc0ea5c2a0a0227ed4f32d0516a Mon Sep 17 00:00:00 2001
+From a1b0b0ccc9007e7cd8eaa1138dbc4b837659fdcb Mon Sep 17 00:00:00 2001
 From: ryan_chen <ryan_chen@aspeedtech.com>
 Date: Wed, 29 Apr 2020 11:37:37 +0800
 Subject: [PATCH] i2c: aspeed: Avoid i2c interrupt status clear race condition.
@@ -15,9 +15,10 @@ Signed-off-by: ryan_chen <ryan_chen@aspeedtech.com>
 Acked-by: Benjamin Herrenschmidt <benh@kernel.crashing.org>
 [wsa: added Fixes tag]
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-aspeed.c b/drivers/i2c/busses/i2c-aspeed.c
-index 07c1993274c5..f51702d86a90 100644
+index 7b098ff5f5dd..dad6e432de89 100644
 --- a/drivers/i2c/busses/i2c-aspeed.c
 +++ b/drivers/i2c/busses/i2c-aspeed.c
 @@ -603,6 +603,7 @@ static irqreturn_t aspeed_i2c_bus_irq(int irq, void *dev_id)

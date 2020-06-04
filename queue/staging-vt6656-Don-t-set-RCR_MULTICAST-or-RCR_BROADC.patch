@@ -1,4 +1,4 @@
-From 0f8240bfc070033a4823b19883efd3d38c7735cc Mon Sep 17 00:00:00 2001
+From da3264a52d495e6269e23a902c9ae90d5b6295f8 Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Sat, 18 Apr 2020 17:24:50 +0100
 Subject: [PATCH] staging: vt6656: Don't set RCR_MULTICAST or RCR_BROADCAST by
@@ -16,12 +16,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/2c24c33d-68c4-f343-bd62-105422418eac@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/main_usb.c b/drivers/staging/vt6656/main_usb.c
-index 8e7269c87ea9..c9c9adf48115 100644
+index be0f82f664cd..4f6fb271e9b8 100644
 --- a/drivers/staging/vt6656/main_usb.c
 +++ b/drivers/staging/vt6656/main_usb.c
-@@ -809,15 +809,11 @@ static void vnt_configure(struct ieee80211_hw *hw,
+@@ -780,15 +780,11 @@ static void vnt_configure(struct ieee80211_hw *hw,
  {
  	struct vnt_private *priv = hw->priv;
  	u8 rx_mode = 0;

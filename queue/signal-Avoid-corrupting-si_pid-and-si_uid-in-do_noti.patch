@@ -1,4 +1,4 @@
-From 61e713bdca3678e84815f2427f7a063fc353a1fc Mon Sep 17 00:00:00 2001
+From 7d25cb2003ae5ac8a066ba1d63e3ad70916b9bfd Mon Sep 17 00:00:00 2001
 From: "Eric W. Biederman" <ebiederm@xmission.com>
 Date: Mon, 20 Apr 2020 11:41:50 -0500
 Subject: [PATCH] signal: Avoid corrupting si_pid and si_uid in
@@ -155,12 +155,13 @@ Reported-by: Christof Meerwald <cmeerw@cmeerw.org>
 Acked-by: Oleg Nesterov <oleg@redhat.com>
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Signed-off-by: "Eric W. Biederman" <ebiederm@xmission.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/signal.c b/kernel/signal.c
-index e58a6c619824..7938c60e11dd 100644
+index 8d843001b306..32874a4c018a 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
-@@ -1993,8 +1993,12 @@ bool do_notify_parent(struct task_struct *tsk, int sig)
+@@ -1943,8 +1943,12 @@ bool do_notify_parent(struct task_struct *tsk, int sig)
  		if (psig->action[SIGCHLD-1].sa.sa_handler == SIG_IGN)
  			sig = 0;
  	}

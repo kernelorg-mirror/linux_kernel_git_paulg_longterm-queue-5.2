@@ -1,4 +1,4 @@
-From aa7812737f2877e192d57626cbe8825cc7cf6de9 Mon Sep 17 00:00:00 2001
+From 5b3c1ecbdaa55d9670f5e543946364c3f48280eb Mon Sep 17 00:00:00 2001
 From: Sebastian Reichel <sebastian.reichel@collabora.com>
 Date: Tue, 14 Apr 2020 20:11:40 +0200
 Subject: [PATCH] ASoC: sgtl5000: Fix VAG power-on handling
@@ -19,12 +19,13 @@ Signed-off-by: Sebastian Reichel <sebastian.reichel@collabora.com>
 Reviewed-by: Fabio Estevam <festivem@gmail.com>
 Link: https://lore.kernel.org/r/20200414181140.145825-1-sebastian.reichel@collabora.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/codecs/sgtl5000.c b/sound/soc/codecs/sgtl5000.c
-index d5130193b4a2..e8a8bf7b4ffe 100644
+index 2208ca8ec37e..c58ad2a13e4e 100644
 --- a/sound/soc/codecs/sgtl5000.c
 +++ b/sound/soc/codecs/sgtl5000.c
-@@ -1653,6 +1653,40 @@ static int sgtl5000_i2c_probe(struct i2c_client *client,
+@@ -1644,6 +1644,40 @@ static int sgtl5000_i2c_probe(struct i2c_client *client,
  		dev_err(&client->dev,
  			"Error %d initializing CHIP_CLK_CTRL\n", ret);
  
@@ -66,7 +67,7 @@ index d5130193b4a2..e8a8bf7b4ffe 100644
  	ana_pwr = SGTL5000_ANA_POWER_DEFAULT;
  	if (sgtl5000->num_supplies <= VDDD) {
 diff --git a/sound/soc/codecs/sgtl5000.h b/sound/soc/codecs/sgtl5000.h
-index a4bf4bca95bf..56ec5863f250 100644
+index 18cae08bbd3a..066517e352a7 100644
 --- a/sound/soc/codecs/sgtl5000.h
 +++ b/sound/soc/codecs/sgtl5000.h
 @@ -233,6 +233,7 @@

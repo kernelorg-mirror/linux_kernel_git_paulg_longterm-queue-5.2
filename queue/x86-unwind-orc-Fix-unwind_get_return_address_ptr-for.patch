@@ -1,4 +1,4 @@
-From 187b96db5ca79423618dfa29a05c438c34f9e1f0 Mon Sep 17 00:00:00 2001
+From ec7e732f6a5a129d72cfab0bf5f7c7a94c93ec15 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Fri, 22 May 2020 08:54:35 -0500
 Subject: [PATCH] x86/unwind/orc: Fix unwind_get_return_address_ptr() for
@@ -39,12 +39,13 @@ Reported-by: Tetsuo Handa <penguin-kernel@i-love.sakura.ne.jp>
 Signed-off-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200522135435.vbxs7umku5pyrdbk@treble
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index fa79e4227d3d..7f969b2d240f 100644
+index 647e6af0883d..aa0f39dc8129 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -320,12 +320,19 @@ EXPORT_SYMBOL_GPL(unwind_get_return_address);
+@@ -311,12 +311,19 @@ EXPORT_SYMBOL_GPL(unwind_get_return_address);
  
  unsigned long *unwind_get_return_address_ptr(struct unwind_state *state)
  {

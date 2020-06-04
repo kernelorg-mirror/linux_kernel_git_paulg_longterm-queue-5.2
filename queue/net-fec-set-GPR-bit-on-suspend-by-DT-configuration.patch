@@ -1,4 +1,4 @@
-From da722186f6549d752ea5b5fbc18111833c81a133 Mon Sep 17 00:00:00 2001
+From 5459d6dfa740f8bca397fcfbe9bd96e16ed4bb21 Mon Sep 17 00:00:00 2001
 From: Martin Fuzzey <martin.fuzzey@flowbird.group>
 Date: Thu, 2 Apr 2020 15:51:27 +0200
 Subject: [PATCH] net: fec: set GPR bit on suspend by DT configuration.
@@ -24,9 +24,10 @@ and adding the offset and bit information to the driver.
 Signed-off-by: Martin Fuzzey <martin.fuzzey@flowbird.group>
 Signed-off-by: Fugang Duan <fugang.duan@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fec.h b/drivers/net/ethernet/freescale/fec.h
-index bd898f5b4da5..e74dd1f86bba 100644
+index f79e57f735b3..d89568f810bc 100644
 --- a/drivers/net/ethernet/freescale/fec.h
 +++ b/drivers/net/ethernet/freescale/fec.h
 @@ -488,6 +488,12 @@ struct fec_enet_priv_rx_q {
@@ -51,7 +52,7 @@ index bd898f5b4da5..e74dd1f86bba 100644
  	unsigned int tx_align;
  	unsigned int rx_align;
 diff --git a/drivers/net/ethernet/freescale/fec_main.c b/drivers/net/ethernet/freescale/fec_main.c
-index c1c267b61647..dc6f8763a5d4 100644
+index afadf6f915dd..6c3caec5f4e3 100644
 --- a/drivers/net/ethernet/freescale/fec_main.c
 +++ b/drivers/net/ethernet/freescale/fec_main.c
 @@ -62,6 +62,8 @@
@@ -167,7 +168,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  	}, {
  		/* sentinel */
  	}
-@@ -1092,11 +1130,28 @@ fec_restart(struct net_device *ndev)
+@@ -1089,11 +1127,28 @@ fec_restart(struct net_device *ndev)
  
  }
  
@@ -197,7 +198,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  	u32 rmii_mode = readl(fep->hwp + FEC_R_CNTRL) & (1 << 8);
  	u32 val;
  
-@@ -1125,9 +1180,7 @@ fec_stop(struct net_device *ndev)
+@@ -1122,9 +1177,7 @@ fec_stop(struct net_device *ndev)
  		val = readl(fep->hwp + FEC_ECNTRL);
  		val |= (FEC_ECR_MAGICEN | FEC_ECR_SLEEP);
  		writel(val, fep->hwp + FEC_ECNTRL);
@@ -208,7 +209,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  	}
  	writel(fep->phy_speed, fep->hwp + FEC_MII_SPEED);
  
-@@ -3398,6 +3451,37 @@ static int fec_enet_get_irq_cnt(struct platform_device *pdev)
+@@ -3341,6 +3394,37 @@ static int fec_enet_get_irq_cnt(struct platform_device *pdev)
  	return irq_cnt;
  }
  
@@ -246,7 +247,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  static int
  fec_probe(struct platform_device *pdev)
  {
-@@ -3413,6 +3497,7 @@ fec_probe(struct platform_device *pdev)
+@@ -3356,6 +3440,7 @@ fec_probe(struct platform_device *pdev)
  	int num_rx_qs;
  	char irq_name[8];
  	int irq_cnt;
@@ -254,7 +255,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  
  	fec_enet_get_queue_num(pdev, &num_tx_qs, &num_rx_qs);
  
-@@ -3430,7 +3515,9 @@ fec_probe(struct platform_device *pdev)
+@@ -3373,7 +3458,9 @@ fec_probe(struct platform_device *pdev)
  	of_id = of_match_device(fec_dt_ids, &pdev->dev);
  	if (of_id)
  		pdev->id_entry = of_id->data;
@@ -265,7 +266,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  
  	fep->netdev = ndev;
  	fep->num_rx_queues = num_rx_qs;
-@@ -3464,6 +3551,10 @@ fec_probe(struct platform_device *pdev)
+@@ -3408,6 +3495,10 @@ fec_probe(struct platform_device *pdev)
  	if (of_get_property(np, "fsl,magic-packet", NULL))
  		fep->wol_flag |= FEC_WOL_HAS_MAGIC_PACKET;
  
@@ -276,7 +277,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  	phy_node = of_parse_phandle(np, "phy-handle", 0);
  	if (!phy_node && of_phy_is_fixed_link(np)) {
  		ret = of_phy_register_fixed_link(np);
-@@ -3632,6 +3723,7 @@ fec_probe(struct platform_device *pdev)
+@@ -3577,6 +3668,7 @@ fec_probe(struct platform_device *pdev)
  	if (of_phy_is_fixed_link(np))
  		of_phy_deregister_fixed_link(np);
  	of_node_put(phy_node);
@@ -284,7 +285,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  failed_phy:
  	dev_id--;
  failed_ioremap:
-@@ -3709,7 +3801,6 @@ static int __maybe_unused fec_resume(struct device *dev)
+@@ -3654,7 +3746,6 @@ static int __maybe_unused fec_resume(struct device *dev)
  {
  	struct net_device *ndev = dev_get_drvdata(dev);
  	struct fec_enet_private *fep = netdev_priv(ndev);
@@ -292,7 +293,7 @@ index c1c267b61647..dc6f8763a5d4 100644
  	int ret;
  	int val;
  
-@@ -3727,8 +3818,8 @@ static int __maybe_unused fec_resume(struct device *dev)
+@@ -3672,8 +3763,8 @@ static int __maybe_unused fec_resume(struct device *dev)
  			goto failed_clk;
  		}
  		if (fep->wol_flag & FEC_WOL_FLAG_ENABLE) {

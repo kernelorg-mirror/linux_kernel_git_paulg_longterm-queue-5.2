@@ -1,4 +1,4 @@
-From 231f0b67c6fa0dd8a9d4507462ca4b32e8ddab26 Mon Sep 17 00:00:00 2001
+From 151897799c8825006762417ddee2990f11e994e5 Mon Sep 17 00:00:00 2001
 From: James Smart <jsmart2021@gmail.com>
 Date: Sun, 22 Mar 2020 11:12:57 -0700
 Subject: [PATCH] scsi: lpfc: Fix crash after handling a pci error
@@ -20,9 +20,10 @@ Signed-off-by: James Smart <jsmart2021@gmail.com>
 Signed-off-by: Dick Kennedy <dick.kennedy@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 [PG: fcp was renamed out of existence in upstream c00f62e6c546.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_sli.c b/drivers/scsi/lpfc/lpfc_sli.c
-index 2d47b2978f6d..ad1dfb6f4536 100644
+index 2d47b2978f6d..6e97d85c698d 100644
 --- a/drivers/scsi/lpfc/lpfc_sli.c
 +++ b/drivers/scsi/lpfc/lpfc_sli.c
 @@ -3994,6 +3994,11 @@ lpfc_sli_flush_fcp_rings(struct lpfc_hba *phba)

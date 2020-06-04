@@ -1,4 +1,4 @@
-From 5fe56de799ad03e92d794c7936bf363922b571df Mon Sep 17 00:00:00 2001
+From 9c77dba2daff31082cd053cd3c82c0768b153390 Mon Sep 17 00:00:00 2001
 From: John Garry <john.garry@huawei.com>
 Date: Thu, 16 Apr 2020 19:18:51 +0800
 Subject: [PATCH] blk-mq: Put driver tag in blk_mq_dispatch_rq_list() when no
@@ -15,12 +15,13 @@ Fix by putting the driver tag for that request.
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index 8e56884fd2e9..a7785df2c944 100644
+index 94e04f269769..563d0c413835 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -1222,8 +1222,10 @@ bool blk_mq_dispatch_rq_list(struct request_queue *q, struct list_head *list,
+@@ -1224,8 +1224,10 @@ bool blk_mq_dispatch_rq_list(struct request_queue *q, struct list_head *list,
  		rq = list_first_entry(list, struct request, queuelist);
  
  		hctx = rq->mq_hctx;

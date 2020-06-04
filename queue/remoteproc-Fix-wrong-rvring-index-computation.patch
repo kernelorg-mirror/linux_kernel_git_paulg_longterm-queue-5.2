@@ -1,4 +1,4 @@
-From 00a0eec59ddbb1ce966b19097d8a8d2f777e726a Mon Sep 17 00:00:00 2001
+From a2e82efaef5d1ccd93cb35d4b988a47170a79e79 Mon Sep 17 00:00:00 2001
 From: Clement Leger <cleger@kalray.eu>
 Date: Fri, 4 Oct 2019 09:37:36 +0200
 Subject: [PATCH] remoteproc: Fix wrong rvring index computation
@@ -13,12 +13,13 @@ indices in the resource table.
 Signed-off-by: Clement Leger <cleger@kalray.eu>
 Link: https://lore.kernel.org/r/20191004073736.8327-1-cleger@kalray.eu
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/remoteproc_core.c b/drivers/remoteproc/remoteproc_core.c
-index c5689be3ebe2..307df98347ba 100644
+index 958b7c445255..6b9f80b67bb9 100644
 --- a/drivers/remoteproc/remoteproc_core.c
 +++ b/drivers/remoteproc/remoteproc_core.c
-@@ -399,7 +399,7 @@ rproc_parse_vring(struct rproc_vdev *rvdev, struct fw_rsc_vdev *rsc, int i)
+@@ -400,7 +400,7 @@ rproc_parse_vring(struct rproc_vdev *rvdev, struct fw_rsc_vdev *rsc, int i)
  void rproc_free_vring(struct rproc_vring *rvring)
  {
  	struct rproc *rproc = rvring->rvdev->rproc;

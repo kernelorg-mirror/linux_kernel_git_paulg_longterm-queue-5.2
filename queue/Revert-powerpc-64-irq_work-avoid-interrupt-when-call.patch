@@ -1,4 +1,4 @@
-From abc3fce76adbdfa8f87272c784b388cd20b46049 Mon Sep 17 00:00:00 2001
+From d8c06a7d00bf2b393eefd74ec2e6874c602b32b8 Mon Sep 17 00:00:00 2001
 From: Nicholas Piggin <npiggin@gmail.com>
 Date: Thu, 2 Apr 2020 22:04:01 +1000
 Subject: [PATCH] Revert "powerpc/64: irq_work avoid interrupt when called with
@@ -29,9 +29,10 @@ Fixes: ebb37cf3ffd3 ("powerpc/64: irq_work avoid interrupt when called with hard
 Signed-off-by: Nicholas Piggin <npiggin@gmail.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200402120401.1115883-1-npiggin@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/time.c b/arch/powerpc/kernel/time.c
-index 2d9d3a3c61d6..6fcae436ae51 100644
+index 11301a1187f3..0e0a2227af7d 100644
 --- a/arch/powerpc/kernel/time.c
 +++ b/arch/powerpc/kernel/time.c
 @@ -522,35 +522,6 @@ static inline void clear_irq_work_pending(void)

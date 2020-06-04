@@ -1,4 +1,4 @@
-From a53c102872ad6e34e1518e25899dc9498c27f8b1 Mon Sep 17 00:00:00 2001
+From 139b440c47b5a26c17d7e4d5cc22df1a15497de8 Mon Sep 17 00:00:00 2001
 From: David Ahern <dsahern@gmail.com>
 Date: Tue, 21 Apr 2020 17:48:27 -0600
 Subject: [PATCH] vrf: Fix IPv6 with qdisc and xfrm
@@ -14,9 +14,10 @@ rather than ip6_route_output.
 Fixes: 35402e313663 ("net: Add IPv6 support to VRF device")
 Signed-off-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/vrf.c b/drivers/net/vrf.c
-index 6f5d03b7d9c0..56f8aab46f89 100644
+index 1a22165afb39..3178dbf86230 100644
 --- a/drivers/net/vrf.c
 +++ b/drivers/net/vrf.c
 @@ -188,8 +188,8 @@ static netdev_tx_t vrf_process_v6_outbound(struct sk_buff *skb,

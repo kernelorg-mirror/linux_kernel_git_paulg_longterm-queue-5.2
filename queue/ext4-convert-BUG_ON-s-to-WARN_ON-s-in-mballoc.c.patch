@@ -1,4 +1,4 @@
-From 907ea529fc4c3296701d2bfc8b831dd2a8121a34 Mon Sep 17 00:00:00 2001
+From d88b7238df4fbd6cee54a89c5a36a5c1ac57f4b3 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Mon, 13 Apr 2020 23:33:05 -0400
 Subject: [PATCH] ext4: convert BUG_ON's to WARN_ON's in mballoc.c
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/20200414035649.293164-1-tytso@mit.edu
 Google-Bug-Id: 34811296
 Google-Bug-Id: 34639169
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/mballoc.c b/fs/ext4/mballoc.c
-index 87c85be4c12e..30d5d97548c4 100644
+index 0b701b45886e..baf0cd18f17c 100644
 --- a/fs/ext4/mballoc.c
 +++ b/fs/ext4/mballoc.c
-@@ -1943,7 +1943,8 @@ void ext4_mb_complex_scan_group(struct ext4_allocation_context *ac,
+@@ -1936,7 +1936,8 @@ void ext4_mb_complex_scan_group(struct ext4_allocation_context *ac,
  	int free;
  
  	free = e4b->bd_info->bb_free;
@@ -31,7 +32,7 @@ index 87c85be4c12e..30d5d97548c4 100644
  
  	i = e4b->bd_info->bb_first_free;
  
-@@ -1966,7 +1967,8 @@ void ext4_mb_complex_scan_group(struct ext4_allocation_context *ac,
+@@ -1959,7 +1960,8 @@ void ext4_mb_complex_scan_group(struct ext4_allocation_context *ac,
  		}
  
  		mb_find_extent(e4b, i, ac->ac_g_ex.fe_len, &ex);

@@ -1,4 +1,4 @@
-From dfc2d2594e4a79204a3967585245f00644b8f838 Mon Sep 17 00:00:00 2001
+From bc498662abc8ea20c517db7e6239d82cc3e2bdf3 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Thu, 19 Mar 2020 17:10:15 +0200
 Subject: [PATCH] fsnotify: replace inode pointer with an object id
@@ -14,9 +14,10 @@ Replace it with an abstract id to do the same thing.
 Link: https://lore.kernel.org/r/20200319151022.31456-8-amir73il@gmail.com
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/notify/fanotify/fanotify.c b/fs/notify/fanotify/fanotify.c
-index 19ec7a4f4d50..6a202aaf941f 100644
+index 5778d1347b35..14d0ac466459 100644
 --- a/fs/notify/fanotify/fanotify.c
 +++ b/fs/notify/fanotify/fanotify.c
 @@ -26,7 +26,7 @@ static bool should_merge(struct fsnotify_event *old_fsn,
@@ -28,7 +29,7 @@ index 19ec7a4f4d50..6a202aaf941f 100644
  	    old->fh_type != new->fh_type || old->fh_len != new->fh_len)
  		return false;
  
-@@ -312,7 +312,7 @@ struct fanotify_event *fanotify_alloc_event(struct fsnotify_group *group,
+@@ -314,7 +314,7 @@ struct fanotify_event *fanotify_alloc_event(struct fsnotify_group *group,
  	if (!event)
  		goto out;
  init: __maybe_unused
@@ -38,7 +39,7 @@ index 19ec7a4f4d50..6a202aaf941f 100644
  	if (FAN_GROUP_FLAG(group, FAN_REPORT_TID))
  		event->pid = get_pid(task_pid(current));
 diff --git a/fs/notify/inotify/inotify_fsnotify.c b/fs/notify/inotify/inotify_fsnotify.c
-index 6bb98522bbfd..2ebc89047153 100644
+index d510223d302c..589dee962993 100644
 --- a/fs/notify/inotify/inotify_fsnotify.c
 +++ b/fs/notify/inotify/inotify_fsnotify.c
 @@ -39,7 +39,7 @@ static bool event_compare(struct fsnotify_event *old_fsn,
@@ -50,7 +51,7 @@ index 6bb98522bbfd..2ebc89047153 100644
  	    (old->name_len == new->name_len) &&
  	    (!old->name_len || !strcmp(old->name, new->name)))
  		return true;
-@@ -116,7 +116,7 @@ int inotify_handle_event(struct fsnotify_group *group,
+@@ -118,7 +118,7 @@ int inotify_handle_event(struct fsnotify_group *group,
  		mask &= ~IN_ISDIR;
  
  	fsn_event = &event->fse;
@@ -60,10 +61,10 @@ index 6bb98522bbfd..2ebc89047153 100644
  	event->wd = i_mark->wd;
  	event->sync_cookie = cookie;
 diff --git a/fs/notify/inotify/inotify_user.c b/fs/notify/inotify/inotify_user.c
-index 107537a543fd..81ffc8629fc4 100644
+index cce8de32779f..3f8af1631fbf 100644
 --- a/fs/notify/inotify/inotify_user.c
 +++ b/fs/notify/inotify/inotify_user.c
-@@ -635,7 +635,7 @@ static struct fsnotify_group *inotify_new_group(unsigned int max_events)
+@@ -628,7 +628,7 @@ static struct fsnotify_group *inotify_new_group(unsigned int max_events)
  		return ERR_PTR(-ENOMEM);
  	}
  	group->overflow_event = &oevent->fse;
@@ -73,10 +74,10 @@ index 107537a543fd..81ffc8629fc4 100644
  	oevent->wd = -1;
  	oevent->sync_cookie = 0;
 diff --git a/include/linux/fsnotify_backend.h b/include/linux/fsnotify_backend.h
-index 337c87cf34d6..c72cbea20ef7 100644
+index d4844cad2c2b..929255d4fdd5 100644
 --- a/include/linux/fsnotify_backend.h
 +++ b/include/linux/fsnotify_backend.h
-@@ -132,8 +132,7 @@ struct fsnotify_ops {
+@@ -133,8 +133,7 @@ struct fsnotify_ops {
   */
  struct fsnotify_event {
  	struct list_head list;
@@ -86,7 +87,7 @@ index 337c87cf34d6..c72cbea20ef7 100644
  };
  
  /*
-@@ -526,10 +525,10 @@ extern void fsnotify_finish_user_wait(struct fsnotify_iter_info *iter_info);
+@@ -499,10 +498,10 @@ extern void fsnotify_finish_user_wait(struct fsnotify_iter_info *iter_info);
  extern bool fsnotify_prepare_user_wait(struct fsnotify_iter_info *iter_info);
  
  static inline void fsnotify_init_event(struct fsnotify_event *event,

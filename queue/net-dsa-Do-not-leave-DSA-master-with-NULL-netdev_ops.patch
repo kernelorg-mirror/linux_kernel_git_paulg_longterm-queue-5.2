@@ -1,4 +1,4 @@
-From 050569fc8384c8056bacefcc246bcb2dfe574936 Mon Sep 17 00:00:00 2001
+From 90b3913b01921f196f3265adf3b6af1efb1dd247 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 4 May 2020 13:18:06 -0700
 Subject: [PATCH] net: dsa: Do not leave DSA master with NULL netdev_ops
@@ -21,12 +21,13 @@ Reported-by: Allen Pais <allen.pais@oracle.com>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Tested-by: Allen Pais <allen.pais@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/dsa/master.c b/net/dsa/master.c
-index b5c535af63a3..a621367c6e8c 100644
+index 4b52f8bac5e1..9f29a90cd66c 100644
 --- a/net/dsa/master.c
 +++ b/net/dsa/master.c
-@@ -289,7 +289,8 @@ static void dsa_master_ndo_teardown(struct net_device *dev)
+@@ -193,7 +193,8 @@ static void dsa_master_ndo_teardown(struct net_device *dev)
  {
  	struct dsa_port *cpu_dp = dev->dsa_ptr;
  

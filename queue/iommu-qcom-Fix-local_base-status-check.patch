@@ -1,4 +1,4 @@
-From b52649aee6243ea661905bdc5fbe28cc5f6dec76 Mon Sep 17 00:00:00 2001
+From 7ec2d818ee0bafb3b0e7539b7745ececd428b6a8 Mon Sep 17 00:00:00 2001
 From: Tang Bin <tangbin@cmss.chinamobile.com>
 Date: Sat, 18 Apr 2020 21:47:03 +0800
 Subject: [PATCH] iommu/qcom: Fix local_base status check
@@ -14,12 +14,13 @@ Signed-off-by: Tang Bin <tangbin@cmss.chinamobile.com>
 Reviewed-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Link: https://lore.kernel.org/r/20200418134703.1760-1-tangbin@cmss.chinamobile.com
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/qcom_iommu.c b/drivers/iommu/qcom_iommu.c
-index 0e2a96467767..5b3b270972f8 100644
+index 2424d97fc49e..ccd291b0b64b 100644
 --- a/drivers/iommu/qcom_iommu.c
 +++ b/drivers/iommu/qcom_iommu.c
-@@ -824,8 +824,11 @@ static int qcom_iommu_device_probe(struct platform_device *pdev)
+@@ -788,8 +788,11 @@ static int qcom_iommu_device_probe(struct platform_device *pdev)
  	qcom_iommu->dev = dev;
  
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);

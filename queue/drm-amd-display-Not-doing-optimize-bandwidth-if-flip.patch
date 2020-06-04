@@ -1,4 +1,4 @@
-From 9941b8129030c9202aaf39114477a0e58c0d6ffc Mon Sep 17 00:00:00 2001
+From cb47dca697455014fd28292704ff47042b46faa5 Mon Sep 17 00:00:00 2001
 From: Yongqiang Sun <yongqiang.sun@amd.com>
 Date: Mon, 9 Mar 2020 17:13:02 -0400
 Subject: [PATCH] drm/amd/display: Not doing optimize bandwidth if flip
@@ -21,12 +21,13 @@ Signed-off-by: Yongqiang Sun <yongqiang.sun@amd.com>
 Reviewed-by: Tony Cheng <Tony.Cheng@amd.com>
 Acked-by: Rodrigo Siqueira <Rodrigo.Siqueira@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc.c b/drivers/gpu/drm/amd/display/dc/core/dc.c
-index 2ffb22177df9..1a2c2e3dd6d2 100644
+index 300d00db9e14..26313c6c5d95 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc.c
-@@ -1360,6 +1360,26 @@ bool dc_commit_state(struct dc *dc, struct dc_state *context)
+@@ -1218,6 +1218,26 @@ bool dc_commit_state(struct dc *dc, struct dc_state *context)
  	return (result == DC_OK);
  }
  
@@ -53,7 +54,7 @@ index 2ffb22177df9..1a2c2e3dd6d2 100644
  bool dc_post_update_surfaces_to_stream(struct dc *dc)
  {
  	int i;
-@@ -1370,6 +1390,9 @@ bool dc_post_update_surfaces_to_stream(struct dc *dc)
+@@ -1228,6 +1248,9 @@ bool dc_post_update_surfaces_to_stream(struct dc *dc)
  
  	post_surface_trace(dc);
  

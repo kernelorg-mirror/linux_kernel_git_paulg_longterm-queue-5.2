@@ -1,4 +1,4 @@
-From 980d69276f3048af43a045be2925dacfb898a7be Mon Sep 17 00:00:00 2001
+From 7c82262a947347c6722cbd7e3ce258ec3c29cb28 Mon Sep 17 00:00:00 2001
 From: Tuong Lien <tuong.t.lien@dektech.com.au>
 Date: Mon, 4 May 2020 11:15:54 +0700
 Subject: [PATCH] tipc: fix partial topology connection closure
@@ -26,12 +26,13 @@ Acked-by: Jon Maloy <jmaloy@redhat.com>
 Acked-by: Ying Xue <ying.xue@windriver.com>
 Signed-off-by: Tuong Lien <tuong.t.lien@dektech.com.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tipc/topsrv.c b/net/tipc/topsrv.c
-index 3a12fc18239b..73dbed0c4b6b 100644
+index f345662890a6..c58b5782a3a6 100644
 --- a/net/tipc/topsrv.c
 +++ b/net/tipc/topsrv.c
-@@ -402,10 +402,11 @@ static int tipc_conn_rcv_from_sock(struct tipc_conn *con)
+@@ -401,10 +401,11 @@ static int tipc_conn_rcv_from_sock(struct tipc_conn *con)
  		read_lock_bh(&sk->sk_callback_lock);
  		ret = tipc_conn_rcv_sub(srv, con, &s);
  		read_unlock_bh(&sk->sk_callback_lock);

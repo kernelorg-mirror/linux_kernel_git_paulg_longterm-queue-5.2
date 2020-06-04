@@ -1,4 +1,4 @@
-From 11f5efc3ab66284f7aaacc926e9351d658e2577b Mon Sep 17 00:00:00 2001
+From 60af5ebacfb7ee83ca1c4a70ba6725f5da893cc3 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Wed, 6 May 2020 10:36:18 -0400
 Subject: [PATCH] tracing: Add a vmalloc_sync_mappings() for safe measure
@@ -30,12 +30,13 @@ Fixes: 737223fbca3b1 ("tracing: Consolidate buffer allocation code")
 Reported-by: "Tzvetomir Stoyanov (VMware)" <tz.stoyanov@gmail.com>
 Suggested-by: Joerg Roedel <jroedel@suse.de>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/trace.c b/kernel/trace/trace.c
-index 8d2b98812625..9ed6d92768af 100644
+index 90e05a8abc69..c4c3daeba5c0 100644
 --- a/kernel/trace/trace.c
 +++ b/kernel/trace/trace.c
-@@ -8525,6 +8525,19 @@ static int allocate_trace_buffers(struct trace_array *tr, int size)
+@@ -8288,6 +8288,19 @@ static int allocate_trace_buffers(struct trace_array *tr, int size)
  	 */
  	allocate_snapshot = false;
  #endif

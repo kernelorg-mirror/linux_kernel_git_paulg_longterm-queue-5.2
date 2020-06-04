@@ -1,4 +1,4 @@
-From 3554e54a46125030c534820c297ed7f6c3907e24 Mon Sep 17 00:00:00 2001
+From 99f51dd6cdd77325bd3a5d98a4cf5d08d6358ad1 Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Thu, 23 Apr 2020 16:13:30 -0700
 Subject: [PATCH] net: systemport: suppress warnings on failed Rx SKB
@@ -22,12 +22,13 @@ the network interface.
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bcmsysport.c b/drivers/net/ethernet/broadcom/bcmsysport.c
-index c99e5a3fa746..b25356e21a1e 100644
+index 58b207770d34..20322c18f8b3 100644
 --- a/drivers/net/ethernet/broadcom/bcmsysport.c
 +++ b/drivers/net/ethernet/broadcom/bcmsysport.c
-@@ -664,7 +664,8 @@ static struct sk_buff *bcm_sysport_rx_refill(struct bcm_sysport_priv *priv,
+@@ -666,7 +666,8 @@ static struct sk_buff *bcm_sysport_rx_refill(struct bcm_sysport_priv *priv,
  	dma_addr_t mapping;
  
  	/* Allocate a new SKB for a new packet */

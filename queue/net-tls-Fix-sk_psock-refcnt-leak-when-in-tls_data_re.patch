@@ -1,4 +1,4 @@
-From 62b4011fa7bef9fa00a6aeec26e69685dc1cc21e Mon Sep 17 00:00:00 2001
+From 8a8c6d3345d3b712d3c3213baea9e7523d453eea Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Sat, 25 Apr 2020 21:10:23 +0800
 Subject: [PATCH] net/tls: Fix sk_psock refcnt leak when in tls_data_ready()
@@ -22,12 +22,13 @@ not NULL.
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 704313dd082f..e23f94a5549b 100644
+index 1ae5c297b6ed..da2eb9e8fa86 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -2083,8 +2083,9 @@ static void tls_data_ready(struct sock *sk)
+@@ -2082,8 +2082,9 @@ static void tls_data_ready(struct sock *sk)
  	strp_data_ready(&ctx->strp);
  
  	psock = sk_psock_get(sk);

@@ -1,4 +1,4 @@
-From 4b674b9ac852937af1f8c62f730c325fb6eadcdb Mon Sep 17 00:00:00 2001
+From a6b94bbbbc30b5ebb5d52ceda62497a53e1f4e4b Mon Sep 17 00:00:00 2001
 From: Brian Foster <bfoster@redhat.com>
 Date: Sun, 12 Apr 2020 13:11:10 -0700
 Subject: [PATCH] xfs: acquire superblock freeze protection on eofblocks scans
@@ -26,12 +26,13 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Allison Collins <allison.henderson@oracle.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_icache.c b/fs/xfs/xfs_icache.c
-index a7be7a9e5c1a..8bf1d15be3f6 100644
+index a76b27565a18..39966f4e3ecb 100644
 --- a/fs/xfs/xfs_icache.c
 +++ b/fs/xfs/xfs_icache.c
-@@ -911,7 +911,12 @@ xfs_eofblocks_worker(
+@@ -909,7 +909,12 @@ xfs_eofblocks_worker(
  {
  	struct xfs_mount *mp = container_of(to_delayed_work(work),
  				struct xfs_mount, m_eofblocks_work);
@@ -44,7 +45,7 @@ index a7be7a9e5c1a..8bf1d15be3f6 100644
  	xfs_queue_eofblocks(mp);
  }
  
-@@ -938,7 +943,12 @@ xfs_cowblocks_worker(
+@@ -936,7 +941,12 @@ xfs_cowblocks_worker(
  {
  	struct xfs_mount *mp = container_of(to_delayed_work(work),
  				struct xfs_mount, m_cowblocks_work);
@@ -58,10 +59,10 @@ index a7be7a9e5c1a..8bf1d15be3f6 100644
  }
  
 diff --git a/fs/xfs/xfs_ioctl.c b/fs/xfs/xfs_ioctl.c
-index cdfb3cd9a25b..309958186d33 100644
+index d7dfc13f30f5..8a9719104a8f 100644
 --- a/fs/xfs/xfs_ioctl.c
 +++ b/fs/xfs/xfs_ioctl.c
-@@ -2363,7 +2363,10 @@ xfs_file_ioctl(
+@@ -2184,7 +2184,10 @@ xfs_file_ioctl(
  		if (error)
  			return error;
  

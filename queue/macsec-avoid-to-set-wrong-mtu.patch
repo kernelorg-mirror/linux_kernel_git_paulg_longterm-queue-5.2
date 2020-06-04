@@ -1,4 +1,4 @@
-From 7f327080364abccf923fa5a5b24e038eb0ba1407 Mon Sep 17 00:00:00 2001
+From a88fcdb7b53049742bbf516d8dcbe555d90b265a Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Thu, 23 Apr 2020 13:40:47 +0000
 Subject: [PATCH] macsec: avoid to set wrong mtu
@@ -25,12 +25,13 @@ After:
 Fixes: c09440f7dcb3 ("macsec: introduce IEEE 802.1AE driver")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macsec.c b/drivers/net/macsec.c
-index a183250ff66a..758baf7cb8a1 100644
+index 1bc0045963a5..015423735d1c 100644
 --- a/drivers/net/macsec.c
 +++ b/drivers/net/macsec.c
-@@ -4002,11 +4002,11 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
+@@ -3234,11 +3234,11 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
  			  struct netlink_ext_ack *extack)
  {
  	struct macsec_dev *macsec = macsec_priv(dev);
@@ -45,7 +46,7 @@ index a183250ff66a..758baf7cb8a1 100644
  
  	if (!tb[IFLA_LINK])
  		return -EINVAL;
-@@ -4033,7 +4033,11 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
+@@ -3254,7 +3254,11 @@ static int macsec_newlink(struct net *net, struct net_device *dev,
  
  	if (data && data[IFLA_MACSEC_ICV_LEN])
  		icv_len = nla_get_u8(data[IFLA_MACSEC_ICV_LEN]);

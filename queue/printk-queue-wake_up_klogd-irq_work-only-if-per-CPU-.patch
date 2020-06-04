@@ -1,4 +1,4 @@
-From ab6f762f0f53162d41497708b33c9a3236d3609e Mon Sep 17 00:00:00 2001
+From d2f6dfcb639a624a31e3abc2d1b8a6793826da96 Mon Sep 17 00:00:00 2001
 From: Sergey Senozhatsky <sergey.senozhatsky@gmail.com>
 Date: Tue, 3 Mar 2020 20:30:02 +0900
 Subject: [PATCH] printk: queue wake_up_klogd irq_work only if per-CPU areas
@@ -41,9 +41,10 @@ Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Cc: Theodore Ts'o <tytso@mit.edu>
 Cc: John Ogness <john.ogness@linutronix.de>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/printk.h b/include/linux/printk.h
-index 1e6108b8d15f..e061635e0409 100644
+index cefd374c47b1..5252359a40f7 100644
 --- a/include/linux/printk.h
 +++ b/include/linux/printk.h
 @@ -202,7 +202,6 @@ __printf(1, 2) void dump_stack_set_arch_desc(const char *fmt, ...);
@@ -66,10 +67,10 @@ index 1e6108b8d15f..e061635e0409 100644
  {
  }
 diff --git a/init/main.c b/init/main.c
-index e488213857e2..a48617f2e5e5 100644
+index 66a196c5e4c3..8db31c90bf63 100644
 --- a/init/main.c
 +++ b/init/main.c
-@@ -913,7 +913,6 @@ asmlinkage __visible void __init start_kernel(void)
+@@ -669,7 +669,6 @@ asmlinkage __visible void __init start_kernel(void)
  	boot_init_stack_canary();
  
  	time_init();
@@ -99,10 +100,10 @@ index c8e6ab689d42..b2b0f526f249 100644
 +static inline bool printk_percpu_data_ready(void) { return false; }
  #endif /* CONFIG_PRINTK */
 diff --git a/kernel/printk/printk.c b/kernel/printk/printk.c
-index 633f41a11d75..9a9b6156270b 100644
+index 426d1f318706..89c6936dee11 100644
 --- a/kernel/printk/printk.c
 +++ b/kernel/printk/printk.c
-@@ -460,6 +460,18 @@ static char __log_buf[__LOG_BUF_LEN] __aligned(LOG_ALIGN);
+@@ -450,6 +450,18 @@ static char __log_buf[__LOG_BUF_LEN] __aligned(LOG_ALIGN);
  static char *log_buf = __log_buf;
  static u32 log_buf_len = __LOG_BUF_LEN;
  
@@ -121,7 +122,7 @@ index 633f41a11d75..9a9b6156270b 100644
  /* Return log buffer address */
  char *log_buf_addr_get(void)
  {
-@@ -1146,12 +1158,28 @@ static void __init log_buf_add_cpu(void)
+@@ -1136,12 +1148,28 @@ static void __init log_buf_add_cpu(void)
  static inline void log_buf_add_cpu(void) {}
  #endif /* CONFIG_SMP */
  
@@ -150,7 +151,7 @@ index 633f41a11d75..9a9b6156270b 100644
  	if (log_buf != __log_buf)
  		return;
  
-@@ -2975,6 +3003,9 @@ static DEFINE_PER_CPU(struct irq_work, wake_up_klogd_work) = {
+@@ -2956,6 +2984,9 @@ static DEFINE_PER_CPU(struct irq_work, wake_up_klogd_work) = {
  
  void wake_up_klogd(void)
  {
@@ -160,7 +161,7 @@ index 633f41a11d75..9a9b6156270b 100644
  	preempt_disable();
  	if (waitqueue_active(&log_wait)) {
  		this_cpu_or(printk_pending, PRINTK_PENDING_WAKEUP);
-@@ -2985,6 +3016,9 @@ void wake_up_klogd(void)
+@@ -2966,6 +2997,9 @@ void wake_up_klogd(void)
  
  void defer_console_output(void)
  {

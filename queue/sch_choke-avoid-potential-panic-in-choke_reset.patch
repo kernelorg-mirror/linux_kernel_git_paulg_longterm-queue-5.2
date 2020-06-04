@@ -1,4 +1,4 @@
-From 8738c85c72b3108c9b9a369a39868ba5f8e10ae0 Mon Sep 17 00:00:00 2001
+From 68532123f9ac2c731c8d1463b66f240a7587164c Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Sat, 25 Apr 2020 15:19:51 -0700
 Subject: [PATCH] sch_choke: avoid potential panic in choke_reset()
@@ -48,9 +48,10 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Cc: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_choke.c b/net/sched/sch_choke.c
-index a36974e9c601..1bcf8fbfd40e 100644
+index dba70377bbd9..4021f726b58f 100644
 --- a/net/sched/sch_choke.c
 +++ b/net/sched/sch_choke.c
 @@ -323,7 +323,8 @@ static void choke_reset(struct Qdisc *sch)

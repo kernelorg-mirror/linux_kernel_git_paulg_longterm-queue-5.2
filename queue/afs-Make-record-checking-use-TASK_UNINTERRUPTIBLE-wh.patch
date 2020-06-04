@@ -1,4 +1,4 @@
-From c4bfda16d1b40d1c5941c61b5aa336bdd2d9904a Mon Sep 17 00:00:00 2001
+From 3578162abe1203f639d45f66ffe35df1476d7afb Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 16 Apr 2020 18:17:13 +0100
 Subject: [PATCH] afs: Make record checking use TASK_UNINTERRUPTIBLE when
@@ -12,12 +12,13 @@ to be interrupted.
 
 Fixes: d2ddc776a458 ("afs: Overhaul volume and server record caching and fileserver rotation")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/internal.h b/fs/afs/internal.h
-index 69052c98de92..80255513e230 100644
+index 97e83b84c039..1f17e6ee9bf9 100644
 --- a/fs/afs/internal.h
 +++ b/fs/afs/internal.h
-@@ -1333,7 +1333,7 @@ extern struct afs_volume *afs_create_volume(struct afs_fs_context *);
+@@ -1348,7 +1348,7 @@ extern struct afs_volume *afs_create_volume(struct afs_fs_context *);
  extern void afs_activate_volume(struct afs_volume *);
  extern void afs_deactivate_volume(struct afs_volume *);
  extern void afs_put_volume(struct afs_cell *, struct afs_volume *);
@@ -58,10 +59,10 @@ index 172ba569cd60..2a3305e42b14 100644
  		goto failed_set_error;
  
 diff --git a/fs/afs/server.c b/fs/afs/server.c
-index b7f3cb2130ca..11b90ac7ea30 100644
+index 549ba8e9c90d..1caea74b8c11 100644
 --- a/fs/afs/server.c
 +++ b/fs/afs/server.c
-@@ -594,12 +594,9 @@ bool afs_check_server_record(struct afs_fs_cursor *fc, struct afs_server *server
+@@ -570,12 +570,9 @@ bool afs_check_server_record(struct afs_fs_cursor *fc, struct afs_server *server
  	}
  
  	ret = wait_on_bit(&server->flags, AFS_SERVER_FL_UPDATING,
@@ -77,10 +78,10 @@ index b7f3cb2130ca..11b90ac7ea30 100644
  		_leave(" = f [intr]");
  		return false;
 diff --git a/fs/afs/volume.c b/fs/afs/volume.c
-index 92ca5e27573b..4310336b9bb8 100644
+index 1a414300b654..9e03e593b548 100644
 --- a/fs/afs/volume.c
 +++ b/fs/afs/volume.c
-@@ -281,7 +281,7 @@ static int afs_update_volume_status(struct afs_volume *volume, struct key *key)
+@@ -283,7 +283,7 @@ static int afs_update_volume_status(struct afs_volume *volume, struct key *key)
  /*
   * Make sure the volume record is up to date.
   */
@@ -89,7 +90,7 @@ index 92ca5e27573b..4310336b9bb8 100644
  {
  	time64_t now = ktime_get_real_seconds();
  	int ret, retries = 0;
-@@ -299,7 +299,7 @@ int afs_check_volume_status(struct afs_volume *volume, struct key *key)
+@@ -301,7 +301,7 @@ int afs_check_volume_status(struct afs_volume *volume, struct key *key)
  	}
  
  	if (!test_and_set_bit_lock(AFS_VOLUME_UPDATING, &volume->flags)) {
@@ -98,7 +99,7 @@ index 92ca5e27573b..4310336b9bb8 100644
  		clear_bit_unlock(AFS_VOLUME_WAIT, &volume->flags);
  		clear_bit_unlock(AFS_VOLUME_UPDATING, &volume->flags);
  		wake_up_bit(&volume->flags, AFS_VOLUME_WAIT);
-@@ -312,7 +312,9 @@ int afs_check_volume_status(struct afs_volume *volume, struct key *key)
+@@ -314,7 +314,9 @@ int afs_check_volume_status(struct afs_volume *volume, struct key *key)
  		return 0;
  	}
  

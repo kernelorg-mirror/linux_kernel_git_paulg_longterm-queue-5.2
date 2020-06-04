@@ -1,4 +1,4 @@
-From fcc99734d1d4ced30167eb02e17f656735cb9928 Mon Sep 17 00:00:00 2001
+From 7489a35b88fc056fddaf4084045af8a0286f0dd8 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Mon, 27 Apr 2020 14:50:14 +0800
 Subject: [PATCH] btrfs: transaction: Avoid deadlock due to bad initialization
@@ -94,12 +94,13 @@ CC: stable@vger.kernel.org # 4.4+
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/transaction.c b/fs/btrfs/transaction.c
-index 8cede6eb9843..2d5498136e5e 100644
+index 4e71c51dd650..553c6631ba8b 100644
 --- a/fs/btrfs/transaction.c
 +++ b/fs/btrfs/transaction.c
-@@ -662,10 +662,19 @@ start_transaction(struct btrfs_root *root, unsigned int num_items,
+@@ -568,10 +568,19 @@ start_transaction(struct btrfs_root *root, unsigned int num_items,
  	}
  
  got_it:

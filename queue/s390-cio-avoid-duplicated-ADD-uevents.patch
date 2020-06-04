@@ -1,4 +1,4 @@
-From 05ce3e53f375295c2940390b2b429e506e07655c Mon Sep 17 00:00:00 2001
+From 97cee893ab5c8cb803a0185a16cc4fd0a2e130ad Mon Sep 17 00:00:00 2001
 From: Cornelia Huck <cohuck@redhat.com>
 Date: Fri, 27 Mar 2020 13:45:02 +0100
 Subject: [PATCH] s390/cio: avoid duplicated 'ADD' uevents
@@ -22,12 +22,13 @@ Reviewed-by: Peter Oberparleiter <oberpar@linux.ibm.com>
 Reviewed-by: Boris Fiuczynski <fiuczy@linux.ibm.com>
 Signed-off-by: Cornelia Huck <cohuck@redhat.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/cio/device.c b/drivers/s390/cio/device.c
-index 50007cb9be5b..b29fe8d50baf 100644
+index 1540229a37bb..c9bc9a6bd73b 100644
 --- a/drivers/s390/cio/device.c
 +++ b/drivers/s390/cio/device.c
-@@ -849,8 +849,10 @@ static void io_subchannel_register(struct ccw_device *cdev)
+@@ -827,8 +827,10 @@ static void io_subchannel_register(struct ccw_device *cdev)
  	 * Now we know this subchannel will stay, we can throw
  	 * our delayed uevent.
  	 */
@@ -40,7 +41,7 @@ index 50007cb9be5b..b29fe8d50baf 100644
  	/* make it known to the system */
  	ret = ccw_device_add(cdev);
  	if (ret) {
-@@ -1058,8 +1060,11 @@ static int io_subchannel_probe(struct subchannel *sch)
+@@ -1036,8 +1038,11 @@ static int io_subchannel_probe(struct subchannel *sch)
  		 * Throw the delayed uevent for the subchannel, register
  		 * the ccw_device and exit.
  		 */

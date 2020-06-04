@@ -1,4 +1,4 @@
-From 0225fd5e0a6a32af7af0aefac45c8ebf19dc5183 Mon Sep 17 00:00:00 2001
+From 96b4af5813f326ee64c737838505c47bf0323d39 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 29 Apr 2020 11:21:55 +0100
 Subject: [PATCH] KVM: arm64: Fix 32bit PC wrap-around
@@ -24,12 +24,13 @@ Fix both by:
 Cc: stable@vger.kernel.org
 Acked-by: Will Deacon <will@kernel.org>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kvm/guest.c b/arch/arm64/kvm/guest.c
-index 23ebe51410f0..50a279d3ddd7 100644
+index dfd626447482..5271ab366bee 100644
 --- a/arch/arm64/kvm/guest.c
 +++ b/arch/arm64/kvm/guest.c
-@@ -200,6 +200,13 @@ static int set_core_reg(struct kvm_vcpu *vcpu, const struct kvm_one_reg *reg)
+@@ -202,6 +202,13 @@ static int set_core_reg(struct kvm_vcpu *vcpu, const struct kvm_one_reg *reg)
  	}
  
  	memcpy((u32 *)regs + off, valp, KVM_REG_SIZE(reg->id));

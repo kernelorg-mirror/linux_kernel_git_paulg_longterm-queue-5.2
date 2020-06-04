@@ -1,4 +1,4 @@
-From 97daa028f3f621adff2c4f7b15fe0874e5b5bd6c Mon Sep 17 00:00:00 2001
+From 4f4ed1b81c0ac1ea4329b538e0ea538618a7dac1 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Tue, 7 Apr 2020 23:40:59 -0700
 Subject: [PATCH] KVM: s390: Return last valid slot if approx index is
@@ -21,12 +21,13 @@ Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Message-Id: <20200408064059.8957-3-sean.j.christopherson@intel.com>
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kvm/kvm-s390.c b/arch/s390/kvm/kvm-s390.c
-index 19a81024fe16..5dcf9ff12828 100644
+index 33fe62f6ae55..41455c6caae8 100644
 --- a/arch/s390/kvm/kvm-s390.c
 +++ b/arch/s390/kvm/kvm-s390.c
-@@ -1939,6 +1939,9 @@ static int gfn_to_memslot_approx(struct kvm_memslots *slots, gfn_t gfn)
+@@ -1927,6 +1927,9 @@ static int gfn_to_memslot_approx(struct kvm_memslots *slots, gfn_t gfn)
  			start = slot + 1;
  	}
  

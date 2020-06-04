@@ -1,4 +1,4 @@
-From ad59ddd02de26271b89564962e74d689f1a30b49 Mon Sep 17 00:00:00 2001
+From 6d3ddbad169f11fee68e5ebeb5f7d2582b399efb Mon Sep 17 00:00:00 2001
 From: Ayush Sawal <ayush.sawal@chelsio.com>
 Date: Mon, 30 Mar 2020 20:48:52 +0530
 Subject: [PATCH] Crypto: chelsio - Fixes a hang issue during driver
@@ -22,12 +22,13 @@ Fixes: fef4912b66d62 ("crypto: chelsio - Handle PCI shutdown event").
 
 Signed-off-by: Ayush Sawal <ayush.sawal@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/chelsio/chcr_core.c b/drivers/crypto/chelsio/chcr_core.c
-index 0015810214a9..f1499534a0fe 100644
+index 029a7354f541..5c16f368879b 100644
 --- a/drivers/crypto/chelsio/chcr_core.c
 +++ b/drivers/crypto/chelsio/chcr_core.c
-@@ -129,8 +129,6 @@ static void chcr_dev_init(struct uld_ctx *u_ctx)
+@@ -125,8 +125,6 @@ static void chcr_dev_init(struct uld_ctx *u_ctx)
  	atomic_set(&dev->inflight, 0);
  	mutex_lock(&drv_data.drv_mutex);
  	list_add_tail(&u_ctx->entry, &drv_data.inact_dev);

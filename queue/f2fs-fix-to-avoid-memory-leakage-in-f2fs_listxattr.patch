@@ -1,4 +1,4 @@
-From 688078e7f36c293dae25b338ddc9e0a2790f6e06 Mon Sep 17 00:00:00 2001
+From 3898e82055c27f8d72ff9f96fbb157b345f18570 Mon Sep 17 00:00:00 2001
 From: Randall Huang <huangrandall@google.com>
 Date: Fri, 18 Oct 2019 14:56:22 +0800
 Subject: [PATCH] f2fs: fix to avoid memory leakage in f2fs_listxattr
@@ -13,12 +13,13 @@ unexpected memory contents may be returned to the buffer.
 Signed-off-by: Randall Huang <huangrandall@google.com>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/xattr.c b/fs/f2fs/xattr.c
-index 181900af2576..296b3189448a 100644
+index 963242018663..b76ce8358ed7 100644
 --- a/fs/f2fs/xattr.c
 +++ b/fs/f2fs/xattr.c
-@@ -539,8 +539,9 @@ int f2fs_getxattr(struct inode *inode, int index, const char *name,
+@@ -535,8 +535,9 @@ int f2fs_getxattr(struct inode *inode, int index, const char *name,
  ssize_t f2fs_listxattr(struct dentry *dentry, char *buffer, size_t buffer_size)
  {
  	struct inode *inode = d_inode(dentry);
@@ -29,7 +30,7 @@ index 181900af2576..296b3189448a 100644
  	int error = 0;
  	size_t rest = buffer_size;
  
-@@ -550,6 +551,8 @@ ssize_t f2fs_listxattr(struct dentry *dentry, char *buffer, size_t buffer_size)
+@@ -546,6 +547,8 @@ ssize_t f2fs_listxattr(struct dentry *dentry, char *buffer, size_t buffer_size)
  	if (error)
  		return error;
  
@@ -38,7 +39,7 @@ index 181900af2576..296b3189448a 100644
  	list_for_each_xattr(entry, base_addr) {
  		const struct xattr_handler *handler =
  			f2fs_xattr_handler(entry->e_name_index);
-@@ -557,6 +560,15 @@ ssize_t f2fs_listxattr(struct dentry *dentry, char *buffer, size_t buffer_size)
+@@ -553,6 +556,15 @@ ssize_t f2fs_listxattr(struct dentry *dentry, char *buffer, size_t buffer_size)
  		size_t prefix_len;
  		size_t size;
  

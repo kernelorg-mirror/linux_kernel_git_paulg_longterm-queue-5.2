@@ -1,4 +1,4 @@
-From 066f79a5fd6d1b9a5cc57b5cd445b3e4bb68a5b2 Mon Sep 17 00:00:00 2001
+From 2dcc2ba36c6a9a80b56a7ccd897a90b9f3064a44 Mon Sep 17 00:00:00 2001
 From: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Date: Thu, 9 Apr 2020 12:10:26 +0200
 Subject: [PATCH] scsi: target: tcmu: reset_ring should reset
@@ -20,12 +20,13 @@ Link: https://lore.kernel.org/r/20200409101026.17872-1-bstroesser@ts.fujitsu.com
 Acked-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_user.c b/drivers/target/target_core_user.c
-index 0b9dfa6b17bc..f769bb1e3735 100644
+index 95b2371fb67b..b1a812b9c08c 100644
 --- a/drivers/target/target_core_user.c
 +++ b/drivers/target/target_core_user.c
-@@ -2073,6 +2073,7 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
+@@ -2055,6 +2055,7 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
  	mb->cmd_tail = 0;
  	mb->cmd_head = 0;
  	tcmu_flush_dcache_range(mb, sizeof(*mb));

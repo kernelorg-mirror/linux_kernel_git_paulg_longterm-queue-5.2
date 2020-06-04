@@ -1,4 +1,4 @@
-From 25e5cb780e62bde432b401f312bb847edc78b432 Mon Sep 17 00:00:00 2001
+From 7140ddfeabf15e7332956055e799bf15c3eaa52c Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Mon, 23 Mar 2020 15:06:30 -0700
 Subject: [PATCH] nvme-tcp: fix possible crash in write_zeroes processing
@@ -17,12 +17,13 @@ Suggested-by: Chaitanya Kulkarni <Chaitanya.Kulkarni@wdc.com>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index 0ef14f0fad86..aa754ae3ca08 100644
+index 154bf2a23219..1d9f43629cae 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -174,16 +174,14 @@ static inline bool nvme_tcp_async_req(struct nvme_tcp_request *req)
+@@ -162,16 +162,14 @@ static inline bool nvme_tcp_async_req(struct nvme_tcp_request *req)
  static inline bool nvme_tcp_has_inline_data(struct nvme_tcp_request *req)
  {
  	struct request *rq;
@@ -41,7 +42,7 @@ index 0ef14f0fad86..aa754ae3ca08 100644
  }
  
  static inline struct page *nvme_tcp_req_cur_page(struct nvme_tcp_request *req)
-@@ -2164,7 +2162,9 @@ static blk_status_t nvme_tcp_map_data(struct nvme_tcp_queue *queue,
+@@ -2047,7 +2045,9 @@ static blk_status_t nvme_tcp_map_data(struct nvme_tcp_queue *queue,
  
  	c->common.flags |= NVME_CMD_SGL_METABUF;
  
@@ -52,7 +53,7 @@ index 0ef14f0fad86..aa754ae3ca08 100644
  	    req->data_len <= nvme_tcp_inline_data_size(queue))
  		nvme_tcp_set_sg_inline(queue, c, req->data_len);
  	else
-@@ -2191,7 +2191,8 @@ static blk_status_t nvme_tcp_setup_cmd_pdu(struct nvme_ns *ns,
+@@ -2074,7 +2074,8 @@ static blk_status_t nvme_tcp_setup_cmd_pdu(struct nvme_ns *ns,
  	req->data_sent = 0;
  	req->pdu_len = 0;
  	req->pdu_sent = 0;

@@ -1,4 +1,4 @@
-From 27de77cec985233bdf6546437b9761853265c505 Mon Sep 17 00:00:00 2001
+From 31c8c73ac53dc1ea29324cbbaebdb90dc03c12c0 Mon Sep 17 00:00:00 2001
 From: Tonghao Zhang <xiangxia.m.yue@gmail.com>
 Date: Fri, 17 Apr 2020 02:57:31 +0800
 Subject: [PATCH] net: openvswitch: ovs_ct_exit to be done under ovs_lock
@@ -39,12 +39,13 @@ Reported-by: syzbot+7ef50afd3a211f879112@syzkaller.appspotmail.com
 Signed-off-by: Tonghao Zhang <xiangxia.m.yue@gmail.com>
 Acked-by: Pravin B Shelar <pshelar@ovn.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/conntrack.c b/net/openvswitch/conntrack.c
-index e726159cfcfa..4340f25fe390 100644
+index f38466b7050d..67e60a5e42d5 100644
 --- a/net/openvswitch/conntrack.c
 +++ b/net/openvswitch/conntrack.c
-@@ -1895,7 +1895,8 @@ static void ovs_ct_limit_exit(struct net *net, struct ovs_net *ovs_net)
+@@ -1885,7 +1885,8 @@ static void ovs_ct_limit_exit(struct net *net, struct ovs_net *ovs_net)
  		struct hlist_head *head = &info->limits[i];
  		struct ovs_ct_limit *ct_limit;
  
@@ -55,10 +56,10 @@ index e726159cfcfa..4340f25fe390 100644
  	}
  	kfree(ovs_net->ct_limit_info->limits);
 diff --git a/net/openvswitch/datapath.c b/net/openvswitch/datapath.c
-index d8ae541d22a8..94b024534987 100644
+index 72f091f5c1b7..fc46a08b068e 100644
 --- a/net/openvswitch/datapath.c
 +++ b/net/openvswitch/datapath.c
-@@ -2466,8 +2466,10 @@ static void __net_exit ovs_exit_net(struct net *dnet)
+@@ -2381,8 +2381,10 @@ static void __net_exit ovs_exit_net(struct net *dnet)
  	struct net *net;
  	LIST_HEAD(head);
  

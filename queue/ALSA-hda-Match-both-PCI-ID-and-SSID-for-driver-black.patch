@@ -1,4 +1,4 @@
-From 977dfef40c8996b69afe23a9094d184049efb7bb Mon Sep 17 00:00:00 2001
+From 7cee9a11f73244accb25dcddddcaf31f9215d4eb Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Fri, 24 Apr 2020 08:12:22 +0200
 Subject: [PATCH] ALSA: hda: Match both PCI ID and SSID for driver blacklist
@@ -19,12 +19,13 @@ the previous fix for ASUS ROG Zenigh II is re-added.
 
 Link: https://lore.kernel.org/r/20200424061222.19792-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 457a2c065485..0310193ea1bd 100644
+index ab3550a22fcf..428f09a93987 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
-@@ -2078,9 +2078,10 @@ static void pcm_mmap_prepare(struct snd_pcm_substream *substream,
+@@ -2079,9 +2079,10 @@ static const struct hdac_io_ops pci_hda_io_ops = {
   * some HD-audio PCI entries are exposed without any codecs, and such devices
   * should be ignored from the beginning.
   */
@@ -38,7 +39,7 @@ index 457a2c065485..0310193ea1bd 100644
  	{}
  };
  
-@@ -2100,7 +2101,7 @@ static int azx_probe(struct pci_dev *pci,
+@@ -2101,7 +2102,7 @@ static int azx_probe(struct pci_dev *pci,
  	bool schedule_probe;
  	int err;
  

@@ -1,4 +1,4 @@
-From ee9d90be9ddace01b7fb126567e4b539fbe1f82f Mon Sep 17 00:00:00 2001
+From f82ef195bed13121bad0ed442890891bc52b8b8c Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Thu, 17 Oct 2019 18:42:59 +0100
 Subject: [PATCH] arm64: Fake the IminLine size on systems affected by
@@ -17,9 +17,10 @@ PAGE_SIZE.
 Signed-off-by: James Morse <james.morse@arm.com>
 Reviewed-by: Suzuki K Poulose <suzuki.poulose@arm.com>
 Signed-off-by: Catalin Marinas <catalin.marinas@arm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/cache.h b/arch/arm64/include/asm/cache.h
-index 43da6dd29592..806e9dc2a852 100644
+index a05db636981a..842bad6cba3f 100644
 --- a/arch/arm64/include/asm/cache.h
 +++ b/arch/arm64/include/asm/cache.h
 @@ -11,6 +11,7 @@
@@ -40,10 +41,10 @@ index 43da6dd29592..806e9dc2a852 100644
  #define CTR_L1IP(ctr)		(((ctr) >> CTR_L1IP_SHIFT) & CTR_L1IP_MASK)
  
 diff --git a/arch/arm64/kernel/traps.c b/arch/arm64/kernel/traps.c
-index 465f0a0f8f0a..4e3e9d9c8151 100644
+index 9620308355a1..7788e4ea131b 100644
 --- a/arch/arm64/kernel/traps.c
 +++ b/arch/arm64/kernel/traps.c
-@@ -470,9 +470,15 @@ static void ctr_read_handler(unsigned int esr, struct pt_regs *regs)
+@@ -480,9 +480,15 @@ static void ctr_read_handler(unsigned int esr, struct pt_regs *regs)
  	int rt = ESR_ELx_SYS64_ISS_RT(esr);
  	unsigned long val = arm64_ftr_reg_user_value(&arm64_ftr_reg_ctrel0);
  

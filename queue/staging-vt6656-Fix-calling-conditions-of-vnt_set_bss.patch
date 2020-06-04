@@ -1,4 +1,4 @@
-From 664ba5180234593b4b8517530e8198bf2f7359e2 Mon Sep 17 00:00:00 2001
+From aee8f61b9e713f6a666cb3b8730fd12c6574f6c6 Mon Sep 17 00:00:00 2001
 From: Malcolm Priestley <tvboxspy@gmail.com>
 Date: Sat, 18 Apr 2020 18:37:18 +0100
 Subject: [PATCH] staging: vt6656: Fix calling conditions of vnt_set_bss_mode
@@ -17,12 +17,13 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Malcolm Priestley <tvboxspy@gmail.com>
 Link: https://lore.kernel.org/r/44110801-6234-50d8-c583-9388f04b486c@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/vt6656/main_usb.c b/drivers/staging/vt6656/main_usb.c
-index db310767a5c1..5f78cad3b647 100644
+index 4f6fb271e9b8..a79cf2ca267b 100644
 --- a/drivers/staging/vt6656/main_usb.c
 +++ b/drivers/staging/vt6656/main_usb.c
-@@ -625,8 +625,6 @@ static int vnt_add_interface(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
+@@ -595,8 +595,6 @@ static int vnt_add_interface(struct ieee80211_hw *hw, struct ieee80211_vif *vif)
  
  	priv->op_mode = vif->type;
  
@@ -31,7 +32,7 @@ index db310767a5c1..5f78cad3b647 100644
  	/* LED blink on TX */
  	vnt_mac_set_led(priv, LEDSTS_STS, LEDSTS_INTER);
  
-@@ -713,7 +711,6 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
+@@ -683,7 +681,6 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
  		priv->basic_rates = conf->basic_rates;
  
  		vnt_update_top_rates(priv);
@@ -39,7 +40,7 @@ index db310767a5c1..5f78cad3b647 100644
  
  		dev_dbg(&priv->usb->dev, "basic rates %x\n", conf->basic_rates);
  	}
-@@ -742,11 +739,14 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
+@@ -712,11 +709,14 @@ static void vnt_bss_info_changed(struct ieee80211_hw *hw,
  			priv->short_slot_time = false;
  
  		vnt_set_short_slot_time(priv);

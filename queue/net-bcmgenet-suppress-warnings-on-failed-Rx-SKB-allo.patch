@@ -1,4 +1,4 @@
-From ecaeceb8a8a145d93c7e136f170238229165348f Mon Sep 17 00:00:00 2001
+From edfe819237dbab0e53dbae04b47995ee1879d377 Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Thu, 23 Apr 2020 16:02:11 -0700
 Subject: [PATCH] net: bcmgenet: suppress warnings on failed Rx SKB allocations
@@ -21,12 +21,13 @@ the network interface.
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index c4765bbe527b..79636c78127c 100644
+index fb3b13d559c7..b0635b21f8cb 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-@@ -1624,7 +1624,8 @@ static struct sk_buff *bcmgenet_rx_refill(struct bcmgenet_priv *priv,
+@@ -1696,7 +1696,8 @@ static struct sk_buff *bcmgenet_rx_refill(struct bcmgenet_priv *priv,
  	dma_addr_t mapping;
  
  	/* Allocate a new Rx skb */

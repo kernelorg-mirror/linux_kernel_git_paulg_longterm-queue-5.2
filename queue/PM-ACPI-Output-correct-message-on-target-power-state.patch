@@ -1,4 +1,4 @@
-From a9b760b0266f563b4784f695bbd0e717610dc10a Mon Sep 17 00:00:00 2001
+From 591d804798858bf870bddb76b89fa7c80382b5c7 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Tue, 21 Apr 2020 15:55:16 +0800
 Subject: [PATCH] PM: ACPI: Output correct message on target power state
@@ -15,12 +15,13 @@ Use target_state to corretly report when power state is D3cold.
 Cc: All applicable <stable@vger.kernel.org>
 Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/device_pm.c b/drivers/acpi/device_pm.c
-index b2263ec67b43..5832bc10aca8 100644
+index 018e6baf758f..f3d100e8439e 100644
 --- a/drivers/acpi/device_pm.c
 +++ b/drivers/acpi/device_pm.c
-@@ -273,13 +273,13 @@ int acpi_device_set_power(struct acpi_device *device, int state)
+@@ -220,13 +220,13 @@ int acpi_device_set_power(struct acpi_device *device, int state)
   end:
  	if (result) {
  		dev_warn(&device->dev, "Failed to change power state to %s\n",

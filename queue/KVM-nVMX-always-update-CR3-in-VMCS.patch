@@ -1,4 +1,4 @@
-From df7e0681dd8acfa8d07816eaef232ded816d8a8c Mon Sep 17 00:00:00 2001
+From 656304ff93ea6123fb71e2691bda804160df4b66 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Wed, 20 May 2020 08:37:37 -0400
 Subject: [PATCH] KVM: nVMX: always update CR3 in VMCS
@@ -13,12 +13,13 @@ Remove the optimization, which almost never triggers anyway.
 
 Fixes: 04f11ef45810 ("KVM: nVMX: Always write vmcs02.GUEST_CR3 during nested VM-Enter")
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index b3a41645e157..7b55dc6230a9 100644
+index 9e9899e6851a..ea5ecfef08df 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -3085,10 +3085,7 @@ void vmx_load_mmu_pgd(struct kvm_vcpu *vcpu, unsigned long pgd)
+@@ -2832,10 +2832,7 @@ void vmx_set_cr3(struct kvm_vcpu *vcpu, unsigned long cr3)
  			spin_unlock(&to_kvm_vmx(kvm)->ept_pointer_lock);
  		}
  

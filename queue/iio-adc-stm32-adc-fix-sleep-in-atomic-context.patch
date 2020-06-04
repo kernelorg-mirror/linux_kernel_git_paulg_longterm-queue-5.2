@@ -1,4 +1,4 @@
-From e2042d2936dfc84e9c600fe9b9d0039ca0e54b7d Mon Sep 17 00:00:00 2001
+From 69f4d53059aba1f3e62416342deecffab7859ab5 Mon Sep 17 00:00:00 2001
 From: Olivier Moysan <olivier.moysan@st.com>
 Date: Mon, 9 Mar 2020 11:02:12 +0100
 Subject: [PATCH] iio: adc: stm32-adc: fix sleep in atomic context
@@ -16,12 +16,13 @@ Signed-off-by: Olivier Moysan <olivier.moysan@st.com>
 Acked-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/stm32-adc.c b/drivers/iio/adc/stm32-adc.c
-index 80c3f963527b..ae622ee6d08c 100644
+index 755627e4ab9e..8be0b683f8b8 100644
 --- a/drivers/iio/adc/stm32-adc.c
 +++ b/drivers/iio/adc/stm32-adc.c
-@@ -1418,8 +1418,30 @@ static unsigned int stm32_adc_dma_residue(struct stm32_adc *adc)
+@@ -1367,8 +1367,30 @@ static unsigned int stm32_adc_dma_residue(struct stm32_adc *adc)
  static void stm32_adc_dma_buffer_done(void *data)
  {
  	struct iio_dev *indio_dev = data;
@@ -53,7 +54,7 @@ index 80c3f963527b..ae622ee6d08c 100644
  }
  
  static int stm32_adc_dma_start(struct iio_dev *indio_dev)
-@@ -1845,6 +1867,7 @@ static int stm32_adc_probe(struct platform_device *pdev)
+@@ -1778,6 +1800,7 @@ static int stm32_adc_probe(struct platform_device *pdev)
  {
  	struct iio_dev *indio_dev;
  	struct device *dev = &pdev->dev;
@@ -61,7 +62,7 @@ index 80c3f963527b..ae622ee6d08c 100644
  	struct stm32_adc *adc;
  	int ret;
  
-@@ -1911,9 +1934,11 @@ static int stm32_adc_probe(struct platform_device *pdev)
+@@ -1845,9 +1868,11 @@ static int stm32_adc_probe(struct platform_device *pdev)
  	if (ret < 0)
  		return ret;
  

@@ -1,4 +1,4 @@
-From 9a6418487b566503c772cb6e7d3d44e652b019b0 Mon Sep 17 00:00:00 2001
+From a2c25e68c3f79c8e19509424a66364c885194951 Mon Sep 17 00:00:00 2001
 From: Hui Wang <hui.wang@canonical.com>
 Date: Tue, 14 Apr 2020 22:27:25 +0800
 Subject: [PATCH] ALSA: hda: call runtime_allow() for all hda controllers
@@ -23,12 +23,13 @@ is enabled on all controllers after the put_autosuspend() is called.
 Signed-off-by: Hui Wang <hui.wang@canonical.com>
 Link: https://lore.kernel.org/r/20200414142725.6020-1-hui.wang@canonical.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 8519051a426e..a5fab12defde 100644
+index 7d1f0b902589..ab3550a22fcf 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
-@@ -2356,6 +2356,7 @@ static int azx_probe_continue(struct azx *chip)
+@@ -2331,6 +2331,7 @@ static int azx_probe_continue(struct azx *chip)
  
  	if (azx_has_pm_runtime(chip)) {
  		pm_runtime_use_autosuspend(&pci->dev);

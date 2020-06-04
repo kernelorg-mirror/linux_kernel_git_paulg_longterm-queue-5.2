@@ -1,4 +1,4 @@
-From 31b22120194b5c0d460f59e0c98504de1d3f1f14 Mon Sep 17 00:00:00 2001
+From 907913b03e061976ba759d245b48cde2368b1354 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 15 Apr 2020 11:01:38 -0400
 Subject: [PATCH] dm writecache: fix data corruption when reloading the target
@@ -28,12 +28,13 @@ Fixes: 48debafe4f2f ("dm: add writecache target")
 Cc: stable@vger.kernel.org # v4.18+
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-writecache.c b/drivers/md/dm-writecache.c
-index 114927da9cc9..613c171b1b6d 100644
+index b3a7dcee732b..3791ae4288e0 100644
 --- a/drivers/md/dm-writecache.c
 +++ b/drivers/md/dm-writecache.c
-@@ -931,6 +931,24 @@ static int writecache_alloc_entries(struct dm_writecache *wc)
+@@ -879,6 +879,24 @@ static int writecache_alloc_entries(struct dm_writecache *wc)
  	return 0;
  }
  
@@ -58,7 +59,7 @@ index 114927da9cc9..613c171b1b6d 100644
  static void writecache_resume(struct dm_target *ti)
  {
  	struct dm_writecache *wc = ti->private;
-@@ -941,8 +959,18 @@ static void writecache_resume(struct dm_target *ti)
+@@ -889,8 +907,18 @@ static void writecache_resume(struct dm_target *ti)
  
  	wc_lock(wc);
  
@@ -78,7 +79,7 @@ index 114927da9cc9..613c171b1b6d 100644
  
  	wc->tree = RB_ROOT;
  	INIT_LIST_HEAD(&wc->lru);
-@@ -2102,6 +2130,12 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -1972,6 +2000,12 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
  		ti->error = "Invalid block size";
  		goto bad;
  	}
@@ -91,7 +92,7 @@ index 114927da9cc9..613c171b1b6d 100644
  	wc->block_size_bits = __ffs(wc->block_size);
  
  	wc->max_writeback_jobs = MAX_WRITEBACK_JOBS;
-@@ -2200,8 +2234,6 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -2060,8 +2094,6 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
  			goto bad;
  		}
  	} else {
@@ -100,7 +101,7 @@ index 114927da9cc9..613c171b1b6d 100644
  		size_t n_blocks, n_metadata_blocks;
  		uint64_t n_bitmap_bits;
  
-@@ -2258,19 +2290,9 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
+@@ -2118,19 +2150,9 @@ static int writecache_ctr(struct dm_target *ti, unsigned argc, char **argv)
  			goto bad;
  		}
  

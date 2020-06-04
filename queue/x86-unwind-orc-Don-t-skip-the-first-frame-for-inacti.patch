@@ -1,4 +1,4 @@
-From f1d9a2abff66aa8156fbc1493abed468db63ea48 Mon Sep 17 00:00:00 2001
+From df4bf2b9f625e49cce65849da96a6978ff451450 Mon Sep 17 00:00:00 2001
 From: Miroslav Benes <mbenes@suse.cz>
 Date: Sat, 25 Apr 2020 05:03:07 -0500
 Subject: [PATCH] x86/unwind/orc: Don't skip the first frame for inactive tasks
@@ -27,12 +27,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: Vince Weaver <vincent.weaver@maine.edu>
 Link: https://lore.kernel.org/r/7f08db872ab59e807016910acdbe82f744de7065.1587808742.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index 45166fd50be3..e9f5a20c69c6 100644
+index 332ae6530fa8..4419a16a6fad 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -657,7 +657,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -648,7 +648,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  	/* Otherwise, skip ahead to the user-specified starting frame: */
  	while (!unwind_done(state) &&
  	       (!on_stack(&state->stack_info, first_frame, sizeof(long)) ||

@@ -1,4 +1,4 @@
-From 3155f4f40811c5d7e3c686215051acf504e05565 Mon Sep 17 00:00:00 2001
+From aa82895918fa6cca6ff53e2dfbf481707aa573bf Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Wed, 22 Apr 2020 16:13:08 -0400
 Subject: [PATCH] USB: hub: Revert commit bd0e6c9614b9 ("usb: hub: try old
@@ -34,12 +34,13 @@ CC: <stable@vger.kernel.org>
 
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.2004221611230.11262-100000@iolanthe.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index f2a93c8679e8..7bc83f3d9bdf 100644
+index 1a0fed50300e..a0b2be710e2c 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -5187,8 +5187,7 @@
+@@ -4956,8 +4956,7 @@
  
  	usbcore.old_scheme_first=
  			[USB] Start with the old device initialization
@@ -50,10 +51,10 @@ index f2a93c8679e8..7bc83f3d9bdf 100644
  	usbcore.usbfs_memory_mb=
  			[USB] Memory limit (in MB) for buffers allocated by
 diff --git a/drivers/usb/core/hub.c b/drivers/usb/core/hub.c
-index 83549f009ced..2b6565c06c23 100644
+index 9fd7dff86bbb..c857354e0076 100644
 --- a/drivers/usb/core/hub.c
 +++ b/drivers/usb/core/hub.c
-@@ -2728,13 +2728,11 @@ static bool use_new_scheme(struct usb_device *udev, int retry,
+@@ -2726,13 +2726,11 @@ static bool use_new_scheme(struct usb_device *udev, int retry,
  {
  	int old_scheme_first_port =
  		port_dev->quirks & USB_PORT_QUIRK_OLD_SCHEME;

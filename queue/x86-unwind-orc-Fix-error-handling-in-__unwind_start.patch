@@ -1,4 +1,4 @@
-From 71c95825289f585014fe9741b051d32a7a916680 Mon Sep 17 00:00:00 2001
+From bb1473ad47c809331691da42a23b884130e7922d Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Thu, 14 May 2020 15:31:10 -0500
 Subject: [PATCH] x86/unwind/orc: Fix error handling in __unwind_start()
@@ -20,12 +20,13 @@ Reported-by: Pavel Machek <pavel@denx.de>
 Signed-off-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/d6ac7215a84ca92b895fdd2e1aa546729417e6e6.1589487277.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index 5b0bd8581fe6..fa79e4227d3d 100644
+index fb37221a1532..647e6af0883d 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -617,23 +617,23 @@ EXPORT_SYMBOL_GPL(unwind_next_frame);
+@@ -608,23 +608,23 @@ EXPORT_SYMBOL_GPL(unwind_next_frame);
  void __unwind_start(struct unwind_state *state, struct task_struct *task,
  		    struct pt_regs *regs, unsigned long *first_frame)
  {
@@ -54,7 +55,7 @@ index 5b0bd8581fe6..fa79e4227d3d 100644
  
  		state->ip = regs->ip;
  		state->sp = regs->sp;
-@@ -666,6 +666,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -657,6 +657,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  		 * generate some kind of backtrace if this happens.
  		 */
  		void *next_page = (void *)PAGE_ALIGN((unsigned long)state->sp);
@@ -62,7 +63,7 @@ index 5b0bd8581fe6..fa79e4227d3d 100644
  		if (get_stack_info(next_page, state->task, &state->stack_info,
  				   &state->stack_mask))
  			return;
-@@ -691,8 +692,9 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -682,8 +683,9 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  
  	return;
  

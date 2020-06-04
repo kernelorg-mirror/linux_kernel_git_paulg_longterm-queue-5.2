@@ -1,4 +1,4 @@
-From c72cb303aa6c2ae7e4184f0081c6d11bf03fb96b Mon Sep 17 00:00:00 2001
+From ed0258290842e779e28385df90681d165d8678ff Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Sun, 26 Apr 2020 16:24:42 -0400
 Subject: [PATCH] bnxt_en: Fix VLAN acceleration handling in
@@ -15,12 +15,13 @@ STAG together.
 Fixes: 5a9f6b238e59 ("bnxt_en: Enable and disable RX CTAG and RX STAG VLAN acceleration together.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 070c42d3318f..d1a83716d934 100644
+index ff5bab156117..158bb7977a54 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -9780,6 +9780,7 @@ static netdev_features_t bnxt_fix_features(struct net_device *dev,
+@@ -9197,6 +9197,7 @@ static netdev_features_t bnxt_fix_features(struct net_device *dev,
  					   netdev_features_t features)
  {
  	struct bnxt *bp = netdev_priv(dev);
@@ -28,7 +29,7 @@ index 070c42d3318f..d1a83716d934 100644
  
  	if ((features & NETIF_F_NTUPLE) && !bnxt_rfs_capable(bp))
  		features &= ~NETIF_F_NTUPLE;
-@@ -9796,12 +9797,14 @@ static netdev_features_t bnxt_fix_features(struct net_device *dev,
+@@ -9213,12 +9214,14 @@ static netdev_features_t bnxt_fix_features(struct net_device *dev,
  	/* Both CTAG and STAG VLAN accelaration on the RX side have to be
  	 * turned on or off together.
  	 */

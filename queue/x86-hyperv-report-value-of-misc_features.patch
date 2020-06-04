@@ -1,4 +1,4 @@
-From 97d9f1c43bedd400301d6f1eff54d46e8c636e47 Mon Sep 17 00:00:00 2001
+From e33e01cca69b8457dd7592579fad6761f224bef1 Mon Sep 17 00:00:00 2001
 From: Olaf Hering <olaf@aepfle.de>
 Date: Tue, 7 Apr 2020 19:27:39 +0200
 Subject: [PATCH] x86: hyperv: report value of misc_features
@@ -11,12 +11,13 @@ siblings ->features and ->hints, the value was never reported during boot.
 Signed-off-by: Olaf Hering <olaf@aepfle.de>
 Link: https://lore.kernel.org/r/20200407172739.31371-1-olaf@aepfle.de
 Signed-off-by: Wei Liu <wei.liu@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/mshyperv.c b/arch/x86/kernel/cpu/mshyperv.c
-index caa032ce3fe3..53706fb56433 100644
+index 861acf818d7c..920aa2f0b52b 100644
 --- a/arch/x86/kernel/cpu/mshyperv.c
 +++ b/arch/x86/kernel/cpu/mshyperv.c
-@@ -227,8 +227,8 @@ static void __init ms_hyperv_init_platform(void)
+@@ -220,8 +220,8 @@ static void __init ms_hyperv_init_platform(void)
  	ms_hyperv.misc_features = cpuid_edx(HYPERV_CPUID_FEATURES);
  	ms_hyperv.hints    = cpuid_eax(HYPERV_CPUID_ENLIGHTMENT_INFO);
  

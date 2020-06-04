@@ -1,4 +1,4 @@
-From 1fb143634a38095b641a3a21220774799772dc4c Mon Sep 17 00:00:00 2001
+From 94ed2b2c91fbdb10503f40e1117a6ec84f4c787d Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Sat, 25 Apr 2020 05:03:02 -0500
 Subject: [PATCH] x86/entry/64: Fix unwind hints in kernel exit path
@@ -33,12 +33,13 @@ Cc: Andy Lutomirski <luto@kernel.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lore.kernel.org/r/60ea8f562987ed2d9ace2977502fe481c0d7c9a0.1587808742.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/entry/entry_64.S b/arch/x86/entry/entry_64.S
-index 0e9504fabe52..6b0d679efd6b 100644
+index c2604cb55c63..99b2f2670547 100644
 --- a/arch/x86/entry/entry_64.S
 +++ b/arch/x86/entry/entry_64.S
-@@ -249,7 +249,6 @@ SYM_INNER_LABEL(entry_SYSCALL_64_after_hwframe, SYM_L_GLOBAL)
+@@ -249,7 +249,6 @@ GLOBAL(entry_SYSCALL_64_after_hwframe)
  	 */
  syscall_return_via_sysret:
  	/* rcx and r11 are already restored (see code above) */
@@ -54,7 +55,7 @@ index 0e9504fabe52..6b0d679efd6b 100644
  
  	pushq	RSP-RDI(%rdi)	/* RSP */
  	pushq	(%rdi)		/* RDI */
-@@ -637,6 +637,7 @@ SYM_INNER_LABEL(swapgs_restore_regs_and_return_to_usermode, SYM_L_GLOBAL)
+@@ -637,6 +637,7 @@ GLOBAL(swapgs_restore_regs_and_return_to_usermode)
  	 */
  	movq	%rsp, %rdi
  	movq	PER_CPU_VAR(cpu_tss_rw + TSS_sp0), %rsp

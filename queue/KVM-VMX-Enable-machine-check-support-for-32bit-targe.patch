@@ -1,4 +1,4 @@
-From fb56baae5ea509e63c2a068d66a4d8ea91969fca Mon Sep 17 00:00:00 2001
+From 49611d84cace4c48f7a60d075b0a686d38551d0d Mon Sep 17 00:00:00 2001
 From: Uros Bizjak <ubizjak@gmail.com>
 Date: Tue, 14 Apr 2020 09:14:14 +0200
 Subject: [PATCH] KVM: VMX: Enable machine check support for 32bit targets
@@ -15,12 +15,13 @@ Fixes: a0861c02a981 ("KVM: Add VT-x machine check support")
 Signed-off-by: Uros Bizjak <ubizjak@gmail.com>
 Message-Id: <20200414071414.45636-1-ubizjak@gmail.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 8959514eaf0f..01330096ff3e 100644
+index 455612c1825f..3bc0d653e15b 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -4572,7 +4572,7 @@ static int handle_rmode_exception(struct kvm_vcpu *vcpu,
+@@ -4409,7 +4409,7 @@ static int handle_rmode_exception(struct kvm_vcpu *vcpu,
   */
  static void kvm_machine_check(void)
  {

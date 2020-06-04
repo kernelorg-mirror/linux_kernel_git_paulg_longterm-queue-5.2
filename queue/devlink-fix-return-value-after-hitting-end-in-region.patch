@@ -1,4 +1,4 @@
-From 610a9346c138b9c2c93d38bf5f3728e74ae9cbd5 Mon Sep 17 00:00:00 2001
+From 9e8fa03585b26420724a8a4c96f7f20f94649d37 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Tue, 28 Apr 2020 19:01:58 -0700
 Subject: [PATCH] devlink: fix return value after hitting end in region read
@@ -27,12 +27,13 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Reviewed-by: Jacob Keller <jacob.e.keller@intel.com>
 Reviewed-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/devlink.c b/net/core/devlink.c
-index 80f97722f31f..1ec2e9fd8898 100644
+index 8192d6025e82..119d203b0723 100644
 --- a/net/core/devlink.c
 +++ b/net/core/devlink.c
-@@ -4283,6 +4283,11 @@ static int devlink_nl_cmd_region_read_dumpit(struct sk_buff *skb,
+@@ -3744,6 +3744,11 @@ static int devlink_nl_cmd_region_read_dumpit(struct sk_buff *skb,
  		end_offset = nla_get_u64(attrs[DEVLINK_ATTR_REGION_CHUNK_ADDR]);
  		end_offset += nla_get_u64(attrs[DEVLINK_ATTR_REGION_CHUNK_LEN]);
  		dump = false;

@@ -1,4 +1,4 @@
-From 5963dec98dc52d52476390485f07a29c30c6a582 Mon Sep 17 00:00:00 2001
+From 24ac1437eabe51547a00dd437da99009efe16411 Mon Sep 17 00:00:00 2001
 From: Oliver Neukum <oneukum@suse.com>
 Date: Wed, 15 Apr 2020 16:17:49 +0200
 Subject: [PATCH] UAS: no use logging any details in case of ENODEV
@@ -13,9 +13,10 @@ Cc: stable <stable@vger.kernel.org>
 Fixes: 326349f824619 ("uas: add dead request list")
 Link: https://lore.kernel.org/r/20200415141750.811-1-oneukum@suse.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/storage/uas.c b/drivers/usb/storage/uas.c
-index 3670fda02c34..08503e3507bf 100644
+index 07091c5125bc..77805b753462 100644
 --- a/drivers/usb/storage/uas.c
 +++ b/drivers/usb/storage/uas.c
 @@ -190,6 +190,9 @@ static void uas_log_cmd_state(struct scsi_cmnd *cmnd, const char *prefix,

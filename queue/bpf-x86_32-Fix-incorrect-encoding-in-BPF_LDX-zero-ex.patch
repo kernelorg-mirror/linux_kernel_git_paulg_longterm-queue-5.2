@@ -1,4 +1,4 @@
-From 5fa9a98fb10380e48a398998cd36a85e4ef711d6 Mon Sep 17 00:00:00 2001
+From f3ea4ea582f72482cd1ce62e58fef0e1fc0b18c6 Mon Sep 17 00:00:00 2001
 From: Luke Nelson <lukenels@cs.washington.edu>
 Date: Wed, 22 Apr 2020 10:36:29 -0700
 Subject: [PATCH] bpf, x86_32: Fix incorrect encoding in BPF_LDX zero-extension
@@ -32,12 +32,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Reviewed-by: H. Peter Anvin (Intel) <hpa@zytor.com>
 Acked-by: Wang YanQing <udknight@gmail.com>
 Link: https://lore.kernel.org/bpf/20200422173630.8351-1-luke.r.nels@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/net/bpf_jit_comp32.c b/arch/x86/net/bpf_jit_comp32.c
-index 4d2a7a764602..cc9ad3892ea6 100644
+index 8369f976483f..866eb0e33725 100644
 --- a/arch/x86/net/bpf_jit_comp32.c
 +++ b/arch/x86/net/bpf_jit_comp32.c
-@@ -1854,7 +1854,9 @@ static int do_jit(struct bpf_prog *bpf_prog, int *addrs, u8 *image,
+@@ -2056,7 +2056,9 @@ static int do_jit(struct bpf_prog *bpf_prog, int *addrs, u8 *image,
  					      STACK_VAR(dst_hi));
  					EMIT(0x0, 4);
  				} else {

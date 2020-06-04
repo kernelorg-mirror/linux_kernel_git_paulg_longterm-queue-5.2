@@ -1,4 +1,4 @@
-From 0200b9f790b0fc9e9a42f685f5ad54b23fe959f4 Mon Sep 17 00:00:00 2001
+From 7180673da1da25aa2e9b289c3c86866f5d21da2e Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Thu, 12 Mar 2020 16:45:15 +0200
 Subject: [PATCH] xhci: Wait until link state trainsits to U0 after setting
@@ -19,12 +19,13 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200312144517.1593-8-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index dde46d1d5f6f..af99d2509f16 100644
+index d2eada5230c0..6a0efe637a32 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
-@@ -1308,7 +1308,33 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
+@@ -1306,7 +1306,33 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
  					 wIndex, link_state);
  				goto error;
  			}
@@ -58,7 +59,7 @@ index dde46d1d5f6f..af99d2509f16 100644
  				slot_id = xhci_find_slot_id_by_port(hcd, xhci,
  						wIndex + 1);
  				if (slot_id) {
-@@ -1319,26 +1345,18 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
+@@ -1317,26 +1343,18 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
  					xhci_stop_device(xhci, slot_id, 1);
  					spin_lock_irqsave(&xhci->lock, flags);
  				}
@@ -91,10 +92,10 @@ index dde46d1d5f6f..af99d2509f16 100644
  		case USB_PORT_FEAT_POWER:
  			/*
 diff --git a/drivers/usb/host/xhci-mem.c b/drivers/usb/host/xhci-mem.c
-index 884c601bfa15..9764122c9cdf 100644
+index 654ff4c6b83a..4e168de8944d 100644
 --- a/drivers/usb/host/xhci-mem.c
 +++ b/drivers/usb/host/xhci-mem.c
-@@ -2552,6 +2552,7 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
+@@ -2553,6 +2553,7 @@ int xhci_mem_init(struct xhci_hcd *xhci, gfp_t flags)
  		xhci->usb3_rhub.bus_state.resume_done[i] = 0;
  		/* Only the USB 2.0 completions will ever be used. */
  		init_completion(&xhci->usb2_rhub.bus_state.rexit_done[i]);
@@ -103,10 +104,10 @@ index 884c601bfa15..9764122c9cdf 100644
  
  	if (scratchpad_alloc(xhci, flags))
 diff --git a/drivers/usb/host/xhci-ring.c b/drivers/usb/host/xhci-ring.c
-index ba512b25901a..a78787bb5133 100644
+index 77a90d9c1c2d..b30d42dd1503 100644
 --- a/drivers/usb/host/xhci-ring.c
 +++ b/drivers/usb/host/xhci-ring.c
-@@ -1681,6 +1681,7 @@ static void handle_port_status(struct xhci_hcd *xhci,
+@@ -1666,6 +1666,7 @@ static void handle_port_status(struct xhci_hcd *xhci,
  	     (portsc & PORT_PLS_MASK) == XDEV_U1 ||
  	     (portsc & PORT_PLS_MASK) == XDEV_U2)) {
  		xhci_dbg(xhci, "resume SS port %d finished\n", port_id);
@@ -115,10 +116,10 @@ index ba512b25901a..a78787bb5133 100644
  		 * Resume state after a device remote wakeup, or through the
  		 * U3Exit state after a host-initiated resume.  If it's a device
 diff --git a/drivers/usb/host/xhci.h b/drivers/usb/host/xhci.h
-index 3ff199c9aea6..3289bb516201 100644
+index e81215caaa6d..a5cd3896e5cf 100644
 --- a/drivers/usb/host/xhci.h
 +++ b/drivers/usb/host/xhci.h
-@@ -1694,6 +1694,7 @@ struct xhci_bus_state {
+@@ -1692,6 +1692,7 @@ struct xhci_bus_state {
  	/* Which ports are waiting on RExit to U0 transition. */
  	unsigned long		rexit_ports;
  	struct completion	rexit_done[USB_MAXCHILDREN];

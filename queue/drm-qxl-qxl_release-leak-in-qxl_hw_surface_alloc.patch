@@ -1,4 +1,4 @@
-From a65aa9c3676ffccb21361d52fcfedd5b5ff387d7 Mon Sep 17 00:00:00 2001
+From 80129dc710f59f7ce3c3dfdff82a6357da7dd147 Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Mon, 27 Apr 2020 08:32:51 +0300
 Subject: [PATCH] drm/qxl: qxl_release leak in qxl_hw_surface_alloc()
@@ -10,12 +10,13 @@ Fixes: 8002db6336dd ("qxl: convert qxl driver to proper use for reservations")
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Link: http://patchwork.freedesktop.org/patch/msgid/2e5a13ae-9ab2-5401-aa4d-03d5f5593423@virtuozzo.com
 Signed-off-by: Gerd Hoffmann <kraxel@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/qxl/qxl_cmd.c b/drivers/gpu/drm/qxl/qxl_cmd.c
-index d1086b2a6892..fa8762d15d0f 100644
+index 0a2e51af1230..fadb91058610 100644
 --- a/drivers/gpu/drm/qxl/qxl_cmd.c
 +++ b/drivers/gpu/drm/qxl/qxl_cmd.c
-@@ -480,9 +480,10 @@ int qxl_hw_surface_alloc(struct qxl_device *qdev,
+@@ -478,9 +478,10 @@ int qxl_hw_surface_alloc(struct qxl_device *qdev,
  		return ret;
  
  	ret = qxl_release_reserve_list(release, true);

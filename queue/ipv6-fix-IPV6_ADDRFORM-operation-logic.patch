@@ -1,4 +1,4 @@
-From 79a1f0ccdbb4ad700590f61b00525b390cb53905 Mon Sep 17 00:00:00 2001
+From fa99464a1c23113382a5522b5c3d87b40c2b9c25 Mon Sep 17 00:00:00 2001
 From: Hangbin Liu <liuhangbin@gmail.com>
 Date: Mon, 1 Jun 2020 11:55:03 +0800
 Subject: [PATCH] ipv6: fix IPV6_ADDRFORM operation logic
@@ -44,12 +44,13 @@ else
 Fixes: 82c9ae440857 ("ipv6: fix restrict IPV6_ADDRFORM operation")
 Signed-off-by: Hangbin Liu <liuhangbin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/ipv6_sockglue.c b/net/ipv6/ipv6_sockglue.c
-index adbfed6adf11..2c843ff5e3a9 100644
+index 015d3210c8b7..7bef41308be7 100644
 --- a/net/ipv6/ipv6_sockglue.c
 +++ b/net/ipv6/ipv6_sockglue.c
-@@ -218,14 +218,15 @@ static int do_ipv6_setsockopt(struct sock *sk, int level, int optname,
+@@ -183,14 +183,15 @@ static int do_ipv6_setsockopt(struct sock *sk, int level, int optname,
  					retv = -EBUSY;
  					break;
  				}

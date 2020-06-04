@@ -1,4 +1,4 @@
-From 91c9dfa25c7f95b543c280e0edf1fd8de6e90985 Mon Sep 17 00:00:00 2001
+From b3a9910291a50c2d106503e0455d787ca60e85d8 Mon Sep 17 00:00:00 2001
 From: Michal Simek <michal.simek@xilinx.com>
 Date: Fri, 3 Apr 2020 11:24:33 +0200
 Subject: [PATCH] Revert "serial: uartps: Do not allow use aliases >=
@@ -17,12 +17,13 @@ Signed-off-by: Michal Simek <michal.simek@xilinx.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/dac3898e3e32d963f357fb436ac9a7ac3cbcf933.1585905873.git.michal.simek@xilinx.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/xilinx_uartps.c b/drivers/tty/serial/xilinx_uartps.c
-index 412bfc51f546..9db3cd120057 100644
+index 02560dbbd0f8..6c177cbcea64 100644
 --- a/drivers/tty/serial/xilinx_uartps.c
 +++ b/drivers/tty/serial/xilinx_uartps.c
-@@ -1712,8 +1712,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
+@@ -1693,8 +1693,7 @@ static int cdns_uart_probe(struct platform_device *pdev)
  	uart_unregister_driver(cdns_uart_data->cdns_uart_driver);
  err_out_id:
  	mutex_lock(&bitmap_lock);
@@ -32,7 +33,7 @@ index 412bfc51f546..9db3cd120057 100644
  	mutex_unlock(&bitmap_lock);
  	return rc;
  }
-@@ -1738,8 +1737,7 @@ static int cdns_uart_remove(struct platform_device *pdev)
+@@ -1719,8 +1718,7 @@ static int cdns_uart_remove(struct platform_device *pdev)
  	rc = uart_remove_one_port(cdns_uart_data->cdns_uart_driver, port);
  	port->mapbase = 0;
  	mutex_lock(&bitmap_lock);

@@ -1,4 +1,4 @@
-From 6f91a3f7af4186099dd10fa530dd7e0d9c29747d Mon Sep 17 00:00:00 2001
+From 8f2cca652d0aaf138c28ae365af7491e659011f8 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Mon, 20 Apr 2020 13:37:20 +0800
 Subject: [PATCH] batman-adv: Fix refcnt leak in batadv_v_ogm_process
@@ -25,12 +25,13 @@ Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Sven Eckelmann <sven@narfation.org>
 Signed-off-by: Simon Wunderlich <sw@simonwunderlich.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/batman-adv/bat_v_ogm.c b/net/batman-adv/bat_v_ogm.c
-index 969466218999..80b87b1f4e3a 100644
+index bc06e3cdfa84..47d7a4f267cd 100644
 --- a/net/batman-adv/bat_v_ogm.c
 +++ b/net/batman-adv/bat_v_ogm.c
-@@ -893,7 +893,7 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
+@@ -703,7 +703,7 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
  
  	orig_node = batadv_v_ogm_orig_get(bat_priv, ogm_packet->orig);
  	if (!orig_node)

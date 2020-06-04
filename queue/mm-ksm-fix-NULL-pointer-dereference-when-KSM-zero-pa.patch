@@ -1,4 +1,4 @@
-From 56df70a63ed5d989c1d36deee94cae14342be6e9 Mon Sep 17 00:00:00 2001
+From 3118864441673287e7bae78b7812d78dbbab0b1d Mon Sep 17 00:00:00 2001
 From: Muchun Song <songmuchun@bytedance.com>
 Date: Mon, 20 Apr 2020 18:14:04 -0700
 Subject: [PATCH] mm/ksm: fix NULL pointer dereference when KSM zero page is
@@ -57,12 +57,13 @@ Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200416025034.29780-1-songmuchun@bytedance.com
 Link: http://lkml.kernel.org/r/20200414132905.83819-1-songmuchun@bytedance.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/ksm.c b/mm/ksm.c
-index a558da9e7177..281c00129a2e 100644
+index 4d5998ca31ae..d614a49ab82c 100644
 --- a/mm/ksm.c
 +++ b/mm/ksm.c
-@@ -2112,8 +2112,16 @@ static void cmp_and_merge_page(struct page *page, struct rmap_item *rmap_item)
+@@ -2130,8 +2130,16 @@ static void cmp_and_merge_page(struct page *page, struct rmap_item *rmap_item)
  
  		down_read(&mm->mmap_sem);
  		vma = find_mergeable_vma(mm, rmap_item->address);

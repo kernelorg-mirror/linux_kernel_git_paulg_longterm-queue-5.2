@@ -1,4 +1,4 @@
-From f872de8185acf1b48b954ba5bd8f9bc0a0d14016 Mon Sep 17 00:00:00 2001
+From 501bbc5b1a2b066409116c4928c676e146832e30 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Wed, 15 Apr 2020 16:31:50 +0800
 Subject: [PATCH] batman-adv: Fix refcnt leak in
@@ -26,12 +26,13 @@ Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Sven Eckelmann <sven@narfation.org>
 Signed-off-by: Simon Wunderlich <sw@simonwunderlich.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/batman-adv/sysfs.c b/net/batman-adv/sysfs.c
-index c45962d8527b..c0b00268aac4 100644
+index 80fc3253c336..c20f2bab9db5 100644
 --- a/net/batman-adv/sysfs.c
 +++ b/net/batman-adv/sysfs.c
-@@ -1190,6 +1190,7 @@ static ssize_t batadv_show_throughput_override(struct kobject *kobj,
+@@ -1189,6 +1189,7 @@ static ssize_t batadv_show_throughput_override(struct kobject *kobj,
  
  	tp_override = atomic_read(&hard_iface->bat_v.throughput_override);
  

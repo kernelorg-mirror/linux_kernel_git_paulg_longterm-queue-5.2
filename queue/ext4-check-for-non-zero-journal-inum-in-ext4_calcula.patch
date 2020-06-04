@@ -1,4 +1,4 @@
-From f1eec3b0d0a849996ebee733b053efa71803dad5 Mon Sep 17 00:00:00 2001
+From bfe7f5b58df8c4f267d009c818f53158b0b4a346 Mon Sep 17 00:00:00 2001
 From: Ritesh Harjani <riteshh@linux.ibm.com>
 Date: Mon, 16 Mar 2020 15:00:38 +0530
 Subject: [PATCH] ext4: check for non-zero journal inum in
@@ -52,12 +52,13 @@ Signed-off-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20200316093038.25485-1-riteshh@linux.ibm.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index de5398c07161..5dc65b7583cb 100644
+index 4cce28b85f25..bc784f5fbd19 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -3609,7 +3609,8 @@ int ext4_calculate_overhead(struct super_block *sb)
+@@ -3551,7 +3551,8 @@ int ext4_calculate_overhead(struct super_block *sb)
  	 */
  	if (sbi->s_journal && !sbi->journal_bdev)
  		overhead += EXT4_NUM_B2C(sbi, sbi->s_journal->j_maxlen);

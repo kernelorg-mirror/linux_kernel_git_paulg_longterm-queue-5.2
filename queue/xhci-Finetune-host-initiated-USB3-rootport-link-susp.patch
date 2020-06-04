@@ -1,4 +1,4 @@
-From ceca49382ac20e06ce04c21279c7f2868c4ec1d4 Mon Sep 17 00:00:00 2001
+From b8d26376a0f0da7261c3d8b84ca02bd660b8aa2a Mon Sep 17 00:00:00 2001
 From: Mathias Nyman <mathias.nyman@linux.intel.com>
 Date: Thu, 12 Mar 2020 16:45:16 +0200
 Subject: [PATCH] xhci: Finetune host initiated USB3 rootport link suspend and
@@ -21,12 +21,13 @@ just wait for the port to reach U0 before returning.
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200312144517.1593-9-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-hub.c b/drivers/usb/host/xhci-hub.c
-index af99d2509f16..9eca1fe81061 100644
+index 6a0efe637a32..efeadbd62e4a 100644
 --- a/drivers/usb/host/xhci-hub.c
 +++ b/drivers/usb/host/xhci-hub.c
-@@ -1309,20 +1309,34 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
+@@ -1307,20 +1307,34 @@ int xhci_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
  				goto error;
  			}
  

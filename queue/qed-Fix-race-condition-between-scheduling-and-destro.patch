@@ -1,4 +1,4 @@
-From 3b85720d3fd72e6ef4de252cd2f67548eb645eb4 Mon Sep 17 00:00:00 2001
+From 804661e1b60383abd57b23ef26ab60beb4c60efb Mon Sep 17 00:00:00 2001
 From: Yuval Basson <ybason@marvell.com>
 Date: Wed, 25 Mar 2020 22:50:43 +0200
 Subject: [PATCH] qed: Fix race condition between scheduling and destroying the
@@ -18,12 +18,13 @@ Signed-off-by: Denis Bolotin <dbolotin@marvell.com>
 Signed-off-by: Michal Kalderon <mkalderon@marvell.com>
 Signed-off-by: Yuval Basson <ybason@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qed/qed_main.c b/drivers/net/ethernet/qlogic/qed/qed_main.c
-index 2c189c637cca..96356e897c80 100644
+index c875a2fa7596..d26f6b1ebc2b 100644
 --- a/drivers/net/ethernet/qlogic/qed/qed_main.c
 +++ b/drivers/net/ethernet/qlogic/qed/qed_main.c
-@@ -1087,9 +1087,6 @@ static void qed_update_pf_params(struct qed_dev *cdev,
+@@ -974,9 +974,6 @@ static void qed_update_pf_params(struct qed_dev *cdev,
  #define QED_PERIODIC_DB_REC_INTERVAL_MS		100
  #define QED_PERIODIC_DB_REC_INTERVAL \
  	msecs_to_jiffies(QED_PERIODIC_DB_REC_INTERVAL_MS)
@@ -33,7 +34,7 @@ index 2c189c637cca..96356e897c80 100644
  
  static int qed_slowpath_delayed_work(struct qed_hwfn *hwfn,
  				     enum qed_slowpath_wq_flag wq_flag,
-@@ -1123,7 +1120,7 @@ void qed_periodic_db_rec_start(struct qed_hwfn *p_hwfn)
+@@ -1010,7 +1007,7 @@ void qed_periodic_db_rec_start(struct qed_hwfn *p_hwfn)
  
  static void qed_slowpath_wq_stop(struct qed_dev *cdev)
  {
@@ -42,7 +43,7 @@ index 2c189c637cca..96356e897c80 100644
  
  	if (IS_VF(cdev))
  		return;
-@@ -1135,13 +1132,7 @@ static void qed_slowpath_wq_stop(struct qed_dev *cdev)
+@@ -1022,13 +1019,7 @@ static void qed_slowpath_wq_stop(struct qed_dev *cdev)
  		/* Stop queuing new delayed works */
  		cdev->hwfns[i].slowpath_wq_active = false;
  

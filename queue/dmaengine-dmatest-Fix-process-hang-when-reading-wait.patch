@@ -1,4 +1,4 @@
-From aa72f1d20ee973d68f26d46fce5e1cf6f9b7e1ca Mon Sep 17 00:00:00 2001
+From 75d43a3a24af540ce1cb5dd1b25bd16066279e37 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Tue, 28 Apr 2020 14:35:18 +0300
 Subject: [PATCH] dmaengine: dmatest: Fix process hang when reading 'wait'
@@ -36,12 +36,13 @@ Cc: Seraj Alijan <seraj.alijan@sondrel.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Link: https://lore.kernel.org/r/20200428113518.70620-1-andriy.shevchenko@linux.intel.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/dmatest.c b/drivers/dma/dmatest.c
-index 4993e3e5c5b0..364dd34799d4 100644
+index a63d6f7ab412..5b1d56134833 100644
 --- a/drivers/dma/dmatest.c
 +++ b/drivers/dma/dmatest.c
-@@ -240,7 +240,7 @@ static bool is_threaded_test_run(struct dmatest_info *info)
+@@ -235,7 +235,7 @@ static bool is_threaded_test_run(struct dmatest_info *info)
  		struct dmatest_thread *thread;
  
  		list_for_each_entry(thread, &dtc->threads, node) {

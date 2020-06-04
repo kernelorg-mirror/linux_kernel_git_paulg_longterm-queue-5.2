@@ -1,4 +1,4 @@
-From 769acc3656d93aaacada814939743361d284fd87 Mon Sep 17 00:00:00 2001
+From 504135af6ad516f23d66ed7c60f5d9c83c61fc72 Mon Sep 17 00:00:00 2001
 From: Oscar Carter <oscar.carter@gmx.com>
 Date: Fri, 1 May 2020 17:51:18 +0200
 Subject: [PATCH] staging: gasket: Check the return value of
@@ -17,12 +17,13 @@ Cc: stable <stable@vger.kernel.org>
 Reviewed-by: Richard Yeh <rcy@google.com>
 Link: https://lore.kernel.org/r/20200501155118.13380-1-oscar.carter@gmx.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/gasket/gasket_core.c b/drivers/staging/gasket/gasket_core.c
-index 8e0575fcb4c8..67325fbaf760 100644
+index a445d58fb399..93deb8a1f39b 100644
 --- a/drivers/staging/gasket/gasket_core.c
 +++ b/drivers/staging/gasket/gasket_core.c
-@@ -925,6 +925,10 @@ do_map_region(const struct gasket_dev *gasket_dev, struct vm_area_struct *vma,
+@@ -927,6 +927,10 @@ do_map_region(const struct gasket_dev *gasket_dev, struct vm_area_struct *vma,
  		gasket_get_bar_index(gasket_dev,
  				     (vma->vm_pgoff << PAGE_SHIFT) +
  				     driver_desc->legacy_mmap_address_offset);

@@ -1,4 +1,4 @@
-From 2e97b0cd1651a270f3a3fcf42115c51f3284c049 Mon Sep 17 00:00:00 2001
+From 5af3e7a231635ec65c462c409ea837927ff9fdf9 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 20 Apr 2020 20:26:51 -0700
 Subject: [PATCH] net: dsa: b53: Lookup VID in ARL searches when VLAN is
@@ -14,12 +14,13 @@ Fixes: 1da6df85c6fb ("net: dsa: b53: Implement ARL add/del/dump operations")
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/b53/b53_common.c b/drivers/net/dsa/b53/b53_common.c
-index 68e2381694b9..fa9b9aca7b56 100644
+index e10c7c3bebeb..7b9735b8797b 100644
 --- a/drivers/net/dsa/b53/b53_common.c
 +++ b/drivers/net/dsa/b53/b53_common.c
-@@ -1505,6 +1505,9 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
+@@ -1456,6 +1456,9 @@ static int b53_arl_read(struct b53_device *dev, u64 mac,
  			continue;
  		if ((mac_vid & ARLTBL_MAC_MASK) != mac)
  			continue;

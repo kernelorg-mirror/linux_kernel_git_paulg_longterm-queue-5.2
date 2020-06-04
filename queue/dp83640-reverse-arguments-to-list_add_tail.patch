@@ -1,4 +1,4 @@
-From 865308373ed49c9fb05720d14cbf1315349b32a9 Mon Sep 17 00:00:00 2001
+From 7e8b97abbebff04deca846af9c4e39029aac908f Mon Sep 17 00:00:00 2001
 From: Julia Lawall <Julia.Lawall@inria.fr>
 Date: Thu, 30 Apr 2020 21:51:32 +0200
 Subject: [PATCH] dp83640: reverse arguments to list_add_tail
@@ -14,12 +14,13 @@ list_add_tail, which takes the list head as the second argument.
 Fixes: cb646e2b02b27 ("ptp: Added a clock driver for the National Semiconductor PHYTER.")
 Signed-off-by: Julia Lawall <Julia.Lawall@inria.fr>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/dp83640.c b/drivers/net/phy/dp83640.c
-index 415c27310982..ecbd5e0d685c 100644
+index 6580094161a9..cc786eea4a02 100644
 --- a/drivers/net/phy/dp83640.c
 +++ b/drivers/net/phy/dp83640.c
-@@ -1120,7 +1120,7 @@ static struct dp83640_clock *dp83640_clock_get_bus(struct mii_bus *bus)
+@@ -1103,7 +1103,7 @@ static struct dp83640_clock *dp83640_clock_get_bus(struct mii_bus *bus)
  		goto out;
  	}
  	dp83640_clock_init(clock, bus);

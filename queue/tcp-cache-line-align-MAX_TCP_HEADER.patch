@@ -1,4 +1,4 @@
-From 9bacd256f1354883d3c1402655153367982bba49 Mon Sep 17 00:00:00 2001
+From 6e8dcd6476805f0a05cc6f42a38aa00b9ad1a1e9 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 17 Apr 2020 07:10:23 -0700
 Subject: [PATCH] tcp: cache line align MAX_TCP_HEADER
@@ -18,12 +18,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Soheil Hassas Yeganeh <soheil@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 5fa9eacd965a..dcf9a72eeaa6 100644
+index 9b0f00592247..1b6d365d9a9b 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -51,7 +51,7 @@ extern struct inet_hashinfo tcp_hashinfo;
+@@ -49,7 +49,7 @@ extern struct inet_hashinfo tcp_hashinfo;
  extern struct percpu_counter tcp_orphan_count;
  void tcp_time_wait(struct sock *sk, int state, int timeo);
  

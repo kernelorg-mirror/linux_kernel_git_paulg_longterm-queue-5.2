@@ -1,4 +1,4 @@
-From 3ba21113bd33d49f3c300a23fc08cf114c434995 Mon Sep 17 00:00:00 2001
+From 013d51a511a77917975b9ed2b0ed72bd209bef3b Mon Sep 17 00:00:00 2001
 From: Roy Spliet <nouveau@spliet.org>
 Date: Mon, 13 Apr 2020 10:20:34 +0200
 Subject: [PATCH] ALSA: hda: Explicitly permit using autosuspend if runtime PM
@@ -13,12 +13,13 @@ BugLink: https://bugzilla.kernel.org/show_bug.cgi?id=207043
 Signed-off-by: Roy Spliet <nouveau@spliet.org>
 Link: https://lore.kernel.org/r/20200413082034.25166-7-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 02c6308502b1..8519051a426e 100644
+index 06cc562af247..7d1f0b902589 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
-@@ -2354,8 +2354,10 @@ static int azx_probe_continue(struct azx *chip)
+@@ -2329,8 +2329,10 @@ static int azx_probe_continue(struct azx *chip)
  
  	set_default_power_save(chip);
  

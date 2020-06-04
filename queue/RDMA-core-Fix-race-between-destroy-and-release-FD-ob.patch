@@ -1,4 +1,4 @@
-From f0abc761bbb9418876cc4d1ebc473e4ea6352e42 Mon Sep 17 00:00:00 2001
+From bef8fea899fbd498b178c498bc6bc9efa0cd84f7 Mon Sep 17 00:00:00 2001
 From: Leon Romanovsky <leonro@mellanox.com>
 Date: Thu, 23 Apr 2020 09:01:22 +0300
 Subject: [PATCH] RDMA/core: Fix race between destroy and release FD object
@@ -27,12 +27,13 @@ Link: https://lore.kernel.org/r/20200423060122.6182-1-leon@kernel.org
 Suggested-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/rdma_core.c b/drivers/infiniband/core/rdma_core.c
-index 2947f4f83561..177333d8bcda 100644
+index 8e650e5efb51..1c95fefa1f06 100644
 --- a/drivers/infiniband/core/rdma_core.c
 +++ b/drivers/infiniband/core/rdma_core.c
-@@ -678,7 +678,6 @@ void rdma_lookup_put_uobject(struct ib_uobject *uobj,
+@@ -689,7 +689,6 @@ void rdma_lookup_put_uobject(struct ib_uobject *uobj,
  			     enum rdma_lookup_mode mode)
  {
  	assert_uverbs_usecnt(uobj, mode);
@@ -40,7 +41,7 @@ index 2947f4f83561..177333d8bcda 100644
  	/*
  	 * In order to unlock an object, either decrease its usecnt for
  	 * read access or zero it in case of exclusive access. See
-@@ -695,6 +694,7 @@ void rdma_lookup_put_uobject(struct ib_uobject *uobj,
+@@ -706,6 +705,7 @@ void rdma_lookup_put_uobject(struct ib_uobject *uobj,
  		break;
  	}
  

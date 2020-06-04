@@ -1,4 +1,4 @@
-From e28b4fc652c1830796a4d3e09565f30c20f9a2cf Mon Sep 17 00:00:00 2001
+From accffb800f10dad615240d50cd4116cd5bfdb424 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Mon, 30 Mar 2020 14:27:37 -0400
 Subject: [PATCH] svcrdma: Fix trace point use-after-free race
@@ -53,12 +53,13 @@ _before_ ib_post_send() is invoked.
 Fixes: bd2abef33394 ("svcrdma: Trace key RDMA API events")
 Fixes: 4201c7464753 ("svcrdma: Introduce svc_rdma_send_ctxt")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/trace/events/rpcrdma.h b/include/trace/events/rpcrdma.h
-index 051f26fedc4d..596e0a803477 100644
+index df9851cb82b2..5954c3703216 100644
 --- a/include/trace/events/rpcrdma.h
 +++ b/include/trace/events/rpcrdma.h
-@@ -1695,17 +1695,15 @@ DECLARE_EVENT_CLASS(svcrdma_sendcomp_event,
+@@ -1505,17 +1505,15 @@ DECLARE_EVENT_CLASS(svcrdma_sendcomp_event,
  
  TRACE_EVENT(svcrdma_post_send,
  	TP_PROTO(
@@ -78,7 +79,7 @@ index 051f26fedc4d..596e0a803477 100644
  	),
  
  	TP_fast_assign(
-@@ -1713,12 +1711,11 @@ TRACE_EVENT(svcrdma_post_send,
+@@ -1523,12 +1521,11 @@ TRACE_EVENT(svcrdma_post_send,
  		__entry->num_sge = wr->num_sge;
  		__entry->inv_rkey = (wr->opcode == IB_WR_SEND_WITH_INV) ?
  					wr->ex.invalidate_rkey : 0;
@@ -93,7 +94,7 @@ index 051f26fedc4d..596e0a803477 100644
  	)
  );
  
-@@ -1783,26 +1780,23 @@ TRACE_EVENT(svcrdma_wc_receive,
+@@ -1593,26 +1590,23 @@ TRACE_EVENT(svcrdma_wc_receive,
  TRACE_EVENT(svcrdma_post_rw,
  	TP_PROTO(
  		const void *cqe,
@@ -124,7 +125,7 @@ index 051f26fedc4d..596e0a803477 100644
  	)
  );
  
-@@ -1870,6 +1864,34 @@ DECLARE_EVENT_CLASS(svcrdma_sendqueue_event,
+@@ -1708,6 +1702,34 @@ DECLARE_EVENT_CLASS(svcrdma_sendqueue_event,
  DEFINE_SQ_EVENT(full);
  DEFINE_SQ_EVENT(retry);
  
@@ -160,10 +161,10 @@ index 051f26fedc4d..596e0a803477 100644
  
  #include <trace/define_trace.h>
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_rw.c b/net/sunrpc/xprtrdma/svc_rdma_rw.c
-index bd7c195d872e..23c2d3ce0dc9 100644
+index 2121c9b4d275..7d4faf309601 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_rw.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_rw.c
-@@ -323,8 +323,6 @@ static int svc_rdma_post_chunk_ctxt(struct svc_rdma_chunk_ctxt *cc)
+@@ -322,8 +322,6 @@ static int svc_rdma_post_chunk_ctxt(struct svc_rdma_chunk_ctxt *cc)
  		if (atomic_sub_return(cc->cc_sqecount,
  				      &rdma->sc_sq_avail) > 0) {
  			ret = ib_post_send(rdma->sc_qp, first_wr, &bad_wr);
@@ -172,7 +173,7 @@ index bd7c195d872e..23c2d3ce0dc9 100644
  			if (ret)
  				break;
  			return 0;
-@@ -337,6 +335,7 @@ static int svc_rdma_post_chunk_ctxt(struct svc_rdma_chunk_ctxt *cc)
+@@ -336,6 +334,7 @@ static int svc_rdma_post_chunk_ctxt(struct svc_rdma_chunk_ctxt *cc)
  		trace_svcrdma_sq_retry(rdma);
  	} while (1);
  
@@ -181,10 +182,10 @@ index bd7c195d872e..23c2d3ce0dc9 100644
  
  	/* If even one was posted, there will be a completion. */
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_sendto.c b/net/sunrpc/xprtrdma/svc_rdma_sendto.c
-index 90cba3058f04..6a87a2379e91 100644
+index 6fdba72f89f4..d4d9844ae85b 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_sendto.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_sendto.c
-@@ -322,15 +322,17 @@ int svc_rdma_send(struct svcxprt_rdma *rdma, struct ib_send_wr *wr)
+@@ -306,15 +306,17 @@ int svc_rdma_send(struct svcxprt_rdma *rdma, struct ib_send_wr *wr)
  		}
  
  		svc_xprt_get(&rdma->sc_xprt);

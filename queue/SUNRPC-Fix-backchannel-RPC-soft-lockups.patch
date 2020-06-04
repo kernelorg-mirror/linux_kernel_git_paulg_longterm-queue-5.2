@@ -1,4 +1,4 @@
-From 6221f1d9b63fed6260273e59a2b89ab30537a811 Mon Sep 17 00:00:00 2001
+From 7d583cf9c4ecb5b08ca67847d022440eec9bb08c Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Fri, 17 Apr 2020 12:40:31 -0400
 Subject: [PATCH] SUNRPC: Fix backchannel RPC soft lockups
@@ -27,12 +27,13 @@ RPC_TASK_SOFTCONN.
 Suggested-by: Trond Myklebust <trondmy@hammerspace.com>
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Cc: <stable@vger.kernel.org> # v4.20+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4callback.c b/fs/nfsd/nfs4callback.c
-index c3b11a715082..5cf91322de0f 100644
+index 397eb7820929..2ff7f5cf99b7 100644
 --- a/fs/nfsd/nfs4callback.c
 +++ b/fs/nfsd/nfs4callback.c
-@@ -1312,6 +1312,7 @@ nfsd4_run_cb_work(struct work_struct *work)
+@@ -1246,6 +1246,7 @@ nfsd4_run_cb_work(struct work_struct *work)
  		container_of(work, struct nfsd4_callback, cb_work);
  	struct nfs4_client *clp = cb->cb_clp;
  	struct rpc_clnt *clnt;
@@ -40,7 +41,7 @@ index c3b11a715082..5cf91322de0f 100644
  
  	if (cb->cb_need_restart) {
  		cb->cb_need_restart = false;
-@@ -1340,7 +1341,8 @@ nfsd4_run_cb_work(struct work_struct *work)
+@@ -1274,7 +1275,8 @@ nfsd4_run_cb_work(struct work_struct *work)
  	}
  
  	cb->cb_msg.rpc_cred = clp->cl_cb_cred;
@@ -51,10 +52,10 @@ index c3b11a715082..5cf91322de0f 100644
  }
  
 diff --git a/net/sunrpc/svc_xprt.c b/net/sunrpc/svc_xprt.c
-index e27e3532ec75..92f2c08c67a5 100644
+index 869ce7737997..a58c5030d03a 100644
 --- a/net/sunrpc/svc_xprt.c
 +++ b/net/sunrpc/svc_xprt.c
-@@ -1040,6 +1040,8 @@ static void svc_delete_xprt(struct svc_xprt *xprt)
+@@ -1028,6 +1028,8 @@ static void svc_delete_xprt(struct svc_xprt *xprt)
  
  	dprintk("svc: svc_delete_xprt(%p)\n", xprt);
  	xprt->xpt_ops->xpo_detach(xprt);
@@ -64,10 +65,10 @@ index e27e3532ec75..92f2c08c67a5 100644
  	spin_lock_bh(&serv->sv_lock);
  	list_del_init(&xprt->xpt_list);
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_backchannel.c b/net/sunrpc/xprtrdma/svc_rdma_backchannel.c
-index d510a3a15d4b..af7eb8d202ae 100644
+index ba7a5c5cb87d..6436b65f11fb 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_backchannel.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_backchannel.c
-@@ -244,6 +244,8 @@ static void
+@@ -242,6 +242,8 @@ static void
  xprt_rdma_bc_close(struct rpc_xprt *xprt)
  {
  	dprintk("svcrdma: %s: xprt %p\n", __func__, xprt);
@@ -77,10 +78,10 @@ index d510a3a15d4b..af7eb8d202ae 100644
  }
  
 diff --git a/net/sunrpc/xprtsock.c b/net/sunrpc/xprtsock.c
-index 0bda8a73e8a8..845d0be805ec 100644
+index d3dd9a0dbb2b..676bc9c30477 100644
 --- a/net/sunrpc/xprtsock.c
 +++ b/net/sunrpc/xprtsock.c
-@@ -2584,6 +2584,7 @@ static int bc_send_request(struct rpc_rqst *req)
+@@ -2666,6 +2666,7 @@ static int bc_send_request(struct rpc_rqst *req)
  
  static void bc_close(struct rpc_xprt *xprt)
  {

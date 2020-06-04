@@ -1,4 +1,4 @@
-From 4dee15b4fd0d61ec6bbd179238191e959d34cf7a Mon Sep 17 00:00:00 2001
+From a569db21bbe2feae96b8f82e80e92df6594de07d Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Mon, 20 Apr 2020 13:29:40 +0000
 Subject: [PATCH] macvlan: fix null dereference in macvlan_device_event()
@@ -114,12 +114,13 @@ Fixes: e289fd28176b ("macvlan: fix the problem when mac address changes for pass
 Reported-by: syzbot+5035b1f9dc7ea4558d5a@syzkaller.appspotmail.com
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/macvlan.c b/drivers/net/macvlan.c
-index e7289d67268f..0482adc9916b 100644
+index 52cc38359960..604b7ec92fea 100644
 --- a/drivers/net/macvlan.c
 +++ b/drivers/net/macvlan.c
-@@ -1704,7 +1704,7 @@ static int macvlan_device_event(struct notifier_block *unused,
+@@ -1723,7 +1723,7 @@ static int macvlan_device_event(struct notifier_block *unused,
  						struct macvlan_dev,
  						list);
  

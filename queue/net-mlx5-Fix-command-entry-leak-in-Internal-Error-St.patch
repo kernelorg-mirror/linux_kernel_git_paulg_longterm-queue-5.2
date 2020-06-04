@@ -1,4 +1,4 @@
-From cece6f432cca9f18900463ed01b97a152a03600a Mon Sep 17 00:00:00 2001
+From fc65d2cc3a42f2c1f0afdb19a0bf509b5735d468 Mon Sep 17 00:00:00 2001
 From: Moshe Shemesh <moshe@mellanox.com>
 Date: Sun, 23 Feb 2020 03:27:41 +0200
 Subject: [PATCH] net/mlx5: Fix command entry leak in Internal Error State
@@ -14,12 +14,13 @@ Fixes: 73dd3a4839c1 ("net/mlx5: Avoid using pending command interface slots")
 Signed-off-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/cmd.c b/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
-index d7470f8d355e..cede5bdfd598 100644
+index d23cf37fb5a1..0aa18a80b962 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
-@@ -922,6 +922,10 @@ static void cmd_work_handler(struct work_struct *work)
+@@ -918,6 +918,10 @@ static void cmd_work_handler(struct work_struct *work)
  		MLX5_SET(mbox_out, ent->out, syndrome, drv_synd);
  
  		mlx5_cmd_comp_handler(dev, 1UL << ent->idx, true);

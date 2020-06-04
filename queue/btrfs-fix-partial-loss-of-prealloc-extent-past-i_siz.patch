@@ -1,4 +1,4 @@
-From f135cea30de5f74d5bfb5116682073841fb4af8f Mon Sep 17 00:00:00 2001
+From 9e4eaf7ae63a8eb0e69cfdf65d91f9e4706e3e06 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Thu, 23 Apr 2020 16:30:53 +0100
 Subject: [PATCH] btrfs: fix partial loss of prealloc extent past i_size after
@@ -63,12 +63,13 @@ Fixes: 31d11b83b96f ("Btrfs: fix duplicate extents after fsync of file with prea
 CC: stable@vger.kernel.org # 4.14+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index ec36a7c6ba3d..02ebdd9edc19 100644
+index 2f68f10df5cd..40683b2b9707 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -4226,6 +4226,9 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4243,6 +4243,9 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  	const u64 ino = btrfs_ino(inode);
  	struct btrfs_path *dst_path = NULL;
  	bool dropped_extents = false;
@@ -78,7 +79,7 @@ index ec36a7c6ba3d..02ebdd9edc19 100644
  	int ins_nr = 0;
  	int start_slot;
  	int ret;
-@@ -4240,9 +4243,43 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4257,9 +4260,43 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  	if (ret < 0)
  		goto out;
  
@@ -124,7 +125,7 @@ index ec36a7c6ba3d..02ebdd9edc19 100644
  
  		if (slot >= btrfs_header_nritems(leaf)) {
  			if (ins_nr > 0) {
-@@ -4280,7 +4317,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
+@@ -4297,7 +4334,7 @@ static int btrfs_log_prealloc_extents(struct btrfs_trans_handle *trans,
  				ret = btrfs_truncate_inode_items(trans,
  							 root->log_root,
  							 &inode->vfs_inode,

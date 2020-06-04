@@ -1,4 +1,4 @@
-From 1c32ca5dc6d00012f0c964e5fdd7042fcc71efb1 Mon Sep 17 00:00:00 2001
+From 606a96677551d2ddf7169a2a1ef52bb5d576bdfd Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Tue, 14 Apr 2020 15:10:08 +0100
 Subject: [PATCH] KVM: arm: vgic: Fix limit condition when writing to
@@ -20,12 +20,13 @@ Cc: stable@vger.kernel.org
 Fixes: abd7229626b93 ("KVM: arm/arm64: Simplify active_change_prepare and plug race")
 Reported-by: André Przywara <andre.przywara@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/virt/kvm/arm/vgic/vgic-mmio.c b/virt/kvm/arm/vgic/vgic-mmio.c
-index 2199302597fa..d085e047953f 100644
+index 00f3f84c77d3..2bd2d999718e 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio.c
-@@ -444,7 +444,7 @@ static void vgic_mmio_change_active(struct kvm_vcpu *vcpu, struct vgic_irq *irq,
+@@ -416,7 +416,7 @@ int vgic_uaccess_write_cpending(struct kvm_vcpu *vcpu,
  static void vgic_change_active_prepare(struct kvm_vcpu *vcpu, u32 intid)
  {
  	if (vcpu->kvm->arch.vgic.vgic_model == KVM_DEV_TYPE_ARM_VGIC_V3 ||
@@ -34,7 +35,7 @@ index 2199302597fa..d085e047953f 100644
  		kvm_arm_halt_guest(vcpu->kvm);
  }
  
-@@ -452,7 +452,7 @@ static void vgic_change_active_prepare(struct kvm_vcpu *vcpu, u32 intid)
+@@ -424,7 +424,7 @@ static void vgic_change_active_prepare(struct kvm_vcpu *vcpu, u32 intid)
  static void vgic_change_active_finish(struct kvm_vcpu *vcpu, u32 intid)
  {
  	if (vcpu->kvm->arch.vgic.vgic_model == KVM_DEV_TYPE_ARM_VGIC_V3 ||

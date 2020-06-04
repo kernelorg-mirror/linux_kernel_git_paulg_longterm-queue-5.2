@@ -1,4 +1,4 @@
-From c142932c29e533ee892f87b44d8abc5719edceec Mon Sep 17 00:00:00 2001
+From bf3b968314a7f4ffb25fd234a4ddc960bae21660 Mon Sep 17 00:00:00 2001
 From: "Darrick J. Wong" <darrick.wong@oracle.com>
 Date: Sun, 12 Apr 2020 13:11:11 -0700
 Subject: [PATCH] xfs: fix partially uninitialized structure in
@@ -15,12 +15,13 @@ unwritten in the destination file.
 
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Brian Foster <bfoster@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_reflink.c b/fs/xfs/xfs_reflink.c
-index b0ce04ffd3cd..107bf2a2f344 100644
+index 680ae7662a78..96add09582db 100644
 --- a/fs/xfs/xfs_reflink.c
 +++ b/fs/xfs/xfs_reflink.c
-@@ -1051,6 +1051,7 @@ xfs_reflink_remap_extent(
+@@ -1071,6 +1071,7 @@ xfs_reflink_remap_extent(
  		uirec.br_startblock = irec->br_startblock + rlen;
  		uirec.br_startoff = irec->br_startoff + rlen;
  		uirec.br_blockcount = unmap_len - rlen;

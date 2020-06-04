@@ -1,4 +1,4 @@
-From a4e7279cd1d19f48f0af2a10ed020febaa9ac092 Mon Sep 17 00:00:00 2001
+From ee9bcb879957104a0c96fff3a3f09a3f36a23838 Mon Sep 17 00:00:00 2001
 From: Oliver Neukum <oneukum@suse.com>
 Date: Wed, 15 Apr 2020 17:13:58 +0200
 Subject: [PATCH] cdc-acm: introduce a cool down
@@ -13,9 +13,10 @@ Cc: stable <stable@vger.kernel.org>
 Tested-by: Jonas Karlsson <jonas.karlsson@actia.se>
 Link: https://lore.kernel.org/r/20200415151358.32664-2-oneukum@suse.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/class/cdc-acm.c b/drivers/usb/class/cdc-acm.c
-index 4ef68e6671aa..ded8d93834ca 100644
+index 4ef68e6671aa..8ca72d80501d 100644
 --- a/drivers/usb/class/cdc-acm.c
 +++ b/drivers/usb/class/cdc-acm.c
 @@ -412,9 +412,12 @@ static void acm_ctrl_irq(struct urb *urb)

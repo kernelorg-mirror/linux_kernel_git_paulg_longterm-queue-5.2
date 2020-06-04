@@ -1,4 +1,4 @@
-From 982bb70517aef2225bad1d802887b733db492cc0 Mon Sep 17 00:00:00 2001
+From 1c919290f38953c7bfabfae5451c5ec8d5e8a54e Mon Sep 17 00:00:00 2001
 From: Tero Kristo <t-kristo@ti.com>
 Date: Thu, 12 Mar 2020 11:58:06 +0200
 Subject: [PATCH] watchdog: reset last_hw_keepalive time at start
@@ -18,12 +18,13 @@ Reviewed-by: Guenter Roeck <linux@roeck-us.net>
 Link: https://lore.kernel.org/r/20200302200426.6492-3-t-kristo@ti.com
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/watchdog_dev.c b/drivers/watchdog/watchdog_dev.c
-index 8b5c742f24e8..7e4cd34a8c20 100644
+index c63e9c0dc25b..4e0b308eadee 100644
 --- a/drivers/watchdog/watchdog_dev.c
 +++ b/drivers/watchdog/watchdog_dev.c
-@@ -282,6 +282,7 @@ static int watchdog_start(struct watchdog_device *wdd)
+@@ -264,6 +264,7 @@ static int watchdog_start(struct watchdog_device *wdd)
  	if (err == 0) {
  		set_bit(WDOG_ACTIVE, &wdd->status);
  		wd_data->last_keepalive = started_at;

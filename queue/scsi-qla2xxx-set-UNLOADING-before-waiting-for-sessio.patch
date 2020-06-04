@@ -1,4 +1,4 @@
-From 856e152a3c08bf7987cbd41900741d83d9cddc8e Mon Sep 17 00:00:00 2001
+From e8d455f8c3440114ad9e89066fa8f6c679fb716d Mon Sep 17 00:00:00 2001
 From: Martin Wilck <mwilck@suse.com>
 Date: Tue, 21 Apr 2020 22:46:20 +0200
 Subject: [PATCH] scsi: qla2xxx: set UNLOADING before waiting for session
@@ -23,12 +23,13 @@ Reviewed-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Reviewed-by: Himanshu Madhani <himanshu.madhani@oracle.com>
 Signed-off-by: Martin Wilck <mwilck@suse.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_os.c b/drivers/scsi/qla2xxx/qla_os.c
-index d190db5ea7d9..f6f516263a52 100644
+index e1e966df1203..06fe29fa47ef 100644
 --- a/drivers/scsi/qla2xxx/qla_os.c
 +++ b/drivers/scsi/qla2xxx/qla_os.c
-@@ -3732,6 +3732,13 @@ qla2x00_remove_one(struct pci_dev *pdev)
+@@ -3695,6 +3695,13 @@ qla2x00_remove_one(struct pci_dev *pdev)
  	}
  	qla2x00_wait_for_hba_ready(base_vha);
  
@@ -42,7 +43,7 @@ index d190db5ea7d9..f6f516263a52 100644
  	if (IS_QLA25XX(ha) || IS_QLA2031(ha) || IS_QLA27XX(ha) ||
  	    IS_QLA28XX(ha)) {
  		if (ha->flags.fw_started)
-@@ -3750,15 +3757,6 @@ qla2x00_remove_one(struct pci_dev *pdev)
+@@ -3713,15 +3720,6 @@ qla2x00_remove_one(struct pci_dev *pdev)
  
  	qla2x00_wait_for_sess_deletion(base_vha);
  
@@ -58,7 +59,7 @@ index d190db5ea7d9..f6f516263a52 100644
  	qla_nvme_delete(base_vha);
  
  	dma_free_coherent(&ha->pdev->dev,
-@@ -6628,13 +6626,6 @@ qla2x00_disable_board_on_pci_error(struct work_struct *work)
+@@ -6060,13 +6058,6 @@ qla2x00_disable_board_on_pci_error(struct work_struct *work)
  	struct pci_dev *pdev = ha->pdev;
  	scsi_qla_host_t *base_vha = pci_get_drvdata(ha->pdev);
  
@@ -72,7 +73,7 @@ index d190db5ea7d9..f6f516263a52 100644
  	ql_log(ql_log_warn, base_vha, 0x015b,
  	    "Disabling adapter.\n");
  
-@@ -6645,9 +6636,14 @@ qla2x00_disable_board_on_pci_error(struct work_struct *work)
+@@ -6077,9 +6068,14 @@ qla2x00_disable_board_on_pci_error(struct work_struct *work)
  		return;
  	}
  

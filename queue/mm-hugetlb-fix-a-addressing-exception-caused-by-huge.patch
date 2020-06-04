@@ -1,4 +1,4 @@
-From 3c1d7e6ccb644d517a12f73a7ff200870926f865 Mon Sep 17 00:00:00 2001
+From e5edb1f864cd06271736e4ba4ecdc19898ccaa04 Mon Sep 17 00:00:00 2001
 From: Longpeng <longpeng2@huawei.com>
 Date: Mon, 20 Apr 2020 18:13:51 -0700
 Subject: [PATCH] mm/hugetlb: fix a addressing exception caused by
@@ -76,12 +76,13 @@ Cc: Sean Christopherson <sean.j.christopherson@intel.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200413010342.771-1-longpeng2@huawei.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/hugetlb.c b/mm/hugetlb.c
-index cd459155d28a..bcabbe02192b 100644
+index 205acd58dbe7..acabe9928049 100644
 --- a/mm/hugetlb.c
 +++ b/mm/hugetlb.c
-@@ -5365,8 +5365,8 @@ pte_t *huge_pte_offset(struct mm_struct *mm,
+@@ -4928,8 +4928,8 @@ pte_t *huge_pte_offset(struct mm_struct *mm,
  {
  	pgd_t *pgd;
  	p4d_t *p4d;
@@ -92,7 +93,7 @@ index cd459155d28a..bcabbe02192b 100644
  
  	pgd = pgd_offset(mm, addr);
  	if (!pgd_present(*pgd))
-@@ -5376,17 +5376,19 @@ pte_t *huge_pte_offset(struct mm_struct *mm,
+@@ -4939,17 +4939,19 @@ pte_t *huge_pte_offset(struct mm_struct *mm,
  		return NULL;
  
  	pud = pud_offset(p4d, addr);

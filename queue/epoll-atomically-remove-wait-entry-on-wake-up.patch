@@ -1,4 +1,4 @@
-From 412895f03cbf9633298111cb4dfde13b7720e2c5 Mon Sep 17 00:00:00 2001
+From 407b9d5d1833f7b2739e03b9714e87e96a178dd5 Mon Sep 17 00:00:00 2001
 From: Roman Penyaev <rpenyaev@suse.de>
 Date: Thu, 7 May 2020 18:36:16 -0700
 Subject: [PATCH] epoll: atomically remove wait entry on wake up
@@ -88,12 +88,13 @@ Cc: Heiher <r@hev.cc>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200430130326.1368509-2-rpenyaev@suse.de
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/eventpoll.c b/fs/eventpoll.c
-index d6ba0e52439b..aba03ee749f8 100644
+index abe19510cd58..70ecf02cdca2 100644
 --- a/fs/eventpoll.c
 +++ b/fs/eventpoll.c
-@@ -1822,7 +1822,6 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1827,7 +1827,6 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  {
  	int res = 0, eavail, timed_out = 0;
  	u64 slack = 0;
@@ -101,7 +102,7 @@ index d6ba0e52439b..aba03ee749f8 100644
  	wait_queue_entry_t wait;
  	ktime_t expires, *to = NULL;
  
-@@ -1867,21 +1866,23 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1872,21 +1871,23 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  	 */
  	ep_reset_busy_poll_napi_id(ep);
  
@@ -136,7 +137,7 @@ index d6ba0e52439b..aba03ee749f8 100644
  		/*
  		 * We don't want to sleep if the ep_poll_callback() sends us
  		 * a wakeup in between. That's why we set the task state
-@@ -1911,10 +1912,20 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1916,10 +1917,20 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  			timed_out = 1;
  			break;
  		}
@@ -158,7 +159,7 @@ index d6ba0e52439b..aba03ee749f8 100644
  send_events:
  	/*
  	 * Try to transfer events to user space. In case we get 0 events and
-@@ -1925,12 +1936,6 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
+@@ -1930,12 +1941,6 @@ static int ep_poll(struct eventpoll *ep, struct epoll_event __user *events,
  	    !(res = ep_send_events(ep, events, maxevents)) && !timed_out)
  		goto fetch_events;
  
