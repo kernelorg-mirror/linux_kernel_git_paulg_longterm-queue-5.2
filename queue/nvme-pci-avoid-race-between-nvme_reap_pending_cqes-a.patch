@@ -1,4 +1,4 @@
-From 9210c075cef29c1f764b4252f93105103bdfb292 Mon Sep 17 00:00:00 2001
+From 61271421db9a4aa9fd56eadc65b93f988a021c6c Mon Sep 17 00:00:00 2001
 From: Dongli Zhang <dongli.zhang@oracle.com>
 Date: Wed, 27 May 2020 09:13:52 -0700
 Subject: [PATCH] nvme-pci: avoid race between nvme_reap_pending_cqes() and
@@ -35,12 +35,13 @@ Signed-off-by: Dongli Zhang <dongli.zhang@oracle.com>
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+[PG: v5.2 has open/close {} still, since v5.2 doesn't have 324b494c2862]
 
 diff --git a/drivers/nvme/host/pci.c b/drivers/nvme/host/pci.c
-index 3726dc780d15..cc46e250fcac 100644
+index 27eabb53cd00..a27cc8df10af 100644
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -1382,16 +1382,19 @@ static void nvme_disable_admin_queue(struct nvme_dev *dev, bool shutdown)
+@@ -1422,9 +1422,9 @@ static void nvme_disable_admin_queue(struct nvme_dev *dev, bool shutdown)
  
  /*
   * Called only on a device that has been disabled and after all other threads
@@ -53,17 +54,16 @@ index 3726dc780d15..cc46e250fcac 100644
   */
  static void nvme_reap_pending_cqes(struct nvme_dev *dev)
  {
+@@ -1432,7 +1432,9 @@ static void nvme_reap_pending_cqes(struct nvme_dev *dev)
  	int i;
  
--	for (i = dev->ctrl.queue_count - 1; i > 0; i--)
-+	for (i = dev->ctrl.queue_count - 1; i > 0; i--) {
+ 	for (i = dev->ctrl.queue_count - 1; i > 0; i--) {
 +		spin_lock(&dev->queues[i].cq_poll_lock);
- 		nvme_process_cq(&dev->queues[i]);
+ 		nvme_process_cq(&dev->queues[i], &start, &end, -1);
 +		spin_unlock(&dev->queues[i].cq_poll_lock);
-+	}
+ 		nvme_complete_cqes(&dev->queues[i], start, end);
+ 	}
  }
- 
- static int nvme_cmb_qdepth(struct nvme_dev *dev, int nr_io_queues,
 -- 
 2.7.4
 
