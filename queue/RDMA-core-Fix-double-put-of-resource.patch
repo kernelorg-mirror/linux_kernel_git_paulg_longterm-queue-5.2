@@ -1,4 +1,4 @@
-From 50bbe3d34fea74b7c0fabe553c40c2f4a48bb9c3 Mon Sep 17 00:00:00 2001
+From 4e1472562ae34faf6109f89c555342ac2f7acf6b Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Thu, 7 May 2020 09:29:42 +0300
 Subject: [PATCH] RDMA/core: Fix double put of resource
@@ -15,14 +15,13 @@ Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/core/nldev.c b/drivers/infiniband/core/nldev.c
-index 9eec26d10d7b..e16105be2eb2 100644
+index 1b230dc478d2..6123780f9602 100644
 --- a/drivers/infiniband/core/nldev.c
 +++ b/drivers/infiniband/core/nldev.c
-@@ -1292,11 +1292,10 @@ static int res_get_common_doit(struct sk_buff *skb, struct nlmsghdr *nlh,
- 	has_cap_net_admin = netlink_capable(skb, CAP_NET_ADMIN);
+@@ -1073,10 +1073,10 @@ static int res_get_common_doit(struct sk_buff *skb, struct nlmsghdr *nlh,
  
- 	ret = fill_func(msg, has_cap_net_admin, res, port);
--
+ 	has_cap_net_admin = netlink_capable(skb, CAP_NET_ADMIN);
+ 	ret = fe->fill_res_func(msg, has_cap_net_admin, res, port);
 -	rdma_restrack_put(res);
  	if (ret)
  		goto err_free;
@@ -30,7 +29,7 @@ index 9eec26d10d7b..e16105be2eb2 100644
 +	rdma_restrack_put(res);
  	nlmsg_end(msg, nlh);
  	ib_device_put(device);
- 	return rdma_nl_unicast(sock_net(skb->sk), msg, NETLINK_CB(skb).portid);
+ 	return rdma_nl_unicast(msg, NETLINK_CB(skb).portid);
 -- 
 2.7.4
 
