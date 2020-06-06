@@ -1,4 +1,4 @@
-From ab5130186d7476dcee0d4e787d19a521ca552ce9 Mon Sep 17 00:00:00 2001
+From 46318379c9d2823f65088c13e1bab1f04ec7b093 Mon Sep 17 00:00:00 2001
 From: Rick Edgecombe <rick.p.edgecombe@intel.com>
 Date: Wed, 22 Apr 2020 20:13:55 -0700
 Subject: [PATCH] x86/mm/cpa: Flush direct map alias during cpa
@@ -24,11 +24,11 @@ Signed-off-by: Rick Edgecombe <rick.p.edgecombe@intel.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200424105343.GA20730@hirez.programming.kicks-ass.net
 
-diff --git a/arch/x86/mm/pat/set_memory.c b/arch/x86/mm/pat/set_memory.c
-index 59eca6a94ce7..b8c55a2e402d 100644
---- a/arch/x86/mm/pat/set_memory.c
-+++ b/arch/x86/mm/pat/set_memory.c
-@@ -43,7 +43,8 @@ struct cpa_data {
+diff --git a/arch/x86/mm/pageattr.c b/arch/x86/mm/pageattr.c
+index d93ac926ea20..7155b7e0899e 100644
+--- a/arch/x86/mm/pageattr.c
++++ b/arch/x86/mm/pageattr.c
+@@ -42,7 +42,8 @@ struct cpa_data {
  	unsigned long	pfn;
  	unsigned int	flags;
  	unsigned int	force_split		: 1,
@@ -38,7 +38,7 @@ index 59eca6a94ce7..b8c55a2e402d 100644
  	struct page	**pages;
  };
  
-@@ -355,10 +356,10 @@ static void cpa_flush(struct cpa_data *data, int cache)
+@@ -352,10 +353,10 @@ static void cpa_flush(struct cpa_data *data, int cache)
  		return;
  	}
  
@@ -52,7 +52,7 @@ index 59eca6a94ce7..b8c55a2e402d 100644
  
  	if (!cache)
  		return;
-@@ -1598,6 +1599,8 @@ static int cpa_process_alias(struct cpa_data *cpa)
+@@ -1584,6 +1585,8 @@ static int cpa_process_alias(struct cpa_data *cpa)
  		alias_cpa.flags &= ~(CPA_PAGES_ARRAY | CPA_ARRAY);
  		alias_cpa.curpage = 0;
  
@@ -61,7 +61,7 @@ index 59eca6a94ce7..b8c55a2e402d 100644
  		ret = __change_page_attr_set_clr(&alias_cpa, 0);
  		if (ret)
  			return ret;
-@@ -1618,6 +1621,7 @@ static int cpa_process_alias(struct cpa_data *cpa)
+@@ -1604,6 +1607,7 @@ static int cpa_process_alias(struct cpa_data *cpa)
  		alias_cpa.flags &= ~(CPA_PAGES_ARRAY | CPA_ARRAY);
  		alias_cpa.curpage = 0;
  
