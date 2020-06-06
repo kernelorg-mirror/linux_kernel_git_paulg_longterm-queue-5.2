@@ -1,4 +1,4 @@
-From 1a263ae60b04de959d9ce9caea4889385eefcc7b Mon Sep 17 00:00:00 2001
+From dfa277885b90841ba5d7ae83ca8c8487953e4c94 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 15:58:04 -0700
 Subject: [PATCH] gcc-10: avoid shadowing standard library 'free()' in crypto
@@ -36,12 +36,14 @@ avoid this gcc mis-feature.
   than tied to the name would be the much better model ]
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4-stable version instead of mainline.]
 
 diff --git a/crypto/lrw.c b/crypto/lrw.c
-index 376d7ed3f1f8..3c734b81b3a2 100644
+index be829f6afc8e..3d40e1f32bea 100644
 --- a/crypto/lrw.c
 +++ b/crypto/lrw.c
-@@ -287,7 +287,7 @@ static void exit_tfm(struct crypto_skcipher *tfm)
+@@ -289,7 +289,7 @@ static void exit_tfm(struct crypto_skcipher *tfm)
  	crypto_free_skcipher(ctx->child);
  }
  
@@ -50,7 +52,7 @@ index 376d7ed3f1f8..3c734b81b3a2 100644
  {
  	crypto_drop_skcipher(skcipher_instance_ctx(inst));
  	kfree(inst);
-@@ -400,12 +400,12 @@ static int create(struct crypto_template *tmpl, struct rtattr **tb)
+@@ -401,7 +401,7 @@ static int create(struct crypto_template *tmpl, struct rtattr **tb)
  	inst->alg.encrypt = encrypt;
  	inst->alg.decrypt = decrypt;
  
@@ -58,18 +60,12 @@ index 376d7ed3f1f8..3c734b81b3a2 100644
 +	inst->free = free_inst;
  
  	err = skcipher_register_instance(tmpl, inst);
- 	if (err) {
- err_free_inst:
--		free(inst);
-+		free_inst(inst);
- 	}
- 	return err;
- }
+ 	if (err)
 diff --git a/crypto/xts.c b/crypto/xts.c
-index dbdd8af629e6..6d8cea94b3cf 100644
+index 11211003db7e..6aaed7e50366 100644
 --- a/crypto/xts.c
 +++ b/crypto/xts.c
-@@ -322,7 +322,7 @@ static void exit_tfm(struct crypto_skcipher *tfm)
+@@ -216,7 +216,7 @@ static void exit_tfm(struct crypto_skcipher *tfm)
  	crypto_free_cipher(ctx->tweak);
  }
  
@@ -78,7 +74,7 @@ index dbdd8af629e6..6d8cea94b3cf 100644
  {
  	crypto_drop_skcipher(skcipher_instance_ctx(inst));
  	kfree(inst);
-@@ -434,12 +434,12 @@ static int create(struct crypto_template *tmpl, struct rtattr **tb)
+@@ -327,7 +327,7 @@ static int create(struct crypto_template *tmpl, struct rtattr **tb)
  	inst->alg.encrypt = encrypt;
  	inst->alg.decrypt = decrypt;
  
@@ -86,13 +82,7 @@ index dbdd8af629e6..6d8cea94b3cf 100644
 +	inst->free = free_inst;
  
  	err = skcipher_register_instance(tmpl, inst);
- 	if (err) {
- err_free_inst:
--		free(inst);
-+		free_inst(inst);
- 	}
- 	return err;
- }
+ 	if (err)
 -- 
 2.7.4
 
