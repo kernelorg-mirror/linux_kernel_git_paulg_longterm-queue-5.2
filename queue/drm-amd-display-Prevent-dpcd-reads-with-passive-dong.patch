@@ -1,4 +1,4 @@
-From e6142dd511425cb827b5db869f489eb81f5f994d Mon Sep 17 00:00:00 2001
+From 69fb3af09543036ed7db079b8f3a153f3fd21511 Mon Sep 17 00:00:00 2001
 From: Aurabindo Pillai <aurabindo.pillai@amd.com>
 Date: Wed, 22 Apr 2020 14:37:33 -0400
 Subject: [PATCH] drm/amd/display: Prevent dpcd reads with passive dongles
@@ -20,10 +20,10 @@ Acked-by: Aurabindo Pillai <aurabindo.pillai@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 94c29b74c086..9c83c1303f08 100644
+index 5b25d49d78c4..05f2616f3ab8 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -2008,17 +2008,22 @@ void amdgpu_dm_update_connector_after_detect(
+@@ -1263,17 +1263,22 @@ amdgpu_dm_update_connector_after_detect(struct amdgpu_dm_connector *aconnector)
  		dc_sink_retain(aconnector->dc_sink);
  		if (sink->dc_edid.length == 0) {
  			aconnector->edid = NULL;
@@ -50,7 +50,7 @@ index 94c29b74c086..9c83c1303f08 100644
  		}
 +
  		amdgpu_dm_update_freesync_caps(connector, aconnector->edid);
- 		update_connector_ext_caps(aconnector);
+ 
  	} else {
 -- 
 2.7.4
