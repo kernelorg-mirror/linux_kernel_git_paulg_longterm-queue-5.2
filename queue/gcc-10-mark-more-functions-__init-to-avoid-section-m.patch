@@ -1,4 +1,4 @@
-From e99332e7b4cda6e60f5b5916cf9943a79dbef902 Mon Sep 17 00:00:00 2001
+From 44321215685bea889032197aeea92d81730aa4bf Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 17:50:03 -0700
 Subject: [PATCH] gcc-10: mark more functions __init to avoid section mismatch
@@ -24,25 +24,13 @@ In both cases there were trivially just a single callsite from another
 __init function.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+[PG: drop the tpm chunk - doesn't exist until v5.3-rc1~192^2~5.]
 
-diff --git a/drivers/firmware/efi/tpm.c b/drivers/firmware/efi/tpm.c
-index 31f9f0e369b9..55b031d2c989 100644
---- a/drivers/firmware/efi/tpm.c
-+++ b/drivers/firmware/efi/tpm.c
-@@ -16,7 +16,7 @@
- int efi_tpm_final_log_size;
- EXPORT_SYMBOL(efi_tpm_final_log_size);
- 
--static int tpm2_calc_event_log_size(void *data, int count, void *size_info)
-+static int __init tpm2_calc_event_log_size(void *data, int count, void *size_info)
- {
- 	struct tcg_pcr_event2_head *header;
- 	int event_size, size = 0;
 diff --git a/init/initramfs.c b/init/initramfs.c
-index 8ec1be4d7d51..7a38012e1af7 100644
+index c47dad0884f7..5feee4f616d5 100644
 --- a/init/initramfs.c
 +++ b/init/initramfs.c
-@@ -542,7 +542,7 @@ void __weak free_initrd_mem(unsigned long start, unsigned long end)
+@@ -534,7 +534,7 @@ void __weak free_initrd_mem(unsigned long start, unsigned long end)
  }
  
  #ifdef CONFIG_KEXEC_CORE
