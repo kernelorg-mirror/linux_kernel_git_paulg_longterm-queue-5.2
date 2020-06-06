@@ -1,4 +1,4 @@
-From 63edbcceef612bdd95fa28ce100460c7b79008a4 Mon Sep 17 00:00:00 2001
+From aadc17c1e781975b6f01fa8999bde1679316374d Mon Sep 17 00:00:00 2001
 From: Yuiko Oshino <yuiko.oshino@microchip.com>
 Date: Mon, 20 Apr 2020 11:51:41 -0400
 Subject: [PATCH] net: phy: microchip_t1: add lan87xx_phy_init to initialize
@@ -17,9 +17,10 @@ v0->v1:
     - Add access_ereg_modify_changed().
     - Fix access_ereg() to access SMI bank correctly.
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: override genphy_config_init, as it was removed in c227ce442385.]
 
 diff --git a/drivers/net/phy/microchip_t1.c b/drivers/net/phy/microchip_t1.c
-index 001def4509c2..fed3e395f18e 100644
+index 3d09b471632c..fed3e395f18e 100644
 --- a/drivers/net/phy/microchip_t1.c
 +++ b/drivers/net/phy/microchip_t1.c
 @@ -3,9 +3,21 @@
@@ -219,10 +220,11 @@ index 001def4509c2..fed3e395f18e 100644
  static struct phy_driver microchip_t1_phy_driver[] = {
  	{
  		.phy_id         = 0x0007c150,
-@@ -48,6 +218,7 @@ static struct phy_driver microchip_t1_phy_driver[] = {
+@@ -48,7 +218,7 @@ static struct phy_driver microchip_t1_phy_driver[] = {
  
  		.features       = PHY_BASIC_T1_FEATURES,
  
+-		.config_init    = genphy_config_init,
 +		.config_init	= lan87xx_config_init,
  		.config_aneg    = genphy_config_aneg,
  
