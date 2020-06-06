@@ -1,4 +1,4 @@
-From 37486135d3a7b03acc7755b63627a130437f066a Mon Sep 17 00:00:00 2001
+From 61b130eff5ca12e89ef44d1ac061c5b7bfc955ec Mon Sep 17 00:00:00 2001
 From: Babu Moger <babu.moger@amd.com>
 Date: Tue, 12 May 2020 18:59:06 -0500
 Subject: [PATCH] KVM: x86: Fix pkru save/restore when guest CR4.PKE=0, move it
@@ -22,12 +22,13 @@ Reported-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Babu Moger <babu.moger@amd.com>
 Message-Id: <158932794619.44260.14508381096663848853.stgit@naples-babu.amd.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+[PG: xcr0 --> xsave_state "rename" wasn't until v5.5-rc1~47^2~65.]
 
 diff --git a/arch/x86/include/asm/kvm_host.h b/arch/x86/include/asm/kvm_host.h
-index 9e8263b1e6fe..0a6b35353fc7 100644
+index 4ef32aa61a72..ad0e4b3005c4 100644
 --- a/arch/x86/include/asm/kvm_host.h
 +++ b/arch/x86/include/asm/kvm_host.h
-@@ -578,6 +578,7 @@ struct kvm_vcpu_arch {
+@@ -555,6 +555,7 @@ struct kvm_vcpu_arch {
  	unsigned long cr4;
  	unsigned long cr4_guest_owned_bits;
  	unsigned long cr8;
@@ -36,20 +37,20 @@ index 9e8263b1e6fe..0a6b35353fc7 100644
  	u32 hflags;
  	u64 efer;
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index e45cf89c5821..89c766fad889 100644
+index ea5ecfef08df..9a488df86cf5 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -1372,7 +1372,6 @@ void vmx_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+@@ -1260,7 +1260,6 @@ void vmx_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+ 		decache_tsc_multiplier(vmx);
  
  	vmx_vcpu_pi_load(vcpu, cpu);
- 
 -	vmx->host_pkru = read_pkru();
  	vmx->host_debugctlmsr = get_debugctlmsr();
  }
  
-@@ -6564,11 +6563,6 @@ static void vmx_vcpu_run(struct kvm_vcpu *vcpu)
+@@ -6412,11 +6411,6 @@ static void vmx_vcpu_run(struct kvm_vcpu *vcpu)
  
- 	kvm_load_guest_xsave_state(vcpu);
+ 	kvm_load_guest_xcr0(vcpu);
  
 -	if (static_cpu_has(X86_FEATURE_PKU) &&
 -	    kvm_read_cr4_bits(vcpu, X86_CR4_PKE) &&
@@ -58,8 +59,8 @@ index e45cf89c5821..89c766fad889 100644
 -
  	pt_guest_enter(vmx);
  
- 	if (vcpu_to_pmu(vcpu)->version)
-@@ -6658,18 +6652,6 @@ static void vmx_vcpu_run(struct kvm_vcpu *vcpu)
+ 	atomic_switch_perf_msrs(vmx);
+@@ -6496,18 +6490,6 @@ static void vmx_vcpu_run(struct kvm_vcpu *vcpu)
  
  	pt_guest_exit(vmx);
  
@@ -75,16 +76,16 @@ index e45cf89c5821..89c766fad889 100644
 -			__write_pkru(vmx->host_pkru);
 -	}
 -
- 	kvm_load_host_xsave_state(vcpu);
+ 	kvm_put_guest_xcr0(vcpu);
  
  	vmx->nested.nested_run_pending = 0;
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 98176b80c481..d11eba8b85c6 100644
+index 8d1550d31a5d..db1809c4677f 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -837,11 +837,25 @@ void kvm_load_guest_xsave_state(struct kvm_vcpu *vcpu)
- 		    vcpu->arch.ia32_xss != host_xss)
- 			wrmsrl(MSR_IA32_XSS, vcpu->arch.ia32_xss);
+@@ -827,11 +827,25 @@ void kvm_load_guest_xcr0(struct kvm_vcpu *vcpu)
+ 			xsetbv(XCR_XFEATURE_ENABLED_MASK, vcpu->arch.xcr0);
+ 		vcpu->guest_xcr0_loaded = 1;
  	}
 +
 +	if (static_cpu_has(X86_FEATURE_PKU) &&
@@ -93,9 +94,9 @@ index 98176b80c481..d11eba8b85c6 100644
 +	    vcpu->arch.pkru != vcpu->arch.host_pkru)
 +		__write_pkru(vcpu->arch.pkru);
  }
- EXPORT_SYMBOL_GPL(kvm_load_guest_xsave_state);
+ EXPORT_SYMBOL_GPL(kvm_load_guest_xcr0);
  
- void kvm_load_host_xsave_state(struct kvm_vcpu *vcpu)
+ void kvm_put_guest_xcr0(struct kvm_vcpu *vcpu)
  {
 +	if (static_cpu_has(X86_FEATURE_PKU) &&
 +	    (kvm_read_cr4_bits(vcpu, X86_CR4_PKE) ||
@@ -105,12 +106,12 @@ index 98176b80c481..d11eba8b85c6 100644
 +			__write_pkru(vcpu->arch.host_pkru);
 +	}
 +
- 	if (kvm_read_cr4_bits(vcpu, X86_CR4_OSXSAVE)) {
- 
+ 	if (vcpu->guest_xcr0_loaded) {
  		if (vcpu->arch.xcr0 != host_xcr0)
-@@ -3549,6 +3563,9 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+ 			xsetbv(XCR_XFEATURE_ENABLED_MASK, host_xcr0);
+@@ -3358,6 +3372,9 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
  
- 	kvm_x86_ops.vcpu_load(vcpu, cpu);
+ 	kvm_x86_ops->vcpu_load(vcpu, cpu);
  
 +	/* Save host pkru register if supported */
 +	vcpu->arch.host_pkru = read_pkru();
