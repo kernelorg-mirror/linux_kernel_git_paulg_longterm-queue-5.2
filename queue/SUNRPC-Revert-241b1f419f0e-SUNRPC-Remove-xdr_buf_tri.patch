@@ -1,4 +1,4 @@
-From 0a8e7b7d08466b5fc52f8e96070acc116d82a8bb Mon Sep 17 00:00:00 2001
+From 6b083455e2a2b9df5f82c1611ad497333551c297 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Wed, 15 Apr 2020 17:36:22 -0400
 Subject: [PATCH] SUNRPC: Revert 241b1f419f0e ("SUNRPC: Remove xdr_buf_trim()")
@@ -33,13 +33,13 @@ Fixes: 241b1f419f0e ("SUNRPC: Remove xdr_buf_trim()")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 
 diff --git a/include/linux/sunrpc/xdr.h b/include/linux/sunrpc/xdr.h
-index 01bb41908c93..22c207b2425f 100644
+index a6b63e47a79b..f47909e75cdb 100644
 --- a/include/linux/sunrpc/xdr.h
 +++ b/include/linux/sunrpc/xdr.h
-@@ -184,6 +184,7 @@ xdr_adjust_iovec(struct kvec *iov, __be32 *p)
- extern void xdr_shift_buf(struct xdr_buf *, size_t);
+@@ -180,6 +180,7 @@ extern void xdr_shift_buf(struct xdr_buf *, size_t);
  extern void xdr_buf_from_iov(struct kvec *, struct xdr_buf *);
  extern int xdr_buf_subsegment(struct xdr_buf *, struct xdr_buf *, unsigned int, unsigned int);
+ extern int xdr_buf_read_mic(struct xdr_buf *, struct xdr_netobj *, unsigned int);
 +extern void xdr_buf_trim(struct xdr_buf *, unsigned int);
  extern int read_bytes_from_xdr_buf(struct xdr_buf *, unsigned int, void *, unsigned int);
  extern int write_bytes_to_xdr_buf(struct xdr_buf *, unsigned int, void *, unsigned int);
@@ -68,10 +68,10 @@ index 4905652e7567..cf0fd170ac18 100644
  	*align = XDR_QUADLEN(GSS_KRB5_TOK_HDR_LEN + headskip);
  	*slack = *align + XDR_QUADLEN(ec + GSS_KRB5_TOK_HDR_LEN + tailskip);
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index d0a2f084e5a4..50d93c49ef1a 100644
+index 3ef1a5755f20..8dd65ca7a70c 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -906,7 +906,7 @@ unwrap_integ_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct g
+@@ -897,7 +897,7 @@ unwrap_integ_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct g
  	if (svc_getnl(&buf->head[0]) != seq)
  		goto out;
  	/* trim off the mic and padding at the end before returning */
@@ -81,7 +81,7 @@ index d0a2f084e5a4..50d93c49ef1a 100644
  out:
  	kfree(mic.data);
 diff --git a/net/sunrpc/xdr.c b/net/sunrpc/xdr.c
-index 15b58c5144f9..6f7d82fb1eb0 100644
+index 8be5b0f16cae..eae0f979f400 100644
 --- a/net/sunrpc/xdr.c
 +++ b/net/sunrpc/xdr.c
 @@ -1150,6 +1150,47 @@ xdr_buf_subsegment(struct xdr_buf *buf, struct xdr_buf *subbuf,
