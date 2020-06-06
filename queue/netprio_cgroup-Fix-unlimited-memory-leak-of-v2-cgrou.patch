@@ -1,4 +1,4 @@
-From 090e28b229af92dc5b40786ca673999d59e73056 Mon Sep 17 00:00:00 2001
+From ea98b1bff90899c73368b572d9b71b4cd2400849 Mon Sep 17 00:00:00 2001
 From: Zefan Li <lizefan@huawei.com>
 Date: Sat, 9 May 2020 11:32:10 +0800
 Subject: [PATCH] netprio_cgroup: Fix unlimited memory leak of v2 cgroups
@@ -32,7 +32,7 @@ Acked-by: Tejun Heo <tj@kernel.org>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 diff --git a/net/core/netprio_cgroup.c b/net/core/netprio_cgroup.c
-index 8881dd943dd0..9bd4cab7d510 100644
+index 256b7954b720..8618242c677a 100644
 --- a/net/core/netprio_cgroup.c
 +++ b/net/core/netprio_cgroup.c
 @@ -236,6 +236,8 @@ static void net_prio_attach(struct cgroup_taskset *tset)
@@ -42,7 +42,7 @@ index 8881dd943dd0..9bd4cab7d510 100644
 +	cgroup_sk_alloc_disable();
 +
  	cgroup_taskset_for_each(p, css, tset) {
- 		void *v = (void *)(unsigned long)css->id;
+ 		void *v = (void *)(unsigned long)css->cgroup->id;
  
 -- 
 2.7.4
