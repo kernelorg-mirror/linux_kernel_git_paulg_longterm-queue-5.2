@@ -1,4 +1,4 @@
-From 86f8b1c01a0a537a73d2996615133be63cdf75db Mon Sep 17 00:00:00 2001
+From ee46e24ea3e3ea3bc1beee5fdefe3087edab87de Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Sun, 3 May 2020 20:50:57 -0700
 Subject: [PATCH] net: dsa: Do not make user port errors fatal
@@ -17,18 +17,18 @@ Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/dsa/dsa2.c b/net/dsa/dsa2.c
-index 9a271a58a41d..d90665b465b8 100644
+index e720a9935e0a..1f2ef2922b96 100644
 --- a/net/dsa/dsa2.c
 +++ b/net/dsa/dsa2.c
-@@ -459,7 +459,7 @@ static int dsa_tree_setup_switches(struct dsa_switch_tree *dst)
- 	list_for_each_entry(dp, &dst->ports, list) {
- 		err = dsa_port_setup(dp);
- 		if (err)
--			goto teardown;
-+			continue;
+@@ -426,7 +426,7 @@ static int dsa_tree_setup_switches(struct dsa_switch_tree *dst)
+ 
+ 			err = dsa_port_setup(dp);
+ 			if (err)
+-				return err;
++				continue;
+ 		}
  	}
  
- 	return 0;
 -- 
 2.7.4
 
