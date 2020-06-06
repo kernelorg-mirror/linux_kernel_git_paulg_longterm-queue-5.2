@@ -1,0 +1,34 @@
+From c0399cf668a2a1b7310dbedd424f6a4b60aabffc Mon Sep 17 00:00:00 2001
+From: Alex Shi <alex.shi@linux.alibaba.com>
+Date: Tue, 21 Jan 2020 16:49:56 +0800
+Subject: [PATCH] NFS: remove unused macros
+
+commit c0399cf668a2a1b7310dbedd424f6a4b60aabffc upstream.
+
+MNT_fhs_status_sz/MNT_fhandle3_sz are never used after they were
+introduced. So better to remove them.
+
+Signed-off-by: Alex Shi <alex.shi@linux.alibaba.com>
+Cc: Trond Myklebust <trond.myklebust@hammerspace.com>
+Cc: Anna Schumaker <anna.schumaker@netapp.com>
+Cc: linux-nfs@vger.kernel.org
+Cc: linux-kernel@vger.kernel.org
+Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+
+diff --git a/fs/nfs/mount_clnt.c b/fs/nfs/mount_clnt.c
+index cb7c10e9721e..35c8cb2d7637 100644
+--- a/fs/nfs/mount_clnt.c
++++ b/fs/nfs/mount_clnt.c
+@@ -29,9 +29,7 @@
+  */
+ #define encode_dirpath_sz	(1 + XDR_QUADLEN(MNTPATHLEN))
+ #define MNT_status_sz		(1)
+-#define MNT_fhs_status_sz	(1)
+ #define MNT_fhandle_sz		XDR_QUADLEN(NFS2_FHSIZE)
+-#define MNT_fhandle3_sz		(1 + XDR_QUADLEN(NFS3_FHSIZE))
+ #define MNT_authflav3_sz	(1 + NFS_MAX_SECFLAVORS)
+ 
+ /*
+-- 
+2.7.4
+
