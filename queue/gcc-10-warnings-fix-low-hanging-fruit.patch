@@ -1,4 +1,4 @@
-From 9d82973e032e246ff5663c9805fbb5407ae932e3 Mon Sep 17 00:00:00 2001
+From f0cc3a4d75c1d05f12f8fdfdb4afc40994310491 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Mon, 4 May 2020 09:16:37 -0700
 Subject: [PATCH] gcc-10 warnings: fix low-hanging fruit
@@ -17,12 +17,13 @@ these except that they were particularly trivial, and triggered more
 warnings than most.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+[PG: drop kallsyms chunk - not needed on v5.2.x code base.]
 
 diff --git a/include/linux/fs.h b/include/linux/fs.h
-index 4f6f59b4f22a..45cc10cdf6dd 100644
+index 89161df3e77d..79cdcf0fd635 100644
 --- a/include/linux/fs.h
 +++ b/include/linux/fs.h
-@@ -983,7 +983,7 @@ struct file_handle {
+@@ -965,7 +965,7 @@ struct file_handle {
  	__u32 handle_bytes;
  	int handle_type;
  	/* file identifier */
@@ -44,19 +45,6 @@ index bd5fe0e907e8..a99e9b8e4e31 100644
  };
  
  /* Values for .flags field of tty_buffer */
-diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
-index 3e8dea6e0a95..6dc3078649fa 100644
---- a/scripts/kallsyms.c
-+++ b/scripts/kallsyms.c
-@@ -34,7 +34,7 @@ struct sym_entry {
- 	unsigned int len;
- 	unsigned int start_pos;
- 	unsigned int percpu_absolute;
--	unsigned char sym[0];
-+	unsigned char sym[];
- };
- 
- struct addr_range {
 -- 
 2.7.4
 
