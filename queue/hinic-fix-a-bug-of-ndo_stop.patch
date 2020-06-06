@@ -1,4 +1,4 @@
-From e8a1b0efd632d1c9db7d4e93da66377c7b524862 Mon Sep 17 00:00:00 2001
+From dce2bedcb339da1e78a16b5256a439a95c8c7c9c Mon Sep 17 00:00:00 2001
 From: Luo bin <luobin9@huawei.com>
 Date: Sun, 10 May 2020 19:01:08 +0000
 Subject: [PATCH] hinic: fix a bug of ndo_stop
@@ -79,10 +79,10 @@ index 8995e32dd1c0..992908e6eebf 100644
  
  /**
 diff --git a/drivers/net/ethernet/huawei/hinic/hinic_main.c b/drivers/net/ethernet/huawei/hinic/hinic_main.c
-index 13560975c103..63b92f6cc856 100644
+index b695d29d364c..5c1a7925d890 100644
 --- a/drivers/net/ethernet/huawei/hinic/hinic_main.c
 +++ b/drivers/net/ethernet/huawei/hinic/hinic_main.c
-@@ -483,7 +483,6 @@ static int hinic_close(struct net_device *netdev)
+@@ -467,7 +467,6 @@ static int hinic_close(struct net_device *netdev)
  {
  	struct hinic_dev *nic_dev = netdev_priv(netdev);
  	unsigned int flags;
@@ -90,7 +90,7 @@ index 13560975c103..63b92f6cc856 100644
  
  	down(&nic_dev->mgmt_lock);
  
-@@ -497,20 +496,9 @@ static int hinic_close(struct net_device *netdev)
+@@ -481,20 +480,9 @@ static int hinic_close(struct net_device *netdev)
  
  	up(&nic_dev->mgmt_lock);
  
@@ -111,8 +111,8 @@ index 13560975c103..63b92f6cc856 100644
 -	}
 +	hinic_port_set_func_state(nic_dev, HINIC_FUNC_PORT_DISABLE);
  
- 	if (nic_dev->flags & HINIC_RSS_ENABLE) {
- 		hinic_rss_deinit(nic_dev);
+ 	free_rxqs(nic_dev);
+ 	free_txqs(nic_dev);
 -- 
 2.7.4
 
