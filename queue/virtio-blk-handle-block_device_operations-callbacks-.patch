@@ -1,4 +1,4 @@
-From 90b5feb8c4bebc76c27fcaf3e1a0e5ca2d319e9e Mon Sep 17 00:00:00 2001
+From a6aa986b27a1cae1ecbedfa4014747e4acb28a55 Mon Sep 17 00:00:00 2001
 From: Stefan Hajnoczi <stefanha@redhat.com>
 Date: Thu, 30 Apr 2020 15:04:42 +0100
 Subject: [PATCH] virtio-blk: handle block_device_operations callbacks after
@@ -53,7 +53,7 @@ Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Reviewed-by: Stefano Garzarella <sgarzare@redhat.com>
 
 diff --git a/drivers/block/virtio_blk.c b/drivers/block/virtio_blk.c
-index 93468b7c6701..9d21bf0f155e 100644
+index a55383b139df..0cf2fe290230 100644
 --- a/drivers/block/virtio_blk.c
 +++ b/drivers/block/virtio_blk.c
 @@ -33,6 +33,15 @@ struct virtio_blk_vq {
@@ -86,7 +86,7 @@ index 93468b7c6701..9d21bf0f155e 100644
  	/* What host tells us, plus 2 for header & tailer. */
  	unsigned int sg_elems;
  
-@@ -295,10 +311,55 @@ static int virtblk_get_id(struct gendisk *disk, char *id_str)
+@@ -388,10 +404,55 @@ static int virtblk_get_id(struct gendisk *disk, char *id_str)
  	return err;
  }
  
@@ -142,7 +142,7 @@ index 93468b7c6701..9d21bf0f155e 100644
  
  	/* see if the host passed in geometry config */
  	if (virtio_has_feature(vblk->vdev, VIRTIO_BLK_F_GEOMETRY)) {
-@@ -314,11 +375,15 @@ static int virtblk_getgeo(struct block_device *bd, struct hd_geometry *geo)
+@@ -407,12 +468,16 @@ static int virtblk_getgeo(struct block_device *bd, struct hd_geometry *geo)
  		geo->sectors = 1 << 5;
  		geo->cylinders = get_capacity(bd->bd_disk) >> 11;
  	}
@@ -153,13 +153,14 @@ index 93468b7c6701..9d21bf0f155e 100644
  }
  
  static const struct block_device_operations virtblk_fops = {
+ 	.ioctl  = virtblk_ioctl,
  	.owner  = THIS_MODULE,
 +	.open = virtblk_open,
 +	.release = virtblk_release,
  	.getgeo = virtblk_getgeo,
  };
  
-@@ -655,6 +720,10 @@ static int virtblk_probe(struct virtio_device *vdev)
+@@ -767,6 +832,10 @@ static int virtblk_probe(struct virtio_device *vdev)
  		goto out_free_index;
  	}
  
@@ -170,7 +171,7 @@ index 93468b7c6701..9d21bf0f155e 100644
  	vblk->vdev = vdev;
  	vblk->sg_elems = sg_elems;
  
-@@ -820,8 +889,6 @@ static int virtblk_probe(struct virtio_device *vdev)
+@@ -932,8 +1001,6 @@ static int virtblk_probe(struct virtio_device *vdev)
  static void virtblk_remove(struct virtio_device *vdev)
  {
  	struct virtio_blk *vblk = vdev->priv;
@@ -179,7 +180,7 @@ index 93468b7c6701..9d21bf0f155e 100644
  
  	/* Make sure no work handler is accessing the device. */
  	flush_work(&vblk->config_work);
-@@ -831,18 +898,21 @@ static void virtblk_remove(struct virtio_device *vdev)
+@@ -943,18 +1010,21 @@ static void virtblk_remove(struct virtio_device *vdev)
  
  	blk_mq_free_tag_set(&vblk->tag_set);
  
