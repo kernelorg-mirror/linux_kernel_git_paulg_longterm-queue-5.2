@@ -1,4 +1,4 @@
-From b5154bf63e5577faaaca1d942df274f7de91dd2a Mon Sep 17 00:00:00 2001
+From 6b5c9770c32938d14ffcc04d628132cede59cb92 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Wed, 4 Mar 2020 12:20:36 +0900
 Subject: [PATCH] kbuild: avoid concurrency issue in parallel building dtbs and
@@ -55,15 +55,15 @@ Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 Reviewed-by: Rob Herring <robh@kernel.org>
 
 diff --git a/Makefile b/Makefile
-index f8b70cf80d79..da1966eacdce 100644
+index 9c85056961e5..2ad8d3eac74b 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -1246,11 +1246,15 @@ ifneq ($(dtstree),)
+@@ -1261,11 +1261,15 @@ ifneq ($(dtstree),)
  	$(Q)$(MAKE) $(build)=$(dtstree) $(dtstree)/$@
  
  PHONY += dtbs dtbs_install dtbs_check
--dtbs dtbs_check: include/config/kernel.release scripts_dtc
-+dtbs: include/config/kernel.release scripts_dtc
+-dtbs dtbs_check: prepare3 scripts_dtc
++dtbs: prepare3 scripts_dtc
  	$(Q)$(MAKE) $(build)=$(dtstree)
  
 +ifneq ($(filter dtbs_check, $(MAKECMDGOALS)),)
