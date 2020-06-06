@@ -1,4 +1,4 @@
-From 9a50ebbffa9862db7604345f5fd763122b0f6fed Mon Sep 17 00:00:00 2001
+From 00d7faa47ee4b061589d9e7c1af20bcc442e4e39 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Mon, 6 Apr 2020 16:21:20 +0100
 Subject: [PATCH] KVM: arm: vgic: Synchronize the whole guest on
@@ -23,10 +23,10 @@ Reviewed-by: Andre Przywara <andre.przywara@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 
 diff --git a/virt/kvm/arm/vgic/vgic-mmio-v2.c b/virt/kvm/arm/vgic/vgic-mmio-v2.c
-index 5945f062d749..d63881f60e1a 100644
+index f5f758a05fad..7b288eb391b8 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio-v2.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio-v2.c
-@@ -422,11 +422,11 @@ static const struct vgic_register_region vgic_v2_dist_registers[] = {
+@@ -424,11 +424,11 @@ static const struct vgic_register_region vgic_v2_dist_registers[] = {
  		VGIC_ACCESS_32bit),
  	REGISTER_DESC_WITH_BITS_PER_IRQ(GIC_DIST_ACTIVE_SET,
  		vgic_mmio_read_active, vgic_mmio_write_sactive,
@@ -41,10 +41,10 @@ index 5945f062d749..d63881f60e1a 100644
  	REGISTER_DESC_WITH_BITS_PER_IRQ(GIC_DIST_PRI,
  		vgic_mmio_read_priority, vgic_mmio_write_priority, NULL, NULL,
 diff --git a/virt/kvm/arm/vgic/vgic-mmio-v3.c b/virt/kvm/arm/vgic/vgic-mmio-v3.c
-index e72dcc454247..f2b37a081f26 100644
+index 936962abc38d..89f0ce81d01b 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio-v3.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio-v3.c
-@@ -553,11 +553,11 @@ static const struct vgic_register_region vgic_v3_dist_registers[] = {
+@@ -489,11 +489,11 @@ static const struct vgic_register_region vgic_v3_dist_registers[] = {
  		VGIC_ACCESS_32bit),
  	REGISTER_DESC_WITH_BITS_PER_IRQ_SHARED(GICD_ISACTIVER,
  		vgic_mmio_read_active, vgic_mmio_write_sactive,
@@ -58,28 +58,28 @@ index e72dcc454247..f2b37a081f26 100644
  		1, VGIC_ACCESS_32bit),
  	REGISTER_DESC_WITH_BITS_PER_IRQ_SHARED(GICD_IPRIORITYR,
  		vgic_mmio_read_priority, vgic_mmio_write_priority, NULL, NULL,
-@@ -625,12 +625,12 @@ static const struct vgic_register_region vgic_v3_rd_registers[] = {
+@@ -562,12 +562,12 @@ static const struct vgic_register_region vgic_v3_sgibase_registers[] = {
  		VGIC_ACCESS_32bit),
- 	REGISTER_DESC_WITH_LENGTH_UACCESS(SZ_64K + GICR_ISACTIVER0,
+ 	REGISTER_DESC_WITH_LENGTH_UACCESS(GICR_ISACTIVER0,
  		vgic_mmio_read_active, vgic_mmio_write_sactive,
 -		NULL, vgic_mmio_uaccess_write_sactive,
 -		4, VGIC_ACCESS_32bit),
 +		vgic_uaccess_read_active, vgic_mmio_uaccess_write_sactive, 4,
 +		VGIC_ACCESS_32bit),
- 	REGISTER_DESC_WITH_LENGTH_UACCESS(SZ_64K + GICR_ICACTIVER0,
+ 	REGISTER_DESC_WITH_LENGTH_UACCESS(GICR_ICACTIVER0,
  		vgic_mmio_read_active, vgic_mmio_write_cactive,
 -		NULL, vgic_mmio_uaccess_write_cactive,
 -		4, VGIC_ACCESS_32bit),
 +		vgic_uaccess_read_active, vgic_mmio_uaccess_write_cactive, 4,
 +		VGIC_ACCESS_32bit),
- 	REGISTER_DESC_WITH_LENGTH(SZ_64K + GICR_IPRIORITYR0,
+ 	REGISTER_DESC_WITH_LENGTH(GICR_IPRIORITYR0,
  		vgic_mmio_read_priority, vgic_mmio_write_priority, 32,
  		VGIC_ACCESS_32bit | VGIC_ACCESS_8bit),
 diff --git a/virt/kvm/arm/vgic/vgic-mmio.c b/virt/kvm/arm/vgic/vgic-mmio.c
-index d085e047953f..b38e94e8f74a 100644
+index 2bd2d999718e..e3bd622f2fe4 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio.c
 +++ b/virt/kvm/arm/vgic/vgic-mmio.c
-@@ -348,8 +348,39 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
+@@ -297,8 +297,39 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
  	}
  }
  
@@ -121,7 +121,7 @@ index d085e047953f..b38e94e8f74a 100644
  {
  	u32 intid = VGIC_ADDR_TO_INTID(addr, 1);
  	u32 value = 0;
-@@ -359,6 +390,10 @@ unsigned long vgic_mmio_read_active(struct kvm_vcpu *vcpu,
+@@ -308,6 +339,10 @@ unsigned long vgic_mmio_read_active(struct kvm_vcpu *vcpu,
  	for (i = 0; i < len * 8; i++) {
  		struct vgic_irq *irq = vgic_get_irq(vcpu->kvm, vcpu, intid + i);
  
@@ -132,7 +132,7 @@ index d085e047953f..b38e94e8f74a 100644
  		if (irq->active)
  			value |= (1U << i);
  
-@@ -368,6 +403,29 @@ unsigned long vgic_mmio_read_active(struct kvm_vcpu *vcpu,
+@@ -317,6 +352,29 @@ unsigned long vgic_mmio_read_active(struct kvm_vcpu *vcpu,
  	return value;
  }
  
@@ -162,8 +162,8 @@ index d085e047953f..b38e94e8f74a 100644
  /* Must be called with irq->irq_lock held */
  static void vgic_hw_irq_change_active(struct kvm_vcpu *vcpu, struct vgic_irq *irq,
  				      bool active, bool is_uaccess)
-@@ -426,36 +484,6 @@ static void vgic_mmio_change_active(struct kvm_vcpu *vcpu, struct vgic_irq *irq,
- 		raw_spin_unlock_irqrestore(&irq->irq_lock, flags);
+@@ -398,36 +456,6 @@ int vgic_uaccess_write_cpending(struct kvm_vcpu *vcpu,
+ 	return 0;
  }
  
 -/*
@@ -199,7 +199,7 @@ index d085e047953f..b38e94e8f74a 100644
  static void __vgic_mmio_write_cactive(struct kvm_vcpu *vcpu,
  				      gpa_t addr, unsigned int len,
  				      unsigned long val)
-@@ -477,11 +505,11 @@ void vgic_mmio_write_cactive(struct kvm_vcpu *vcpu,
+@@ -449,11 +477,11 @@ void vgic_mmio_write_cactive(struct kvm_vcpu *vcpu,
  	u32 intid = VGIC_ADDR_TO_INTID(addr, 1);
  
  	mutex_lock(&vcpu->kvm->lock);
@@ -213,7 +213,7 @@ index d085e047953f..b38e94e8f74a 100644
  	mutex_unlock(&vcpu->kvm->lock);
  }
  
-@@ -514,11 +542,11 @@ void vgic_mmio_write_sactive(struct kvm_vcpu *vcpu,
+@@ -486,11 +514,11 @@ void vgic_mmio_write_sactive(struct kvm_vcpu *vcpu,
  	u32 intid = VGIC_ADDR_TO_INTID(addr, 1);
  
  	mutex_lock(&vcpu->kvm->lock);
@@ -228,10 +228,10 @@ index d085e047953f..b38e94e8f74a 100644
  }
  
 diff --git a/virt/kvm/arm/vgic/vgic-mmio.h b/virt/kvm/arm/vgic/vgic-mmio.h
-index 5af2aefad435..30713a44e3fa 100644
+index 5088058ea113..71f01ef40533 100644
 --- a/virt/kvm/arm/vgic/vgic-mmio.h
 +++ b/virt/kvm/arm/vgic/vgic-mmio.h
-@@ -152,6 +152,9 @@ void vgic_mmio_write_cpending(struct kvm_vcpu *vcpu,
+@@ -165,6 +165,9 @@ int vgic_uaccess_write_cpending(struct kvm_vcpu *vcpu,
  unsigned long vgic_mmio_read_active(struct kvm_vcpu *vcpu,
  				    gpa_t addr, unsigned int len);
  
