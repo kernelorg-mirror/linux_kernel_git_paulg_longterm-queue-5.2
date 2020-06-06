@@ -1,4 +1,4 @@
-From 7bd57fbc4a4ddedc664cad0bbced1b469e24e921 Mon Sep 17 00:00:00 2001
+From c03c4bd2d1cde6fcb3760269580b00ef809e5aaa Mon Sep 17 00:00:00 2001
 From: Ilya Dryomov <idryomov@gmail.com>
 Date: Tue, 19 May 2020 13:26:57 +0200
 Subject: [PATCH] vsprintf: don't obfuscate NULL and error pointers
@@ -41,10 +41,10 @@ Acked-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/lib/test_printf.c b/lib/test_printf.c
-index 2d9f520d2f27..6b1622f4d7c2 100644
+index 944eb50f3862..a10a276e95c3 100644
 --- a/lib/test_printf.c
 +++ b/lib/test_printf.c
-@@ -214,6 +214,7 @@ test_string(void)
+@@ -212,6 +212,7 @@ test_string(void)
  #define PTR_STR "ffff0123456789ab"
  #define PTR_VAL_NO_CRNG "(____ptrval____)"
  #define ZEROS "00000000"	/* hex 32 zero bits */
@@ -52,7 +52,7 @@ index 2d9f520d2f27..6b1622f4d7c2 100644
  
  static int __init
  plain_format(void)
-@@ -245,6 +246,7 @@ plain_format(void)
+@@ -243,6 +244,7 @@ plain_format(void)
  #define PTR_STR "456789ab"
  #define PTR_VAL_NO_CRNG "(ptrval)"
  #define ZEROS ""
@@ -60,7 +60,7 @@ index 2d9f520d2f27..6b1622f4d7c2 100644
  
  static int __init
  plain_format(void)
-@@ -330,14 +332,28 @@ test_hashed(const char *fmt, const void *p)
+@@ -328,14 +330,28 @@ test_hashed(const char *fmt, const void *p)
  	test(buf, fmt, p);
  }
  
@@ -90,7 +90,7 @@ index 2d9f520d2f27..6b1622f4d7c2 100644
  #define PTR_INVALID ((void *)0x000000ab)
  
  static void __init
-@@ -649,6 +665,7 @@ test_pointer(void)
+@@ -593,6 +609,7 @@ test_pointer(void)
  {
  	plain();
  	null_pointer();
@@ -99,12 +99,12 @@ index 2d9f520d2f27..6b1622f4d7c2 100644
  	symbol_ptr();
  	kernel_ptr();
 diff --git a/lib/vsprintf.c b/lib/vsprintf.c
-index 532b6606a18a..7c47ad52ce2f 100644
+index 63937044c57d..8751beb4f8d0 100644
 --- a/lib/vsprintf.c
 +++ b/lib/vsprintf.c
-@@ -794,6 +794,13 @@ static char *ptr_to_id(char *buf, char *end, const void *ptr,
+@@ -746,6 +746,13 @@ static char *ptr_to_id(char *buf, char *end, const void *ptr,
+ 	const char *str = sizeof(ptr) == 8 ? "(____ptrval____)" : "(ptrval)";
  	unsigned long hashval;
- 	int ret;
  
 +	/*
 +	 * Print the real pointer value for NULL and error pointers,
