@@ -1,4 +1,4 @@
-From 7dba92037baf3fa00b4880a31fd532542264994c Mon Sep 17 00:00:00 2001
+From 8692139f5b24216824d510588c80b7d650015f14 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Tue, 14 Apr 2020 20:02:07 -0300
 Subject: [PATCH] net/rds: Use ERR_PTR for rds_message_alloc_sgs()
@@ -22,7 +22,7 @@ Acked-by: Santosh Shilimkar <santosh.shilimkar@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/rds/message.c b/net/rds/message.c
-index bbecb8cb873e..071a261fdaab 100644
+index 50f13f1d4ae0..2d43e13d6dd5 100644
 --- a/net/rds/message.c
 +++ b/net/rds/message.c
 @@ -308,26 +308,20 @@ struct rds_message *rds_message_alloc(unsigned int extra_len, gfp_t gfp)
@@ -78,12 +78,12 @@ index bbecb8cb873e..071a261fdaab 100644
  
  	for (i = 0; i < rm->data.op_nents; ++i) {
 diff --git a/net/rds/rdma.c b/net/rds/rdma.c
-index 113e442101ce..a7ae11846cd7 100644
+index b340ed4fc43a..ca64d1c3231c 100644
 --- a/net/rds/rdma.c
 +++ b/net/rds/rdma.c
-@@ -665,9 +665,11 @@ int rds_cmsg_rdma_args(struct rds_sock *rs, struct rds_message *rm,
- 	op->op_odp_mr = NULL;
- 
+@@ -624,9 +624,11 @@ int rds_cmsg_rdma_args(struct rds_sock *rs, struct rds_message *rm,
+ 	op->op_active = 1;
+ 	op->op_recverr = rs->rs_recverr;
  	WARN_ON(!nr_pages);
 -	op->op_sg = rds_message_alloc_sgs(rm, nr_pages, &ret);
 -	if (!op->op_sg)
@@ -95,7 +95,7 @@ index 113e442101ce..a7ae11846cd7 100644
  
  	if (op->op_notify || op->op_recverr) {
  		/* We allocate an uninitialized notifier here, because
-@@ -906,9 +908,11 @@ int rds_cmsg_atomic(struct rds_sock *rs, struct rds_message *rm,
+@@ -838,9 +840,11 @@ int rds_cmsg_atomic(struct rds_sock *rs, struct rds_message *rm,
  	rm->atomic.op_silent = !!(args->flags & RDS_RDMA_SILENT);
  	rm->atomic.op_active = 1;
  	rm->atomic.op_recverr = rs->rs_recverr;
@@ -110,10 +110,10 @@ index 113e442101ce..a7ae11846cd7 100644
  	/* verify 8 byte-aligned */
  	if (args->local_addr & 0x7) {
 diff --git a/net/rds/rds.h b/net/rds/rds.h
-index 8e18cd2aec51..6019b0c004a9 100644
+index 0d8f67cadd74..952fc5e68d75 100644
 --- a/net/rds/rds.h
 +++ b/net/rds/rds.h
-@@ -844,8 +844,7 @@ rds_conn_connecting(struct rds_connection *conn)
+@@ -845,8 +845,7 @@ rds_conn_connecting(struct rds_connection *conn)
  
  /* message.c */
  struct rds_message *rds_message_alloc(unsigned int nents, gfp_t gfp);
@@ -124,10 +124,10 @@ index 8e18cd2aec51..6019b0c004a9 100644
  			       bool zcopy);
  struct rds_message *rds_message_map_pages(unsigned long *page_addrs, unsigned int total_len);
 diff --git a/net/rds/send.c b/net/rds/send.c
-index 82dcd8b84fe7..68e2bdb08fd0 100644
+index 166dd578c1cc..c46b5fb0da89 100644
 --- a/net/rds/send.c
 +++ b/net/rds/send.c
-@@ -1274,9 +1274,11 @@ int rds_sendmsg(struct socket *sock, struct msghdr *msg, size_t payload_len)
+@@ -1264,9 +1264,11 @@ int rds_sendmsg(struct socket *sock, struct msghdr *msg, size_t payload_len)
  
  	/* Attach data to the rm */
  	if (payload_len) {
