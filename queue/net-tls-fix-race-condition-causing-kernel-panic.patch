@@ -1,4 +1,4 @@
-From 0cada33241d9de205522e3858b18e506ca5cce2c Mon Sep 17 00:00:00 2001
+From 7dab61ed7d1daddb73d9aa52f23754f55f220e40 Mon Sep 17 00:00:00 2001
 From: Vinay Kumar Yadav <vinay.yadav@chelsio.com>
 Date: Sat, 23 May 2020 01:40:31 +0530
 Subject: [PATCH] net/tls: fix race condition causing kernel panic
@@ -45,21 +45,21 @@ Reviewed-by: Jakub Kicinski <kuba@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/tls.h b/include/net/tls.h
-index bf9eb4823933..18cd4f418464 100644
+index 773508c3479a..eb9ef0ede45a 100644
 --- a/include/net/tls.h
 +++ b/include/net/tls.h
-@@ -135,6 +135,8 @@ struct tls_sw_context_tx {
+@@ -156,6 +156,8 @@ struct tls_sw_context_tx {
  	struct tls_rec *open_rec;
  	struct list_head tx_list;
  	atomic_t encrypt_pending;
 +	/* protect crypto_wait with encrypt_pending */
 +	spinlock_t encrypt_compl_lock;
  	int async_notify;
- 	u8 async_capable:1;
+ 	int async_capable;
  
-@@ -155,6 +157,8 @@ struct tls_sw_context_rx {
- 	u8 async_capable:1;
- 	u8 decrypted:1;
+@@ -175,6 +177,8 @@ struct tls_sw_context_rx {
+ 	int async_capable;
+ 	bool decrypted;
  	atomic_t decrypt_pending;
 +	/* protect crypto_wait with decrypt_pending*/
 +	spinlock_t decrypt_compl_lock;
@@ -67,10 +67,10 @@ index bf9eb4823933..18cd4f418464 100644
  };
  
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 2d399b6c4075..8c2763eb6aae 100644
+index da2eb9e8fa86..14e8706e46b6 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -206,10 +206,12 @@ static void tls_decrypt_done(struct crypto_async_request *req, int err)
+@@ -203,10 +203,12 @@ static void tls_decrypt_done(struct crypto_async_request *req, int err)
  
  	kfree(aead_req);
  
@@ -84,7 +84,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  }
  
  static int tls_do_decryption(struct sock *sk,
-@@ -467,10 +469,12 @@ static void tls_encrypt_done(struct crypto_async_request *req, int err)
+@@ -464,10 +466,12 @@ static void tls_encrypt_done(struct crypto_async_request *req, int err)
  			ready = true;
  	}
  
@@ -98,7 +98,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  
  	if (!ready)
  		return;
-@@ -929,6 +933,7 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
+@@ -926,6 +930,7 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  	int num_zc = 0;
  	int orig_size;
  	int ret = 0;
@@ -106,7 +106,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  
  	if (msg->msg_flags & ~(MSG_MORE | MSG_DONTWAIT | MSG_NOSIGNAL))
  		return -EOPNOTSUPP;
-@@ -1095,13 +1100,19 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
+@@ -1092,13 +1097,19 @@ int tls_sw_sendmsg(struct sock *sk, struct msghdr *msg, size_t size)
  		goto send_end;
  	} else if (num_zc) {
  		/* Wait for pending encryptions to get completed */
@@ -128,7 +128,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  		WRITE_ONCE(ctx->async_notify, false);
  
  		if (ctx->async_wait.err) {
-@@ -1732,6 +1743,7 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1727,6 +1738,7 @@ int tls_sw_recvmsg(struct sock *sk,
  	bool is_kvec = iov_iter_is_kvec(&msg->msg_iter);
  	bool is_peek = flags & MSG_PEEK;
  	int num_async = 0;
@@ -136,7 +136,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  
  	flags |= nonblock;
  
-@@ -1894,8 +1906,11 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1889,8 +1901,11 @@ int tls_sw_recvmsg(struct sock *sk,
  recv_end:
  	if (num_async) {
  		/* Wait for all previously submitted records to be decrypted */
@@ -150,7 +150,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  			err = crypto_wait_req(-EINPROGRESS, &ctx->async_wait);
  			if (err) {
  				/* one of async decrypt failed */
-@@ -1907,6 +1922,10 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1902,6 +1917,10 @@ int tls_sw_recvmsg(struct sock *sk,
  		} else {
  			reinit_completion(&ctx->async_wait.completion);
  		}
@@ -161,7 +161,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  		WRITE_ONCE(ctx->async_notify, false);
  
  		/* Drain records from the rx_list & copy if required */
-@@ -2293,6 +2312,7 @@ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx)
+@@ -2247,6 +2266,7 @@ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx)
  
  	if (tx) {
  		crypto_init_wait(&sw_ctx_tx->async_wait);
@@ -169,7 +169,7 @@ index 2d399b6c4075..8c2763eb6aae 100644
  		crypto_info = &ctx->crypto_send.info;
  		cctx = &ctx->tx;
  		aead = &sw_ctx_tx->aead_send;
-@@ -2301,6 +2321,7 @@ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx)
+@@ -2255,6 +2275,7 @@ int tls_set_sw_offload(struct sock *sk, struct tls_context *ctx, int tx)
  		sw_ctx_tx->tx_work.sk = sk;
  	} else {
  		crypto_init_wait(&sw_ctx_rx->async_wait);
