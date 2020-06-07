@@ -1,4 +1,4 @@
-From 5e5502e012b8129e11be616acb0f9c34bc8f8adb Mon Sep 17 00:00:00 2001
+From fab800dbeebecdc3ba49b82d6ad391e6d6b49071 Mon Sep 17 00:00:00 2001
 From: DENG Qingfang <dqfext@gmail.com>
 Date: Wed, 13 May 2020 23:10:16 +0800
 Subject: [PATCH] net: dsa: mt7530: fix roaming from DSA user ports
@@ -25,12 +25,12 @@ Signed-off-by: DENG Qingfang <dqfext@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
-index 5c444cd722bd..34e4aadfa705 100644
+index edd6fdec3e76..c47b3fee4696 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -628,11 +628,8 @@ mt7530_cpu_port_enable(struct mt7530_priv *priv,
- 	mt7530_write(priv, MT7530_PVC_P(port),
- 		     PORT_SPEC_TAG);
+@@ -675,11 +675,8 @@ mt7530_cpu_port_enable(struct mt7530_priv *priv,
+ 	/* Setup the MAC by default for the cpu port */
+ 	mt7530_write(priv, MT7530_PMCR_P(port), PMCR_CPUP_LINK);
  
 -	/* Disable auto learning on the cpu port */
 -	mt7530_set(priv, MT7530_PSC_P(port), SA_DIS);
@@ -42,7 +42,7 @@ index 5c444cd722bd..34e4aadfa705 100644
  
  	/* Set CPU port number */
  	if (priv->id == ID_MT7621)
-@@ -1294,8 +1291,6 @@ mt7530_setup(struct dsa_switch *ds)
+@@ -1278,8 +1275,6 @@ mt7530_setup(struct dsa_switch *ds)
  	/* Enable and reset MIB counters */
  	mt7530_mib_reset(ds);
  
@@ -52,7 +52,7 @@ index 5c444cd722bd..34e4aadfa705 100644
  		/* Disable forwarding by default on all ports */
  		mt7530_rmw(priv, MT7530_PCR_P(i), PCR_MATRIX_MASK,
 diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
-index 979bb6374678..82af4d2d406e 100644
+index df27c7ea8caa..da8b2f0e4070 100644
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
 @@ -31,6 +31,7 @@ enum {
