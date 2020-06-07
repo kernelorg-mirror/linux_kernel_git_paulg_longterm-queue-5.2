@@ -1,4 +1,4 @@
-From 8659a0e0efdd975c73355dbc033f79ba3b31e82c Mon Sep 17 00:00:00 2001
+From 52da322e79d26d8a44316f3fc4e0e47d20b4d678 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Wed, 20 May 2020 23:36:05 +1000
 Subject: [PATCH] powerpc/64s: Disable STRICT_KERNEL_RWX
@@ -27,18 +27,18 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200520133605.972649-1-mpe@ellerman.id.au
 
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 924c541a9260..d13b5328ca10 100644
+index eba0cc88f75f..98f43298d805 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -130,7 +130,7 @@ config PPC
+@@ -132,7 +132,7 @@ config PPC
  	select ARCH_HAS_PTE_SPECIAL
  	select ARCH_HAS_MEMBARRIER_CALLBACKS
- 	select ARCH_HAS_SCALED_CPUTIME		if VIRT_CPU_ACCOUNTING_NATIVE && PPC_BOOK3S_64
+ 	select ARCH_HAS_SCALED_CPUTIME		if VIRT_CPU_ACCOUNTING_NATIVE && PPC64
 -	select ARCH_HAS_STRICT_KERNEL_RWX	if ((PPC_BOOK3S_64 || PPC32) && !HIBERNATION)
 +	select ARCH_HAS_STRICT_KERNEL_RWX	if (PPC32 && !HIBERNATION)
  	select ARCH_HAS_TICK_BROADCAST		if GENERIC_CLOCKEVENTS_BROADCAST
- 	select ARCH_HAS_UACCESS_FLUSHCACHE
- 	select ARCH_HAS_UACCESS_MCSAFE		if PPC64
+ 	select ARCH_HAS_UACCESS_FLUSHCACHE	if PPC64
+ 	select ARCH_HAS_UBSAN_SANITIZE_ALL
 -- 
 2.7.4
 
