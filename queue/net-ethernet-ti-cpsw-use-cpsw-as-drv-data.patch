@@ -1,4 +1,4 @@
-From bfe59032bd6127ee190edb30be9381a01765b958 Mon Sep 17 00:00:00 2001
+From b41f28fd80147797ba19968d03c99d476afcbcef Mon Sep 17 00:00:00 2001
 From: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Date: Wed, 12 Jun 2019 00:49:03 +0300
 Subject: [PATCH] net: ethernet: ti: cpsw: use cpsw as drv data
@@ -11,12 +11,13 @@ so correct this legacy decision.
 Reviewed-by: Grygorii Strashko <grygorii.strashko@ti.com>
 Signed-off-by: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: platform_set_drvdata already converted in v5.2.12 a6058b22e17e.]
 
 diff --git a/drivers/net/ethernet/ti/cpsw.c b/drivers/net/ethernet/ti/cpsw.c
-index 6d3f1f3f90cb..3430503e1053 100644
+index 52828a2bd08c..8230a89fa1d5 100644
 --- a/drivers/net/ethernet/ti/cpsw.c
 +++ b/drivers/net/ethernet/ti/cpsw.c
-@@ -2265,8 +2265,7 @@ static int cpsw_probe_dt(struct cpsw_platform_data *data,
+@@ -2266,8 +2266,7 @@ static int cpsw_probe_dt(struct cpsw_platform_data *data,
  
  static void cpsw_remove_dt(struct platform_device *pdev)
  {
@@ -26,16 +27,7 @@ index 6d3f1f3f90cb..3430503e1053 100644
  	struct cpsw_platform_data *data = &cpsw->data;
  	struct device_node *node = pdev->dev.of_node;
  	struct device_node *slave_node;
-@@ -2477,7 +2476,7 @@ static int cpsw_probe(struct platform_device *pdev)
- 		goto clean_cpts;
- 	}
- 
--	platform_set_drvdata(pdev, ndev);
-+	platform_set_drvdata(pdev, cpsw);
- 	priv = netdev_priv(ndev);
- 	priv->cpsw = cpsw;
- 	priv->ndev = ndev;
-@@ -2570,9 +2569,8 @@ static int cpsw_probe(struct platform_device *pdev)
+@@ -2573,9 +2572,8 @@ static int cpsw_probe(struct platform_device *pdev)
  
  static int cpsw_remove(struct platform_device *pdev)
  {
@@ -47,7 +39,7 @@ index 6d3f1f3f90cb..3430503e1053 100644
  
  	ret = pm_runtime_get_sync(&pdev->dev);
  	if (ret < 0) {
-@@ -2580,9 +2578,9 @@ static int cpsw_remove(struct platform_device *pdev)
+@@ -2583,9 +2581,9 @@ static int cpsw_remove(struct platform_device *pdev)
  		return ret;
  	}
  
