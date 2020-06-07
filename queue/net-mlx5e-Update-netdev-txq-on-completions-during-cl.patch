@@ -1,4 +1,4 @@
-From 5e911e2c06bd8c17df29147a5e2d4b17fafda024 Mon Sep 17 00:00:00 2001
+From 261be8107f3954b92e4e85fe470ca5db4a24f9ee Mon Sep 17 00:00:00 2001
 From: Moshe Shemesh <moshe@mellanox.com>
 Date: Tue, 7 Apr 2020 17:38:28 +0300
 Subject: [PATCH] net/mlx5e: Update netdev txq on completions during closure
@@ -16,33 +16,28 @@ Reviewed-by: Tariq Toukan <tariqt@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-index fd6b2a1898c5..119a5c6cc167 100644
+index 47826a35b8b6..8759733bba5b 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-@@ -537,10 +537,9 @@ bool mlx5e_poll_tx_cq(struct mlx5e_cq *cq, int napi_budget)
- void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
+@@ -591,7 +591,9 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
  {
  	struct mlx5e_tx_wqe_info *wi;
-+	u32 dma_fifo_cc, nbytes = 0;
-+	u16 ci, sqcc, npkts = 0;
  	struct sk_buff *skb;
--	u32 dma_fifo_cc;
--	u16 sqcc;
 -	u16 ci;
++	u32 nbytes = 0;
++	u16 ci, npkts = 0;
++	struct sk_buff *skb;
  	int i;
  
- 	sqcc = sq->cc;
-@@ -565,11 +564,15 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
+ 	while (sq->cc != sq->pc) {
+@@ -612,8 +614,12 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
  		}
  
  		dev_kfree_skb_any(skb);
 +		npkts++;
 +		nbytes += wi->num_bytes;
- 		sqcc += wi->num_wqebbs;
+ 		sq->cc += wi->num_wqebbs;
  	}
- 
- 	sq->dma_fifo_cc = dma_fifo_cc;
- 	sq->cc = sqcc;
 +
 +	netdev_tx_completed_queue(sq->txq, npkts, nbytes);
  }
