@@ -1,4 +1,4 @@
-From 41b4bd986f86331efc599b9a3f5fb86ad92e9af9 Mon Sep 17 00:00:00 2001
+From ee6fb0cb36635d9f392debe019bbc6b416856f65 Mon Sep 17 00:00:00 2001
 From: Sabrina Dubroca <sd@queasysnail.net>
 Date: Wed, 20 May 2020 11:15:46 +0200
 Subject: [PATCH] net: don't return invalid table id error when we fall back to
@@ -47,30 +47,30 @@ Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/ip_fib.h b/include/net/ip_fib.h
-index 59e0d4e99f94..b219a8fe0950 100644
+index bbeff32fb6cb..3cddf849d5b4 100644
 --- a/include/net/ip_fib.h
 +++ b/include/net/ip_fib.h
-@@ -257,7 +257,6 @@ struct fib_dump_filter {
+@@ -242,7 +242,6 @@ struct fib_dump_filter {
  	u32			table_id;
  	/* filter_set is an optimization that an entry is set */
  	bool			filter_set;
 -	bool			dump_all_families;
- 	bool			dump_routes;
- 	bool			dump_exceptions;
  	unsigned char		protocol;
+ 	unsigned char		rt_type;
+ 	unsigned int		flags;
 diff --git a/net/ipv4/fib_frontend.c b/net/ipv4/fib_frontend.c
-index 213be9c050ad..1bf9da3a75f9 100644
+index 0aef5667da96..dc0dbf06f354 100644
 --- a/net/ipv4/fib_frontend.c
 +++ b/net/ipv4/fib_frontend.c
-@@ -918,7 +918,6 @@ int ip_valid_fib_dump_req(struct net *net, const struct nlmsghdr *nlh,
- 	else
- 		filter->dump_exceptions = false;
+@@ -886,7 +886,6 @@ int ip_valid_fib_dump_req(struct net *net, const struct nlmsghdr *nlh,
+ 		return -EINVAL;
+ 	}
  
 -	filter->dump_all_families = (rtm->rtm_family == AF_UNSPEC);
  	filter->flags    = rtm->rtm_flags;
  	filter->protocol = rtm->rtm_protocol;
  	filter->rt_type  = rtm->rtm_type;
-@@ -990,7 +989,7 @@ static int inet_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -957,7 +956,7 @@ static int inet_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
  	if (filter.table_id) {
  		tb = fib_get_table(net, filter.table_id);
  		if (!tb) {
@@ -80,10 +80,10 @@ index 213be9c050ad..1bf9da3a75f9 100644
  
  			NL_SET_ERR_MSG(cb->extack, "ipv4: FIB table does not exist");
 diff --git a/net/ipv4/ipmr.c b/net/ipv4/ipmr.c
-index 5c218db2dede..b2363b82b48d 100644
+index f2daddf1afac..0fa250635b0c 100644
 --- a/net/ipv4/ipmr.c
 +++ b/net/ipv4/ipmr.c
-@@ -2613,7 +2613,7 @@ static int ipmr_rtm_dumproute(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -2609,7 +2609,7 @@ static int ipmr_rtm_dumproute(struct sk_buff *skb, struct netlink_callback *cb)
  
  		mrt = ipmr_get_table(sock_net(skb->sk), filter.table_id);
  		if (!mrt) {
@@ -93,10 +93,10 @@ index 5c218db2dede..b2363b82b48d 100644
  
  			NL_SET_ERR_MSG(cb->extack, "ipv4: MR table does not exist");
 diff --git a/net/ipv6/ip6_fib.c b/net/ipv6/ip6_fib.c
-index 46ed56719476..20314895509c 100644
+index 457956468618..82a6c4c4a6e2 100644
 --- a/net/ipv6/ip6_fib.c
 +++ b/net/ipv6/ip6_fib.c
-@@ -664,7 +664,7 @@ static int inet6_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -611,7 +611,7 @@ static int inet6_dump_fib(struct sk_buff *skb, struct netlink_callback *cb)
  	if (arg.filter.table_id) {
  		tb = fib6_get_table(net, arg.filter.table_id);
  		if (!tb) {
@@ -106,10 +106,10 @@ index 46ed56719476..20314895509c 100644
  
  			NL_SET_ERR_MSG_MOD(cb->extack, "FIB table does not exist");
 diff --git a/net/ipv6/ip6mr.c b/net/ipv6/ip6mr.c
-index 1e223e26f079..1f4d20e97c07 100644
+index e80d36c5073d..da7ab5ac07fb 100644
 --- a/net/ipv6/ip6mr.c
 +++ b/net/ipv6/ip6mr.c
-@@ -2503,7 +2503,7 @@ static int ip6mr_rtm_dumproute(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -2498,7 +2498,7 @@ static int ip6mr_rtm_dumproute(struct sk_buff *skb, struct netlink_callback *cb)
  
  		mrt = ip6mr_get_table(sock_net(skb->sk), filter.table_id);
  		if (!mrt) {
