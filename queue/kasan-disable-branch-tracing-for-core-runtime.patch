@@ -1,4 +1,4 @@
-From 33cd65e73abd693c00c4156cf23677c453b41b3b Mon Sep 17 00:00:00 2001
+From 4dfed5d4a33047818941e8c177df996d7b949ad9 Mon Sep 17 00:00:00 2001
 From: Marco Elver <elver@google.com>
 Date: Fri, 22 May 2020 22:22:59 -0700
 Subject: [PATCH] kasan: disable branch tracing for core runtime
@@ -31,36 +31,29 @@ Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r//20200517011732.GE24705@shao2-debian/
 Link: http://lkml.kernel.org/r/20200519182459.87166-1-elver@google.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+[PG: less CFLAGS lines to ammend in the older v5.2 codebase.]
 
 diff --git a/mm/kasan/Makefile b/mm/kasan/Makefile
-index 434d503a6525..de3121848ddf 100644
+index 08b43de2383b..f36ffc090f5f 100644
 --- a/mm/kasan/Makefile
 +++ b/mm/kasan/Makefile
-@@ -15,14 +15,14 @@ CFLAGS_REMOVE_tags_report.o = $(CC_FLAGS_FTRACE)
- 
+@@ -14,10 +14,10 @@ CFLAGS_REMOVE_tags.o = $(CC_FLAGS_FTRACE)
  # Function splitter causes unnecessary splits in __asan_load1/__asan_store1
  # see: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=63533
+ 
 -CFLAGS_common.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
 -CFLAGS_generic.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
 -CFLAGS_generic_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
--CFLAGS_init.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
--CFLAGS_quarantine.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
--CFLAGS_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
 -CFLAGS_tags.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
--CFLAGS_tags_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector)
 +CFLAGS_common.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
 +CFLAGS_generic.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
 +CFLAGS_generic_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
-+CFLAGS_init.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
-+CFLAGS_quarantine.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
-+CFLAGS_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
 +CFLAGS_tags.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
-+CFLAGS_tags_report.o := $(call cc-option, -fno-conserve-stack -fno-stack-protector) -DDISABLE_BRANCH_PROFILING
  
  obj-$(CONFIG_KASAN) := common.o init.o report.o
  obj-$(CONFIG_KASAN_GENERIC) += generic.o generic_report.o quarantine.o
 diff --git a/mm/kasan/generic.c b/mm/kasan/generic.c
-index 56ff8885fe2e..098a7dbaced6 100644
+index 504c79363a34..4acdf7e1f965 100644
 --- a/mm/kasan/generic.c
 +++ b/mm/kasan/generic.c
 @@ -15,7 +15,6 @@
@@ -72,7 +65,7 @@ index 56ff8885fe2e..098a7dbaced6 100644
  #include <linux/export.h>
  #include <linux/interrupt.h>
 diff --git a/mm/kasan/tags.c b/mm/kasan/tags.c
-index 25b7734e7013..8a959fdd30e3 100644
+index 63fca3172659..0d83b7fc21fd 100644
 --- a/mm/kasan/tags.c
 +++ b/mm/kasan/tags.c
 @@ -12,7 +12,6 @@
