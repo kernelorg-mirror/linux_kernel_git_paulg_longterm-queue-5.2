@@ -1,4 +1,4 @@
-From c410bf01933e5e09d142c66c3df9ad470a7eec13 Mon Sep 17 00:00:00 2001
+From 5291e789a958a047fd1e8cac6171fd41b67bb18e Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 11 May 2020 14:54:34 +0100
 Subject: [PATCH] rxrpc: Fix the excessive initial retransmission timeout
@@ -47,7 +47,7 @@ Fixes: 17926a79320a ([AF_RXRPC]: Provide secure RxRPC sockets for use by userspa
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/fs/afs/fs_probe.c b/fs/afs/fs_probe.c
-index a587767b6ae1..237352d3cb53 100644
+index e1b9ed679045..02e976ca5732 100644
 --- a/fs/afs/fs_probe.c
 +++ b/fs/afs/fs_probe.c
 @@ -32,9 +32,8 @@ void afs_fileserver_probe_result(struct afs_call *call)
@@ -89,7 +89,7 @@ index a587767b6ae1..237352d3cb53 100644
 +	       server_index, index, &alist->addrs[index].transport, rtt_us, ret);
  
  	have_result |= afs_fs_probe_done(server);
- 	if (have_result)
+ 	if (have_result) {
 diff --git a/fs/afs/vl_probe.c b/fs/afs/vl_probe.c
 index 858498cc1b05..e3aa013c2177 100644
 --- a/fs/afs/vl_probe.c
@@ -149,10 +149,10 @@ index 04e97bab6f28..ab988940bf04 100644
  			       rxrpc_user_attach_call_t, unsigned long, gfp_t,
  			       unsigned int);
 diff --git a/include/trace/events/rxrpc.h b/include/trace/events/rxrpc.h
-index 191fe447f990..ab75f261f04a 100644
+index d19f8433d15f..a1832011660c 100644
 --- a/include/trace/events/rxrpc.h
 +++ b/include/trace/events/rxrpc.h
-@@ -1112,18 +1112,17 @@ TRACE_EVENT(rxrpc_rtt_tx,
+@@ -1115,18 +1115,17 @@ TRACE_EVENT(rxrpc_rtt_tx,
  TRACE_EVENT(rxrpc_rtt_rx,
  	    TP_PROTO(struct rxrpc_call *call, enum rxrpc_rtt_rx_trace why,
  		     rxrpc_serial_t send_serial, rxrpc_serial_t resp_serial,
@@ -175,7 +175,7 @@ index 191fe447f990..ab75f261f04a 100644
  			     ),
  
  	    TP_fast_assign(
-@@ -1132,18 +1131,16 @@ TRACE_EVENT(rxrpc_rtt_rx,
+@@ -1135,18 +1134,16 @@ TRACE_EVENT(rxrpc_rtt_rx,
  		    __entry->send_serial = send_serial;
  		    __entry->resp_serial = resp_serial;
  		    __entry->rtt = rtt;
@@ -210,7 +210,7 @@ index 6ffb7e9887ce..ddd0f95713a9 100644
  	sendmsg.o \
  	skbuff.o \
 diff --git a/net/rxrpc/ar-internal.h b/net/rxrpc/ar-internal.h
-index 3eb1ab40ca5c..9fe264bec70c 100644
+index 640a58e836f9..872f54c41a1d 100644
 --- a/net/rxrpc/ar-internal.h
 +++ b/net/rxrpc/ar-internal.h
 @@ -7,6 +7,7 @@
@@ -221,7 +221,7 @@ index 3eb1ab40ca5c..9fe264bec70c 100644
  #include <net/net_namespace.h>
  #include <net/netns/generic.h>
  #include <net/sock.h>
-@@ -311,11 +312,14 @@ struct rxrpc_peer {
+@@ -302,11 +303,14 @@ struct rxrpc_peer {
  #define RXRPC_RTT_CACHE_SIZE 32
  	spinlock_t		rtt_input_lock;	/* RTT lock for input routine */
  	ktime_t			rtt_last_req;	/* Time of last RTT request */
@@ -241,7 +241,7 @@ index 3eb1ab40ca5c..9fe264bec70c 100644
  
  	u8			cong_cwnd;	/* Congestion window size */
  };
-@@ -1041,7 +1045,6 @@ extern unsigned long rxrpc_idle_ack_delay;
+@@ -1029,7 +1033,6 @@ extern unsigned long rxrpc_idle_ack_delay;
  extern unsigned int rxrpc_rx_window_size;
  extern unsigned int rxrpc_rx_mtu;
  extern unsigned int rxrpc_rx_jumbo_max;
@@ -249,7 +249,7 @@ index 3eb1ab40ca5c..9fe264bec70c 100644
  
  extern const s8 rxrpc_ack_priority[];
  
-@@ -1069,8 +1072,6 @@ void rxrpc_send_keepalive(struct rxrpc_peer *);
+@@ -1057,8 +1060,6 @@ void rxrpc_send_keepalive(struct rxrpc_peer *);
   * peer_event.c
   */
  void rxrpc_error_report(struct sock *);
@@ -258,7 +258,7 @@ index 3eb1ab40ca5c..9fe264bec70c 100644
  void rxrpc_peer_keepalive_worker(struct work_struct *);
  
  /*
-@@ -1103,6 +1104,14 @@ void rxrpc_notify_socket(struct rxrpc_call *);
+@@ -1091,6 +1092,14 @@ void rxrpc_notify_socket(struct rxrpc_call *);
  int rxrpc_recvmsg(struct socket *, struct msghdr *, size_t, int);
  
  /*
@@ -274,7 +274,7 @@ index 3eb1ab40ca5c..9fe264bec70c 100644
   */
  #ifdef CONFIG_RXKAD
 diff --git a/net/rxrpc/call_accept.c b/net/rxrpc/call_accept.c
-index 70e44abf106c..b7611cc159e5 100644
+index bc513ba9b12a..2b8a5cb93c26 100644
 --- a/net/rxrpc/call_accept.c
 +++ b/net/rxrpc/call_accept.c
 @@ -248,7 +248,7 @@ static void rxrpc_send_ping(struct rxrpc_call *call, struct sk_buff *skb)
@@ -287,7 +287,7 @@ index 70e44abf106c..b7611cc159e5 100644
  		rxrpc_propose_ACK(call, RXRPC_ACK_PING, sp->hdr.serial,
  				  true, true,
 diff --git a/net/rxrpc/call_event.c b/net/rxrpc/call_event.c
-index cedbbb3a7c2e..2a65ac41055f 100644
+index c767679bfa5d..ea98c8896aa6 100644
 --- a/net/rxrpc/call_event.c
 +++ b/net/rxrpc/call_event.c
 @@ -111,8 +111,8 @@ static void __rxrpc_propose_ACK(struct rxrpc_call *call, u8 ack_reason,
@@ -349,7 +349,7 @@ index cedbbb3a7c2e..2a65ac41055f 100644
  		rxrpc_propose_ACK(call, RXRPC_ACK_PING, 0, true, false,
  				  rxrpc_propose_ack_ping_for_lost_ack);
 diff --git a/net/rxrpc/input.c b/net/rxrpc/input.c
-index 69e09d69c896..e438bfd3fdf5 100644
+index eb360dc037cc..5388ef607913 100644
 --- a/net/rxrpc/input.c
 +++ b/net/rxrpc/input.c
 @@ -91,11 +91,11 @@ static void rxrpc_congestion_management(struct rxrpc_call *call,
@@ -384,7 +384,7 @@ index 214405f75346..d4144fd86f84 100644
  	[0]				= 0,
  	[RXRPC_ACK_DELAY]		= 1,
 diff --git a/net/rxrpc/output.c b/net/rxrpc/output.c
-index 90e263c6aa69..f8b632a5c619 100644
+index e08f2b630cbe..905484a50357 100644
 --- a/net/rxrpc/output.c
 +++ b/net/rxrpc/output.c
 @@ -369,7 +369,7 @@ int rxrpc_send_data_packet(struct rxrpc_call *call, struct sk_buff *skb,
@@ -413,7 +413,7 @@ index 90e263c6aa69..f8b632a5c619 100644
  				WRITE_ONCE(call->ack_lost_at, ack_lost_at);
  				rxrpc_reduce_call_timer(call, ack_lost_at, nowj,
 diff --git a/net/rxrpc/peer_event.c b/net/rxrpc/peer_event.c
-index 923b263c401b..b1449d971883 100644
+index 9fb7dc03691c..02ffe730163b 100644
 --- a/net/rxrpc/peer_event.c
 +++ b/net/rxrpc/peer_event.c
 @@ -296,52 +296,6 @@ static void rxrpc_distribute_error(struct rxrpc_peer *peer, int error,
@@ -470,10 +470,10 @@ index 923b263c401b..b1449d971883 100644
   */
  static void rxrpc_peer_keepalive_dispatch(struct rxrpc_net *rxnet,
 diff --git a/net/rxrpc/peer_object.c b/net/rxrpc/peer_object.c
-index 452163eadb98..ca29976bb193 100644
+index 64830d8c1fdb..efce27802a74 100644
 --- a/net/rxrpc/peer_object.c
 +++ b/net/rxrpc/peer_object.c
-@@ -225,6 +225,8 @@ struct rxrpc_peer *rxrpc_alloc_peer(struct rxrpc_local *local, gfp_t gfp)
+@@ -224,6 +224,8 @@ struct rxrpc_peer *rxrpc_alloc_peer(struct rxrpc_local *local, gfp_t gfp)
  		spin_lock_init(&peer->rtt_input_lock);
  		peer->debug_id = atomic_inc_return(&rxrpc_debug_id);
  
@@ -482,7 +482,7 @@ index 452163eadb98..ca29976bb193 100644
  		if (RXRPC_TX_SMSS > 2190)
  			peer->cong_cwnd = 2;
  		else if (RXRPC_TX_SMSS > 1095)
-@@ -497,14 +499,14 @@ void rxrpc_kernel_get_peer(struct socket *sock, struct rxrpc_call *call,
+@@ -495,14 +497,14 @@ void rxrpc_kernel_get_peer(struct socket *sock, struct rxrpc_call *call,
  EXPORT_SYMBOL(rxrpc_kernel_get_peer);
  
  /**
@@ -736,7 +736,7 @@ index 000000000000..928d8b34a3ee
 +	//minmax_reset(&peer->rtt_min, rxrpc_jiffies32, ~0U);
 +}
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index 0fcf157aa09f..5e9c43d4a314 100644
+index b50265259585..8b97108ca6df 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
 @@ -66,15 +66,14 @@ static int rxrpc_wait_for_tx_window_waitall(struct rxrpc_sock *rx,
@@ -790,10 +790,10 @@ index 0fcf157aa09f..5e9c43d4a314 100644
  		rxrpc_reduce_call_timer(call, resend_at, now,
  					rxrpc_timer_set_for_send);
 diff --git a/net/rxrpc/sysctl.c b/net/rxrpc/sysctl.c
-index 2bbb38161851..18dade4e6f9a 100644
+index 1e3fa67d91aa..265a38bc5ce1 100644
 --- a/net/rxrpc/sysctl.c
 +++ b/net/rxrpc/sysctl.c
-@@ -71,15 +71,6 @@ static struct ctl_table rxrpc_sysctl_table[] = {
+@@ -72,15 +72,6 @@ static struct ctl_table rxrpc_sysctl_table[] = {
  		.extra1		= (void *)&one_jiffy,
  		.extra2		= (void *)&max_jiffies,
  	},
