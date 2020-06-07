@@ -1,4 +1,4 @@
-From a16b8e0dcf7043bee46174bed0553cc9e36b63a5 Mon Sep 17 00:00:00 2001
+From 50aaa3c1906f5d54e0461585b6a0fe48f8447703 Mon Sep 17 00:00:00 2001
 From: Roi Dayan <roid@mellanox.com>
 Date: Thu, 30 Apr 2020 09:16:01 +0300
 Subject: [PATCH] net/mlx5e: Fix inner tirs handling
@@ -20,23 +20,23 @@ Reviewed-by: Vlad Buslov <vladbu@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en.h b/drivers/net/ethernet/mellanox/mlx5/core/en.h
-index 23701c0e36ec..59745402747b 100644
+index cc227a7aa79f..f38ce8422238 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en.h
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en.h
-@@ -1121,7 +1121,7 @@ void mlx5e_close_drop_rq(struct mlx5e_rq *drop_rq);
+@@ -1022,7 +1022,7 @@ void mlx5e_close_drop_rq(struct mlx5e_rq *drop_rq);
  int mlx5e_create_indirect_rqt(struct mlx5e_priv *priv);
  
  int mlx5e_create_indirect_tirs(struct mlx5e_priv *priv, bool inner_ttc);
 -void mlx5e_destroy_indirect_tirs(struct mlx5e_priv *priv, bool inner_ttc);
 +void mlx5e_destroy_indirect_tirs(struct mlx5e_priv *priv);
  
- int mlx5e_create_direct_rqts(struct mlx5e_priv *priv, struct mlx5e_tir *tirs);
- void mlx5e_destroy_direct_rqts(struct mlx5e_priv *priv, struct mlx5e_tir *tirs);
+ int mlx5e_create_direct_rqts(struct mlx5e_priv *priv);
+ void mlx5e_destroy_direct_rqts(struct mlx5e_priv *priv);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-index b314adf438da..c6b83042d431 100644
+index 556b45b54abf..5f33074d4094 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-@@ -2717,7 +2717,8 @@ void mlx5e_modify_tirs_hash(struct mlx5e_priv *priv, void *in, int inlen)
+@@ -2626,7 +2626,8 @@ void mlx5e_modify_tirs_hash(struct mlx5e_priv *priv, void *in, int inlen)
  		mlx5_core_modify_tir(mdev, priv->indir_tir[tt].tirn, in, inlen);
  	}
  
@@ -46,7 +46,7 @@ index b314adf438da..c6b83042d431 100644
  		return;
  
  	for (tt = 0; tt < MLX5E_NUM_INDIR_TIRS; tt++) {
-@@ -3408,14 +3409,15 @@ int mlx5e_create_direct_tirs(struct mlx5e_priv *priv, struct mlx5e_tir *tirs)
+@@ -3234,14 +3235,15 @@ int mlx5e_create_direct_tirs(struct mlx5e_priv *priv)
  	return err;
  }
  
@@ -64,66 +64,66 @@ index b314adf438da..c6b83042d431 100644
  		return;
  
  	for (i = 0; i < MLX5E_NUM_INDIR_TIRS; i++)
-@@ -5123,7 +5125,7 @@ static int mlx5e_init_nic_rx(struct mlx5e_priv *priv)
+@@ -4846,7 +4848,7 @@ static int mlx5e_init_nic_rx(struct mlx5e_priv *priv)
  err_destroy_direct_tirs:
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_tirs(priv);
  err_destroy_indirect_tirs:
 -	mlx5e_destroy_indirect_tirs(priv, true);
 +	mlx5e_destroy_indirect_tirs(priv);
  err_destroy_direct_rqts:
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  err_destroy_indirect_rqts:
-@@ -5142,7 +5144,7 @@ static void mlx5e_cleanup_nic_rx(struct mlx5e_priv *priv)
- 	mlx5e_destroy_direct_tirs(priv, priv->xsk_tir);
- 	mlx5e_destroy_direct_rqts(priv, priv->xsk_tir);
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+@@ -4863,7 +4865,7 @@ static void mlx5e_cleanup_nic_rx(struct mlx5e_priv *priv)
+ 	mlx5e_tc_nic_cleanup(priv);
+ 	mlx5e_destroy_flow_steering(priv);
+ 	mlx5e_destroy_direct_tirs(priv);
 -	mlx5e_destroy_indirect_tirs(priv, true);
 +	mlx5e_destroy_indirect_tirs(priv);
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  	mlx5e_destroy_rqt(priv, &priv->indir_rqt);
  	mlx5e_close_drop_rq(&priv->drop_rq);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c b/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
-index cdecf4280e86..4a8e0dfdc5f2 100644
+index 2f406b161bcf..23f843dd92dc 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
-@@ -1743,7 +1743,7 @@ static int mlx5e_init_rep_rx(struct mlx5e_priv *priv)
+@@ -1557,7 +1557,7 @@ static int mlx5e_init_rep_rx(struct mlx5e_priv *priv)
  err_destroy_direct_tirs:
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_tirs(priv);
  err_destroy_indirect_tirs:
 -	mlx5e_destroy_indirect_tirs(priv, false);
 +	mlx5e_destroy_indirect_tirs(priv);
  err_destroy_direct_rqts:
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  err_destroy_indirect_rqts:
-@@ -1761,7 +1761,7 @@ static void mlx5e_cleanup_rep_rx(struct mlx5e_priv *priv)
- 	mlx5e_destroy_rep_root_ft(priv);
+@@ -1574,7 +1574,7 @@ static void mlx5e_cleanup_rep_rx(struct mlx5e_priv *priv)
+ 	mlx5_del_flow_rules(rpriv->vport_rx_rule);
  	mlx5e_destroy_ttc_table(priv, &priv->fs.ttc);
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_tirs(priv);
 -	mlx5e_destroy_indirect_tirs(priv, false);
 +	mlx5e_destroy_indirect_tirs(priv);
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  	mlx5e_destroy_rqt(priv, &priv->indir_rqt);
  	mlx5e_close_drop_rq(&priv->drop_rq);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib.c b/drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib.c
-index 673aaa815f57..505cf6eeae25 100644
+index 603d294757b4..1ce0d8ea855e 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/ipoib/ipoib.c
-@@ -396,7 +396,7 @@ static int mlx5i_init_rx(struct mlx5e_priv *priv)
+@@ -386,7 +386,7 @@ static int mlx5i_init_rx(struct mlx5e_priv *priv)
  err_destroy_direct_tirs:
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_tirs(priv);
  err_destroy_indirect_tirs:
 -	mlx5e_destroy_indirect_tirs(priv, true);
 +	mlx5e_destroy_indirect_tirs(priv);
  err_destroy_direct_rqts:
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  err_destroy_indirect_rqts:
-@@ -412,7 +412,7 @@ static void mlx5i_cleanup_rx(struct mlx5e_priv *priv)
+@@ -402,7 +402,7 @@ static void mlx5i_cleanup_rx(struct mlx5e_priv *priv)
  {
  	mlx5i_destroy_flow_steering(priv);
- 	mlx5e_destroy_direct_tirs(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_tirs(priv);
 -	mlx5e_destroy_indirect_tirs(priv, true);
 +	mlx5e_destroy_indirect_tirs(priv);
- 	mlx5e_destroy_direct_rqts(priv, priv->direct_tir);
+ 	mlx5e_destroy_direct_rqts(priv);
  	mlx5e_destroy_rqt(priv, &priv->indir_rqt);
  	mlx5e_close_drop_rq(&priv->drop_rq);
 -- 
