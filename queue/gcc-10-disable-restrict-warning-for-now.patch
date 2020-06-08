@@ -1,4 +1,4 @@
-From adc71920969870dfa54e8f40dac8616284832d02 Mon Sep 17 00:00:00 2001
+From 8e6aeb6fb7633a9d8423b004b5a7d2a9686d95f1 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 15:45:21 -0700
 Subject: [PATCH] gcc-10: disable 'restrict' warning for now
@@ -44,12 +44,13 @@ how to avoid this issue for snprintf and friends.  But in the meantime,
 this warning is not useful.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index abdb355d3f46..a45d8d09f354 100644
+index 90a2dda4ecae..bfb8423f51c3 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -882,6 +882,9 @@ KBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)
+@@ -851,6 +851,9 @@ KBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)
  KBUILD_CFLAGS += $(call cc-disable-warning, array-bounds)
  KBUILD_CFLAGS += $(call cc-disable-warning, stringop-overflow)
  

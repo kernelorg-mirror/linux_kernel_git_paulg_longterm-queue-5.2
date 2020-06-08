@@ -1,4 +1,4 @@
-From f9e82295eec141a0569649d400d249333d74aa91 Mon Sep 17 00:00:00 2001
+From 2fa1b7a5caddceacf5b1f15da96afc3418cd522b Mon Sep 17 00:00:00 2001
 From: Sebastian Reichel <sebastian.reichel@collabora.com>
 Date: Mon, 13 Apr 2020 18:02:37 +0200
 Subject: [PATCH] HID: multitouch: add eGalaxTouch P80H84 support
@@ -14,12 +14,13 @@ Add support for P80H84 touchscreen from eGalaxy:
 
 Signed-off-by: Sebastian Reichel <sebastian.reichel@collabora.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index b18b13147a6f..68d46e818dc2 100644
+index ed039b8f8eda..a34759744dcc 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -385,6 +385,7 @@
+@@ -384,6 +384,7 @@
  #define USB_DEVICE_ID_DWAV_EGALAX_MULTITOUCH_7349	0x7349
  #define USB_DEVICE_ID_DWAV_EGALAX_MULTITOUCH_73F7	0x73f7
  #define USB_DEVICE_ID_DWAV_EGALAX_MULTITOUCH_A001	0xa001
@@ -28,10 +29,10 @@ index b18b13147a6f..68d46e818dc2 100644
  #define USB_VENDOR_ID_ELAN		0x04f3
  #define USB_DEVICE_ID_TOSHIBA_CLICK_L9W	0x0401
 diff --git a/drivers/hid/hid-multitouch.c b/drivers/hid/hid-multitouch.c
-index 362805ddf377..03c720b47306 100644
+index 72e928177e6b..14db4bb117cd 100644
 --- a/drivers/hid/hid-multitouch.c
 +++ b/drivers/hid/hid-multitouch.c
-@@ -1922,6 +1922,9 @@ static const struct hid_device_id mt_devices[] = {
+@@ -1903,6 +1903,9 @@ static const struct hid_device_id mt_devices[] = {
  	{ .driver_data = MT_CLS_EGALAX_SERIAL,
  		MT_USB_DEVICE(USB_VENDOR_ID_DWAV,
  			USB_DEVICE_ID_DWAV_EGALAX_MULTITOUCH_A001) },

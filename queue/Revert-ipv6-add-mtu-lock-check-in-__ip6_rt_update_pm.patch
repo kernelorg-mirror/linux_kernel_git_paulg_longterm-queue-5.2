@@ -1,4 +1,4 @@
-From 09454fd0a4ce23cb3d8af65066c91a1bf27120dd Mon Sep 17 00:00:00 2001
+From 64a8b1fd7625c15ca900d5aebe653d9500080785 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Maciej=20=C5=BBenczykowski?= <maze@google.com>
 Date: Tue, 5 May 2020 11:57:23 -0700
 Subject: [PATCH] Revert "ipv6: add mtu lock check in __ip6_rt_update_pmtu"
@@ -42,12 +42,13 @@ Cc: Hannes Frederic Sowa <hannes@stressinduktion.org>
 Signed-off-by: Maciej Żenczykowski <maze@google.com>
 Fixes: 19bda36c4299 ("ipv6: add mtu lock check in __ip6_rt_update_pmtu")
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/route.c b/net/ipv6/route.c
-index 8d418038fe32..ff847a324220 100644
+index 39efc63d51d4..1f5a33d0c68c 100644
 --- a/net/ipv6/route.c
 +++ b/net/ipv6/route.c
-@@ -2722,8 +2722,10 @@ static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
+@@ -2355,8 +2355,10 @@ static void __ip6_rt_update_pmtu(struct dst_entry *dst, const struct sock *sk,
  	const struct in6_addr *daddr, *saddr;
  	struct rt6_info *rt6 = (struct rt6_info *)dst;
  

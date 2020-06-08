@@ -1,4 +1,4 @@
-From 8433856947217ebb5697a8ff9c4c9cad4639a2cf Mon Sep 17 00:00:00 2001
+From 0946cedd47d6e211e970683089210cc760f38cbd Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 12 May 2020 16:19:17 +0300
 Subject: [PATCH] evm: Fix a small race in init_desc()
@@ -20,12 +20,13 @@ Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Acked-by: Roberto Sassu <roberto.sassu@huawei.com>
 Acked-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/evm/evm_crypto.c b/security/integrity/evm/evm_crypto.c
-index 2e1597e59606..764b896cd628 100644
+index 302adeb2d37b..cc826c2767a3 100644
 --- a/security/integrity/evm/evm_crypto.c
 +++ b/security/integrity/evm/evm_crypto.c
-@@ -73,7 +73,7 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
+@@ -75,7 +75,7 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
  {
  	long rc;
  	const char *algo;
@@ -34,7 +35,7 @@ index 2e1597e59606..764b896cd628 100644
  	struct shash_desc *desc;
  
  	if (type == EVM_XATTR_HMAC) {
-@@ -91,31 +91,31 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
+@@ -93,31 +93,31 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
  		algo = hash_algo_name[hash_algo];
  	}
  

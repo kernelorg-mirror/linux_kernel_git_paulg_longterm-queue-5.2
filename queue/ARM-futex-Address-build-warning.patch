@@ -1,4 +1,4 @@
-From 8101b5a1531f3390b3a69fa7934c70a8fd6566ad Mon Sep 17 00:00:00 2001
+From d82e20b29a0fc78533230df793514131d16dc0d7 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Tue, 14 Apr 2020 11:07:22 +0200
 Subject: [PATCH] ARM: futex: Address build warning
@@ -38,12 +38,13 @@ value is uninteresting and the extra store does not matter at all.
 Reported-by: Stephen Rothwell <sfr@canb.auug.org.au>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/87pncao2ph.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/include/asm/futex.h b/arch/arm/include/asm/futex.h
-index e133da303a98..a9151884bc85 100644
+index 83c391b597d4..fdc4ae3e7378 100644
 --- a/arch/arm/include/asm/futex.h
 +++ b/arch/arm/include/asm/futex.h
-@@ -165,8 +165,13 @@ arch_futex_atomic_op_inuser(int op, int oparg, int *oval, u32 __user *uaddr)
+@@ -164,8 +164,13 @@ arch_futex_atomic_op_inuser(int op, int oparg, int *oval, u32 __user *uaddr)
  	preempt_enable();
  #endif
  

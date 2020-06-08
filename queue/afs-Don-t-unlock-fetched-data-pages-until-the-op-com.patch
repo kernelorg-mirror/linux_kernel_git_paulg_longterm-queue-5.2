@@ -1,4 +1,4 @@
-From 9d1be4f4dc5ff1c66c86acfd2c35765d9e3776b3 Mon Sep 17 00:00:00 2001
+From 9352331fc82934f34a2f2671bb412d63d37a41fb Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Sun, 17 May 2020 21:21:05 +0100
 Subject: [PATCH] afs: Don't unlock fetched data pages until the op completes
@@ -58,9 +58,10 @@ Fixes: 30062bd13e36 ("afs: Implement YFS support in the fs client")
 Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Matthew Wilcox (Oracle) <willy@infradead.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/fsclient.c b/fs/afs/fsclient.c
-index 68fc46634346..d2b3798c1932 100644
+index f1cfbccfbdd6..93e0ae343767 100644
 --- a/fs/afs/fsclient.c
 +++ b/fs/afs/fsclient.c
 @@ -385,8 +385,6 @@ static int afs_deliver_fs_fetch_data(struct afs_call *call)
@@ -72,7 +73,7 @@ index 68fc46634346..d2b3798c1932 100644
  			req->index++;
  			if (req->remain > 0)
  				goto begin_page;
-@@ -440,11 +438,13 @@ static int afs_deliver_fs_fetch_data(struct afs_call *call)
+@@ -439,11 +437,13 @@ static int afs_deliver_fs_fetch_data(struct afs_call *call)
  		if (req->offset < PAGE_SIZE)
  			zero_user_segment(req->pages[req->index],
  					  req->offset, PAGE_SIZE);
@@ -89,10 +90,10 @@ index 68fc46634346..d2b3798c1932 100644
  	return 0;
  }
 diff --git a/fs/afs/yfsclient.c b/fs/afs/yfsclient.c
-index b5b45c57e1b1..fe413e7a5cf4 100644
+index c4bf43d56bcc..3f1655d3e13b 100644
 --- a/fs/afs/yfsclient.c
 +++ b/fs/afs/yfsclient.c
-@@ -497,8 +497,6 @@ static int yfs_deliver_fs_fetch_data64(struct afs_call *call)
+@@ -495,8 +495,6 @@ static int yfs_deliver_fs_fetch_data64(struct afs_call *call)
  		ASSERTCMP(req->offset, <=, PAGE_SIZE);
  		if (req->offset == PAGE_SIZE) {
  			req->offset = 0;
@@ -101,7 +102,7 @@ index b5b45c57e1b1..fe413e7a5cf4 100644
  			req->index++;
  			if (req->remain > 0)
  				goto begin_page;
-@@ -556,11 +554,13 @@ static int yfs_deliver_fs_fetch_data64(struct afs_call *call)
+@@ -553,11 +551,13 @@ static int yfs_deliver_fs_fetch_data64(struct afs_call *call)
  		if (req->offset < PAGE_SIZE)
  			zero_user_segment(req->pages[req->index],
  					  req->offset, PAGE_SIZE);

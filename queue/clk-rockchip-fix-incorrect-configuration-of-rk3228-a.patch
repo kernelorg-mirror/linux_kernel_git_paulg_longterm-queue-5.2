@@ -1,4 +1,4 @@
-From cec9d101d70a3509da9bd2e601e0b242154ce616 Mon Sep 17 00:00:00 2001
+From 01e01a1ccd6bf8ef8ace1025bad502cf109d91f5 Mon Sep 17 00:00:00 2001
 From: Justin Swartz <justin.swartz@risingedge.co.za>
 Date: Tue, 14 Jan 2020 16:25:02 +0000
 Subject: [PATCH] clk: rockchip: fix incorrect configuration of rk3228
@@ -27,12 +27,13 @@ Signed-off-by: Justin Swartz <justin.swartz@risingedge.co.za>
 [double-checked against SoC manual and added fixes tag]
 Link: https://lore.kernel.org/r/20200114162503.7548-1-justin.swartz@risingedge.co.za
 Signed-off-by: Heiko Stuebner <heiko@sntech.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/rockchip/clk-rk3228.c b/drivers/clk/rockchip/clk-rk3228.c
-index d17cfb7a3ff4..d7243c09cc84 100644
+index bdb126321e56..d6f9502931d8 100644
 --- a/drivers/clk/rockchip/clk-rk3228.c
 +++ b/drivers/clk/rockchip/clk-rk3228.c
-@@ -156,8 +156,6 @@ PNAME(mux_i2s_out_p)		= { "i2s1_pre", "xin12m" };
+@@ -155,8 +155,6 @@ PNAME(mux_i2s_out_p)		= { "i2s1_pre", "xin12m" };
  PNAME(mux_i2s2_p)		= { "i2s2_src", "i2s2_frac", "xin12m" };
  PNAME(mux_sclk_spdif_p)		= { "sclk_spdif_src", "spdif_frac", "xin12m" };
  
@@ -41,7 +42,7 @@ index d17cfb7a3ff4..d7243c09cc84 100644
  PNAME(mux_uart0_p)		= { "uart0_src", "uart0_frac", "xin24m" };
  PNAME(mux_uart1_p)		= { "uart1_src", "uart1_frac", "xin24m" };
  PNAME(mux_uart2_p)		= { "uart2_src", "uart2_frac", "xin24m" };
-@@ -468,16 +466,9 @@ static struct rockchip_clk_branch rk3228_clk_branches[] __initdata = {
+@@ -467,16 +465,9 @@ static struct rockchip_clk_branch rk3228_clk_branches[] __initdata = {
  			RK2928_CLKSEL_CON(24), 6, 10, DFLAGS,
  			RK2928_CLKGATE_CON(2), 8, GFLAGS),
  
@@ -60,7 +61,7 @@ index d17cfb7a3ff4..d7243c09cc84 100644
  
  	COMPOSITE(SCLK_SPI0, "sclk_spi0", mux_pll_src_2plls_p, 0,
  			RK2928_CLKSEL_CON(25), 8, 1, MFLAGS, 0, 7, DFLAGS,
-@@ -582,8 +573,8 @@ static struct rockchip_clk_branch rk3228_clk_branches[] __initdata = {
+@@ -581,8 +572,8 @@ static struct rockchip_clk_branch rk3228_clk_branches[] __initdata = {
  	GATE(0, "pclk_peri_noc", "pclk_peri", CLK_IGNORE_UNUSED, RK2928_CLKGATE_CON(12), 2, GFLAGS),
  
  	/* PD_GPU */

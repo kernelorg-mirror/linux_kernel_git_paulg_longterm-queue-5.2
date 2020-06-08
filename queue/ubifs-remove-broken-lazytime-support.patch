@@ -1,4 +1,4 @@
-From ecf84096a526f2632ee85c32a3d05de3fa60ce80 Mon Sep 17 00:00:00 2001
+From 2d940c85f5e4e3f6982b3173f57b9b590d1166e4 Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Thu, 9 Apr 2020 13:33:05 +0200
 Subject: [PATCH] ubifs: remove broken lazytime support
@@ -16,12 +16,13 @@ especially as some infrastructure changes should make that easier soon.
 Fixes: 8c1c5f263833 ("ubifs: introduce UBIFS_ATIME_SUPPORT to ubifs")
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/file.c b/fs/ubifs/file.c
-index 743928efffc1..49fe062ce45e 100644
+index c36a556c5489..31ed4e957cc4 100644
 --- a/fs/ubifs/file.c
 +++ b/fs/ubifs/file.c
-@@ -1375,7 +1375,6 @@ int ubifs_update_time(struct inode *inode, struct timespec64 *time,
+@@ -1378,7 +1378,6 @@ int ubifs_update_time(struct inode *inode, struct timespec64 *time,
  	struct ubifs_info *c = inode->i_sb->s_fs_info;
  	struct ubifs_budget_req req = { .dirtied_ino = 1,
  			.dirtied_ino_d = ALIGN(ui->data_len, 8) };
@@ -29,7 +30,7 @@ index 743928efffc1..49fe062ce45e 100644
  	int err, release;
  
  	if (!IS_ENABLED(CONFIG_UBIFS_ATIME_SUPPORT))
-@@ -1393,11 +1392,8 @@ int ubifs_update_time(struct inode *inode, struct timespec64 *time,
+@@ -1396,11 +1395,8 @@ int ubifs_update_time(struct inode *inode, struct timespec64 *time,
  	if (flags & S_MTIME)
  		inode->i_mtime = *time;
  

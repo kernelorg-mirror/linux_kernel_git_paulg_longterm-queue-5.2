@@ -1,4 +1,4 @@
-From f87d1c9559164294040e58f5e3b74a162bf7c6e8 Mon Sep 17 00:00:00 2001
+From 684cc51317e19e6ba2f06788e92d341707f0858f Mon Sep 17 00:00:00 2001
 From: "Eric W. Biederman" <ebiederm@xmission.com>
 Date: Sat, 16 May 2020 16:29:20 -0500
 Subject: [PATCH] exec: Move would_dump into flush_old_exec
@@ -28,12 +28,13 @@ a script with an unreadable interpreter, and with this fix I can not.
 Cc: stable@vger.kernel.org
 Fixes: f84df2a6f268 ("exec: Ensure mm->user_ns contains the execed files")
 Signed-off-by: "Eric W. Biederman" <ebiederm@xmission.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/exec.c b/fs/exec.c
-index 06b4c550af5d..2c465119affc 100644
+index b3f725de31b6..114f1b474fed 100644
 --- a/fs/exec.c
 +++ b/fs/exec.c
-@@ -1317,6 +1317,8 @@ int flush_old_exec(struct linux_binprm * bprm)
+@@ -1273,6 +1273,8 @@ int flush_old_exec(struct linux_binprm * bprm)
  	 */
  	set_mm_exe_file(bprm->mm, bprm->file);
  
@@ -42,7 +43,7 @@ index 06b4c550af5d..2c465119affc 100644
  	/*
  	 * Release all of the old mmap stuff
  	 */
-@@ -1876,8 +1878,6 @@ static int __do_execve_file(int fd, struct filename *filename,
+@@ -1816,8 +1818,6 @@ static int __do_execve_file(int fd, struct filename *filename,
  	if (retval < 0)
  		goto out;
  

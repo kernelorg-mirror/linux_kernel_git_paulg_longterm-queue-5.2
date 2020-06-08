@@ -1,4 +1,4 @@
-From db87668ad1e4917cfe04e217307ba6ed9390716e Mon Sep 17 00:00:00 2001
+From f3c71d54b3f645de7cac897bcdc44b6f3cbcb020 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Fri, 10 Apr 2020 17:08:24 +0800
 Subject: [PATCH] xfrm: remove the xfrm_state_put call becofe going to
@@ -15,9 +15,10 @@ So fix it by simply remove the xfrm_state_put call.
 Fixes: 6ed69184ed9c ("xfrm: Reset secpath in xfrm failure")
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/esp4_offload.c b/net/ipv4/esp4_offload.c
-index 731022cff600..231edcb84c08 100644
+index c16472aa5423..80570e2504db 100644
 --- a/net/ipv4/esp4_offload.c
 +++ b/net/ipv4/esp4_offload.c
 @@ -63,10 +63,8 @@ static struct sk_buff *esp4_gro_receive(struct list_head *head,
@@ -33,7 +34,7 @@ index 731022cff600..231edcb84c08 100644
  
  	xo->flags |= XFRM_GRO;
 diff --git a/net/ipv6/esp6_offload.c b/net/ipv6/esp6_offload.c
-index b82850886574..b92372b104ba 100644
+index a7a64d4a0971..61cc1effe35b 100644
 --- a/net/ipv6/esp6_offload.c
 +++ b/net/ipv6/esp6_offload.c
 @@ -85,10 +85,8 @@ static struct sk_buff *esp6_gro_receive(struct list_head *head,

@@ -1,4 +1,4 @@
-From 032bc63d4a03581ee300c77c0929441d4b978892 Mon Sep 17 00:00:00 2001
+From 9ad4b754b67dca3cc5cb216f2e9798b0df45694a Mon Sep 17 00:00:00 2001
 From: Grace Kao <grace.kao@intel.com>
 Date: Fri, 17 Apr 2020 12:11:54 +0800
 Subject: [PATCH] pinctrl: cherryview: Add missing spinlock usage in
@@ -19,9 +19,10 @@ Reported-by: Brian Norris <briannorris@chromium.org>
 Reviewed-by: Brian Norris <briannorris@chromium.org>
 Acked-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/intel/pinctrl-cherryview.c b/drivers/pinctrl/intel/pinctrl-cherryview.c
-index e26e356bbe8c..f32b7354be4a 100644
+index c090310255f8..33fdcd3bcf72 100644
 --- a/drivers/pinctrl/intel/pinctrl-cherryview.c
 +++ b/drivers/pinctrl/intel/pinctrl-cherryview.c
 @@ -1474,11 +1474,15 @@ static void chv_gpio_irq_handler(struct irq_desc *desc)

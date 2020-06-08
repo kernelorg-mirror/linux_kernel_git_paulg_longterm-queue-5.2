@@ -1,4 +1,4 @@
-From d3e8e4c11870413789f029a71e72ae6e971fe678 Mon Sep 17 00:00:00 2001
+From f81c23810783cde01fd19c86f8ac3c8a493b5bcb Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Jere=20Lepp=C3=A4nen?= <jere.leppanen@nokia.com>
 Date: Wed, 20 May 2020 18:15:31 +0300
 Subject: [PATCH] sctp: Start shutdown on association restart if in
@@ -44,9 +44,10 @@ Fixes: bdf6fa52f01b ("sctp: handle association restarts when the socket is close
 Signed-off-by: Jere Leppänen <jere.leppanen@nokia.com>
 Acked-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/sm_statefuns.c b/net/sctp/sm_statefuns.c
-index 26788f4a3b9e..e86620fbd90f 100644
+index 570ffa32d823..6b2886dc3120 100644
 --- a/net/sctp/sm_statefuns.c
 +++ b/net/sctp/sm_statefuns.c
 @@ -1856,12 +1856,13 @@ static enum sctp_disposition sctp_sf_do_dupcook_a(

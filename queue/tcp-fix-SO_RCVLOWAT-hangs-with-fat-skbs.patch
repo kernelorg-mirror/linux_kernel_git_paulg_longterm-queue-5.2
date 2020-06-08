@@ -1,4 +1,4 @@
-From 24adbc1676af4e134e709ddc7f34cf2adc2131e4 Mon Sep 17 00:00:00 2001
+From bf22e4762ef031e561e40a46f111dfb647534a8e Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 12 May 2020 06:54:30 -0700
 Subject: [PATCH] tcp: fix SO_RCVLOWAT hangs with fat skbs
@@ -27,12 +27,13 @@ Fixes: 03f45c883c6f ("tcp: avoid extra wakeups for SO_RCVLOWAT users")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 64f84683feae..6f8e60c6fbc7 100644
+index 1b6d365d9a9b..a893ad19ac4f 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
-@@ -1420,6 +1420,19 @@ static inline int tcp_full_space(const struct sock *sk)
+@@ -1390,6 +1390,19 @@ static inline int tcp_full_space(const struct sock *sk)
  	return tcp_win_from_space(sk, READ_ONCE(sk->sk_rcvbuf));
  }
  
@@ -53,10 +54,10 @@ index 64f84683feae..6f8e60c6fbc7 100644
  				  const struct sock *sk_listener,
  				  const struct dst_entry *dst);
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index e72bd651d21a..a385fcaaa03b 100644
+index 7eb1d8cf7013..39cb01f4396d 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -476,9 +476,17 @@ static void tcp_tx_timestamp(struct sock *sk, u16 tsflags)
+@@ -477,9 +477,17 @@ static void tcp_tx_timestamp(struct sock *sk, u16 tsflags)
  static inline bool tcp_stream_is_readable(const struct tcp_sock *tp,
  					  int target, struct sock *sk)
  {
@@ -78,10 +79,10 @@ index e72bd651d21a..a385fcaaa03b 100644
  
  /*
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index b996dc1069c5..29c6fc8c7716 100644
+index 9a06783c7f54..3ddc5f3dcf40 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -4757,7 +4757,8 @@ void tcp_data_ready(struct sock *sk)
+@@ -4703,7 +4703,8 @@ void tcp_data_ready(struct sock *sk)
  	const struct tcp_sock *tp = tcp_sk(sk);
  	int avail = tp->rcv_nxt - tp->copied_seq;
  

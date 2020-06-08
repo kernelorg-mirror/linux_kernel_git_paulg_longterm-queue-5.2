@@ -1,4 +1,4 @@
-From 399c01aa49e548c82d40f8161915a5941dd3c60e Mon Sep 17 00:00:00 2001
+From 30aba87ae3d876d35656d34a2b0f5d83004e15e8 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Tue, 26 May 2020 08:24:06 +0200
 Subject: [PATCH] ALSA: hda/realtek - Add a model for Thinkpad T570 without DAC
@@ -29,12 +29,13 @@ BugLink: https://apibugzilla.suse.com/show_bug.cgi?id=1172017
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200526062406.9799-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 041d2a32059b..92c6e58c3862 100644
+index 1bdb74d28149..97bb34e4bdf7 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -5484,18 +5484,9 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
+@@ -5483,18 +5483,9 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
  		{ 0x19, 0x21a11010 }, /* dock mic */
  		{ }
  	};
@@ -53,7 +54,7 @@ index 041d2a32059b..92c6e58c3862 100644
  		spec->parse_flags = HDA_PINCFG_NO_HP_FIXUP;
  		snd_hda_apply_pincfgs(codec, pincfgs);
  	} else if (action == HDA_FIXUP_ACT_INIT) {
-@@ -5508,6 +5499,23 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
+@@ -5507,6 +5498,23 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
  	}
  }
  
@@ -77,7 +78,7 @@ index 041d2a32059b..92c6e58c3862 100644
  static void alc_shutup_dell_xps13(struct hda_codec *codec)
  {
  	struct alc_spec *spec = codec->spec;
-@@ -6063,6 +6071,7 @@ enum {
+@@ -6061,6 +6069,7 @@ enum {
  	ALC700_FIXUP_INTEL_REFERENCE,
  	ALC274_FIXUP_DELL_BIND_DACS,
  	ALC274_FIXUP_DELL_AIO_LINEOUT_VERB,
@@ -85,7 +86,7 @@ index 041d2a32059b..92c6e58c3862 100644
  	ALC298_FIXUP_TPT470_DOCK,
  	ALC255_FIXUP_DUMMY_LINEOUT_VERB,
  	ALC255_FIXUP_DELL_HEADSET_MIC,
-@@ -6994,12 +7003,18 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -6987,12 +6996,18 @@ static const struct hda_fixup alc269_fixups[] = {
  		.chained = true,
  		.chain_id = ALC274_FIXUP_DELL_BIND_DACS
  	},
@@ -105,7 +106,7 @@ index 041d2a32059b..92c6e58c3862 100644
  	[ALC255_FIXUP_DUMMY_LINEOUT_VERB] = {
  		.type = HDA_FIXUP_PINS,
  		.v.pins = (const struct hda_pintbl[]) {
-@@ -7638,6 +7653,7 @@ static const struct hda_model_fixup alc269_fixup_models[] = {
+@@ -7634,6 +7649,7 @@ static const struct hda_model_fixup alc269_fixup_models[] = {
  	{.id = ALC292_FIXUP_TPT440_DOCK, .name = "tpt440-dock"},
  	{.id = ALC292_FIXUP_TPT440, .name = "tpt440"},
  	{.id = ALC292_FIXUP_TPT460, .name = "tpt460"},

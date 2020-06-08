@@ -1,4 +1,4 @@
-From 202500d21654874aa03243e91f96de153ec61860 Mon Sep 17 00:00:00 2001
+From 84e885331ba33bf8bb30269f03bf4756b49fd69a Mon Sep 17 00:00:00 2001
 From: Peng Hao <richard.peng@oppo.com>
 Date: Fri, 22 May 2020 09:29:25 +0000
 Subject: [PATCH] mmc: block: Fix use-after-free issue for rpmb
@@ -17,12 +17,13 @@ Signed-off-by: Peng Hao <richard.peng@oppo.com>
 Cc: stable@vger.kernel.org
 [Uffe: Fixed up mangled patch and updated commit message]
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
-index c5367e2c8487..7896952de1ac 100644
+index 9d01b5dca519..7f480c6b1981 100644
 --- a/drivers/mmc/core/block.c
 +++ b/drivers/mmc/core/block.c
-@@ -2484,8 +2484,8 @@ static int mmc_rpmb_chrdev_release(struct inode *inode, struct file *filp)
+@@ -2475,8 +2475,8 @@ static int mmc_rpmb_chrdev_release(struct inode *inode, struct file *filp)
  	struct mmc_rpmb_data *rpmb = container_of(inode->i_cdev,
  						  struct mmc_rpmb_data, chrdev);
  

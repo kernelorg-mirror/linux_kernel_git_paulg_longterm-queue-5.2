@@ -1,4 +1,4 @@
-From 90bcb0c3ca0809d1ed358bfbf838df4b3d4e58e0 Mon Sep 17 00:00:00 2001
+From caf6e5ece96c821f317c7fe5171ec5ec8ddb7fa9 Mon Sep 17 00:00:00 2001
 From: Ansuel Smith <ansuelsmth@gmail.com>
 Date: Tue, 14 Apr 2020 02:37:26 +0200
 Subject: [PATCH] pinctrl: qcom: fix wrong write in update_dual_edge
@@ -14,12 +14,13 @@ Signed-off-by: Ansuel Smith <ansuelsmth@gmail.com>
 Reviewed-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Link: https://lore.kernel.org/r/20200414003726.25347-1-ansuelsmth@gmail.com
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/qcom/pinctrl-msm.c b/drivers/pinctrl/qcom/pinctrl-msm.c
-index 9a398a211d30..6db654c764b7 100644
+index 6e319bcc2326..d1986da935dc 100644
 --- a/drivers/pinctrl/qcom/pinctrl-msm.c
 +++ b/drivers/pinctrl/qcom/pinctrl-msm.c
-@@ -697,7 +697,7 @@ static void msm_gpio_update_dual_edge_pos(struct msm_pinctrl *pctrl,
+@@ -674,7 +674,7 @@ static void msm_gpio_update_dual_edge_pos(struct msm_pinctrl *pctrl,
  
  		pol = msm_readl_intr_cfg(pctrl, g);
  		pol ^= BIT(g->intr_polarity_bit);

@@ -1,4 +1,4 @@
-From 3507273d5a4d3c2e46f9d3f9ed9449805f5dff07 Mon Sep 17 00:00:00 2001
+From 1d90a33a247facd935021b4cbbf812b2e5a63b64 Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Wed, 13 May 2020 15:10:29 +0200
 Subject: [PATCH] mtd: spinand: Propagate ECC information to the MTD structure
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/spi/core.c b/drivers/mtd/nand/spi/core.c
-index b6bb358b96ce..e2c382ffc5b6 100644
+index 53050305bbce..40ee9ff6db7c 100644
 --- a/drivers/mtd/nand/spi/core.c
 +++ b/drivers/mtd/nand/spi/core.c
-@@ -1089,6 +1089,10 @@ static int spinand_init(struct spinand_device *spinand)
+@@ -1048,6 +1048,10 @@ static int spinand_init(struct spinand_device *spinand)
  
  	mtd->oobavail = ret;
  

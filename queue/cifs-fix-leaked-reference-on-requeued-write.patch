@@ -1,4 +1,4 @@
-From a48137996063d22ffba77e077425f49873856ca5 Mon Sep 17 00:00:00 2001
+From 5593d3fd511965464879b0ba75a66f1fbd0e4319 Mon Sep 17 00:00:00 2001
 From: Adam McCoy <adam@forsedomani.com>
 Date: Wed, 13 May 2020 11:53:30 +0000
 Subject: [PATCH] cifs: fix leaked reference on requeued write
@@ -18,12 +18,13 @@ Signed-off-by: Adam McCoy <adam@forsedomani.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
 Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/cifssmb.c b/fs/cifs/cifssmb.c
-index 182b864b3075..5014a82391ff 100644
+index 1fbd92843a73..0f40811a481b 100644
 --- a/fs/cifs/cifssmb.c
 +++ b/fs/cifs/cifssmb.c
-@@ -2152,8 +2152,8 @@ cifs_writev_requeue(struct cifs_writedata *wdata)
+@@ -2148,8 +2148,8 @@ cifs_writev_requeue(struct cifs_writedata *wdata)
  			}
  		}
  

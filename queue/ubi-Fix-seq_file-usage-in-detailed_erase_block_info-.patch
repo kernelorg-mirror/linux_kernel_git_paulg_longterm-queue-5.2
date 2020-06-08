@@ -1,4 +1,4 @@
-From 0e7572cffe442290c347e779bf8bd4306bb0aa7c Mon Sep 17 00:00:00 2001
+From fad97190c37b70f35b909fa835043289ddd92a6d Mon Sep 17 00:00:00 2001
 From: Richard Weinberger <richard@nod.at>
 Date: Sat, 2 May 2020 14:48:02 +0200
 Subject: [PATCH] ubi: Fix seq_file usage in detailed_erase_block_info debugfs
@@ -12,12 +12,13 @@ So make sure that our ->next function always updates the position.
 
 Fixes: 7bccd12d27b7 ("ubi: Add debugfs file for tracking PEB state")
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/ubi/debug.c b/drivers/mtd/ubi/debug.c
-index 54646c2c2744..ac2bdba8bb1a 100644
+index a1dff92ceedf..8a83072401a7 100644
 --- a/drivers/mtd/ubi/debug.c
 +++ b/drivers/mtd/ubi/debug.c
-@@ -393,9 +393,6 @@ static void *eraseblk_count_seq_start(struct seq_file *s, loff_t *pos)
+@@ -392,9 +392,6 @@ static void *eraseblk_count_seq_start(struct seq_file *s, loff_t *pos)
  {
  	struct ubi_device *ubi = s->private;
  
@@ -27,7 +28,7 @@ index 54646c2c2744..ac2bdba8bb1a 100644
  	if (*pos < ubi->peb_count)
  		return pos;
  
-@@ -409,8 +406,6 @@ static void *eraseblk_count_seq_next(struct seq_file *s, void *v, loff_t *pos)
+@@ -408,8 +405,6 @@ static void *eraseblk_count_seq_next(struct seq_file *s, void *v, loff_t *pos)
  {
  	struct ubi_device *ubi = s->private;
  
@@ -36,7 +37,7 @@ index 54646c2c2744..ac2bdba8bb1a 100644
  	(*pos)++;
  
  	if (*pos < ubi->peb_count)
-@@ -432,11 +427,8 @@ static int eraseblk_count_seq_show(struct seq_file *s, void *iter)
+@@ -431,11 +426,8 @@ static int eraseblk_count_seq_show(struct seq_file *s, void *iter)
  	int err;
  
  	/* If this is the start, print a header */

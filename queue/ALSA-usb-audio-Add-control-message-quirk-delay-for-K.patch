@@ -1,4 +1,4 @@
-From 073919e09ca445d4486968e3f851372ff44cf2b5 Mon Sep 17 00:00:00 2001
+From adb47ba6431f013faf9b7b9b478a395528356f91 Mon Sep 17 00:00:00 2001
 From: Jesus Ramos <jesus-ramos@live.com>
 Date: Mon, 27 Apr 2020 06:21:39 -0700
 Subject: [PATCH] ALSA: usb-audio: Add control message quirk delay for Kingston
@@ -13,12 +13,13 @@ Signed-off-by: Jesus Ramos <jesus-ramos@live.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/BY5PR19MB3634BA68C7CCA23D8DF428E796AF0@BY5PR19MB3634.namprd19.prod.outlook.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index 848a4cc25bed..d8a765be5dfe 100644
+index 5a81c444a18b..092720ce2c55 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
-@@ -1636,13 +1636,14 @@ void snd_usb_ctl_msg_quirk(struct usb_device *dev, unsigned int pipe,
+@@ -1592,13 +1592,14 @@ void snd_usb_ctl_msg_quirk(struct usb_device *dev, unsigned int pipe,
  	    && (requesttype & USB_TYPE_MASK) == USB_TYPE_CLASS)
  		msleep(20);
  

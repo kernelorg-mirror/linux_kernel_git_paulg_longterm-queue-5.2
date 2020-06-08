@@ -1,4 +1,4 @@
-From 04fd61a4e01028210a91f0efc408c8bc61a3018c Mon Sep 17 00:00:00 2001
+From fbb4ab5ca24c7dde54d4e032d597c780fca9a09c Mon Sep 17 00:00:00 2001
 From: Yafang Shao <laoar.shao@gmail.com>
 Date: Wed, 13 May 2020 17:50:34 -0700
 Subject: [PATCH] mm, memcg: fix inconsistent oom event behavior
@@ -53,12 +53,13 @@ Acked-by: Michal Hocko <mhocko@suse.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200502141055.7378-1-laoar.shao@gmail.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/memcontrol.h b/include/linux/memcontrol.h
-index d275c72c4f8e..977edd3b7bd8 100644
+index 1dcb763bb610..776a377d13de 100644
 --- a/include/linux/memcontrol.h
 +++ b/include/linux/memcontrol.h
-@@ -783,6 +783,8 @@ static inline void memcg_memory_event(struct mem_cgroup *memcg,
+@@ -751,6 +751,8 @@ static inline void memcg_memory_event(struct mem_cgroup *memcg,
  		atomic_long_inc(&memcg->memory_events[event]);
  		cgroup_file_notify(&memcg->events_file);
  

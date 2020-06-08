@@ -1,4 +1,4 @@
-From 29fe839976266bc7c55b927360a1daae57477723 Mon Sep 17 00:00:00 2001
+From 5c66304f418603fa65bf099b6ded1372da6f53fa Mon Sep 17 00:00:00 2001
 From: "J. Bruce Fields" <bfields@redhat.com>
 Date: Mon, 11 May 2020 10:02:48 -0400
 Subject: [PATCH] nfs: fix NULL deference in nfs4_get_valid_delegation
@@ -37,12 +37,13 @@ Tested-by: Masayoshi Mizuma <m.mizuma@jp.fujitsu.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
 Cc: stable@vger.kernel.org # v4.20+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/nfs4state.c b/fs/nfs/nfs4state.c
-index ac93715c05a4..a8dc25ce48bb 100644
+index ca70d60ad540..6f7d16086785 100644
 --- a/fs/nfs/nfs4state.c
 +++ b/fs/nfs/nfs4state.c
-@@ -734,9 +734,9 @@ nfs4_get_open_state(struct inode *inode, struct nfs4_state_owner *owner)
+@@ -733,9 +733,9 @@ nfs4_get_open_state(struct inode *inode, struct nfs4_state_owner *owner)
  		state = new;
  		state->owner = owner;
  		atomic_inc(&owner->so_count);

@@ -1,4 +1,4 @@
-From 1413ef638abae4ab5621901cf4d8ef08a4a48ba6 Mon Sep 17 00:00:00 2001
+From 9cccbd1d285b2ddc146f31e4a1bdde4fb3e2299a Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Fri, 11 Oct 2019 23:00:14 +0800
 Subject: [PATCH] i2c: dev: Fix the race between the release of i2c_dev and
@@ -80,9 +80,10 @@ the release of i2c_dev and cdev are in sequence.
 
 Signed-off-by: Kevin Hao <haokexin@gmail.com>
 Signed-off-by: Wolfram Sang <wsa@the-dreams.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/i2c-dev.c b/drivers/i2c/i2c-dev.c
-index ffd381e4afd2..da020acc9bbd 100644
+index 2ea4585d18c5..94beacc41302 100644
 --- a/drivers/i2c/i2c-dev.c
 +++ b/drivers/i2c/i2c-dev.c
 @@ -40,7 +40,7 @@

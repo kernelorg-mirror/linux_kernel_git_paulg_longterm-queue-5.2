@@ -1,4 +1,4 @@
-From 44720996e2d79e47d508b0abe99b931a726a3197 Mon Sep 17 00:00:00 2001
+From b9475d2c848c3379a195716acbaecc6c2f7d65c5 Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 14:52:44 -0700
 Subject: [PATCH] gcc-10: disable 'array-bounds' warning for now
@@ -35,12 +35,13 @@ useful.  Having a slew of warnings that then hide more urgent new issues
 is not an improvement.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index 68a781326dd7..b4c88f0eb6fe 100644
+index 8987cd2a8338..40df607a6814 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -879,6 +879,7 @@ KBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)
+@@ -848,6 +848,7 @@ KBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)
  
  # We'll want to enable this eventually, but it's not going away for 5.7 at least
  KBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)

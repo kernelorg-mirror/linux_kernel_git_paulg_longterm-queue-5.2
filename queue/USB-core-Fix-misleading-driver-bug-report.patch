@@ -1,4 +1,4 @@
-From ac854131d9844f79e2fdcef67a7707227538d78a Mon Sep 17 00:00:00 2001
+From 46b463c09841703dd11334845067fac098d3cc08 Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Fri, 1 May 2020 16:07:28 -0400
 Subject: [PATCH] USB: core: Fix misleading driver bug report
@@ -39,12 +39,13 @@ Signed-off-by: Alan Stern <stern@rowland.harvard.edu>
 
 Link: https://lore.kernel.org/r/Pine.LNX.4.44L0.2005011558590.903-100000@netrider.rowland.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/message.c b/drivers/usb/core/message.c
-index a48678a0c83a..6197938dcc2d 100644
+index 02eaac7e1e34..a1ac2f0723b0 100644
 --- a/drivers/usb/core/message.c
 +++ b/drivers/usb/core/message.c
-@@ -1144,11 +1144,11 @@ void usb_disable_endpoint(struct usb_device *dev, unsigned int epaddr,
+@@ -1143,11 +1143,11 @@ void usb_disable_endpoint(struct usb_device *dev, unsigned int epaddr,
  
  	if (usb_endpoint_out(epaddr)) {
  		ep = dev->ep_out[epnum];

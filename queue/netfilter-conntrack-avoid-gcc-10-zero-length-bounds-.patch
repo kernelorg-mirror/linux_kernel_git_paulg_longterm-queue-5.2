@@ -1,4 +1,4 @@
-From 2c407aca64977ede9b9f35158e919773cae2082f Mon Sep 17 00:00:00 2001
+From eb09b00563b081308899d3055423d42011b09184 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Thu, 30 Apr 2020 23:30:48 +0200
 Subject: [PATCH] netfilter: conntrack: avoid gcc-10 zero-length-bounds warning
@@ -24,12 +24,13 @@ smallest change.
 Fixes: c41884ce0562 ("netfilter: conntrack: avoid zeroing timer")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/netfilter/nf_conntrack.h b/include/net/netfilter/nf_conntrack.h
-index 9f551f3b69c6..90690e37a56f 100644
+index d2bc733a2ef1..e79087419924 100644
 --- a/include/net/netfilter/nf_conntrack.h
 +++ b/include/net/netfilter/nf_conntrack.h
-@@ -87,7 +87,7 @@ struct nf_conn {
+@@ -90,7 +90,7 @@ struct nf_conn {
  	struct hlist_node	nat_bysource;
  #endif
  	/* all members below initialized via memset */
@@ -39,10 +40,10 @@ index 9f551f3b69c6..90690e37a56f 100644
  	/* If we were expected by an expectation, this will be it */
  	struct nf_conn *master;
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index c4582eb71766..0173398f4ced 100644
+index f05d0a0f3068..23159e9e270d 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
-@@ -1519,9 +1519,9 @@ __nf_conntrack_alloc(struct net *net,
+@@ -1381,9 +1381,9 @@ __nf_conntrack_alloc(struct net *net,
  	ct->status = 0;
  	ct->timeout = 0;
  	write_pnet(&ct->ct_net, net);

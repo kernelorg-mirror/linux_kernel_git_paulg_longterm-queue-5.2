@@ -1,4 +1,4 @@
-From 2f9b0d93a9d3ec64558537ab5d7cff820886afa4 Mon Sep 17 00:00:00 2001
+From b14e02c529dd740ce3fe2067671f56b9e89eb131 Mon Sep 17 00:00:00 2001
 From: Keerthy <j-keerthy@ti.com>
 Date: Mon, 24 Jun 2019 10:46:19 +0530
 Subject: [PATCH] net: ethernet: ti: cpsw: Fix suspend/resume break
@@ -15,12 +15,13 @@ suspend & resume also to fetch the updated driver data.
 Fixes: bfe59032bd6127ee1 ("net: ethernet: ti: cpsw: use cpsw as drv data")
 Signed-off-by: Keerthy <j-keerthy@ti.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ti/cpsw.c b/drivers/net/ethernet/ti/cpsw.c
-index 7bdd287074fc..32b7b3b74a6b 100644
+index 8230a89fa1d5..182262e8d801 100644
 --- a/drivers/net/ethernet/ti/cpsw.c
 +++ b/drivers/net/ethernet/ti/cpsw.c
-@@ -2590,20 +2590,13 @@ static int cpsw_remove(struct platform_device *pdev)
+@@ -2596,20 +2596,13 @@ static int cpsw_remove(struct platform_device *pdev)
  #ifdef CONFIG_PM_SLEEP
  static int cpsw_suspend(struct device *dev)
  {
@@ -45,7 +46,7 @@ index 7bdd287074fc..32b7b3b74a6b 100644
  
  	/* Select sleep pin state */
  	pinctrl_pm_select_sleep_state(dev);
-@@ -2613,25 +2606,20 @@ static int cpsw_suspend(struct device *dev)
+@@ -2619,25 +2612,20 @@ static int cpsw_suspend(struct device *dev)
  
  static int cpsw_resume(struct device *dev)
  {

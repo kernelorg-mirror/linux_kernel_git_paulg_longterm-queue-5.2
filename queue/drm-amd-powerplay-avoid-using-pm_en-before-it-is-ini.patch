@@ -1,4 +1,4 @@
-From 690ae30be163d5262feae01335b2a6f30569e5aa Mon Sep 17 00:00:00 2001
+From 72234f031d6edc31f149fff22240fe4bdeec3bf7 Mon Sep 17 00:00:00 2001
 From: Tiecheng Zhou <Tiecheng.Zhou@amd.com>
 Date: Sun, 26 Apr 2020 19:03:17 +0800
 Subject: [PATCH] drm/amd/powerplay: avoid using pm_en before it is initialized
@@ -20,12 +20,13 @@ So avoid using pm_en in the above two functions for V320 passthrough.
 Reviewed-by: Evan Quan <evan.quan@amd.com>
 Signed-off-by: Tiecheng Zhou <Tiecheng.Zhou@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/amd_powerplay.c b/drivers/gpu/drm/amd/powerplay/amd_powerplay.c
-index c195575366a3..e4e5a53b2b4e 100644
+index 25d63ff30685..53a70785aa9d 100644
 --- a/drivers/gpu/drm/amd/powerplay/amd_powerplay.c
 +++ b/drivers/gpu/drm/amd/powerplay/amd_powerplay.c
-@@ -1435,7 +1435,8 @@ static int pp_get_asic_baco_capability(void *handle, bool *cap)
+@@ -1412,7 +1412,8 @@ static int pp_get_asic_baco_capability(void *handle, bool *cap)
  	if (!hwmgr)
  		return -EINVAL;
  
@@ -35,7 +36,7 @@ index c195575366a3..e4e5a53b2b4e 100644
  		return 0;
  
  	mutex_lock(&hwmgr->smu_lock);
-@@ -1469,7 +1470,8 @@ static int pp_set_asic_baco_state(void *handle, int state)
+@@ -1446,7 +1447,8 @@ static int pp_set_asic_baco_state(void *handle, int state)
  	if (!hwmgr)
  		return -EINVAL;
  

@@ -1,4 +1,4 @@
-From 5a730153984dd13f82ffae93d7170d76eba204e9 Mon Sep 17 00:00:00 2001
+From df13d296bd6615223c4cb5dbce57286cf9cd6e46 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Fri, 22 May 2020 16:50:27 -0500
 Subject: [PATCH] net: sun: fix missing release regions in cas_init_one().
@@ -16,12 +16,13 @@ failed. Thus replace the jump target “err_write_cacheline” by
 Fixes: 1f26dac32057 ("[NET]: Add Sun Cassini driver.")
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/sun/cassini.c b/drivers/net/ethernet/sun/cassini.c
-index e6d1aa882fa5..f1c8615ab6f0 100644
+index 6fc05c106afc..432d6cbf6028 100644
 --- a/drivers/net/ethernet/sun/cassini.c
 +++ b/drivers/net/ethernet/sun/cassini.c
-@@ -4963,7 +4963,7 @@ static int cas_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -4971,7 +4971,7 @@ static int cas_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
  					  cas_cacheline_size)) {
  			dev_err(&pdev->dev, "Could not set PCI cache "
  			       "line size\n");
@@ -30,7 +31,7 @@ index e6d1aa882fa5..f1c8615ab6f0 100644
  		}
  	}
  #endif
-@@ -5136,7 +5136,6 @@ static int cas_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -5144,7 +5144,6 @@ static int cas_init_one(struct pci_dev *pdev, const struct pci_device_id *ent)
  err_out_free_res:
  	pci_release_regions(pdev);
  

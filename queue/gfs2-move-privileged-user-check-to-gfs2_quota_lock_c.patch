@@ -1,4 +1,4 @@
-From 4ed0c30811cb4d30ef89850b787a53a84d5d2bcb Mon Sep 17 00:00:00 2001
+From f729f45cb5a7a45bfd9f1ce1110ef4e299a484ad Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Tue, 5 May 2020 11:53:21 -0500
 Subject: [PATCH] gfs2: move privileged user check to gfs2_quota_lock_check
@@ -16,12 +16,13 @@ This patch moves the check to gfs2_quota_lock_check.
 
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/quota.c b/fs/gfs2/quota.c
-index c997cadc8d9a..ed2e488f98b3 100644
+index 8189b581236d..43e117308279 100644
 --- a/fs/gfs2/quota.c
 +++ b/fs/gfs2/quota.c
-@@ -1051,8 +1051,7 @@ int gfs2_quota_lock(struct gfs2_inode *ip, kuid_t uid, kgid_t gid)
+@@ -1040,8 +1040,7 @@ int gfs2_quota_lock(struct gfs2_inode *ip, kuid_t uid, kgid_t gid)
  	u32 x;
  	int error = 0;
  
@@ -32,7 +33,7 @@ index c997cadc8d9a..ed2e488f98b3 100644
  
  	error = gfs2_quota_hold(ip, uid, gid);
 diff --git a/fs/gfs2/quota.h b/fs/gfs2/quota.h
-index 7f9ca8ef40fc..21ada332d555 100644
+index 765627d9a91e..fe68a91dc16f 100644
 --- a/fs/gfs2/quota.h
 +++ b/fs/gfs2/quota.h
 @@ -44,7 +44,8 @@ static inline int gfs2_quota_lock_check(struct gfs2_inode *ip,

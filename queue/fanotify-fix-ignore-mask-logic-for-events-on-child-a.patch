@@ -1,4 +1,4 @@
-From 2f02fd3fa13e51713b630164f8a8e5b42de8283b Mon Sep 17 00:00:00 2001
+From 9c263ae8a449ca637f092891f880132bdb1c8c94 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Sun, 24 May 2020 10:24:41 +0300
 Subject: [PATCH] fanotify: fix ignore mask logic for events on child and on
@@ -33,12 +33,13 @@ Fixes: 55bf882c7f13 "fanotify: fix merging marks masks with FAN_ONDIR"
 Fixes: b469e7e47c8a "fanotify: fix handling of events on child..."
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/notify/fanotify/fanotify.c b/fs/notify/fanotify/fanotify.c
-index 95480d3dcff7..e22fd8f8c281 100644
+index deb13f0a0f7d..d24548ed31b9 100644
 --- a/fs/notify/fanotify/fanotify.c
 +++ b/fs/notify/fanotify/fanotify.c
-@@ -232,6 +232,10 @@ static u32 fanotify_group_event_mask(struct fsnotify_group *group,
+@@ -171,6 +171,10 @@ static u32 fanotify_group_event_mask(struct fsnotify_group *group,
  		if (!fsnotify_iter_should_report_type(iter_info, type))
  			continue;
  		mark = iter_info->marks[type];
@@ -49,7 +50,7 @@ index 95480d3dcff7..e22fd8f8c281 100644
  		/*
  		 * If the event is on dir and this mark doesn't care about
  		 * events on dir, don't send it!
-@@ -249,7 +253,6 @@ static u32 fanotify_group_event_mask(struct fsnotify_group *group,
+@@ -188,7 +192,6 @@ static u32 fanotify_group_event_mask(struct fsnotify_group *group,
  			continue;
  
  		marks_mask |= mark->mask;

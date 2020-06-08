@@ -1,4 +1,4 @@
-From 09264098ff153f60866039d60b31d39b66f55a31 Mon Sep 17 00:00:00 2001
+From 990c9ae1346d4a51b1a958b3f766df0c0d62f0a5 Mon Sep 17 00:00:00 2001
 From: Brendan Shanks <bshanks@codeweavers.com>
 Date: Wed, 22 Apr 2020 13:45:12 -0700
 Subject: [PATCH] Input: evdev - call input_flush_device() on release(), not
@@ -20,12 +20,13 @@ Signed-off-by: Brendan Shanks <bshanks@codeweavers.com>
 Link: https://lore.kernel.org/r/20200421231003.7935-1-bshanks@codeweavers.com
 Cc: stable@vger.kernel.org
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/evdev.c b/drivers/input/evdev.c
-index cb6e3a5f509c..0d57e51b8ba1 100644
+index 257d579f1cc6..3a933b9d3adf 100644
 --- a/drivers/input/evdev.c
 +++ b/drivers/input/evdev.c
-@@ -326,20 +326,6 @@ static int evdev_fasync(int fd, struct file *file, int on)
+@@ -345,20 +345,6 @@ static int evdev_fasync(int fd, struct file *file, int on)
  	return fasync_helper(fd, file, on, &client->fasync);
  }
  
@@ -46,7 +47,7 @@ index cb6e3a5f509c..0d57e51b8ba1 100644
  static void evdev_free(struct device *dev)
  {
  	struct evdev *evdev = container_of(dev, struct evdev, dev);
-@@ -453,6 +439,10 @@ static int evdev_release(struct inode *inode, struct file *file)
+@@ -472,6 +458,10 @@ static int evdev_release(struct inode *inode, struct file *file)
  	unsigned int i;
  
  	mutex_lock(&evdev->mutex);
@@ -57,7 +58,7 @@ index cb6e3a5f509c..0d57e51b8ba1 100644
  	evdev_ungrab(evdev, client);
  	mutex_unlock(&evdev->mutex);
  
-@@ -1310,7 +1300,6 @@ static const struct file_operations evdev_fops = {
+@@ -1329,7 +1319,6 @@ static const struct file_operations evdev_fops = {
  	.compat_ioctl	= evdev_ioctl_compat,
  #endif
  	.fasync		= evdev_fasync,

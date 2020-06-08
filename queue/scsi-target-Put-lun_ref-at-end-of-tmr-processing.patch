@@ -1,4 +1,4 @@
-From f2e6b75f6ee82308ef7b00f29e71e5f1c6b3d52a Mon Sep 17 00:00:00 2001
+From 10d57ca6d9c991356defb2beb314a8e658d59ec1 Mon Sep 17 00:00:00 2001
 From: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Date: Wed, 13 May 2020 17:34:43 +0200
 Subject: [PATCH] scsi: target: Put lun_ref at end of tmr processing
@@ -41,12 +41,13 @@ Tested-by: Bryant G. Ly <bryangly@gmail.com>
 Reviewed-by: Bart van Assche <bvanassche@acm.org>
 Signed-off-by: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_transport.c b/drivers/target/target_core_transport.c
-index 594b724bbf79..264a822c0bfa 100644
+index d542e26ca56a..7c78a5d02c08 100644
 --- a/drivers/target/target_core_transport.c
 +++ b/drivers/target/target_core_transport.c
-@@ -3350,6 +3350,7 @@ static void target_tmr_work(struct work_struct *work)
+@@ -3336,6 +3336,7 @@ static void target_tmr_work(struct work_struct *work)
  
  	cmd->se_tfo->queue_tm_rsp(cmd);
  

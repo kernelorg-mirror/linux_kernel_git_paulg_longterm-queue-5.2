@@ -1,4 +1,4 @@
-From efa6a7d07523ffbbf6503c1a7eeb52201c15c0e3 Mon Sep 17 00:00:00 2001
+From 8eb46415a43f2acaf293c718f8e4a494add608ff Mon Sep 17 00:00:00 2001
 From: Ioana Ciornei <ioana.ciornei@nxp.com>
 Date: Fri, 15 May 2020 15:30:22 +0300
 Subject: [PATCH] dpaa2-eth: properly handle buffer size restrictions
@@ -13,9 +13,10 @@ dynamically computed instead of the compile time one.
 Fixes: 27c874867c4e ("dpaa2-eth: Use a single page per Rx buffer")
 Signed-off-by: Ioana Ciornei <ioana.ciornei@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
-index b6c46639aa4c..d97c320a2dc0 100644
+index 60ac993ada36..3f16661cfc47 100644
 --- a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
 +++ b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.c
 @@ -86,7 +86,7 @@ static void free_rx_fd(struct dpaa2_eth_priv *priv,
@@ -54,7 +55,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  			       DMA_BIDIRECTIONAL);
  		free_pages((unsigned long)vaddr, 0);
  	}
-@@ -335,7 +335,7 @@ static u32 run_xdp(struct dpaa2_eth_priv *priv,
+@@ -331,7 +331,7 @@ static u32 run_xdp(struct dpaa2_eth_priv *priv,
  		break;
  	case XDP_REDIRECT:
  		dma_unmap_page(priv->net_dev->dev.parent, addr,
@@ -63,7 +64,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  		ch->buf_count--;
  		xdp.data_hard_start = vaddr;
  		err = xdp_do_redirect(priv->net_dev, &xdp, xdp_prog);
-@@ -374,7 +374,7 @@ static void dpaa2_eth_rx(struct dpaa2_eth_priv *priv,
+@@ -370,7 +370,7 @@ static void dpaa2_eth_rx(struct dpaa2_eth_priv *priv,
  	trace_dpaa2_rx_fd(priv->net_dev, fd);
  
  	vaddr = dpaa2_iova_to_virt(priv->iommu_domain, addr);
@@ -72,7 +73,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  				DMA_BIDIRECTIONAL);
  
  	fas = dpaa2_get_fas(vaddr, false);
-@@ -393,13 +393,13 @@ static void dpaa2_eth_rx(struct dpaa2_eth_priv *priv,
+@@ -389,13 +389,13 @@ static void dpaa2_eth_rx(struct dpaa2_eth_priv *priv,
  			return;
  		}
  
@@ -88,7 +89,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  			       DMA_BIDIRECTIONAL);
  		skb = build_frag_skb(priv, ch, buf_data);
  		free_pages((unsigned long)vaddr, 0);
-@@ -974,7 +974,7 @@ static int add_bufs(struct dpaa2_eth_priv *priv,
+@@ -950,7 +950,7 @@ static int add_bufs(struct dpaa2_eth_priv *priv,
  		if (!page)
  			goto err_alloc;
  
@@ -97,7 +98,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  				    DMA_BIDIRECTIONAL);
  		if (unlikely(dma_mapping_error(dev, addr)))
  			goto err_map;
-@@ -984,7 +984,7 @@ static int add_bufs(struct dpaa2_eth_priv *priv,
+@@ -960,7 +960,7 @@ static int add_bufs(struct dpaa2_eth_priv *priv,
  		/* tracing point */
  		trace_dpaa2_eth_buf_seed(priv->net_dev,
  					 page, DPAA2_ETH_RX_BUF_RAW_SIZE,
@@ -106,7 +107,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  					 bpid);
  	}
  
-@@ -1720,7 +1720,7 @@ static bool xdp_mtu_valid(struct dpaa2_eth_priv *priv, int mtu)
+@@ -1610,7 +1610,7 @@ static bool xdp_mtu_valid(struct dpaa2_eth_priv *priv, int mtu)
  	int mfl, linear_mfl;
  
  	mfl = DPAA2_ETH_L2_MAX_FRM(mtu);
@@ -115,7 +116,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  		     dpaa2_eth_rx_head_room(priv) - XDP_PACKET_HEADROOM;
  
  	if (mfl > linear_mfl) {
-@@ -2462,6 +2462,11 @@ static int set_buffer_layout(struct dpaa2_eth_priv *priv)
+@@ -2299,6 +2299,11 @@ static int set_buffer_layout(struct dpaa2_eth_priv *priv)
  	else
  		rx_buf_align = DPAA2_ETH_RX_BUF_ALIGN;
  
@@ -127,7 +128,7 @@ index b6c46639aa4c..d97c320a2dc0 100644
  	/* tx buffer */
  	buf_layout.private_data_size = DPAA2_ETH_SWA_SIZE;
  	buf_layout.pass_timestamp = true;
-@@ -3126,7 +3131,7 @@ static int bind_dpni(struct dpaa2_eth_priv *priv)
+@@ -2900,7 +2905,7 @@ static int bind_dpni(struct dpaa2_eth_priv *priv)
  	pools_params.num_dpbp = 1;
  	pools_params.pools[0].dpbp_id = priv->dpbp_dev->obj_desc.id;
  	pools_params.pools[0].backup_pool = 0;
@@ -137,10 +138,10 @@ index b6c46639aa4c..d97c320a2dc0 100644
  	if (err) {
  		dev_err(dev, "dpni_set_pools() failed\n");
 diff --git a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.h b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.h
-index 7635db3ef903..13242bf5b427 100644
+index e180d5a68c98..2d470bbcf38f 100644
 --- a/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.h
 +++ b/drivers/net/ethernet/freescale/dpaa2/dpaa2-eth.h
-@@ -382,6 +382,7 @@ struct dpaa2_eth_priv {
+@@ -369,6 +369,7 @@ struct dpaa2_eth_priv {
  	u16 tx_data_offset;
  
  	struct fsl_mc_device *dpbp_dev;

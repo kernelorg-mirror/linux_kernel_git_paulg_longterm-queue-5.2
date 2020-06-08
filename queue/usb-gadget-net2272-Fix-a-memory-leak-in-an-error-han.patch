@@ -1,4 +1,4 @@
-From ccaef7e6e354fb65758eaddd3eae8065a8b3e295 Mon Sep 17 00:00:00 2001
+From f1c7a647409062b2e002213780e0c63f641f7b1e Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Mon, 27 Apr 2020 20:04:23 +0200
 Subject: [PATCH] usb: gadget: net2272: Fix a memory leak in an error handling
@@ -13,12 +13,13 @@ handling path, as already done in the remove function (i.e.
 Fixes: 90fccb529d24 ("usb: gadget: Gadget directory cleanup - group UDC drivers")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/net2272.c b/drivers/usb/gadget/udc/net2272.c
-index a8273b589456..5af0fe9c61d7 100644
+index 564aeee1a1fe..286354e741f3 100644
 --- a/drivers/usb/gadget/udc/net2272.c
 +++ b/drivers/usb/gadget/udc/net2272.c
-@@ -2647,6 +2647,8 @@ net2272_plat_probe(struct platform_device *pdev)
+@@ -2652,6 +2652,8 @@ net2272_plat_probe(struct platform_device *pdev)
   err_req:
  	release_mem_region(base, len);
   err:

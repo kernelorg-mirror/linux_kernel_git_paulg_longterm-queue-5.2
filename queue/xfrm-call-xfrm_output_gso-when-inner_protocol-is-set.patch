@@ -1,4 +1,4 @@
-From a204aef9fd77dce1efd9066ca4e44eede99cd858 Mon Sep 17 00:00:00 2001
+From c0bf4987ec5fc0dc3aa15573689ea43d1d50940b Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Mon, 20 Apr 2020 21:51:09 +0800
 Subject: [PATCH] xfrm: call xfrm_output_gso when inner_protocol is set in
@@ -60,12 +60,13 @@ Fixes: 7862b4058b9f ("esp: Add gso handlers for esp4 and esp6")
 Reported-by: Xiumei Mu <xmu@redhat.com>
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_output.c b/net/xfrm/xfrm_output.c
-index 2fd3d990d992..69c33cab8f49 100644
+index 9499b35feb92..82fcdd7c06ef 100644
 --- a/net/xfrm/xfrm_output.c
 +++ b/net/xfrm/xfrm_output.c
-@@ -583,18 +583,20 @@ int xfrm_output(struct sock *sk, struct sk_buff *skb)
+@@ -586,18 +586,20 @@ int xfrm_output(struct sock *sk, struct sk_buff *skb)
  		xfrm_state_hold(x);
  
  		if (skb_is_gso(skb)) {

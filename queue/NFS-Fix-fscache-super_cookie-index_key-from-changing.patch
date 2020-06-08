@@ -1,4 +1,4 @@
-From d9bfced1fbcb35b28d8fbed4e785d2807055ed2b Mon Sep 17 00:00:00 2001
+From be145d784fd7aadf771748bc4c9473883deb73aa Mon Sep 17 00:00:00 2001
 From: Dave Wysochanski <dwysocha@redhat.com>
 Date: Wed, 15 Apr 2020 16:14:41 -0400
 Subject: [PATCH] NFS: Fix fscache super_cookie index_key from changing after
@@ -46,9 +46,10 @@ the fscache index_key.
 Fixes: 402cb8dda949 ("fscache: Attach the index key and aux data to the cookie")
 Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/fscache.c b/fs/nfs/fscache.c
-index 1abf126c2df4..8eff1fd806b1 100644
+index a6dcc2151e77..3184063322d4 100644
 --- a/fs/nfs/fscache.c
 +++ b/fs/nfs/fscache.c
 @@ -188,7 +188,8 @@ void nfs_fscache_get_super_cookie(struct super_block *sb, const char *uniq, int

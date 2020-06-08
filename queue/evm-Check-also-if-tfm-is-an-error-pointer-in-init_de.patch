@@ -1,4 +1,4 @@
-From 53de3b080d5eae31d0de219617155dcc34e7d698 Mon Sep 17 00:00:00 2001
+From 153fa3630e0028c2adf996152e0b16dccd9c9cfa Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Mon, 27 Apr 2020 12:28:56 +0200
 Subject: [PATCH] evm: Check also if *tfm is an error pointer in init_desc()
@@ -24,12 +24,13 @@ Co-developed-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Signed-off-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/evm/evm_crypto.c b/security/integrity/evm/evm_crypto.c
-index 35682852ddea..77ad1e5a93e4 100644
+index d485f6fc908e..302adeb2d37b 100644
 --- a/security/integrity/evm/evm_crypto.c
 +++ b/security/integrity/evm/evm_crypto.c
-@@ -91,7 +91,7 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
+@@ -93,7 +93,7 @@ static struct shash_desc *init_desc(char type, uint8_t hash_algo)
  		algo = hash_algo_name[hash_algo];
  	}
  

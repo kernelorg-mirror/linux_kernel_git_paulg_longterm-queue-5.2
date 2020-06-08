@@ -1,4 +1,4 @@
-From 3c3c32f85b6cc05e5db78693457deff03ac0f434 Mon Sep 17 00:00:00 2001
+From 1ccbde9319f20a804dba4dc13f8e897142283fd9 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Fri, 1 May 2020 22:59:45 -0700
 Subject: [PATCH] ubifs: fix wrong use of crypto_shash_descsize()
@@ -19,12 +19,13 @@ Cc: Sascha Hauer <s.hauer@pengutronix.de>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Acked-by: Sascha Hauer <s.hauer@pengutronix.de>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/auth.c b/fs/ubifs/auth.c
-index 8cdbd53d780c..f985a3fbbb36 100644
+index 60f43b93d06e..046fafbe1d38 100644
 --- a/fs/ubifs/auth.c
 +++ b/fs/ubifs/auth.c
-@@ -79,13 +79,9 @@ int ubifs_prepare_auth_node(struct ubifs_info *c, void *node,
+@@ -77,13 +77,9 @@ int ubifs_prepare_auth_node(struct ubifs_info *c, void *node,
  			     struct shash_desc *inhash)
  {
  	struct ubifs_auth_node *auth = node;
@@ -39,7 +40,7 @@ index 8cdbd53d780c..f985a3fbbb36 100644
  	{
  		SHASH_DESC_ON_STACK(hash_desc, c->hash_tfm);
  
-@@ -94,21 +90,16 @@ int ubifs_prepare_auth_node(struct ubifs_info *c, void *node,
+@@ -92,21 +88,16 @@ int ubifs_prepare_auth_node(struct ubifs_info *c, void *node,
  
  		err = crypto_shash_final(hash_desc, hash);
  		if (err)

@@ -1,4 +1,4 @@
-From dd912306ff008891c82cd9f63e8181e47a9cb2fb Mon Sep 17 00:00:00 2001
+From 7f6b296a58f9d0fe9c994c3f260d288a7be18f11 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Thu, 7 May 2020 12:19:03 -0700
 Subject: [PATCH] net: fix a potential recursive NETDEV_FEAT_CHANGE
@@ -40,12 +40,13 @@ Reviewed-by: Jay Vosburgh <jay.vosburgh@canonical.com>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Acked-by: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 522288177bbd..6d327b7aa813 100644
+index dbda20205ddb..8615c1bbd015 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -8907,11 +8907,13 @@ static void netdev_sync_lower_features(struct net_device *upper,
+@@ -8466,11 +8466,13 @@ static void netdev_sync_lower_features(struct net_device *upper,
  			netdev_dbg(upper, "Disabling feature %pNF on lower dev %s.\n",
  				   &feature, lower->name);
  			lower->wanted_features &= ~feature;

@@ -1,4 +1,4 @@
-From d7d99872c144a2c2f5d9c9d83627fa833836cba5 Mon Sep 17 00:00:00 2001
+From 291e64ced052040a24228d0bfd83e61b52514614 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 18 Jun 2019 11:08:59 -0700
 Subject: [PATCH] netns: add pre_exit method to struct pernet_operations
@@ -31,12 +31,13 @@ sys	0m2.216s
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/net_namespace.h b/include/net/net_namespace.h
-index abb4f92456e1..ad9243afac67 100644
+index 3a78bc15423e..7a4f05f3c7f8 100644
 --- a/include/net/net_namespace.h
 +++ b/include/net/net_namespace.h
-@@ -355,8 +355,13 @@ struct pernet_operations {
+@@ -353,8 +353,13 @@ struct pernet_operations {
  	 * synchronize_rcu() related to these pernet_operations,
  	 * instead of separate synchronize_rcu() for every net.
  	 * Please, avoid synchronize_rcu() at all, where it's possible.
@@ -51,7 +52,7 @@ index abb4f92456e1..ad9243afac67 100644
  	void (*exit_batch)(struct list_head *net_exit_list);
  	unsigned int *id;
 diff --git a/net/core/net_namespace.c b/net/core/net_namespace.c
-index 15f68842ac6b..89dc99a28978 100644
+index 95fd26c01c40..89ab4180b599 100644
 --- a/net/core/net_namespace.c
 +++ b/net/core/net_namespace.c
 @@ -145,6 +145,17 @@ static void ops_free(const struct pernet_operations *ops, struct net *net)
@@ -85,7 +86,7 @@ index 15f68842ac6b..89dc99a28978 100644
  		ops_exit_list(ops, &net_exit_list);
  
  	ops = saved_ops;
-@@ -541,10 +558,15 @@ static void cleanup_net(struct work_struct *work)
+@@ -542,10 +559,15 @@ static void cleanup_net(struct work_struct *work)
  		list_add_tail(&net->exit_list, &net_exit_list);
  	}
  
@@ -101,7 +102,7 @@ index 15f68842ac6b..89dc99a28978 100644
  	 */
  	synchronize_rcu();
  
-@@ -1101,6 +1123,8 @@ static int __register_pernet_operations(struct list_head *list,
+@@ -1102,6 +1124,8 @@ static int __register_pernet_operations(struct list_head *list,
  out_undo:
  	/* If I have an error cleanup all namespaces I initialized */
  	list_del(&ops->list);
@@ -110,7 +111,7 @@ index 15f68842ac6b..89dc99a28978 100644
  	ops_exit_list(ops, &net_exit_list);
  	ops_free_list(ops, &net_exit_list);
  	return error;
-@@ -1115,6 +1139,8 @@ static void __unregister_pernet_operations(struct pernet_operations *ops)
+@@ -1116,6 +1140,8 @@ static void __unregister_pernet_operations(struct pernet_operations *ops)
  	/* See comment in __register_pernet_operations() */
  	for_each_net(net)
  		list_add_tail(&net->exit_list, &net_exit_list);
@@ -119,7 +120,7 @@ index 15f68842ac6b..89dc99a28978 100644
  	ops_exit_list(ops, &net_exit_list);
  	ops_free_list(ops, &net_exit_list);
  }
-@@ -1139,6 +1165,8 @@ static void __unregister_pernet_operations(struct pernet_operations *ops)
+@@ -1140,6 +1166,8 @@ static void __unregister_pernet_operations(struct pernet_operations *ops)
  	} else {
  		LIST_HEAD(net_exit_list);
  		list_add(&init_net.exit_list, &net_exit_list);

@@ -1,4 +1,4 @@
-From 4c1cbcbd6c56c79de2c07159be4f55386bb0bef2 Mon Sep 17 00:00:00 2001
+From 4fef0c50fa6026cbcbbcf463c57592af7ef0c639 Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Wed, 6 May 2020 13:45:52 +0200
 Subject: [PATCH] s390/kaslr: add support for R_390_JMP_SLOT relocation type
@@ -21,12 +21,13 @@ Cc: <stable@vger.kernel.org> # v5.2+
 Signed-off-by: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Reviewed-by: Philipp Rudo <prudo@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/machine_kexec_reloc.c b/arch/s390/kernel/machine_kexec_reloc.c
-index d5035de9020e..b7182cec48dc 100644
+index 99e7951c199c..a77d7f72dd4a 100644
 --- a/arch/s390/kernel/machine_kexec_reloc.c
 +++ b/arch/s390/kernel/machine_kexec_reloc.c
-@@ -28,6 +28,7 @@ int arch_kexec_do_relocs(int r_type, void *loc, unsigned long val,
+@@ -27,6 +27,7 @@ int arch_kexec_do_relocs(int r_type, void *loc, unsigned long val,
  		break;
  	case R_390_64:		/* Direct 64 bit.  */
  	case R_390_GLOB_DAT:

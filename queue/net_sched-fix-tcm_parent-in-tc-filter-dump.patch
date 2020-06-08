@@ -1,4 +1,4 @@
-From a7df4870d79b00742da6cc93ca2f336a71db77f7 Mon Sep 17 00:00:00 2001
+From ecfb599fa567e5113a86e46dd0474e902bb9032c Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Thu, 30 Apr 2020 20:53:49 -0700
 Subject: [PATCH] net_sched: fix tcm_parent in tc filter dump
@@ -54,12 +54,13 @@ Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Acked-by: Jamal Hadi Salim <jhs@mojatatu.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sch_generic.h b/include/net/sch_generic.h
-index 25d2ec4c8f00..8428aa614265 100644
+index 05596b2c31b9..1430cc4a27a3 100644
 --- a/include/net/sch_generic.h
 +++ b/include/net/sch_generic.h
-@@ -407,6 +407,7 @@ struct tcf_block {
+@@ -401,6 +401,7 @@ struct tcf_block {
  	struct mutex lock;
  	struct list_head chain_list;
  	u32 index; /* block index for shared blocks */
@@ -68,10 +69,10 @@ index 25d2ec4c8f00..8428aa614265 100644
  	struct net *net;
  	struct Qdisc *q;
 diff --git a/net/sched/cls_api.c b/net/sched/cls_api.c
-index 55bd1429678f..c0e5b64b3caf 100644
+index 1937d95b46a2..d2b836771e96 100644
 --- a/net/sched/cls_api.c
 +++ b/net/sched/cls_api.c
-@@ -2070,6 +2070,7 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
+@@ -2149,6 +2149,7 @@ static int tc_new_tfilter(struct sk_buff *skb, struct nlmsghdr *n,
  		err = PTR_ERR(block);
  		goto errout;
  	}
@@ -79,7 +80,7 @@ index 55bd1429678f..c0e5b64b3caf 100644
  
  	chain_index = tca[TCA_CHAIN] ? nla_get_u32(tca[TCA_CHAIN]) : 0;
  	if (chain_index > TC_ACT_EXT_VAL_MASK) {
-@@ -2612,12 +2613,10 @@ static int tc_dump_tfilter(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -2691,12 +2692,10 @@ static int tc_dump_tfilter(struct sk_buff *skb, struct netlink_callback *cb)
  			return skb->len;
  
  		parent = tcm->tcm_parent;
@@ -94,7 +95,7 @@ index 55bd1429678f..c0e5b64b3caf 100644
  		if (!q)
  			goto out;
  		cops = q->ops->cl_ops;
-@@ -2633,6 +2632,7 @@ static int tc_dump_tfilter(struct sk_buff *skb, struct netlink_callback *cb)
+@@ -2712,6 +2711,7 @@ static int tc_dump_tfilter(struct sk_buff *skb, struct netlink_callback *cb)
  		block = cops->tcf_block(q, cl, NULL);
  		if (!block)
  			goto out;

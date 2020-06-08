@@ -1,4 +1,4 @@
-From a0b845ffa0d91855532b50fc040aeb2d8338dca4 Mon Sep 17 00:00:00 2001
+From d1ac398c7bf71316dfb3341183f12c3b3d6b8081 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Sun, 5 Apr 2020 13:11:55 +0800
 Subject: [PATCH] apparmor: fix potential label refcnt leak in
@@ -23,12 +23,13 @@ Fixes: 9fcf78cca198 ("apparmor: update domain transitions that are subsets of co
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/domain.c b/security/apparmor/domain.c
-index 6ceb74e0f789..a84ef030fbd7 100644
+index 039ca71872ce..5dedc0173b02 100644
 --- a/security/apparmor/domain.c
 +++ b/security/apparmor/domain.c
-@@ -1328,6 +1328,7 @@ int aa_change_profile(const char *fqname, int flags)
+@@ -1334,6 +1334,7 @@ int aa_change_profile(const char *fqname, int flags)
  		ctx->nnp = aa_get_label(label);
  
  	if (!fqname || !*fqname) {
@@ -36,7 +37,7 @@ index 6ceb74e0f789..a84ef030fbd7 100644
  		AA_DEBUG("no profile name");
  		return -EINVAL;
  	}
-@@ -1346,8 +1347,6 @@ int aa_change_profile(const char *fqname, int flags)
+@@ -1352,8 +1353,6 @@ int aa_change_profile(const char *fqname, int flags)
  			op = OP_CHANGE_PROFILE;
  	}
  

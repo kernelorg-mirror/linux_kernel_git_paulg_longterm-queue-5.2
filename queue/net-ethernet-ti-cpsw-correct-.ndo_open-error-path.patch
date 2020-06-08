@@ -1,4 +1,4 @@
-From 02caceded0691a31a21b62011da8dae0d3aec85b Mon Sep 17 00:00:00 2001
+From e7186fcc1a393149cc11adc97375093f0e657eaf Mon Sep 17 00:00:00 2001
 From: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Date: Tue, 28 May 2019 20:45:19 +0300
 Subject: [PATCH] net: ethernet: ti: cpsw: correct .ndo_open error path
@@ -11,9 +11,10 @@ So split error path based on usage_count.
 
 Signed-off-by: Ivan Khoronzhuk <ivan.khoronzhuk@linaro.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ti/cpsw.c b/drivers/net/ethernet/ti/cpsw.c
-index 634fc484a0b3..6d3f1f3f90cb 100644
+index d64fcd6976d4..52828a2bd08c 100644
 --- a/drivers/net/ethernet/ti/cpsw.c
 +++ b/drivers/net/ethernet/ti/cpsw.c
 @@ -1423,8 +1423,11 @@ static int cpsw_ndo_open(struct net_device *ndev)

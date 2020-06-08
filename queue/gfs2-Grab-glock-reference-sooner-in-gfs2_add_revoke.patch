@@ -1,4 +1,4 @@
-From f4e2f5e1a527ce58fc9f85145b03704779a3123e Mon Sep 17 00:00:00 2001
+From 7e5051a0bfc82eeb9aeb1b662185467af45518be Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Tue, 5 May 2020 11:56:46 -0500
 Subject: [PATCH] gfs2: Grab glock reference sooner in gfs2_add_revoke
@@ -11,12 +11,13 @@ the glock is freed before the new reference is taken.
 
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/log.c b/fs/gfs2/log.c
-index cf0b80c78c82..0644e58c6191 100644
+index c2b238d1a9dd..62f451aa84f9 100644
 --- a/fs/gfs2/log.c
 +++ b/fs/gfs2/log.c
-@@ -669,13 +669,13 @@ void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd)
+@@ -598,13 +598,13 @@ void gfs2_add_revoke(struct gfs2_sbd *sdp, struct gfs2_bufdata *bd)
  	struct buffer_head *bh = bd->bd_bh;
  	struct gfs2_glock *gl = bd->bd_gl;
  

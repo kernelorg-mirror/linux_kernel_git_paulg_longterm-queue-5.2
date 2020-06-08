@@ -1,4 +1,4 @@
-From 31c9590ae468478fe47dc0f5f0d3562b2f69450e Mon Sep 17 00:00:00 2001
+From b30ce8a7c3e3c184466dbf2389c8609d585bb8c2 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Sat, 18 Apr 2020 21:06:23 -0400
 Subject: [PATCH] SUNRPC: Add "@len" parameter to gss_unwrap()
@@ -15,12 +15,13 @@ gss_unwrap_resp_priv().
 
 Fixes: 35e77d21baa0 ("SUNRPC: Add rpc_auth::au_ralign field")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/sunrpc/gss_api.h b/include/linux/sunrpc/gss_api.h
-index 48c1b1674cbf..e9a79518d652 100644
+index 68c871924ebf..5d82a0fd5622 100644
 --- a/include/linux/sunrpc/gss_api.h
 +++ b/include/linux/sunrpc/gss_api.h
-@@ -66,6 +66,7 @@ u32 gss_wrap(
+@@ -67,6 +67,7 @@ u32 gss_wrap(
  u32 gss_unwrap(
  		struct gss_ctx		*ctx_id,
  		int			offset,
@@ -28,7 +29,7 @@ index 48c1b1674cbf..e9a79518d652 100644
  		struct xdr_buf		*inbuf);
  u32 gss_delete_sec_context(
  		struct gss_ctx		**ctx_id);
-@@ -126,6 +127,7 @@ struct gss_api_ops {
+@@ -127,6 +128,7 @@ struct gss_api_ops {
  	u32 (*gss_unwrap)(
  			struct gss_ctx		*ctx_id,
  			int			offset,
@@ -68,10 +69,10 @@ index c1d77dd8ed41..e8f8ffe7448b 100644
  		     u32 *plainlen);
  
 diff --git a/net/sunrpc/auth_gss/auth_gss.c b/net/sunrpc/auth_gss/auth_gss.c
-index 25fbd8d9de74..7885f37e3688 100644
+index ff5fcb3e1208..c8782f4e20ec 100644
 --- a/net/sunrpc/auth_gss/auth_gss.c
 +++ b/net/sunrpc/auth_gss/auth_gss.c
-@@ -2043,9 +2043,9 @@ gss_unwrap_resp_priv(struct rpc_task *task, struct rpc_cred *cred,
+@@ -2041,9 +2041,9 @@ gss_unwrap_resp_priv(struct rpc_task *task, struct rpc_cred *cred,
  	offset = (u8 *)(p) - (u8 *)head->iov_base;
  	if (offset + opaque_len > rcv_buf->len)
  		goto unwrap_failed;
@@ -224,10 +225,10 @@ index 6c1920eed771..c7589e35d5d9 100644
  	}
  }
 diff --git a/net/sunrpc/auth_gss/gss_mech_switch.c b/net/sunrpc/auth_gss/gss_mech_switch.c
-index db550bfc2642..69316ab1b9fa 100644
+index 94fddce7f224..8c9bbeacad94 100644
 --- a/net/sunrpc/auth_gss/gss_mech_switch.c
 +++ b/net/sunrpc/auth_gss/gss_mech_switch.c
-@@ -411,10 +411,11 @@ gss_wrap(struct gss_ctx	*ctx_id,
+@@ -438,10 +438,11 @@ gss_wrap(struct gss_ctx	*ctx_id,
  u32
  gss_unwrap(struct gss_ctx	*ctx_id,
  	   int			offset,
@@ -241,10 +242,10 @@ index db550bfc2642..69316ab1b9fa 100644
  
  
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index 54ae5be62f6a..d0a2f084e5a4 100644
+index a46e0da2e6a9..3ef1a5755f20 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -934,7 +934,7 @@ static int
+@@ -925,7 +925,7 @@ static int
  unwrap_priv_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct gss_ctx *ctx)
  {
  	u32 priv_len, maj_stat;
@@ -253,7 +254,7 @@ index 54ae5be62f6a..d0a2f084e5a4 100644
  
  	clear_bit(RQ_SPLICE_OK, &rqstp->rq_flags);
  
-@@ -954,12 +954,8 @@ unwrap_priv_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct gs
+@@ -945,12 +945,8 @@ unwrap_priv_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct gs
  	buf->len -= pad;
  	fix_priv_head(buf, pad);
  

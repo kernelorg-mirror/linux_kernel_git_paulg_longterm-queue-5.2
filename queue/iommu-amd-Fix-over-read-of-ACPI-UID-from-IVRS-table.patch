@@ -1,4 +1,4 @@
-From e461b8c991b9202b007ea2059d953e264240b0c9 Mon Sep 17 00:00:00 2001
+From ce2aff68b8bc70453dfafbd12b4de478b50248f1 Mon Sep 17 00:00:00 2001
 From: Alexander Monakov <amonakov@ispras.ru>
 Date: Mon, 11 May 2020 10:23:52 +0000
 Subject: [PATCH] iommu/amd: Fix over-read of ACPI UID from IVRS table
@@ -36,12 +36,13 @@ Cc: Joerg Roedel <joro@8bytes.org>
 Cc: iommu@lists.linux-foundation.org
 Link: https://lore.kernel.org/r/20200511102352.1831-1-amonakov@ispras.ru
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/amd_iommu_init.c b/drivers/iommu/amd_iommu_init.c
-index 2b9a67ecc6ac..5b81fd16f5fa 100644
+index 4c51cba3f782..248e5dcb25a9 100644
 --- a/drivers/iommu/amd_iommu_init.c
 +++ b/drivers/iommu/amd_iommu_init.c
-@@ -1329,8 +1329,8 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
+@@ -1326,8 +1326,8 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
  		}
  		case IVHD_DEV_ACPI_HID: {
  			u16 devid;
@@ -52,7 +53,7 @@ index 2b9a67ecc6ac..5b81fd16f5fa 100644
  			int ret;
  
  			if (h->type != 0x40) {
-@@ -1347,6 +1347,7 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
+@@ -1344,6 +1344,7 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
  				break;
  			}
  
@@ -60,7 +61,7 @@ index 2b9a67ecc6ac..5b81fd16f5fa 100644
  			switch (e->uidf) {
  			case UID_NOT_PRESENT:
  
-@@ -1361,8 +1362,8 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
+@@ -1358,8 +1359,8 @@ static int __init init_iommu_from_acpi(struct amd_iommu *iommu,
  				break;
  			case UID_IS_CHARACTER:
  

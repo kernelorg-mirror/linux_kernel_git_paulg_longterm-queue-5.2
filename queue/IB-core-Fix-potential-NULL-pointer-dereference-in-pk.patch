@@ -1,4 +1,4 @@
-From 1901b91f99821955eac2bd48fe25ee983385dc00 Mon Sep 17 00:00:00 2001
+From ca105cbf17bb89ecda0ad0194af3773fd4ae8715 Mon Sep 17 00:00:00 2001
 From: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Date: Thu, 7 May 2020 10:10:12 +0300
 Subject: [PATCH] IB/core: Fix potential NULL pointer dereference in pkey cache
@@ -30,12 +30,13 @@ Link: https://lore.kernel.org/r/20200507071012.100594-1-leon@kernel.org
 Signed-off-by: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/cache.c b/drivers/infiniband/core/cache.c
-index 717b798cddad..a670209bbce6 100644
+index c9ee829ce386..bac02a44cc23 100644
 --- a/drivers/infiniband/core/cache.c
 +++ b/drivers/infiniband/core/cache.c
-@@ -1553,8 +1553,11 @@ int ib_cache_setup_one(struct ib_device *device)
+@@ -1541,8 +1541,11 @@ int ib_cache_setup_one(struct ib_device *device)
  	if (err)
  		return err;
  

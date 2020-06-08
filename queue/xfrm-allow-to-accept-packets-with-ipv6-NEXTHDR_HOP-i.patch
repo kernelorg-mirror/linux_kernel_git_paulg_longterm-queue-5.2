@@ -1,4 +1,4 @@
-From afcaf61be9d1dbdee5ec186d1dcc67b6b692180f Mon Sep 17 00:00:00 2001
+From 541a77ea3d3a7b1a96daef6e55e5a91cddf8425d Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Fri, 10 Apr 2020 17:06:01 +0800
 Subject: [PATCH] xfrm: allow to accept packets with ipv6 NEXTHDR_HOP in
@@ -25,12 +25,13 @@ fix it by removing the check for nexthdr == 0.
 Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_input.c b/net/xfrm/xfrm_input.c
-index aa35f23c4912..8a202c44f89a 100644
+index 526fff80b84d..805b336369fa 100644
 --- a/net/xfrm/xfrm_input.c
 +++ b/net/xfrm/xfrm_input.c
-@@ -644,7 +644,7 @@ int xfrm_input(struct sk_buff *skb, int nexthdr, __be32 spi, int encap_type)
+@@ -642,7 +642,7 @@ int xfrm_input(struct sk_buff *skb, int nexthdr, __be32 spi, int encap_type)
  		dev_put(skb->dev);
  
  		spin_lock(&x->lock);

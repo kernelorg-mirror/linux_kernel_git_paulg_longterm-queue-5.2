@@ -1,4 +1,4 @@
-From 52cd91c27f3908b88e8b25aed4a4d20660abcc45 Mon Sep 17 00:00:00 2001
+From 1125c480b4e795afca9c4d9772621c5ef38b8c41 Mon Sep 17 00:00:00 2001
 From: Fabrice Gasnier <fabrice.gasnier@st.com>
 Date: Thu, 30 Apr 2020 11:28:45 +0200
 Subject: [PATCH] iio: adc: stm32-adc: fix device used to request dma
@@ -21,12 +21,13 @@ Fixes: 2763ea0585c99 ("iio: adc: stm32: add optional dma support")
 Signed-off-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/stm32-adc.c b/drivers/iio/adc/stm32-adc.c
-index ae622ee6d08c..dfc3a306c667 100644
+index 0390a578a2a9..fec02ab27ba9 100644
 --- a/drivers/iio/adc/stm32-adc.c
 +++ b/drivers/iio/adc/stm32-adc.c
-@@ -1812,18 +1812,18 @@ static int stm32_adc_chan_of_init(struct iio_dev *indio_dev)
+@@ -1757,18 +1757,18 @@ static int stm32_adc_chan_of_init(struct iio_dev *indio_dev)
  	return 0;
  }
  
@@ -48,7 +49,7 @@ index ae622ee6d08c..dfc3a306c667 100644
  					"DMA channel request failed with %d\n",
  					ret);
  			return ret;
-@@ -1930,7 +1930,7 @@ static int stm32_adc_probe(struct platform_device *pdev)
+@@ -1876,7 +1876,7 @@ static int stm32_adc_probe(struct platform_device *pdev)
  	if (ret < 0)
  		return ret;
  

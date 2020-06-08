@@ -1,4 +1,4 @@
-From 6693ca95bd4330a0ad7326967e1f9bcedd6b0800 Mon Sep 17 00:00:00 2001
+From 171231d9b652ecdc499c295315b1610417a8cdd0 Mon Sep 17 00:00:00 2001
 From: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Date: Sun, 26 Apr 2020 10:59:21 +0300
 Subject: [PATCH] IB/mlx4: Test return value of calls to ib_get_cached_pkey
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/20200426075921.130074-1-leon@kernel.org
 Signed-off-by: Jack Morgenstein <jackm@dev.mellanox.co.il>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx4/qp.c b/drivers/infiniband/hw/mlx4/qp.c
-index 2f9f78912267..cf51e3cbd969 100644
+index 5221c0794d1d..89c2038f50da 100644
 --- a/drivers/infiniband/hw/mlx4/qp.c
 +++ b/drivers/infiniband/hw/mlx4/qp.c
-@@ -2891,6 +2891,7 @@ static int build_sriov_qp0_header(struct mlx4_ib_sqp *sqp,
+@@ -2817,6 +2817,7 @@ static int build_sriov_qp0_header(struct mlx4_ib_sqp *sqp,
  	int send_size;
  	int header_size;
  	int spc;
@@ -29,7 +30,7 @@ index 2f9f78912267..cf51e3cbd969 100644
  	int i;
  
  	if (wr->wr.opcode != IB_WR_SEND)
-@@ -2925,7 +2926,9 @@ static int build_sriov_qp0_header(struct mlx4_ib_sqp *sqp,
+@@ -2851,7 +2852,9 @@ static int build_sriov_qp0_header(struct mlx4_ib_sqp *sqp,
  
  	sqp->ud_header.lrh.virtual_lane    = 0;
  	sqp->ud_header.bth.solicited_event = !!(wr->wr.send_flags & IB_SEND_SOLICITED);
@@ -40,7 +41,7 @@ index 2f9f78912267..cf51e3cbd969 100644
  	sqp->ud_header.bth.pkey = cpu_to_be16(pkey);
  	if (sqp->qp.mlx4_ib_qp_type == MLX4_IB_QPT_TUN_SMI_OWNER)
  		sqp->ud_header.bth.destination_qpn = cpu_to_be32(wr->remote_qpn);
-@@ -3212,9 +3215,14 @@ static int build_mlx_header(struct mlx4_ib_sqp *sqp, const struct ib_ud_wr *wr,
+@@ -3138,9 +3141,14 @@ static int build_mlx_header(struct mlx4_ib_sqp *sqp, const struct ib_ud_wr *wr,
  	}
  	sqp->ud_header.bth.solicited_event = !!(wr->wr.send_flags & IB_SEND_SOLICITED);
  	if (!sqp->qp.ibqp.qp_num)

@@ -1,4 +1,4 @@
-From 46c1e0621a72e0469ec4edfdb6ed4d387ec34f8a Mon Sep 17 00:00:00 2001
+From a437cef3ad46787dff1be6e18c55259aa7b5ef50 Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Wed, 27 May 2020 01:10:39 -0700
 Subject: [PATCH] netfilter: conntrack: Pass value of ctinfo to
@@ -30,12 +30,13 @@ Fixes: ee04805ff54a ("netfilter: conntrack: make conntrack userspace helpers wor
 Link: https://github.com/ClangBuiltLinux/linux/issues/1039
 Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index 08e0c19f6b39..e3b054a2f796 100644
+index 4a199caefd81..25a00dbeaf55 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
-@@ -2017,11 +2017,11 @@ static void nf_conntrack_attach(struct sk_buff *nskb, const struct sk_buff *skb)
+@@ -1882,11 +1882,11 @@ static void nf_conntrack_attach(struct sk_buff *nskb, const struct sk_buff *skb)
  }
  
  static int __nf_conntrack_update(struct net *net, struct sk_buff *skb,
@@ -49,7 +50,7 @@ index 08e0c19f6b39..e3b054a2f796 100644
  	struct nf_nat_hook *nat_hook;
  	unsigned int status;
  	int dataoff;
-@@ -2146,7 +2146,7 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
+@@ -2011,7 +2011,7 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
  		return 0;
  
  	if (!nf_ct_is_confirmed(ct)) {

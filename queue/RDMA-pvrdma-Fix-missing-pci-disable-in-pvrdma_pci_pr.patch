@@ -1,4 +1,4 @@
-From db857e6ae548f0f4f4a0f63fffeeedf3cca21f9d Mon Sep 17 00:00:00 2001
+From d377e11497ed3d99e6258ed811dc3d7288b088a3 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Fri, 22 May 2020 22:04:57 -0500
 Subject: [PATCH] RDMA/pvrdma: Fix missing pci disable in pvrdma_pci_probe()
@@ -16,12 +16,13 @@ Fixes: 29c8d9eba550 ("IB: Add vmw_pvrdma driver")
 Link: https://lore.kernel.org/r/20200523030457.16160-1-wu000273@umn.edu
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/vmw_pvrdma/pvrdma_main.c b/drivers/infiniband/hw/vmw_pvrdma/pvrdma_main.c
-index e580ae9cc55a..780fd2dfc07e 100644
+index 40182297f87f..6f38dc7c6a07 100644
 --- a/drivers/infiniband/hw/vmw_pvrdma/pvrdma_main.c
 +++ b/drivers/infiniband/hw/vmw_pvrdma/pvrdma_main.c
-@@ -829,7 +829,7 @@ static int pvrdma_pci_probe(struct pci_dev *pdev,
+@@ -827,7 +827,7 @@ static int pvrdma_pci_probe(struct pci_dev *pdev,
  	    !(pci_resource_flags(pdev, 1) & IORESOURCE_MEM)) {
  		dev_err(&pdev->dev, "PCI BAR region not MMIO\n");
  		ret = -ENOMEM;

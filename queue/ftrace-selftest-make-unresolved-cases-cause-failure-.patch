@@ -1,4 +1,4 @@
-From b730d668138cb3dd9ce78f8003986d1adae5523a Mon Sep 17 00:00:00 2001
+From c17979e18dac0e49585309eca57bdb640854d718 Mon Sep 17 00:00:00 2001
 From: Alan Maguire <alan.maguire@oracle.com>
 Date: Wed, 19 Feb 2020 09:33:30 +0000
 Subject: [PATCH] ftrace/selftest: make unresolved cases cause failure if
@@ -19,9 +19,10 @@ Signed-off-by: Alan Maguire <alan.maguire@oracle.com>
 Acked-by: Masami Hiramatsu <mhiramat@kernel.org>
 Acked-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Signed-off-by: Shuah Khan <skhan@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/ftrace/ftracetest b/tools/testing/selftests/ftrace/ftracetest
-index 144308a757b7..19e9236dec5e 100755
+index 816632a14925..faacd539487d 100755
 --- a/tools/testing/selftests/ftrace/ftracetest
 +++ b/tools/testing/selftests/ftrace/ftracetest
 @@ -17,6 +17,7 @@ echo "		-v|--verbose Increase verbosity of test messages"
@@ -32,7 +33,7 @@ index 144308a757b7..19e9236dec5e 100755
  echo "		-d|--debug Debug mode (trace all shell commands)"
  echo "		-l|--logdir <dir> Save logs on the <dir>"
  echo "		            If <dir> is -, all logs output in console only"
-@@ -112,6 +113,10 @@ parse_opts() { # opts
+@@ -106,6 +107,10 @@ parse_opts() { # opts
        UNSUPPORTED_RESULT=1
        shift 1
      ;;
@@ -43,7 +44,7 @@ index 144308a757b7..19e9236dec5e 100755
      --logdir|-l)
        LOG_DIR=$2
        shift 2
-@@ -176,6 +181,7 @@ KEEP_LOG=0
+@@ -150,6 +155,7 @@ KEEP_LOG=0
  DEBUG=0
  VERBOSE=0
  UNSUPPORTED_RESULT=0
@@ -51,7 +52,7 @@ index 144308a757b7..19e9236dec5e 100755
  STOP_FAILURE=0
  # Parse command-line options
  parse_opts $*
-@@ -280,7 +286,7 @@ eval_result() { # sigval
+@@ -254,7 +260,7 @@ eval_result() { # sigval
      $UNRESOLVED)
        prlog "	[${color_blue}UNRESOLVED${color_reset}]"
        UNRESOLVED_CASES="$UNRESOLVED_CASES $CASENO"

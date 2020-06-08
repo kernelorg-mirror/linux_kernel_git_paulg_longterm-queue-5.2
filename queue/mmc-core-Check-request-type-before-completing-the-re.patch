@@ -1,4 +1,4 @@
-From e6bfb1bf00852b55f4c771f47ae67004c04d3c87 Mon Sep 17 00:00:00 2001
+From a37e0c09f3ae25d87b69186fa88abd4fa6f8d6a9 Mon Sep 17 00:00:00 2001
 From: Veerabhadrarao Badiganti <vbadigan@codeaurora.org>
 Date: Wed, 6 May 2020 20:04:02 +0530
 Subject: [PATCH] mmc: core: Check request type before completing the request
@@ -23,12 +23,13 @@ Signed-off-by: Veerabhadrarao Badiganti <vbadigan@codeaurora.org>
 Acked-by: Adrian Hunter <adrian.hunter@intel.com>
 Link: https://lore.kernel.org/r/1588775643-18037-2-git-send-email-vbadigan@codeaurora.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
-index 8499b56a15a8..c5367e2c8487 100644
+index 95b41c0891d0..9d01b5dca519 100644
 --- a/drivers/mmc/core/block.c
 +++ b/drivers/mmc/core/block.c
-@@ -1370,6 +1370,7 @@ static void mmc_blk_cqe_complete_rq(struct mmc_queue *mq, struct request *req)
+@@ -1417,6 +1417,7 @@ static void mmc_blk_cqe_complete_rq(struct mmc_queue *mq, struct request *req)
  	struct mmc_request *mrq = &mqrq->brq.mrq;
  	struct request_queue *q = req->q;
  	struct mmc_host *host = mq->card->host;
@@ -36,7 +37,7 @@ index 8499b56a15a8..c5367e2c8487 100644
  	unsigned long flags;
  	bool put_card;
  	int err;
-@@ -1399,7 +1400,7 @@ static void mmc_blk_cqe_complete_rq(struct mmc_queue *mq, struct request *req)
+@@ -1446,7 +1447,7 @@ static void mmc_blk_cqe_complete_rq(struct mmc_queue *mq, struct request *req)
  
  	spin_lock_irqsave(&mq->lock, flags);
  

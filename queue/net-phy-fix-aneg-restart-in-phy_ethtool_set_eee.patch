@@ -1,4 +1,4 @@
-From 9de5d235b60a7cdfcdd5461e70c5663e713fde87 Mon Sep 17 00:00:00 2001
+From 1c9cf92de966485cc5733f1143b256f4eb559d2d Mon Sep 17 00:00:00 2001
 From: Heiner Kallweit <hkallweit1@gmail.com>
 Date: Tue, 12 May 2020 21:45:53 +0200
 Subject: [PATCH] net: phy: fix aneg restart in phy_ethtool_set_eee
@@ -13,12 +13,13 @@ aneg restart.
 Fixes: f75abeb8338e ("net: phy: restart phy autonegotiation after EEE advertisment change")
 Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy.c b/drivers/net/phy/phy.c
-index 72c69a9c8a98..20ca6418f7bc 100644
+index 27ae10e317c2..3207d373a664 100644
 --- a/drivers/net/phy/phy.c
 +++ b/drivers/net/phy/phy.c
-@@ -1132,9 +1132,11 @@ int phy_ethtool_set_eee(struct phy_device *phydev, struct ethtool_eee *data)
+@@ -1184,9 +1184,11 @@ int phy_ethtool_set_eee(struct phy_device *phydev, struct ethtool_eee *data)
  		/* Restart autonegotiation so the new modes get sent to the
  		 * link partner.
  		 */

@@ -1,4 +1,4 @@
-From 4f7400d5cbaef676e00cdffb0565bf731c6bb09e Mon Sep 17 00:00:00 2001
+From 84732d3081d30395aca068985f2e4dedcdaa0995 Mon Sep 17 00:00:00 2001
 From: Shay Drory <shayd@mellanox.com>
 Date: Wed, 6 May 2020 14:52:04 +0300
 Subject: [PATCH] net/mlx5: Fix error flow in case of function_setup failure
@@ -13,12 +13,13 @@ Fixes: e161105e58da ("net/mlx5: Function setup/teardown procedures")
 Signed-off-by: Shay Drory <shayd@mellanox.com>
 Reviewed-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/main.c b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-index a61e473db7e1..c1618b818f3a 100644
+index 6156f18357c7..085960f29ac2 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-@@ -1195,7 +1195,7 @@ int mlx5_load_one(struct mlx5_core_dev *dev, bool boot)
+@@ -1135,7 +1135,7 @@ static int mlx5_load_one(struct mlx5_core_dev *dev, bool boot)
  
  	err = mlx5_function_setup(dev, boot);
  	if (err)
@@ -27,7 +28,7 @@ index a61e473db7e1..c1618b818f3a 100644
  
  	if (boot) {
  		err = mlx5_init_once(dev);
-@@ -1233,6 +1233,7 @@ int mlx5_load_one(struct mlx5_core_dev *dev, bool boot)
+@@ -1172,6 +1172,7 @@ static int mlx5_load_one(struct mlx5_core_dev *dev, bool boot)
  		mlx5_cleanup_once(dev);
  function_teardown:
  	mlx5_function_teardown(dev, boot);

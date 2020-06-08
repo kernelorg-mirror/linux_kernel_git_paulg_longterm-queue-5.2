@@ -1,4 +1,4 @@
-From 45a76264c26fd8cfd0c9746196892d9b7e2657ee Mon Sep 17 00:00:00 2001
+From 26be0af25457085536e319e14bdaeb5e36a42447 Mon Sep 17 00:00:00 2001
 From: Arun Easi <aeasi@marvell.com>
 Date: Tue, 31 Mar 2020 03:40:14 -0700
 Subject: [PATCH] scsi: qla2xxx: Fix hang when issuing nvme disconnect-all in
@@ -18,12 +18,13 @@ Reviewed-by: Himanshu Madhani <himanshu.madhani@oracle.com>
 Signed-off-by: Arun Easi <aeasi@marvell.com>
 Signed-off-by: Nilesh Javali <njavali@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_mbx.c b/drivers/scsi/qla2xxx/qla_mbx.c
-index 4ed90437e8c4..d6c991bd1bde 100644
+index a409d8974715..2774c81fefb7 100644
 --- a/drivers/scsi/qla2xxx/qla_mbx.c
 +++ b/drivers/scsi/qla2xxx/qla_mbx.c
-@@ -3153,7 +3153,7 @@ qla24xx_abort_command(srb_t *sp)
+@@ -3125,7 +3125,7 @@ qla24xx_abort_command(srb_t *sp)
  	ql_dbg(ql_dbg_mbx + ql_dbg_verbose, vha, 0x108c,
  	    "Entered %s.\n", __func__);
  

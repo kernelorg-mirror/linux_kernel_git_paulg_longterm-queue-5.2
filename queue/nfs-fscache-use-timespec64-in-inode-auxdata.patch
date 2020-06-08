@@ -1,4 +1,4 @@
-From 6e31ded6895adfca97211118cc9b72236e8f6d53 Mon Sep 17 00:00:00 2001
+From deec8be6e3b9e47ccfa0c6bee6be7d6b97b78152 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 28 Oct 2019 11:41:42 +0100
 Subject: [PATCH] nfs: fscache: use timespec64 in inode auxdata
@@ -22,6 +22,7 @@ architectures.
 
 Cc: David Howells <dhowells@redhat.com>
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/fscache-index.c b/fs/nfs/fscache-index.c
 index 15f271401dcc..573b1da9342c 100644
@@ -41,10 +42,10 @@ index 15f271401dcc..573b1da9342c 100644
  	if (NFS_SERVER(&nfsi->vfs_inode)->nfs_client->rpc_ops->version == 4)
  		auxdata.change_attr = inode_peek_iversion_raw(&nfsi->vfs_inode);
 diff --git a/fs/nfs/fscache.c b/fs/nfs/fscache.c
-index 3800ab6f08fa..7def925d3af5 100644
+index 3184063322d4..d0c629f97789 100644
 --- a/fs/nfs/fscache.c
 +++ b/fs/nfs/fscache.c
-@@ -238,8 +238,10 @@ void nfs_fscache_init_inode(struct inode *inode)
+@@ -241,8 +241,10 @@ void nfs_fscache_init_inode(struct inode *inode)
  		return;
  
  	memset(&auxdata, 0, sizeof(auxdata));
@@ -57,7 +58,7 @@ index 3800ab6f08fa..7def925d3af5 100644
  
  	if (NFS_SERVER(&nfsi->vfs_inode)->nfs_client->rpc_ops->version == 4)
  		auxdata.change_attr = inode_peek_iversion_raw(&nfsi->vfs_inode);
-@@ -263,8 +265,10 @@ void nfs_fscache_clear_inode(struct inode *inode)
+@@ -266,8 +268,10 @@ void nfs_fscache_clear_inode(struct inode *inode)
  	dfprintk(FSCACHE, "NFS: clear cookie (0x%p/0x%p)\n", nfsi, cookie);
  
  	memset(&auxdata, 0, sizeof(auxdata));
@@ -70,7 +71,7 @@ index 3800ab6f08fa..7def925d3af5 100644
  	fscache_relinquish_cookie(cookie, &auxdata, false);
  	nfsi->fscache = NULL;
  }
-@@ -305,8 +309,10 @@ void nfs_fscache_open_file(struct inode *inode, struct file *filp)
+@@ -308,8 +312,10 @@ void nfs_fscache_open_file(struct inode *inode, struct file *filp)
  		return;
  
  	memset(&auxdata, 0, sizeof(auxdata));

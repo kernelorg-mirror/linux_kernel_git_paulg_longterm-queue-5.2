@@ -1,4 +1,4 @@
-From 890bd0f8997ae6ac0a367dd5146154a3963306dd Mon Sep 17 00:00:00 2001
+From fa1685c36c539d141501195583627e9204b594ee Mon Sep 17 00:00:00 2001
 From: Jerry Lee <leisurelysw24@gmail.com>
 Date: Mon, 18 May 2020 16:03:09 +0800
 Subject: [PATCH] libceph: ignore pool overlay and cache logic on redirects
@@ -22,12 +22,13 @@ URL: https://tracker.ceph.com/issues/36406
 Signed-off-by: Jerry Lee <leisurelysw24@gmail.com>
 Reviewed-by: Ilya Dryomov <idryomov@gmail.com>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ceph/osd_client.c b/net/ceph/osd_client.c
-index 998e26b75a78..1d4973f8cd7a 100644
+index 4529aadad3ff..c370b1eb8203 100644
 --- a/net/ceph/osd_client.c
 +++ b/net/ceph/osd_client.c
-@@ -3649,7 +3649,9 @@ static void handle_reply(struct ceph_osd *osd, struct ceph_msg *msg)
+@@ -3636,7 +3636,9 @@ static void handle_reply(struct ceph_osd *osd, struct ceph_msg *msg)
  		 * supported.
  		 */
  		req->r_t.target_oloc.pool = m.redirect.oloc.pool;

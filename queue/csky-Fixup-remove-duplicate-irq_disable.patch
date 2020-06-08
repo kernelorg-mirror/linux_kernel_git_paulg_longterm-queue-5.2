@@ -1,4 +1,4 @@
-From 6633a5aa8eb6bda70eb3a9837efd28a67ccc6e0a Mon Sep 17 00:00:00 2001
+From bf4dcccc0932d8446fb37543fd84bd19f5f6f5f4 Mon Sep 17 00:00:00 2001
 From: Liu Yibin <jiulong@linux.alibaba.com>
 Date: Wed, 13 May 2020 15:54:15 +0800
 Subject: [PATCH] csky: Fixup remove duplicate irq_disable
@@ -11,12 +11,13 @@ local_irq_enabled(), So needn't to disable irq here.
 
 Signed-off-by: Liu Yibin <jiulong@linux.alibaba.com>
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/csky/kernel/entry.S b/arch/csky/kernel/entry.S
-index 364819536f2e..6a468ff75432 100644
+index a7e84ccccbd8..bf87d3a2b78b 100644
 --- a/arch/csky/kernel/entry.S
 +++ b/arch/csky/kernel/entry.S
-@@ -332,8 +332,6 @@ ENTRY(__switch_to)
+@@ -312,8 +312,6 @@ ENTRY(__switch_to)
  
  	mfcr	a2, psr			/* Save PSR value */
  	stw	a2, (a3, THREAD_SR)	/* Save PSR in task struct */

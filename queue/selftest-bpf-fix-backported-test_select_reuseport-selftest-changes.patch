@@ -1,26 +1,21 @@
-From andriin@fb.com  Mon May 18 19:06:06 2020
+From 3a2d860757e674faea63da6f4a4b39bd6dfe8173 Mon Sep 17 00:00:00 2001
 From: Andrii Nakryiko <andriin@fb.com>
 Date: Fri, 15 May 2020 17:40:17 -0700
-Subject: selftest/bpf: fix backported test_select_reuseport selftest changes
-To: <bpf@vger.kernel.org>, <netdev@vger.kernel.org>, <ast@fb.com>, <daniel@iogearbox.net>, <stable@vger.kernel.org>, <gregkh@linuxfoundation.org>
-Cc: <andrii.nakryiko@gmail.com>, <kernel-team@fb.com>, Andrii Nakryiko <andriin@fb.com>, Alexei Starovoitov <ast@kernel.org>
-Message-ID: <20200516004018.3500869-2-andriin@fb.com>
-
-From: Andrii Nakryiko <andriin@fb.com>
+Subject: [PATCH] selftest/bpf: fix backported test_select_reuseport selftest
+ changes
 
 Fix up RET_IF as CHECK macro to make selftests compile again.
 
 Fixes: b911c5e8686a ("selftests: bpf: Reset global state between reuseport test runs")
 Signed-off-by: Andrii Nakryiko <andriin@fb.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
----
- tools/testing/selftests/bpf/test_select_reuseport.c |    4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
+diff --git a/tools/testing/selftests/bpf/test_select_reuseport.c b/tools/testing/selftests/bpf/test_select_reuseport.c
+index cdbbdab2725f..7f102c5d39db 100644
 --- a/tools/testing/selftests/bpf/test_select_reuseport.c
 +++ b/tools/testing/selftests/bpf/test_select_reuseport.c
-@@ -668,12 +668,12 @@ static void cleanup_per_test(void)
+@@ -616,12 +616,12 @@ static void cleanup_per_test(void)
  
  	for (i = 0; i < NR_RESULTS; i++) {
  		err = bpf_map_update_elem(result_map, &i, &zero, BPF_ANY);
@@ -35,3 +30,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  	       err, errno);
  
  	for (i = 0; i < REUSEPORT_ARRAY_SIZE; i++)
+-- 
+2.7.4
+

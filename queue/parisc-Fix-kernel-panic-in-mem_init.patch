@@ -1,4 +1,4 @@
-From bf71bc16e02162388808949b179d59d0b571b965 Mon Sep 17 00:00:00 2001
+From 13d191ba6c0338c5560ddb76cc579854605483bc Mon Sep 17 00:00:00 2001
 From: Helge Deller <deller@gmx.de>
 Date: Thu, 28 May 2020 22:29:25 +0200
 Subject: [PATCH] parisc: Fix kernel panic in mem_init()
@@ -27,12 +27,13 @@ mem_init() until the memory zones have been fully set up.
 
 Signed-off-by: Helge Deller <deller@gmx.de>
 Cc: stable@vger.kernel.org # v5.0+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/mm/init.c b/arch/parisc/mm/init.c
-index 5224fb38d766..01d7071b23f7 100644
+index ddca8287d43b..3e54484797f6 100644
 --- a/arch/parisc/mm/init.c
 +++ b/arch/parisc/mm/init.c
-@@ -562,7 +562,7 @@ void __init mem_init(void)
+@@ -588,7 +588,7 @@ void __init mem_init(void)
  			> BITS_PER_LONG);
  
  	high_memory = __va((max_pfn << PAGE_SHIFT));

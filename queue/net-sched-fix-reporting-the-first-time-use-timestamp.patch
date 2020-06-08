@@ -1,4 +1,4 @@
-From b15e62631c5f19fea9895f7632dae9c1b27fe0cd Mon Sep 17 00:00:00 2001
+From 4e9481cb3349e328117ebf96e22f91d44d79c7cd Mon Sep 17 00:00:00 2001
 From: Roman Mashak <mrv@mojatatu.com>
 Date: Sun, 17 May 2020 08:46:31 -0400
 Subject: [PATCH] net sched: fix reporting the first-time use timestamp
@@ -16,12 +16,13 @@ Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Signed-off-by: Roman Mashak <mrv@mojatatu.com>
 Acked-by: Jamal Hadi Salim <jhs@mojatatu.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/act_api.h b/include/net/act_api.h
-index c24d7643548e..124bd139886c 100644
+index 3a1a72990fce..0ed71a918569 100644
 --- a/include/net/act_api.h
 +++ b/include/net/act_api.h
-@@ -75,7 +75,8 @@ static inline void tcf_tm_dump(struct tcf_t *dtm, const struct tcf_t *stm)
+@@ -69,7 +69,8 @@ static inline void tcf_tm_dump(struct tcf_t *dtm, const struct tcf_t *stm)
  {
  	dtm->install = jiffies_to_clock_t(jiffies - stm->install);
  	dtm->lastuse = jiffies_to_clock_t(jiffies - stm->lastuse);

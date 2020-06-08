@@ -1,4 +1,4 @@
-From c48f849d3f7a4ec1025105f446e29d395c4dcc2f Mon Sep 17 00:00:00 2001
+From 473818eec81efd6163b33a3983367a744d9ca8c9 Mon Sep 17 00:00:00 2001
 From: Quinn Tran <qutran@marvell.com>
 Date: Tue, 31 Mar 2020 03:40:15 -0700
 Subject: [PATCH] scsi: qla2xxx: Delete all sessions before unregister local
@@ -38,12 +38,13 @@ Reviewed-by: Himanshu Madhani <himanshu.madhani@oracle.com>
 Signed-off-by: Quinn Tran <qutran@marvell.com>
 Signed-off-by: Nilesh Javali <njavali@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_attr.c b/drivers/scsi/qla2xxx/qla_attr.c
-index 97cabd7e0014..33255968f03a 100644
+index 96aa024ef621..a5c790dfafdd 100644
 --- a/drivers/scsi/qla2xxx/qla_attr.c
 +++ b/drivers/scsi/qla2xxx/qla_attr.c
-@@ -3031,11 +3031,11 @@ qla24xx_vport_delete(struct fc_vport *fc_vport)
+@@ -2924,11 +2924,11 @@ qla24xx_vport_delete(struct fc_vport *fc_vport)
  	    test_bit(FCPORT_UPDATE_NEEDED, &vha->dpc_flags))
  		msleep(1000);
  

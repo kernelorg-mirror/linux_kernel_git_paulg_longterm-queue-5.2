@@ -1,4 +1,4 @@
-From aa83da7f47b26c9587bade6c4bc4736ffa308f0a Mon Sep 17 00:00:00 2001
+From acd803004e65ccc077469f6474bdae7677a508f8 Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Tue, 28 Apr 2020 01:15:41 +0200
 Subject: [PATCH] gfs2: More gfs2_find_jhead fixes
@@ -19,12 +19,13 @@ Fixes: f4686c26ecc3 ("gfs2: read journal in large chunks")
 Cc: stable@vger.kernel.org # v5.2+
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/lops.c b/fs/gfs2/lops.c
-index 5ea96757afc4..48b54ec1c793 100644
+index 4b39d229b200..d35db2f563bc 100644
 --- a/fs/gfs2/lops.c
 +++ b/fs/gfs2/lops.c
-@@ -263,7 +263,7 @@ static struct bio *gfs2_log_alloc_bio(struct gfs2_sbd *sdp, u64 blkno,
+@@ -264,7 +264,7 @@ static struct bio *gfs2_log_alloc_bio(struct gfs2_sbd *sdp, u64 blkno,
  	struct super_block *sb = sdp->sd_vfs;
  	struct bio *bio = bio_alloc(GFP_NOIO, BIO_MAX_PAGES);
  
@@ -33,7 +34,7 @@ index 5ea96757afc4..48b54ec1c793 100644
  	bio_set_dev(bio, sb->s_bdev);
  	bio->bi_end_io = end_io;
  	bio->bi_private = sdp;
-@@ -509,7 +509,7 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -504,7 +504,7 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  	unsigned int bsize = sdp->sd_sb.sb_bsize, off;
  	unsigned int bsize_shift = sdp->sd_sb.sb_bsize_shift;
  	unsigned int shift = PAGE_SHIFT - bsize_shift;
@@ -42,7 +43,7 @@ index 5ea96757afc4..48b54ec1c793 100644
  	struct gfs2_journal_extent *je;
  	int sz, ret = 0;
  	struct bio *bio = NULL;
-@@ -537,12 +537,17 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -532,12 +532,17 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  				off = 0;
  			}
  
@@ -64,7 +65,7 @@ index 5ea96757afc4..48b54ec1c793 100644
  				if (off) {
  					unsigned int blocks =
  						(PAGE_SIZE - off) >> bsize_shift;
-@@ -568,7 +573,7 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
+@@ -563,7 +568,7 @@ int gfs2_find_jhead(struct gfs2_jdesc *jd, struct gfs2_log_header_host *head,
  			off += bsize;
  			if (off == PAGE_SIZE)
  				page = NULL;

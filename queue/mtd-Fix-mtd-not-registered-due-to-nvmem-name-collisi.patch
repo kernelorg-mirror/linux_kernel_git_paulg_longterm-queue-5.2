@@ -1,4 +1,4 @@
-From 7b01b7239d0dc9832e0d0d23605c1ff047422a2c Mon Sep 17 00:00:00 2001
+From c6726c79aafa71dee14695399c8ca712eb8328ad Mon Sep 17 00:00:00 2001
 From: Ricardo Ribalda Delgado <ribalda@kernel.org>
 Date: Thu, 30 Apr 2020 15:17:21 +0200
 Subject: [PATCH] mtd: Fix mtd not registered due to nvmem name collision
@@ -35,12 +35,13 @@ Fixes: c4dfa25ab307 ("mtd: add support for reading MTD devices via the nvmem API
 Signed-off-by: Ricardo Ribalda Delgado <ribalda@kernel.org>
 Acked-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/mtdcore.c b/drivers/mtd/mtdcore.c
-index 2916674208b3..29d41003d6e0 100644
+index 453242d6cf56..ef4ebbf0428c 100644
 --- a/drivers/mtd/mtdcore.c
 +++ b/drivers/mtd/mtdcore.c
-@@ -555,7 +555,7 @@ static int mtd_nvmem_add(struct mtd_info *mtd)
+@@ -487,7 +487,7 @@ static int mtd_nvmem_add(struct mtd_info *mtd)
  
  	config.id = -1;
  	config.dev = &mtd->dev;

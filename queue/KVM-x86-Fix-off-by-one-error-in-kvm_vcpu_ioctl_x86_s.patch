@@ -1,4 +1,4 @@
-From c4e0e4ab4cf3ec2b3f0b628ead108d677644ebd9 Mon Sep 17 00:00:00 2001
+From 6789856668f9cf2d3415b3b45a7b3417c81ce51f Mon Sep 17 00:00:00 2001
 From: Jim Mattson <jmattson@google.com>
 Date: Mon, 11 May 2020 15:56:16 -0700
 Subject: [PATCH] KVM: x86: Fix off-by-one error in
@@ -17,12 +17,13 @@ Reviewed-by: Peter Shier <pshier@google.com>
 Message-Id: <20200511225616.19557-1-jmattson@google.com>
 Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index d11eba8b85c6..c17e6eb9ad43 100644
+index 5ad5060390e5..8d1550d31a5d 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -3759,7 +3759,7 @@ static int kvm_vcpu_ioctl_x86_setup_mce(struct kvm_vcpu *vcpu,
+@@ -3551,7 +3551,7 @@ static int kvm_vcpu_ioctl_x86_setup_mce(struct kvm_vcpu *vcpu,
  	unsigned bank_num = mcg_cap & 0xff, bank;
  
  	r = -EINVAL;

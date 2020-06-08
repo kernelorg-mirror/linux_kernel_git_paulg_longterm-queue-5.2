@@ -1,4 +1,4 @@
-From aad4742fbf0a560c25827adb58695a4497ffc204 Mon Sep 17 00:00:00 2001
+From d4629efe2124a8cafb1ef5f2104eace7ac42b282 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 26 Apr 2020 21:44:03 +0200
 Subject: [PATCH] iio: dac: vf610: Fix an error handling path in
@@ -12,12 +12,13 @@ Fixes: 1b983bf42fad ("iio: dac: vf610_dac: Add IIO DAC driver for Vybrid SoC")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/dac/vf610_dac.c b/drivers/iio/dac/vf610_dac.c
-index 71f8a5c471c4..7f1e9317c3f3 100644
+index 0ec4d2609ef9..364925d703db 100644
 --- a/drivers/iio/dac/vf610_dac.c
 +++ b/drivers/iio/dac/vf610_dac.c
-@@ -223,6 +223,7 @@ static int vf610_dac_probe(struct platform_device *pdev)
+@@ -225,6 +225,7 @@ static int vf610_dac_probe(struct platform_device *pdev)
  	return 0;
  
  error_iio_device_register:

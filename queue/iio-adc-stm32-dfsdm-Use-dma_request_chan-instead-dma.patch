@@ -1,4 +1,4 @@
-From a9ab624edd9186fbad734cfe5d606a6da3ca34db Mon Sep 17 00:00:00 2001
+From 29bc10fc36d23675d8809bd5bfed39aab11e3dec Mon Sep 17 00:00:00 2001
 From: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Date: Tue, 7 Jan 2020 13:45:32 +0200
 Subject: [PATCH] iio: adc: stm32-dfsdm: Use dma_request_chan() instead
@@ -16,12 +16,13 @@ Signed-off-by: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Acked-by: Olivier Moysan <olivier.moysan@st.com>
 Acked-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/stm32-dfsdm-adc.c b/drivers/iio/adc/stm32-dfsdm-adc.c
-index e493242c266e..74a2211bdff4 100644
+index 9016f40f4d60..e89ef4a21092 100644
 --- a/drivers/iio/adc/stm32-dfsdm-adc.c
 +++ b/drivers/iio/adc/stm32-dfsdm-adc.c
-@@ -1383,9 +1383,13 @@ static int stm32_dfsdm_dma_request(struct iio_dev *indio_dev)
+@@ -1305,9 +1305,13 @@ static int stm32_dfsdm_dma_request(struct iio_dev *indio_dev)
  {
  	struct stm32_dfsdm_adc *adc = iio_priv(indio_dev);
  
@@ -38,7 +39,7 @@ index e493242c266e..74a2211bdff4 100644
  
  	adc->rx_buf = dma_alloc_coherent(adc->dma_chan->device->dev,
  					 DFSDM_DMA_BUFFER_SIZE,
-@@ -1509,7 +1513,16 @@ static int stm32_dfsdm_adc_init(struct iio_dev *indio_dev)
+@@ -1432,7 +1436,16 @@ static int stm32_dfsdm_adc_init(struct iio_dev *indio_dev)
  	init_completion(&adc->completion);
  
  	/* Optionally request DMA */

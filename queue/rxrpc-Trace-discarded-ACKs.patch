@@ -1,4 +1,4 @@
-From d1f129470e6cb79b8b97fecd12689f6eb49e27fe Mon Sep 17 00:00:00 2001
+From 009559f4c8dd9b7004cf7a5a0d533e46db2ceebf Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Tue, 28 Apr 2020 22:06:54 +0100
 Subject: [PATCH] rxrpc: Trace discarded ACKs
@@ -9,12 +9,13 @@ Add a tracepoint to track received ACKs that are discarded due to being
 outside of the Tx window.
 
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/trace/events/rxrpc.h b/include/trace/events/rxrpc.h
-index ab75f261f04a..ba9efdc848f9 100644
+index a1832011660c..d62ae02900aa 100644
 --- a/include/trace/events/rxrpc.h
 +++ b/include/trace/events/rxrpc.h
-@@ -1541,6 +1541,41 @@ TRACE_EVENT(rxrpc_notify_socket,
+@@ -1544,6 +1544,41 @@ TRACE_EVENT(rxrpc_notify_socket,
  		      __entry->serial)
  	    );
  
@@ -57,10 +58,10 @@ index ab75f261f04a..ba9efdc848f9 100644
  
  /* This part must be outside protection */
 diff --git a/net/rxrpc/input.c b/net/rxrpc/input.c
-index e438bfd3fdf5..2f22f082a66c 100644
+index 5388ef607913..02af7e0cfcc8 100644
 --- a/net/rxrpc/input.c
 +++ b/net/rxrpc/input.c
-@@ -866,8 +866,12 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
+@@ -856,8 +856,12 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
  
  	/* Discard any out-of-order or duplicate ACKs (outside lock). */
  	if (before(first_soft_ack, call->ackr_first_seq) ||
@@ -74,7 +75,7 @@ index e438bfd3fdf5..2f22f082a66c 100644
  
  	buf.info.rxMTU = 0;
  	ioffset = offset + nr_acks + 3;
-@@ -879,8 +883,12 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
+@@ -869,8 +873,12 @@ static void rxrpc_input_ack(struct rxrpc_call *call, struct sk_buff *skb)
  
  	/* Discard any out-of-order or duplicate ACKs (inside lock). */
  	if (before(first_soft_ack, call->ackr_first_seq) ||

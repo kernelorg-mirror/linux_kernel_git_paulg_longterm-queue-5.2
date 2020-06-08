@@ -1,4 +1,4 @@
-From 51bb38cb78363fdad1f89e87357b7bc73e39ba88 Mon Sep 17 00:00:00 2001
+From b6e4f001bd3cf1cc14dff62da31c7d290b73b68b Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 7 Apr 2020 02:40:11 +0100
 Subject: [PATCH] csky: Fixup raw_copy_from_user()
@@ -105,12 +105,13 @@ TODO:
 
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/csky/include/asm/uaccess.h b/arch/csky/include/asm/uaccess.h
-index abefa125b93c..1633ffe5ae15 100644
+index eaa1c3403a42..60f8a4112588 100644
 --- a/arch/csky/include/asm/uaccess.h
 +++ b/arch/csky/include/asm/uaccess.h
-@@ -253,7 +253,7 @@ do {								\
+@@ -254,7 +254,7 @@ do {								\
  
  extern int __get_user_bad(void);
  
@@ -119,7 +120,7 @@ index abefa125b93c..1633ffe5ae15 100644
  do {							\
  	int w0, w1, w2, w3;				\
  	asm volatile(					\
-@@ -288,31 +288,34 @@ do {							\
+@@ -289,31 +289,34 @@ do {							\
  	"       subi    %0, 4           \n"		\
  	"       br      3b              \n"		\
  	"5:     cmpnei  %0, 0           \n"  /* 1B */   \
@@ -163,7 +164,7 @@ index abefa125b93c..1633ffe5ae15 100644
  do {							\
  	int tmp;					\
  	int nsave;					\
-@@ -355,22 +358,22 @@ do {							\
+@@ -356,22 +359,22 @@ do {							\
  	"       addi    %1,  1          \n"		\
  	"       subi    %0,  1          \n"		\
  	"       br      5b              \n"		\

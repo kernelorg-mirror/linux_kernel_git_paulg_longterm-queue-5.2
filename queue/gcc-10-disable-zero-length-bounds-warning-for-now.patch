@@ -1,4 +1,4 @@
-From 5c45de21a2223fe46cf9488c99a7fbcf01527670 Mon Sep 17 00:00:00 2001
+From 1afdb2c54ca425662a57587283d88b7fe5128b3e Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 14:30:29 -0700
 Subject: [PATCH] gcc-10: disable 'zero-length-bounds' warning for now
@@ -20,12 +20,13 @@ We'll hopefully be all done with our conversion to flexible arrays in
 the not too distant future, and we can then re-enable this warning.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index 1e94f4f15d92..68a781326dd7 100644
+index 5e45262a06ef..8987cd2a8338 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -877,6 +877,9 @@ KBUILD_CFLAGS += -Wno-pointer-sign
+@@ -846,6 +846,9 @@ KBUILD_CFLAGS += -Wno-pointer-sign
  # disable stringop warnings in gcc 8+
  KBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)
  

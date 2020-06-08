@@ -1,4 +1,4 @@
-From 50eaa652b54df1e2b48dc398d9e6114c9ed080eb Mon Sep 17 00:00:00 2001
+From 3ab29ac36d5146986e3a0c1618ea1b0bf91abbc7 Mon Sep 17 00:00:00 2001
 From: Dave Wysochanski <dwysocha@redhat.com>
 Date: Thu, 16 Apr 2020 06:06:08 -0400
 Subject: [PATCH] NFSv4: Fix fscache cookie aux_data to ensure change_attr is
@@ -23,12 +23,13 @@ from all relevant fields in the inode, including the change_attr.
 Fixes: 402cb8dda949 ("fscache: Attach the index key and aux data to the cookie")
 Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/fscache.c b/fs/nfs/fscache.c
-index f51718415606..a60df88efc40 100644
+index d0c629f97789..7d6721ec31d4 100644
 --- a/fs/nfs/fscache.c
 +++ b/fs/nfs/fscache.c
-@@ -225,6 +225,19 @@ void nfs_fscache_release_super_cookie(struct super_block *sb)
+@@ -227,6 +227,19 @@ void nfs_fscache_release_super_cookie(struct super_block *sb)
  	}
  }
  
@@ -48,7 +49,7 @@ index f51718415606..a60df88efc40 100644
  /*
   * Initialise the per-inode cache cookie pointer for an NFS inode.
   */
-@@ -238,14 +251,7 @@ void nfs_fscache_init_inode(struct inode *inode)
+@@ -240,14 +253,7 @@ void nfs_fscache_init_inode(struct inode *inode)
  	if (!(nfss->fscache && S_ISREG(inode->i_mode)))
  		return;
  
@@ -64,7 +65,7 @@ index f51718415606..a60df88efc40 100644
  
  	nfsi->fscache = fscache_acquire_cookie(NFS_SB(inode->i_sb)->fscache,
  					       &nfs_fscache_inode_object_def,
-@@ -265,11 +271,7 @@ void nfs_fscache_clear_inode(struct inode *inode)
+@@ -267,11 +273,7 @@ void nfs_fscache_clear_inode(struct inode *inode)
  
  	dfprintk(FSCACHE, "NFS: clear cookie (0x%p/0x%p)\n", nfsi, cookie);
  
@@ -77,7 +78,7 @@ index f51718415606..a60df88efc40 100644
  	fscache_relinquish_cookie(cookie, &auxdata, false);
  	nfsi->fscache = NULL;
  }
-@@ -309,11 +311,7 @@ void nfs_fscache_open_file(struct inode *inode, struct file *filp)
+@@ -311,11 +313,7 @@ void nfs_fscache_open_file(struct inode *inode, struct file *filp)
  	if (!fscache_cookie_valid(cookie))
  		return;
  

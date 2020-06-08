@@ -1,4 +1,4 @@
-From 7bb0c5338436dae953622470d52689265867f032 Mon Sep 17 00:00:00 2001
+From ee1aab903115ba653f29ce064edd294092771f95 Mon Sep 17 00:00:00 2001
 From: Lei Xue <carmark.dlut@gmail.com>
 Date: Thu, 7 May 2020 08:50:22 -0400
 Subject: [PATCH] cachefiles: Fix race between read_waiter and read_copier
@@ -99,9 +99,10 @@ CPU1
 Signed-off-by: Lei Xue <carmark.dlut@gmail.com>
 Signed-off-by: Dave Wysochanski <dwysocha@redhat.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cachefiles/rdwr.c b/fs/cachefiles/rdwr.c
-index d3d78176b23c..e7726f5f1241 100644
+index 44a3ce1e4ce4..ad057ed2b30b 100644
 --- a/fs/cachefiles/rdwr.c
 +++ b/fs/cachefiles/rdwr.c
 @@ -60,9 +60,9 @@ static int cachefiles_read_waiter(wait_queue_entry_t *wait, unsigned mode,

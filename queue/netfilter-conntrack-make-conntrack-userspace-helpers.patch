@@ -1,4 +1,4 @@
-From ee04805ff54a63ffd90bc6749ebfe73473734ddb Mon Sep 17 00:00:00 2001
+From 36ea7803cfa4f3e0435364a5561e33b804e818e4 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Sun, 24 May 2020 19:52:10 +0200
 Subject: [PATCH] netfilter: conntrack: make conntrack userspace helpers work
@@ -32,12 +32,13 @@ This goes for 3)."
 Fixes: 827318feb69cb ("netfilter: conntrack: remove helper hook again")
 Reviewed-by: Florian Westphal <fw@strlen.de>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index 1d57b95d3481..08e0c19f6b39 100644
+index 23159e9e270d..736c7c5ad26f 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
-@@ -2016,22 +2016,18 @@ static void nf_conntrack_attach(struct sk_buff *nskb, const struct sk_buff *skb)
+@@ -1881,22 +1881,18 @@ static void nf_conntrack_attach(struct sk_buff *nskb, const struct sk_buff *skb)
  	nf_conntrack_get(skb_nfct(nskb));
  }
  
@@ -62,7 +63,7 @@ index 1d57b95d3481..08e0c19f6b39 100644
  	l3num = nf_ct_l3num(ct);
  
  	dataoff = get_l4proto(skb, skb_network_offset(skb), l3num, &l4num);
-@@ -2088,6 +2084,76 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
+@@ -1953,6 +1949,76 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
  	return 0;
  }
  

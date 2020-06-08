@@ -1,4 +1,4 @@
-From 95f59bf88bb75281cc626e283ecefdd5d5641427 Mon Sep 17 00:00:00 2001
+From 5befe559074bad5e476fdc6efc21cf7c74d3f28f Mon Sep 17 00:00:00 2001
 From: Madhuparna Bhowmik <madhuparnabhowmik10@gmail.com>
 Date: Thu, 14 May 2020 19:41:15 +0530
 Subject: [PATCH] drivers: net: hamradio: Fix suspicious RCU usage warning in
@@ -18,12 +18,13 @@ Since rtnl lock is held, pass this cond in list_for_each_entry_rcu().
 Reported-by: syzbot+bb82cafc737c002d11ca@syzkaller.appspotmail.com
 Signed-off-by: Madhuparna Bhowmik <madhuparnabhowmik10@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hamradio/bpqether.c b/drivers/net/hamradio/bpqether.c
-index fbea6f232819..e2ad3c2e8df5 100644
+index fbec711ff514..1ad6085994b1 100644
 --- a/drivers/net/hamradio/bpqether.c
 +++ b/drivers/net/hamradio/bpqether.c
-@@ -127,7 +127,8 @@ static inline struct net_device *bpq_get_ax25_dev(struct net_device *dev)
+@@ -148,7 +148,8 @@ static inline struct net_device *bpq_get_ax25_dev(struct net_device *dev)
  {
  	struct bpqdev *bpq;
  

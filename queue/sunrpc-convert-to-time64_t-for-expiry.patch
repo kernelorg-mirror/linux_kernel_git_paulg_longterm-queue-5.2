@@ -1,4 +1,4 @@
-From 52879b464a6a85ff4070786e8a5c876233ac6f67 Mon Sep 17 00:00:00 2001
+From ad3232525f39a11357bafef91455764945d0eeda Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 11 Nov 2019 21:16:21 +0100
 Subject: [PATCH] sunrpc: convert to time64_t for expiry
@@ -16,12 +16,13 @@ range from 2038 to 2106.
 
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/sunrpc/gss_api.h b/include/linux/sunrpc/gss_api.h
-index bd691e08be3b..1cc6cefb1220 100644
+index 5ac5db4d295f..68c871924ebf 100644
 --- a/include/linux/sunrpc/gss_api.h
 +++ b/include/linux/sunrpc/gss_api.h
-@@ -48,7 +48,7 @@ int gss_import_sec_context(
+@@ -49,7 +49,7 @@ int gss_import_sec_context(
  		size_t			bufsize,
  		struct gss_api_mech	*mech,
  		struct gss_ctx		**ctx_id,
@@ -30,7 +31,7 @@ index bd691e08be3b..1cc6cefb1220 100644
  		gfp_t			gfp_mask);
  u32 gss_get_mic(
  		struct gss_ctx		*ctx_id,
-@@ -108,7 +108,7 @@ struct gss_api_ops {
+@@ -109,7 +109,7 @@ struct gss_api_ops {
  			const void		*input_token,
  			size_t			bufsize,
  			struct gss_ctx		*ctx_id,
@@ -254,10 +255,10 @@ index 14a0aff0cd84..6c1920eed771 100644
  		return GSS_S_CONTEXT_EXPIRED;
  
 diff --git a/net/sunrpc/auth_gss/gss_mech_switch.c b/net/sunrpc/auth_gss/gss_mech_switch.c
-index 30b7de6f3d76..d3685d4ed9e0 100644
+index 82060099a429..94fddce7f224 100644
 --- a/net/sunrpc/auth_gss/gss_mech_switch.c
 +++ b/net/sunrpc/auth_gss/gss_mech_switch.c
-@@ -376,7 +376,7 @@ int
+@@ -374,7 +374,7 @@ int
  gss_import_sec_context(const void *input_token, size_t bufsize,
  		       struct gss_api_mech	*mech,
  		       struct gss_ctx		**ctx_id,
@@ -267,10 +268,10 @@ index 30b7de6f3d76..d3685d4ed9e0 100644
  {
  	if (!(*ctx_id = kzalloc(sizeof(**ctx_id), gfp_mask)))
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index c62d1f10978b..0c3e22838ddf 100644
+index ed20fa8a6f70..a46e0da2e6a9 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -436,7 +436,7 @@ static int rsc_parse(struct cache_detail *cd,
+@@ -433,7 +433,7 @@ static int rsc_parse(struct cache_detail *cd,
  	int id;
  	int len, rv;
  	struct rsc rsci, *rscp = NULL;
@@ -279,7 +280,7 @@ index c62d1f10978b..0c3e22838ddf 100644
  	int status = -EINVAL;
  	struct gss_api_mech *gm = NULL;
  
-@@ -1221,7 +1221,7 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
+@@ -1218,7 +1218,7 @@ static int gss_proxy_save_rsc(struct cache_detail *cd,
  	static atomic64_t ctxhctr;
  	long long ctxh;
  	struct gss_api_mech *gm = NULL;

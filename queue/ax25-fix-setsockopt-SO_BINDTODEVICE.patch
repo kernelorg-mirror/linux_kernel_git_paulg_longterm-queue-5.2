@@ -1,4 +1,4 @@
-From 687775cec056b38a4c8f3291e0dd7a9145f7b667 Mon Sep 17 00:00:00 2001
+From 6b055fca802eb168144bb1ec80ab0c1185e000b8 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 19 May 2020 18:24:43 -0700
 Subject: [PATCH] ax25: fix setsockopt(SO_BINDTODEVICE)
@@ -48,9 +48,10 @@ Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ax25/af_ax25.c b/net/ax25/af_ax25.c
-index ff57ea89c27e..fd91cd34f25e 100644
+index bb222b882b67..e5a3dc28116d 100644
 --- a/net/ax25/af_ax25.c
 +++ b/net/ax25/af_ax25.c
 @@ -635,8 +635,10 @@ static int ax25_setsockopt(struct socket *sock, int level, int optname,

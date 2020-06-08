@@ -1,4 +1,4 @@
-From f9c6cea0b38518741c8dcf26ac056d26ee2fd61d Mon Sep 17 00:00:00 2001
+From 676739569d33726a9115e51e7ab8ec3f4d929bcd Mon Sep 17 00:00:00 2001
 From: Juliet Kim <julietk@linux.vnet.ibm.com>
 Date: Thu, 30 Apr 2020 13:22:11 -0500
 Subject: [PATCH] ibmvnic: Skip fatal error reset after passive init
@@ -24,12 +24,13 @@ initialized after client-driven CRQ initialization fails.
 
 Signed-off-by: Juliet Kim <julietk@linux.vnet.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 4bd33245bad6..3de549c6c693 100644
+index 60dc39035336..ff5d6548e1c0 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
-@@ -2189,7 +2189,8 @@ static void __ibmvnic_reset(struct work_struct *work)
+@@ -2080,7 +2080,8 @@ static void __ibmvnic_reset(struct work_struct *work)
  				rc = do_hard_reset(adapter, rwi, reset_state);
  				rtnl_unlock();
  			}

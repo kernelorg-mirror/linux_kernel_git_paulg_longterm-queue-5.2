@@ -1,4 +1,4 @@
-From a164b95ad6055c50612795882f35e0efda1f1390 Mon Sep 17 00:00:00 2001
+From e0a25f4a24e996e2e1e481c7f1b0aa31ec1f0797 Mon Sep 17 00:00:00 2001
 From: Phil Sutter <phil@nwl.cc>
 Date: Thu, 14 May 2020 13:31:21 +0200
 Subject: [PATCH] netfilter: ipset: Fix subcounter update skip
@@ -12,12 +12,13 @@ must be set, not unset.
 Fixes: 6e01781d1c80e ("netfilter: ipset: set match: add support to match the counters")
 Signed-off-by: Phil Sutter <phil@nwl.cc>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipset/ip_set_list_set.c b/net/netfilter/ipset/ip_set_list_set.c
-index cd747c0962fd..5a67f7966574 100644
+index 8ada318bf09d..eb9a8d97e65a 100644
 --- a/net/netfilter/ipset/ip_set_list_set.c
 +++ b/net/netfilter/ipset/ip_set_list_set.c
-@@ -59,7 +59,7 @@ list_set_ktest(struct ip_set *set, const struct sk_buff *skb,
+@@ -60,7 +60,7 @@ list_set_ktest(struct ip_set *set, const struct sk_buff *skb,
  	/* Don't lookup sub-counters at all */
  	opt->cmdflags &= ~IPSET_FLAG_MATCH_COUNTERS;
  	if (opt->cmdflags & IPSET_FLAG_SKIP_SUBCOUNTER_UPDATE)

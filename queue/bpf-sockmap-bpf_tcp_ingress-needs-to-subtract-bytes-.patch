@@ -1,4 +1,4 @@
-From 81aabbb9fb7b4b1efd073b62f0505d3adad442f3 Mon Sep 17 00:00:00 2001
+From efb7f1b3152d3945bec87863e644b7f521c6ce45 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Mon, 4 May 2020 10:21:44 -0700
 Subject: [PATCH] bpf, sockmap: bpf_tcp_ingress needs to subtract bytes from
@@ -44,9 +44,10 @@ Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Reviewed-by: Jakub Sitnicki <jakub@cloudflare.com>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/158861290407.14306.5327773422227552482.stgit@john-Precision-5820-Tower
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skmsg.h b/include/linux/skmsg.h
-index 8a709f63c5e5..ad31c9fb7158 100644
+index 1edbb3a20748..4de5905fa5e5 100644
 --- a/include/linux/skmsg.h
 +++ b/include/linux/skmsg.h
 @@ -187,6 +187,7 @@ static inline void sk_msg_xfer(struct sk_msg *dst, struct sk_msg *src,
@@ -58,10 +59,10 @@ index 8a709f63c5e5..ad31c9fb7158 100644
  	src->sg.data[which].offset += size;
  }
 diff --git a/net/ipv4/tcp_bpf.c b/net/ipv4/tcp_bpf.c
-index ff96466ea6da..629aaa9a1eb9 100644
+index d85176d1e193..69b025408390 100644
 --- a/net/ipv4/tcp_bpf.c
 +++ b/net/ipv4/tcp_bpf.c
-@@ -125,7 +125,6 @@ static int bpf_tcp_ingress(struct sock *sk, struct sk_psock *psock,
+@@ -203,7 +203,6 @@ static int bpf_tcp_ingress(struct sock *sk, struct sk_psock *psock,
  
  	if (!ret) {
  		msg->sg.start = i;

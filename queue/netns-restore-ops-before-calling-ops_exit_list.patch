@@ -1,4 +1,4 @@
-From b272a0ad730103e84fb735fd0a8cc050cdf7f77c Mon Sep 17 00:00:00 2001
+From 413f683097a3d09c484b1ab0725e692c170e9009 Mon Sep 17 00:00:00 2001
 From: Li RongQing <lirongqing@baidu.com>
 Date: Thu, 20 Jun 2019 19:24:40 +0800
 Subject: [PATCH] netns: restore ops before calling ops_exit_list
@@ -12,9 +12,10 @@ Fixes: d7d99872c144 ("netns: add pre_exit method to struct pernet_operations")
 Signed-off-by: Li RongQing <lirongqing@baidu.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/net_namespace.c b/net/core/net_namespace.c
-index 89dc99a28978..198ce503ae73 100644
+index 89ab4180b599..e31ab1f9c91d 100644
 --- a/net/core/net_namespace.c
 +++ b/net/core/net_namespace.c
 @@ -345,7 +345,7 @@ static __net_init int setup_net(struct net *net, struct user_namespace *user_ns)

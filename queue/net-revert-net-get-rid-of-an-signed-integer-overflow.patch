@@ -1,4 +1,4 @@
-From a6211caa634da39d861a47437ffcda8b38ef421b Mon Sep 17 00:00:00 2001
+From 451fb6fcaef7ca0c4a6891bae3be74806f550116 Mon Sep 17 00:00:00 2001
 From: Yuqi Jin <jinyuqi@huawei.com>
 Date: Sat, 16 May 2020 11:46:49 +0800
 Subject: [PATCH] net: revert "net: get rid of an signed integer overflow in
@@ -31,12 +31,13 @@ Cc: Jiong Wang <jiongwang@huawei.com>
 Signed-off-by: Yuqi Jin <jinyuqi@huawei.com>
 Signed-off-by: Shaokun Zhang <zhangshaokun@hisilicon.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/route.c b/net/ipv4/route.c
-index fa829f31a3f5..b73f540fa19b 100644
+index 32f306fe96cb..e656a82e7691 100644
 --- a/net/ipv4/route.c
 +++ b/net/ipv4/route.c
-@@ -491,18 +491,16 @@ u32 ip_idents_reserve(u32 hash, int segs)
+@@ -489,18 +489,16 @@ u32 ip_idents_reserve(u32 hash, int segs)
  	atomic_t *p_id = ip_idents + hash % IP_IDENTS_SZ;
  	u32 old = READ_ONCE(*p_tstamp);
  	u32 now = (u32)jiffies;

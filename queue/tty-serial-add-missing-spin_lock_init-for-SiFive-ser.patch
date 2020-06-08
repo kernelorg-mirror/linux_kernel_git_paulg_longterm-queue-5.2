@@ -1,4 +1,4 @@
-From 17b4efdf4e4867079012a48ca10d965fe9d68822 Mon Sep 17 00:00:00 2001
+From 4a69d9abacafb90cdf8671e1f19c083147b23265 Mon Sep 17 00:00:00 2001
 From: Sagar Shrikant Kadam <sagar.kadam@sifive.com>
 Date: Sat, 9 May 2020 03:24:12 -0700
 Subject: [PATCH] tty: serial: add missing spin_lock_init for SiFive serial
@@ -23,12 +23,13 @@ Acked-by: Palmer Dabbelt <palmerdabbelt@google.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1589019852-21505-2-git-send-email-sagar.kadam@sifive.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/sifive.c b/drivers/tty/serial/sifive.c
-index 13eadcb8aec4..0b5110dad051 100644
+index be4687814353..3d56fb06c96d 100644
 --- a/drivers/tty/serial/sifive.c
 +++ b/drivers/tty/serial/sifive.c
-@@ -883,6 +883,7 @@ console_initcall(sifive_console_init);
+@@ -840,6 +840,7 @@ console_initcall(sifive_console_init);
  
  static void __ssp_add_console_port(struct sifive_serial_port *ssp)
  {

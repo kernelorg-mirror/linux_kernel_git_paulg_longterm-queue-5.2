@@ -1,4 +1,4 @@
-From 6988f31d558aa8c744464a7f6d91d34ada48ad12 Mon Sep 17 00:00:00 2001
+From df397c2045f73ab8cecf30b5e4855faf717fbb7d Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Wed, 27 May 2020 22:20:47 -0700
 Subject: [PATCH] mm: remove VM_BUG_ON(PageSlab()) from page_mapcount()
@@ -52,12 +52,13 @@ Link: http://lkml.kernel.org/r/159032779896.957378.7852761411265662220.stgit@buz
 Link: https://lore.kernel.org/lkml/557710E1.6060103@suse.cz/
 Link: https://lore.kernel.org/linux-mm/158937872515.474360.5066096871639561424.stgit@buzz/T/ (v1)
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/mm.h b/include/linux/mm.h
-index 5a323422d783..f3fe7371855c 100644
+index ae628a032f77..de012edc3b74 100644
 --- a/include/linux/mm.h
 +++ b/include/linux/mm.h
-@@ -782,6 +782,11 @@ static inline void *kvcalloc(size_t n, size_t size, gfp_t flags)
+@@ -678,6 +678,11 @@ static inline void *kvcalloc(size_t n, size_t size, gfp_t flags)
  
  extern void kvfree(const void *addr);
  
@@ -69,7 +70,7 @@ index 5a323422d783..f3fe7371855c 100644
  static inline int compound_mapcount(struct page *page)
  {
  	VM_BUG_ON_PAGE(!PageCompound(page), page);
-@@ -801,10 +806,16 @@ static inline void page_mapcount_reset(struct page *page)
+@@ -697,10 +702,16 @@ static inline void page_mapcount_reset(struct page *page)
  
  int __page_mapcount(struct page *page);
  

@@ -1,4 +1,4 @@
-From 538f67407e2c0e5ed2a46e7d7ffa52f2e30c7ef8 Mon Sep 17 00:00:00 2001
+From 774dd6dc00c3bd57b694412779043409a6cf0c25 Mon Sep 17 00:00:00 2001
 From: Daniel Playfair Cal <daniel.playfair.cal@gmail.com>
 Date: Sat, 25 Apr 2020 20:58:17 +1000
 Subject: [PATCH] HID: i2c-hid: reset Synaptics SYNA2393 on resume
@@ -15,12 +15,13 @@ discussion: https://www.spinics.net/lists/linux-input/msg59530.html
 
 Signed-off-by: Daniel Playfair Cal <daniel.playfair.cal@gmail.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 6eb25b9e8575..7354fa79cb67 100644
+index 8f1363cb7100..3d224d24a4a7 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -1099,6 +1099,9 @@
+@@ -1086,6 +1086,9 @@
  #define USB_DEVICE_ID_SYMBOL_SCANNER_2	0x1300
  #define USB_DEVICE_ID_SYMBOL_SCANNER_3	0x1200
  
@@ -31,10 +32,10 @@ index 6eb25b9e8575..7354fa79cb67 100644
  #define USB_DEVICE_ID_SYNAPTICS_TP	0x0001
  #define USB_DEVICE_ID_SYNAPTICS_INT_TP	0x0002
 diff --git a/drivers/hid/i2c-hid/i2c-hid-core.c b/drivers/hid/i2c-hid/i2c-hid-core.c
-index 009000c5d55c..294c84e136d7 100644
+index 7a0f89aaf81b..9ebb0881f7d6 100644
 --- a/drivers/hid/i2c-hid/i2c-hid-core.c
 +++ b/drivers/hid/i2c-hid/i2c-hid-core.c
-@@ -177,6 +177,8 @@ static const struct i2c_hid_quirks {
+@@ -191,6 +191,8 @@ static const struct i2c_hid_quirks {
  		 I2C_HID_QUIRK_BOGUS_IRQ },
  	{ USB_VENDOR_ID_ALPS_JP, HID_ANY_ID,
  		 I2C_HID_QUIRK_RESET_ON_RESUME },

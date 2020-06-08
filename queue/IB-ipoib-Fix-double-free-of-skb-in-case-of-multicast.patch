@@ -1,4 +1,4 @@
-From 1acba6a817852d4aa7916d5c4f2c82f702ee9224 Mon Sep 17 00:00:00 2001
+From 99899fe3c4588b181fe9a700b52a221662acc3a6 Mon Sep 17 00:00:00 2001
 From: Valentine Fatiev <valentinef@mellanox.com>
 Date: Wed, 27 May 2020 16:47:05 +0300
 Subject: [PATCH] IB/ipoib: Fix double free of skb in case of multicast traffic
@@ -91,9 +91,10 @@ Signed-off-by: Alaa Hleihel <alaa@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Acked-by: Doug Ledford <dledford@redhat.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib.h b/drivers/infiniband/ulp/ipoib/ipoib.h
-index e188a95984b5..9a3379c49541 100644
+index 2aa3457a30ce..0e5f27caf2b2 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib.h
 +++ b/drivers/infiniband/ulp/ipoib/ipoib.h
 @@ -377,8 +377,12 @@ struct ipoib_dev_priv {
@@ -110,7 +111,7 @@ index e188a95984b5..9a3379c49541 100644
  	struct ib_ud_wr      tx_wr;
  	struct ib_wc	     send_wc[MAX_SEND_CQE];
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib_cm.c b/drivers/infiniband/ulp/ipoib/ipoib_cm.c
-index c59e00a0881f..9bf0fa30df28 100644
+index aa9dcfc36cd3..196f1e6b5396 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib_cm.c
 +++ b/drivers/infiniband/ulp/ipoib/ipoib_cm.c
 @@ -756,7 +756,8 @@ void ipoib_cm_send(struct net_device *dev, struct sk_buff *skb, struct ipoib_cm_
@@ -146,7 +147,7 @@ index c59e00a0881f..9bf0fa30df28 100644
  		     test_bit(IPOIB_FLAG_ADMIN_UP, &priv->flags)))
  		netif_wake_queue(dev);
  
-@@ -1232,8 +1234,9 @@ static void ipoib_cm_tx_destroy(struct ipoib_cm_tx *p)
+@@ -1233,8 +1235,9 @@ static void ipoib_cm_tx_destroy(struct ipoib_cm_tx *p)
  		dev_kfree_skb_any(tx_req->skb);
  		netif_tx_lock_bh(p->dev);
  		++p->tx_tail;
@@ -159,10 +160,10 @@ index c59e00a0881f..9bf0fa30df28 100644
  		    test_bit(IPOIB_FLAG_ADMIN_UP, &priv->flags))
  			netif_wake_queue(p->dev);
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib_ib.c b/drivers/infiniband/ulp/ipoib/ipoib_ib.c
-index c332b4761816..da3c5315bbb5 100644
+index 78fa777c87b1..aec931973fd8 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib_ib.c
 +++ b/drivers/infiniband/ulp/ipoib/ipoib_ib.c
-@@ -407,9 +407,11 @@ static void ipoib_ib_handle_tx_wc(struct net_device *dev, struct ib_wc *wc)
+@@ -406,9 +406,11 @@ static void ipoib_ib_handle_tx_wc(struct net_device *dev, struct ib_wc *wc)
  	dev_kfree_skb_any(tx_req->skb);
  
  	++priv->tx_tail;
@@ -175,7 +176,7 @@ index c332b4761816..da3c5315bbb5 100644
  		     test_bit(IPOIB_FLAG_ADMIN_UP, &priv->flags)))
  		netif_wake_queue(dev);
  
-@@ -634,7 +636,8 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
+@@ -633,7 +635,8 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
  	else
  		priv->tx_wr.wr.send_flags &= ~IB_SEND_IP_CSUM;
  	/* increase the tx_head after send success, but use it for queue state */
@@ -185,7 +186,7 @@ index c332b4761816..da3c5315bbb5 100644
  		ipoib_dbg(priv, "TX ring full, stopping kernel net queue\n");
  		netif_stop_queue(dev);
  	}
-@@ -662,6 +665,7 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
+@@ -661,6 +664,7 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
  
  		rc = priv->tx_head;
  		++priv->tx_head;
@@ -193,7 +194,7 @@ index c332b4761816..da3c5315bbb5 100644
  	}
  	return rc;
  }
-@@ -807,6 +811,7 @@ int ipoib_ib_dev_stop_default(struct net_device *dev)
+@@ -806,6 +810,7 @@ int ipoib_ib_dev_stop_default(struct net_device *dev)
  				ipoib_dma_unmap_tx(priv, tx_req);
  				dev_kfree_skb_any(tx_req->skb);
  				++priv->tx_tail;
@@ -202,10 +203,10 @@ index c332b4761816..da3c5315bbb5 100644
  
  			for (i = 0; i < ipoib_recvq_size; ++i) {
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib_main.c b/drivers/infiniband/ulp/ipoib/ipoib_main.c
-index 81b8227214f1..ceec24d45185 100644
+index ac0583ff280d..4fd095fd63b6 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib_main.c
 +++ b/drivers/infiniband/ulp/ipoib/ipoib_main.c
-@@ -1184,9 +1184,11 @@ static void ipoib_timeout(struct net_device *dev, unsigned int txqueue)
+@@ -1188,9 +1188,11 @@ static void ipoib_timeout(struct net_device *dev)
  
  	ipoib_warn(priv, "transmit timeout: latency %d msecs\n",
  		   jiffies_to_msecs(jiffies - dev_trans_start(dev)));
@@ -220,7 +221,7 @@ index 81b8227214f1..ceec24d45185 100644
  	/* XXX reset QP, etc. */
  }
  
-@@ -1701,7 +1703,7 @@ static int ipoib_dev_init_default(struct net_device *dev)
+@@ -1705,7 +1707,7 @@ static int ipoib_dev_init_default(struct net_device *dev)
  		goto out_rx_ring_cleanup;
  	}
  

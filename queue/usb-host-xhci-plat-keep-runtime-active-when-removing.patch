@@ -1,4 +1,4 @@
-From 1449cb2c2253d37d998c3714aa9b95416d16d379 Mon Sep 17 00:00:00 2001
+From cd86855c86f8b5450270be62c0d0978a81e3dac4 Mon Sep 17 00:00:00 2001
 From: Li Jun <jun.li@nxp.com>
 Date: Thu, 14 May 2020 14:04:32 +0300
 Subject: [PATCH] usb: host: xhci-plat: keep runtime active when removing host
@@ -106,12 +106,13 @@ Signed-off-by: Li Jun <jun.li@nxp.com>
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200514110432.25564-3-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-plat.c b/drivers/usb/host/xhci-plat.c
-index 1d4f6f85f0fe..ea460b9682d5 100644
+index 20631e780c3e..19c5eee20eb4 100644
 --- a/drivers/usb/host/xhci-plat.c
 +++ b/drivers/usb/host/xhci-plat.c
-@@ -362,6 +362,7 @@ static int xhci_plat_remove(struct platform_device *dev)
+@@ -368,6 +368,7 @@ static int xhci_plat_remove(struct platform_device *dev)
  	struct clk *reg_clk = xhci->reg_clk;
  	struct usb_hcd *shared_hcd = xhci->shared_hcd;
  
@@ -119,7 +120,7 @@ index 1d4f6f85f0fe..ea460b9682d5 100644
  	xhci->xhc_state |= XHCI_STATE_REMOVING;
  
  	usb_remove_hcd(shared_hcd);
-@@ -375,8 +376,9 @@ static int xhci_plat_remove(struct platform_device *dev)
+@@ -381,8 +382,9 @@ static int xhci_plat_remove(struct platform_device *dev)
  	clk_disable_unprepare(reg_clk);
  	usb_put_hcd(hcd);
  

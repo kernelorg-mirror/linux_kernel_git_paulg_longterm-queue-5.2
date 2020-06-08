@@ -1,4 +1,4 @@
-From e7513c5786f8b33f0c107b3759e433bc6cbb2efa Mon Sep 17 00:00:00 2001
+From 38e55caa649b39d1d0ab6ba41ef6db3e04e9d8d5 Mon Sep 17 00:00:00 2001
 From: Brent Lu <brent.lu@intel.com>
 Date: Mon, 18 May 2020 12:30:38 +0800
 Subject: [PATCH] ALSA: pcm: fix incorrect hw_base increase
@@ -60,12 +60,13 @@ Reviewed-by: Jaroslav Kysela <perex@perex.cz>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1589776238-23877-1-git-send-email-brent.lu@intel.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/pcm_lib.c b/sound/core/pcm_lib.c
-index 872a852de75c..d531e1bc2b81 100644
+index 2236b5e0c1f2..1662573a4030 100644
 --- a/sound/core/pcm_lib.c
 +++ b/sound/core/pcm_lib.c
-@@ -433,6 +433,7 @@ static int snd_pcm_update_hw_ptr0(struct snd_pcm_substream *substream,
+@@ -423,6 +423,7 @@ static int snd_pcm_update_hw_ptr0(struct snd_pcm_substream *substream,
  
   no_delta_check:
  	if (runtime->status->hw_ptr == new_hw_ptr) {

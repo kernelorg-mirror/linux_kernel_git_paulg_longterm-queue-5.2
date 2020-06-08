@@ -1,4 +1,4 @@
-From b8056e8434b037fdab08158fea99ed7bc8ef3a74 Mon Sep 17 00:00:00 2001
+From 281052abda2a9ab63a6cea08f4984a0a51e3d8e0 Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Mon, 25 May 2020 17:41:17 -0400
 Subject: [PATCH] bnxt_en: Fix accumulation of bp->net_stats_prev.
@@ -20,12 +20,13 @@ Reported-by: Vijayendra Suman <vijayendra.suman@oracle.com>
 Fixes: b8875ca356f1 ("bnxt_en: Save ring statistics before reset.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index d1a83716d934..abb203c019ce 100644
+index 158bb7977a54..54d76a143d13 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -9310,7 +9310,7 @@ static void __bnxt_close_nic(struct bnxt *bp, bool irq_re_init,
+@@ -8741,7 +8741,7 @@ static void __bnxt_close_nic(struct bnxt *bp, bool irq_re_init,
  	bnxt_free_skbs(bp);
  
  	/* Save ring stats before shutdown */

@@ -1,4 +1,4 @@
-From c27a204383616efba5a4194075e90819961ff66a Mon Sep 17 00:00:00 2001
+From d74e71669505a737ea87557141eec88398c88df8 Mon Sep 17 00:00:00 2001
 From: Marc Payne <marc.payne@mdpsys.co.uk>
 Date: Tue, 19 May 2020 19:01:46 +0100
 Subject: [PATCH] r8152: support additional Microsoft Surface Ethernet Adapter
@@ -15,12 +15,13 @@ issue which this device will cause (personally confirmed).
 
 Signed-off-by: Marc Payne <marc.payne@mdpsys.co.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/cdc_ether.c b/drivers/net/usb/cdc_ether.c
-index 0cdb2ce47645..a657943c9f01 100644
+index fe630438f67b..9bb37ac99a10 100644
 --- a/drivers/net/usb/cdc_ether.c
 +++ b/drivers/net/usb/cdc_ether.c
-@@ -815,14 +815,21 @@ static const struct usb_device_id	products[] = {
+@@ -808,14 +808,21 @@ static const struct usb_device_id	products[] = {
  	.driver_info = 0,
  },
  
@@ -45,10 +46,10 @@ index 0cdb2ce47645..a657943c9f01 100644
  	USB_DEVICE_AND_INTERFACE_INFO(TPLINK_VENDOR_ID, 0x0601, USB_CLASS_COMM,
  			USB_CDC_SUBCLASS_ETHERNET, USB_CDC_PROTO_NONE),
 diff --git a/drivers/net/usb/r8152.c b/drivers/net/usb/r8152.c
-index 8f8d9883d363..c8c873a613b6 100644
+index edc78922f8c9..dfa187ec355d 100644
 --- a/drivers/net/usb/r8152.c
 +++ b/drivers/net/usb/r8152.c
-@@ -6880,6 +6880,7 @@ static const struct usb_device_id rtl8152_table[] = {
+@@ -5435,6 +5435,7 @@ static const struct usb_device_id rtl8152_table[] = {
  	{REALTEK_USB_DEVICE(VENDOR_ID_REALTEK, 0x8153)},
  	{REALTEK_USB_DEVICE(VENDOR_ID_MICROSOFT, 0x07ab)},
  	{REALTEK_USB_DEVICE(VENDOR_ID_MICROSOFT, 0x07c6)},

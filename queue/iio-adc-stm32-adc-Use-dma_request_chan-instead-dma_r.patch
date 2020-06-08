@@ -1,4 +1,4 @@
-From 735404b846dffcb320264f62b76e6f70012214dd Mon Sep 17 00:00:00 2001
+From f923b3c66ef1fc565736011a588d5e62fb7263f5 Mon Sep 17 00:00:00 2001
 From: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Date: Wed, 8 Jan 2020 10:08:01 +0200
 Subject: [PATCH] iio: adc: stm32-adc: Use dma_request_chan() instead
@@ -15,12 +15,13 @@ probing against DMA.
 Signed-off-by: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Acked-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/adc/stm32-adc.c b/drivers/iio/adc/stm32-adc.c
-index 5f05bf9f16ea..80c3f963527b 100644
+index 8be0b683f8b8..0390a578a2a9 100644
 --- a/drivers/iio/adc/stm32-adc.c
 +++ b/drivers/iio/adc/stm32-adc.c
-@@ -1796,9 +1796,21 @@ static int stm32_adc_dma_request(struct iio_dev *indio_dev)
+@@ -1763,9 +1763,21 @@ static int stm32_adc_dma_request(struct iio_dev *indio_dev)
  	struct dma_slave_config config;
  	int ret;
  

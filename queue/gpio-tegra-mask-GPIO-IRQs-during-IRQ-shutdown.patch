@@ -1,4 +1,4 @@
-From 0cf253eed5d2bdf7bb3152457b38f39b012955f7 Mon Sep 17 00:00:00 2001
+From 4c151dfb51799603e34be30f139e3dbb3cb546b2 Mon Sep 17 00:00:00 2001
 From: Stephen Warren <swarren@nvidia.com>
 Date: Mon, 27 Apr 2020 17:26:05 -0600
 Subject: [PATCH] gpio: tegra: mask GPIO IRQs during IRQ shutdown
@@ -15,12 +15,13 @@ explicitly itself.
 Signed-off-by: Stephen Warren <swarren@nvidia.com>
 Link: https://lore.kernel.org/r/20200427232605.11608-1-swarren@wwwdotorg.org
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpio-tegra.c b/drivers/gpio/gpio-tegra.c
-index acb99eff9939..86568154cdb3 100644
+index f57bfc07ae22..9985e8bb4624 100644
 --- a/drivers/gpio/gpio-tegra.c
 +++ b/drivers/gpio/gpio-tegra.c
-@@ -368,6 +368,7 @@ static void tegra_gpio_irq_shutdown(struct irq_data *d)
+@@ -365,6 +365,7 @@ static void tegra_gpio_irq_shutdown(struct irq_data *d)
  	struct tegra_gpio_info *tgi = bank->tgi;
  	unsigned int gpio = d->hwirq;
  

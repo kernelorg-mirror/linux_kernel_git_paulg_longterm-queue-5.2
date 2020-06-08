@@ -1,4 +1,4 @@
-From 01c3259818a11f3cc3cd767adbae6b45849c03c1 Mon Sep 17 00:00:00 2001
+From 55291e9bb6cf2cd6e5dbbe1788c0ca79b2d63185 Mon Sep 17 00:00:00 2001
 From: "Michael S. Tsirkin" <mst@redhat.com>
 Date: Thu, 7 May 2020 03:25:56 -0400
 Subject: [PATCH] virtio_net: fix lockdep warning on 32 bit
@@ -32,12 +32,13 @@ Reported-by: Thomas Gleixner <tglx@linutronix.de>
 Suggested-by: Eric Dumazet <eric.dumazet@gmail.com>
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/virtio_net.c b/drivers/net/virtio_net.c
-index 11f722460513..ce07f52d89e7 100644
+index 0d4115c9e20b..384883cdbd25 100644
 --- a/drivers/net/virtio_net.c
 +++ b/drivers/net/virtio_net.c
-@@ -1243,9 +1243,11 @@ static bool try_fill_recv(struct virtnet_info *vi, struct receive_queue *rq,
+@@ -1231,9 +1231,11 @@ static bool try_fill_recv(struct virtnet_info *vi, struct receive_queue *rq,
  			break;
  	} while (rq->vq->num_free);
  	if (virtqueue_kick_prepare(rq->vq) && virtqueue_notify(rq->vq)) {

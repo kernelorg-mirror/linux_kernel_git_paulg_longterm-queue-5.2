@@ -1,4 +1,4 @@
-From a4ae32c71fe90794127b32d26d7ad795813b502e Mon Sep 17 00:00:00 2001
+From 312c6c1f298b69004cde0fdb086af6b8a0865a45 Mon Sep 17 00:00:00 2001
 From: "Eric W. Biederman" <ebiederm@xmission.com>
 Date: Mon, 25 May 2020 12:56:15 -0500
 Subject: [PATCH] exec: Always set cap_ambient in cap_bprm_set_creds
@@ -28,9 +28,10 @@ Cc: stable@vger.kernel.org
 Cc: Andy Lutomirski <luto@kernel.org>
 Fixes: 58319057b784 ("capabilities: ambient capabilities")
 Signed-off-by: "Eric W. Biederman" <ebiederm@xmission.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/commoncap.c b/security/commoncap.c
-index f4ee0ae106b2..0ca31c8bc0b1 100644
+index c0b9664ee49e..06a7f6abe321 100644
 --- a/security/commoncap.c
 +++ b/security/commoncap.c
 @@ -812,6 +812,7 @@ int cap_bprm_set_creds(struct linux_binprm *bprm)

@@ -1,4 +1,4 @@
-From c6aab66a728b6518772c74bd9dff66e1a1c652fd Mon Sep 17 00:00:00 2001
+From ff1d86e4a8ff9a933b6f92bff0a492d839bc83a6 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Wed, 6 May 2020 23:29:12 +0900
 Subject: [PATCH] perf probe: Accept the instance number of kretprobe event
@@ -44,12 +44,13 @@ Cc: stable@vger.kernel.org
 Bugzilla: https://bugzilla.kernel.org/show_bug.cgi?id=207587
 Link: http://lore.kernel.org/lkml/158877535215.26469.1113127926699134067.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-event.c b/tools/perf/util/probe-event.c
-index eea132f512b0..c6bcf5709564 100644
+index 2ebf8673f8e9..fe2b9482d73a 100644
 --- a/tools/perf/util/probe-event.c
 +++ b/tools/perf/util/probe-event.c
-@@ -1765,8 +1765,7 @@ int parse_probe_trace_command(const char *cmd, struct probe_trace_event *tev)
+@@ -1745,8 +1745,7 @@ int parse_probe_trace_command(const char *cmd, struct probe_trace_event *tev)
  	fmt1_str = strtok_r(argv0_str, ":", &fmt);
  	fmt2_str = strtok_r(NULL, "/", &fmt);
  	fmt3_str = strtok_r(NULL, " \t", &fmt);

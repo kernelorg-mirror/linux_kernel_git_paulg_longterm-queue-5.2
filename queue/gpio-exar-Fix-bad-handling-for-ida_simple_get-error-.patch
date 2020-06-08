@@ -1,4 +1,4 @@
-From 333830aa149a87cabeb5d30fbcf12eecc8040d2c Mon Sep 17 00:00:00 2001
+From c2f2ae422c62838565895d5825915f9cd9e4edb2 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 29 Apr 2020 15:56:54 +0200
 Subject: [PATCH] gpio: exar: Fix bad handling for ida_simple_get error path
@@ -18,12 +18,13 @@ Fixes: 7ecced0934e5 ("gpio: exar: add a check for the return value of ida_simple
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 Signed-off-by: Bartosz Golaszewski <bgolaszewski@baylibre.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpio/gpio-exar.c b/drivers/gpio/gpio-exar.c
-index da1ef0b1c291..b1accfba017d 100644
+index fae327d5b06e..6890d32d9f25 100644
 --- a/drivers/gpio/gpio-exar.c
 +++ b/drivers/gpio/gpio-exar.c
-@@ -148,8 +148,10 @@ static int gpio_exar_probe(struct platform_device *pdev)
+@@ -145,8 +145,10 @@ static int gpio_exar_probe(struct platform_device *pdev)
  	mutex_init(&exar_gpio->lock);
  
  	index = ida_simple_get(&ida_index, 0, 0, GFP_KERNEL);
@@ -36,7 +37,7 @@ index da1ef0b1c291..b1accfba017d 100644
  
  	sprintf(exar_gpio->name, "exar_gpio%d", index);
  	exar_gpio->gpio_chip.label = exar_gpio->name;
-@@ -176,6 +178,7 @@ static int gpio_exar_probe(struct platform_device *pdev)
+@@ -173,6 +175,7 @@ static int gpio_exar_probe(struct platform_device *pdev)
  
  err_destroy:
  	ida_simple_remove(&ida_index, index);

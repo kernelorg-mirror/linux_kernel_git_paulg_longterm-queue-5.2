@@ -1,4 +1,4 @@
-From 9e4636545933131de15e1ecd06733538ae939b2f Mon Sep 17 00:00:00 2001
+From bc8a72ad83a523170d8d66796b9050d6b8bca274 Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 26 May 2020 18:39:49 -0400
 Subject: [PATCH] copy_xstate_to_kernel(): don't leave parts of destination
@@ -12,12 +12,13 @@ Cc: stable@kernel.org
 Tested-by: Alexander Potapenko <glider@google.com>
 Acked-by: Borislav Petkov <bp@suse.de>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/fpu/xstate.c b/arch/x86/kernel/fpu/xstate.c
-index 32b153d38748..6a54e83d5589 100644
+index 3c36dd1784db..68bf07f6dffe 100644
 --- a/arch/x86/kernel/fpu/xstate.c
 +++ b/arch/x86/kernel/fpu/xstate.c
-@@ -957,18 +957,31 @@ static inline bool xfeatures_mxcsr_quirk(u64 xfeatures)
+@@ -959,18 +959,31 @@ static inline bool xfeatures_mxcsr_quirk(u64 xfeatures)
  	return true;
  }
  
@@ -59,7 +60,7 @@ index 32b153d38748..6a54e83d5589 100644
  	}
  }
  
-@@ -981,8 +994,9 @@ __copy_xstate_to_kernel(void *kbuf, const void *data,
+@@ -983,8 +996,9 @@ __copy_xstate_to_kernel(void *kbuf, const void *data,
   */
  int copy_xstate_to_kernel(void *kbuf, struct xregs_state *xsave, unsigned int offset_start, unsigned int size_total)
  {
@@ -70,7 +71,7 @@ index 32b153d38748..6a54e83d5589 100644
  	int i;
  
  	/*
-@@ -998,46 +1012,42 @@ int copy_xstate_to_kernel(void *kbuf, struct xregs_state *xsave, unsigned int of
+@@ -1000,46 +1014,42 @@ int copy_xstate_to_kernel(void *kbuf, struct xregs_state *xsave, unsigned int of
  	header.xfeatures = xsave->header.xfeatures;
  	header.xfeatures &= ~XFEATURE_MASK_SUPERVISOR;
  

@@ -1,4 +1,4 @@
-From 2e3a34e9f409ebe83d1af7cd2f49fca7af97dfac Mon Sep 17 00:00:00 2001
+From d3dd229a6eb4b6743a88a7c4fb79fe876577c5c1 Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Mon, 27 Apr 2020 12:31:28 +0200
 Subject: [PATCH] ima: Fix return value of ima_write_policy()
@@ -17,12 +17,13 @@ Fixes: 19f8a84713edc ("ima: measure and appraise the IMA policy itself")
 Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Reviewed-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/ima/ima_fs.c b/security/integrity/ima/ima_fs.c
-index a71e822a6e92..3efc8308ad26 100644
+index 2000e8df0301..68571c40d61f 100644
 --- a/security/integrity/ima/ima_fs.c
 +++ b/security/integrity/ima/ima_fs.c
-@@ -338,8 +338,7 @@ static ssize_t ima_write_policy(struct file *file, const char __user *buf,
+@@ -340,8 +340,7 @@ static ssize_t ima_write_policy(struct file *file, const char __user *buf,
  		integrity_audit_msg(AUDIT_INTEGRITY_STATUS, NULL, NULL,
  				    "policy_update", "signed policy required",
  				    1, 0);

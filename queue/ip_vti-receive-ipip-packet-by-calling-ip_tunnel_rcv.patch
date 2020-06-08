@@ -1,4 +1,4 @@
-From 976eba8ab596bab94b9714cd46d38d5c6a2c660d Mon Sep 17 00:00:00 2001
+From f54b3b9016fc3dcf5c1c3489a96a2e9f855f0c30 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Tue, 21 Apr 2020 20:46:11 +0800
 Subject: [PATCH] ip_vti: receive ipip packet by calling ip_tunnel_rcv
@@ -23,9 +23,10 @@ Fixes: dd9ee3444014 ("vti4: Fix a ipip packet processing bug in 'IPCOMP' virtual
 Reported-by: Xiumei Mu <xmu@redhat.com>
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/ip_vti.c b/net/ipv4/ip_vti.c
-index 1b4e6f298648..1dda7c155c48 100644
+index 8ecaf0f26973..bd41354ed8c1 100644
 --- a/net/ipv4/ip_vti.c
 +++ b/net/ipv4/ip_vti.c
 @@ -93,7 +93,28 @@ static int vti_rcv_proto(struct sk_buff *skb)

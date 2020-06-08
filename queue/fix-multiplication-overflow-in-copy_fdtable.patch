@@ -1,4 +1,4 @@
-From 4e89b7210403fa4a8acafe7c602b6212b7af6c3b Mon Sep 17 00:00:00 2001
+From 9d2d9dad8716856d449a10fdac528ddbb083090e Mon Sep 17 00:00:00 2001
 From: Al Viro <viro@zeniv.linux.org.uk>
 Date: Tue, 19 May 2020 17:48:52 -0400
 Subject: [PATCH] fix multiplication overflow in copy_fdtable()
@@ -15,9 +15,10 @@ Cc: stable@kernel.org # v2.6.25+
 Fixes: 9cfe015aa424 (get rid of NR_OPEN and introduce a sysctl_nr_open)
 Reported-by: Thiago Macieira <thiago.macieira@intel.com>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/file.c b/fs/file.c
-index c8a4e4c86e55..abb8b7081d7a 100644
+index 3da91a112bab..e5d328335f88 100644
 --- a/fs/file.c
 +++ b/fs/file.c
 @@ -70,7 +70,7 @@ static void copy_fd_bitmaps(struct fdtable *nfdt, struct fdtable *ofdt,

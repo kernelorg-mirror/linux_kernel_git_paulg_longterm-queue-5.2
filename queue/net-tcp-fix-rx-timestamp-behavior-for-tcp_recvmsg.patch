@@ -1,4 +1,4 @@
-From cc4de047b33be247f9c8150d3e496743a49642b8 Mon Sep 17 00:00:00 2001
+From 32e8909a0c36589db700ab12f691845e7afd5af0 Mon Sep 17 00:00:00 2001
 From: Kelly Littlepage <kelly@onechronos.com>
 Date: Fri, 8 May 2020 19:58:46 +0000
 Subject: [PATCH] net: tcp: fix rx timestamp behavior for tcp_recvmsg
@@ -22,12 +22,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Acked-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 6d87de434377..e72bd651d21a 100644
+index 39cb01f4396d..32df5a808e34 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2154,13 +2154,15 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
+@@ -2157,13 +2157,15 @@ int tcp_recvmsg(struct sock *sk, struct msghdr *msg, size_t len, int nonblock,
  			tp->urg_data = 0;
  			tcp_fast_path_check(sk);
  		}

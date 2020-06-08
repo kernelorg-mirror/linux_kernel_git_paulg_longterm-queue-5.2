@@ -1,4 +1,4 @@
-From 55bf882c7f13dda8bbe624040c6d5b4fbb812d16 Mon Sep 17 00:00:00 2001
+From 7f72595596eb33a4b42441d9b34df95b66df8ed8 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Thu, 19 Mar 2020 17:10:17 +0200
 Subject: [PATCH] fanotify: fix merging marks masks with FAN_ONDIR
@@ -29,9 +29,10 @@ marks requested to get open events on directories.
 Link: https://lore.kernel.org/r/20200319151022.31456-10-amir73il@gmail.com
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/notify/fanotify/fanotify.c b/fs/notify/fanotify/fanotify.c
-index 97d34b958761..960f4f4d9e8f 100644
+index f5d30573f4a9..deb13f0a0f7d 100644
 --- a/fs/notify/fanotify/fanotify.c
 +++ b/fs/notify/fanotify/fanotify.c
 @@ -172,6 +172,13 @@ static u32 fanotify_group_event_mask(struct fsnotify_group *group,

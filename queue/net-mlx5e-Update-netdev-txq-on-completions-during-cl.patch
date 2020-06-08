@@ -1,4 +1,4 @@
-From 261be8107f3954b92e4e85fe470ca5db4a24f9ee Mon Sep 17 00:00:00 2001
+From 695edf1ea62bbbe83c80dccafdd0ff6ff79b14db Mon Sep 17 00:00:00 2001
 From: Moshe Shemesh <moshe@mellanox.com>
 Date: Tue, 7 Apr 2020 17:38:28 +0300
 Subject: [PATCH] net/mlx5e: Update netdev txq on completions during closure
@@ -14,9 +14,10 @@ Fixes: 29429f3300a3 ("net/mlx5e: Timeout if SQ doesn't flush during close")
 Signed-off-by: Moshe Shemesh <moshe@mellanox.com>
 Reviewed-by: Tariq Toukan <tariqt@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
-index 47826a35b8b6..8759733bba5b 100644
+index 47826a35b8b6..cbcd7eb86bc2 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_tx.c
 @@ -591,7 +591,8 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
@@ -29,7 +30,7 @@ index 47826a35b8b6..8759733bba5b 100644
  	int i;
  
  	while (sq->cc != sq->pc) {
-@@ -612,8 +614,12 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
+@@ -612,8 +613,12 @@ void mlx5e_free_txqsq_descs(struct mlx5e_txqsq *sq)
  		}
  
  		dev_kfree_skb_any(skb);

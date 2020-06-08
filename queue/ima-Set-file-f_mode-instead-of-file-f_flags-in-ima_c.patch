@@ -1,4 +1,4 @@
-From 0014cc04e8ec077dc482f00c87dfd949cfe2b98f Mon Sep 17 00:00:00 2001
+From 9e53efeff85d32959104da14f840308cc9b3d34c Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Mon, 27 Apr 2020 12:28:55 +0200
 Subject: [PATCH] ima: Set file->f_mode instead of file->f_flags in
@@ -20,9 +20,10 @@ Fixes: a408e4a86b36 ("ima: open a new file instance if no read permissions")
 Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Reviewed-by: Goldwyn Rodrigues <rgoldwyn@suse.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/ima/ima_crypto.c b/security/integrity/ima/ima_crypto.c
-index 423c84f95a14..88b5e288f241 100644
+index 73044fc6a952..ad6cbbccc8d9 100644
 --- a/security/integrity/ima/ima_crypto.c
 +++ b/security/integrity/ima/ima_crypto.c
 @@ -411,7 +411,7 @@ int ima_calc_file_hash(struct file *file, struct ima_digest_data *hash)

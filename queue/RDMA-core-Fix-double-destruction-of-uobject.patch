@@ -1,4 +1,4 @@
-From c85f4abe66bea0b5db8d28d55da760c4fe0a0301 Mon Sep 17 00:00:00 2001
+From 21313d1ffc4177451195afedf80d5dda3ef41cd4 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@mellanox.com>
 Date: Wed, 27 May 2020 16:55:34 +0300
 Subject: [PATCH] RDMA/core: Fix double destruction of uobject
@@ -63,12 +63,13 @@ Link: https://lore.kernel.org/r/20200527135534.482279-1-leon@kernel.org
 Signed-off-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/rdma_core.c b/drivers/infiniband/core/rdma_core.c
-index bf8e149d3191..e0a5e897e4b1 100644
+index 1c95fefa1f06..d0580eed3bcb 100644
 --- a/drivers/infiniband/core/rdma_core.c
 +++ b/drivers/infiniband/core/rdma_core.c
-@@ -153,9 +153,9 @@ static int uverbs_destroy_uobject(struct ib_uobject *uobj,
+@@ -160,9 +160,9 @@ static int uverbs_destroy_uobject(struct ib_uobject *uobj,
  	uobj->context = NULL;
  
  	/*
@@ -81,7 +82,7 @@ index bf8e149d3191..e0a5e897e4b1 100644
  	 */
  	if (reason != RDMA_REMOVE_DESTROY)
  		atomic_set(&uobj->usecnt, 0);
-@@ -187,7 +187,7 @@ static int uverbs_destroy_uobject(struct ib_uobject *uobj,
+@@ -194,7 +194,7 @@ static int uverbs_destroy_uobject(struct ib_uobject *uobj,
  /*
   * This calls uverbs_destroy_uobject() using the RDMA_REMOVE_DESTROY
   * sequence. It should only be used from command callbacks. On success the
@@ -90,7 +91,7 @@ index bf8e149d3191..e0a5e897e4b1 100644
   * version requires the caller to have already obtained an
   * LOOKUP_DESTROY uobject kref.
   */
-@@ -198,6 +198,13 @@ int uobj_destroy(struct ib_uobject *uobj, struct uverbs_attr_bundle *attrs)
+@@ -205,6 +205,13 @@ int uobj_destroy(struct ib_uobject *uobj, struct uverbs_attr_bundle *attrs)
  
  	down_read(&ufile->hw_destroy_rwsem);
  
@@ -104,7 +105,7 @@ index bf8e149d3191..e0a5e897e4b1 100644
  	ret = uverbs_try_lock_object(uobj, UVERBS_LOOKUP_WRITE);
  	if (ret)
  		goto out_unlock;
-@@ -216,7 +223,7 @@ int uobj_destroy(struct ib_uobject *uobj, struct uverbs_attr_bundle *attrs)
+@@ -223,7 +230,7 @@ int uobj_destroy(struct ib_uobject *uobj, struct uverbs_attr_bundle *attrs)
  /*
   * uobj_get_destroy destroys the HW object and returns a handle to the uobj
   * with a NULL object pointer. The caller must pair this with
@@ -113,7 +114,7 @@ index bf8e149d3191..e0a5e897e4b1 100644
   */
  struct ib_uobject *__uobj_get_destroy(const struct uverbs_api_object *obj,
  				      u32 id, struct uverbs_attr_bundle *attrs)
-@@ -250,8 +257,7 @@ int __uobj_perform_destroy(const struct uverbs_api_object *obj, u32 id,
+@@ -257,8 +264,7 @@ int __uobj_perform_destroy(const struct uverbs_api_object *obj, u32 id,
  	uobj = __uobj_get_destroy(obj, id, attrs);
  	if (IS_ERR(uobj))
  		return PTR_ERR(uobj);
@@ -124,7 +125,7 @@ index bf8e149d3191..e0a5e897e4b1 100644
  }
  
 diff --git a/include/rdma/uverbs_std_types.h b/include/rdma/uverbs_std_types.h
-index 1b28ce1aba07..325fdaa3bb66 100644
+index 05eabfd5d0d3..9f382e7d4579 100644
 --- a/include/rdma/uverbs_std_types.h
 +++ b/include/rdma/uverbs_std_types.h
 @@ -88,7 +88,7 @@ struct ib_uobject *__uobj_get_destroy(const struct uverbs_api_object *obj,

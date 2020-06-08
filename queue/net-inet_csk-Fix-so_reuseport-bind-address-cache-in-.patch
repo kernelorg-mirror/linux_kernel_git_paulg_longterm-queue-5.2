@@ -1,4 +1,4 @@
-From 88d7fcfa3b1fe670f0412b95be785aafca63352b Mon Sep 17 00:00:00 2001
+From 8d359cb6990729f503bb9af839aa9c2b281fed82 Mon Sep 17 00:00:00 2001
 From: Martin KaFai Lau <kafai@fb.com>
 Date: Mon, 18 May 2020 17:13:34 -0700
 Subject: [PATCH] net: inet_csk: Fix so_reuseport bind-address cache in
@@ -49,9 +49,10 @@ Cc: Josef Bacik <jbacik@fb.com>
 Fixes: 637bc8bbe6c0 ("inet: reset tb->fastreuseport when adding a reuseport sk")
 Signed-off-by: Martin KaFai Lau <kafai@fb.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/inet_connection_sock.c b/net/ipv4/inet_connection_sock.c
-index 5f34eb951627..65c29f2bd89f 100644
+index 494a81836d07..9f7dc49d761a 100644
 --- a/net/ipv4/inet_connection_sock.c
 +++ b/net/ipv4/inet_connection_sock.c
 @@ -24,17 +24,19 @@
@@ -145,7 +146,7 @@ index 5f34eb951627..65c29f2bd89f 100644
  }
  EXPORT_SYMBOL(inet_rcv_saddr_equal);
  
-@@ -285,10 +290,10 @@ static inline int sk_reuseport_match(struct inet_bind_bucket *tb,
+@@ -273,10 +278,10 @@ static inline int sk_reuseport_match(struct inet_bind_bucket *tb,
  					    tb->fast_rcv_saddr,
  					    sk->sk_rcv_saddr,
  					    tb->fast_ipv6_only,

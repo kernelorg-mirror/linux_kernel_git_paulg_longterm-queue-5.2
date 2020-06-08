@@ -1,4 +1,4 @@
-From caf3c0437aaf2e63624c4aaf94c0dd38d1f897e3 Mon Sep 17 00:00:00 2001
+From 0145a68a05a1179a5579c2c17bf5519a234684b1 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Fri, 3 Jan 2020 10:23:48 +0100
 Subject: [PATCH] ALSA: hda - constify and cleanup static NodeID tables
@@ -14,6 +14,7 @@ modified by callees.
 Signed-off-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Link: https://lore.kernel.org/r/5150c94101c9534f4c8e987324f6912c16d459f6.1578043216.git.mirq-linux@rere.qmqm.pl
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/hda_generic.c b/sound/pci/hda/hda_generic.c
 index 10d502328b76..fc001c64ef20 100644
@@ -63,10 +64,10 @@ index bc9dd8e6fd86..c64895f99299 100644
  
  	err = alloc_ad_spec(codec);
 diff --git a/sound/pci/hda/patch_ca0132.c b/sound/pci/hda/patch_ca0132.c
-index 32ed46464af7..250534f90ce0 100644
+index 01ee85f142dc..bc08a9f3dd9a 100644
 --- a/sound/pci/hda/patch_ca0132.c
 +++ b/sound/pci/hda/patch_ca0132.c
-@@ -7802,23 +7802,23 @@ static void sbz_region2_exit(struct hda_codec *codec)
+@@ -7803,23 +7803,23 @@ static void sbz_region2_exit(struct hda_codec *codec)
  
  static void sbz_set_pin_ctl_default(struct hda_codec *codec)
  {
@@ -94,7 +95,7 @@ index 32ed46464af7..250534f90ce0 100644
  		snd_hda_codec_write(codec, pins[i], 0,
  				AC_VERB_SET_UNSOLICITED_ENABLE, 0x00);
  	}
-@@ -7842,10 +7842,10 @@ static void sbz_gpio_shutdown_commands(struct hda_codec *codec, int dir,
+@@ -7843,10 +7843,10 @@ static void sbz_gpio_shutdown_commands(struct hda_codec *codec, int dir,
  
  static void zxr_dbpro_power_state_shutdown(struct hda_codec *codec)
  {
@@ -108,7 +109,7 @@ index 32ed46464af7..250534f90ce0 100644
  				AC_VERB_SET_POWER_STATE, 0x03);
  }
 diff --git a/sound/pci/hda/patch_conexant.c b/sound/pci/hda/patch_conexant.c
-index 90aa0f400a57..9853e00a0816 100644
+index 1e20e85e9b46..396b5503038a 100644
 --- a/sound/pci/hda/patch_conexant.c
 +++ b/sound/pci/hda/patch_conexant.c
 @@ -116,7 +116,7 @@ static void cx_auto_parse_eapd(struct hda_codec *codec)
@@ -120,7 +121,7 @@ index 90aa0f400a57..9853e00a0816 100644
  {
  	int i;
  	for (i = 0; i < num_pins; i++) {
-@@ -959,10 +959,10 @@ static const struct hda_model_fixup cxt5066_fixup_models[] = {
+@@ -960,10 +960,10 @@ static const struct hda_model_fixup cxt5066_fixup_models[] = {
  static void add_cx5051_fake_mutes(struct hda_codec *codec)
  {
  	struct conexant_spec *spec = codec->spec;
@@ -134,10 +135,10 @@ index 90aa0f400a57..9853e00a0816 100644
  	for (p = out_nids; *p; p++)
  		snd_hda_override_amp_caps(codec, *p, HDA_OUTPUT,
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index dbfafee97931..5bb1959dae0f 100644
+index 65a300fb0c84..097273575725 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -464,10 +464,10 @@ static void set_eapd(struct hda_codec *codec, hda_nid_t nid, int on)
+@@ -465,10 +465,10 @@ static void set_eapd(struct hda_codec *codec, hda_nid_t nid, int on)
  static void alc_auto_setup_eapd(struct hda_codec *codec, bool on)
  {
  	/* We currently only handle front, HP */
@@ -150,7 +151,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	for (p = pins; *p; p++)
  		set_eapd(codec, *p, on);
  }
-@@ -1935,19 +1935,19 @@ static void alc889_fixup_dac_route(struct hda_codec *codec,
+@@ -1939,19 +1939,19 @@ static void alc889_fixup_dac_route(struct hda_codec *codec,
  {
  	if (action == HDA_FIXUP_ACT_PRE_PROBE) {
  		/* fake the connections during parsing the tree */
@@ -181,7 +182,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	}
  }
  
-@@ -1955,8 +1955,8 @@ static void alc889_fixup_dac_route(struct hda_codec *codec,
+@@ -1959,8 +1959,8 @@ static void alc889_fixup_dac_route(struct hda_codec *codec,
  static void alc889_fixup_mbp_vref(struct hda_codec *codec,
  				  const struct hda_fixup *fix, int action)
  {
@@ -191,7 +192,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	int i;
  
  	if (action != HDA_FIXUP_ACT_INIT)
-@@ -1992,7 +1992,7 @@ static void alc889_fixup_mac_pins(struct hda_codec *codec,
+@@ -1996,7 +1996,7 @@ static void alc889_fixup_mac_pins(struct hda_codec *codec,
  static void alc889_fixup_imac91_vref(struct hda_codec *codec,
  				     const struct hda_fixup *fix, int action)
  {
@@ -200,7 +201,7 @@ index dbfafee97931..5bb1959dae0f 100644
  
  	if (action == HDA_FIXUP_ACT_INIT)
  		alc889_fixup_mac_pins(codec, nids, ARRAY_SIZE(nids));
-@@ -2002,7 +2002,7 @@ static void alc889_fixup_imac91_vref(struct hda_codec *codec,
+@@ -2006,7 +2006,7 @@ static void alc889_fixup_imac91_vref(struct hda_codec *codec,
  static void alc889_fixup_mba11_vref(struct hda_codec *codec,
  				    const struct hda_fixup *fix, int action)
  {
@@ -209,7 +210,7 @@ index dbfafee97931..5bb1959dae0f 100644
  
  	if (action == HDA_FIXUP_ACT_INIT)
  		alc889_fixup_mac_pins(codec, nids, ARRAY_SIZE(nids));
-@@ -2012,7 +2012,7 @@ static void alc889_fixup_mba11_vref(struct hda_codec *codec,
+@@ -2016,7 +2016,7 @@ static void alc889_fixup_mba11_vref(struct hda_codec *codec,
  static void alc889_fixup_mba21_vref(struct hda_codec *codec,
  				    const struct hda_fixup *fix, int action)
  {
@@ -218,7 +219,7 @@ index dbfafee97931..5bb1959dae0f 100644
  
  	if (action == HDA_FIXUP_ACT_INIT)
  		alc889_fixup_mac_pins(codec, nids, ARRAY_SIZE(nids));
-@@ -2094,7 +2094,7 @@ static void alc1220_fixup_clevo_p950(struct hda_codec *codec,
+@@ -2098,7 +2098,7 @@ static void alc1220_fixup_clevo_p950(struct hda_codec *codec,
  				     const struct hda_fixup *fix,
  				     int action)
  {
@@ -227,7 +228,7 @@ index dbfafee97931..5bb1959dae0f 100644
  
  	if (action != HDA_FIXUP_ACT_PRE_PROBE)
  		return;
-@@ -2103,8 +2103,8 @@ static void alc1220_fixup_clevo_p950(struct hda_codec *codec,
+@@ -2107,8 +2107,8 @@ static void alc1220_fixup_clevo_p950(struct hda_codec *codec,
  	/* We therefore want to make sure 0x14 (front headphone) and
  	 * 0x1b (speakers) use the stereo DAC 0x02
  	 */
@@ -238,7 +239,7 @@ index dbfafee97931..5bb1959dae0f 100644
  }
  
  static void alc_fixup_headset_mode_no_hp_mic(struct hda_codec *codec,
-@@ -5243,7 +5243,7 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
+@@ -5370,7 +5370,7 @@ static void alc_fixup_tpt470_dock(struct hda_codec *codec,
  	 * the speaker output becomes too low by some reason on Thinkpads with
  	 * ALC298 codec
  	 */
@@ -247,7 +248,7 @@ index dbfafee97931..5bb1959dae0f 100644
  		0x14, 0x03, 0x17, 0x02, 0x21, 0x02,
  		0
  	};
-@@ -5515,9 +5515,9 @@ static void alc290_fixup_mono_speakers(struct hda_codec *codec,
+@@ -5631,9 +5631,9 @@ static void alc290_fixup_mono_speakers(struct hda_codec *codec,
  		/* DAC node 0x03 is giving mono output. We therefore want to
  		   make sure 0x14 (front speaker) and 0x15 (headphones) use the
  		   stereo DAC, while leaving 0x17 (bass speaker) for node 0x03. */
@@ -260,7 +261,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	}
  }
  
-@@ -5532,8 +5532,8 @@ static void alc298_fixup_speaker_volume(struct hda_codec *codec,
+@@ -5648,8 +5648,8 @@ static void alc298_fixup_speaker_volume(struct hda_codec *codec,
  		   Pin Complex), since Node 0x02 has Amp-out caps, we can adjust
  		   speaker's volume now. */
  
@@ -271,7 +272,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	}
  }
  
-@@ -5542,8 +5542,8 @@ static void alc295_fixup_disable_dac3(struct hda_codec *codec,
+@@ -5658,8 +5658,8 @@ static void alc295_fixup_disable_dac3(struct hda_codec *codec,
  				      const struct hda_fixup *fix, int action)
  {
  	if (action == HDA_FIXUP_ACT_PRE_PROBE) {
@@ -282,7 +283,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	}
  }
  
-@@ -5552,8 +5552,8 @@ static void alc285_fixup_speaker2_to_dac1(struct hda_codec *codec,
+@@ -5668,8 +5668,8 @@ static void alc285_fixup_speaker2_to_dac1(struct hda_codec *codec,
  					  const struct hda_fixup *fix, int action)
  {
  	if (action == HDA_FIXUP_ACT_PRE_PROBE) {
@@ -293,7 +294,7 @@ index dbfafee97931..5bb1959dae0f 100644
  	}
  }
  
-@@ -5631,7 +5631,7 @@ static void alc274_fixup_bind_dacs(struct hda_codec *codec,
+@@ -5756,7 +5756,7 @@ static void alc274_fixup_bind_dacs(struct hda_codec *codec,
  				    const struct hda_fixup *fix, int action)
  {
  	struct alc_spec *spec = codec->spec;
@@ -303,7 +304,7 @@ index dbfafee97931..5bb1959dae0f 100644
  		0
  	};
 diff --git a/sound/pci/hda/patch_sigmatel.c b/sound/pci/hda/patch_sigmatel.c
-index 9b816b377547..a608d0486ae4 100644
+index 0d9b62768241..e02f58e0d650 100644
 --- a/sound/pci/hda/patch_sigmatel.c
 +++ b/sound/pci/hda/patch_sigmatel.c
 @@ -795,7 +795,7 @@ static int find_mute_led_cfg(struct hda_codec *codec, int default_polarity)
@@ -315,7 +316,7 @@ index 9b816b377547..a608d0486ae4 100644
  	int nids, i;
  
  	if (spec->gen.autocfg.line_out_type == AUTO_PIN_SPEAKER_OUT) {
-@@ -2182,7 +2182,7 @@ static void hp_envy_ts_fixup_dac_bind(struct hda_codec *codec,
+@@ -2191,7 +2191,7 @@ static void hp_envy_ts_fixup_dac_bind(struct hda_codec *codec,
  					    int action)
  {
  	struct sigmatel_spec *spec = codec->spec;

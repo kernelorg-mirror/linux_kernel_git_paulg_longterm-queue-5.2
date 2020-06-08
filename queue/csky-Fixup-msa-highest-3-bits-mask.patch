@@ -1,4 +1,4 @@
-From 165f2d2858013253042809df082b8df7e34e86d7 Mon Sep 17 00:00:00 2001
+From 05babf0e94f28f9c7e5046dcee522e756698a196 Mon Sep 17 00:00:00 2001
 From: Liu Yibin <jiulong@linux.alibaba.com>
 Date: Tue, 21 Apr 2020 15:56:28 +0800
 Subject: [PATCH] csky: Fixup msa highest 3 bits mask
@@ -15,6 +15,7 @@ So we should shift 29 bits not 28 bits for mask
 
 Signed-off-by: Liu Yibin <jiulong@linux.alibaba.com>
 Signed-off-by: Guo Ren <guoren@linux.alibaba.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/csky/abiv1/inc/abi/entry.h b/arch/csky/abiv1/inc/abi/entry.h
 index 5056ebb902d1..61d94ec7dd16 100644
@@ -32,10 +33,10 @@ index 5056ebb902d1..61d94ec7dd16 100644
  	cpwcr	r6, cpcr30
  
 diff --git a/arch/csky/abiv2/inc/abi/entry.h b/arch/csky/abiv2/inc/abi/entry.h
-index a99aff555a0a..ab63c41abcca 100644
+index 111973c6c713..9023828ede97 100644
 --- a/arch/csky/abiv2/inc/abi/entry.h
 +++ b/arch/csky/abiv2/inc/abi/entry.h
-@@ -285,8 +285,8 @@
+@@ -225,8 +225,8 @@
  	 */
  	mfcr	r6, cr<30, 15> /* Get MSA0 */
  2:

@@ -1,4 +1,4 @@
-From 7c277dd2b0ff6a16f1732a66c2c52a29f067163e Mon Sep 17 00:00:00 2001
+From b056d43c7e6a9e6fdbfacd31913eb9cd5b7a75ba Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 26 Apr 2020 22:23:55 +0200
 Subject: [PATCH] mmc: alcor: Fix a resource leak in the error path for
@@ -14,9 +14,10 @@ Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Link: https://lore.kernel.org/r/20200426202355.43055-1-christophe.jaillet@wanadoo.fr
 Cc: stable@vger.kernel.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/alcor.c b/drivers/mmc/host/alcor.c
-index 1aee485d56d4..026ca9194ce5 100644
+index e481535cba2b..d76ecd9bd452 100644
 --- a/drivers/mmc/host/alcor.c
 +++ b/drivers/mmc/host/alcor.c
 @@ -1104,7 +1104,7 @@ static int alcor_pci_sdmmc_drv_probe(struct platform_device *pdev)

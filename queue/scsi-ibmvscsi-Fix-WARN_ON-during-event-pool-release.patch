@@ -1,4 +1,4 @@
-From b36522150e5b85045f868768d46fbaaa034174b2 Mon Sep 17 00:00:00 2001
+From c450a51940c033e5a02732f10092ce29ff228a2d Mon Sep 17 00:00:00 2001
 From: Tyrel Datwyler <tyreld@linux.ibm.com>
 Date: Mon, 27 Apr 2020 15:49:53 -0700
 Subject: [PATCH] scsi: ibmvscsi: Fix WARN_ON during event pool release
@@ -61,12 +61,13 @@ host lock.
 Link: https://lore.kernel.org/r/1588027793-17952-1-git-send-email-tyreld@linux.ibm.com
 Signed-off-by: Tyrel Datwyler <tyreld@linux.ibm.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ibmvscsi/ibmvscsi.c b/drivers/scsi/ibmvscsi/ibmvscsi.c
-index 7f66a7783209..59f0f1030c54 100644
+index 4aea97ee4b24..f1d8d058f079 100644
 --- a/drivers/scsi/ibmvscsi/ibmvscsi.c
 +++ b/drivers/scsi/ibmvscsi/ibmvscsi.c
-@@ -2320,16 +2320,12 @@ static int ibmvscsi_probe(struct vio_dev *vdev, const struct vio_device_id *id)
+@@ -2281,16 +2281,12 @@ static int ibmvscsi_probe(struct vio_dev *vdev, const struct vio_device_id *id)
  static int ibmvscsi_remove(struct vio_dev *vdev)
  {
  	struct ibmvscsi_host_data *hostdata = dev_get_drvdata(&vdev->dev);

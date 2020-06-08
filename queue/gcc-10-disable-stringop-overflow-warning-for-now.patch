@@ -1,4 +1,4 @@
-From 5a76021c2eff7fcf2f0918a08fd8a37ce7922921 Mon Sep 17 00:00:00 2001
+From 0300e469edd33e289d1cfd8a365156b3891d12af Mon Sep 17 00:00:00 2001
 From: Linus Torvalds <torvalds@linux-foundation.org>
 Date: Sat, 9 May 2020 15:40:52 -0700
 Subject: [PATCH] gcc-10: disable 'stringop-overflow' warning for now
@@ -12,12 +12,13 @@ when we have converted all the legacy array declaration cases to
 flexible arrays. But in the meantime, it's just noise.
 
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index b4c88f0eb6fe..abdb355d3f46 100644
+index 40df607a6814..90a2dda4ecae 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -880,6 +880,7 @@ KBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)
+@@ -849,6 +849,7 @@ KBUILD_CFLAGS += $(call cc-disable-warning, stringop-truncation)
  # We'll want to enable this eventually, but it's not going away for 5.7 at least
  KBUILD_CFLAGS += $(call cc-disable-warning, zero-length-bounds)
  KBUILD_CFLAGS += $(call cc-disable-warning, array-bounds)

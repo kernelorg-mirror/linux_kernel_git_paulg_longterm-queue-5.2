@@ -1,4 +1,4 @@
-From a9a3ed1eff3601b63aea4fb462d8b3b92c7c1e7e Mon Sep 17 00:00:00 2001
+From 23acddf8ee9e8e58b8fd5ec382164bd98d9697ee Mon Sep 17 00:00:00 2001
 From: Borislav Petkov <bp@suse.de>
 Date: Wed, 22 Apr 2020 18:11:30 +0200
 Subject: [PATCH] x86: Fix early boot crash on gcc-10, third try
@@ -62,6 +62,7 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Tested-by: Kalle Valo <kvalo@codeaurora.org>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200314164451.346497-1-slyfox@gentoo.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/stackprotector.h b/arch/x86/include/asm/stackprotector.h
 index 91e29b6a86a5..9804a7957f4e 100644
@@ -83,10 +84,10 @@ index 91e29b6a86a5..9804a7957f4e 100644
  static __always_inline void boot_init_stack_canary(void)
  {
 diff --git a/arch/x86/kernel/smpboot.c b/arch/x86/kernel/smpboot.c
-index 8c89e4d9ad28..2f24c334a938 100644
+index 0bacaeaeeac4..5fe11d5d29c1 100644
 --- a/arch/x86/kernel/smpboot.c
 +++ b/arch/x86/kernel/smpboot.c
-@@ -266,6 +266,14 @@ static void notrace start_secondary(void *unused)
+@@ -257,6 +257,14 @@ static void notrace start_secondary(void *unused)
  
  	wmb();
  	cpu_startup_entry(CPUHP_AP_ONLINE_IDLE);
@@ -102,10 +103,10 @@ index 8c89e4d9ad28..2f24c334a938 100644
  
  /**
 diff --git a/arch/x86/xen/smp_pv.c b/arch/x86/xen/smp_pv.c
-index 8fb8a50a28b4..f2adb63b2d7c 100644
+index 72e658c0c7c6..0d2f07d23f72 100644
 --- a/arch/x86/xen/smp_pv.c
 +++ b/arch/x86/xen/smp_pv.c
-@@ -93,6 +93,7 @@ asmlinkage __visible void cpu_bringup_and_idle(void)
+@@ -92,6 +92,7 @@ asmlinkage __visible void cpu_bringup_and_idle(void)
  	cpu_bringup();
  	boot_init_stack_canary();
  	cpu_startup_entry(CPUHP_AP_ONLINE_IDLE);
@@ -114,10 +115,10 @@ index 8fb8a50a28b4..f2adb63b2d7c 100644
  
  void xen_smp_intr_free_pv(unsigned int cpu)
 diff --git a/include/linux/compiler.h b/include/linux/compiler.h
-index 034b0a644efc..448c91bf543b 100644
+index 18ac4fc767eb..dd0888417aac 100644
 --- a/include/linux/compiler.h
 +++ b/include/linux/compiler.h
-@@ -356,4 +356,10 @@ static inline void *offset_to_ptr(const int *off)
+@@ -351,4 +351,10 @@ static inline void *offset_to_ptr(const int *off)
  /* &a[0] degrades to a pointer: a different type from an array */
  #define __must_be_array(a)	BUILD_BUG_ON_ZERO(__same_type((a), &(a)[0]))
  
@@ -129,10 +130,10 @@ index 034b0a644efc..448c91bf543b 100644
 +
  #endif /* __LINUX_COMPILER_H */
 diff --git a/init/main.c b/init/main.c
-index 1a5da2c2660c..ad3812b5ae65 100644
+index 8db31c90bf63..e7592e8241e2 100644
 --- a/init/main.c
 +++ b/init/main.c
-@@ -1036,6 +1036,8 @@ asmlinkage __visible void __init start_kernel(void)
+@@ -758,6 +758,8 @@ asmlinkage __visible void __init start_kernel(void)
  
  	/* Do the rest non-__init'ed, we're now alive */
  	arch_call_rest_init();

@@ -1,4 +1,4 @@
-From f6a23d85d078c2ffde79c66ca81d0a1dde451649 Mon Sep 17 00:00:00 2001
+From 4f726b9a07ede77798cd6eb88ba5c4d427c92b94 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Tue, 26 May 2020 17:41:46 +0800
 Subject: [PATCH] xfrm: fix a NULL-ptr deref in xfrm_local_error
@@ -43,12 +43,13 @@ Fixes: 844d48746e4b ("xfrm: choose protocol family by skb protocol")
 Reported-by: Xiumei Mu <xmu@redhat.com>
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_output.c b/net/xfrm/xfrm_output.c
-index 69c33cab8f49..69c4900db817 100644
+index 82fcdd7c06ef..2e7288e4da7b 100644
 --- a/net/xfrm/xfrm_output.c
 +++ b/net/xfrm/xfrm_output.c
-@@ -642,7 +642,8 @@ void xfrm_local_error(struct sk_buff *skb, int mtu)
+@@ -645,7 +645,8 @@ void xfrm_local_error(struct sk_buff *skb, int mtu)
  
  	if (skb->protocol == htons(ETH_P_IP))
  		proto = AF_INET;

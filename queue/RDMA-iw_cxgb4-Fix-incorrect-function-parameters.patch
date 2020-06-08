@@ -1,4 +1,4 @@
-From c8b1f340e54158662acfa41d6dee274846370282 Mon Sep 17 00:00:00 2001
+From a4ba96cdf9e0012d763af8ee34a06b2ec55904cc Mon Sep 17 00:00:00 2001
 From: Potnuri Bharat Teja <bharat@chelsio.com>
 Date: Tue, 12 May 2020 00:26:08 +0530
 Subject: [PATCH] RDMA/iw_cxgb4: Fix incorrect function parameters
@@ -14,12 +14,13 @@ Fixes: 11a27e2121a5 ("iw_cxgb4: complete the cached SRQ buffers")
 Link: https://lore.kernel.org/r/20200511185608.5202-1-bharat@chelsio.com
 Signed-off-by: Potnuri Bharat Teja <bharat@chelsio.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/cxgb4/cm.c b/drivers/infiniband/hw/cxgb4/cm.c
-index d69dece3b1d5..30e08bcc9afb 100644
+index 9e521f0976b1..69d5fc3eba45 100644
 --- a/drivers/infiniband/hw/cxgb4/cm.c
 +++ b/drivers/infiniband/hw/cxgb4/cm.c
-@@ -2891,8 +2891,7 @@ static int peer_abort(struct c4iw_dev *dev, struct sk_buff *skb)
+@@ -2888,8 +2888,7 @@ static int peer_abort(struct c4iw_dev *dev, struct sk_buff *skb)
  			srqidx = ABORT_RSS_SRQIDX_G(
  					be32_to_cpu(req->srqidx_status));
  			if (srqidx) {
@@ -29,7 +30,7 @@ index d69dece3b1d5..30e08bcc9afb 100644
  			} else {
  				/* Hold ep ref until finish_peer_abort() */
  				c4iw_get_ep(&ep->com);
-@@ -3878,8 +3877,8 @@ static int read_tcb_rpl(struct c4iw_dev *dev, struct sk_buff *skb)
+@@ -3870,8 +3869,8 @@ static int read_tcb_rpl(struct c4iw_dev *dev, struct sk_buff *skb)
  		return 0;
  	}
  

@@ -1,4 +1,4 @@
-From 20a785aa52c82246055a089e55df9dac47d67da1 Mon Sep 17 00:00:00 2001
+From e42c35ea05b0a35984b12c483aaf8d0f52e846dc Mon Sep 17 00:00:00 2001
 From: Neil Horman <nhorman@tuxdriver.com>
 Date: Tue, 19 May 2020 16:04:05 -0400
 Subject: [PATCH] sctp: Don't add the shutdown timer if its already been added
@@ -49,12 +49,13 @@ CC: marcelo.leitner@gmail.com
 CC: netdev@vger.kernel.org
 Acked-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/sm_sideeffect.c b/net/sctp/sm_sideeffect.c
-index 2bc29463e1dc..9f36fe911d08 100644
+index b06cae508158..6927b658dad3 100644
 --- a/net/sctp/sm_sideeffect.c
 +++ b/net/sctp/sm_sideeffect.c
-@@ -1523,9 +1523,17 @@ static int sctp_cmd_interpreter(enum sctp_event_type event_type,
+@@ -1522,9 +1522,17 @@ static int sctp_cmd_interpreter(enum sctp_event_type event_type,
  			timeout = asoc->timeouts[cmd->obj.to];
  			BUG_ON(!timeout);
  

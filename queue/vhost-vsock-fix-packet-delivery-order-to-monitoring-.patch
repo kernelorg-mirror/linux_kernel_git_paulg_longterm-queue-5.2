@@ -1,4 +1,4 @@
-From 107bc0766b9feb5113074c753735a3f115c2141f Mon Sep 17 00:00:00 2001
+From 597f62ec32c9fa7afa6c94c2ee2746808649918b Mon Sep 17 00:00:00 2001
 From: Stefano Garzarella <sgarzare@redhat.com>
 Date: Fri, 24 Apr 2020 17:08:29 +0200
 Subject: [PATCH] vhost/vsock: fix packet delivery order to monitoring devices
@@ -11,9 +11,10 @@ packet capture before the transmitted packet.
 
 Signed-off-by: Stefano Garzarella <sgarzare@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vhost/vsock.c b/drivers/vhost/vsock.c
-index e36aaf9ba7bd..4f50dcb89ac8 100644
+index 7609df5bf5c7..c9bb2bd2d494 100644
 --- a/drivers/vhost/vsock.c
 +++ b/drivers/vhost/vsock.c
 @@ -181,14 +181,14 @@ vhost_transport_do_send_pkt(struct vhost_vsock *vsock,

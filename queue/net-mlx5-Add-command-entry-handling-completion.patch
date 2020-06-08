@@ -1,4 +1,4 @@
-From 17d00e839d3b592da9659c1977d45f85b77f986a Mon Sep 17 00:00:00 2001
+From 44d235294041dd91113b25e56837788142b71d89 Mon Sep 17 00:00:00 2001
 From: Moshe Shemesh <moshe@mellanox.com>
 Date: Fri, 27 Dec 2019 07:01:53 +0200
 Subject: [PATCH] net/mlx5: Add command entry handling completion
@@ -19,12 +19,13 @@ Fixes: e126ba97dba9 ("mlx5: Add driver for Mellanox Connect-IB adapters")
 Signed-off-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/cmd.c b/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
-index cede5bdfd598..d695b75bc0af 100644
+index 0aa18a80b962..6c2b67efcd3d 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/cmd.c
-@@ -861,6 +861,7 @@ static void cmd_work_handler(struct work_struct *work)
+@@ -857,6 +857,7 @@ static void cmd_work_handler(struct work_struct *work)
  	int alloc_ret;
  	int cmd_mode;
  
@@ -32,7 +33,7 @@ index cede5bdfd598..d695b75bc0af 100644
  	sem = ent->page_queue ? &cmd->pages_sem : &cmd->sem;
  	down(sem);
  	if (!ent->page_queue) {
-@@ -978,6 +979,11 @@ static int wait_func(struct mlx5_core_dev *dev, struct mlx5_cmd_work_ent *ent)
+@@ -974,6 +975,11 @@ static int wait_func(struct mlx5_core_dev *dev, struct mlx5_cmd_work_ent *ent)
  	struct mlx5_cmd *cmd = &dev->cmd;
  	int err;
  
@@ -44,7 +45,7 @@ index cede5bdfd598..d695b75bc0af 100644
  	if (cmd->mode == CMD_MODE_POLLING || ent->polling) {
  		wait_for_completion(&ent->done);
  	} else if (!wait_for_completion_timeout(&ent->done, timeout)) {
-@@ -985,12 +991,17 @@ static int wait_func(struct mlx5_core_dev *dev, struct mlx5_cmd_work_ent *ent)
+@@ -981,12 +987,17 @@ static int wait_func(struct mlx5_core_dev *dev, struct mlx5_cmd_work_ent *ent)
  		mlx5_cmd_comp_handler(dev, 1UL << ent->idx, true);
  	}
  
@@ -62,7 +63,7 @@ index cede5bdfd598..d695b75bc0af 100644
  	}
  	mlx5_core_dbg(dev, "err %d, delivery status %s(%d)\n",
  		      err, deliv_status_to_str(ent->status), ent->status);
-@@ -1026,6 +1037,7 @@ static int mlx5_cmd_invoke(struct mlx5_core_dev *dev, struct mlx5_cmd_msg *in,
+@@ -1022,6 +1033,7 @@ static int mlx5_cmd_invoke(struct mlx5_core_dev *dev, struct mlx5_cmd_msg *in,
  	ent->token = token;
  	ent->polling = force_polling;
  
@@ -70,7 +71,7 @@ index cede5bdfd598..d695b75bc0af 100644
  	if (!callback)
  		init_completion(&ent->done);
  
-@@ -1045,6 +1057,8 @@ static int mlx5_cmd_invoke(struct mlx5_core_dev *dev, struct mlx5_cmd_msg *in,
+@@ -1041,6 +1053,8 @@ static int mlx5_cmd_invoke(struct mlx5_core_dev *dev, struct mlx5_cmd_msg *in,
  	err = wait_func(dev, ent);
  	if (err == -ETIMEDOUT)
  		goto out;
@@ -80,10 +81,10 @@ index cede5bdfd598..d695b75bc0af 100644
  	ds = ent->ts2 - ent->ts1;
  	op = MLX5_GET(mbox_in, in->first.data, opcode);
 diff --git a/include/linux/mlx5/driver.h b/include/linux/mlx5/driver.h
-index 6f8f79ef829b..9b1f29f26c27 100644
+index 5a27246db883..586171ba5bd7 100644
 --- a/include/linux/mlx5/driver.h
 +++ b/include/linux/mlx5/driver.h
-@@ -743,6 +743,7 @@ struct mlx5_cmd_work_ent {
+@@ -727,6 +727,7 @@ struct mlx5_cmd_work_ent {
  	struct delayed_work	cb_timeout_work;
  	void		       *context;
  	int			idx;

@@ -1,4 +1,4 @@
-From b14c94908b1b884276a6608dea3d0b1b510338b7 Mon Sep 17 00:00:00 2001
+From 63fbbdc65f7c1ee7a0d4456854983893d27cd9a0 Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Fri, 8 May 2020 15:01:25 -0500
 Subject: [PATCH] Revert "gfs2: Don't demote a glock until its revokes are
@@ -23,12 +23,13 @@ if it deems it necessary. The problem is: without file system pressure,
 it might never deem it necessary.
 
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/glock.c b/fs/gfs2/glock.c
-index 5239098fcce6..bf70e3b14938 100644
+index ecd861ef512b..f1ebcb42cbf5 100644
 --- a/fs/gfs2/glock.c
 +++ b/fs/gfs2/glock.c
-@@ -723,9 +723,6 @@ __acquires(&gl->gl_lockref.lock)
+@@ -634,9 +634,6 @@ __acquires(&gl->gl_lockref.lock)
  			goto out_unlock;
  		if (nonblock)
  			goto out_sched;

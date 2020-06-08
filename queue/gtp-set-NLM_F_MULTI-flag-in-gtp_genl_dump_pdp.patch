@@ -1,4 +1,4 @@
-From 846c68f7f1ac82c797a2f1db3344a2966c0fe2e1 Mon Sep 17 00:00:00 2001
+From 6ee275ba91954f3c63b58185c1ff2695a972bb83 Mon Sep 17 00:00:00 2001
 From: Yoshiyuki Kurauchi <ahochauwaaaaa@gmail.com>
 Date: Thu, 30 Apr 2020 14:01:36 +0900
 Subject: [PATCH] gtp: set NLM_F_MULTI flag in gtp_genl_dump_pdp()
@@ -12,12 +12,13 @@ flags can be set by the callers.
 
 Signed-off-by: Yoshiyuki Kurauchi <ahochauwaaaaa@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/gtp.c b/drivers/net/gtp.c
-index 672cd2caf2fb..21640a035d7d 100644
+index 3a53d222bfcc..d89ec99abcd6 100644
 --- a/drivers/net/gtp.c
 +++ b/drivers/net/gtp.c
-@@ -1169,11 +1169,11 @@ static int gtp_genl_del_pdp(struct sk_buff *skb, struct genl_info *info)
+@@ -1172,11 +1172,11 @@ static int gtp_genl_del_pdp(struct sk_buff *skb, struct genl_info *info)
  static struct genl_family gtp_genl_family;
  
  static int gtp_genl_fill_info(struct sk_buff *skb, u32 snd_portid, u32 snd_seq,
@@ -31,7 +32,7 @@ index 672cd2caf2fb..21640a035d7d 100644
  			    type);
  	if (genlh == NULL)
  		goto nlmsg_failure;
-@@ -1227,8 +1227,8 @@ static int gtp_genl_get_pdp(struct sk_buff *skb, struct genl_info *info)
+@@ -1230,8 +1230,8 @@ static int gtp_genl_get_pdp(struct sk_buff *skb, struct genl_info *info)
  		goto err_unlock;
  	}
  
@@ -42,7 +43,7 @@ index 672cd2caf2fb..21640a035d7d 100644
  	if (err < 0)
  		goto err_unlock_free;
  
-@@ -1271,6 +1271,7 @@ static int gtp_genl_dump_pdp(struct sk_buff *skb,
+@@ -1274,6 +1274,7 @@ static int gtp_genl_dump_pdp(struct sk_buff *skb,
  				    gtp_genl_fill_info(skb,
  					    NETLINK_CB(cb->skb).portid,
  					    cb->nlh->nlmsg_seq,

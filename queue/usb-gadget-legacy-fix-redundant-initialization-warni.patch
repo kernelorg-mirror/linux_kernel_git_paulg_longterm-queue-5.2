@@ -1,4 +1,4 @@
-From d13cce757954fa663c69845611957396843ed87a Mon Sep 17 00:00:00 2001
+From a98f1606dc168bf6ffc5bbffe3228c6b17fe9cde Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Fri, 3 Apr 2020 22:16:51 +0900
 Subject: [PATCH] usb: gadget: legacy: fix redundant initialization warnings
@@ -29,12 +29,13 @@ Acked-by: Alan Stern <stern@rowland.harvard.edu>
 Reported-by: kbuild test robot <lkp@intel.com>
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/legacy/inode.c b/drivers/usb/gadget/legacy/inode.c
-index aa0de9e35afa..3afddd3bea6e 100644
+index 249277d0e53f..1df9e9427c12 100644
 --- a/drivers/usb/gadget/legacy/inode.c
 +++ b/drivers/usb/gadget/legacy/inode.c
-@@ -1361,7 +1361,6 @@ gadgetfs_setup (struct usb_gadget *gadget, const struct usb_ctrlrequest *ctrl)
+@@ -1360,7 +1360,6 @@ gadgetfs_setup (struct usb_gadget *gadget, const struct usb_ctrlrequest *ctrl)
  
  	req->buf = dev->rbuf;
  	req->context = NULL;
@@ -42,7 +43,7 @@ index aa0de9e35afa..3afddd3bea6e 100644
  	switch (ctrl->bRequest) {
  
  	case USB_REQ_GET_DESCRIPTOR:
-@@ -1784,7 +1783,7 @@ static ssize_t
+@@ -1783,7 +1782,7 @@ static ssize_t
  dev_config (struct file *fd, const char __user *buf, size_t len, loff_t *ptr)
  {
  	struct dev_data		*dev = fd->private_data;

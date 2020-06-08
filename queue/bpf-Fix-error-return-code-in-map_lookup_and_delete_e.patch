@@ -1,4 +1,4 @@
-From 7f645462ca01d01abb94d75e6768c8b3ed3a188b Mon Sep 17 00:00:00 2001
+From e80c9412d43fa809cba6e2329a8b7b09f923508d Mon Sep 17 00:00:00 2001
 From: Wei Yongjun <weiyongjun1@huawei.com>
 Date: Thu, 30 Apr 2020 08:18:51 +0000
 Subject: [PATCH] bpf: Fix error return code in map_lookup_and_delete_elem()
@@ -12,12 +12,13 @@ Fixes: bd513cd08f10 ("bpf: add MAP_LOOKUP_AND_DELETE_ELEM syscall")
 Signed-off-by: Wei Yongjun <weiyongjun1@huawei.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Link: https://lore.kernel.org/bpf/20200430081851.166996-1-weiyongjun1@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/bpf/syscall.c b/kernel/bpf/syscall.c
-index 7626b8024471..2843bbba9ca1 100644
+index 7af0e2f39065..1ae1e96922bd 100644
 --- a/kernel/bpf/syscall.c
 +++ b/kernel/bpf/syscall.c
-@@ -1485,8 +1485,10 @@ static int map_lookup_and_delete_elem(union bpf_attr *attr)
+@@ -1130,8 +1130,10 @@ static int map_lookup_and_delete_elem(union bpf_attr *attr)
  	if (err)
  		goto free_value;
  

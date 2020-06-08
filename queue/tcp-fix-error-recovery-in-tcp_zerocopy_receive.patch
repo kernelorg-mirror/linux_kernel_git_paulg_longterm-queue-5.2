@@ -1,4 +1,4 @@
-From e776af608f692a7a647455106295fa34469e7475 Mon Sep 17 00:00:00 2001
+From eb92bfa8dbf14b2ba9c633f0a617d0bd764d16f0 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Thu, 14 May 2020 13:58:13 -0700
 Subject: [PATCH] tcp: fix error recovery in tcp_zerocopy_receive()
@@ -50,12 +50,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index a385fcaaa03b..dd401757eea1 100644
+index de6c051e8f6d..7eb1d8cf7013 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -1764,10 +1764,11 @@ static int tcp_zerocopy_receive(struct sock *sk,
+@@ -1756,10 +1756,11 @@ static int tcp_zerocopy_receive(struct sock *sk,
  
  	down_read(&current->mm->mmap_sem);
  

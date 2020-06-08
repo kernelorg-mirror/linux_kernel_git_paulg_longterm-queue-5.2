@@ -1,4 +1,4 @@
-From 70b690547d5ea1a3d135a4cc39cd1e08246d0c3a Mon Sep 17 00:00:00 2001
+From 8da79131f56fd6d4fcadd38b0f213ebe2d41ea22 Mon Sep 17 00:00:00 2001
 From: Philipp Rudo <prudo@linux.ibm.com>
 Date: Tue, 12 May 2020 19:39:56 +0200
 Subject: [PATCH] s390/kexec_file: fix initrd location for kdump kernel
@@ -16,12 +16,13 @@ Tested-by: Lianbo Jiang <lijiang@redhat.com>
 Link: https://lore.kernel.org/r/20200512193956.15ae3f23@laptop2-ibm.local
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/machine_kexec_file.c b/arch/s390/kernel/machine_kexec_file.c
-index 8415ae7d2a23..f9e4baa64b67 100644
+index fbdd3ea73667..bb7ed0d1a351 100644
 --- a/arch/s390/kernel/machine_kexec_file.c
 +++ b/arch/s390/kernel/machine_kexec_file.c
-@@ -151,7 +151,7 @@ static int kexec_file_add_initrd(struct kimage *image,
+@@ -173,7 +173,7 @@ static int kexec_file_add_initrd(struct kimage *image,
  		buf.mem += crashk_res.start;
  	buf.memsz = buf.bufsz;
  

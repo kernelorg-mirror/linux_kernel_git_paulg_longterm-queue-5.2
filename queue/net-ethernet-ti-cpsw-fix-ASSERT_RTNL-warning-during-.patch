@@ -1,4 +1,4 @@
-From 4c64b83d03f4aafcdf710caad994cbc855802e74 Mon Sep 17 00:00:00 2001
+From ceae2d430b382e5f51e2a8c323ae6f1e4671671d Mon Sep 17 00:00:00 2001
 From: Grygorii Strashko <grygorii.strashko@ti.com>
 Date: Fri, 22 May 2020 20:09:28 +0300
 Subject: [PATCH] net: ethernet: ti: cpsw: fix ASSERT_RTNL() warning during
@@ -21,12 +21,13 @@ Hence, fix it by surrounding cpsw_ndo_stop() by rtnl_lock/unlock() calls.
 Fixes: 15180eca569b ("net: ethernet: ti: cpsw: fix vlan mcast")
 Signed-off-by: Grygorii Strashko <grygorii.strashko@ti.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ti/cpsw.c b/drivers/net/ethernet/ti/cpsw.c
-index c2c5bf87da01..ffeb8633e530 100644
+index 182262e8d801..beea202ec1ec 100644
 --- a/drivers/net/ethernet/ti/cpsw.c
 +++ b/drivers/net/ethernet/ti/cpsw.c
-@@ -1753,11 +1753,15 @@ static int cpsw_suspend(struct device *dev)
+@@ -2599,11 +2599,15 @@ static int cpsw_suspend(struct device *dev)
  	struct cpsw_common *cpsw = dev_get_drvdata(dev);
  	int i;
  

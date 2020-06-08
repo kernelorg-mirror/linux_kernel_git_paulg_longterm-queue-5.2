@@ -1,4 +1,4 @@
-From 06a0afcfe2f551ff755849ea2549b0d8409fd9a0 Mon Sep 17 00:00:00 2001
+From 9b17ef65a1eaa2d722fd97ff534c4d0d692be3f9 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Fri, 10 Apr 2020 17:06:31 +0800
 Subject: [PATCH] xfrm: do pskb_pull properly in __xfrm_transport_prep
@@ -49,9 +49,10 @@ esp6 transport mode:
 Fixes: c35fe4106b92 ("xfrm: Add mode handlers for IPsec on layer 2")
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xfrm/xfrm_device.c b/net/xfrm/xfrm_device.c
-index 6cc7f7f1dd68..f50d1f97cf8e 100644
+index 7967150c5b7e..79023b538235 100644
 --- a/net/xfrm/xfrm_device.c
 +++ b/net/xfrm/xfrm_device.c
 @@ -25,12 +25,10 @@ static void __xfrm_transport_prep(struct xfrm_state *x, struct sk_buff *skb,
