@@ -1,4 +1,4 @@
-From 41311242221e3482b20bfed10fa4d9db98d87016 Mon Sep 17 00:00:00 2001
+From 203612bb2aaee2cd8c86952d2743e32020e16563 Mon Sep 17 00:00:00 2001
 From: Alex Williamson <alex.williamson@redhat.com>
 Date: Tue, 28 Apr 2020 17:02:24 -0600
 Subject: [PATCH] vfio/type1: Support faulting PFNMAP vmas
@@ -13,10 +13,10 @@ Reviewed-by: Peter Xu <peterx@redhat.com>
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
 
 diff --git a/drivers/vfio/vfio_iommu_type1.c b/drivers/vfio/vfio_iommu_type1.c
-index cc1d64765ce7..4a4cb7cd86b2 100644
+index cbf315358db9..2329d161aed3 100644
 --- a/drivers/vfio/vfio_iommu_type1.c
 +++ b/drivers/vfio/vfio_iommu_type1.c
-@@ -317,6 +317,32 @@ static int put_pfn(unsigned long pfn, int prot)
+@@ -341,6 +341,32 @@ static int put_pfn(unsigned long pfn, int prot)
  	return 0;
  }
  
@@ -49,9 +49,9 @@ index cc1d64765ce7..4a4cb7cd86b2 100644
  static int vaddr_get_pfn(struct mm_struct *mm, unsigned long vaddr,
  			 int prot, unsigned long *pfn)
  {
-@@ -339,12 +365,16 @@ static int vaddr_get_pfn(struct mm_struct *mm, unsigned long vaddr,
+@@ -381,12 +407,16 @@ static int vaddr_get_pfn(struct mm_struct *mm, unsigned long vaddr,
  
- 	vaddr = untagged_addr(vaddr);
+ 	down_read(&mm->mmap_sem);
  
 +retry:
  	vma = find_vma_intersection(mm, vaddr, vaddr + 1);
@@ -67,7 +67,7 @@ index cc1d64765ce7..4a4cb7cd86b2 100644
 +		if (!ret && !is_invalid_reserved_pfn(*pfn))
 +			ret = -EFAULT;
  	}
- done:
+ 
  	up_read(&mm->mmap_sem);
 -- 
 2.7.4
