@@ -1,4 +1,4 @@
-From c95c5f58b35ef995f66cb55547eee6093ab5fcb8 Mon Sep 17 00:00:00 2001
+From c322273415b37728f93dd93e383e1d6a0e55e134 Mon Sep 17 00:00:00 2001
 From: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Date: Thu, 23 Apr 2020 00:06:45 +0200
 Subject: [PATCH] xfrm interface: fix oops when deleting a x-netns interface
@@ -59,12 +59,12 @@ Signed-off-by: Nicolas Dichtel <nicolas.dichtel@6wind.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
 
 diff --git a/net/xfrm/xfrm_interface.c b/net/xfrm/xfrm_interface.c
-index 3361e3ac5714..1e115cbf21d3 100644
+index 25fb17d6d267..71508b35725d 100644
 --- a/net/xfrm/xfrm_interface.c
 +++ b/net/xfrm/xfrm_interface.c
-@@ -750,7 +750,28 @@ static struct rtnl_link_ops xfrmi_link_ops __read_mostly = {
- 	.get_link_net	= xfrmi_get_link_net,
- };
+@@ -825,9 +825,30 @@ static void __net_exit xfrmi_exit_net(struct net *net)
+ 	rtnl_unlock();
+ }
  
 +static void __net_exit xfrmi_exit_batch_net(struct list_head *net_exit_list)
 +{
@@ -87,6 +87,8 @@ index 3361e3ac5714..1e115cbf21d3 100644
 +}
 +
  static struct pernet_operations xfrmi_net_ops = {
+ 	.init = xfrmi_init_net,
+ 	.exit = xfrmi_exit_net,
 +	.exit_batch = xfrmi_exit_batch_net,
  	.id   = &xfrmi_net_id,
  	.size = sizeof(struct xfrmi_net),
