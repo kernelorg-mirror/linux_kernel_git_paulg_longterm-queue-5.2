@@ -1,4 +1,4 @@
-From abafbc551fddede3e0a08dee1dcde08fc0eb8476 Mon Sep 17 00:00:00 2001
+From 949e75e8005727c2e743586ec36a0516df95ea6a Mon Sep 17 00:00:00 2001
 From: Alex Williamson <alex.williamson@redhat.com>
 Date: Wed, 22 Apr 2020 13:48:11 -0600
 Subject: [PATCH] vfio-pci: Invalidate mmaps and block MMIO access on disabled
@@ -45,10 +45,10 @@ Reviewed-by: Peter Xu <peterx@redhat.com>
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
 
 diff --git a/drivers/vfio/pci/vfio_pci.c b/drivers/vfio/pci/vfio_pci.c
-index 66a545a01f8f..aabba6439a5b 100644
+index da1d1eac0def..0d16f9806655 100644
 --- a/drivers/vfio/pci/vfio_pci.c
 +++ b/drivers/vfio/pci/vfio_pci.c
-@@ -26,6 +26,7 @@
+@@ -27,6 +27,7 @@
  #include <linux/vfio.h>
  #include <linux/vgaarb.h>
  #include <linux/nospec.h>
@@ -56,7 +56,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  #include "vfio_pci_private.h"
  
-@@ -184,6 +185,7 @@ static void vfio_pci_probe_mmaps(struct vfio_pci_device *vdev)
+@@ -177,6 +178,7 @@ static void vfio_pci_probe_mmaps(struct vfio_pci_device *vdev)
  
  static void vfio_pci_try_bus_reset(struct vfio_pci_device *vdev);
  static void vfio_pci_disable(struct vfio_pci_device *vdev);
@@ -64,7 +64,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  /*
   * INTx masking requires the ability to disable INTx signaling via PCI_COMMAND
-@@ -736,6 +738,12 @@ int vfio_pci_register_dev_region(struct vfio_pci_device *vdev,
+@@ -688,6 +690,12 @@ int vfio_pci_register_dev_region(struct vfio_pci_device *vdev,
  	return 0;
  }
  
@@ -77,7 +77,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  static long vfio_pci_ioctl(void *device_data,
  			   unsigned int cmd, unsigned long arg)
  {
-@@ -809,7 +817,7 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -761,7 +769,7 @@ static long vfio_pci_ioctl(void *device_data,
  		{
  			void __iomem *io;
  			size_t size;
@@ -86,7 +86,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  			info.offset = VFIO_PCI_INDEX_TO_OFFSET(info.index);
  			info.flags = 0;
-@@ -829,10 +837,7 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -781,10 +789,7 @@ static long vfio_pci_ioctl(void *device_data,
  			 * Is it really there?  Enable memory decode for
  			 * implicit access in pci_map_rom().
  			 */
@@ -98,7 +98,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  			io = pci_map_rom(pdev, &size);
  			if (io) {
  				info.flags = VFIO_REGION_INFO_FLAG_READ;
-@@ -840,8 +845,8 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -792,8 +797,8 @@ static long vfio_pci_ioctl(void *device_data,
  			} else {
  				info.size = 0;
  			}
@@ -108,7 +108,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  			break;
  		}
  		case VFIO_PCI_VGA_REGION_INDEX:
-@@ -984,8 +989,16 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -936,8 +941,16 @@ static long vfio_pci_ioctl(void *device_data,
  		return ret;
  
  	} else if (cmd == VFIO_DEVICE_RESET) {
@@ -127,7 +127,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  	} else if (cmd == VFIO_DEVICE_GET_PCI_HOT_RESET_INFO) {
  		struct vfio_pci_hot_reset_info hdr;
-@@ -1065,8 +1078,9 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -1017,8 +1030,9 @@ static long vfio_pci_ioctl(void *device_data,
  		int32_t *group_fds;
  		struct vfio_pci_group_entry *groups;
  		struct vfio_pci_group_info info;
@@ -138,7 +138,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  		minsz = offsetofend(struct vfio_pci_hot_reset, count);
  
-@@ -1118,9 +1132,9 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -1070,9 +1084,9 @@ static long vfio_pci_ioctl(void *device_data,
  		 * user interface and store the group and iommu ID.  This
  		 * ensures the group is held across the reset.
  		 */
@@ -150,7 +150,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  			if (!f.file) {
  				ret = -EBADF;
  				break;
-@@ -1133,8 +1147,9 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -1085,8 +1099,9 @@ static long vfio_pci_ioctl(void *device_data,
  				break;
  			}
  
@@ -162,7 +162,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  		}
  
  		kfree(group_fds);
-@@ -1153,13 +1168,63 @@ static long vfio_pci_ioctl(void *device_data,
+@@ -1105,13 +1120,63 @@ static long vfio_pci_ioctl(void *device_data,
  		ret = vfio_pci_for_each_slot_or_bus(vdev->pdev,
  						    vfio_pci_validate_devs,
  						    &info, slot);
@@ -231,7 +231,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  		kfree(groups);
  		return ret;
-@@ -1299,8 +1364,126 @@ static ssize_t vfio_pci_write(void *device_data, const char __user *buf,
+@@ -1192,8 +1257,126 @@ static ssize_t vfio_pci_write(void *device_data, const char __user *buf,
  	return vfio_pci_rw(device_data, (char __user *)buf, count, ppos, true);
  }
  
@@ -360,7 +360,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  {
  	struct vfio_pci_mmap_vma *mmap_vma;
  
-@@ -1309,10 +1492,7 @@ static int vfio_pci_add_vma(struct vfio_pci_device *vdev,
+@@ -1202,10 +1385,7 @@ static int vfio_pci_add_vma(struct vfio_pci_device *vdev,
  		return -ENOMEM;
  
  	mmap_vma->vma = vma;
@@ -371,7 +371,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  
  	return 0;
  }
-@@ -1346,15 +1526,32 @@ static vm_fault_t vfio_pci_mmap_fault(struct vm_fault *vmf)
+@@ -1239,15 +1419,32 @@ static vm_fault_t vfio_pci_mmap_fault(struct vm_fault *vmf)
  {
  	struct vm_area_struct *vma = vmf->vma;
  	struct vfio_pci_device *vdev = vma->vm_private_data;
@@ -385,15 +385,15 @@ index 66a545a01f8f..aabba6439a5b 100644
 +		mutex_unlock(&vdev->vma_lock);
 +		goto up_out;
 +	}
- 
--	if (vfio_pci_add_vma(vdev, vma))
--		return VM_FAULT_OOM;
++
 +	if (__vfio_pci_add_vma(vdev, vma)) {
 +		ret = VM_FAULT_OOM;
 +		mutex_unlock(&vdev->vma_lock);
 +		goto up_out;
 +	}
-+
+ 
+-	if (vfio_pci_add_vma(vdev, vma))
+-		return VM_FAULT_OOM;
 +	mutex_unlock(&vdev->vma_lock);
  
  	if (remap_pfn_range(vma, vma->vm_start, vma->vm_pgoff,
@@ -408,15 +408,15 @@ index 66a545a01f8f..aabba6439a5b 100644
  }
  
  static const struct vm_operations_struct vfio_pci_mmap_ops = {
-@@ -1680,6 +1877,7 @@ static int vfio_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
+@@ -1399,6 +1596,7 @@ static int vfio_pci_probe(struct pci_dev *pdev, const struct pci_device_id *id)
  	INIT_LIST_HEAD(&vdev->ioeventfds_list);
  	mutex_init(&vdev->vma_lock);
  	INIT_LIST_HEAD(&vdev->vma_list);
 +	init_rwsem(&vdev->memory_lock);
  
  	ret = vfio_add_group_dev(&pdev->dev, &vfio_pci_ops, vdev);
- 	if (ret)
-@@ -1933,12 +2131,6 @@ static void vfio_pci_reflck_put(struct vfio_pci_reflck *reflck)
+ 	if (ret) {
+@@ -1588,12 +1786,6 @@ static void vfio_pci_reflck_put(struct vfio_pci_reflck *reflck)
  	kref_put_mutex(&reflck->kref, vfio_pci_reflck_release, &reflck_lock);
  }
  
@@ -429,7 +429,7 @@ index 66a545a01f8f..aabba6439a5b 100644
  static int vfio_pci_get_unused_devs(struct pci_dev *pdev, void *data)
  {
  	struct vfio_devices *devs = data;
-@@ -1969,6 +2161,39 @@ static int vfio_pci_get_unused_devs(struct pci_dev *pdev, void *data)
+@@ -1624,6 +1816,39 @@ static int vfio_pci_get_unused_devs(struct pci_dev *pdev, void *data)
  	return 0;
  }
  
@@ -470,7 +470,7 @@ index 66a545a01f8f..aabba6439a5b 100644
   * If a bus or slot reset is available for the provided device and:
   *  - All of the devices affected by that bus or slot reset are unused
 diff --git a/drivers/vfio/pci/vfio_pci_config.c b/drivers/vfio/pci/vfio_pci_config.c
-index 90c0b80f8acf..3dcddbd572e6 100644
+index f0891bd8444c..a786f5f2d235 100644
 --- a/drivers/vfio/pci/vfio_pci_config.c
 +++ b/drivers/vfio/pci/vfio_pci_config.c
 @@ -395,6 +395,14 @@ static inline void p_setd(struct perm_bits *p, int off, u32 virt, u32 write)
@@ -488,7 +488,7 @@ index 90c0b80f8acf..3dcddbd572e6 100644
  /*
   * Restore the *real* BARs after we detect a FLR or backdoor reset.
   * (backdoor = some device specific technique that we didn't catch)
-@@ -556,13 +564,18 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
+@@ -554,13 +562,18 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
  
  		new_cmd = le32_to_cpu(val);
  
@@ -510,7 +510,7 @@ index 90c0b80f8acf..3dcddbd572e6 100644
  
  		/*
  		 * If the user is writing mem/io enable (new_mem/io) and we
-@@ -579,8 +592,11 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
+@@ -577,8 +590,11 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
  	}
  
  	count = vfio_default_config_write(vdev, pos, count, perm, offset, val);
@@ -523,7 +523,7 @@ index 90c0b80f8acf..3dcddbd572e6 100644
  
  	/*
  	 * Save current memory/io enable bits in vconfig to allow for
-@@ -591,6 +607,8 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
+@@ -589,6 +605,8 @@ static int vfio_basic_config_write(struct vfio_pci_device *vdev, int pos,
  
  		*virt_cmd &= cpu_to_le16(~mask);
  		*virt_cmd |= cpu_to_le16(new_cmd & mask);
@@ -532,7 +532,7 @@ index 90c0b80f8acf..3dcddbd572e6 100644
  	}
  
  	/* Emulate INTx disable */
-@@ -828,8 +846,11 @@ static int vfio_exp_config_write(struct vfio_pci_device *vdev, int pos,
+@@ -826,8 +844,11 @@ static int vfio_exp_config_write(struct vfio_pci_device *vdev, int pos,
  						 pos - offset + PCI_EXP_DEVCAP,
  						 &cap);
  
@@ -545,7 +545,7 @@ index 90c0b80f8acf..3dcddbd572e6 100644
  	}
  
  	/*
-@@ -907,8 +928,11 @@ static int vfio_af_config_write(struct vfio_pci_device *vdev, int pos,
+@@ -905,8 +926,11 @@ static int vfio_af_config_write(struct vfio_pci_device *vdev, int pos,
  						pos - offset + PCI_AF_CAP,
  						&cap);
  
@@ -642,18 +642,18 @@ index 2056f3f85f59..1d9fb2592945 100644
  	/*
  	 * Both disable paths above use pci_intx_for_msi() to clear DisINTx
 diff --git a/drivers/vfio/pci/vfio_pci_private.h b/drivers/vfio/pci/vfio_pci_private.h
-index 9b25f9f6ce1d..86a02aff8735 100644
+index 898844894ed8..987b4d311fde 100644
 --- a/drivers/vfio/pci/vfio_pci_private.h
 +++ b/drivers/vfio/pci/vfio_pci_private.h
-@@ -139,6 +139,7 @@ struct vfio_pci_device {
- 	struct notifier_block	nb;
+@@ -129,6 +129,7 @@ struct vfio_pci_device {
+ 	struct list_head	ioeventfds_list;
  	struct mutex		vma_lock;
  	struct list_head	vma_list;
 +	struct rw_semaphore	memory_lock;
  };
  
  #define is_intx(vdev) (vdev->irq_type == VFIO_PCI_INTX_IRQ_INDEX)
-@@ -181,6 +182,13 @@ extern int vfio_pci_register_dev_region(struct vfio_pci_device *vdev,
+@@ -171,6 +172,13 @@ extern int vfio_pci_register_dev_region(struct vfio_pci_device *vdev,
  extern int vfio_pci_set_power_state(struct vfio_pci_device *vdev,
  				    pci_power_t state);
  
@@ -668,7 +668,7 @@ index 9b25f9f6ce1d..86a02aff8735 100644
  extern int vfio_pci_igd_init(struct vfio_pci_device *vdev);
  #else
 diff --git a/drivers/vfio/pci/vfio_pci_rdwr.c b/drivers/vfio/pci/vfio_pci_rdwr.c
-index a87992892a9f..916b184df3a5 100644
+index 0120d8324a40..83f81d24df78 100644
 --- a/drivers/vfio/pci/vfio_pci_rdwr.c
 +++ b/drivers/vfio/pci/vfio_pci_rdwr.c
 @@ -162,6 +162,7 @@ ssize_t vfio_pci_bar_rw(struct vfio_pci_device *vdev, char __user *buf,
