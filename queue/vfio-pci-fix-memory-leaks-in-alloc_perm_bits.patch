@@ -1,4 +1,4 @@
-From 3e63b94b6274324ff2e7d8615df31586de827c4e Mon Sep 17 00:00:00 2001
+From 473a0e4d57706a2fed6b389f64c5609bd12c6b84 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Sun, 10 May 2020 12:16:56 -0400
 Subject: [PATCH] vfio/pci: fix memory leaks in alloc_perm_bits()
@@ -47,10 +47,10 @@ Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vfio/pci/vfio_pci_config.c b/drivers/vfio/pci/vfio_pci_config.c
-index 90c0b80f8acf..43b95f9cdaf7 100644
+index a786f5f2d235..7a5d948cf424 100644
 --- a/drivers/vfio/pci/vfio_pci_config.c
 +++ b/drivers/vfio/pci/vfio_pci_config.c
-@@ -1728,8 +1728,11 @@ void vfio_config_free(struct vfio_pci_device *vdev)
+@@ -1750,8 +1750,11 @@ void vfio_config_free(struct vfio_pci_device *vdev)
  	vdev->vconfig = NULL;
  	kfree(vdev->pci_config_map);
  	vdev->pci_config_map = NULL;

@@ -1,4 +1,4 @@
-From 64611a15ca9da91ff532982429c44686f4593b5f Mon Sep 17 00:00:00 2001
+From 6abfa6cae4f8ecff0b2d5438572a43b4fab30638 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Thu, 4 Jun 2020 12:01:26 -0700
 Subject: [PATCH] dm crypt: avoid truncating the logical block size
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reviewed-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-crypt.c b/drivers/md/dm-crypt.c
-index 71c651465bdd..000ddfab5ba0 100644
+index c47f495adce7..47f6065a31e8 100644
 --- a/drivers/md/dm-crypt.c
 +++ b/drivers/md/dm-crypt.c
-@@ -3312,7 +3312,7 @@ static void crypt_io_hints(struct dm_target *ti, struct queue_limits *limits)
+@@ -3089,7 +3089,7 @@ static void crypt_io_hints(struct dm_target *ti, struct queue_limits *limits)
  	limits->max_segment_size = PAGE_SIZE;
  
  	limits->logical_block_size =

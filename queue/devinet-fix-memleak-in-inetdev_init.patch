@@ -1,4 +1,4 @@
-From 1b49cd71b52403822731dc9f283185d1da355f97 Mon Sep 17 00:00:00 2001
+From f6554fe97f2dad6f18e6e8549ade3602ee704c78 Mon Sep 17 00:00:00 2001
 From: Yang Yingliang <yangyingliang@huawei.com>
 Date: Sat, 30 May 2020 11:34:33 +0800
 Subject: [PATCH] devinet: fix memleak in inetdev_init()
@@ -15,10 +15,10 @@ Signed-off-by: David S. Miller <davem@davemloft.net>
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/devinet.c b/net/ipv4/devinet.c
-index c0dd561aa190..5267b6b191eb 100644
+index e931efcadf5f..03c058aea500 100644
 --- a/net/ipv4/devinet.c
 +++ b/net/ipv4/devinet.c
-@@ -276,6 +276,7 @@ static struct in_device *inetdev_init(struct net_device *dev)
+@@ -275,6 +275,7 @@ static struct in_device *inetdev_init(struct net_device *dev)
  	err = devinet_sysctl_register(in_dev);
  	if (err) {
  		in_dev->dead = 1;
