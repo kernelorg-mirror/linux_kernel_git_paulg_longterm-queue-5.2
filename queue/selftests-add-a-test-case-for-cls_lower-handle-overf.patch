@@ -1,0 +1,45 @@
+From 95b9395ba103ec0cc40bebb71a08231b5e226a76 Mon Sep 17 00:00:00 2001
+From: Davide Caratti <dcaratti@redhat.com>
+Date: Fri, 28 Jun 2019 11:03:43 -0700
+Subject: [PATCH] selftests: add a test case for cls_lower handle overflow
+
+commit 95b9395ba103ec0cc40bebb71a08231b5e226a76 upstream.
+
+Reported-by: Li Shuang <shuali@redhat.com>
+Signed-off-by: Davide Caratti <dcaratti@redhat.com>
+Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/tools/testing/selftests/tc-testing/tc-tests/filters/tests.json b/tools/testing/selftests/tc-testing/tc-tests/filters/tests.json
+index e2f92cefb8d5..16559c436f21 100644
+--- a/tools/testing/selftests/tc-testing/tc-tests/filters/tests.json
++++ b/tools/testing/selftests/tc-testing/tc-tests/filters/tests.json
+@@ -39,6 +39,25 @@
+         ]
+     },
+     {
++        "id": "2ff3",
++        "name": "Add flower with max handle and then dump it",
++        "category": [
++            "filter",
++            "flower"
++        ],
++        "setup": [
++            "$TC qdisc add dev $DEV2 ingress"
++        ],
++        "cmdUnderTest": "$TC filter add dev $DEV2 protocol ip pref 1 parent ffff: handle 0xffffffff flower action ok",
++        "expExitCode": "0",
++        "verifyCmd": "$TC filter show dev $DEV2 ingress",
++        "matchPattern": "filter protocol ip pref 1 flower.*handle 0xffffffff",
++        "matchCount": "1",
++        "teardown": [
++            "$TC qdisc del dev $DEV2 ingress"
++        ]
++    },
++    {
+         "id": "d052",
+         "name": "Add 1M filters with the same action",
+         "category": [
+-- 
+2.7.4
+
