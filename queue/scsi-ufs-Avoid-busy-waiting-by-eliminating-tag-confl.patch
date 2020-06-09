@@ -1,4 +1,4 @@
-From 7252a3603015f1fd04363956f4b72a537c9f9c42 Mon Sep 17 00:00:00 2001
+From 530fc1e7bb72a7d582faf0d2f2da2e5655ccd2c5 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Mon, 9 Dec 2019 10:13:08 -0800
 Subject: [PATCH] scsi: ufs: Avoid busy-waiting by eliminating tag conflicts
@@ -25,10 +25,10 @@ Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index b5966faf3e98..18f197e76ce3 100644
+index 0a8ff1c0b65a..bf98d0faca07 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -497,8 +497,8 @@ static void ufshcd_print_tmrs(struct ufs_hba *hba, unsigned long bitmap)
+@@ -492,8 +492,8 @@ static void ufshcd_print_tmrs(struct ufs_hba *hba, unsigned long bitmap)
  static void ufshcd_print_host_state(struct ufs_hba *hba)
  {
  	dev_err(hba->dev, "UFS Host state=%d\n", hba->ufshcd_state);
@@ -39,7 +39,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	dev_err(hba->dev, "saved_err=0x%x, saved_uic_err=0x%x\n",
  		hba->saved_err, hba->saved_uic_err);
  	dev_err(hba->dev, "Device power mode=%d, UIC link state=%d\n",
-@@ -1273,6 +1273,24 @@ static int ufshcd_devfreq_target(struct device *dev,
+@@ -1268,6 +1268,24 @@ static int ufshcd_devfreq_target(struct device *dev,
  	return ret;
  }
  
@@ -190,7 +190,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	up_read(&hba->clk_scaling_lock);
  	return err;
  }
-@@ -4856,7 +4827,6 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
+@@ -4795,7 +4766,6 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
  			cmd->result = result;
  			/* Mark completed command as NULL in LRB */
  			lrbp->cmd = NULL;
@@ -198,7 +198,7 @@ index b5966faf3e98..18f197e76ce3 100644
  			/* Do not touch lrbp after scsi done */
  			cmd->scsi_done(cmd);
  			__ufshcd_release(hba);
-@@ -4878,9 +4848,6 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
+@@ -4817,9 +4787,6 @@ static void __ufshcd_transfer_req_compl(struct ufs_hba *hba,
  	hba->outstanding_reqs ^= completed_reqs;
  
  	ufshcd_clk_scaling_update_busy(hba);
@@ -208,8 +208,8 @@ index b5966faf3e98..18f197e76ce3 100644
  }
  
  /**
-@@ -5863,6 +5830,8 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
- 					enum dev_cmd_type cmd_type,
+@@ -5725,6 +5692,8 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
+ 					int cmd_type,
  					enum query_opcode desc_op)
  {
 +	struct request_queue *q = hba->cmd_queue;
@@ -217,7 +217,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	struct ufshcd_lrb *lrbp;
  	int err = 0;
  	int tag;
-@@ -5872,7 +5841,11 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
+@@ -5734,7 +5703,11 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
  
  	down_read(&hba->clk_scaling_lock);
  
@@ -230,7 +230,7 @@ index b5966faf3e98..18f197e76ce3 100644
  
  	init_completion(&wait);
  	lrbp = &hba->lrb[tag];
-@@ -5948,8 +5921,7 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
+@@ -5808,8 +5781,7 @@ static int ufshcd_issue_devman_upiu_cmd(struct ufs_hba *hba,
  		}
  	}
  
@@ -240,7 +240,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	up_read(&hba->clk_scaling_lock);
  	return err;
  }
-@@ -6244,9 +6216,6 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
+@@ -6102,9 +6074,6 @@ static int ufshcd_abort(struct scsi_cmnd *cmd)
  	hba->lrb[tag].cmd = NULL;
  	spin_unlock_irqrestore(host->host_lock, flags);
  
@@ -250,7 +250,7 @@ index b5966faf3e98..18f197e76ce3 100644
  out:
  	if (!err) {
  		err = SUCCESS;
-@@ -8250,6 +8219,7 @@ void ufshcd_remove(struct ufs_hba *hba)
+@@ -8103,6 +8072,7 @@ void ufshcd_remove(struct ufs_hba *hba)
  {
  	ufs_bsg_remove(hba);
  	ufs_sysfs_remove_nodes(hba->dev);
@@ -258,7 +258,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	scsi_remove_host(hba->host);
  	/* disable interrupts */
  	ufshcd_disable_intr(hba, hba->intr_mask);
-@@ -8413,9 +8383,6 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8266,9 +8236,6 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  
  	init_rwsem(&hba->clk_scaling_lock);
  
@@ -268,7 +268,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	ufshcd_init_clk_gating(hba);
  
  	ufshcd_init_clk_scaling(hba);
-@@ -8449,6 +8416,12 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8302,6 +8269,12 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  		goto exit_gating;
  	}
  
@@ -281,7 +281,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	/* Reset the attached device */
  	ufshcd_vops_device_reset(hba);
  
-@@ -8458,7 +8431,7 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8311,7 +8284,7 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  		dev_err(hba->dev, "Host controller enable failed\n");
  		ufshcd_print_host_regs(hba);
  		ufshcd_print_host_state(hba);
@@ -290,7 +290,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	}
  
  	/*
-@@ -8495,6 +8468,8 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8348,6 +8321,8 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  
  	return 0;
  
@@ -300,7 +300,7 @@ index b5966faf3e98..18f197e76ce3 100644
  	scsi_remove_host(hba->host);
  exit_gating:
 diff --git a/drivers/scsi/ufs/ufshcd.h b/drivers/scsi/ufs/ufshcd.h
-index 2740f6941ec6..56b9da6db1cc 100644
+index 48015ab92605..32a0ea443406 100644
 --- a/drivers/scsi/ufs/ufshcd.h
 +++ b/drivers/scsi/ufs/ufshcd.h
 @@ -212,13 +212,11 @@ struct ufs_query {
@@ -317,7 +317,7 @@ index 2740f6941ec6..56b9da6db1cc 100644
  	struct ufs_query query;
  };
  
-@@ -483,7 +481,7 @@ struct ufs_stats {
+@@ -461,7 +459,7 @@ struct ufs_stats {
   * @host: Scsi_Host instance of the driver
   * @dev: device handle
   * @lrb: local reference block
@@ -326,7 +326,7 @@ index 2740f6941ec6..56b9da6db1cc 100644
   * @outstanding_tasks: Bits representing outstanding task requests
   * @outstanding_reqs: Bits representing outstanding transfer requests
   * @capabilities: UFS Controller Capabilities
-@@ -541,6 +539,7 @@ struct ufs_hba {
+@@ -520,6 +518,7 @@ struct ufs_hba {
  
  	struct Scsi_Host *host;
  	struct device *dev;
@@ -334,7 +334,7 @@ index 2740f6941ec6..56b9da6db1cc 100644
  	/*
  	 * This field is to keep a reference to "scsi_device" corresponding to
  	 * "UFS device" W-LU.
-@@ -561,7 +560,6 @@ struct ufs_hba {
+@@ -540,7 +539,6 @@ struct ufs_hba {
  	u32 ahit;
  
  	struct ufshcd_lrb *lrb;
