@@ -1,4 +1,4 @@
-From 5fdff18b4dc64e2d1e912ad2b90495cd487f791b Mon Sep 17 00:00:00 2001
+From e2a697b816cbfd8e342b6fc3ddaa8d8c3cbfd63b Mon Sep 17 00:00:00 2001
 From: Michal Kalderon <michal.kalderon@marvell.com>
 Date: Sun, 27 Oct 2019 22:04:49 +0200
 Subject: [PATCH] RDMA/qedr: Fix qpids xarray api used
@@ -16,10 +16,10 @@ Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/qedr/main.c b/drivers/infiniband/hw/qedr/main.c
-index aa0bda428690..1ff5407270d2 100644
+index 51173d9046a8..a37fb659c54e 100644
 --- a/drivers/infiniband/hw/qedr/main.c
 +++ b/drivers/infiniband/hw/qedr/main.c
-@@ -360,7 +360,7 @@ static int qedr_alloc_resources(struct qedr_dev *dev)
+@@ -357,7 +357,7 @@ static int qedr_alloc_resources(struct qedr_dev *dev)
  	xa_init_flags(&dev->srqs, XA_FLAGS_LOCK_IRQ);
  
  	if (IS_IWARP(dev)) {
@@ -42,10 +42,10 @@ index 22881d4442b9..7fea74739c1f 100644
  	}
  }
 diff --git a/drivers/infiniband/hw/qedr/verbs.c b/drivers/infiniband/hw/qedr/verbs.c
-index 6f3ce86019b7..84b666c67cff 100644
+index 84301beb13b9..c4f9ad2f6f37 100644
 --- a/drivers/infiniband/hw/qedr/verbs.c
 +++ b/drivers/infiniband/hw/qedr/verbs.c
-@@ -1918,7 +1918,7 @@ struct ib_qp *qedr_create_qp(struct ib_pd *ibpd,
+@@ -1961,7 +1961,7 @@ struct ib_qp *qedr_create_qp(struct ib_pd *ibpd,
  	qp->ibqp.qp_num = qp->qp_id;
  
  	if (rdma_protocol_iwarp(&dev->ibdev, 1)) {
@@ -54,7 +54,7 @@ index 6f3ce86019b7..84b666c67cff 100644
  		if (rc)
  			goto err;
  	}
-@@ -2492,7 +2492,7 @@ int qedr_destroy_qp(struct ib_qp *ibqp, struct ib_udata *udata)
+@@ -2536,7 +2536,7 @@ int qedr_destroy_qp(struct ib_qp *ibqp, struct ib_udata *udata)
  
  	if (atomic_dec_and_test(&qp->refcnt) &&
  	    rdma_protocol_iwarp(&dev->ibdev, 1)) {
@@ -62,7 +62,7 @@ index 6f3ce86019b7..84b666c67cff 100644
 +		xa_erase(&dev->qps, qp->qp_id);
  		kfree(qp);
  	}
- 	return 0;
+ 	return rc;
 -- 
 2.7.4
 
