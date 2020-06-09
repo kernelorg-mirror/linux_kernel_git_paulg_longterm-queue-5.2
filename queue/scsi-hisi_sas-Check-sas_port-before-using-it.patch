@@ -1,4 +1,4 @@
-From 8c39673d5474b95374df2104dc1f65205c5278b8 Mon Sep 17 00:00:00 2001
+From da226e660a16f17d4388f6f8ae53459a37fa22ff Mon Sep 17 00:00:00 2001
 From: Xiang Chen <chenxiang66@hisilicon.com>
 Date: Tue, 12 Nov 2019 17:30:56 +0800
 Subject: [PATCH] scsi: hisi_sas: Check sas_port before using it
@@ -11,12 +11,13 @@ Link: https://lore.kernel.org/r/1573551059-107873-2-git-send-email-john.garry@hu
 Signed-off-by: Xiang Chen <chenxiang66@hisilicon.com>
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/hisi_sas/hisi_sas_main.c b/drivers/scsi/hisi_sas/hisi_sas_main.c
-index 18c95b33592b..c72fc59353bd 100644
+index a21bd4f7a4a5..4755f8704b1b 100644
 --- a/drivers/scsi/hisi_sas/hisi_sas_main.c
 +++ b/drivers/scsi/hisi_sas/hisi_sas_main.c
-@@ -974,12 +974,13 @@ static void hisi_sas_port_notify_formed(struct asd_sas_phy *sas_phy)
+@@ -1006,12 +1006,13 @@ static void hisi_sas_port_notify_formed(struct asd_sas_phy *sas_phy)
  	struct hisi_hba *hisi_hba = sas_ha->lldd_ha;
  	struct hisi_sas_phy *phy = sas_phy->lldd_phy;
  	struct asd_sas_port *sas_port = sas_phy->port;

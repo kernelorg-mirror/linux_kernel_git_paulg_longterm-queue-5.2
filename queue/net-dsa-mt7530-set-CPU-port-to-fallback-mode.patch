@@ -1,4 +1,4 @@
-From 38152ea37d8bdaffa22603e0a5b5b86cfa8714c9 Mon Sep 17 00:00:00 2001
+From 5b88c9f2d870af5d628afff5bd73127a253c5c7c Mon Sep 17 00:00:00 2001
 From: DENG Qingfang <dqfext@gmail.com>
 Date: Wed, 13 May 2020 23:37:17 +0800
 Subject: [PATCH] net: dsa: mt7530: set CPU port to fallback mode
@@ -24,12 +24,13 @@ Fixes: 83163f7dca56 ("net: dsa: mediatek: add VLAN support for MT7530")
 Signed-off-by: DENG Qingfang <dqfext@gmail.com>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/mt7530.c b/drivers/net/dsa/mt7530.c
-index 5c444cd722bd..a063d914c23f 100644
+index c47b3fee4696..4a9d934d112d 100644
 --- a/drivers/net/dsa/mt7530.c
 +++ b/drivers/net/dsa/mt7530.c
-@@ -810,10 +810,15 @@ mt7530_port_set_vlan_aware(struct dsa_switch *ds, int port)
+@@ -851,10 +851,15 @@ mt7530_port_set_vlan_aware(struct dsa_switch *ds, int port)
  		   PCR_MATRIX_MASK, PCR_MATRIX(MT7530_ALL_MEMBERS));
  
  	/* Trapped into security mode allows packet forwarding through VLAN
@@ -49,10 +50,10 @@ index 5c444cd722bd..a063d914c23f 100644
  	/* Set the port as a user port which is to be able to recognize VID
  	 * from incoming packets before fetching entry within the VLAN table.
 diff --git a/drivers/net/dsa/mt7530.h b/drivers/net/dsa/mt7530.h
-index 979bb6374678..d45eb7540703 100644
+index da8b2f0e4070..7ef1f0f829c1 100644
 --- a/drivers/net/dsa/mt7530.h
 +++ b/drivers/net/dsa/mt7530.h
-@@ -152,6 +152,12 @@ enum mt7530_port_mode {
+@@ -148,6 +148,12 @@ enum mt7530_port_mode {
  	/* Port Matrix Mode: Frames are forwarded by the PCR_MATRIX members. */
  	MT7530_PORT_MATRIX_MODE = PORT_VLAN(0),
  

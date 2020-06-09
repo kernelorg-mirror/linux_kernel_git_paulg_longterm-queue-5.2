@@ -1,4 +1,4 @@
-From 05d18ae1cc8a0308b12f37b4ab94afce3535fac9 Mon Sep 17 00:00:00 2001
+From ddeb05693a75756b1febf97dab37a53f6232fbdf Mon Sep 17 00:00:00 2001
 From: Can Guo <cang@codeaurora.org>
 Date: Tue, 5 May 2020 21:55:35 -0700
 Subject: [PATCH] scsi: pm: Balance pm_only counter of request queue during
@@ -43,9 +43,10 @@ Link: https://lore.kernel.org/r/1588740936-28846-1-git-send-email-cang@codeauror
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Can Guo <cang@codeaurora.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/scsi_pm.c b/drivers/scsi/scsi_pm.c
-index 3717eea37ecb..5f0ad8b32e3a 100644
+index b3d71b516213..453f320e85ec 100644
 --- a/drivers/scsi/scsi_pm.c
 +++ b/drivers/scsi/scsi_pm.c
 @@ -80,6 +80,10 @@ static int scsi_dev_type_resume(struct device *dev,

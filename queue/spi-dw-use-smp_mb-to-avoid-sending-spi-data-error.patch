@@ -1,4 +1,4 @@
-From bfda044533b213985bc62bd7ca96f2b984d21b80 Mon Sep 17 00:00:00 2001
+From 41ed0a87622494310ad913e7ce6ddc418f707b6e Mon Sep 17 00:00:00 2001
 From: Xinwei Kong <kong.kongxinwei@hisilicon.com>
 Date: Fri, 3 Jan 2020 10:52:10 +0800
 Subject: [PATCH] spi: dw: use "smp_mb()" to avoid sending spi data error
@@ -22,12 +22,13 @@ Signed-off-by: fengsheng <fengsheng5@huawei.com>
 Signed-off-by: Xinwei Kong <kong.kongxinwei@hisilicon.com>
 Link: https://lore.kernel.org/r/1578019930-55858-1-git-send-email-kong.kongxinwei@hisilicon.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index c547ae38ed69..310492e21b33 100644
+index 4d3ec45a3885..c7d2f74f0d69 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
-@@ -297,6 +297,9 @@ static int dw_spi_transfer_one(struct spi_controller *master,
+@@ -305,6 +305,9 @@ static int dw_spi_transfer_one(struct spi_controller *master,
  	dws->len = transfer->len;
  	spin_unlock_irqrestore(&dws->buf_lock, flags);
  

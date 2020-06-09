@@ -1,4 +1,4 @@
-From 48e626ac85b43cc589dd1b3b8004f7f85f03544d Mon Sep 17 00:00:00 2001
+From e4ad55495795b7b26162ff82bf2e1b3f30a2c97e Mon Sep 17 00:00:00 2001
 From: Anju T Sudhakar <anju@linux.vnet.ibm.com>
 Date: Wed, 27 Nov 2019 12:50:35 +0530
 Subject: [PATCH] powerpc/powernv: Avoid re-registration of imc debugfs
@@ -27,9 +27,10 @@ Signed-off-by: Anju T Sudhakar <anju@linux.vnet.ibm.com>
 Tested-by: Nageswara R Sastry <nasastry@in.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20191127072035.4283-1-anju@linux.vnet.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/powernv/opal-imc.c b/arch/powerpc/platforms/powernv/opal-imc.c
-index e04b20625cb9..3b4518f4b643 100644
+index 7ccc5c85c74e..000b350d4060 100644
 --- a/arch/powerpc/platforms/powernv/opal-imc.c
 +++ b/arch/powerpc/platforms/powernv/opal-imc.c
 @@ -59,10 +59,6 @@ static void export_imc_mode_and_cmd(struct device_node *node,
@@ -126,7 +127,7 @@ index e04b20625cb9..3b4518f4b643 100644
  		if (of_property_read_u32(imc_dev, "type", &type)) {
  			pr_warn("IMC Device without type property\n");
  			continue;
-@@ -293,9 +286,13 @@ static int opal_imc_counters_probe(struct platform_device *pdev)
+@@ -300,9 +293,13 @@ static int opal_imc_counters_probe(struct platform_device *pdev)
  			break;
  		}
  
@@ -142,7 +143,7 @@ index e04b20625cb9..3b4518f4b643 100644
  			if (domain == IMC_DOMAIN_CORE)
  				core_imc_reg = true;
  			if (domain == IMC_DOMAIN_THREAD)
-@@ -303,10 +300,6 @@ static int opal_imc_counters_probe(struct platform_device *pdev)
+@@ -310,10 +307,6 @@ static int opal_imc_counters_probe(struct platform_device *pdev)
  		}
  	}
  

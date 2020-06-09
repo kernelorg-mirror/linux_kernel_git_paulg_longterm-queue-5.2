@@ -1,4 +1,4 @@
-From 93920f61c2ad7edb01e63323832585796af75fc9 Mon Sep 17 00:00:00 2001
+From dfb8a5b654bc1bcab8d943977a2cc193a67b5f40 Mon Sep 17 00:00:00 2001
 From: Mark Gross <mgross@linux.intel.com>
 Date: Thu, 16 Apr 2020 17:32:42 +0200
 Subject: [PATCH] x86/cpu: Add 'table' argument to cpu_matches()
@@ -14,12 +14,13 @@ Signed-off-by: Mark Gross <mgross@linux.intel.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index bed0cb83fe24..1131ae032bf2 100644
+index e81e9afe5f68..ec6fcf18801e 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1075,9 +1075,9 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
+@@ -1086,9 +1086,9 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
  	{}
  };
  
@@ -31,7 +32,7 @@ index bed0cb83fe24..1131ae032bf2 100644
  
  	return m && !!(m->driver_data & which);
  }
-@@ -1097,31 +1097,34 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1108,31 +1108,34 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  	u64 ia32_cap = x86_read_arch_cap_msr();
  
  	/* Set ITLB_MULTIHIT bug if cpu is not in the whitelist and not mitigated */
@@ -73,7 +74,7 @@ index bed0cb83fe24..1131ae032bf2 100644
  		setup_force_cpu_bug(X86_BUG_SWAPGS);
  
  	/*
-@@ -1139,7 +1142,7 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1150,7 +1153,7 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  	     (ia32_cap & ARCH_CAP_TSX_CTRL_MSR)))
  		setup_force_cpu_bug(X86_BUG_TAA);
  
@@ -82,7 +83,7 @@ index bed0cb83fe24..1131ae032bf2 100644
  		return;
  
  	/* Rogue Data Cache Load? No! */
-@@ -1148,7 +1151,7 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1159,7 +1162,7 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  
  	setup_force_cpu_bug(X86_BUG_CPU_MELTDOWN);
  

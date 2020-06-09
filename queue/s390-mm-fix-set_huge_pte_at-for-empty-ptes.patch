@@ -1,4 +1,4 @@
-From ac8372f3b4e41015549b331a4f350224661e7fc6 Mon Sep 17 00:00:00 2001
+From 7ea852b9307aa28b2b730f2742b2777e311242d5 Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Date: Wed, 6 May 2020 13:04:07 +0200
 Subject: [PATCH] s390/mm: fix set_huge_pte_at() for empty ptes
@@ -25,9 +25,10 @@ tests").
 
 Signed-off-by: Gerald Schaefer <gerald.schaefer@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/mm/hugetlbpage.c b/arch/s390/mm/hugetlbpage.c
-index f01daddcbc5e..4632d4e26b66 100644
+index 5674710a4841..7dfae86afa47 100644
 --- a/arch/s390/mm/hugetlbpage.c
 +++ b/arch/s390/mm/hugetlbpage.c
 @@ -159,10 +159,13 @@ void set_huge_pte_at(struct mm_struct *mm, unsigned long addr,

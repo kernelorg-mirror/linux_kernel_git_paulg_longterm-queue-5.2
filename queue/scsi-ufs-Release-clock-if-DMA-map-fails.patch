@@ -1,4 +1,4 @@
-From 17c7d35f141ef6158076adf3338f115f64fcf760 Mon Sep 17 00:00:00 2001
+From 92921747fd5d4137468b3f9fa28b7cd3c5a99009 Mon Sep 17 00:00:00 2001
 From: Can Guo <cang@codeaurora.org>
 Date: Thu, 5 Dec 2019 02:14:33 +0000
 Subject: [PATCH] scsi: ufs: Release clock if DMA map fails
@@ -14,12 +14,13 @@ Link: https://lore.kernel.org/r/0101016ed3d66395-1b7e7fce-b74d-42ca-a88a-4db78b7
 Reviewed-by: Bean Huo <beanhuo@micron.com>
 Signed-off-by: Can Guo <cang@codeaurora.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index 0aa42b68dab6..64abb30d990a 100644
+index bf98d0faca07..c61d9870cc91 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -2450,6 +2450,7 @@ static int ufshcd_queuecommand(struct Scsi_Host *host, struct scsi_cmnd *cmd)
+@@ -2484,6 +2484,7 @@ static int ufshcd_queuecommand(struct Scsi_Host *host, struct scsi_cmnd *cmd)
  	err = ufshcd_map_sg(hba, lrbp);
  	if (err) {
  		lrbp->cmd = NULL;

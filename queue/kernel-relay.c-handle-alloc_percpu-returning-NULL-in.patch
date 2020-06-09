@@ -1,4 +1,4 @@
-From 54e200ab40fc14c863bcc80a51e20b7906608fce Mon Sep 17 00:00:00 2001
+From efdb68c81be69d13c9a22f8566f4d2f33b03f871 Mon Sep 17 00:00:00 2001
 From: Daniel Axtens <dja@axtens.net>
 Date: Thu, 4 Jun 2020 16:51:27 -0700
 Subject: [PATCH] kernel/relay.c: handle alloc_percpu returning NULL in
@@ -48,9 +48,10 @@ Cc: Salvatore Bonaccorso <carnil@debian.org>
 Cc: <stable@vger.kernel.org>	[4.10+]
 Link: http://lkml.kernel.org/r/20191219121256.26480-1-dja@axtens.net
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/relay.c b/kernel/relay.c
-index 90c7a002436d..dc82705e1cff 100644
+index ade14fb7ce2e..4b760ec16342 100644
 --- a/kernel/relay.c
 +++ b/kernel/relay.c
 @@ -581,6 +581,11 @@ struct rchan *relay_open(const char *base_filename,

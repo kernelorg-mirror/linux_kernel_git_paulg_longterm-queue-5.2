@@ -1,4 +1,4 @@
-From 5bfea2d9b17f1034a68147a8b03b9789af5700f9 Mon Sep 17 00:00:00 2001
+From 08b560f0fdb03d56fd2b7c16e1df267c53df5699 Mon Sep 17 00:00:00 2001
 From: Fan Yang <Fan_Yang@sjtu.edu.cn>
 Date: Thu, 4 Jun 2020 18:22:07 +0800
 Subject: [PATCH] mm: Fix mremap not considering huge pmd devmap
@@ -24,12 +24,13 @@ Tested-by: Dan Williams <dan.j.williams@intel.com>
 Reviewed-by: Dan Williams <dan.j.williams@intel.com>
 Acked-by: Kirill A. Shutemov <kirill.shutemov@linux.intel.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/include/asm/pgtable.h b/arch/x86/include/asm/pgtable.h
-index f51d8997ed00..b8f46bbe69f4 100644
+index 64cc0a584ab8..c8e859cdead7 100644
 --- a/arch/x86/include/asm/pgtable.h
 +++ b/arch/x86/include/asm/pgtable.h
-@@ -257,6 +257,7 @@ static inline int pmd_large(pmd_t pte)
+@@ -253,6 +253,7 @@ static inline int pmd_large(pmd_t pte)
  }
  
  #ifdef CONFIG_TRANSPARENT_HUGEPAGE
@@ -38,7 +39,7 @@ index f51d8997ed00..b8f46bbe69f4 100644
  {
  	return (pmd_val(pmd) & (_PAGE_PSE|_PAGE_DEVMAP)) == _PAGE_PSE;
 diff --git a/mm/mremap.c b/mm/mremap.c
-index 6aa6ea605068..57b1f999f789 100644
+index fc241d23cd97..8b6edb259495 100644
 --- a/mm/mremap.c
 +++ b/mm/mremap.c
 @@ -266,7 +266,7 @@ unsigned long move_page_tables(struct vm_area_struct *vma,

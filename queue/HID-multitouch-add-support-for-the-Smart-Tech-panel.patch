@@ -1,4 +1,4 @@
-From 69ecd44d68a7bf4caeda39825af720362db69233 Mon Sep 17 00:00:00 2001
+From b19e001ed1518bfb7d973f427b45fbab35c04f13 Mon Sep 17 00:00:00 2001
 From: Benjamin Tissoires <benjamin.tissoires@redhat.com>
 Date: Mon, 12 Aug 2019 18:23:26 +0200
 Subject: [PATCH] HID: multitouch: add support for the Smart Tech panel
@@ -17,9 +17,10 @@ for that situation.
 
 Reported-and-tested-by: Matthias Fend <Matthias.Fend@wolfvision.net>
 Signed-off-by: Benjamin Tissoires <benjamin.tissoires@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-multitouch.c b/drivers/hid/hid-multitouch.c
-index 0d190d93ca7c..3cfeb1629f79 100644
+index 14db4bb117cd..e3a8dd7daf02 100644
 --- a/drivers/hid/hid-multitouch.c
 +++ b/drivers/hid/hid-multitouch.c
 @@ -68,6 +68,7 @@ MODULE_LICENSE("GPL");
@@ -46,7 +47,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  
  #define MT_DEFAULT_MAXCONTACT	10
  #define MT_MAX_MAXCONTACT	250
-@@ -354,6 +357,12 @@ static const struct mt_class mt_classes[] = {
+@@ -353,6 +356,12 @@ static const struct mt_class mt_classes[] = {
  			MT_QUIRK_CONTACT_CNT_ACCURATE |
  			MT_QUIRK_WIN8_PTP_BUTTONS,
  	},
@@ -59,7 +60,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  	{ }
  };
  
-@@ -510,8 +519,9 @@ static struct mt_usages *mt_allocate_usage(struct hid_device *hdev,
+@@ -509,8 +518,9 @@ static struct mt_usages *mt_allocate_usage(struct hid_device *hdev,
  }
  
  static struct mt_application *mt_allocate_application(struct mt_device *td,
@@ -70,7 +71,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  	struct mt_application *mt_application;
  
  	mt_application = devm_kzalloc(&td->hdev->dev, sizeof(*mt_application),
-@@ -536,6 +546,7 @@ static struct mt_application *mt_allocate_application(struct mt_device *td,
+@@ -535,6 +545,7 @@ static struct mt_application *mt_allocate_application(struct mt_device *td,
  	mt_application->scantime = DEFAULT_ZERO;
  	mt_application->raw_cc = DEFAULT_ZERO;
  	mt_application->quirks = td->mtclass.quirks;
@@ -78,7 +79,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  
  	list_add_tail(&mt_application->list, &td->applications);
  
-@@ -543,19 +554,23 @@ static struct mt_application *mt_allocate_application(struct mt_device *td,
+@@ -542,19 +553,23 @@ static struct mt_application *mt_allocate_application(struct mt_device *td,
  }
  
  static struct mt_application *mt_find_application(struct mt_device *td,
@@ -106,7 +107,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  
  	return mt_application;
  }
-@@ -572,7 +587,7 @@ static struct mt_report_data *mt_allocate_report_data(struct mt_device *td,
+@@ -571,7 +586,7 @@ static struct mt_report_data *mt_allocate_report_data(struct mt_device *td,
  		return NULL;
  
  	rdata->report = report;
@@ -115,7 +116,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  
  	if (!rdata->application) {
  		devm_kfree(&td->hdev->dev, rdata);
-@@ -1562,6 +1577,9 @@ static int mt_input_configured(struct hid_device *hdev, struct hid_input *hi)
+@@ -1561,6 +1576,9 @@ static int mt_input_configured(struct hid_device *hdev, struct hid_input *hi)
  	case HID_VD_ASUS_CUSTOM_MEDIA_KEYS:
  		suffix = "Custom Media Keys";
  		break;
@@ -125,7 +126,7 @@ index 0d190d93ca7c..3cfeb1629f79 100644
  	default:
  		suffix = "UNKNOWN";
  		break;
-@@ -2023,6 +2041,10 @@ static const struct hid_device_id mt_devices[] = {
+@@ -2028,6 +2046,10 @@ static const struct hid_device_id mt_devices[] = {
  		HID_DEVICE(BUS_I2C, HID_GROUP_MULTITOUCH_WIN_8,
  			USB_VENDOR_ID_SYNAPTICS, 0x8323) },
  

@@ -1,4 +1,4 @@
-From 539d39ad0c61b35f69565a037d7586deaf6d6166 Mon Sep 17 00:00:00 2001
+From 9a023c1f519b1f539e388af2dabb0e730b575668 Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Sat, 23 May 2020 16:08:20 +0800
 Subject: [PATCH] net: smsc911x: Fix runtime PM imbalance on error
@@ -11,12 +11,13 @@ counter balanced.
 
 Signed-off-by: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/smsc/smsc911x.c b/drivers/net/ethernet/smsc/smsc911x.c
-index 49a6a9167af4..fc168f85e7af 100644
+index 38068fc34141..c7bdada4d1b9 100644
 --- a/drivers/net/ethernet/smsc/smsc911x.c
 +++ b/drivers/net/ethernet/smsc/smsc911x.c
-@@ -2493,20 +2493,20 @@ static int smsc911x_drv_probe(struct platform_device *pdev)
+@@ -2502,20 +2502,20 @@ static int smsc911x_drv_probe(struct platform_device *pdev)
  
  	retval = smsc911x_init(dev);
  	if (retval < 0)
@@ -40,7 +41,7 @@ index 49a6a9167af4..fc168f85e7af 100644
  	} else {
  		SMSC_TRACE(pdata, probe,
  			   "Network interface: \"%s\"", dev->name);
-@@ -2547,9 +2547,10 @@ static int smsc911x_drv_probe(struct platform_device *pdev)
+@@ -2556,9 +2556,10 @@ static int smsc911x_drv_probe(struct platform_device *pdev)
  
  	return 0;
  

@@ -1,4 +1,4 @@
-From a96ac8a0045e3cbe3e5af6d1b3c78c6c2065dec5 Mon Sep 17 00:00:00 2001
+From 698806c5c9d3dbd531a77d745bdde2cd214b4d08 Mon Sep 17 00:00:00 2001
 From: Jonathan McDowell <noodles@earth.li>
 Date: Thu, 21 May 2020 12:49:34 +0100
 Subject: [PATCH] net: ethernet: stmmac: Enable interface clocks on probe for
@@ -27,12 +27,13 @@ Tested on a MikroTik RB3011.
 
 Signed-off-by: Jonathan McDowell <noodles@earth.li>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/dwmac-ipq806x.c b/drivers/net/ethernet/stmicro/stmmac/dwmac-ipq806x.c
-index 6ae13dc19510..02102c781a8c 100644
+index 2c6d7c69c8f7..bc0e2fe71682 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/dwmac-ipq806x.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/dwmac-ipq806x.c
-@@ -319,6 +319,19 @@ static int ipq806x_gmac_probe(struct platform_device *pdev)
+@@ -318,6 +318,19 @@ static int ipq806x_gmac_probe(struct platform_device *pdev)
  	/* Enable PTP clock */
  	regmap_read(gmac->nss_common, NSS_COMMON_CLK_GATE, &val);
  	val |= NSS_COMMON_CLK_GATE_PTP_EN(gmac->id);

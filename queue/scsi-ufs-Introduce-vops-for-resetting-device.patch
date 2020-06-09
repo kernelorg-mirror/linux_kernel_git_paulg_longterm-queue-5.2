@@ -1,4 +1,4 @@
-From d8d9f7931ac2698fc2b37d2db748c47122ee2a6f Mon Sep 17 00:00:00 2001
+From 4b036821c02243f85a3ff00f3ee41f77de463840 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Wed, 28 Aug 2019 12:17:54 -0700
 Subject: [PATCH] scsi: ufs: Introduce vops for resetting device
@@ -16,12 +16,13 @@ Reviewed-by: Bean Huo <beanhuo@micron.com>
 Reviewed-by: Stanley Chu <stanley.chu@mediatek.com>
 Acked-by: Avri Altman <Avri.Altman@wdc.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufshcd.c b/drivers/scsi/ufs/ufshcd.c
-index ff6a440dc1c2..5c2eb4866044 100644
+index c6f8745fd32c..0a8ff1c0b65a 100644
 --- a/drivers/scsi/ufs/ufshcd.c
 +++ b/drivers/scsi/ufs/ufshcd.c
-@@ -6234,6 +6234,9 @@ static int ufshcd_reset_and_restore(struct ufs_hba *hba)
+@@ -6182,6 +6182,9 @@ static int ufshcd_reset_and_restore(struct ufs_hba *hba)
  	int retries = MAX_HOST_RESET_RETRIES;
  
  	do {
@@ -31,7 +32,7 @@ index ff6a440dc1c2..5c2eb4866044 100644
  		err = ufshcd_host_reset_and_restore(hba);
  	} while (err && --retries);
  
-@@ -8367,6 +8370,9 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
+@@ -8299,6 +8302,9 @@ int ufshcd_init(struct ufs_hba *hba, void __iomem *mmio_base, unsigned int irq)
  		goto exit_gating;
  	}
  
@@ -42,7 +43,7 @@ index ff6a440dc1c2..5c2eb4866044 100644
  	err = ufshcd_hba_enable(hba);
  	if (err) {
 diff --git a/drivers/scsi/ufs/ufshcd.h b/drivers/scsi/ufs/ufshcd.h
-index 9f61550abc7f..c94cfda52829 100644
+index b5b3d29eec9c..48015ab92605 100644
 --- a/drivers/scsi/ufs/ufshcd.h
 +++ b/drivers/scsi/ufs/ufshcd.h
 @@ -298,6 +298,7 @@ struct ufs_pwr_mode_info {
@@ -61,7 +62,7 @@ index 9f61550abc7f..c94cfda52829 100644
  };
  
  /* clock gating state  */
-@@ -1070,6 +1072,12 @@ static inline void ufshcd_vops_dbg_register_dump(struct ufs_hba *hba)
+@@ -1044,6 +1046,12 @@ static inline void ufshcd_vops_dbg_register_dump(struct ufs_hba *hba)
  		hba->vops->dbg_register_dump(hba);
  }
  

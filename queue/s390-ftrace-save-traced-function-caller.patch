@@ -1,4 +1,4 @@
-From b4adfe55915d8363e244e42386d69567db1719b9 Mon Sep 17 00:00:00 2001
+From 105b17f071ce58e4bd09ef29411f7f9920a23c6e Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Tue, 10 Dec 2019 13:50:23 +0100
 Subject: [PATCH] s390/ftrace: save traced function caller
@@ -31,12 +31,13 @@ ftraced function stack frame.
 
 Reported-by: Sven Schnelle <svens@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/mcount.S b/arch/s390/kernel/mcount.S
-index 9e1660a6b9db..c3597d2e2ae0 100644
+index 3431b2d5e334..f942341429b1 100644
 --- a/arch/s390/kernel/mcount.S
 +++ b/arch/s390/kernel/mcount.S
-@@ -35,6 +35,7 @@ EXPORT_SYMBOL(_mcount)
+@@ -41,6 +41,7 @@ EXPORT_SYMBOL(_mcount)
  ENTRY(ftrace_caller)
  	.globl	ftrace_regs_caller
  	.set	ftrace_regs_caller,ftrace_caller
