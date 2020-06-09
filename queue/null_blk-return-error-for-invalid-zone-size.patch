@@ -1,4 +1,4 @@
-From e274832590211c4b1b1e807ca66fad8b5bb8b328 Mon Sep 17 00:00:00 2001
+From c16a4e89f3eb40e74d8223ff3c4acd6c2dc37798 Mon Sep 17 00:00:00 2001
 From: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Date: Wed, 20 May 2020 16:01:51 -0700
 Subject: [PATCH] null_blk: return error for invalid zone size
@@ -40,11 +40,11 @@ Signed-off-by: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/drivers/block/null_blk_zoned.c b/drivers/block/null_blk_zoned.c
-index 9e4bcdad1a80..ed5458f2d367 100644
+index fca0c97ff1aa..4eaee2c9a4d8 100644
 --- a/drivers/block/null_blk_zoned.c
 +++ b/drivers/block/null_blk_zoned.c
-@@ -23,6 +23,10 @@ int null_init_zoned_dev(struct nullb_device *dev, struct request_queue *q)
- 		pr_err("zone_size must be power-of-two\n");
+@@ -20,6 +20,10 @@ int null_zone_init(struct nullb_device *dev)
+ 		pr_err("null_blk: zone_size must be power-of-two\n");
  		return -EINVAL;
  	}
 +	if (dev->zone_size > dev->size) {
