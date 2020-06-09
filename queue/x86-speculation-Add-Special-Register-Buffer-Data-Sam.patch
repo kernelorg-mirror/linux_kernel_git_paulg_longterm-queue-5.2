@@ -1,4 +1,4 @@
-From 7e5b3c267d256822407a22fdce6afdf9cd13f9fb Mon Sep 17 00:00:00 2001
+From 2f50ebc90c4612fca52b12dc2f2ce33f45fc0ac0 Mon Sep 17 00:00:00 2001
 From: Mark Gross <mgross@linux.intel.com>
 Date: Thu, 16 Apr 2020 17:54:04 +0200
 Subject: [PATCH] x86/speculation: Add Special Register Buffer Data Sampling
@@ -45,10 +45,10 @@ Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Tested-by: Neelima Krishnan <neelima.krishnan@intel.com>
 
 diff --git a/Documentation/ABI/testing/sysfs-devices-system-cpu b/Documentation/ABI/testing/sysfs-devices-system-cpu
-index 2e0e3b45d02a..b39531a3c5bc 100644
+index 21d30cc37019..214e8d3a60c3 100644
 --- a/Documentation/ABI/testing/sysfs-devices-system-cpu
 +++ b/Documentation/ABI/testing/sysfs-devices-system-cpu
-@@ -492,6 +492,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
+@@ -485,6 +485,7 @@ What:		/sys/devices/system/cpu/vulnerabilities
  		/sys/devices/system/cpu/vulnerabilities/spec_store_bypass
  		/sys/devices/system/cpu/vulnerabilities/l1tf
  		/sys/devices/system/cpu/vulnerabilities/mds
@@ -57,12 +57,12 @@ index 2e0e3b45d02a..b39531a3c5bc 100644
  		/sys/devices/system/cpu/vulnerabilities/itlb_multihit
  Date:		January 2018
 diff --git a/Documentation/admin-guide/kernel-parameters.txt b/Documentation/admin-guide/kernel-parameters.txt
-index f2a93c8679e8..f720463bd918 100644
+index a0b2be710e2c..6095702c6601 100644
 --- a/Documentation/admin-guide/kernel-parameters.txt
 +++ b/Documentation/admin-guide/kernel-parameters.txt
-@@ -4757,6 +4757,26 @@
- 			the kernel will oops in either "warn" or "fatal"
- 			mode.
+@@ -4514,6 +4514,26 @@
+ 	spia_pedr=
+ 	spia_peddr=
  
 +	srbds=		[X86,INTEL]
 +			Control the Special Register Buffer Data Sampling
@@ -88,18 +88,18 @@ index f2a93c8679e8..f720463bd918 100644
  			Specifies how frequently to check for
  			grace-period sequence counter wrap for the
 diff --git a/arch/x86/include/asm/cpufeatures.h b/arch/x86/include/asm/cpufeatures.h
-index db189945e9b0..02dabc9e77b0 100644
+index 6086e00f4b97..463395d7a306 100644
 --- a/arch/x86/include/asm/cpufeatures.h
 +++ b/arch/x86/include/asm/cpufeatures.h
-@@ -362,6 +362,7 @@
+@@ -351,6 +351,7 @@
+ /* Intel-defined CPU features, CPUID level 0x00000007:0 (EDX), word 18 */
+ #define X86_FEATURE_AVX512_4VNNIW	(18*32+ 2) /* AVX-512 Neural Network Instructions */
  #define X86_FEATURE_AVX512_4FMAPS	(18*32+ 3) /* AVX-512 Multiply Accumulation Single precision */
- #define X86_FEATURE_FSRM		(18*32+ 4) /* Fast Short Rep Mov */
- #define X86_FEATURE_AVX512_VP2INTERSECT (18*32+ 8) /* AVX-512 Intersect for D/Q */
 +#define X86_FEATURE_SRBDS_CTRL		(18*32+ 9) /* "" SRBDS mitigation MSR available */
  #define X86_FEATURE_MD_CLEAR		(18*32+10) /* VERW clears CPU buffers */
  #define X86_FEATURE_TSX_FORCE_ABORT	(18*32+13) /* "" TSX_FORCE_ABORT */
  #define X86_FEATURE_PCONFIG		(18*32+18) /* Intel PCONFIG */
-@@ -407,5 +408,6 @@
+@@ -395,5 +396,6 @@
  #define X86_BUG_SWAPGS			X86_BUG(21) /* CPU is affected by speculation through SWAPGS */
  #define X86_BUG_TAA			X86_BUG(22) /* CPU is affected by TSX Async Abort(TAA) */
  #define X86_BUG_ITLB_MULTIHIT		X86_BUG(23) /* CPU may incur MCE during certain page attribute changes */
@@ -107,10 +107,10 @@ index db189945e9b0..02dabc9e77b0 100644
  
  #endif /* _ASM_X86_CPUFEATURES_H */
 diff --git a/arch/x86/include/asm/msr-index.h b/arch/x86/include/asm/msr-index.h
-index 12c9684d59ba..3efde600a674 100644
+index aa7f228b12a7..e1c4bf0fa66c 100644
 --- a/arch/x86/include/asm/msr-index.h
 +++ b/arch/x86/include/asm/msr-index.h
-@@ -128,6 +128,10 @@
+@@ -110,6 +110,10 @@
  #define TSX_CTRL_RTM_DISABLE		BIT(0)	/* Disable RTM feature */
  #define TSX_CTRL_CPUID_CLEAR		BIT(1)	/* Disable TSX enumeration */
  
@@ -122,7 +122,7 @@ index 12c9684d59ba..3efde600a674 100644
  #define MSR_IA32_SYSENTER_ESP		0x00000175
  #define MSR_IA32_SYSENTER_EIP		0x00000176
 diff --git a/arch/x86/kernel/cpu/bugs.c b/arch/x86/kernel/cpu/bugs.c
-index ed54b3b21c39..56978cb06149 100644
+index 08bbc67adf13..4af27c5a71ef 100644
 --- a/arch/x86/kernel/cpu/bugs.c
 +++ b/arch/x86/kernel/cpu/bugs.c
 @@ -41,6 +41,7 @@ static void __init l1tf_select_mitigation(void);
@@ -141,7 +141,7 @@ index ed54b3b21c39..56978cb06149 100644
  
  	/*
  	 * As MDS and TAA mitigations are inter-related, print MDS
-@@ -398,6 +400,97 @@ static int __init tsx_async_abort_parse_cmdline(char *str)
+@@ -391,6 +393,97 @@ static int __init tsx_async_abort_parse_cmdline(char *str)
  early_param("tsx_async_abort", tsx_async_abort_parse_cmdline);
  
  #undef pr_fmt
@@ -239,7 +239,7 @@ index ed54b3b21c39..56978cb06149 100644
  #define pr_fmt(fmt)     "Spectre V1 : " fmt
  
  enum spectre_v1_mitigation {
-@@ -1528,6 +1621,11 @@ static char *ibpb_state(void)
+@@ -1521,6 +1614,11 @@ static char *ibpb_state(void)
  	return "";
  }
  
@@ -251,7 +251,7 @@ index ed54b3b21c39..56978cb06149 100644
  static ssize_t cpu_show_common(struct device *dev, struct device_attribute *attr,
  			       char *buf, unsigned int bug)
  {
-@@ -1572,6 +1670,9 @@ static ssize_t cpu_show_common(struct device *dev, struct device_attribute *attr
+@@ -1565,6 +1663,9 @@ static ssize_t cpu_show_common(struct device *dev, struct device_attribute *attr
  	case X86_BUG_ITLB_MULTIHIT:
  		return itlb_multihit_show_state(buf);
  
@@ -261,7 +261,7 @@ index ed54b3b21c39..56978cb06149 100644
  	default:
  		break;
  	}
-@@ -1618,4 +1719,9 @@ ssize_t cpu_show_itlb_multihit(struct device *dev, struct device_attribute *attr
+@@ -1611,4 +1712,9 @@ ssize_t cpu_show_itlb_multihit(struct device *dev, struct device_attribute *attr
  {
  	return cpu_show_common(dev, attr, buf, X86_BUG_ITLB_MULTIHIT);
  }
@@ -272,10 +272,10 @@ index ed54b3b21c39..56978cb06149 100644
 +}
  #endif
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 1131ae032bf2..8293ee514975 100644
+index ec6fcf18801e..1f6fbbda5b4d 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1075,6 +1075,27 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
+@@ -1086,6 +1086,27 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
  	{}
  };
  
@@ -303,7 +303,7 @@ index 1131ae032bf2..8293ee514975 100644
  static bool __init cpu_matches(const struct x86_cpu_id *table, unsigned long which)
  {
  	const struct x86_cpu_id *m = x86_match_cpu(table);
-@@ -1142,6 +1163,15 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1153,6 +1174,15 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  	     (ia32_cap & ARCH_CAP_TSX_CTRL_MSR)))
  		setup_force_cpu_bug(X86_BUG_TAA);
  
@@ -319,7 +319,7 @@ index 1131ae032bf2..8293ee514975 100644
  	if (cpu_matches(cpu_vuln_whitelist, NO_MELTDOWN))
  		return;
  
-@@ -1594,6 +1624,7 @@ void identify_secondary_cpu(struct cpuinfo_x86 *c)
+@@ -1599,6 +1629,7 @@ void identify_secondary_cpu(struct cpuinfo_x86 *c)
  	mtrr_ap_init();
  	validate_apic_and_package_id(c);
  	x86_spec_ctrl_setup_ap();
@@ -328,7 +328,7 @@ index 1131ae032bf2..8293ee514975 100644
  
  static __init int setup_noclflush(char *arg)
 diff --git a/arch/x86/kernel/cpu/cpu.h b/arch/x86/kernel/cpu/cpu.h
-index 37fdefd14f28..fb538fccd24c 100644
+index 38ab6e115eac..9d033693519a 100644
 --- a/arch/x86/kernel/cpu/cpu.h
 +++ b/arch/x86/kernel/cpu/cpu.h
 @@ -77,6 +77,7 @@ extern void detect_ht(struct cpuinfo_x86 *c);
@@ -340,10 +340,10 @@ index 37fdefd14f28..fb538fccd24c 100644
  extern u64 x86_read_arch_cap_msr(void);
  
 diff --git a/drivers/base/cpu.c b/drivers/base/cpu.c
-index 9a1c00fbbaef..d2136ab9b14a 100644
+index 6265871a4af2..f00da44ae6fe 100644
 --- a/drivers/base/cpu.c
 +++ b/drivers/base/cpu.c
-@@ -562,6 +562,12 @@ ssize_t __weak cpu_show_itlb_multihit(struct device *dev,
+@@ -567,6 +567,12 @@ ssize_t __weak cpu_show_itlb_multihit(struct device *dev,
  	return sprintf(buf, "Not affected\n");
  }
  
@@ -356,7 +356,7 @@ index 9a1c00fbbaef..d2136ab9b14a 100644
  static DEVICE_ATTR(meltdown, 0444, cpu_show_meltdown, NULL);
  static DEVICE_ATTR(spectre_v1, 0444, cpu_show_spectre_v1, NULL);
  static DEVICE_ATTR(spectre_v2, 0444, cpu_show_spectre_v2, NULL);
-@@ -570,6 +576,7 @@ static DEVICE_ATTR(l1tf, 0444, cpu_show_l1tf, NULL);
+@@ -575,6 +581,7 @@ static DEVICE_ATTR(l1tf, 0444, cpu_show_l1tf, NULL);
  static DEVICE_ATTR(mds, 0444, cpu_show_mds, NULL);
  static DEVICE_ATTR(tsx_async_abort, 0444, cpu_show_tsx_async_abort, NULL);
  static DEVICE_ATTR(itlb_multihit, 0444, cpu_show_itlb_multihit, NULL);
@@ -364,7 +364,7 @@ index 9a1c00fbbaef..d2136ab9b14a 100644
  
  static struct attribute *cpu_root_vulnerabilities_attrs[] = {
  	&dev_attr_meltdown.attr,
-@@ -580,6 +587,7 @@ static struct attribute *cpu_root_vulnerabilities_attrs[] = {
+@@ -585,6 +592,7 @@ static struct attribute *cpu_root_vulnerabilities_attrs[] = {
  	&dev_attr_mds.attr,
  	&dev_attr_tsx_async_abort.attr,
  	&dev_attr_itlb_multihit.attr,
