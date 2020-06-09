@@ -1,4 +1,4 @@
-From e9d7144597b10ff13ff2264c059f7d4a7fbc89ac Mon Sep 17 00:00:00 2001
+From 27d5163d0eb98caeadac7918f371cb5b3481467b Mon Sep 17 00:00:00 2001
 From: Mark Gross <mgross@linux.intel.com>
 Date: Thu, 16 Apr 2020 17:23:10 +0200
 Subject: [PATCH] x86/cpu: Add a steppings field to struct x86_cpu_id
@@ -12,77 +12,63 @@ On x86 there can be at most 16 steppings. Add a steppings bitmask to
 x86_cpu_id and a X86_MATCH_VENDOR_FAMILY_MODEL_STEPPING_FEATURE macro
 and support for matching against family/model/stepping.
 
- [ bp: Massage. ]
+ [ bp: Massage.
+   tglx: Lightweight variant for backporting ]
 
 Signed-off-by: Mark Gross <mgross@linux.intel.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4-stable version aimed for backporting.]
 
 diff --git a/arch/x86/include/asm/cpu_device_id.h b/arch/x86/include/asm/cpu_device_id.h
-index cf3d621c6892..10426cd56dca 100644
+index 31c379c1da41..0c814cd9ea42 100644
 --- a/arch/x86/include/asm/cpu_device_id.h
 +++ b/arch/x86/include/asm/cpu_device_id.h
-@@ -20,12 +20,14 @@
- #define X86_CENTAUR_FAM6_C7_D		0xd
- #define X86_CENTAUR_FAM6_NANO		0xf
+@@ -9,6 +9,36 @@
  
+ #include <linux/mod_devicetable.h>
+ 
++#define X86_CENTAUR_FAM6_C7_D		0xd
++#define X86_CENTAUR_FAM6_NANO		0xf
++
 +#define X86_STEPPINGS(mins, maxs)    GENMASK(maxs, mins)
- /**
-- * X86_MATCH_VENDOR_FAM_MODEL_FEATURE - Base macro for CPU matching
++
++/**
 + * X86_MATCH_VENDOR_FAM_MODEL_STEPPINGS_FEATURE - Base macro for CPU matching
-  * @_vendor:	The vendor name, e.g. INTEL, AMD, HYGON, ..., ANY
-  *		The name is expanded to X86_VENDOR_@_vendor
-  * @_family:	The family number or X86_FAMILY_ANY
-  * @_model:	The model number, model constant or X86_MODEL_ANY
-+ * @_steppings:	Bitmask for steppings, stepping constant or X86_STEPPING_ANY
-  * @_feature:	A X86_FEATURE bit or X86_FEATURE_ANY
-  * @_data:	Driver specific data or NULL. The internal storage
-  *		format is unsigned long. The supplied value, pointer
-@@ -37,16 +39,35 @@
-  * into another macro at the usage site for good reasons, then please
-  * start this local macro with X86_MATCH to allow easy grepping.
-  */
--#define X86_MATCH_VENDOR_FAM_MODEL_FEATURE(_vendor, _family, _model,	\
--					   _feature, _data) {		\
-+#define X86_MATCH_VENDOR_FAM_MODEL_STEPPINGS_FEATURE(_vendor, _family, _model, \
-+						    _steppings, _feature, _data) { \
- 	.vendor		= X86_VENDOR_##_vendor,				\
- 	.family		= _family,					\
- 	.model		= _model,					\
-+	.steppings	= _steppings,					\
- 	.feature	= _feature,					\
- 	.driver_data	= (unsigned long) _data				\
- }
- 
- /**
-+ * X86_MATCH_VENDOR_FAM_MODEL_FEATURE - Macro for CPU matching
 + * @_vendor:	The vendor name, e.g. INTEL, AMD, HYGON, ..., ANY
 + *		The name is expanded to X86_VENDOR_@_vendor
 + * @_family:	The family number or X86_FAMILY_ANY
 + * @_model:	The model number, model constant or X86_MODEL_ANY
++ * @_steppings:	Bitmask for steppings, stepping constant or X86_STEPPING_ANY
 + * @_feature:	A X86_FEATURE bit or X86_FEATURE_ANY
 + * @_data:	Driver specific data or NULL. The internal storage
 + *		format is unsigned long. The supplied value, pointer
 + *		etc. is casted to unsigned long internally.
 + *
-+ * The steppings arguments of X86_MATCH_VENDOR_FAM_MODEL_STEPPINGS_FEATURE() is
-+ * set to wildcards.
++ * Backport version to keep the SRBDS pile consistant. No shorter variants
++ * required for this.
 + */
-+#define X86_MATCH_VENDOR_FAM_MODEL_FEATURE(vendor, family, model, feature, data) \
-+	X86_MATCH_VENDOR_FAM_MODEL_STEPPINGS_FEATURE(vendor, family, model, \
-+						X86_STEPPING_ANY, feature, data)
++#define X86_MATCH_VENDOR_FAM_MODEL_STEPPINGS_FEATURE(_vendor, _family, _model, \
++						    _steppings, _feature, _data) { \
++	.vendor		= X86_VENDOR_##_vendor,				\
++	.family		= _family,					\
++	.model		= _model,					\
++	.steppings	= _steppings,					\
++	.feature	= _feature,					\
++	.driver_data	= (unsigned long) _data				\
++}
 +
-+/**
-  * X86_MATCH_VENDOR_FAM_FEATURE - Macro for matching vendor, family and CPU feature
-  * @vendor:	The vendor name, e.g. INTEL, AMD, HYGON, ..., ANY
-  *		The name is expanded to X86_VENDOR_@vendor
+ /*
+  * Match specific microcode revisions.
+  *
 diff --git a/arch/x86/kernel/cpu/match.c b/arch/x86/kernel/cpu/match.c
-index d3482eb43ff3..ad6776081e60 100644
+index 6dd78d8235e4..2f163e6646b6 100644
 --- a/arch/x86/kernel/cpu/match.c
 +++ b/arch/x86/kernel/cpu/match.c
-@@ -39,13 +39,18 @@ const struct x86_cpu_id *x86_match_cpu(const struct x86_cpu_id *match)
+@@ -34,13 +34,18 @@ const struct x86_cpu_id *x86_match_cpu(const struct x86_cpu_id *match)
  	const struct x86_cpu_id *m;
  	struct cpuinfo_x86 *c = &boot_cpu_data;
  
@@ -103,18 +89,29 @@ index d3482eb43ff3..ad6776081e60 100644
  			continue;
  		return m;
 diff --git a/include/linux/mod_devicetable.h b/include/linux/mod_devicetable.h
-index 4c2ddd0941a7..0754b8d71262 100644
+index 770d9da3f300..9673b1d060d7 100644
 --- a/include/linux/mod_devicetable.h
 +++ b/include/linux/mod_devicetable.h
-@@ -663,6 +663,7 @@ struct x86_cpu_id {
- 	__u16 vendor;
- 	__u16 family;
+@@ -638,6 +638,10 @@ struct mips_cdmm_device_id {
+ /*
+  * MODULE_DEVICE_TABLE expects this struct to be called x86cpu_device_id.
+  * Although gcc seems to ignore this error, clang fails without this define.
++ *
++ * Note: The ordering of the struct is different from upstream because the
++ * static initializers in kernels < 5.7 still use C89 style while upstream
++ * has been converted to proper C99 initializers.
+  */
+ #define x86cpu_device_id x86_cpu_id
+ struct x86_cpu_id {
+@@ -646,6 +650,7 @@ struct x86_cpu_id {
  	__u16 model;
-+	__u16 steppings;
  	__u16 feature;	/* bit index */
  	kernel_ulong_t driver_data;
++	__u16 steppings;
  };
-@@ -671,6 +672,7 @@ struct x86_cpu_id {
+ 
+ #define X86_FEATURE_MATCH(x) \
+@@ -654,6 +659,7 @@ struct x86_cpu_id {
  #define X86_VENDOR_ANY 0xffff
  #define X86_FAMILY_ANY 0
  #define X86_MODEL_ANY  0
