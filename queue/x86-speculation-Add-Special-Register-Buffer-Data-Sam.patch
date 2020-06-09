@@ -1,4 +1,4 @@
-From 06571b00dc9522467ef793da83d97e35f6df1ef1 Mon Sep 17 00:00:00 2001
+From 8449ba96cb794b7cf5f87e68d53387853ec7341d Mon Sep 17 00:00:00 2001
 From: Mark Gross <mgross@linux.intel.com>
 Date: Thu, 16 Apr 2020 17:54:04 +0200
 Subject: [PATCH] x86/speculation: Add Special Register Buffer Data Sampling
@@ -43,6 +43,8 @@ Reviewed-by: Tony Luck <tony.luck@intel.com>
 Reviewed-by: Pawan Gupta <pawan.kumar.gupta@linux.intel.com>
 Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Tested-by: Neelima Krishnan <neelima.krishnan@intel.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v4.19-stable version ; pre rename in v5.4-rc1~172^2~9.]
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Documentation/ABI/testing/sysfs-devices-system-cpu b/Documentation/ABI/testing/sysfs-devices-system-cpu
@@ -273,10 +275,10 @@ index 08bbc67adf13..4af27c5a71ef 100644
 +}
  #endif
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index ec6fcf18801e..1f6fbbda5b4d 100644
+index 214f827e8d9c..22d201a66f17 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -1086,6 +1086,27 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
+@@ -1081,6 +1081,27 @@ static const __initconst struct x86_cpu_id cpu_vuln_whitelist[] = {
  	{}
  };
  
@@ -289,22 +291,22 @@ index ec6fcf18801e..1f6fbbda5b4d 100644
 +
 +static const struct x86_cpu_id cpu_vuln_blacklist[] __initconst = {
 +	VULNBL_INTEL_STEPPINGS(IVYBRIDGE,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(HASWELL,		X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(HASWELL_L,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(HASWELL_G,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(BROADWELL_G,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(BROADWELL,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(SKYLAKE_L,	X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(SKYLAKE,		X86_STEPPING_ANY,		SRBDS),
-+	VULNBL_INTEL_STEPPINGS(KABYLAKE_L,	X86_STEPPINGS(0x0, 0xC),	SRBDS),
-+	VULNBL_INTEL_STEPPINGS(KABYLAKE,	X86_STEPPINGS(0x0, 0xD),	SRBDS),
++	VULNBL_INTEL_STEPPINGS(HASWELL_CORE,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(HASWELL_ULT,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(HASWELL_GT3E,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(BROADWELL_GT3E,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(BROADWELL_CORE,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(SKYLAKE_MOBILE,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(SKYLAKE_DESKTOP,	X86_STEPPING_ANY,		SRBDS),
++	VULNBL_INTEL_STEPPINGS(KABYLAKE_MOBILE,	X86_STEPPINGS(0x0, 0xC),	SRBDS),
++	VULNBL_INTEL_STEPPINGS(KABYLAKE_DESKTOP,X86_STEPPINGS(0x0, 0xD),	SRBDS),
 +	{}
 +};
 +
  static bool __init cpu_matches(const struct x86_cpu_id *table, unsigned long which)
  {
  	const struct x86_cpu_id *m = x86_match_cpu(table);
-@@ -1153,6 +1174,15 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
+@@ -1146,6 +1167,15 @@ static void __init cpu_set_bug_bits(struct cpuinfo_x86 *c)
  	     (ia32_cap & ARCH_CAP_TSX_CTRL_MSR)))
  		setup_force_cpu_bug(X86_BUG_TAA);
  
@@ -320,7 +322,7 @@ index ec6fcf18801e..1f6fbbda5b4d 100644
  	if (cpu_matches(cpu_vuln_whitelist, NO_MELTDOWN))
  		return;
  
-@@ -1599,6 +1629,7 @@ void identify_secondary_cpu(struct cpuinfo_x86 *c)
+@@ -1592,6 +1622,7 @@ void identify_secondary_cpu(struct cpuinfo_x86 *c)
  	mtrr_ap_init();
  	validate_apic_and_package_id(c);
  	x86_spec_ctrl_setup_ap();
