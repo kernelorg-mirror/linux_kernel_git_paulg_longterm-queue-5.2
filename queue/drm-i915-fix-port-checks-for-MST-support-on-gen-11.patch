@@ -1,4 +1,4 @@
-From 10d987fd1b7baceaafa78d805e71427ab735b4e4 Mon Sep 17 00:00:00 2001
+From d257c2787e228e11e460dda9b43bb8cb5a103410 Mon Sep 17 00:00:00 2001
 From: Lucas De Marchi <lucas.demarchi@intel.com>
 Date: Thu, 10 Oct 2019 18:09:03 -0700
 Subject: [PATCH] drm/i915: fix port checks for MST support on gen >= 11
@@ -21,11 +21,11 @@ Signed-off-by: Lucas De Marchi <lucas.demarchi@intel.com>
 Reviewed-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20191015164029.18431-3-lucas.demarchi@intel.com
 
-diff --git a/drivers/gpu/drm/i915/display/intel_dp.c b/drivers/gpu/drm/i915/display/intel_dp.c
-index 3792d143bea9..3696623ce443 100644
---- a/drivers/gpu/drm/i915/display/intel_dp.c
-+++ b/drivers/gpu/drm/i915/display/intel_dp.c
-@@ -7468,11 +7468,8 @@ intel_dp_init_connector(struct intel_digital_port *intel_dig_port,
+diff --git a/drivers/gpu/drm/i915/intel_dp.c b/drivers/gpu/drm/i915/intel_dp.c
+index 560274d1c50b..abb25d6226bb 100644
+--- a/drivers/gpu/drm/i915/intel_dp.c
++++ b/drivers/gpu/drm/i915/intel_dp.c
+@@ -7235,11 +7235,8 @@ intel_dp_init_connector(struct intel_digital_port *intel_dig_port,
  		intel_connector->get_hw_state = intel_connector_get_hw_state;
  
  	/* init MST on ports that can support it */
@@ -39,11 +39,11 @@ index 3792d143bea9..3696623ce443 100644
  
  	if (!intel_edp_init_connector(intel_dp, intel_connector)) {
  		intel_dp_aux_fini(intel_dp);
-diff --git a/drivers/gpu/drm/i915/display/intel_dp_mst.c b/drivers/gpu/drm/i915/display/intel_dp_mst.c
-index 2203be28ea01..bbcab27644dc 100644
---- a/drivers/gpu/drm/i915/display/intel_dp_mst.c
-+++ b/drivers/gpu/drm/i915/display/intel_dp_mst.c
-@@ -655,21 +655,31 @@ intel_dp_mst_encoder_active_links(struct intel_digital_port *intel_dig_port)
+diff --git a/drivers/gpu/drm/i915/intel_dp_mst.c b/drivers/gpu/drm/i915/intel_dp_mst.c
+index 8e6a7b8dffca..5b72ac7f1bd6 100644
+--- a/drivers/gpu/drm/i915/intel_dp_mst.c
++++ b/drivers/gpu/drm/i915/intel_dp_mst.c
+@@ -646,21 +646,31 @@ intel_dp_create_fake_mst_encoders(struct intel_digital_port *intel_dig_port)
  int
  intel_dp_mst_encoder_init(struct intel_digital_port *intel_dig_port, int conn_base_id)
  {
