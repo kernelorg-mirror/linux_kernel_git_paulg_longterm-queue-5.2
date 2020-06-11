@@ -1,4 +1,4 @@
-From 7c279229f980e5423c946fd692860b4071e0c708 Mon Sep 17 00:00:00 2001
+From fdc91a173a9fc43622d69bb18c9f0c153ce3478c Mon Sep 17 00:00:00 2001
 From: Stephen Boyd <swboyd@chromium.org>
 Date: Tue, 30 Jul 2019 11:15:19 -0700
 Subject: [PATCH] iio: Remove dev_err() usage after platform_get_irq()
@@ -66,7 +66,7 @@ index 1b08028facde..f732b3ac7878 100644
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
  	addr = devm_ioremap_resource(&pdev->dev, res);
 diff --git a/drivers/iio/adc/at91_adc.c b/drivers/iio/adc/at91_adc.c
-index 32f1c4a33b20..abe99856c823 100644
+index d23709ed9049..303193024854 100644
 --- a/drivers/iio/adc/at91_adc.c
 +++ b/drivers/iio/adc/at91_adc.c
 @@ -1179,10 +1179,8 @@ static int at91_adc_probe(struct platform_device *pdev)
@@ -82,10 +82,10 @@ index 32f1c4a33b20..abe99856c823 100644
  	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
  
 diff --git a/drivers/iio/adc/axp288_adc.c b/drivers/iio/adc/axp288_adc.c
-index 31d51bcc5f2c..adc9cf7a075d 100644
+index 85d08e68b34f..8ea2aed6d6f5 100644
 --- a/drivers/iio/adc/axp288_adc.c
 +++ b/drivers/iio/adc/axp288_adc.c
-@@ -225,10 +225,8 @@ static int axp288_adc_probe(struct platform_device *pdev)
+@@ -257,10 +257,8 @@ static int axp288_adc_probe(struct platform_device *pdev)
  
  	info = iio_priv(indio_dev);
  	info->irq = platform_get_irq(pdev, 0);
@@ -177,11 +177,11 @@ index df19ecae52f7..fa71489195c6 100644
  		if (!ret)
  			ret = -ENXIO;
 diff --git a/drivers/iio/adc/imx7d_adc.c b/drivers/iio/adc/imx7d_adc.c
-index 26a7bbe4d534..2a2fbf788e95 100644
+index 4fe97c2a0f43..e4c3f11654d9 100644
 --- a/drivers/iio/adc/imx7d_adc.c
 +++ b/drivers/iio/adc/imx7d_adc.c
-@@ -492,10 +492,8 @@ static int imx7d_adc_probe(struct platform_device *pdev)
- 		return PTR_ERR(info->regs);
+@@ -500,10 +500,8 @@ static int imx7d_adc_probe(struct platform_device *pdev)
+ 	}
  
  	irq = platform_get_irq(pdev, 0);
 -	if (irq < 0) {
@@ -237,15 +237,15 @@ index dd8299831e09..582ba047c4a6 100644
  	ret = devm_request_irq(&pdev->dev, irq, rockchip_saradc_isr,
  			       0, dev_name(&pdev->dev), info);
 diff --git a/drivers/iio/adc/sc27xx_adc.c b/drivers/iio/adc/sc27xx_adc.c
-index d7ca002cbb17..c2203a46f0d8 100644
+index f7f7a18904b4..bb616aa01f4f 100644
 --- a/drivers/iio/adc/sc27xx_adc.c
 +++ b/drivers/iio/adc/sc27xx_adc.c
-@@ -529,10 +529,8 @@ static int sc27xx_adc_probe(struct platform_device *pdev)
+@@ -528,10 +528,8 @@ static int sc27xx_adc_probe(struct platform_device *pdev)
  	}
  
  	sc27xx_data->irq = platform_get_irq(pdev, 0);
 -	if (sc27xx_data->irq < 0) {
--		dev_err(dev, "failed to get ADC irq number\n");
+-		dev_err(&pdev->dev, "failed to get ADC irq number\n");
 +	if (sc27xx_data->irq < 0)
  		return sc27xx_data->irq;
 -	}
@@ -265,10 +265,10 @@ index a33d0a4cc088..592b97c464da 100644
  		goto errout2;
  	}
 diff --git a/drivers/iio/adc/stm32-adc-core.c b/drivers/iio/adc/stm32-adc-core.c
-index 4299cef69385..9b85fefc0a96 100644
+index 6016a864d6d6..441eb1a6baff 100644
 --- a/drivers/iio/adc/stm32-adc-core.c
 +++ b/drivers/iio/adc/stm32-adc-core.c
-@@ -374,7 +374,6 @@ static int stm32_adc_irq_probe(struct platform_device *pdev,
+@@ -359,7 +359,6 @@ static int stm32_adc_irq_probe(struct platform_device *pdev,
  			 */
  			if (i && priv->irq[i] == -ENXIO)
  				continue;
@@ -277,10 +277,10 @@ index 4299cef69385..9b85fefc0a96 100644
  			return priv->irq[i];
  		}
 diff --git a/drivers/iio/adc/stm32-adc.c b/drivers/iio/adc/stm32-adc.c
-index 205e1699f954..6a7dd08b1e0b 100644
+index fec02ab27ba9..94fde39d9ff7 100644
 --- a/drivers/iio/adc/stm32-adc.c
 +++ b/drivers/iio/adc/stm32-adc.c
-@@ -1919,10 +1919,8 @@ static int stm32_adc_probe(struct platform_device *pdev)
+@@ -1845,10 +1845,8 @@ static int stm32_adc_probe(struct platform_device *pdev)
  	}
  
  	adc->irq = platform_get_irq(pdev, 0);
@@ -293,10 +293,10 @@ index 205e1699f954..6a7dd08b1e0b 100644
  	ret = devm_request_irq(&pdev->dev, adc->irq, stm32_adc_isr,
  			       0, pdev->name, adc);
 diff --git a/drivers/iio/adc/stm32-dfsdm-adc.c b/drivers/iio/adc/stm32-dfsdm-adc.c
-index ee1e0569d0e1..e493242c266e 100644
+index 31f4c94be7d3..89a5e24bd057 100644
 --- a/drivers/iio/adc/stm32-dfsdm-adc.c
 +++ b/drivers/iio/adc/stm32-dfsdm-adc.c
-@@ -1601,11 +1601,8 @@ static int stm32_dfsdm_adc_probe(struct platform_device *pdev)
+@@ -1537,11 +1537,8 @@ static int stm32_dfsdm_adc_probe(struct platform_device *pdev)
  	 * So IRQ associated to filter instance 0 is dedicated to the Filter 0.
  	 */
  	irq = platform_get_irq(pdev, 0);
@@ -310,7 +310,7 @@ index ee1e0569d0e1..e493242c266e 100644
  	ret = devm_request_irq(dev, irq, stm32_dfsdm_irq,
  			       0, pdev->name, adc);
 diff --git a/drivers/iio/adc/sun4i-gpadc-iio.c b/drivers/iio/adc/sun4i-gpadc-iio.c
-index f13c6248a662..176e1cb4abb1 100644
+index a09e7f5dd8f7..292e0ac73d6f 100644
 --- a/drivers/iio/adc/sun4i-gpadc-iio.c
 +++ b/drivers/iio/adc/sun4i-gpadc-iio.c
 @@ -460,10 +460,8 @@ static int sun4i_irq_init(struct platform_device *pdev, const char *name,
