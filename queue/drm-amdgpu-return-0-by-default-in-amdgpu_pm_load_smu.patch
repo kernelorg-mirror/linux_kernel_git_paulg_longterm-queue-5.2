@@ -1,0 +1,40 @@
+From 0079f82e710caf3e821267917af9517ac0fca83d Mon Sep 17 00:00:00 2001
+From: Alex Deucher <alexander.deucher@amd.com>
+Date: Tue, 11 Jun 2019 09:45:51 -0500
+Subject: [PATCH] drm/amdgpu: return 0 by default in
+ amdgpu_pm_load_smu_firmware
+
+commit 0079f82e710caf3e821267917af9517ac0fca83d upstream.
+
+Fixes SI cards running on amdgpu.
+
+Fixes: 1929059893022 ("drm/amd/amdgpu: add RLC firmware to support raven1 refresh")
+Bug: https://bugs.freedesktop.org/show_bug.cgi?id=110883
+Reviewed-by: Evan Quan <evan.quan@amd.com>
+Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+
+diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
+index 71176f915457..1705081bdc81 100644
+--- a/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
++++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_pm.c
+@@ -2753,7 +2753,7 @@ void amdgpu_pm_virt_sysfs_fini(struct amdgpu_device *adev)
+ 
+ int amdgpu_pm_load_smu_firmware(struct amdgpu_device *adev, uint32_t *smu_version)
+ {
+-	int r = -EINVAL;
++	int r;
+ 
+ 	if (amdgpu_sriov_vf(adev))
+ 		return 0;
+@@ -2766,7 +2766,7 @@ int amdgpu_pm_load_smu_firmware(struct amdgpu_device *adev, uint32_t *smu_versio
+ 		}
+ 		*smu_version = adev->pm.fw_version;
+ 	}
+-	return r;
++	return 0;
+ }
+ 
+ int amdgpu_pm_sysfs_init(struct amdgpu_device *adev)
+-- 
+2.24.0
+

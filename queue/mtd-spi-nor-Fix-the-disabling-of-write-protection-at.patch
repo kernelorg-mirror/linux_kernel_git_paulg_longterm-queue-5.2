@@ -1,0 +1,46 @@
+From 834de5c1aa768eb3d233d6544ea7153826c4b206 Mon Sep 17 00:00:00 2001
+From: Tudor Ambarus <tudor.ambarus@microchip.com>
+Date: Wed, 31 Jul 2019 08:46:16 +0000
+Subject: [PATCH] mtd: spi-nor: Fix the disabling of write protection at init
+
+commit 834de5c1aa768eb3d233d6544ea7153826c4b206 upstream.
+
+spi_nor_spansion_clear_sr_bp() depends on spansion_quad_enable().
+While spansion_quad_enable() is selected as default when
+initializing the flash parameters, the nor->quad_enable() method
+can be overwritten later on when parsing BFPT.
+
+Select the write protection disable mechanism at spi_nor_init() time,
+when the nor->quad_enable() method is already known.
+
+Fixes: 191f5c2ed4b6faba ("mtd: spi-nor: use 16-bit WRR command when QE is set on spansion flashes")
+Signed-off-by: Tudor Ambarus <tudor.ambarus@microchip.com>
+Reviewed-by: Vignesh Raghavendra <vigneshr@ti.com>
+Signed-off-by: Richard Weinberger <richard@nod.at>
+
+diff --git a/drivers/mtd/spi-nor/spi-nor.c b/drivers/mtd/spi-nor/spi-nor.c
+index 03cc788511d5..654bdc41fc99 100644
+--- a/drivers/mtd/spi-nor/spi-nor.c
++++ b/drivers/mtd/spi-nor/spi-nor.c
+@@ -3780,8 +3780,6 @@ static int spi_nor_init_params(struct spi_nor *nor,
+ 		default:
+ 			/* Kept only for backward compatibility purpose. */
+ 			params->quad_enable = spansion_quad_enable;
+-			if (nor->clear_sr_bp)
+-				nor->clear_sr_bp = spi_nor_spansion_clear_sr_bp;
+ 			break;
+ 		}
+ 
+@@ -4035,6 +4033,9 @@ static int spi_nor_init(struct spi_nor *nor)
+ 	int err;
+ 
+ 	if (nor->clear_sr_bp) {
++		if (nor->quad_enable == spansion_quad_enable)
++			nor->clear_sr_bp = spi_nor_spansion_clear_sr_bp;
++
+ 		err = nor->clear_sr_bp(nor);
+ 		if (err) {
+ 			dev_err(nor->dev,
+-- 
+2.24.0
+

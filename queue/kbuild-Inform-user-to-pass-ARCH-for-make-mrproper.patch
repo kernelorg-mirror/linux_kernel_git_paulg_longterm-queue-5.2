@@ -1,0 +1,41 @@
+From 3a475b2166fd6aa5ac76e8c605dffdf7a2a457ee Mon Sep 17 00:00:00 2001
+From: Geert Uytterhoeven <geert@linux-m68k.org>
+Date: Tue, 9 Jul 2019 15:26:39 +0200
+Subject: [PATCH] kbuild: Inform user to pass ARCH= for make mrproper
+
+commit 3a475b2166fd6aa5ac76e8c605dffdf7a2a457ee upstream.
+
+When cross-compiling an out-of-tree build with an unclean source tree
+directory, the build fails with:
+
+  /path/to/kernel/source/tree is not clean, please run 'make mrproper'
+  in the '/path/to/kernel/source/tree' directory.
+
+However, doing so does not fix the problem, as "make mrproper" now
+requires passing the target architecture to the make command, else it
+won't remove $(srctree)/arch/$(SRCARCH)/include/generated.
+"git ls-files -o" doesn't give a clue, as it doesn't list (empty)
+directories, only files.
+
+Improve usability by including the ARCH= option in the error output.
+
+Fixes: a788b2ed81ab ("kbuild: check arch/$(SRCARCH)/include/generated before out-of-tree build")
+Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
+Signed-off-by: Masahiro Yamada <yamada.masahiro@socionext.com>
+
+diff --git a/Makefile b/Makefile
+index 357fd3623144..d076840904e2 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1107,7 +1107,7 @@ ifdef building_out_of_srctree
+ 	$(Q)if [ -f $(srctree)/.config -o \
+ 		 -d $(srctree)/include/config -o \
+ 		 -d $(srctree)/arch/$(SRCARCH)/include/generated ]; then \
+-		echo >&2 "  $(srctree) is not clean, please run 'make mrproper'"; \
++		echo >&2 "  $(srctree) is not clean, please run 'make ARCH=$(ARCH) mrproper'"; \
+ 		echo >&2 "  in the '$(srctree)' directory.";\
+ 		/bin/false; \
+ 	fi;
+-- 
+2.24.0
+

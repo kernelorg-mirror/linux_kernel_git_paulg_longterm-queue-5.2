@@ -1,0 +1,36 @@
+From 216b65fb706e34128a5317d71b300daac9c428c4 Mon Sep 17 00:00:00 2001
+From: "Daniel T. Lee" <danieltimlee@gmail.com>
+Date: Fri, 12 Jul 2019 10:35:39 +0900
+Subject: [PATCH] tools: bpftool: add raw_tracepoint_writable prog type to
+ header
+
+commit 216b65fb706e34128a5317d71b300daac9c428c4 upstream.
+
+From commit 9df1c28bb752 ("bpf: add writable context for raw tracepoints"),
+a new type of BPF_PROG, RAW_TRACEPOINT_WRITABLE has been added.
+
+Since this BPF_PROG_TYPE_RAW_TRACEPOINT_WRITABLE is not listed at
+bpftool's header, it causes a segfault when executing 'bpftool feature'.
+
+This commit adds BPF_PROG_TYPE_RAW_TRACEPOINT_WRITABLE entry to
+prog_type_name enum, and will eventually fixes the segfault issue.
+
+Fixes: 9df1c28bb752 ("bpf: add writable context for raw tracepoints")
+Signed-off-by: Daniel T. Lee <danieltimlee@gmail.com>
+Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
+
+diff --git a/tools/bpf/bpftool/main.h b/tools/bpf/bpftool/main.h
+index 3ef0d9051e10..7031a4bf87a0 100644
+--- a/tools/bpf/bpftool/main.h
++++ b/tools/bpf/bpftool/main.h
+@@ -74,6 +74,7 @@ static const char * const prog_type_name[] = {
+ 	[BPF_PROG_TYPE_SK_REUSEPORT]		= "sk_reuseport",
+ 	[BPF_PROG_TYPE_FLOW_DISSECTOR]		= "flow_dissector",
+ 	[BPF_PROG_TYPE_CGROUP_SYSCTL]		= "cgroup_sysctl",
++	[BPF_PROG_TYPE_RAW_TRACEPOINT_WRITABLE]	= "raw_tracepoint_writable",
+ 	[BPF_PROG_TYPE_CGROUP_SOCKOPT]		= "cgroup_sockopt",
+ };
+ 
+-- 
+2.24.0
+

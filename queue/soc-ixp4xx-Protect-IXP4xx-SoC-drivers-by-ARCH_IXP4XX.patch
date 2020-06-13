@@ -1,0 +1,39 @@
+From 7a6c9dbb36a415c5901313fc89871fd19f533656 Mon Sep 17 00:00:00 2001
+From: Geert Uytterhoeven <geert@linux-m68k.org>
+Date: Fri, 23 Aug 2019 11:03:52 +0200
+Subject: [PATCH] soc: ixp4xx: Protect IXP4xx SoC drivers by ARCH_IXP4XX ||
+ COMPILE_TEST
+
+commit 7a6c9dbb36a415c5901313fc89871fd19f533656 upstream.
+
+The move of the IXP4xx SoC drivers exposed their config options on all
+platforms.
+
+Fix this by wrapping them inside an ARCH_IXP4XX or COMPILE_TEST block.
+
+Link: https://lore.kernel.org/r/20190823090352.12243-1-linus.walleij@linaro.org
+Fixes: fcf2d8978cd538a5 ("ARM: ixp4xx: Move NPE and QMGR to drivers/soc")
+Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
+Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Arnd Bergmann <arnd@arndb.de>
+
+diff --git a/drivers/soc/ixp4xx/Kconfig b/drivers/soc/ixp4xx/Kconfig
+index de2e62c3310a..e3eb19b85fa4 100644
+--- a/drivers/soc/ixp4xx/Kconfig
++++ b/drivers/soc/ixp4xx/Kconfig
+@@ -1,4 +1,6 @@
+ # SPDX-License-Identifier: GPL-2.0-only
++if ARCH_IXP4XX || COMPILE_TEST
++
+ menu "IXP4xx SoC drivers"
+ 
+ config IXP4XX_QMGR
+@@ -15,3 +17,5 @@ config IXP4XX_NPE
+ 	  and is automatically selected by Ethernet and HSS drivers.
+ 
+ endmenu
++
++endif
+-- 
+2.24.0
+

@@ -1,0 +1,30 @@
+From e40543931fe34d7808bf87398a0daca44c919d25 Mon Sep 17 00:00:00 2001
+From: Amelie Delaunay <amelie.delaunay@st.com>
+Date: Tue, 7 May 2019 09:54:41 +0200
+Subject: [PATCH] dmaengine: stm32-dma: Fix redundant call to platform_get_irq
+
+commit e40543931fe34d7808bf87398a0daca44c919d25 upstream.
+
+Commit c6504be53972 ("dmaengine: stm32-dma: Fix unsigned variable compared
+with zero") duplicated the call to platform_get_irq.
+So remove the first call to platform_get_irq.
+
+Fixes: c6504be53972 ("dmaengine: stm32-dma: Fix unsigned variable compared with zero")
+Signed-off-by: Amelie Delaunay <amelie.delaunay@st.com>
+Signed-off-by: Vinod Koul <vkoul@kernel.org>
+
+diff --git a/drivers/dma/stm32-dma.c b/drivers/dma/stm32-dma.c
+index 88d9c6c4389f..67fdd02f9845 100644
+--- a/drivers/dma/stm32-dma.c
++++ b/drivers/dma/stm32-dma.c
+@@ -1366,7 +1366,6 @@ static int stm32_dma_probe(struct platform_device *pdev)
+ 
+ 	for (i = 0; i < STM32_DMA_MAX_CHANNELS; i++) {
+ 		chan = &dmadev->chan[i];
+-		chan->irq = platform_get_irq(pdev, i);
+ 		ret = platform_get_irq(pdev, i);
+ 		if (ret < 0)  {
+ 			if (ret != -EPROBE_DEFER)
+-- 
+2.24.0
+

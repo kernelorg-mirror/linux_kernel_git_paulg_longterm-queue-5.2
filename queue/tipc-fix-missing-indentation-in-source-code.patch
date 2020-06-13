@@ -1,0 +1,31 @@
+From c04b6ea4e6097dbe35f50d4302bbcbab5310df31 Mon Sep 17 00:00:00 2001
+From: "john.rutherford@dektech.com.au" <john.rutherford@dektech.com.au>
+Date: Mon, 24 Jun 2019 16:45:16 +1000
+Subject: [PATCH] tipc: fix missing indentation in source code
+
+commit c04b6ea4e6097dbe35f50d4302bbcbab5310df31 upstream.
+
+Fix misalignment of policy statement in netlink.c due to automatic
+spatch code transformation.
+
+Fixes: 3b0f31f2b8c9 ("genetlink: make policy common to family")
+Acked-by: Jon Maloy <jon.maloy@ericsson.com>
+Signed-off-by: John Rutherford <john.rutherford@dektech.com.au>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/net/tipc/netlink.c b/net/tipc/netlink.c
+index 99bd166bccec..d6165ad384c0 100644
+--- a/net/tipc/netlink.c
++++ b/net/tipc/netlink.c
+@@ -261,7 +261,7 @@ struct genl_family tipc_genl_family __ro_after_init = {
+ 	.version	= TIPC_GENL_V2_VERSION,
+ 	.hdrsize	= 0,
+ 	.maxattr	= TIPC_NLA_MAX,
+-	.policy = tipc_nl_policy,
++	.policy		= tipc_nl_policy,
+ 	.netnsok	= true,
+ 	.module		= THIS_MODULE,
+ 	.ops		= tipc_genl_v2_ops,
+-- 
+2.24.0
+
