@@ -1,4 +1,4 @@
-From b8ca123860ee556a8d42ab8c5c2afa469817a813 Mon Sep 17 00:00:00 2001
+From e4ee3a82632a920585a0787c5705dfb1be9fc0dd Mon Sep 17 00:00:00 2001
 From: Bodong Wang <bodong@mellanox.com>
 Date: Fri, 28 Jun 2019 22:35:55 +0000
 Subject: [PATCH] RDMA/mlx5: Cleanup rep when doing unload
@@ -41,11 +41,11 @@ Reviewed-by: Parav Pandit <parav@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/ib_rep.c b/drivers/infiniband/hw/mlx5/ib_rep.c
-index 1de16a93fc64..3065c5d0ee96 100644
+index 269b24a3baa1..f4ad2a6bc40a 100644
 --- a/drivers/infiniband/hw/mlx5/ib_rep.c
 +++ b/drivers/infiniband/hw/mlx5/ib_rep.c
 @@ -17,6 +17,7 @@ mlx5_ib_set_vport_rep(struct mlx5_core_dev *dev, struct mlx5_eswitch_rep *rep)
- 	vport_index = rep->vport_index;
+ 	vport_index = ibdev->free_port++;
  
  	ibdev->port[vport_index].rep = rep;
 +	rep->rep_data[REP_IB].priv = ibdev;
@@ -57,20 +57,20 @@ index 1de16a93fc64..3065c5d0ee96 100644
  mlx5_ib_vport_rep_unload(struct mlx5_eswitch_rep *rep)
  {
 -	struct mlx5_ib_dev *dev;
--
--	if (!rep->rep_data[REP_IB].priv ||
--	    rep->vport != MLX5_VPORT_UPLINK)
--		return;
 +	struct mlx5_ib_dev *dev = mlx5_ib_rep_to_dev(rep);
 +	struct mlx5_ib_port *port;
  
+-	if (!rep->rep_if[REP_IB].priv ||
+-	    rep->vport != MLX5_VPORT_UPLINK)
+-		return;
+-
 -	dev = mlx5_ib_rep_to_dev(rep);
 -	__mlx5_ib_remove(dev, dev->profile, MLX5_IB_STAGE_MAX);
 +	port = &dev->port[rep->vport_index];
 +	write_lock(&port->roce.netdev_lock);
 +	port->roce.netdev = NULL;
 +	write_unlock(&port->roce.netdev_lock);
- 	rep->rep_data[REP_IB].priv = NULL;
+ 	rep->rep_if[REP_IB].priv = NULL;
 +	port->rep = NULL;
 +
 +	if (rep->vport == MLX5_VPORT_UPLINK)
@@ -79,5 +79,5 @@ index 1de16a93fc64..3065c5d0ee96 100644
  
  static void *mlx5_ib_vport_get_proto_dev(struct mlx5_eswitch_rep *rep)
 -- 
-2.24.0
+2.27.0
 
