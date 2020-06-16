@@ -1,4 +1,4 @@
-From eda96044de274cbf7263834b5cecb51f1f7b0984 Mon Sep 17 00:00:00 2001
+From 0c1b4ed1105e062e19978ead2067f9b865fd360b Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Thu, 27 Jun 2019 10:44:49 +0200
 Subject: [PATCH] mt76: mt7615: fix sparse warnings: incorrect type in
@@ -19,28 +19,28 @@ Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: Felix Fietkau <nbd@nbd.name>
 
 diff --git a/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c b/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
-index 836a329e65ab..8d01ee5df9a3 100644
+index f877e3862f8d..8f386f7015ad 100644
 --- a/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
 +++ b/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
-@@ -713,7 +713,7 @@ mt7615_mcu_bss_info_ext_header(struct mt7615_vif *mvif, u8 *data)
+@@ -771,7 +771,7 @@ static void bss_info_ext_bss_handler (struct mt7615_dev *dev,
  /* SIFS 20us + 512 byte beacon tranmitted by 1Mbps (3906us) */
  #define BCN_TX_ESTIMATE_TIME (4096 + 20)
- 	struct bss_info_ext_bss *hdr = (struct bss_info_ext_bss *)data;
+ 	struct bss_info_ext_bss tlv = {0};
 -	int ext_bss_idx;
 +	int ext_bss_idx, tsf_offset;
  
- 	ext_bss_idx = mvif->omac_idx - EXT_BSSID_START;
- 	if (ext_bss_idx < 0)
-@@ -721,7 +721,8 @@ mt7615_mcu_bss_info_ext_header(struct mt7615_vif *mvif, u8 *data)
+ 	ext_bss_idx = bss_info->omac_idx - EXT_BSSID_START;
  
- 	hdr->tag = cpu_to_le16(BSS_INFO_EXT_BSS);
- 	hdr->len = cpu_to_le16(sizeof(struct bss_info_ext_bss));
--	hdr->mbss_tsf_offset = ext_bss_idx * BCN_TX_ESTIMATE_TIME;
+@@ -780,7 +780,8 @@ static void bss_info_ext_bss_handler (struct mt7615_dev *dev,
+ 
+ 	tlv.tag = cpu_to_le16(BSS_INFO_EXT_BSS);
+ 	tlv.len = cpu_to_le16(sizeof(tlv));
+-	tlv.mbss_tsf_offset = ext_bss_idx * BCN_TX_ESTIMATE_TIME;
 +	tsf_offset = ext_bss_idx * BCN_TX_ESTIMATE_TIME;
-+	hdr->mbss_tsf_offset = cpu_to_le32(tsf_offset);
- }
++	tlv.mbss_tsf_offset = cpu_to_le32(tsf_offset);
  
- int mt7615_mcu_set_bss_info(struct mt7615_dev *dev,
+ 	memcpy(skb_put(skb, sizeof(tlv)), &tlv, sizeof(tlv));
+ }
 -- 
-2.24.0
+2.27.0
 
