@@ -1,4 +1,4 @@
-From d923cf6bc38a7b174e6b813d1bf72c926539858c Mon Sep 17 00:00:00 2001
+From aa88fbec548021e0fc0850a19f169e6c605ceb7c Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Thu, 27 Jun 2019 11:50:25 +0200
 Subject: [PATCH] mt76: mt7615: fix sparse warnings: warning: cast from
@@ -20,22 +20,22 @@ Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: Felix Fietkau <nbd@nbd.name>
 
 diff --git a/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c b/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
-index 8d01ee5df9a3..cdad2c8dc297 100644
+index 8f386f7015ad..b3682397ba1c 100644
 --- a/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
 +++ b/drivers/net/wireless/mediatek/mt76/mt7615/mcu.c
-@@ -1393,10 +1393,8 @@ int mt7615_mcu_set_ht_cap(struct mt7615_dev *dev, struct ieee80211_vif *vif,
- 		sta_vht->tag = cpu_to_le16(STA_REC_VHT);
- 		sta_vht->len = cpu_to_le16(sizeof(*sta_vht));
- 		sta_vht->vht_cap = cpu_to_le32(sta->vht_cap.cap);
--		sta_vht->vht_rx_mcs_map =
+@@ -1452,10 +1452,8 @@ int mt7615_mcu_set_ht_cap(struct mt7615_dev *dev, struct ieee80211_vif *vif,
+ 		sta_rec_vht->tag = cpu_to_le16(STA_REC_VHT);
+ 		sta_rec_vht->len = cpu_to_le16(sizeof(*sta_rec_vht));
+ 		sta_rec_vht->vht_cap = cpu_to_le32(sta->vht_cap.cap);
+-		sta_rec_vht->vht_rx_mcs_map =
 -			cpu_to_le16(sta->vht_cap.vht_mcs.rx_mcs_map);
--		sta_vht->vht_tx_mcs_map =
+-		sta_rec_vht->vht_tx_mcs_map =
 -			cpu_to_le16(sta->vht_cap.vht_mcs.tx_mcs_map);
-+		sta_vht->vht_rx_mcs_map = sta->vht_cap.vht_mcs.rx_mcs_map;
-+		sta_vht->vht_tx_mcs_map = sta->vht_cap.vht_mcs.tx_mcs_map;
++		sta_rec_vht->vht_rx_mcs_map = sta->vht_cap.vht_mcs.rx_mcs_map;
++		sta_rec_vht->vht_tx_mcs_map = sta->vht_cap.vht_mcs.tx_mcs_map;
  	}
  
- 	ret = __mt76_mcu_send_msg(&dev->mt76, MCU_EXT_CMD_STA_REC_UPDATE,
+ 	ret = __mt7615_mcu_set_sta_rec(dev, mvif->idx, msta->wcid.idx,
 -- 
-2.24.0
+2.27.0
 
