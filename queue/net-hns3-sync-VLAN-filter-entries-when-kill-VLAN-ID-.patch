@@ -1,4 +1,4 @@
-From fe4144d47eef8453459c53a34e9d5940a3e6c219 Mon Sep 17 00:00:00 2001
+From 5d92cb31f671a5ac4224acb35c69ae66461e8f8e Mon Sep 17 00:00:00 2001
 From: Jian Shen <shenjian15@huawei.com>
 Date: Thu, 20 Jun 2019 16:52:37 +0800
 Subject: [PATCH] net: hns3: sync VLAN filter entries when kill VLAN ID failed
@@ -20,10 +20,10 @@ Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-index 90cbdbe06078..6e978375c439 100644
+index 417f465dd9a9..f3cb272f24d8 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.c
-@@ -35,6 +35,7 @@
+@@ -31,6 +31,7 @@
  
  static int hclge_set_mac_mtu(struct hclge_dev *hdev, int new_mps);
  static int hclge_init_vlan_config(struct hclge_dev *hdev);
@@ -31,15 +31,15 @@ index 90cbdbe06078..6e978375c439 100644
  static int hclge_reset_ae_dev(struct hnae3_ae_dev *ae_dev);
  static bool hclge_get_hw_reset_stat(struct hnae3_handle *handle);
  static int hclge_set_umv_space(struct hclge_dev *hdev, u16 space_size,
-@@ -3539,6 +3540,7 @@ static void hclge_service_task(struct work_struct *work)
+@@ -3569,6 +3570,7 @@ static void hclge_service_task(struct work_struct *work)
  	hclge_update_port_info(hdev);
  	hclge_update_link_status(hdev);
  	hclge_update_vport_alive(hdev);
 +	hclge_sync_vlan_filter(hdev);
- 	if (hdev->fd_arfs_expire_timer >= HCLGE_FD_ARFS_EXPIRE_TIMER_INTERVAL) {
- 		hclge_rfs_filter_expire(hdev);
- 		hdev->fd_arfs_expire_timer = 0;
-@@ -7742,11 +7744,20 @@ int hclge_set_vlan_filter(struct hnae3_handle *handle, __be16 proto,
+ 	hclge_service_complete(hdev);
+ }
+ 
+@@ -7464,11 +7466,20 @@ int hclge_set_vlan_filter(struct hnae3_handle *handle, __be16 proto,
  	bool writen_to_tbl = false;
  	int ret = 0;
  
@@ -65,7 +65,7 @@ index 90cbdbe06078..6e978375c439 100644
  	 */
  	if (handle->port_base_vlan_state == HNAE3_PORT_BASE_VLAN_DISABLE) {
  		ret = hclge_set_vlan_filter_hw(hdev, proto, vport->vport_id,
-@@ -7754,16 +7765,53 @@ int hclge_set_vlan_filter(struct hnae3_handle *handle, __be16 proto,
+@@ -7476,16 +7487,53 @@ int hclge_set_vlan_filter(struct hnae3_handle *handle, __be16 proto,
  		writen_to_tbl = true;
  	}
  
@@ -128,10 +128,10 @@ index 90cbdbe06078..6e978375c439 100644
  
  static int hclge_set_mac_mtu(struct hclge_dev *hdev, int new_mps)
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
-index c55fd61a2e49..8c4e47a4c266 100644
+index 390cbb77e778..74fb80eac746 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3pf/hclge_main.h
-@@ -929,6 +929,7 @@ struct hclge_vport {
+@@ -892,6 +892,7 @@ struct hclge_vport {
  	u32 bw_limit;		/* VSI BW Limit (0 = disabled) */
  	u8  dwrr;
  
@@ -140,18 +140,18 @@ index c55fd61a2e49..8c4e47a4c266 100644
  	struct hclge_tx_vtag_cfg  txvlan_cfg;
  	struct hclge_rx_vtag_cfg  rxvlan_cfg;
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
-index 270447e02fc2..21736e5024be 100644
+index 48d943ae18be..ce92667dfde3 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.c
-@@ -1244,6 +1244,7 @@ static int hclgevf_set_vlan_filter(struct hnae3_handle *handle,
+@@ -1256,6 +1256,7 @@ static int hclgevf_set_vlan_filter(struct hnae3_handle *handle,
  #define HCLGEVF_VLAN_MBX_MSG_LEN 5
  	struct hclgevf_dev *hdev = hclgevf_ae_get_hdev(handle);
  	u8 msg_data[HCLGEVF_VLAN_MBX_MSG_LEN];
 +	int ret;
  
- 	if (vlan_id > HCLGEVF_MAX_VLAN_ID)
+ 	if (vlan_id > 4095)
  		return -EINVAL;
-@@ -1251,12 +1252,53 @@ static int hclgevf_set_vlan_filter(struct hnae3_handle *handle,
+@@ -1263,12 +1264,53 @@ static int hclgevf_set_vlan_filter(struct hnae3_handle *handle,
  	if (proto != htons(ETH_P_8021Q))
  		return -EPROTONOSUPPORT;
  
@@ -218,7 +218,7 @@ index 270447e02fc2..21736e5024be 100644
  
  	clear_bit(HCLGEVF_STATE_SERVICE_SCHED, &hdev->state);
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
-index 4f86c870092a..b0ee986bfcc2 100644
+index d6798e07a8b4..b60d55ceefdc 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3vf/hclgevf_main.h
 @@ -4,6 +4,7 @@
@@ -229,7 +229,7 @@ index 4f86c870092a..b0ee986bfcc2 100644
  #include <linux/types.h>
  #include "hclge_mbx.h"
  #include "hclgevf_cmd.h"
-@@ -270,6 +271,8 @@ struct hclgevf_dev {
+@@ -266,6 +267,8 @@ struct hclgevf_dev {
  	u16 *vector_status;
  	int *vector_irq;
  
@@ -239,5 +239,5 @@ index 4f86c870092a..b0ee986bfcc2 100644
  	struct hclgevf_mbx_resp_status mbx_resp; /* mailbox response */
  	struct hclgevf_mbx_arq_ring arq; /* mailbox async rx queue */
 -- 
-2.24.0
+2.27.0
 
