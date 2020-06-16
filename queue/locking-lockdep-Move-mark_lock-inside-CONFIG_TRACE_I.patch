@@ -1,4 +1,4 @@
-From 886532aee3cd42d95196601ed16d7c3d4679e9e5 Mon Sep 17 00:00:00 2001
+From b2fcddc69b9de45d5dba17472ce06fd185cb733d Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 17 Jun 2019 14:47:05 +0200
 Subject: [PATCH] locking/lockdep: Move mark_lock() inside
@@ -32,10 +32,10 @@ Link: https://lkml.kernel.org/r/20190617124718.1232976-1-arnd@arndb.de
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 
 diff --git a/kernel/locking/lockdep.c b/kernel/locking/lockdep.c
-index 5e368f485330..341f52117f88 100644
+index 58091b1fe58b..4e28b648869b 100644
 --- a/kernel/locking/lockdep.c
 +++ b/kernel/locking/lockdep.c
-@@ -437,13 +437,6 @@ static int verbose(struct lock_class *class)
+@@ -419,13 +419,6 @@ static int verbose(struct lock_class *class)
  	return 0;
  }
  
@@ -49,7 +49,7 @@ index 5e368f485330..341f52117f88 100644
  static void print_lockdep_off(const char *bug_msg)
  {
  	printk(KERN_DEBUG "%s\n", bug_msg);
-@@ -453,6 +446,15 @@ static void print_lockdep_off(const char *bug_msg)
+@@ -435,6 +428,15 @@ static void print_lockdep_off(const char *bug_msg)
  #endif
  }
  
@@ -65,7 +65,7 @@ index 5e368f485330..341f52117f88 100644
  static int save_trace(struct lock_trace *trace)
  {
  	unsigned long *entries = stack_trace + nr_stack_trace_entries;
-@@ -475,6 +477,7 @@ static int save_trace(struct lock_trace *trace)
+@@ -457,6 +459,7 @@ static int save_trace(struct lock_trace *trace)
  
  	return 1;
  }
@@ -73,7 +73,7 @@ index 5e368f485330..341f52117f88 100644
  
  unsigned int nr_hardirq_chains;
  unsigned int nr_softirq_chains;
-@@ -488,6 +491,7 @@ unsigned int max_lockdep_depth;
+@@ -470,6 +473,7 @@ unsigned int max_lockdep_depth;
  DEFINE_PER_CPU(struct lockdep_stats, lockdep_stats);
  #endif
  
@@ -81,7 +81,7 @@ index 5e368f485330..341f52117f88 100644
  /*
   * Locking printouts:
   */
-@@ -505,6 +509,7 @@ static const char *usage_str[] =
+@@ -487,6 +491,7 @@ static const char *usage_str[] =
  #undef LOCKDEP_STATE
  	[LOCK_USED] = "INITIAL USE",
  };
@@ -89,7 +89,7 @@ index 5e368f485330..341f52117f88 100644
  
  const char * __get_key_name(struct lockdep_subclass_key *key, char *str)
  {
-@@ -2964,12 +2969,10 @@ static void check_chain_key(struct task_struct *curr)
+@@ -2878,12 +2883,10 @@ static void check_chain_key(struct task_struct *curr)
  #endif
  }
  
@@ -100,10 +100,10 @@ index 5e368f485330..341f52117f88 100644
 -#if defined(CONFIG_TRACE_IRQFLAGS) && defined(CONFIG_PROVE_LOCKING)
 -
 -
- static void print_usage_bug_scenario(struct held_lock *lock)
+ static void
+ print_usage_bug_scenario(struct held_lock *lock)
  {
- 	struct lock_class *class = hlock_class(lock);
-@@ -3545,35 +3548,6 @@ static int separate_irq_context(struct task_struct *curr,
+@@ -3456,35 +3459,6 @@ static int separate_irq_context(struct task_struct *curr,
  	return 0;
  }
  
@@ -139,7 +139,7 @@ index 5e368f485330..341f52117f88 100644
  /*
   * Mark a lock with a usage bit, and validate the state transition:
   */
-@@ -3634,6 +3608,27 @@ static int mark_lock(struct task_struct *curr, struct held_lock *this,
+@@ -3552,6 +3526,27 @@ static int mark_lock(struct task_struct *curr, struct held_lock *this,
  	return ret;
  }
  
@@ -168,5 +168,5 @@ index 5e368f485330..341f52117f88 100644
   * Initialize a lock instance's lock-class mapping info:
   */
 -- 
-2.24.0
+2.27.0
 
