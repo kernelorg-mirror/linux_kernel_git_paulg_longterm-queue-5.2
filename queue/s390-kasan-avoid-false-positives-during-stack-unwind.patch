@@ -1,4 +1,4 @@
-From 20955746320e252b41c6b3505587766012e3e06d Mon Sep 17 00:00:00 2001
+From a042c5b59ecb13acc1222d11d0f254b15a74d8fd Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Thu, 20 Jun 2019 10:18:31 +0200
 Subject: [PATCH] s390/kasan: avoid false positives during stack unwind
@@ -21,24 +21,28 @@ Tested-by: Benjamin Block <bblock@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/kernel/unwind_bc.c b/arch/s390/kernel/unwind_bc.c
-index 57fd4e902f1f..3ce8a0808059 100644
+index 5cee3b8fe8e6..f515aa7cc9e5 100644
 --- a/arch/s390/kernel/unwind_bc.c
 +++ b/arch/s390/kernel/unwind_bc.c
-@@ -46,18 +46,18 @@ bool unwind_next_frame(struct unwind_state *state)
- 
- 	regs = state->regs;
- 	if (unlikely(regs)) {
--		sp = READ_ONCE_TASK_STACK(state->task, regs->gprs[15]);
-+		sp = READ_ONCE_NOCHECK(regs->gprs[15]);
- 		if (unlikely(outside_of_stack(state, sp))) {
- 			if (!update_stack_info(state, sp))
- 				goto out_err;
+@@ -50,14 +50,14 @@ bool unwind_next_frame(struct unwind_state *state)
+ 			sp = state->sp;
+ 			state->reuse_sp = false;
+ 		} else {
+-			sp = READ_ONCE_TASK_STACK(state->task, regs->gprs[15]);
++			sp = READ_ONCE_NOCHECK(regs->gprs[15]);
+ 			if (unlikely(outside_of_stack(state, sp))) {
+ 				if (!update_stack_info(state, sp))
+ 					goto out_err;
+ 			}
  		}
  		sf = (struct stack_frame *) sp;
 -		ip = READ_ONCE_TASK_STACK(state->task, sf->gprs[8]);
 +		ip = READ_ONCE_NOCHECK(sf->gprs[8]);
  		reliable = false;
  		regs = NULL;
+ 		if (!__kernel_text_address(ip)) {
+@@ -67,7 +67,7 @@ bool unwind_next_frame(struct unwind_state *state)
+ 		}
  	} else {
  		sf = (struct stack_frame *) state->sp;
 -		sp = READ_ONCE_TASK_STACK(state->task, sf->back_chain);
@@ -46,7 +50,7 @@ index 57fd4e902f1f..3ce8a0808059 100644
  		if (likely(sp)) {
  			/* Non-zero back-chain points to the previous frame */
  			if (unlikely(outside_of_stack(state, sp))) {
-@@ -65,7 +65,7 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -75,7 +75,7 @@ bool unwind_next_frame(struct unwind_state *state)
  					goto out_err;
  			}
  			sf = (struct stack_frame *) sp;
@@ -55,7 +59,7 @@ index 57fd4e902f1f..3ce8a0808059 100644
  			reliable = true;
  		} else {
  			/* No back-chain, look for a pt_regs structure */
-@@ -73,9 +73,9 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -83,9 +83,9 @@ bool unwind_next_frame(struct unwind_state *state)
  			if (!on_stack(info, sp, sizeof(struct pt_regs)))
  				goto out_stop;
  			regs = (struct pt_regs *) sp;
@@ -67,20 +71,21 @@ index 57fd4e902f1f..3ce8a0808059 100644
  			reliable = true;
  		}
  	}
-@@ -132,11 +132,11 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -142,12 +142,12 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  
  	/* Get the instruction pointer from pt_regs or the stack frame */
  	if (regs) {
 -		ip = READ_ONCE_TASK_STACK(state->task, regs->psw.addr);
 +		ip = READ_ONCE_NOCHECK(regs->psw.addr);
  		reliable = true;
+ 		reuse_sp = true;
  	} else {
  		sf = (struct stack_frame *) sp;
 -		ip = READ_ONCE_TASK_STACK(state->task, sf->gprs[8]);
 +		ip = READ_ONCE_NOCHECK(sf->gprs[8]);
  		reliable = false;
+ 		reuse_sp = false;
  	}
- 
 -- 
-2.24.0
+2.27.0
 
