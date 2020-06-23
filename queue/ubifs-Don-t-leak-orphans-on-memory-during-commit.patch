@@ -1,4 +1,4 @@
-From 8009ce956c3d28022af6b122e50213ad830fc902 Mon Sep 17 00:00:00 2001
+From dc34842337185462b90a948f87a9f3e3af231ebc Mon Sep 17 00:00:00 2001
 From: Richard Weinberger <richard@nod.at>
 Date: Wed, 15 May 2019 21:52:34 +0200
 Subject: [PATCH] ubifs: Don't leak orphans on memory during commit
@@ -13,9 +13,10 @@ waste memory.
 
 Fixes: 988bec41318f ("ubifs: orphan: Handle xattrs like files")
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/orphan.c b/fs/ubifs/orphan.c
-index 5aa86f2eb2c3..b52624e28fa1 100644
+index cb72688032cd..2827049587f6 100644
 --- a/fs/ubifs/orphan.c
 +++ b/fs/ubifs/orphan.c
 @@ -126,25 +126,11 @@ static void __orphan_drop(struct ubifs_info *c, struct ubifs_orphan *o)
@@ -97,5 +98,5 @@ index 5aa86f2eb2c3..b52624e28fa1 100644
  
  /**
 -- 
-2.24.0
+2.27.0
 

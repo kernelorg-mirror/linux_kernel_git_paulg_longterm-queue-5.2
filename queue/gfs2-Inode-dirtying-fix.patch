@@ -1,4 +1,4 @@
-From 706cb5492c8c459199fa0ab3b5fd2ba54ee53b0c Mon Sep 17 00:00:00 2001
+From 2d4c6b3ea602493791430f46e5e4fec056f11556 Mon Sep 17 00:00:00 2001
 From: Andreas Gruenbacher <agruenba@redhat.com>
 Date: Sat, 27 Jul 2019 17:12:54 +0200
 Subject: [PATCH] gfs2: Inode dirtying fix
@@ -23,12 +23,13 @@ we don't expect metadata to change here, but let's err on the safe side.
 
 Fixes: d0a22a4b03b8 ("gfs2: Fix iomap write page reclaim deadlock");
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/bmap.c b/fs/gfs2/bmap.c
-index 79581b9bdebb..4df26ef2b2b1 100644
+index c06d75d1fb41..d33f1f6edd0a 100644
 --- a/fs/gfs2/bmap.c
 +++ b/fs/gfs2/bmap.c
-@@ -1002,11 +1002,16 @@ static void gfs2_iomap_page_done(struct inode *inode, loff_t pos,
+@@ -1043,11 +1043,16 @@ static void gfs2_iomap_page_done(struct inode *inode, loff_t pos,
  				 unsigned copied, struct page *page,
  				 struct iomap *iomap)
  {
@@ -45,7 +46,7 @@ index 79581b9bdebb..4df26ef2b2b1 100644
  	gfs2_trans_end(sdp);
  }
  
-@@ -1099,8 +1104,6 @@ static int gfs2_iomap_begin_write(struct inode *inode, loff_t pos,
+@@ -1140,8 +1145,6 @@ static int gfs2_iomap_begin_write(struct inode *inode, loff_t pos,
  		tr = current->journal_info;
  		if (tr->tr_num_buf_new)
  			__mark_inode_dirty(inode, I_DIRTY_DATASYNC);
@@ -54,7 +55,7 @@ index 79581b9bdebb..4df26ef2b2b1 100644
  
  		gfs2_trans_end(sdp);
  	}
-@@ -1181,10 +1184,16 @@ static int gfs2_iomap_end(struct inode *inode, loff_t pos, loff_t length,
+@@ -1222,10 +1225,16 @@ static int gfs2_iomap_end(struct inode *inode, loff_t pos, loff_t length,
  
  	if (ip->i_qadata && ip->i_qadata->qa_qd_num)
  		gfs2_quota_unlock(ip);
@@ -73,5 +74,5 @@ index 79581b9bdebb..4df26ef2b2b1 100644
  	return 0;
  }
 -- 
-2.24.0
+2.27.0
 

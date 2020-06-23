@@ -1,4 +1,4 @@
-From 986c1748c84d7727defeaeca74a73b37f7d5cce1 Mon Sep 17 00:00:00 2001
+From ca180187b7f12bf147a03f65613919e57dcb838e Mon Sep 17 00:00:00 2001
 From: Bin Liu <b-liu@ti.com>
 Date: Wed, 13 May 2020 16:36:46 -0500
 Subject: [PATCH] USB: serial: usb_wwan: do not resubmit rx urb on fatal errors
@@ -13,6 +13,7 @@ Fixes: 6c1ee66a0b2b ("USB-Serial: Fix error handling of usb_wwan")
 Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/usb_wwan.c b/drivers/usb/serial/usb_wwan.c
 index 13be21aad2f4..4b9845807bee 100644
@@ -30,5 +31,5 @@ index 13be21aad2f4..4b9845807bee 100644
  		if (urb->actual_length) {
  			tty_insert_flip_string(&port->port, data,
 -- 
-2.7.4
+2.27.0
 

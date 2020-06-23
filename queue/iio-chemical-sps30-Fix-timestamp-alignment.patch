@@ -1,4 +1,4 @@
-From a5bf6fdd19c327bcfd9073a8740fa19ca4525fd4 Mon Sep 17 00:00:00 2001
+From bcf655f820eaa6115eae11e781929ca553602d88 Mon Sep 17 00:00:00 2001
 From: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Date: Sun, 17 May 2020 18:29:59 +0100
 Subject: [PATCH] iio:chemical:sps30: Fix timestamp alignment
@@ -15,9 +15,10 @@ Reported-by: Lars-Peter Clausen <lars@metafoo.de>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Cc: <Stable@vger.kernel.org>
 Acked-by: Tomasz Duszynski <tomasz.duszynski@octakon.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/chemical/sps30.c b/drivers/iio/chemical/sps30.c
-index acb9f8ecbb3d..a88c1fb875a0 100644
+index edbb956e81e8..c0845d892faa 100644
 --- a/drivers/iio/chemical/sps30.c
 +++ b/drivers/iio/chemical/sps30.c
 @@ -230,15 +230,18 @@ static irqreturn_t sps30_trigger_handler(int irq, void *p)
@@ -43,5 +44,5 @@ index acb9f8ecbb3d..a88c1fb875a0 100644
  err:
  	iio_trigger_notify_done(indio_dev->trig);
 -- 
-2.7.4
+2.27.0
 

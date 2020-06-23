@@ -1,4 +1,4 @@
-From 7e0afbdfd13d1e708fe96e31c46c4897101a6a43 Mon Sep 17 00:00:00 2001
+From 17d6c923e9c0c31abc52bba3539fb875bff6a9ae Mon Sep 17 00:00:00 2001
 From: Stefano Garzarella <sgarzare@redhat.com>
 Date: Wed, 27 May 2020 09:56:55 +0200
 Subject: [PATCH] vsock: fix timeout in vsock_accept()
@@ -15,12 +15,13 @@ Fixes: d021c344051a ("VSOCK: Introduce VM Sockets")
 Signed-off-by: Stefano Garzarella <sgarzare@redhat.com>
 Reviewed-by: Jorgen Hansen <jhansen@vmware.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/vmw_vsock/af_vsock.c b/net/vmw_vsock/af_vsock.c
-index a5f28708e0e7..626bf9044418 100644
+index 582a3e4dfce2..7bd6c8199ca6 100644
 --- a/net/vmw_vsock/af_vsock.c
 +++ b/net/vmw_vsock/af_vsock.c
-@@ -1408,7 +1408,7 @@ static int vsock_accept(struct socket *sock, struct socket *newsock, int flags,
+@@ -1275,7 +1275,7 @@ static int vsock_accept(struct socket *sock, struct socket *newsock, int flags,
  	/* Wait for children sockets to appear; these are the new sockets
  	 * created upon connection establishment.
  	 */
@@ -30,5 +31,5 @@ index a5f28708e0e7..626bf9044418 100644
  
  	while ((connected = vsock_dequeue_accept(listener)) == NULL &&
 -- 
-2.7.4
+2.27.0
 

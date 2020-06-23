@@ -1,4 +1,4 @@
-From 9c4e4c90ec24652921e31e9551fcaedc26eec86d Mon Sep 17 00:00:00 2001
+From 66aa7e60b1f460e851a269e1f37480fdad212dbe Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Fri, 10 May 2019 06:31:28 +0000
 Subject: [PATCH] powerpc/64: mark start_here_multiplatform as __ref
@@ -17,12 +17,13 @@ Fixes: 56c46bba9bbf ("powerpc/64: Fix booting large kernels with STRICT_KERNEL_R
 Cc: Russell Currey <ruscur@russell.cc>
 Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/head_64.S b/arch/powerpc/kernel/head_64.S
-index 5321a11c2835..259be7f6d551 100644
+index b5a5c6896019..91d297e696dd 100644
 --- a/arch/powerpc/kernel/head_64.S
 +++ b/arch/powerpc/kernel/head_64.S
-@@ -904,6 +904,7 @@ p_toc:	.8byte	__toc_start + 0x8000 - 0b
+@@ -900,6 +900,7 @@ p_toc:	.8byte	__toc_start + 0x8000 - 0b
  /*
   * This is where the main kernel code starts.
   */
@@ -30,7 +31,7 @@ index 5321a11c2835..259be7f6d551 100644
  start_here_multiplatform:
  	/* set up the TOC */
  	bl      relative_toc
-@@ -979,6 +980,7 @@ start_here_multiplatform:
+@@ -975,6 +976,7 @@ start_here_multiplatform:
  	RFI
  	b	.	/* prevent speculative execution */
  
@@ -39,5 +40,5 @@ index 5321a11c2835..259be7f6d551 100644
  
  start_here_common:
 -- 
-2.24.0
+2.27.0
 

@@ -1,4 +1,4 @@
-From 3a475b2166fd6aa5ac76e8c605dffdf7a2a457ee Mon Sep 17 00:00:00 2001
+From cf67f5313b92c0e0c72dd09fa7bd6167040c9e04 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert@linux-m68k.org>
 Date: Tue, 9 Jul 2019 15:26:39 +0200
 Subject: [PATCH] kbuild: Inform user to pass ARCH= for make mrproper
@@ -22,12 +22,13 @@ Improve usability by including the ARCH= option in the error output.
 Fixes: a788b2ed81ab ("kbuild: check arch/$(SRCARCH)/include/generated before out-of-tree build")
 Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
 Signed-off-by: Masahiro Yamada <yamada.masahiro@socionext.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index 357fd3623144..d076840904e2 100644
+index 156edeb4e8af..0136f64b3fef 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -1107,7 +1107,7 @@ ifdef building_out_of_srctree
+@@ -1117,7 +1117,7 @@ ifneq ($(srctree),.)
  	$(Q)if [ -f $(srctree)/.config -o \
  		 -d $(srctree)/include/config -o \
  		 -d $(srctree)/arch/$(SRCARCH)/include/generated ]; then \
@@ -37,5 +38,5 @@ index 357fd3623144..d076840904e2 100644
  		/bin/false; \
  	fi;
 -- 
-2.24.0
+2.27.0
 

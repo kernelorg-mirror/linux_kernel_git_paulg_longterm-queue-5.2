@@ -1,4 +1,4 @@
-From e944eab37a72bf171647d691dda4614f7151191f Mon Sep 17 00:00:00 2001
+From 87975dd0a22082c881fd837a908c3b3c5003d838 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 20 May 2019 09:47:19 -0700
 Subject: [PATCH] crypto: testmgr - fix length truncation with large page size
@@ -15,12 +15,13 @@ changing the relevant fields to 'unsigned int'.
 Fixes: 40153b10d91c ("crypto: testmgr - fuzz AEADs against their generic implementation")
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/testmgr.h b/crypto/testmgr.h
-index b6daae1f6a1d..2655f41d4d23 100644
+index 1fdae5993bc3..b4d1b32885b6 100644
 --- a/crypto/testmgr.h
 +++ b/crypto/testmgr.h
-@@ -43,7 +43,7 @@ struct hash_testvec {
+@@ -38,7 +38,7 @@ struct hash_testvec {
  	const char *key;
  	const char *plaintext;
  	const char *digest;
@@ -29,7 +30,7 @@ index b6daae1f6a1d..2655f41d4d23 100644
  	unsigned short ksize;
  	int setkey_error;
  	int digest_error;
-@@ -74,7 +74,7 @@ struct cipher_testvec {
+@@ -69,7 +69,7 @@ struct cipher_testvec {
  	const char *ctext;
  	unsigned char wk; /* weak key flag */
  	unsigned short klen;
@@ -38,7 +39,7 @@ index b6daae1f6a1d..2655f41d4d23 100644
  	bool fips_skip;
  	bool generates_iv;
  	int setkey_error;
-@@ -110,9 +110,9 @@ struct aead_testvec {
+@@ -105,9 +105,9 @@ struct aead_testvec {
  	unsigned char novrfy;
  	unsigned char wk;
  	unsigned char klen;
@@ -52,5 +53,5 @@ index b6daae1f6a1d..2655f41d4d23 100644
  	int setauthsize_error;
  	int crypt_error;
 -- 
-2.24.0
+2.27.0
 

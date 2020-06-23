@@ -1,4 +1,4 @@
-From 3e802e90ffcce333127d928eaefdfcc34af233e8 Mon Sep 17 00:00:00 2001
+From 28b5e68352adcf0ad94713c894e11cbfb39f604d Mon Sep 17 00:00:00 2001
 From: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Date: Sun, 2 Jun 2019 16:55:49 +0200
 Subject: [PATCH] ASoC: ti: Fix SDMA users not providing channel names
@@ -17,12 +17,13 @@ both.
 Fixes: 642aafea8889 ("ASoC: ti: remove compat dma probing")
 Signed-off-by: Janusz Krzysztofik <jmkrzyszt@gmail.com>
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/ti/davinci-mcasp.c b/sound/soc/ti/davinci-mcasp.c
-index 9fbc759fdefe..f31805920e3e 100644
+index 56009d147208..9f57b3039014 100644
 --- a/sound/soc/ti/davinci-mcasp.c
 +++ b/sound/soc/ti/davinci-mcasp.c
-@@ -2237,7 +2237,7 @@ static int davinci_mcasp_probe(struct platform_device *pdev)
+@@ -2260,7 +2260,7 @@ static int davinci_mcasp_probe(struct platform_device *pdev)
  		ret = edma_pcm_platform_register(&pdev->dev);
  		break;
  	case PCM_SDMA:
@@ -32,10 +33,10 @@ index 9fbc759fdefe..f31805920e3e 100644
  	default:
  		dev_err(&pdev->dev, "No DMA controller found (%d)\n", ret);
 diff --git a/sound/soc/ti/omap-mcbsp.c b/sound/soc/ti/omap-mcbsp.c
-index a395598f1f20..610c5e706fd2 100644
+index 1ab3c7df4f8b..26b503bbdb5f 100644
 --- a/sound/soc/ti/omap-mcbsp.c
 +++ b/sound/soc/ti/omap-mcbsp.c
-@@ -1438,7 +1438,7 @@ static int asoc_mcbsp_probe(struct platform_device *pdev)
+@@ -1424,7 +1424,7 @@ static int asoc_mcbsp_probe(struct platform_device *pdev)
  	if (ret)
  		return ret;
  
@@ -45,5 +46,5 @@ index a395598f1f20..610c5e706fd2 100644
  
  static int asoc_mcbsp_remove(struct platform_device *pdev)
 -- 
-2.24.0
+2.27.0
 

@@ -1,4 +1,4 @@
-From d0c7feaf87678371c2c09b3709400be416b2dc62 Mon Sep 17 00:00:00 2001
+From c2d0ab6cfebefec0160dcb6f0729389ed4a5a9b4 Mon Sep 17 00:00:00 2001
 From: Zheng Bin <zhengbin13@huawei.com>
 Date: Fri, 21 Feb 2020 07:38:20 -0800
 Subject: [PATCH] xfs: add agf freeblocks verify in xfs_agf_verify
@@ -59,12 +59,13 @@ Signed-off-by: Zheng Bin <zhengbin13@huawei.com>
 Signed-off-by: Ren Xudong <renxudong1@huawei.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/libxfs/xfs_alloc.c b/fs/xfs/libxfs/xfs_alloc.c
-index d8053bc96c4d..183dc2587092 100644
+index a9ff3cf82cce..3e6e7c368064 100644
 --- a/fs/xfs/libxfs/xfs_alloc.c
 +++ b/fs/xfs/libxfs/xfs_alloc.c
-@@ -2858,6 +2858,13 @@ xfs_agf_verify(
+@@ -2607,6 +2607,13 @@ xfs_agf_verify(
  	      be32_to_cpu(agf->agf_flcount) <= xfs_agfl_size(mp)))
  		return __this_address;
  
@@ -78,7 +79,7 @@ index d8053bc96c4d..183dc2587092 100644
  	if (be32_to_cpu(agf->agf_levels[XFS_BTNUM_BNO]) < 1 ||
  	    be32_to_cpu(agf->agf_levels[XFS_BTNUM_CNT]) < 1 ||
  	    be32_to_cpu(agf->agf_levels[XFS_BTNUM_BNO]) > XFS_BTREE_MAXLEVELS ||
-@@ -2869,6 +2876,10 @@ xfs_agf_verify(
+@@ -2618,6 +2625,10 @@ xfs_agf_verify(
  	     be32_to_cpu(agf->agf_levels[XFS_BTNUM_RMAP]) > XFS_BTREE_MAXLEVELS))
  		return __this_address;
  
@@ -89,7 +90,7 @@ index d8053bc96c4d..183dc2587092 100644
  	/*
  	 * during growfs operations, the perag is not fully initialised,
  	 * so we can't use it for any useful checking. growfs ensures we can't
-@@ -2882,6 +2893,11 @@ xfs_agf_verify(
+@@ -2631,6 +2642,11 @@ xfs_agf_verify(
  	    be32_to_cpu(agf->agf_btreeblks) > be32_to_cpu(agf->agf_length))
  		return __this_address;
  

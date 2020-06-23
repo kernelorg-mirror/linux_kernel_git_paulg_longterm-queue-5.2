@@ -1,4 +1,4 @@
-From 8d3bcb9900ca5a193088c1f2d20c92865482368b Mon Sep 17 00:00:00 2001
+From 8ac18e4281d2e8e094e23f5d48db10def368397b Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 17 Jun 2019 15:25:17 +0200
 Subject: [PATCH] crypto: sun4i-ss - reduce stack usage
@@ -28,12 +28,13 @@ Fixes: 0ae1f46c55f8 ("crypto: sun4i-ss - fallback when length is not multiple of
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Tested-by: Corentin LABBE <clabbe.montjoie@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c b/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
-index b060a0810934..e87717e1e00a 100644
+index ef674fefb0b5..e74ba066d002 100644
 --- a/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
 +++ b/drivers/crypto/sunxi-ss/sun4i-ss-cipher.c
-@@ -16,7 +16,7 @@
+@@ -12,7 +12,7 @@
   */
  #include "sun4i-ss.h"
  
@@ -42,7 +43,7 @@ index b060a0810934..e87717e1e00a 100644
  {
  	struct crypto_skcipher *tfm = crypto_skcipher_reqtfm(areq);
  	struct sun4i_tfm_ctx *op = crypto_skcipher_ctx(tfm);
-@@ -118,6 +118,29 @@ static int sun4i_ss_opti_poll(struct skcipher_request *areq)
+@@ -116,6 +116,29 @@ static int sun4i_ss_opti_poll(struct skcipher_request *areq)
  	return err;
  }
  
@@ -72,7 +73,7 @@ index b060a0810934..e87717e1e00a 100644
  /* Generic function that support SG with size not multiple of 4 */
  static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  {
-@@ -144,8 +167,6 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -142,8 +165,6 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  	unsigned int todo;
  	struct sg_mapping_iter mi, mo;
  	unsigned int oi, oo;	/* offset for in and out */
@@ -81,7 +82,7 @@ index b060a0810934..e87717e1e00a 100644
  	unsigned int ob = 0;	/* offset in buf */
  	unsigned int obo = 0;	/* offset in bufo*/
  	unsigned int obl = 0;	/* length of data in bufo */
-@@ -182,20 +203,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -180,20 +201,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  	if (no_chunk == 1 && !need_fallback)
  		return sun4i_ss_opti_poll(areq);
  
@@ -104,7 +105,7 @@ index b060a0810934..e87717e1e00a 100644
  
  	spin_lock_irqsave(&ss->slock, flags);
  
-@@ -228,6 +237,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -226,6 +235,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  
  	while (oleft) {
  		if (ileft) {
@@ -113,7 +114,7 @@ index b060a0810934..e87717e1e00a 100644
  			/*
  			 * todo is the number of consecutive 4byte word that we
  			 * can read from current SG
-@@ -285,6 +296,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
+@@ -286,6 +297,8 @@ static int sun4i_ss_cipher_poll(struct skcipher_request *areq)
  				oo = 0;
  			}
  		} else {
@@ -123,5 +124,5 @@ index b060a0810934..e87717e1e00a 100644
  			 * read obl bytes in bufo, we read at maximum for
  			 * emptying the device
 -- 
-2.24.0
+2.27.0
 

@@ -1,4 +1,4 @@
-From f2fb6b6275eba9d312957ca44c487bd780da6169 Mon Sep 17 00:00:00 2001
+From d0b8c64248c65936574faa37ff76530cdf94fedc Mon Sep 17 00:00:00 2001
 From: Fugang Duan <fugang.duan@nxp.com>
 Date: Mon, 25 May 2020 16:18:14 +0800
 Subject: [PATCH] net: stmmac: enable timestamp snapshot for required PTP
@@ -38,12 +38,13 @@ to 0’b0, which can support all required events.
 
 Signed-off-by: Fugang Duan <fugang.duan@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-index 1f319c9cee46..7e9cbfd23530 100644
+index 2a9a96f0400d..7ecd0ec39dcb 100644
 --- a/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
 +++ b/drivers/net/ethernet/stmicro/stmmac/stmmac_main.c
-@@ -630,7 +630,8 @@ static int stmmac_hwtstamp_set(struct net_device *dev, struct ifreq *ifr)
+@@ -665,7 +665,8 @@ static int stmmac_hwtstamp_set(struct net_device *dev, struct ifreq *ifr)
  			config.rx_filter = HWTSTAMP_FILTER_PTP_V2_EVENT;
  			ptp_v2 = PTP_TCR_TSVER2ENA;
  			snap_type_sel = PTP_TCR_SNAPTYPSEL_1;
@@ -54,5 +55,5 @@ index 1f319c9cee46..7e9cbfd23530 100644
  			ptp_over_ipv6_udp = PTP_TCR_TSIPV6ENA;
  			ptp_over_ethernet = PTP_TCR_TSIPENA;
 -- 
-2.7.4
+2.27.0
 

@@ -1,4 +1,4 @@
-From e4befc121df03dc8ed2ac1031c98f9538e244bae Mon Sep 17 00:00:00 2001
+From a96c5b3c0ca8f182407768d1b0106ba295d0af82 Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Sun, 24 May 2020 21:50:49 -0500
 Subject: [PATCH] usb: musb: Fix runtime PM imbalance on error
@@ -18,9 +18,10 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Link: https://lore.kernel.org/r/20200525025049.3400-7-b-liu@ti.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/musb/musb_debugfs.c b/drivers/usb/musb/musb_debugfs.c
-index 7b6281ab62ed..30a89aa8a3e7 100644
+index f42858e2b54c..0c6204add616 100644
 --- a/drivers/usb/musb/musb_debugfs.c
 +++ b/drivers/usb/musb/musb_debugfs.c
 @@ -168,6 +168,11 @@ static ssize_t musb_test_mode_write(struct file *file,
@@ -48,5 +49,5 @@ index 7b6281ab62ed..30a89aa8a3e7 100644
  		test = MUSB_TEST_FORCE_HOST | MUSB_TEST_FORCE_FS;
  
 -- 
-2.7.4
+2.27.0
 

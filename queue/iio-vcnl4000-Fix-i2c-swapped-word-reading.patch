@@ -1,4 +1,4 @@
-From 18dfb5326370991c81a6d1ed6d1aeee055cb8c05 Mon Sep 17 00:00:00 2001
+From 3cce8c5e9f7468b95f24d5aecb2734624db234d3 Mon Sep 17 00:00:00 2001
 From: Mathieu Othacehe <m.othacehe@gmail.com>
 Date: Sun, 3 May 2020 11:29:55 +0200
 Subject: [PATCH] iio: vcnl4000: Fix i2c swapped word reading.
@@ -16,12 +16,13 @@ Fixes: 62a1efb9f868 ("iio: add vcnl4000 combined ALS and proximity sensor")
 Signed-off-by: Mathieu Othacehe <m.othacehe@gmail.com>
 Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/light/vcnl4000.c b/drivers/iio/light/vcnl4000.c
-index 985cc39ede8e..979746a7d411 100644
+index 5a8ba42c877b..5b72fea9d743 100644
 --- a/drivers/iio/light/vcnl4000.c
 +++ b/drivers/iio/light/vcnl4000.c
-@@ -220,7 +220,6 @@ static int vcnl4000_measure(struct vcnl4000_data *data, u8 req_mask,
+@@ -193,7 +193,6 @@ static int vcnl4000_measure(struct vcnl4000_data *data, u8 req_mask,
  				u8 rdy_mask, u8 data_reg, int *val)
  {
  	int tries = 20;
@@ -29,7 +30,7 @@ index 985cc39ede8e..979746a7d411 100644
  	int ret;
  
  	mutex_lock(&data->vcnl4000_lock);
-@@ -247,13 +246,12 @@ static int vcnl4000_measure(struct vcnl4000_data *data, u8 req_mask,
+@@ -220,13 +219,12 @@ static int vcnl4000_measure(struct vcnl4000_data *data, u8 req_mask,
  		goto fail;
  	}
  
@@ -46,5 +47,5 @@ index 985cc39ede8e..979746a7d411 100644
  	return 0;
  
 -- 
-2.7.4
+2.27.0
 

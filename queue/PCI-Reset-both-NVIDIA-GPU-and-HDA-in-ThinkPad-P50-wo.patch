@@ -1,4 +1,4 @@
-From ad54567ad5d8e938ee6cf02e4f3867f18835ae6e Mon Sep 17 00:00:00 2001
+From 105a722e6b6077ef3b9839fcb825674f8d387a2d Mon Sep 17 00:00:00 2001
 From: Lyude Paul <lyude@redhat.com>
 Date: Thu, 1 Aug 2019 18:01:17 -0400
 Subject: [PATCH] PCI: Reset both NVIDIA GPU and HDA in ThinkPad P50 workaround
@@ -29,12 +29,13 @@ Cc: Peter Wu <peter@lekensteyn.nl>
 Cc: Ilia Mirkin <imirkin@alum.mit.edu>
 Cc: Karol Herbst <kherbst@redhat.com>
 Cc: Maik Freudenberg <hhfeuer@gmx.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 208aacf39329..44c4ae1abd00 100644
+index 87771dfca09a..61777723c227 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -5256,7 +5256,7 @@ static void quirk_reset_lenovo_thinkpad_p50_nvgpu(struct pci_dev *pdev)
+@@ -5367,7 +5367,7 @@ static void quirk_reset_lenovo_thinkpad_p50_nvgpu(struct pci_dev *pdev)
  	 */
  	if (ioread32(map + 0x2240c) & 0x2) {
  		pci_info(pdev, FW_BUG "GPU left initialized by EFI, resetting\n");
@@ -44,5 +45,5 @@ index 208aacf39329..44c4ae1abd00 100644
  			pci_err(pdev, "Failed to reset GPU: %d\n", ret);
  	}
 -- 
-2.24.0
+2.27.0
 

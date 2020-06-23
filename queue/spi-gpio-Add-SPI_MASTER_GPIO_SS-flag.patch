@@ -1,4 +1,4 @@
-From 2922d1cc1696200a3e1fd6d82a7798fcd2cadf12 Mon Sep 17 00:00:00 2001
+From 9a6c12a7d63d01aa91aa75725bcf30dc73e3e07c Mon Sep 17 00:00:00 2001
 From: Linus Walleij <linus.walleij@linaro.org>
 Date: Tue, 16 Jul 2019 22:46:51 +0200
 Subject: [PATCH] spi: gpio: Add SPI_MASTER_GPIO_SS flag
@@ -27,12 +27,13 @@ Fixes: 249e2632dcd0 ("spi: gpio: Don't request CS GPIO in DT use-case")
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
 Link: https://lore.kernel.org/r/20190716204651.7743-1-linus.walleij@linaro.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-gpio.c b/drivers/spi/spi-gpio.c
-index eca9d52ecf65..9eb82150666e 100644
+index cb111e6c4df3..49c99fcbbaf3 100644
 --- a/drivers/spi/spi-gpio.c
 +++ b/drivers/spi/spi-gpio.c
-@@ -410,6 +410,12 @@ static int spi_gpio_probe(struct platform_device *pdev)
+@@ -412,6 +412,12 @@ static int spi_gpio_probe(struct platform_device *pdev)
  
  	bb = &spi_gpio->bitbang;
  	bb->master = master;
@@ -46,5 +47,5 @@ index eca9d52ecf65..9eb82150666e 100644
  	bb->set_line_direction = spi_gpio_set_direction;
  
 -- 
-2.24.0
+2.27.0
 

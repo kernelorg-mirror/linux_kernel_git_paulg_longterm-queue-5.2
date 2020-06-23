@@ -1,4 +1,4 @@
-From 24eb2377f977fe06d84fca558f891f95bc28a449 Mon Sep 17 00:00:00 2001
+From 7b3d6269b8f2e44690b12901dbf64e35e918efa9 Mon Sep 17 00:00:00 2001
 From: Jiri Slaby <jslaby@suse.cz>
 Date: Tue, 26 May 2020 16:56:32 +0200
 Subject: [PATCH] tty: hvc_console, fix crashes on parallel open/close
@@ -29,6 +29,7 @@ Cc: stable <stable@vger.kernel.org>
 Reported-and-tested-by: Raghavendra <rananta@codeaurora.org>
 Link: https://lore.kernel.org/r/20200526145632.13879-1-jslaby@suse.cz
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/hvc/hvc_console.c b/drivers/tty/hvc/hvc_console.c
 index 436cc51c92c3..cdcc64ea2554 100644
@@ -96,5 +97,5 @@ index 436cc51c92c3..cdcc64ea2554 100644
  		if (hp->port.count < 0)
  			printk(KERN_ERR "hvc_close %X: oops, count is %d\n",
 -- 
-2.7.4
+2.27.0
 

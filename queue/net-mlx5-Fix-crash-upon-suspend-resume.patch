@@ -1,4 +1,4 @@
-From 8fc3e29be9248048f449793502c15af329f35c6e Mon Sep 17 00:00:00 2001
+From ae318fb7b576fee07bc7602b7b4fe80da9dcf128 Mon Sep 17 00:00:00 2001
 From: Mark Bloch <markb@mellanox.com>
 Date: Wed, 20 May 2020 17:32:08 +0000
 Subject: [PATCH] net/mlx5: Fix crash upon suspend/resume
@@ -15,12 +15,13 @@ Tested-by: Dexuan Cui <decui@microsoft.com>
 Signed-off-by: Mark Bloch <markb@mellanox.com>
 Reviewed-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/main.c b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-index c1618b818f3a..17f818a54090 100644
+index 085960f29ac2..a19e56dd51c1 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-@@ -1549,6 +1549,22 @@ static void shutdown(struct pci_dev *pdev)
+@@ -1509,6 +1509,22 @@ static void shutdown(struct pci_dev *pdev)
  	mlx5_pci_disable_device(dev);
  }
  
@@ -43,7 +44,7 @@ index c1618b818f3a..17f818a54090 100644
  static const struct pci_device_id mlx5_core_pci_table[] = {
  	{ PCI_VDEVICE(MELLANOX, PCI_DEVICE_ID_MELLANOX_CONNECTIB) },
  	{ PCI_VDEVICE(MELLANOX, 0x1012), MLX5_PCI_DEV_IS_VF},	/* Connect-IB VF */
-@@ -1592,6 +1608,8 @@ static struct pci_driver mlx5_core_driver = {
+@@ -1551,6 +1567,8 @@ static struct pci_driver mlx5_core_driver = {
  	.id_table       = mlx5_core_pci_table,
  	.probe          = init_one,
  	.remove         = remove_one,
@@ -53,5 +54,5 @@ index c1618b818f3a..17f818a54090 100644
  	.err_handler	= &mlx5_err_handler,
  	.sriov_configure   = mlx5_core_sriov_configure,
 -- 
-2.7.4
+2.27.0
 

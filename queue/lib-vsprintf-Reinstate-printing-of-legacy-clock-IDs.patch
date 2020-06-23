@@ -1,4 +1,4 @@
-From 4ca96aa99f3e1e530f63559c0cc63ae186ecd677 Mon Sep 17 00:00:00 2001
+From 49da37c2e1ca71d8ffc26dcefe6fdafe3baf6284 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Mon, 1 Jul 2019 16:00:09 +0200
 Subject: [PATCH] lib/vsprintf: Reinstate printing of legacy clock IDs
@@ -20,12 +20,13 @@ Cc: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Cc: linux-kernel@vger.kernel.org
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Signed-off-by: Petr Mladek <pmladek@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/vsprintf.c b/lib/vsprintf.c
-index 25b8f4f040c0..431f4974b17b 100644
+index 8751beb4f8d0..977b9f982b38 100644
 --- a/lib/vsprintf.c
 +++ b/lib/vsprintf.c
-@@ -1798,7 +1798,7 @@ char *clock(char *buf, char *end, struct clk *clk, struct printf_spec spec,
+@@ -1806,7 +1806,7 @@ char *clock(char *buf, char *end, struct clk *clk, struct printf_spec spec,
  #ifdef CONFIG_COMMON_CLK
  		return string(buf, end, __clk_get_name(clk), spec);
  #else
@@ -35,5 +36,5 @@ index 25b8f4f040c0..431f4974b17b 100644
  	}
  }
 -- 
-2.24.0
+2.27.0
 

@@ -1,4 +1,4 @@
-From d47a5dc2888fd1b94adf1553068b8dad76cec96c Mon Sep 17 00:00:00 2001
+From 41ecb4614247e50673f81a5dbe4476f031214b7c Mon Sep 17 00:00:00 2001
 From: NeilBrown <neilb@suse.de>
 Date: Fri, 22 May 2020 12:01:33 +1000
 Subject: [PATCH] sunrpc: svcauth_gss_register_pseudoflavor must reject
@@ -21,12 +21,13 @@ Link: https://bugzilla.kernel.org/show_bug.cgi?id=206651
 Cc: stable@vger.kernel.org (v2.6.12+)
 Signed-off-by: NeilBrown <neilb@suse.de>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index 50d93c49ef1a..49bb346a6215 100644
+index 8dd65ca7a70c..5f952b29d695 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -826,9 +826,11 @@ svcauth_gss_register_pseudoflavor(u32 pseudoflavor, char * name)
+@@ -817,9 +817,11 @@ svcauth_gss_register_pseudoflavor(u32 pseudoflavor, char * name)
  	new->h.flavour = &svcauthops_gss;
  	new->pseudoflavor = pseudoflavor;
  

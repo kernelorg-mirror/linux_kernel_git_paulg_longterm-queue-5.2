@@ -1,4 +1,4 @@
-From 7f88a5ac393f39319f69b8b20cc8d5759878d1a1 Mon Sep 17 00:00:00 2001
+From 91607cfaf10816e2646ff94873c94a0c382db42f Mon Sep 17 00:00:00 2001
 From: Bin Liu <b-liu@ti.com>
 Date: Sun, 24 May 2020 21:50:45 -0500
 Subject: [PATCH] usb: musb: start session in resume for host port
@@ -19,12 +19,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Bin Liu <b-liu@ti.com>
 Link: https://lore.kernel.org/r/20200525025049.3400-3-b-liu@ti.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/musb/musb_core.c b/drivers/usb/musb/musb_core.c
-index d590110539ab..48178aeccf5b 100644
+index 46c39ba50550..2e97abe51556 100644
 --- a/drivers/usb/musb/musb_core.c
 +++ b/drivers/usb/musb/musb_core.c
-@@ -2877,6 +2877,13 @@ static int musb_resume(struct device *dev)
+@@ -2738,6 +2738,13 @@ static int musb_resume(struct device *dev)
  	musb_enable_interrupts(musb);
  	musb_platform_enable(musb);
  
@@ -39,5 +40,5 @@ index d590110539ab..48178aeccf5b 100644
  	error = musb_run_resume_work(musb);
  	if (error)
 -- 
-2.7.4
+2.27.0
 

@@ -1,4 +1,4 @@
-From a278e7ea608bea5fe6df9b6ae91fa134655c5d2c Mon Sep 17 00:00:00 2001
+From d6bcb805eedf581fe458a293b2110769ce3e709b Mon Sep 17 00:00:00 2001
 From: Michael Neuling <mikey@neuling.org>
 Date: Tue, 4 Jun 2019 13:00:37 +1000
 Subject: [PATCH] powerpc: Fix compile issue with force DAWR
@@ -20,12 +20,13 @@ Fixes: c1fe190c0672 ("powerpc: Add force enable of DAWR on P9 option")
 Signed-off-by: Michael Neuling <mikey@neuling.org>
 [mpe: Minor formatting in set_dawr()]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 3adff91bc856..876902661c04 100644
+index 98f43298d805..17e828cd90ab 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -236,6 +236,7 @@ config PPC
+@@ -235,6 +235,7 @@ config PPC
  	select OLD_SIGSUSPEND
  	select PCI_DOMAINS			if PCI
  	select PCI_SYSCALL			if PCI
@@ -33,7 +34,7 @@ index 3adff91bc856..876902661c04 100644
  	select RTC_LIB
  	select SPARSE_IRQ
  	select SYSCTL_EXCEPTION_TRACE
-@@ -372,6 +373,9 @@ config PPC_ADV_DEBUG_DAC_RANGE
+@@ -371,6 +372,9 @@ config PPC_ADV_DEBUG_DAC_RANGE
  	depends on PPC_ADV_DEBUG_REGS && 44x
  	default y
  
@@ -44,10 +45,10 @@ index 3adff91bc856..876902661c04 100644
  	bool
  	default y if PPC_BOOK3E_64
 diff --git a/arch/powerpc/include/asm/hw_breakpoint.h b/arch/powerpc/include/asm/hw_breakpoint.h
-index 0fe8c1e46bbc..41abdae6d079 100644
+index 78202d5fb13a..67e2da195eae 100644
 --- a/arch/powerpc/include/asm/hw_breakpoint.h
 +++ b/arch/powerpc/include/asm/hw_breakpoint.h
-@@ -90,18 +90,25 @@ static inline void hw_breakpoint_disable(void)
+@@ -76,18 +76,25 @@ static inline void hw_breakpoint_disable(void)
  extern void thread_change_pc(struct task_struct *tsk, struct pt_regs *regs);
  int hw_breakpoint_handler(struct die_args *args);
  
@@ -81,10 +82,10 @@ index 0fe8c1e46bbc..41abdae6d079 100644
  #endif	/* __KERNEL__ */
  #endif	/* _PPC_BOOK3S_64_HW_BREAKPOINT_H */
 diff --git a/arch/powerpc/kernel/Makefile b/arch/powerpc/kernel/Makefile
-index 0ea6c4aa3a20..56dfa7a2a6f2 100644
+index ed8e44749e06..1a5c05e9e8c4 100644
 --- a/arch/powerpc/kernel/Makefile
 +++ b/arch/powerpc/kernel/Makefile
-@@ -56,6 +56,7 @@ obj-$(CONFIG_PPC64)		+= setup_64.o sys_ppc32.o \
+@@ -54,6 +54,7 @@ obj-$(CONFIG_PPC64)		+= setup_64.o sys_ppc32.o \
  obj-$(CONFIG_VDSO32)		+= vdso32/
  obj-$(CONFIG_PPC_WATCHDOG)	+= watchdog.o
  obj-$(CONFIG_HAVE_HW_BREAKPOINT)	+= hw_breakpoint.o
@@ -200,10 +201,10 @@ index 000000000000..5f66b95b6858
 +}
 +arch_initcall(dawr_force_setup);
 diff --git a/arch/powerpc/kernel/hw_breakpoint.c b/arch/powerpc/kernel/hw_breakpoint.c
-index ca3a2358b768..95605a9c9a1e 100644
+index 50262597c222..c8d1fa2e9d53 100644
 --- a/arch/powerpc/kernel/hw_breakpoint.c
 +++ b/arch/powerpc/kernel/hw_breakpoint.c
-@@ -380,64 +380,3 @@ void hw_breakpoint_pmu_read(struct perf_event *bp)
+@@ -366,64 +366,3 @@ void hw_breakpoint_pmu_read(struct perf_event *bp)
  {
  	/* TODO */
  }
@@ -269,10 +270,10 @@ index ca3a2358b768..95605a9c9a1e 100644
 -}
 -arch_initcall(dawr_force_setup);
 diff --git a/arch/powerpc/kernel/process.c b/arch/powerpc/kernel/process.c
-index 87da40129927..03a2da35ce61 100644
+index 4f9bfe9fd960..642b248ff41f 100644
 --- a/arch/powerpc/kernel/process.c
 +++ b/arch/powerpc/kernel/process.c
-@@ -797,34 +797,6 @@ static inline int set_dabr(struct arch_hw_breakpoint *brk)
+@@ -780,34 +780,6 @@ static inline int set_dabr(struct arch_hw_breakpoint *brk)
  	return __set_dabr(dabr, dabrx);
  }
  
@@ -320,5 +321,5 @@ index f53997a8ca62..b8e13d5a4a31 100644
  config KVM_BOOK3S_PR_POSSIBLE
  	bool
 -- 
-2.24.0
+2.27.0
 

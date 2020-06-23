@@ -1,4 +1,4 @@
-From c404bf4aa9236cb4d1068e499ae42acf48a6ff97 Mon Sep 17 00:00:00 2001
+From fb6181ad1bedb35702911f14827bf207fb47523f Mon Sep 17 00:00:00 2001
 From: Michael Hanselmann <public@hansmi.ch>
 Date: Tue, 31 Mar 2020 23:37:18 +0000
 Subject: [PATCH] USB: serial: ch341: add basis for quirk detection
@@ -20,12 +20,13 @@ Link: https://lore.kernel.org/r/1e1ae0da6082bb528a44ef323d4e1d3733d38858.1585697
 	 helper function ]
 Cc: stable <stable@vger.kernel.org>	# 5.5
 Signed-off-by: Johan Hovold <johan@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/ch341.c b/drivers/usb/serial/ch341.c
-index c5ecdcd51ffc..f2b93f4554a7 100644
+index 955ab97b9b22..dcdd541b3291 100644
 --- a/drivers/usb/serial/ch341.c
 +++ b/drivers/usb/serial/ch341.c
-@@ -87,6 +87,7 @@ struct ch341_private {
+@@ -93,6 +93,7 @@ struct ch341_private {
  	u8 mcr;
  	u8 msr;
  	u8 lcr;
@@ -33,7 +34,7 @@ index c5ecdcd51ffc..f2b93f4554a7 100644
  };
  
  static void ch341_set_termios(struct tty_struct *tty,
-@@ -308,6 +309,53 @@ out:	kfree(buffer);
+@@ -245,6 +246,53 @@ out:	kfree(buffer);
  	return r;
  }
  
@@ -87,7 +88,7 @@ index c5ecdcd51ffc..f2b93f4554a7 100644
  static int ch341_port_probe(struct usb_serial_port *port)
  {
  	struct ch341_private *priv;
-@@ -330,6 +378,11 @@ static int ch341_port_probe(struct usb_serial_port *port)
+@@ -267,6 +315,11 @@ static int ch341_port_probe(struct usb_serial_port *port)
  		goto error;
  
  	usb_set_serial_port_data(port, priv);
@@ -100,5 +101,5 @@ index c5ecdcd51ffc..f2b93f4554a7 100644
  
  error:	kfree(priv);
 -- 
-2.7.4
+2.27.0
 

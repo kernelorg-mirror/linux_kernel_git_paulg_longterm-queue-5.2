@@ -1,4 +1,4 @@
-From 013b2deba9a6b80ca02f4fafd7dedf875e9b4450 Mon Sep 17 00:00:00 2001
+From b65ae9d1eff1efb305bbc2251bed9fc9d033d22a Mon Sep 17 00:00:00 2001
 From: Oleg Nesterov <oleg@redhat.com>
 Date: Mon, 4 May 2020 18:47:25 +0200
 Subject: [PATCH] uprobes: ensure that uprobe->offset and ->ref_ctr_offset are
@@ -28,12 +28,13 @@ Tested-by: Sven Schnelle <svens@linux.ibm.com>
 Cc: Steven Rostedt <rostedt@goodmis.org>
 Cc: stable@vger.kernel.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/uprobes.c b/kernel/events/uprobes.c
-index e51ec844c87c..5dc2f46f38c0 100644
+index 78f61bfc6b79..ccfeb313be21 100644
 --- a/kernel/events/uprobes.c
 +++ b/kernel/events/uprobes.c
-@@ -861,10 +861,6 @@ static int prepare_uprobe(struct uprobe *uprobe, struct file *file,
+@@ -815,10 +815,6 @@ static int prepare_uprobe(struct uprobe *uprobe, struct file *file,
  	if (ret)
  		goto out;
  
@@ -44,7 +45,7 @@ index e51ec844c87c..5dc2f46f38c0 100644
  	smp_wmb(); /* pairs with the smp_rmb() in handle_swbp() */
  	set_bit(UPROBE_COPY_INSN, &uprobe->flags);
  
-@@ -1160,6 +1156,15 @@ static int __uprobe_register(struct inode *inode, loff_t offset,
+@@ -1114,6 +1110,15 @@ static int __uprobe_register(struct inode *inode, loff_t offset,
  	if (offset > i_size_read(inode))
  		return -EINVAL;
  
@@ -60,7 +61,7 @@ index e51ec844c87c..5dc2f46f38c0 100644
   retry:
  	uprobe = alloc_uprobe(inode, offset, ref_ctr_offset);
  	if (!uprobe)
-@@ -2008,6 +2013,9 @@ static int is_trap_at_addr(struct mm_struct *mm, unsigned long vaddr)
+@@ -1962,6 +1967,9 @@ static int is_trap_at_addr(struct mm_struct *mm, unsigned long vaddr)
  	uprobe_opcode_t opcode;
  	int result;
  
@@ -71,5 +72,5 @@ index e51ec844c87c..5dc2f46f38c0 100644
  	result = __get_user(opcode, (uprobe_opcode_t __user *)vaddr);
  	pagefault_enable();
 -- 
-2.7.4
+2.27.0
 

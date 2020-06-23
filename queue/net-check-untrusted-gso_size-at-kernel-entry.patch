@@ -1,4 +1,4 @@
-From 6dd912f82680761d8fb6b1bb274a69d4c7010988 Mon Sep 17 00:00:00 2001
+From 5824cdaaaea1ecd511f2dd8fcbfcb68823466876 Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Mon, 25 May 2020 15:07:40 -0400
 Subject: [PATCH] net: check untrusted gso_size at kernel entry
@@ -18,6 +18,7 @@ Fixes: bfd5f4a3d605 ("packet: Add GSO/csum offload support.")
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/virtio_net.h b/include/linux/virtio_net.h
 index 6f6ade63b04c..88997022a4b5 100644
@@ -69,5 +70,5 @@ index 6f6ade63b04c..88997022a4b5 100644
  		skb_shinfo(skb)->gso_type = gso_type;
  
 -- 
-2.7.4
+2.27.0
 

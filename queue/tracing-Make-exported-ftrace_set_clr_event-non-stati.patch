@@ -1,4 +1,4 @@
-From 595a438c78dbdc43d6c9db4f437267f0bd1548bf Mon Sep 17 00:00:00 2001
+From 854c356004607230bf4942748ded6791a260f897 Mon Sep 17 00:00:00 2001
 From: Denis Efremov <efremov@linux.com>
 Date: Thu, 4 Jul 2019 20:21:10 +0300
 Subject: [PATCH] tracing: Make exported ftrace_set_clr_event non-static
@@ -16,12 +16,13 @@ Fixes: f45d1225adb04 ("tracing: Kernel access to Ftrace instances")
 Reviewed-by: Joe Jin <joe.jin@oracle.com>
 Signed-off-by: Denis Efremov <efremov@linux.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/trace_events.h b/include/linux/trace_events.h
-index 5150436783e8..30a8cdcfd4a4 100644
+index 8a62731673f7..84bc84f00e8f 100644
 --- a/include/linux/trace_events.h
 +++ b/include/linux/trace_events.h
-@@ -548,6 +548,7 @@ extern int trace_event_get_offsets(struct trace_event_call *call);
+@@ -539,6 +539,7 @@ extern int trace_event_get_offsets(struct trace_event_call *call);
  
  #define is_signed_type(type)	(((type)(-1)) < (type)1)
  
@@ -30,10 +31,10 @@ index 5150436783e8..30a8cdcfd4a4 100644
  
  /*
 diff --git a/kernel/trace/trace_events.c b/kernel/trace/trace_events.c
-index c7506bc81b75..648930823b57 100644
+index f9ca020e8a51..08d4e9a04f82 100644
 --- a/kernel/trace/trace_events.c
 +++ b/kernel/trace/trace_events.c
-@@ -787,7 +787,7 @@ static int __ftrace_set_clr_event(struct trace_array *tr, const char *match,
+@@ -795,7 +795,7 @@ static int __ftrace_set_clr_event(struct trace_array *tr, const char *match,
  	return ret;
  }
  
@@ -43,5 +44,5 @@ index c7506bc81b75..648930823b57 100644
  	char *event = NULL, *sub = NULL, *match;
  	int ret;
 -- 
-2.24.0
+2.27.0
 

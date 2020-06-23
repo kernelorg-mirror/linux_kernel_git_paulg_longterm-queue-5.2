@@ -1,4 +1,4 @@
-From 3bd532692d93a9c72f4f11e38437b30c0e13007f Mon Sep 17 00:00:00 2001
+From a413de6a6e6c0658a935d730e2f30c7847f7eb92 Mon Sep 17 00:00:00 2001
 From: Wang Xiayang <xywang.sjtu@sjtu.edu.cn>
 Date: Mon, 15 Jul 2019 16:53:01 +0800
 Subject: [PATCH] drm/amdgpu: replace simple_strtol() by kstrtou32()
@@ -17,12 +17,13 @@ similar to the case of returning zero if buf is empty in parse_clk().
 Fixes: bb5a2bdf36a8 ("drm/amdgpu: support dpm level modification under virtualization v3")
 Signed-off-by: Wang Xiayang <xywang.sjtu@sjtu.edu.cn>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_virt.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_virt.c
-index 07a7e3820b7b..59dd204498c5 100644
+index 7d484fad3909..2adda47def64 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_virt.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_virt.c
-@@ -390,7 +390,8 @@ static uint32_t parse_clk(char *buf, bool min)
+@@ -386,7 +386,8 @@ static uint32_t parse_clk(char *buf, bool min)
                  if (!ptr)
                          break;
                  ptr+=2;
@@ -33,5 +34,5 @@ index 07a7e3820b7b..59dd204498c5 100644
  
          return clk * 100;
 -- 
-2.24.0
+2.27.0
 

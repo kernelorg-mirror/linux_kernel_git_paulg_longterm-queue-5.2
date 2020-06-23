@@ -1,4 +1,4 @@
-From 9964f396f1d0eed72c50f7ae367119afd355ab9c Mon Sep 17 00:00:00 2001
+From 67c0bda01d01e5e8da6c59f1a75597155159cb1a Mon Sep 17 00:00:00 2001
 From: Sebastian Ott <sebott@linux.ibm.com>
 Date: Wed, 10 Jul 2019 13:08:06 +0200
 Subject: [PATCH] s390: fix setting of mio addressing control
@@ -14,6 +14,7 @@ ctl_set_bit though.
 Fixes: 833b441ec0f6 ("s390: enable processes for mio instructions")
 Signed-off-by: Sebastian Ott <sebott@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/include/asm/pci_insn.h b/arch/s390/include/asm/pci_insn.h
 index ff81ed19c506..61cf9531f68f 100644
@@ -55,10 +56,10 @@ index 629f173f60cd..6312fed48530 100644
  
  static inline void save_vector_registers(void)
 diff --git a/arch/s390/pci/pci.c b/arch/s390/pci/pci.c
-index b8a64cbb5dea..b0e3b9a0e488 100644
+index ce34da5d9848..42f360fa8833 100644
 --- a/arch/s390/pci/pci.c
 +++ b/arch/s390/pci/pci.c
-@@ -890,8 +890,10 @@ static int __init pci_base_init(void)
+@@ -889,8 +889,10 @@ static int __init pci_base_init(void)
  	if (!test_facility(69) || !test_facility(71))
  		return 0;
  
@@ -71,5 +72,5 @@ index b8a64cbb5dea..b0e3b9a0e488 100644
  	rc = zpci_debug_init();
  	if (rc)
 -- 
-2.24.0
+2.27.0
 

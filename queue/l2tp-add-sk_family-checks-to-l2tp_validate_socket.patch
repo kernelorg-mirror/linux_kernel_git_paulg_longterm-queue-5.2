@@ -1,4 +1,4 @@
-From d9a81a225277686eb629938986d97629ea102633 Mon Sep 17 00:00:00 2001
+From 630c8dae06b38b5876d4bc36031ad9146c05aa03 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 29 May 2020 11:32:25 -0700
 Subject: [PATCH] l2tp: add sk_family checks to l2tp_validate_socket
@@ -118,12 +118,13 @@ Cc: Guillaume Nault <gnault@redhat.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Acked-by: Guillaume Nault <gnault@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/l2tp/l2tp_core.c b/net/l2tp/l2tp_core.c
-index fcb53ed1c4fb..6d7ef78c88af 100644
+index f5648c4e44c5..b9f02f1407ac 100644
 --- a/net/l2tp/l2tp_core.c
 +++ b/net/l2tp/l2tp_core.c
-@@ -1458,6 +1458,9 @@ static int l2tp_validate_socket(const struct sock *sk, const struct net *net,
+@@ -1460,6 +1460,9 @@ static int l2tp_validate_socket(const struct sock *sk, const struct net *net,
  	if (sk->sk_type != SOCK_DGRAM)
  		return -EPROTONOSUPPORT;
  
@@ -134,5 +135,5 @@ index fcb53ed1c4fb..6d7ef78c88af 100644
  	    (encap == L2TP_ENCAPTYPE_IP && sk->sk_protocol != IPPROTO_L2TP))
  		return -EPROTONOSUPPORT;
 -- 
-2.7.4
+2.27.0
 

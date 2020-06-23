@@ -1,4 +1,4 @@
-From 29fcea8ce7f3c16ebd267f8cb2f4a07887530aa9 Mon Sep 17 00:00:00 2001
+From 03ff3b591968fe81b99f1b0bb1a69325c47734e6 Mon Sep 17 00:00:00 2001
 From: Arnd Bergmann <arnd@arndb.de>
 Date: Mon, 17 Jun 2019 15:30:54 +0200
 Subject: [PATCH] iommu: Fix integer truncation
@@ -18,12 +18,13 @@ declared as.
 Fixes: aadad097cd46 ("iommu/dma: Reserve IOVA for PCIe inaccessible DMA address")
 Signed-off-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/dma-iommu.c b/drivers/iommu/dma-iommu.c
-index 129c4badf9ae..749e3251ee85 100644
+index 84d7cc0ee566..53f7cfe9b0a9 100644
 --- a/drivers/iommu/dma-iommu.c
 +++ b/drivers/iommu/dma-iommu.c
-@@ -240,8 +240,8 @@ static int iova_reserve_pci_windows(struct pci_dev *dev,
+@@ -228,8 +228,8 @@ static int iova_reserve_pci_windows(struct pci_dev *dev,
  		start = window->res->end - window->offset + 1;
  		/* If window is last entry */
  		if (window->node.next == &bridge->dma_ranges &&
@@ -35,5 +36,5 @@ index 129c4badf9ae..749e3251ee85 100644
  		}
  	}
 -- 
-2.24.0
+2.27.0
 

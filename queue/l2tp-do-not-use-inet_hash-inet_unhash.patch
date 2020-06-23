@@ -1,4 +1,4 @@
-From 02c71b144c811bcdd865e0a1226d0407d11357e8 Mon Sep 17 00:00:00 2001
+From b1c333d33bb57858170a257391d3faeb97508536 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 29 May 2020 11:20:53 -0700
 Subject: [PATCH] l2tp: do not use inet_hash()/inet_unhash()
@@ -76,9 +76,10 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: James Chapman <jchapman@katalix.com>
 Cc: Andrii Nakryiko <andriin@fb.com>
 Reported-by: syzbot+3610d489778b57cc8031@syzkaller.appspotmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/l2tp/l2tp_ip.c b/net/l2tp/l2tp_ip.c
-index 0d7c887a2b75..955662a6dee7 100644
+index 622833317dcb..ec33c3768727 100644
 --- a/net/l2tp/l2tp_ip.c
 +++ b/net/l2tp/l2tp_ip.c
 @@ -20,7 +20,6 @@
@@ -137,7 +138,7 @@ index 0d7c887a2b75..955662a6dee7 100644
  #ifdef CONFIG_COMPAT
  	.compat_setsockopt = compat_ip_setsockopt,
 diff --git a/net/l2tp/l2tp_ip6.c b/net/l2tp/l2tp_ip6.c
-index d148766f40d1..0fa694bd3f6a 100644
+index a504c6a418d3..e2d44e8b77d0 100644
 --- a/net/l2tp/l2tp_ip6.c
 +++ b/net/l2tp/l2tp_ip6.c
 @@ -20,8 +20,6 @@
@@ -197,5 +198,5 @@ index d148766f40d1..0fa694bd3f6a 100644
  #ifdef CONFIG_COMPAT
  	.compat_setsockopt = compat_ipv6_setsockopt,
 -- 
-2.7.4
+2.27.0
 

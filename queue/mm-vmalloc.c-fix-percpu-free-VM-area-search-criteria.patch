@@ -1,4 +1,4 @@
-From 5336e52c9e46afa69b7a85a0a091f0e4daa23d6e Mon Sep 17 00:00:00 2001
+From 0b3281a333d8bc5140e4439d52c46f1e6b897b2b Mon Sep 17 00:00:00 2001
 From: Kuppuswamy Sathyanarayanan <sathyanarayanan.kuppuswamy@linux.intel.com>
 Date: Tue, 13 Aug 2019 15:37:31 -0700
 Subject: [PATCH] mm/vmalloc.c: fix percpu free VM area search criteria
@@ -81,12 +81,13 @@ Cc: Roman Gushchin <guro@fb.com>
 Cc: sathyanarayanan kuppuswamy <sathyanarayanan.kuppuswamy@linux.intel.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/vmalloc.c b/mm/vmalloc.c
-index e0fc963acc41..7ba11e12a11f 100644
+index 63f2f39dcb26..a47187f486ec 100644
 --- a/mm/vmalloc.c
 +++ b/mm/vmalloc.c
-@@ -3278,10 +3278,20 @@ struct vm_struct **pcpu_get_vm_areas(const unsigned long *offsets,
+@@ -3254,10 +3254,20 @@ struct vm_struct **pcpu_get_vm_areas(const unsigned long *offsets,
  		if (va == NULL)
  			goto overflow;
  
@@ -109,5 +110,5 @@ index e0fc963acc41..7ba11e12a11f 100644
  			base = pvm_determine_end_from_reverse(&va, align) - end;
  			term_area = area;
 -- 
-2.24.0
+2.27.0
 
