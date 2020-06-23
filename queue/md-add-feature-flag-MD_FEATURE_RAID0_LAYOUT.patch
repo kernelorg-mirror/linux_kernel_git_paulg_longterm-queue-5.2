@@ -1,4 +1,4 @@
-From 33f2c35a54dfd75ad0e7e86918dcbe4de799a56c Mon Sep 17 00:00:00 2001
+From 9d969d202c69b043ed19cff294be22ea9af384fb Mon Sep 17 00:00:00 2001
 From: NeilBrown <neilb@suse.de>
 Date: Mon, 9 Sep 2019 16:52:29 +1000
 Subject: [PATCH] md: add feature flag MD_FEATURE_RAID0_LAYOUT
@@ -22,12 +22,13 @@ which causes the module parameter to be required.
 Acked-by: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Signed-off-by: NeilBrown <neilb@suse.de>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/md.c b/drivers/md/md.c
-index 73d5a1b04022..1be7abeb24fd 100644
+index c03b36d8fd69..9926496a5c69 100644
 --- a/drivers/md/md.c
 +++ b/drivers/md/md.c
-@@ -1237,6 +1237,8 @@ static int super_90_validate(struct mddev *mddev, struct md_rdev *rdev)
+@@ -1180,6 +1180,8 @@ static int super_90_validate(struct mddev *mddev, struct md_rdev *rdev)
  			mddev->new_layout = mddev->layout;
  			mddev->new_chunk_sectors = mddev->chunk_sectors;
  		}
@@ -36,7 +37,7 @@ index 73d5a1b04022..1be7abeb24fd 100644
  
  		if (sb->state & (1<<MD_SB_CLEAN))
  			mddev->recovery_cp = MaxSector;
-@@ -1652,6 +1654,10 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
+@@ -1596,6 +1598,10 @@ static int super_1_load(struct md_rdev *rdev, struct md_rdev *refdev, int minor_
  		rdev->ppl.sector = rdev->sb_start + rdev->ppl.offset;
  	}
  
@@ -44,10 +45,10 @@ index 73d5a1b04022..1be7abeb24fd 100644
 +	    sb->level != 0)
 +		return -EINVAL;
 +
- 	if (!refdev) {
- 		ret = 1;
- 	} else {
-@@ -1762,6 +1768,10 @@ static int super_1_validate(struct mddev *mddev, struct md_rdev *rdev)
+ 	/* not spare disk, or LEVEL_MULTIPATH */
+ 	if (sb->level == cpu_to_le32(LEVEL_MULTIPATH) ||
+ 		(rdev->desc_nr >= 0 &&
+@@ -1717,6 +1723,10 @@ static int super_1_validate(struct mddev *mddev, struct md_rdev *rdev)
  			mddev->new_chunk_sectors = mddev->chunk_sectors;
  		}
  
@@ -58,7 +59,7 @@ index 73d5a1b04022..1be7abeb24fd 100644
  		if (le32_to_cpu(sb->feature_map) & MD_FEATURE_JOURNAL)
  			set_bit(MD_HAS_JOURNAL, &mddev->flags);
  
-@@ -6898,6 +6908,9 @@ static int set_array_info(struct mddev *mddev, mdu_array_info_t *info)
+@@ -6801,6 +6811,9 @@ static int set_array_info(struct mddev *mddev, mdu_array_info_t *info)
  	mddev->external	     = 0;
  
  	mddev->layout        = info->layout;
@@ -69,7 +70,7 @@ index 73d5a1b04022..1be7abeb24fd 100644
  
  	if (mddev->persistent) {
 diff --git a/drivers/md/raid0.c b/drivers/md/raid0.c
-index ec611abda835..f61693e59684 100644
+index 40432cbd54d1..02dc6b9c16f9 100644
 --- a/drivers/md/raid0.c
 +++ b/drivers/md/raid0.c
 @@ -145,6 +145,9 @@ static int create_strip_zones(struct mddev *mddev, struct r0conf **private_conf)
