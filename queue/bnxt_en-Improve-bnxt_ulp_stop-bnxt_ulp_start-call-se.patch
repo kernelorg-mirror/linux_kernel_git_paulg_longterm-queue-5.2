@@ -1,4 +1,4 @@
-From aa46dffff452f7c6d907c4e6a0062e2c53a87fc0 Mon Sep 17 00:00:00 2001
+From 43c0f56410f875b94c9851aad85bec6b44492bcc Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Thu, 31 Oct 2019 01:07:49 -0400
 Subject: [PATCH] bnxt_en: Improve bnxt_ulp_stop()/bnxt_ulp_start() call
@@ -27,10 +27,10 @@ Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 71f9c9c53301..237b22057913 100644
+index 54d76a143d13..b6410921807e 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -9927,12 +9927,15 @@ static void bnxt_reset_task(struct bnxt *bp, bool silent)
+@@ -9378,12 +9378,15 @@ static void bnxt_reset_task(struct bnxt *bp, bool silent)
  	if (netif_running(bp->dev)) {
  		int rc;
  
@@ -51,7 +51,7 @@ index 71f9c9c53301..237b22057913 100644
  	}
  }
  
-@@ -12005,10 +12008,9 @@ static pci_ers_result_t bnxt_io_slot_reset(struct pci_dev *pdev)
+@@ -11046,10 +11049,9 @@ static pci_ers_result_t bnxt_io_slot_reset(struct pci_dev *pdev)
  		if (!err && netif_running(netdev))
  			err = bnxt_open(netdev);
  
@@ -63,12 +63,12 @@ index 71f9c9c53301..237b22057913 100644
 +		bnxt_ulp_start(bp, err);
  	}
  
- 	if (result != PCI_ERS_RESULT_RECOVERED && netif_running(netdev))
+ 	if (result != PCI_ERS_RESULT_RECOVERED) {
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
-index b2c160947fc8..077fd101be60 100644
+index 0ee0d689d94e..5089f06209bd 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_ulp.c
-@@ -182,7 +182,7 @@ static int bnxt_free_msix_vecs(struct bnxt_en_dev *edev, int ulp_id)
+@@ -186,7 +186,7 @@ static int bnxt_free_msix_vecs(struct bnxt_en_dev *edev, int ulp_id)
  
  	edev->ulp_tbl[ulp_id].msix_requested = 0;
  	edev->flags &= ~BNXT_EN_FLAG_MSIX_REQUESTED;
@@ -77,7 +77,7 @@ index b2c160947fc8..077fd101be60 100644
  		bnxt_close_nic(bp, true, false);
  		bnxt_open_nic(bp, true, false);
  	}
-@@ -266,6 +266,7 @@ void bnxt_ulp_stop(struct bnxt *bp)
+@@ -267,6 +267,7 @@ void bnxt_ulp_stop(struct bnxt *bp)
  	if (!edev)
  		return;
  
@@ -85,7 +85,7 @@ index b2c160947fc8..077fd101be60 100644
  	for (i = 0; i < BNXT_MAX_ULP; i++) {
  		struct bnxt_ulp *ulp = &edev->ulp_tbl[i];
  
-@@ -276,7 +277,7 @@ void bnxt_ulp_stop(struct bnxt *bp)
+@@ -277,7 +278,7 @@ void bnxt_ulp_stop(struct bnxt *bp)
  	}
  }
  
@@ -94,7 +94,7 @@ index b2c160947fc8..077fd101be60 100644
  {
  	struct bnxt_en_dev *edev = bp->edev;
  	struct bnxt_ulp_ops *ops;
-@@ -285,6 +286,11 @@ void bnxt_ulp_start(struct bnxt *bp)
+@@ -286,6 +287,11 @@ void bnxt_ulp_start(struct bnxt *bp)
  	if (!edev)
  		return;
  
