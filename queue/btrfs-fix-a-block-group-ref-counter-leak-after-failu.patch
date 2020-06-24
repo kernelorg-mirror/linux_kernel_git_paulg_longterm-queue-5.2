@@ -1,4 +1,4 @@
-From 9fecd13202f520f3f25d5b1c313adb740fe19773 Mon Sep 17 00:00:00 2001
+From 269ae1696460006dede062b663c8cc320a92f1cc Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 1 Jun 2020 19:12:06 +0100
 Subject: [PATCH] btrfs: fix a block group ref counter leak after failure to
@@ -36,11 +36,11 @@ Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
-diff --git a/fs/btrfs/block-group.c b/fs/btrfs/block-group.c
-index 176e8a292fd1..6462dd0b155c 100644
---- a/fs/btrfs/block-group.c
-+++ b/fs/btrfs/block-group.c
-@@ -940,7 +940,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+diff --git a/fs/btrfs/extent-tree.c b/fs/btrfs/extent-tree.c
+index 3825427c4652..c3b13019d361 100644
+--- a/fs/btrfs/extent-tree.c
++++ b/fs/btrfs/extent-tree.c
+@@ -10674,7 +10674,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  	path = btrfs_alloc_path();
  	if (!path) {
  		ret = -ENOMEM;
@@ -49,7 +49,7 @@ index 176e8a292fd1..6462dd0b155c 100644
  	}
  
  	/*
-@@ -978,7 +978,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+@@ -10712,7 +10712,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  		ret = btrfs_orphan_add(trans, BTRFS_I(inode));
  		if (ret) {
  			btrfs_add_delayed_iput(inode);
@@ -58,7 +58,7 @@ index 176e8a292fd1..6462dd0b155c 100644
  		}
  		clear_nlink(inode);
  		/* One for the block groups ref */
-@@ -1001,13 +1001,13 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+@@ -10735,13 +10735,13 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  
  	ret = btrfs_search_slot(trans, tree_root, &key, path, -1, 1);
  	if (ret < 0)
@@ -74,17 +74,17 @@ index 176e8a292fd1..6462dd0b155c 100644
  		btrfs_release_path(path);
  	}
  
-@@ -1016,6 +1016,9 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+@@ -10750,6 +10750,9 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  		 &fs_info->block_group_cache_tree);
  	RB_CLEAR_NODE(&block_group->cache_node);
  
 +	/* Once for the block groups rbtree */
 +	btrfs_put_block_group(block_group);
 +
- 	if (fs_info->first_logical_byte == block_group->start)
+ 	if (fs_info->first_logical_byte == block_group->key.objectid)
  		fs_info->first_logical_byte = (u64)-1;
  	spin_unlock(&fs_info->block_group_cache_lock);
-@@ -1125,10 +1128,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+@@ -10857,10 +10860,7 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  
  	ret = remove_block_group_free_space(trans, block_group);
  	if (ret)
@@ -94,9 +94,9 @@ index 176e8a292fd1..6462dd0b155c 100644
 -	btrfs_put_block_group(block_group);
 +		goto out;
  
- 	ret = remove_block_group_item(trans, path, block_group);
- 	if (ret < 0)
-@@ -1145,10 +1145,9 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
+ 	ret = btrfs_search_slot(trans, root, &key, path, -1, 1);
+ 	if (ret > 0)
+@@ -10883,10 +10883,9 @@ int btrfs_remove_block_group(struct btrfs_trans_handle *trans,
  		free_extent_map(em);
  	}
  
