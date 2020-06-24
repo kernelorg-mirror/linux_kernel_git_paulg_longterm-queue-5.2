@@ -1,4 +1,4 @@
-From 75e68e5bf2c7fa9d3e874099139df03d5952a3e1 Mon Sep 17 00:00:00 2001
+From e5dc3e2c9fb17f5442ab8a8fea0e9caba2e71ad8 Mon Sep 17 00:00:00 2001
 From: Jakub Sitnicki <jakub@cloudflare.com>
 Date: Sun, 7 Jun 2020 22:52:29 +0200
 Subject: [PATCH] bpf, sockhash: Synchronize delete from bucket list on map
@@ -61,10 +61,10 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200607205229.2389672-3-jakub@cloudflare.com
 
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index ea46f07a22d8..17a40a947546 100644
+index 272b1677b88e..28778176442c 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -1013,6 +1013,7 @@ static void sock_hash_free(struct bpf_map *map)
+@@ -866,6 +866,7 @@ static void sock_hash_free(struct bpf_map *map)
  {
  	struct bpf_htab *htab = container_of(map, struct bpf_htab, map);
  	struct bpf_htab_bucket *bucket;
@@ -72,7 +72,7 @@ index ea46f07a22d8..17a40a947546 100644
  	struct bpf_htab_elem *elem;
  	struct hlist_node *node;
  	int i;
-@@ -1024,13 +1025,31 @@ static void sock_hash_free(struct bpf_map *map)
+@@ -877,12 +878,30 @@ static void sock_hash_free(struct bpf_map *map)
  	synchronize_rcu();
  	for (i = 0; i < htab->buckets_num; i++) {
  		bucket = sock_hash_select_bucket(htab, i);
@@ -97,13 +97,12 @@ index ea46f07a22d8..17a40a947546 100644
 +		 */
 +		hlist_for_each_entry_safe(elem, node, &unlink_list, node) {
 +			hlist_del(&elem->node);
- 			lock_sock(elem->sk);
  			rcu_read_lock();
+ 			lock_sock(elem->sk);
  			sock_map_unref(elem->sk, elem);
- 			rcu_read_unlock();
  			release_sock(elem->sk);
 +			sock_put(elem->sk);
- 			sock_hash_free_elem(htab, elem);
+ 			rcu_read_unlock();
  		}
  	}
 -- 
