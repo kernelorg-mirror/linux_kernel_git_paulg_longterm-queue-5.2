@@ -1,4 +1,4 @@
-From a1e17eb03e69bb61bd1b1a14610436b7b9be12d9 Mon Sep 17 00:00:00 2001
+From 7cf328be7300435c904dacc72c340d1f72e69f2e Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Fri, 22 May 2020 12:59:29 +0800
 Subject: [PATCH] scsi: ufs-bsg: Fix runtime PM imbalance on error
@@ -13,9 +13,10 @@ Fixes: 74e5e468b664 (scsi: ufs-bsg: Wake the device before sending raw upiu comm
 Reviewed-by: Avri Altman <avri.altman@wdc.com>
 Signed-off-by: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufs_bsg.c b/drivers/scsi/ufs/ufs_bsg.c
-index 53dd87628cbe..516a7f573942 100644
+index 4bff9bac11cd..5e1bbf87f482 100644
 --- a/drivers/scsi/ufs/ufs_bsg.c
 +++ b/drivers/scsi/ufs/ufs_bsg.c
 @@ -106,8 +106,10 @@ static int ufs_bsg_request(struct bsg_job *job)

@@ -1,4 +1,4 @@
-From 8dbe4c5d5e40fe140221024f7b16bec9f310bf70 Mon Sep 17 00:00:00 2001
+From d48f12972fedfa4772d34030ea48529af8736883 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Wed, 17 Jun 2020 20:42:44 -0700
 Subject: [PATCH] net: dsa: bcm_sf2: Fix node reference count
@@ -52,12 +52,13 @@ Fixes: afa3b592953b ("net: dsa: bcm_sf2: Ensure correct sub-node is parsed")
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/bcm_sf2.c b/drivers/net/dsa/bcm_sf2.c
-index c7ac63f41918..946e41f020a5 100644
+index 223e22536a6b..2cf0a17f83bd 100644
 --- a/drivers/net/dsa/bcm_sf2.c
 +++ b/drivers/net/dsa/bcm_sf2.c
-@@ -1147,6 +1147,8 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
+@@ -1108,6 +1108,8 @@ static int bcm_sf2_sw_probe(struct platform_device *pdev)
  	set_bit(0, priv->cfp.used);
  	set_bit(0, priv->cfp.unique);
  

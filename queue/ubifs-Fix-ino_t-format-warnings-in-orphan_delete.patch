@@ -1,4 +1,4 @@
-From 155fc6ba488a8bdfd1d3be3d7ba98c9cec2b2429 Mon Sep 17 00:00:00 2001
+From a5a734ed6fc364ae7e773f8580b0a1fa31bdf054 Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert@linux-m68k.org>
 Date: Mon, 13 Jan 2020 11:51:56 +0100
 Subject: [PATCH] ubifs: Fix ino_t format warnings in orphan_delete()
@@ -27,9 +27,10 @@ Fix this by re-adding the recently removed casts.
 Fixes: 8009ce956c3d2802 ("ubifs: Don't leak orphans on memory during commit")
 Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/orphan.c b/fs/ubifs/orphan.c
-index 54d6db61106f..edf43ddd7dce 100644
+index dabb621a3730..868e64226439 100644
 --- a/fs/ubifs/orphan.c
 +++ b/fs/ubifs/orphan.c
 @@ -129,7 +129,7 @@ static void __orphan_drop(struct ubifs_info *c, struct ubifs_orphan *o)

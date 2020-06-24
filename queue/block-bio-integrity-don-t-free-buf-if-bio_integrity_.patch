@@ -1,4 +1,4 @@
-From a75ca9303175d36af93c0937dd9b1a6422908b8d Mon Sep 17 00:00:00 2001
+From 91d2f3ca2bdb1b05fdb2adba754f6edfa483afc0 Mon Sep 17 00:00:00 2001
 From: yu kuai <yukuai3@huawei.com>
 Date: Mon, 1 Jun 2020 20:38:56 +0800
 Subject: [PATCH] block/bio-integrity: don't free 'buf' if
@@ -17,12 +17,13 @@ Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Reviewed-by: Bob Liu <bob.liu@oracle.com>
 Acked-by: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio-integrity.c b/block/bio-integrity.c
-index 3579ac0f6ec1..23632a33ed39 100644
+index bf62c25cde8f..ae07dd78e951 100644
 --- a/block/bio-integrity.c
 +++ b/block/bio-integrity.c
-@@ -281,7 +281,6 @@ bool bio_integrity_prep(struct bio *bio)
+@@ -278,7 +278,6 @@ bool bio_integrity_prep(struct bio *bio)
  
  		if (ret == 0) {
  			printk(KERN_ERR "could not attach integrity payload\n");

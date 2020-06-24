@@ -1,4 +1,4 @@
-From b5292111de9bb70cba3489075970889765302136 Mon Sep 17 00:00:00 2001
+From 82fa62fd83588d2ccdb23bb44fa6859c15335efc Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Wed, 3 Jun 2020 15:48:19 +0800
 Subject: [PATCH] libata: Use per port sync for detach
@@ -22,12 +22,13 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Tested-by: John Garry <john.garry@huawei.com>
 BugLink: https://bugs.launchpad.net/bugs/1867983
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libata-core.c b/drivers/ata/libata-core.c
-index 69361ec43db5..b1cd4d97bc2a 100644
+index aace6acf8717..8a7d117a03b9 100644
 --- a/drivers/ata/libata-core.c
 +++ b/drivers/ata/libata-core.c
-@@ -42,7 +42,6 @@
+@@ -41,7 +41,6 @@
  #include <linux/workqueue.h>
  #include <linux/scatterlist.h>
  #include <linux/io.h>
@@ -35,7 +36,7 @@ index 69361ec43db5..b1cd4d97bc2a 100644
  #include <linux/log2.h>
  #include <linux/slab.h>
  #include <linux/glob.h>
-@@ -5778,7 +5777,7 @@ int ata_host_register(struct ata_host *host, struct scsi_host_template *sht)
+@@ -6594,7 +6593,7 @@ int ata_host_register(struct ata_host *host, struct scsi_host_template *sht)
  	/* perform each probe asynchronously */
  	for (i = 0; i < host->n_ports; i++) {
  		struct ata_port *ap = host->ports[i];
@@ -44,7 +45,7 @@ index 69361ec43db5..b1cd4d97bc2a 100644
  	}
  
  	return 0;
-@@ -5920,11 +5919,11 @@ void ata_host_detach(struct ata_host *host)
+@@ -6734,11 +6733,11 @@ void ata_host_detach(struct ata_host *host)
  {
  	int i;
  
@@ -61,7 +62,7 @@ index 69361ec43db5..b1cd4d97bc2a 100644
  	/* the host is dead now, dissociate ACPI */
  	ata_acpi_dissociate(host);
 diff --git a/include/linux/libata.h b/include/linux/libata.h
-index af832852e620..8a4843704d28 100644
+index c44e4cfbcb16..b9970f5bab67 100644
 --- a/include/linux/libata.h
 +++ b/include/linux/libata.h
 @@ -22,6 +22,7 @@
@@ -72,7 +73,7 @@ index af832852e620..8a4843704d28 100644
  
  /*
   * Define if arch has non-standard setup.  This is a _PCI_ standard
-@@ -872,6 +873,8 @@ struct ata_port {
+@@ -870,6 +871,8 @@ struct ata_port {
  	struct timer_list	fastdrain_timer;
  	unsigned long		fastdrain_cnt;
  

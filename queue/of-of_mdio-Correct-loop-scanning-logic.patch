@@ -1,4 +1,4 @@
-From 5a8d7f126c97d04d893f5e5be2b286437a0d01b0 Mon Sep 17 00:00:00 2001
+From 74a9b4a6233b3e34fd7078b8c8f726daaa567615 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Fri, 19 Jun 2020 11:47:46 -0700
 Subject: [PATCH] of: of_mdio: Correct loop scanning logic
@@ -20,12 +20,13 @@ Fixes: 209c65b61d94 ("drivers/of/of_mdio.c:fix of_mdiobus_register()")
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/of/of_mdio.c b/drivers/of/of_mdio.c
-index a04afe79529c..ef6f818ce5b3 100644
+index 2f70f740af89..882d6d5b9560 100644
 --- a/drivers/of/of_mdio.c
 +++ b/drivers/of/of_mdio.c
-@@ -314,10 +314,15 @@ int of_mdiobus_register(struct mii_bus *mdio, struct device_node *np)
+@@ -265,10 +265,15 @@ int of_mdiobus_register(struct mii_bus *mdio, struct device_node *np)
  				 child, addr);
  
  			if (of_mdiobus_child_is_phy(child)) {

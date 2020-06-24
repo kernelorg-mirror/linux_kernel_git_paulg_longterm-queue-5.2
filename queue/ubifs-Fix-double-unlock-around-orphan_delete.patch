@@ -1,4 +1,4 @@
-From 4dd75b335bc1f10fb1a01b5cd58870d47c13c4e7 Mon Sep 17 00:00:00 2001
+From 0751ad363680a00e28087cecf483431d92fc50e4 Mon Sep 17 00:00:00 2001
 From: Richard Weinberger <richard@nod.at>
 Date: Tue, 13 Aug 2019 23:50:51 +0200
 Subject: [PATCH] ubifs: Fix double unlock around orphan_delete()
@@ -11,9 +11,10 @@ in the function too.
 Reported-by: Han Xu <han.xu@nxp.com>
 Fixes: 8009ce956c3d ("ubifs: Don't leak orphans on memory during commit")
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ubifs/orphan.c b/fs/ubifs/orphan.c
-index b52624e28fa1..3b4b4114f208 100644
+index 2827049587f6..dabb621a3730 100644
 --- a/fs/ubifs/orphan.c
 +++ b/fs/ubifs/orphan.c
 @@ -129,7 +129,6 @@ static void __orphan_drop(struct ubifs_info *c, struct ubifs_orphan *o)

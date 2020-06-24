@@ -1,4 +1,4 @@
-From 6e2f83884c099de0e87b15a820736e522755d074 Mon Sep 17 00:00:00 2001
+From 8bf280b478dbd0c73dc1011a5a63dfd7c1f0423b Mon Sep 17 00:00:00 2001
 From: Michael Chan <michael.chan@broadcom.com>
 Date: Sun, 14 Jun 2020 19:57:09 -0400
 Subject: [PATCH] bnxt_en: Fix AER reset logic on 57500 chips.
@@ -13,12 +13,13 @@ to call bnxt_reenable_sriov() to restore the VFs.
 Fixes: bae361c54fb6 ("bnxt_en: Improve AER slot reset.")
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt.c b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-index 0d97f471f520..47b45ea696f8 100644
+index b6410921807e..24273ece0067 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -12196,6 +12196,9 @@ static pci_ers_result_t bnxt_io_error_detected(struct pci_dev *pdev,
+@@ -11013,6 +11013,9 @@ static pci_ers_result_t bnxt_io_error_detected(struct pci_dev *pdev,
  		bnxt_close(netdev);
  
  	pci_disable_device(pdev);
@@ -28,7 +29,7 @@ index 0d97f471f520..47b45ea696f8 100644
  	rtnl_unlock();
  
  	/* Request a slot slot reset. */
-@@ -12229,12 +12232,16 @@ static pci_ers_result_t bnxt_io_slot_reset(struct pci_dev *pdev)
+@@ -11046,12 +11049,16 @@ static pci_ers_result_t bnxt_io_slot_reset(struct pci_dev *pdev)
  		pci_set_master(pdev);
  
  		err = bnxt_hwrm_func_reset(bp);
