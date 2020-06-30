@@ -1,4 +1,4 @@
-From e649b3f0188f8fd34dd0dde8d43fd3312b902fb2 Mon Sep 17 00:00:00 2001
+From e39636d009b13f39c070e71bbaf986a1f59e9970 Mon Sep 17 00:00:00 2001
 From: Eiichi Tsukata <eiichi.tsukata@nutanix.com>
 Date: Sat, 6 Jun 2020 13:26:27 +0900
 Subject: [PATCH] KVM: x86: Fix APIC page invalidation race
@@ -51,11 +51,11 @@ Message-Id: <20200606042627.61070-1-eiichi.tsukata@nutanix.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index c26dd1363151..24de847af52e 100644
+index c4ab1fb89480..aac5dc1b9910 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -8270,9 +8270,8 @@ static void vcpu_load_eoi_exitmap(struct kvm_vcpu *vcpu)
- 	kvm_x86_ops.load_eoi_exitmap(vcpu, eoi_exit_bitmap);
+@@ -7828,9 +7828,8 @@ static void vcpu_load_eoi_exitmap(struct kvm_vcpu *vcpu)
+ 	kvm_x86_ops->load_eoi_exitmap(vcpu, eoi_exit_bitmap);
  }
  
 -int kvm_arch_mmu_notifier_invalidate_range(struct kvm *kvm,
@@ -66,7 +66,7 @@ index c26dd1363151..24de847af52e 100644
  {
  	unsigned long apic_address;
  
-@@ -8283,8 +8282,6 @@ int kvm_arch_mmu_notifier_invalidate_range(struct kvm *kvm,
+@@ -7841,8 +7840,6 @@ int kvm_arch_mmu_notifier_invalidate_range(struct kvm *kvm,
  	apic_address = gfn_to_hva(kvm, APIC_DEFAULT_PHYS_BASE >> PAGE_SHIFT);
  	if (start <= apic_address && apic_address < end)
  		kvm_make_all_cpus_request(kvm, KVM_REQ_APIC_PAGE_RELOAD);
@@ -76,10 +76,10 @@ index c26dd1363151..24de847af52e 100644
  
  void kvm_vcpu_reload_apic_access_page(struct kvm_vcpu *vcpu)
 diff --git a/include/linux/kvm_host.h b/include/linux/kvm_host.h
-index d38d6b9c24be..e2f82131bb3e 100644
+index d1e34dc7624c..f3f86a7f36ec 100644
 --- a/include/linux/kvm_host.h
 +++ b/include/linux/kvm_host.h
-@@ -1420,8 +1420,8 @@ static inline long kvm_arch_vcpu_async_ioctl(struct file *filp,
+@@ -1373,8 +1373,8 @@ static inline long kvm_arch_vcpu_async_ioctl(struct file *filp,
  }
  #endif /* CONFIG_HAVE_KVM_VCPU_ASYNC_IOCTL */
  
@@ -91,10 +91,10 @@ index d38d6b9c24be..e2f82131bb3e 100644
  #ifdef CONFIG_HAVE_KVM_VCPU_RUN_PID_CHANGE
  int kvm_arch_vcpu_run_pid_change(struct kvm_vcpu *vcpu);
 diff --git a/virt/kvm/kvm_main.c b/virt/kvm/kvm_main.c
-index 4db151f6101e..7b6013f2ba19 100644
+index e13f8793f8e1..db65c81400b7 100644
 --- a/virt/kvm/kvm_main.c
 +++ b/virt/kvm/kvm_main.c
-@@ -155,10 +155,9 @@ static void kvm_uevent_notify_change(unsigned int type, struct kvm *kvm);
+@@ -144,10 +144,9 @@ static void kvm_uevent_notify_change(unsigned int type, struct kvm *kvm);
  static unsigned long long kvm_createvm_count;
  static unsigned long long kvm_active_vms;
  
@@ -107,7 +107,7 @@ index 4db151f6101e..7b6013f2ba19 100644
  }
  
  bool kvm_is_zone_device_pfn(kvm_pfn_t pfn)
-@@ -384,6 +383,18 @@ static inline struct kvm *mmu_notifier_to_kvm(struct mmu_notifier *mn)
+@@ -367,6 +366,18 @@ static inline struct kvm *mmu_notifier_to_kvm(struct mmu_notifier *mn)
  	return container_of(mn, struct kvm, mmu_notifier);
  }
  
@@ -126,7 +126,7 @@ index 4db151f6101e..7b6013f2ba19 100644
  static void kvm_mmu_notifier_change_pte(struct mmu_notifier *mn,
  					struct mm_struct *mm,
  					unsigned long address,
-@@ -408,7 +419,6 @@ static int kvm_mmu_notifier_invalidate_range_start(struct mmu_notifier *mn,
+@@ -391,7 +402,6 @@ static int kvm_mmu_notifier_invalidate_range_start(struct mmu_notifier *mn,
  {
  	struct kvm *kvm = mmu_notifier_to_kvm(mn);
  	int need_tlb_flush = 0, idx;
@@ -134,7 +134,7 @@ index 4db151f6101e..7b6013f2ba19 100644
  
  	idx = srcu_read_lock(&kvm->srcu);
  	spin_lock(&kvm->mmu_lock);
-@@ -425,14 +435,9 @@ static int kvm_mmu_notifier_invalidate_range_start(struct mmu_notifier *mn,
+@@ -408,14 +418,9 @@ static int kvm_mmu_notifier_invalidate_range_start(struct mmu_notifier *mn,
  		kvm_flush_remote_tlbs(kvm);
  
  	spin_unlock(&kvm->mmu_lock);
@@ -150,7 +150,7 @@ index 4db151f6101e..7b6013f2ba19 100644
  }
  
  static void kvm_mmu_notifier_invalidate_range_end(struct mmu_notifier *mn,
-@@ -538,6 +543,7 @@ static void kvm_mmu_notifier_release(struct mmu_notifier *mn,
+@@ -521,6 +526,7 @@ static void kvm_mmu_notifier_release(struct mmu_notifier *mn,
  }
  
  static const struct mmu_notifier_ops kvm_mmu_notifier_ops = {
