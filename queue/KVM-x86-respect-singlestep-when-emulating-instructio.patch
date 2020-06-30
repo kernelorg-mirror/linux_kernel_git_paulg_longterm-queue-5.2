@@ -1,4 +1,4 @@
-From 384dea1c9183880be183cfaae161d99aafd16df6 Mon Sep 17 00:00:00 2001
+From 2eee1a5da893c3ff1931dc7609e84ffda00aac5b Mon Sep 17 00:00:00 2001
 From: Felipe Franciosi <felipe@nutanix.com>
 Date: Tue, 19 May 2020 08:11:22 +0000
 Subject: [PATCH] KVM: x86: respect singlestep when emulating instruction
@@ -24,18 +24,18 @@ Message-Id: <20200519081048.8204-1-felipe@nutanix.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 87ee76b73d72..172843a8c314 100644
+index db1809c4677f..c4ab1fb89480 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -7010,7 +7010,7 @@ int x86_emulate_instruction(struct kvm_vcpu *vcpu, gpa_t cr2_or_gpa,
+@@ -6683,7 +6683,7 @@ int x86_emulate_instruction(struct kvm_vcpu *vcpu, gpa_t cr2_or_gpa,
  		if (!ctxt->have_exception ||
  		    exception_type(ctxt->exception.vector) == EXCPT_TRAP) {
  			kvm_rip_write(vcpu, ctxt->eip);
--			if (r && ctxt->tf)
-+			if (r && (ctxt->tf || (vcpu->guest_debug & KVM_GUESTDBG_SINGLESTEP)))
- 				r = kvm_vcpu_do_singlestep(vcpu);
- 			if (kvm_x86_ops.update_emulated_instruction)
- 				kvm_x86_ops.update_emulated_instruction(vcpu);
+-			if (r == EMULATE_DONE && ctxt->tf)
++			if (r == EMULATE_DONE && (ctxt->tf || (vcpu->guest_debug & KVM_GUESTDBG_SINGLESTEP)))
+ 				kvm_vcpu_do_singlestep(vcpu, &r);
+ 			__kvm_set_rflags(vcpu, ctxt->eflags);
+ 		}
 -- 
 2.27.0
 
