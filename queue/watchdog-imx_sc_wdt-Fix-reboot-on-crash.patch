@@ -1,4 +1,4 @@
-From e56d48e92b1017b6a8dbe64923a889283733fd96 Mon Sep 17 00:00:00 2001
+From 4a441e79b8c11f1a8fff5f89de86f4814e775c62 Mon Sep 17 00:00:00 2001
 From: Fabio Estevam <festevam@gmail.com>
 Date: Sun, 12 Apr 2020 20:01:22 -0300
 Subject: [PATCH] watchdog: imx_sc_wdt: Fix reboot on crash
@@ -27,20 +27,20 @@ Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
 
 diff --git a/drivers/watchdog/imx_sc_wdt.c b/drivers/watchdog/imx_sc_wdt.c
-index 60a32469f7de..e9ee22a7cb45 100644
+index 49848b66186c..f875ba5181d4 100644
 --- a/drivers/watchdog/imx_sc_wdt.c
 +++ b/drivers/watchdog/imx_sc_wdt.c
-@@ -175,6 +175,11 @@ static int imx_sc_wdt_probe(struct platform_device *pdev)
- 	wdog->timeout = DEFAULT_TIMEOUT;
+@@ -119,6 +119,11 @@ static int imx_sc_wdt_probe(struct platform_device *pdev)
+ 	imx_sc_wdd->timeout = DEFAULT_TIMEOUT;
  
- 	watchdog_init_timeout(wdog, 0, dev);
+ 	watchdog_init_timeout(imx_sc_wdd, 0, dev);
 +
-+	ret = imx_sc_wdt_set_timeout(wdog, wdog->timeout);
++	ret = imx_sc_wdt_set_timeout(imx_sc_wdd, wdog->timeout);
 +	if (ret)
 +		return ret;
 +
- 	watchdog_stop_on_reboot(wdog);
- 	watchdog_stop_on_unregister(wdog);
+ 	watchdog_stop_on_reboot(imx_sc_wdd);
+ 	watchdog_stop_on_unregister(imx_sc_wdd);
  
 -- 
 2.27.0
