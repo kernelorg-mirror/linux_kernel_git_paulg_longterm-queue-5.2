@@ -1,4 +1,4 @@
-From 17fae1294ad9d711b2c3dd0edef479d40c76a5e8 Mon Sep 17 00:00:00 2001
+From fc20e96ea1183a6d076322b90f65a3c1603b2595 Mon Sep 17 00:00:00 2001
 From: Tony Luck <tony.luck@intel.com>
 Date: Wed, 20 May 2020 09:35:46 -0700
 Subject: [PATCH] x86/{mce,mm}: Unmap the entire page if the whole page is
@@ -45,13 +45,15 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Tested-by: Jue Wang <juew@google.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200520163546.GA7977@agluck-desk2.amr.corp.intel.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4.x-stable version for v5.2.x]
 
 diff --git a/arch/x86/include/asm/set_memory.h b/arch/x86/include/asm/set_memory.h
-index ec2c0a094b5d..5948218f35c5 100644
+index ae7b909dc242..75d298cbc780 100644
 --- a/arch/x86/include/asm/set_memory.h
 +++ b/arch/x86/include/asm/set_memory.h
-@@ -86,28 +86,35 @@ int set_direct_map_default_noflush(struct page *page);
- extern int kernel_set_to_readonly;
+@@ -93,28 +93,35 @@ void set_kernel_text_rw(void);
+ void set_kernel_text_ro(void);
  
  #ifdef CONFIG_X86_64
 -static inline int set_mce_nospec(unsigned long pfn)
@@ -93,10 +95,10 @@ index ec2c0a094b5d..5948218f35c5 100644
  		pr_warn("Could not invalidate pfn=0x%lx from 1:1 map\n", pfn);
  	return rc;
 diff --git a/arch/x86/kernel/cpu/mce/core.c b/arch/x86/kernel/cpu/mce/core.c
-index 30413325de22..ce9120c4f740 100644
+index b259ba60ec36..db1a8a1612f9 100644
 --- a/arch/x86/kernel/cpu/mce/core.c
 +++ b/arch/x86/kernel/cpu/mce/core.c
-@@ -520,6 +520,14 @@ bool mce_is_memory_error(struct mce *m)
+@@ -517,6 +517,13 @@ bool mce_is_memory_error(struct mce *m)
  }
  EXPORT_SYMBOL_GPL(mce_is_memory_error);
  
@@ -104,61 +106,29 @@ index 30413325de22..ce9120c4f740 100644
 +{
 +	if (!mca_cfg.ser || !(m->status & MCI_STATUS_MISCV))
 +		return true;
-+
 +	return MCI_MISC_ADDR_LSB(m->misc) >= PAGE_SHIFT;
 +}
 +
  bool mce_is_correctable(struct mce *m)
  {
  	if (m->cpuvendor == X86_VENDOR_AMD && m->status & MCI_STATUS_DEFERRED)
-@@ -573,7 +581,7 @@ static int uc_decode_notifier(struct notifier_block *nb, unsigned long val,
- 
- 	pfn = mce->addr >> PAGE_SHIFT;
- 	if (!memory_failure(pfn, 0)) {
--		set_mce_nospec(pfn);
-+		set_mce_nospec(pfn, whole_page(mce));
- 		mce->kflags |= MCE_HANDLED_UC;
+@@ -585,7 +592,7 @@ static int srao_decode_notifier(struct notifier_block *nb, unsigned long val,
+ 	if (mce_usable_address(mce) && (mce->severity == MCE_AO_SEVERITY)) {
+ 		pfn = mce->addr >> PAGE_SHIFT;
+ 		if (!memory_failure(pfn, 0))
+-			set_mce_nospec(pfn);
++			set_mce_nospec(pfn, whole_page(mce));
  	}
  
-@@ -1173,11 +1181,12 @@ static void kill_me_maybe(struct callback_head *cb)
- 	int flags = MF_ACTION_REQUIRED;
- 
- 	pr_err("Uncorrected hardware memory error in user-access at %llx", p->mce_addr);
--	if (!(p->mce_status & MCG_STATUS_RIPV))
-+
-+	if (!p->mce_ripv)
- 		flags |= MF_MUST_KILL;
- 
- 	if (!memory_failure(p->mce_addr >> PAGE_SHIFT, flags)) {
--		set_mce_nospec(p->mce_addr >> PAGE_SHIFT);
-+		set_mce_nospec(p->mce_addr >> PAGE_SHIFT, p->mce_whole_page);
- 		return;
- 	}
- 
-@@ -1331,7 +1340,8 @@ void noinstr do_machine_check(struct pt_regs *regs)
- 		BUG_ON(!on_thread_stack() || !user_mode(regs));
- 
- 		current->mce_addr = m.addr;
--		current->mce_status = m.mcgstatus;
-+		current->mce_ripv = !!(m.mcgstatus & MCG_STATUS_RIPV);
-+		current->mce_whole_page = whole_page(&m);
- 		current->mce_kill_me.func = kill_me_maybe;
- 		if (kill_it)
- 			current->mce_kill_me.func = kill_me_now;
-diff --git a/include/linux/sched.h b/include/linux/sched.h
-index c5d96e3e7fff..62c1de522fc5 100644
---- a/include/linux/sched.h
-+++ b/include/linux/sched.h
-@@ -1304,7 +1304,9 @@ struct task_struct {
- 
- #ifdef CONFIG_X86_MCE
- 	u64				mce_addr;
--	u64				mce_status;
-+	__u64				mce_ripv : 1,
-+					mce_whole_page : 1,
-+					__mce_reserved : 62;
- 	struct callback_head		mce_kill_me;
- #endif
+ 	return NOTIFY_OK;
+@@ -1086,7 +1093,7 @@ static int do_memory_failure(struct mce *m)
+ 	if (ret)
+ 		pr_err("Memory error not recovered");
+ 	else
+-		set_mce_nospec(m->addr >> PAGE_SHIFT);
++		set_mce_nospec(m->addr >> PAGE_SHIFT, whole_page(m));
+ 	return ret;
+ }
  
 diff --git a/include/linux/set_memory.h b/include/linux/set_memory.h
 index 86281ac7c305..860e0f843c12 100644
@@ -174,5 +144,5 @@ index 86281ac7c305..860e0f843c12 100644
  	return 0;
  }
 -- 
-2.27.0
+2.7.4
 
