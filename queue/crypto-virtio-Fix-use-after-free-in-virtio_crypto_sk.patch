@@ -1,4 +1,4 @@
-From 8c855f0720ff006d75d0a2512c7f6c4f60ff60ee Mon Sep 17 00:00:00 2001
+From c57fca10f7cc92106c34f42451a886b37faa8e12 Mon Sep 17 00:00:00 2001
 From: "Longpeng(Mike)" <longpeng2@huawei.com>
 Date: Tue, 2 Jun 2020 15:05:00 +0800
 Subject: [PATCH] crypto: virtio: Fix use-after-free in
@@ -48,14 +48,14 @@ Link: https://lore.kernel.org/r/20200602070501.2023-3-longpeng2@huawei.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 
 diff --git a/drivers/crypto/virtio/virtio_crypto_algs.c b/drivers/crypto/virtio/virtio_crypto_algs.c
-index 5f8243563009..52261b6c247e 100644
+index a489809a339e..6ca9535c34a3 100644
 --- a/drivers/crypto/virtio/virtio_crypto_algs.c
 +++ b/drivers/crypto/virtio/virtio_crypto_algs.c
-@@ -582,10 +582,11 @@ static void virtio_crypto_skcipher_finalize_req(
- 		scatterwalk_map_and_copy(req->iv, req->dst,
- 					 req->cryptlen - AES_BLOCK_SIZE,
+@@ -582,10 +582,11 @@ static void virtio_crypto_ablkcipher_finalize_req(
+ 		scatterwalk_map_and_copy(req->info, req->dst,
+ 					 req->nbytes - AES_BLOCK_SIZE,
  					 AES_BLOCK_SIZE, 0);
--	crypto_finalize_skcipher_request(vc_sym_req->base.dataq->engine,
+-	crypto_finalize_ablkcipher_request(vc_sym_req->base.dataq->engine,
 -					   req, err);
  	kzfree(vc_sym_req->iv);
  	virtcrypto_clear_request(&vc_sym_req->base);
@@ -66,5 +66,5 @@ index 5f8243563009..52261b6c247e 100644
  
  static struct virtio_crypto_algo virtio_crypto_algs[] = { {
 -- 
-2.27.0
+2.7.4
 
