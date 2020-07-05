@@ -1,4 +1,4 @@
-From d90ca42012db2863a9a30b564a2ace6016594bda Mon Sep 17 00:00:00 2001
+From 54dd2463e2167f2b9cd3e4886a225269d1bb887a Mon Sep 17 00:00:00 2001
 From: "Longpeng(Mike)" <longpeng2@huawei.com>
 Date: Tue, 2 Jun 2020 15:05:01 +0800
 Subject: [PATCH] crypto: virtio: Fix dest length calculation in
@@ -34,17 +34,17 @@ Link: https://lore.kernel.org/r/20200602070501.2023-4-longpeng2@huawei.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 
 diff --git a/drivers/crypto/virtio/virtio_crypto_algs.c b/drivers/crypto/virtio/virtio_crypto_algs.c
-index 52261b6c247e..cb8a6ea2a4bc 100644
+index 47b8061e0324..bb441040e512 100644
 --- a/drivers/crypto/virtio/virtio_crypto_algs.c
 +++ b/drivers/crypto/virtio/virtio_crypto_algs.c
-@@ -407,6 +407,7 @@ __virtio_crypto_skcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
+@@ -412,6 +412,7 @@ __virtio_crypto_ablkcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
  		goto free;
  	}
  
 +	dst_len = min_t(unsigned int, req->cryptlen, dst_len);
  	pr_debug("virtio_crypto: src_len: %u, dst_len: %llu\n",
- 			req->cryptlen, dst_len);
+ 			req->nbytes, dst_len);
  
 -- 
-2.27.0
+2.7.4
 

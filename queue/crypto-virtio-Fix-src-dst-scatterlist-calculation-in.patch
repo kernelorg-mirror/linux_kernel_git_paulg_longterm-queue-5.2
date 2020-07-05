@@ -1,4 +1,4 @@
-From b02989f37fc5e865ceeee9070907e4493b3a21e2 Mon Sep 17 00:00:00 2001
+From 811465caec44b708f571947a0f7b1fbab21aa826 Mon Sep 17 00:00:00 2001
 From: "Longpeng(Mike)" <longpeng2@huawei.com>
 Date: Tue, 2 Jun 2020 15:04:59 +0800
 Subject: [PATCH] crypto: virtio: Fix src/dst scatterlist calculation in
@@ -30,10 +30,10 @@ Link: https://lore.kernel.org/r/20200602070501.2023-2-longpeng2@huawei.com
 Signed-off-by: Michael S. Tsirkin <mst@redhat.com>
 
 diff --git a/drivers/crypto/virtio/virtio_crypto_algs.c b/drivers/crypto/virtio/virtio_crypto_algs.c
-index fd045e64972a..5f8243563009 100644
+index 6ca9535c34a3..47b8061e0324 100644
 --- a/drivers/crypto/virtio/virtio_crypto_algs.c
 +++ b/drivers/crypto/virtio/virtio_crypto_algs.c
-@@ -350,13 +350,18 @@ __virtio_crypto_skcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
+@@ -355,13 +355,18 @@ __virtio_crypto_ablkcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
  	int err;
  	unsigned long flags;
  	struct scatterlist outhdr, iv_sg, status_sg, **sgs;
@@ -44,7 +44,7 @@ index fd045e64972a..5f8243563009 100644
  	uint8_t *iv;
 +	struct scatterlist *sg;
  
- 	src_nents = sg_nents_for_len(req->src, req->cryptlen);
+ 	src_nents = sg_nents_for_len(req->src, req->nbytes);
 +	if (src_nents < 0) {
 +		pr_err("Invalid number of src SG.\n");
 +		return src_nents;
@@ -53,7 +53,7 @@ index fd045e64972a..5f8243563009 100644
  	dst_nents = sg_nents(req->dst);
  
  	pr_debug("virtio_crypto: Number of sgs (src_nents: %d, dst_nents: %d)\n",
-@@ -442,12 +447,12 @@ __virtio_crypto_skcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
+@@ -447,12 +452,12 @@ __virtio_crypto_ablkcipher_do_req(struct virtio_crypto_sym_request *vc_sym_req,
  	vc_sym_req->iv = iv;
  
  	/* Source data */
@@ -71,5 +71,5 @@ index fd045e64972a..5f8243563009 100644
  	/* Status */
  	sg_init_one(&status_sg, &vc_req->status, sizeof(vc_req->status));
 -- 
-2.27.0
+2.7.4
 
