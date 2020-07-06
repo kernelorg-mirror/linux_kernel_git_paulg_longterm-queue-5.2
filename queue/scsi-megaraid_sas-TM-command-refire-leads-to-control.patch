@@ -1,4 +1,4 @@
-From 6fd8525a70221c26823b1c7e912fb21f218fb0c5 Mon Sep 17 00:00:00 2001
+From abdf80870ac99570f1b1e6ae7d53d655e3f0b744 Mon Sep 17 00:00:00 2001
 From: Sumit Saxena <sumit.saxena@broadcom.com>
 Date: Fri, 8 May 2020 14:22:42 +0530
 Subject: [PATCH] scsi: megaraid_sas: TM command refire leads to controller
@@ -18,19 +18,19 @@ Signed-off-by: Chandrakanth Patil <chandrakanth.patil@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/megaraid/megaraid_sas_fusion.c b/drivers/scsi/megaraid/megaraid_sas_fusion.c
-index 87f91a38e60d..319f241da4b6 100644
+index 424a586589f2..74df9edc6cda 100644
 --- a/drivers/scsi/megaraid/megaraid_sas_fusion.c
 +++ b/drivers/scsi/megaraid/megaraid_sas_fusion.c
-@@ -4180,6 +4180,7 @@ static void megasas_refire_mgmt_cmd(struct megasas_instance *instance,
+@@ -3997,6 +3997,7 @@ void megasas_refire_mgmt_cmd(struct megasas_instance *instance)
  	struct fusion_context *fusion;
  	struct megasas_cmd *cmd_mfi;
  	union MEGASAS_REQUEST_DESCRIPTOR_UNION *req_desc;
 +	struct MPI2_RAID_SCSI_IO_REQUEST *scsi_io_req;
  	u16 smid;
- 	bool refire_cmd = false;
+ 	bool refire_cmd = 0;
  	u8 result;
-@@ -4247,6 +4248,11 @@ static void megasas_refire_mgmt_cmd(struct megasas_instance *instance,
- 			result = COMPLETE_CMD;
+@@ -4047,6 +4048,11 @@ void megasas_refire_mgmt_cmd(struct megasas_instance *instance)
+ 			break;
  		}
  
 +		scsi_io_req = (struct MPI2_RAID_SCSI_IO_REQUEST *)
@@ -41,7 +41,7 @@ index 87f91a38e60d..319f241da4b6 100644
  		switch (result) {
  		case REFIRE_CMD:
  			megasas_fire_cmd_fusion(instance, req_desc);
-@@ -4475,7 +4481,6 @@ megasas_issue_tm(struct megasas_instance *instance, u16 device_handle,
+@@ -4244,7 +4250,6 @@ megasas_issue_tm(struct megasas_instance *instance, u16 device_handle,
  	if (!timeleft) {
  		dev_err(&instance->pdev->dev,
  			"task mgmt type 0x%x timed out\n", type);
@@ -50,5 +50,5 @@ index 87f91a38e60d..319f241da4b6 100644
  		rc = megasas_reset_fusion(instance->host, MFI_IO_TIMEOUT_OCR);
  		mutex_lock(&instance->reset_mutex);
 -- 
-2.27.0
+2.7.4
 
