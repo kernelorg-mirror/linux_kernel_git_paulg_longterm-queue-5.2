@@ -1,0 +1,35 @@
+From e4553b4976d1178c13da295cb5c7b21f55baf8f9 Mon Sep 17 00:00:00 2001
+From: Sean Christopherson <sean.j.christopherson@intel.com>
+Date: Tue, 16 Jun 2020 20:41:23 -0700
+Subject: [PATCH] KVM: VMX: Remove vcpu_vmx's defunct copy of host_pkru
+
+commit e4553b4976d1178c13da295cb5c7b21f55baf8f9 upstream.
+
+Remove vcpu_vmx.host_pkru, which got left behind when PKRU support was
+moved to common x86 code.
+
+No functional change intended.
+
+Fixes: 37486135d3a7b ("KVM: x86: Fix pkru save/restore when guest CR4.PKE=0, move it to x86.c")
+Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
+Message-Id: <20200617034123.25647-1-sean.j.christopherson@intel.com>
+Reviewed-by: Vitaly Kuznetsov <vkuznets@redhat.com>
+Reviewed-by: Jim Mattson <jmattson@google.com>
+Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+
+diff --git a/arch/x86/kvm/vmx/vmx.h b/arch/x86/kvm/vmx/vmx.h
+index 8a83b5edc820..639798e4a6ca 100644
+--- a/arch/x86/kvm/vmx/vmx.h
++++ b/arch/x86/kvm/vmx/vmx.h
+@@ -288,8 +288,6 @@ struct vcpu_vmx {
+ 
+ 	u64 current_tsc_ratio;
+ 
+-	u32 host_pkru;
+-
+ 	unsigned long host_debugctlmsr;
+ 
+ 	/*
+-- 
+2.24.1
+
