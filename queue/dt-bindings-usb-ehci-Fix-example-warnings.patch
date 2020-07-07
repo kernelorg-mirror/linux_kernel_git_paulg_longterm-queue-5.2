@@ -1,0 +1,39 @@
+From 5ff88144f5880f7fafcb6a8e913eadca4cb233c8 Mon Sep 17 00:00:00 2001
+From: Maxime Ripard <maxime.ripard@bootlin.com>
+Date: Wed, 3 Jul 2019 11:55:13 +0200
+Subject: [PATCH] dt-bindings: usb: ehci: Fix example warnings
+
+commit 5ff88144f5880f7fafcb6a8e913eadca4cb233c8 upstream.
+
+The example of the EHCI binding generates a bunch of warnings now that the
+examples are validated too.
+
+Most notably, phy-names isn't used at all, and the node name should be USB.
+
+Signed-off-by: Maxime Ripard <maxime.ripard@bootlin.com>
+Signed-off-by: Rob Herring <robh@kernel.org>
+
+diff --git a/Documentation/devicetree/bindings/usb/generic-ehci.yaml b/Documentation/devicetree/bindings/usb/generic-ehci.yaml
+index d3b4f6415920..059f6ef1ad4a 100644
+--- a/Documentation/devicetree/bindings/usb/generic-ehci.yaml
++++ b/Documentation/devicetree/bindings/usb/generic-ehci.yaml
+@@ -74,7 +74,7 @@ additionalProperties: false
+ 
+ examples:
+   - |
+-    ehci@e0000300 {
++    usb@e0000300 {
+         compatible = "ibm,usb-ehci-440epx", "generic-ehci";
+         interrupt-parent = <&UIC0>;
+         interrupts = <0x1a 4>;
+@@ -89,7 +89,6 @@ examples:
+         interrupts = <39>;
+         clocks = <&ahb_gates 1>;
+         phys = <&usbphy 1>;
+-        phy-names = "usb";
+     };
+ 
+ ...
+-- 
+2.7.4
+
