@@ -1,4 +1,4 @@
-From 3de5ae54712c75cf3c517a288e0a704784ec6cf5 Mon Sep 17 00:00:00 2001
+From acfb532232ffa018689e17678a33a7a640c18691 Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Wed, 16 Oct 2019 10:30:39 +0800
 Subject: [PATCH] net: phy: Fix "link partner" information disappear issue
@@ -24,6 +24,8 @@ Fixes: 88d6272acaaa ("net: phy: avoid unneeded MDIO reads in genphy_read_status"
 Signed-off-by: Yonglong Liu <liuyonglong@huawei.com>
 Reviewed-by: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.3.8-stable version.]
 
 diff --git a/drivers/net/phy/phy-c45.c b/drivers/net/phy/phy-c45.c
 index 7935593debb1..a1caeee12236 100644
@@ -39,10 +41,10 @@ index 7935593debb1..a1caeee12236 100644
  	if (val < 0)
  		return val;
 diff --git a/drivers/net/phy/phy.c b/drivers/net/phy/phy.c
-index 119e6f466056..105d389b58e7 100644
+index 3207d373a664..8487b5f47695 100644
 --- a/drivers/net/phy/phy.c
 +++ b/drivers/net/phy/phy.c
-@@ -572,9 +572,6 @@ int phy_start_aneg(struct phy_device *phydev)
+@@ -558,9 +558,6 @@ int phy_start_aneg(struct phy_device *phydev)
  	if (AUTONEG_DISABLE == phydev->autoneg)
  		phy_sanitize_settings(phydev);
  
@@ -53,12 +55,12 @@ index 119e6f466056..105d389b58e7 100644
  	if (err < 0)
  		goto out_unlock;
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 9d2bbb13293e..adb66a2fae18 100644
+index 54288b1b11df..5041a1f9698f 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -1787,7 +1787,14 @@ int genphy_read_lpa(struct phy_device *phydev)
- {
- 	int lpa, lpagb;
+@@ -1787,7 +1787,14 @@ int genphy_read_status(struct phy_device *phydev)
+ 
+ 	linkmode_zero(phydev->lp_advertising);
  
 -	if (phydev->autoneg == AUTONEG_ENABLE && phydev->autoneg_complete) {
 +	if (phydev->autoneg == AUTONEG_ENABLE) {
@@ -72,15 +74,6 @@ index 9d2bbb13293e..adb66a2fae18 100644
  		if (phydev->is_gigabit_capable) {
  			lpagb = phy_read(phydev, MII_STAT1000);
  			if (lpagb < 0)
-@@ -1815,6 +1822,8 @@ int genphy_read_lpa(struct phy_device *phydev)
- 			return lpa;
- 
- 		mii_lpa_mod_linkmode_lpa_t(phydev->lp_advertising, lpa);
-+	} else {
-+		linkmode_zero(phydev->lp_advertising);
- 	}
- 
- 	return 0;
 -- 
-2.27.0
+2.7.4
 
