@@ -1,4 +1,4 @@
-From ef3e40a7ea8dbe2abd0a345032cd7d5023b9684f Mon Sep 17 00:00:00 2001
+From ec9e38a9f1e78b248fb605874652717c580b4cf9 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 3 Jun 2020 18:24:01 +0100
 Subject: [PATCH] KVM: arm64: Save the host's PtrAuth keys in non-preemptible
@@ -22,10 +22,10 @@ Reviewed-by: Mark Rutland <mark.rutland@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 
 diff --git a/arch/arm64/include/asm/kvm_emulate.h b/arch/arm64/include/asm/kvm_emulate.h
-index a30b4eec7cb4..977843e4d5fb 100644
+index 19d690184f6a..53bc52270236 100644
 --- a/arch/arm64/include/asm/kvm_emulate.h
 +++ b/arch/arm64/include/asm/kvm_emulate.h
-@@ -112,12 +112,6 @@ static inline void vcpu_ptrauth_disable(struct kvm_vcpu *vcpu)
+@@ -97,12 +97,6 @@ static inline void vcpu_ptrauth_disable(struct kvm_vcpu *vcpu)
  	vcpu->arch.hcr_el2 &= ~(HCR_API | HCR_APK);
  }
  
@@ -38,44 +38,8 @@ index a30b4eec7cb4..977843e4d5fb 100644
  static inline unsigned long vcpu_get_vsesr(struct kvm_vcpu *vcpu)
  {
  	return vcpu->arch.vsesr_el2;
-diff --git a/arch/arm64/kvm/arm.c b/arch/arm64/kvm/arm.c
-index d6988401c22a..152049c5055d 100644
---- a/arch/arm64/kvm/arm.c
-+++ b/arch/arm64/kvm/arm.c
-@@ -337,6 +337,12 @@ void kvm_arch_vcpu_unblocking(struct kvm_vcpu *vcpu)
- 	preempt_enable();
- }
- 
-+#define __ptrauth_save_key(regs, key)						\
-+({										\
-+	regs[key ## KEYLO_EL1] = read_sysreg_s(SYS_ ## key ## KEYLO_EL1);	\
-+	regs[key ## KEYHI_EL1] = read_sysreg_s(SYS_ ## key ## KEYHI_EL1);	\
-+})
-+
- void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
- {
- 	int *last_ran;
-@@ -370,7 +376,17 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
- 	else
- 		vcpu_set_wfx_traps(vcpu);
- 
--	vcpu_ptrauth_setup_lazy(vcpu);
-+	if (vcpu_has_ptrauth(vcpu)) {
-+		struct kvm_cpu_context *ctxt = vcpu->arch.host_cpu_context;
-+
-+		__ptrauth_save_key(ctxt->sys_regs, APIA);
-+		__ptrauth_save_key(ctxt->sys_regs, APIB);
-+		__ptrauth_save_key(ctxt->sys_regs, APDA);
-+		__ptrauth_save_key(ctxt->sys_regs, APDB);
-+		__ptrauth_save_key(ctxt->sys_regs, APGA);
-+
-+		vcpu_ptrauth_disable(vcpu);
-+	}
- }
- 
- void kvm_arch_vcpu_put(struct kvm_vcpu *vcpu)
 diff --git a/arch/arm64/kvm/handle_exit.c b/arch/arm64/kvm/handle_exit.c
-index eb194696ef62..065251efa2e6 100644
+index 706cca23f0d2..1249f68a9418 100644
 --- a/arch/arm64/kvm/handle_exit.c
 +++ b/arch/arm64/kvm/handle_exit.c
 @@ -162,31 +162,16 @@ static int handle_sve(struct kvm_vcpu *vcpu, struct kvm_run *run)
@@ -112,6 +76,42 @@ index eb194696ef62..065251efa2e6 100644
  }
  
  /*
+diff --git a/virt/kvm/arm/arm.c b/virt/kvm/arm/arm.c
+index 9b778c51af1b..d9585f6a897a 100644
+--- a/virt/kvm/arm/arm.c
++++ b/virt/kvm/arm/arm.c
+@@ -356,6 +356,12 @@ int kvm_arch_vcpu_init(struct kvm_vcpu *vcpu)
+ 	return kvm_vgic_vcpu_init(vcpu);
+ }
+ 
++#define __ptrauth_save_key(regs, key)						\
++({										\
++	regs[key ## KEYLO_EL1] = read_sysreg_s(SYS_ ## key ## KEYLO_EL1);	\
++	regs[key ## KEYHI_EL1] = read_sysreg_s(SYS_ ## key ## KEYHI_EL1);	\
++})
++
+ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+ {
+ 	int *last_ran;
+@@ -388,7 +394,17 @@ void kvm_arch_vcpu_load(struct kvm_vcpu *vcpu, int cpu)
+ 	else
+ 		vcpu_set_wfe_traps(vcpu);
+ 
+-	vcpu_ptrauth_setup_lazy(vcpu);
++	if (vcpu_has_ptrauth(vcpu)) {
++		struct kvm_cpu_context *ctxt = vcpu->arch.host_cpu_context;
++
++		__ptrauth_save_key(ctxt->sys_regs, APIA);
++		__ptrauth_save_key(ctxt->sys_regs, APIB);
++		__ptrauth_save_key(ctxt->sys_regs, APDA);
++		__ptrauth_save_key(ctxt->sys_regs, APDB);
++		__ptrauth_save_key(ctxt->sys_regs, APGA);
++
++		vcpu_ptrauth_disable(vcpu);
++	}
+ }
+ 
+ void kvm_arch_vcpu_put(struct kvm_vcpu *vcpu)
 -- 
-2.27.0
+2.7.4
 
