@@ -1,4 +1,4 @@
-From 1312394023dd288946757ba5d7ee89d70709fc33 Mon Sep 17 00:00:00 2001
+From d79460e19b24d6c3820d191c6cb1d8811feff833 Mon Sep 17 00:00:00 2001
 From: Dan Murphy <dmurphy@ti.com>
 Date: Tue, 20 Aug 2019 14:53:03 -0500
 Subject: [PATCH] leds: lm3532: Fix brightness control for i2c mode
@@ -21,7 +21,7 @@ Acked-by: Pavel Machek <pavel@ucw.cz>
 Signed-off-by: Jacek Anaszewski <jacek.anaszewski@gmail.com>
 
 diff --git a/drivers/leds/leds-lm3532.c b/drivers/leds/leds-lm3532.c
-index 646100724971..8132d05f7add 100644
+index e55a64847fe2..1631cf2de3d6 100644
 --- a/drivers/leds/leds-lm3532.c
 +++ b/drivers/leds/leds-lm3532.c
 @@ -38,6 +38,9 @@
@@ -33,7 +33,7 @@ index 646100724971..8132d05f7add 100644
 +#define LM3532_REG_ZONE_TRGT_C	0x7a
  #define LM3532_REG_MAX		0x7e
  
- /* Contorl Enable */
+ /* Control Enable */
 @@ -116,6 +119,7 @@ struct lm3532_als_data {
   * @priv - Pointer the device data structure
   * @control_bank - Control bank the LED is associated to
@@ -116,7 +116,7 @@ index 646100724971..8132d05f7add 100644
  }
  
  static int lm3532_parse_als(struct lm3532_data *priv)
-@@ -634,9 +653,6 @@ static int lm3532_probe(struct i2c_client *client,
+@@ -646,9 +665,6 @@ static int lm3532_probe(struct i2c_client *client,
  		return ret;
  	}
  
@@ -127,5 +127,5 @@ index 646100724971..8132d05f7add 100644
  }
  
 -- 
-2.27.0
+2.7.4
 
