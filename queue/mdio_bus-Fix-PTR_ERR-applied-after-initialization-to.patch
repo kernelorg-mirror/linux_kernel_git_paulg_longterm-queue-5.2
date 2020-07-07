@@ -1,4 +1,4 @@
-From 1d4639567d970de087a893521f7f50a32740b595 Mon Sep 17 00:00:00 2001
+From bdf7206b1e0e439c904a1f27af034ed368a54065 Mon Sep 17 00:00:00 2001
 From: YueHaibing <yuehaibing@huawei.com>
 Date: Mon, 11 Nov 2019 15:13:47 +0800
 Subject: [PATCH] mdio_bus: Fix PTR_ERR applied after initialization to
@@ -19,13 +19,13 @@ Signed-off-by: YueHaibing <yuehaibing@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/phy/mdio_bus.c b/drivers/net/phy/mdio_bus.c
-index 2e29ab841b4d..35876562e32a 100644
+index 909b6add61a4..a19890845f62 100644
 --- a/drivers/net/phy/mdio_bus.c
 +++ b/drivers/net/phy/mdio_bus.c
-@@ -64,11 +64,12 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
+@@ -68,11 +68,12 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
  	if (mdiodev->dev.of_node)
- 		reset = devm_reset_control_get_exclusive(&mdiodev->dev,
- 							 "phy");
+ 		reset = of_reset_control_get_exclusive(mdiodev->dev.of_node,
+ 						       "phy");
 -	if (PTR_ERR(reset) == -ENOENT ||
 -	    PTR_ERR(reset) == -ENOTSUPP)
 -		reset = NULL;
@@ -41,5 +41,5 @@ index 2e29ab841b4d..35876562e32a 100644
  	mdiodev->reset_ctrl = reset;
  
 -- 
-2.27.0
+2.7.4
 
