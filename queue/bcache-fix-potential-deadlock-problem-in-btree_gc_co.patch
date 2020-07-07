@@ -1,4 +1,4 @@
-From be23e837333a914df3f24bf0b32e87b0331ab8d1 Mon Sep 17 00:00:00 2001
+From 0edc6e36e4e1801dacb47af3d4701282b2ae58fe Mon Sep 17 00:00:00 2001
 From: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Date: Mon, 15 Jun 2020 00:53:30 +0800
 Subject: [PATCH] bcache: fix potential deadlock problem in btree_gc_coalesce
@@ -51,12 +51,13 @@ Fixes: 2a285686c109816 ("bcache: btree locking rework")
 Signed-off-by: Zhiqiang Liu <liuzhiqiang26@huawei.com>
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
-index 39de94edd73a..6548a601edf0 100644
+index d307c65d90fc..b6a50e5e818e 100644
 --- a/drivers/md/bcache/btree.c
 +++ b/drivers/md/bcache/btree.c
-@@ -1389,7 +1389,7 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
+@@ -1438,7 +1438,7 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
  			if (__set_blocks(n1, n1->keys + n2->keys,
  					 block_bytes(b->c)) >
  			    btree_blocks(new_nodes[i]))
@@ -65,7 +66,7 @@ index 39de94edd73a..6548a601edf0 100644
  
  			keys = n2->keys;
  			/* Take the key of the node we're getting rid of */
-@@ -1418,7 +1418,7 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
+@@ -1467,7 +1467,7 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
  
  		if (__bch_keylist_realloc(&keylist,
  					  bkey_u64s(&new_nodes[i]->key)))
@@ -74,7 +75,7 @@ index 39de94edd73a..6548a601edf0 100644
  
  		bch_btree_node_write(new_nodes[i], &cl);
  		bch_keylist_add(&keylist, &new_nodes[i]->key);
-@@ -1464,6 +1464,10 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
+@@ -1513,6 +1513,10 @@ static int btree_gc_coalesce(struct btree *b, struct btree_op *op,
  	/* Invalidated our iterator */
  	return -EINTR;
  

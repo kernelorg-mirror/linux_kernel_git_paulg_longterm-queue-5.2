@@ -1,4 +1,4 @@
-From b9dd3f6d417258ad0beeb292a1bc74200149f15d Mon Sep 17 00:00:00 2001
+From cb9c4ef2cdebd6e556ad080d2c14555449da11d3 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Fri, 15 May 2020 17:58:03 +0200
 Subject: [PATCH] spi: bcm2835aux: Fix controller unregister order
@@ -32,12 +32,13 @@ Cc: stable@vger.kernel.org # v4.4+
 Cc: Martin Sperl <kernel@martin.sperl.org>
 Link: https://lore.kernel.org/r/32f27f4d8242e4d75f9a53f7e8f1f77483b08669.1589557526.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-bcm2835aux.c b/drivers/spi/spi-bcm2835aux.c
-index a2162ff56a12..c331efd6e86b 100644
+index 40dfb7f58efe..bc2a85ad8e89 100644
 --- a/drivers/spi/spi-bcm2835aux.c
 +++ b/drivers/spi/spi-bcm2835aux.c
-@@ -569,7 +569,7 @@ static int bcm2835aux_spi_probe(struct platform_device *pdev)
+@@ -574,7 +574,7 @@ static int bcm2835aux_spi_probe(struct platform_device *pdev)
  		goto out_clk_disable;
  	}
  
@@ -46,7 +47,7 @@ index a2162ff56a12..c331efd6e86b 100644
  	if (err) {
  		dev_err(&pdev->dev, "could not register SPI master: %d\n", err);
  		goto out_clk_disable;
-@@ -593,6 +593,8 @@ static int bcm2835aux_spi_remove(struct platform_device *pdev)
+@@ -598,6 +598,8 @@ static int bcm2835aux_spi_remove(struct platform_device *pdev)
  
  	bcm2835aux_debugfs_remove(bs);
  

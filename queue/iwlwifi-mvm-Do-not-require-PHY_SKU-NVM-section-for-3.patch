@@ -1,4 +1,4 @@
-From a9149d243f259ad8f02b1e23dfe8ba06128f15e1 Mon Sep 17 00:00:00 2001
+From e9334a3d0aef2c7c5ad0d685d726aba01f76f8d0 Mon Sep 17 00:00:00 2001
 From: Dan Moulding <dmoulding@me.com>
 Date: Tue, 28 Jan 2020 02:31:07 -0700
 Subject: [PATCH] iwlwifi: mvm: Do not require PHY_SKU NVM section for 3168
@@ -20,12 +20,13 @@ check so that it's only mandatory for IWL_NVM_EXT.
 Fixes: b3f20e098293 ("iwlwifi: mvm: fix NVM check for 3168 devices")
 Signed-off-by: Dan Moulding <dmoulding@me.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/nvm.c b/drivers/net/wireless/intel/iwlwifi/mvm/nvm.c
-index 70b29bf16bb9..60296a754af2 100644
+index 32a15a2122d7..14dabf418b4f 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/nvm.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/nvm.c
-@@ -308,7 +308,8 @@ iwl_parse_nvm_sections(struct iwl_mvm *mvm)
+@@ -309,7 +309,8 @@ iwl_parse_nvm_sections(struct iwl_mvm *mvm)
  		}
  
  		/* PHY_SKU section is mandatory in B0 */
@@ -36,5 +37,5 @@ index 70b29bf16bb9..60296a754af2 100644
  				"Can't parse phy_sku in B0, empty sections\n");
  			return NULL;
 -- 
-2.24.1
+2.27.0
 

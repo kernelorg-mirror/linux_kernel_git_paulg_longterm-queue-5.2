@@ -1,4 +1,4 @@
-From ebfa440ce38b7e2e04c3124aa89c8a9f4094cf21 Mon Sep 17 00:00:00 2001
+From afb412451f3f4161883c03a7850410a00e8fcb2b Mon Sep 17 00:00:00 2001
 From: Alex Williamson <alex.williamson@redhat.com>
 Date: Thu, 25 Jun 2020 11:04:23 -0600
 Subject: [PATCH] vfio/pci: Fix SR-IOV VF handling with MMIO blocking
@@ -17,9 +17,10 @@ where the same access could trigger hardware faults.
 
 Fixes: abafbc551fdd ("vfio-pci: Invalidate mmaps and block MMIO access on disabled memory")
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vfio/pci/vfio_pci_config.c b/drivers/vfio/pci/vfio_pci_config.c
-index 8746c943247a..d98843feddce 100644
+index 7a5d948cf424..6f2ed28e67c9 100644
 --- a/drivers/vfio/pci/vfio_pci_config.c
 +++ b/drivers/vfio/pci/vfio_pci_config.c
 @@ -398,9 +398,15 @@ static inline void p_setd(struct perm_bits *p, int off, u32 virt, u32 write)
@@ -39,7 +40,7 @@ index 8746c943247a..d98843feddce 100644
  }
  
  /*
-@@ -1728,6 +1734,15 @@ int vfio_config_init(struct vfio_pci_device *vdev)
+@@ -1721,6 +1727,15 @@ int vfio_config_init(struct vfio_pci_device *vdev)
  				 vconfig[PCI_INTERRUPT_PIN]);
  
  		vconfig[PCI_INTERRUPT_PIN] = 0; /* Gratuitous for good VFs */
@@ -56,5 +57,5 @@ index 8746c943247a..d98843feddce 100644
  
  	if (!IS_ENABLED(CONFIG_VFIO_PCI_INTX) || vdev->nointx)
 -- 
-2.24.1
+2.27.0
 

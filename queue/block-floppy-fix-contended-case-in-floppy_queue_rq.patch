@@ -1,4 +1,4 @@
-From 263c61581a38d0a5ad1f5f4a9143b27d68caeffd Mon Sep 17 00:00:00 2001
+From 6fe7dcf21ca411278dbccbbedd6ed65c9b8259f0 Mon Sep 17 00:00:00 2001
 From: Jiri Kosina <jkosina@suse.cz>
 Date: Tue, 26 May 2020 11:49:18 +0200
 Subject: [PATCH] block/floppy: fix contended case in floppy_queue_rq()
@@ -34,12 +34,13 @@ Cc: stable@vger.kernel.org
 Tested-by: Libor Pechacek <lpechacek@suse.cz>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/floppy.c b/drivers/block/floppy.c
-index 064c1acb9f00..3e9db22db2a8 100644
+index 3cd4af25f5b3..580b5391705c 100644
 --- a/drivers/block/floppy.c
 +++ b/drivers/block/floppy.c
-@@ -2950,17 +2950,17 @@ static blk_status_t floppy_queue_rq(struct blk_mq_hw_ctx *hctx,
+@@ -2902,17 +2902,17 @@ static blk_status_t floppy_queue_rq(struct blk_mq_hw_ctx *hctx,
  		 (unsigned long long) current_req->cmd_flags))
  		return BLK_STS_IOERR;
  

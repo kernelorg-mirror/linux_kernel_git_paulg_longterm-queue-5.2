@@ -1,4 +1,4 @@
-From 42ea9f1b5c625fad225d4ac96a7e757dd4199d9c Mon Sep 17 00:00:00 2001
+From aa11d843392204205b26e6e47fea3ab67eaa7ecf Mon Sep 17 00:00:00 2001
 From: Shay Drory <shayd@mellanox.com>
 Date: Wed, 6 May 2020 15:59:48 +0300
 Subject: [PATCH] net/mlx5: drain health workqueue in case of driver load error
@@ -81,12 +81,13 @@ Fixes: 52c368dc3da7 ("net/mlx5: Move health and page alloc init to mdev_init")
 Signed-off-by: Shay Drory <shayd@mellanox.com>
 Reviewed-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/main.c b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-index df46b1fce3a7..18d6c3752abe 100644
+index a19e56dd51c1..480669878856 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/main.c
-@@ -785,6 +785,11 @@ static int mlx5_pci_init(struct mlx5_core_dev *dev, struct pci_dev *pdev,
+@@ -773,6 +773,11 @@ static int mlx5_pci_init(struct mlx5_core_dev *dev, struct pci_dev *pdev,
  
  static void mlx5_pci_close(struct mlx5_core_dev *dev)
  {

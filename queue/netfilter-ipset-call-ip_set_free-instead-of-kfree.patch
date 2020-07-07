@@ -1,4 +1,4 @@
-From c4e8fa9074ad94f80e5c0dcaa16b313e50e958c5 Mon Sep 17 00:00:00 2001
+From 90b2cf25b6cff5db35927dc6c29e00169690eec0 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 29 Jun 2020 17:04:17 -0700
 Subject: [PATCH] netfilter: ipset: call ip_set_free() instead of kfree()
@@ -58,12 +58,13 @@ Fixes: 03c8b234e61a ("netfilter: ipset: Generalize extensions support")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipset/ip_set_bitmap_ip.c b/net/netfilter/ipset/ip_set_bitmap_ip.c
-index 486959f70cf3..a8ce04a4bb72 100644
+index 6131a38eba41..79d1a8e554dc 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_ip.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_ip.c
-@@ -326,7 +326,7 @@ bitmap_ip_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -314,7 +314,7 @@ bitmap_ip_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  	set->variant = &bitmap_ip;
  	if (!init_map_ip(set, map, first_ip, last_ip,
  			 elements, hosts, netmask)) {
@@ -73,10 +74,10 @@ index 486959f70cf3..a8ce04a4bb72 100644
  	}
  	if (tb[IPSET_ATTR_TIMEOUT]) {
 diff --git a/net/netfilter/ipset/ip_set_bitmap_ipmac.c b/net/netfilter/ipset/ip_set_bitmap_ipmac.c
-index 2310a316e0af..2c625e0f49ec 100644
+index 06d0fd4c9766..0aac330ef78b 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_ipmac.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_ipmac.c
-@@ -363,7 +363,7 @@ bitmap_ipmac_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -364,7 +364,7 @@ bitmap_ipmac_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  	map->memsize = BITS_TO_LONGS(elements) * sizeof(unsigned long);
  	set->variant = &bitmap_ipmac;
  	if (!init_map_ipmac(set, map, first_ip, last_ip, elements)) {
@@ -86,10 +87,10 @@ index 2310a316e0af..2c625e0f49ec 100644
  	}
  	if (tb[IPSET_ATTR_TIMEOUT]) {
 diff --git a/net/netfilter/ipset/ip_set_bitmap_port.c b/net/netfilter/ipset/ip_set_bitmap_port.c
-index e56ced66f202..7138e080def4 100644
+index 812ef41ff21a..044310ccf0a4 100644
 --- a/net/netfilter/ipset/ip_set_bitmap_port.c
 +++ b/net/netfilter/ipset/ip_set_bitmap_port.c
-@@ -274,7 +274,7 @@ bitmap_port_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
+@@ -248,7 +248,7 @@ bitmap_port_create(struct net *net, struct ip_set *set, struct nlattr *tb[],
  	map->memsize = BITS_TO_LONGS(elements) * sizeof(unsigned long);
  	set->variant = &bitmap_port;
  	if (!init_map_port(set, map, first_port, last_port)) {
@@ -99,10 +100,10 @@ index e56ced66f202..7138e080def4 100644
  	}
  	if (tb[IPSET_ATTR_TIMEOUT]) {
 diff --git a/net/netfilter/ipset/ip_set_hash_gen.h b/net/netfilter/ipset/ip_set_hash_gen.h
-index 1ee43752d6d3..521e970be402 100644
+index c6f8a0ee4e3b..f970ff99f61b 100644
 --- a/net/netfilter/ipset/ip_set_hash_gen.h
 +++ b/net/netfilter/ipset/ip_set_hash_gen.h
-@@ -682,7 +682,7 @@ mtype_resize(struct ip_set *set, bool retried)
+@@ -683,7 +683,7 @@ mtype_resize(struct ip_set *set, bool retried)
  	}
  	t->hregion = ip_set_alloc(ahash_sizeof_regions(htable_bits));
  	if (!t->hregion) {
@@ -111,7 +112,7 @@ index 1ee43752d6d3..521e970be402 100644
  		ret = -ENOMEM;
  		goto out;
  	}
-@@ -1533,7 +1533,7 @@ IPSET_TOKEN(HTYPE, _create)(struct net *net, struct ip_set *set,
+@@ -1534,7 +1534,7 @@ IPSET_TOKEN(HTYPE, _create)(struct net *net, struct ip_set *set,
  	}
  	t->hregion = ip_set_alloc(ahash_sizeof_regions(hbits));
  	if (!t->hregion) {
@@ -121,5 +122,5 @@ index 1ee43752d6d3..521e970be402 100644
  		return -ENOMEM;
  	}
 -- 
-2.24.1
+2.27.0
 

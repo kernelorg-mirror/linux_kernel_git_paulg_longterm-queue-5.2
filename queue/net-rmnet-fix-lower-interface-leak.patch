@@ -1,4 +1,4 @@
-From 2a762e9e8cd1cf1242e4269a2244666ed02eecd1 Mon Sep 17 00:00:00 2001
+From ccf6e44dde934e0533ef7e5fcedd1d4edb660ded Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Thu, 2 Jul 2020 17:08:18 +0000
 Subject: [PATCH] net: rmnet: fix lower interface leak
@@ -64,9 +64,10 @@ Splat looks like:
 Fixes: 037f9cdf72fb ("net: rmnet: use upper/lower device infrastructure")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
-index 40efe60eff8d..2c8c252b7b97 100644
+index 8802d17b960a..497aaad10a06 100644
 --- a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 +++ b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 @@ -47,15 +47,23 @@ static int rmnet_unregister_real_device(struct net_device *real_dev)
@@ -126,5 +127,5 @@ index 40efe60eff8d..2c8c252b7b97 100644
  		return -EBUSY;
  
 -- 
-2.24.1
+2.27.0
 

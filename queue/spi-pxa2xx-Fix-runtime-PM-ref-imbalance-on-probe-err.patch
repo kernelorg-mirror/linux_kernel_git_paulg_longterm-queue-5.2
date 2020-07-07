@@ -1,4 +1,4 @@
-From 65e318e17358a3fd4fcb5a69d89b14016dee2f06 Mon Sep 17 00:00:00 2001
+From 9b37ebd1a069f0529b7c083438f4a9813d242da1 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Mon, 25 May 2020 14:25:03 +0200
 Subject: [PATCH] spi: pxa2xx: Fix runtime PM ref imbalance on probe error
@@ -21,12 +21,13 @@ Cc: stable@vger.kernel.org # v4.17+
 Cc: Jarkko Nikula <jarkko.nikula@linux.intel.com>
 Link: https://lore.kernel.org/r/58b2ac6942ca1f91aaeeafe512144bc5343e1d84.1590408496.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index f456ce18f79e..f6e87344a36c 100644
+index eb581162bfc3..842b6e8519ad 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -1893,7 +1893,6 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
+@@ -1875,7 +1875,6 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
  	return status;
  
  out_error_pm_runtime_enabled:

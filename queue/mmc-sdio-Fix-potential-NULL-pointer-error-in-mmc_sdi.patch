@@ -1,4 +1,4 @@
-From f04086c225da11ad16d7f9a2fbca6483ab16dded Mon Sep 17 00:00:00 2001
+From 912ebb0d7b111b7230bc74caaa5e4a209f18b33c Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Thu, 30 Apr 2020 11:16:37 +0200
 Subject: [PATCH] mmc: sdio: Fix potential NULL pointer error in
@@ -18,12 +18,13 @@ Fixes: 5fc3d80ef496 ("mmc: sdio: don't use rocr to check if the card could suppo
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 Link: https://lore.kernel.org/r/20200430091640.455-2-ulf.hansson@linaro.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/core/sdio.c b/drivers/mmc/core/sdio.c
-index ebb387aa5158..d35679e6e6aa 100644
+index 712a7742765e..8d93b668e897 100644
 --- a/drivers/mmc/core/sdio.c
 +++ b/drivers/mmc/core/sdio.c
-@@ -718,9 +718,8 @@ static int mmc_sdio_init_card(struct mmc_host *host, u32 ocr,
+@@ -720,9 +720,8 @@ static int mmc_sdio_init_card(struct mmc_host *host, u32 ocr,
  			/* Retry init sequence, but without R4_18V_PRESENT. */
  			retries = 0;
  			goto try_again;

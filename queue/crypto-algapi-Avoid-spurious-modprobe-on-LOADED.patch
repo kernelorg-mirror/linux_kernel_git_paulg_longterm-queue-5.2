@@ -1,4 +1,4 @@
-From beeb460cd12ac9b91640b484b6a52dcba9d9fc8f Mon Sep 17 00:00:00 2001
+From 920884df5ff222295d5d0636fc5e49f9a52f1db5 Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Mon, 6 Apr 2020 23:02:40 -0700
 Subject: [PATCH] crypto: algapi - Avoid spurious modprobe on LOADED
@@ -23,12 +23,13 @@ Cc: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reviewed-by: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/algapi.c b/crypto/algapi.c
-index 69605e21af92..849254d7e627 100644
+index 4f799ece1533..9baf5791af8d 100644
 --- a/crypto/algapi.c
 +++ b/crypto/algapi.c
-@@ -403,7 +403,7 @@ static void crypto_wait_for_test(struct crypto_larval *larval)
+@@ -390,7 +390,7 @@ static void crypto_wait_for_test(struct crypto_larval *larval)
  	err = wait_for_completion_killable(&larval->completion);
  	WARN_ON(err);
  	if (!err)

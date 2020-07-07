@@ -1,4 +1,4 @@
-From b33b556ce59b5239a7b73c495209f90ec990e60c Mon Sep 17 00:00:00 2001
+From ba095f409c79f16b4392ca23d8694053e5a4e73d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Christian=20K=C3=B6nig?= <christian.koenig@amd.com>
 Date: Mon, 22 Jul 2019 14:56:25 +0200
 Subject: [PATCH] drm/syncobj: fix leaking dma_fence in drm_syncobj_query_ioctl
@@ -16,12 +16,13 @@ Signed-off-by: Christian König <christian.koenig@amd.com>
 Reviewed-by: Lionel Landwerlin <lionel.g.landwerlin@intel.com>
 Fixes: 27b575a9aa2f ("drm/syncobj: add timeline payload query ioctl v6")
 Link: https://patchwork.freedesktop.org/patch/319123/
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_syncobj.c b/drivers/gpu/drm/drm_syncobj.c
-index 75cb4bb7619e..1438dcb3ebb1 100644
+index 3d400905100b..cecff2e447b1 100644
 --- a/drivers/gpu/drm/drm_syncobj.c
 +++ b/drivers/gpu/drm/drm_syncobj.c
-@@ -1298,14 +1298,14 @@ int drm_syncobj_query_ioctl(struct drm_device *dev, void *data,
+@@ -1292,14 +1292,14 @@ int drm_syncobj_query_ioctl(struct drm_device *dev, void *data,
  			struct dma_fence *iter, *last_signaled = NULL;
  
  			dma_fence_chain_for_each(iter, fence) {

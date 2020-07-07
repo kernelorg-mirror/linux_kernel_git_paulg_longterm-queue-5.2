@@ -1,4 +1,4 @@
-From abeaa85054ff8cfe8b99aafc5c70ea067e5d0908 Mon Sep 17 00:00:00 2001
+From 07c6673a2ac749f3c3319470aa262073ebcc2f72 Mon Sep 17 00:00:00 2001
 From: Qiujun Huang <hqjagain@gmail.com>
 Date: Sat, 4 Apr 2020 12:18:35 +0800
 Subject: [PATCH] ath9k: Fix use-after-free Read in ath9k_wmi_ctrl_rx
@@ -33,6 +33,7 @@ Reported-and-tested-by: syzbot+5d338854440137ea0fef@syzkaller.appspotmail.com
 Signed-off-by: Qiujun Huang <hqjagain@gmail.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200404041838.10426-3-hqjagain@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath9k/hif_usb.c b/drivers/net/wireless/ath/ath9k/hif_usb.c
 index dd0c32379375..f227e19087ff 100644
@@ -70,10 +71,10 @@ index 7846916aa01d..a94e7e1c86e9 100644
  
  #endif /* HTC_USB_H */
 diff --git a/drivers/net/wireless/ath/ath9k/htc_drv_init.c b/drivers/net/wireless/ath/ath9k/htc_drv_init.c
-index d961095ab01f..40a065028ebe 100644
+index 214c68269a69..27d9fe6799f5 100644
 --- a/drivers/net/wireless/ath/ath9k/htc_drv_init.c
 +++ b/drivers/net/wireless/ath/ath9k/htc_drv_init.c
-@@ -931,8 +931,9 @@ static int ath9k_init_device(struct ath9k_htc_priv *priv,
+@@ -933,8 +933,9 @@ static int ath9k_init_device(struct ath9k_htc_priv *priv,
  int ath9k_htc_probe_device(struct htc_target *htc_handle, struct device *dev,
  			   u16 devid, char *product, u32 drv_info)
  {
@@ -84,7 +85,7 @@ index d961095ab01f..40a065028ebe 100644
  	int ret;
  
  	hw = ieee80211_alloc_hw(sizeof(struct ath9k_htc_priv), &ath9k_htc_ops);
-@@ -967,7 +968,10 @@ int ath9k_htc_probe_device(struct htc_target *htc_handle, struct device *dev,
+@@ -969,7 +970,10 @@ int ath9k_htc_probe_device(struct htc_target *htc_handle, struct device *dev,
  	return 0;
  
  err_init:
@@ -96,7 +97,7 @@ index d961095ab01f..40a065028ebe 100644
  err_free:
  	ieee80211_free_hw(hw);
  	return ret;
-@@ -982,7 +986,7 @@ void ath9k_htc_disconnect_device(struct htc_target *htc_handle, bool hotunplug)
+@@ -984,7 +988,7 @@ void ath9k_htc_disconnect_device(struct htc_target *htc_handle, bool hotunplug)
  			htc_handle->drv_priv->ah->ah_flags |= AH_UNPLUGGED;
  
  		ath9k_deinit_device(htc_handle->drv_priv);

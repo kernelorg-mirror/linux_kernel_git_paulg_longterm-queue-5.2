@@ -1,4 +1,4 @@
-From 951e2736f4b11b58dc44d41964fa17c3527d882a Mon Sep 17 00:00:00 2001
+From 50f58db5d46c41b2539828d8a3cc73af42611d74 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Mon, 8 Jun 2020 18:50:39 +0200
 Subject: [PATCH] ALSA: pcm: disallow linking stream to itself
@@ -17,12 +17,13 @@ Fixes: 0888c321de70 ("pcm_native: switch to fdget()/fdput()")
 Signed-off-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Link: https://lore.kernel.org/r/89c4a2487609a0ed6af3ecf01cc972bdc59a7a2d.1591634956.git.mirq-linux@rere.qmqm.pl
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/core/pcm_native.c b/sound/core/pcm_native.c
-index c08732998a42..eeab8850ed76 100644
+index 84ff52fe8ea0..cca448f62e29 100644
 --- a/sound/core/pcm_native.c
 +++ b/sound/core/pcm_native.c
-@@ -2176,6 +2176,12 @@ static int snd_pcm_link(struct snd_pcm_substream *substream, int fd)
+@@ -1994,6 +1994,12 @@ static int snd_pcm_link(struct snd_pcm_substream *substream, int fd)
  	}
  	pcm_file = f.file->private_data;
  	substream1 = pcm_file->substream;

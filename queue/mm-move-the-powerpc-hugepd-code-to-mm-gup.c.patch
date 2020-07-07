@@ -1,4 +1,4 @@
-From cbd34da7dc9afd521e0bea5e7d12701f4a9da7c7 Mon Sep 17 00:00:00 2001
+From 4c1634e8ac5f98b8ebbe93a533cd635694dbb6b2 Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Thu, 11 Jul 2019 20:57:28 -0700
 Subject: [PATCH] mm: move the powerpc hugepd code to mm/gup.c
@@ -25,12 +25,13 @@ Cc: Rich Felker <dalias@libc.org>
 Cc: Yoshinori Sato <ysato@users.sourceforge.jp>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 959866c156de..24a41f919309 100644
+index 17e828cd90ab..ef2d088f86b7 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -125,6 +125,7 @@ config PPC
+@@ -126,6 +126,7 @@ config PPC
  	select ARCH_HAS_FORTIFY_SOURCE
  	select ARCH_HAS_GCOV_PROFILE_ALL
  	select ARCH_HAS_KCOV
@@ -39,10 +40,10 @@ index 959866c156de..24a41f919309 100644
  	select ARCH_HAS_PHYS_TO_DMA
  	select ARCH_HAS_PMEM_API                if PPC64
 diff --git a/arch/powerpc/mm/hugetlbpage.c b/arch/powerpc/mm/hugetlbpage.c
-index b5d92dc32844..51716c11d0fb 100644
+index 854bd7a967c1..e8157325e089 100644
 --- a/arch/powerpc/mm/hugetlbpage.c
 +++ b/arch/powerpc/mm/hugetlbpage.c
-@@ -511,13 +511,6 @@ struct page *follow_huge_pd(struct vm_area_struct *vma,
+@@ -530,13 +530,6 @@ struct page *follow_huge_pd(struct vm_area_struct *vma,
  	return page;
  }
  
@@ -56,7 +57,7 @@ index b5d92dc32844..51716c11d0fb 100644
  #ifdef CONFIG_PPC_MM_SLICES
  unsigned long hugetlb_get_unmapped_area(struct file *file, unsigned long addr,
  					unsigned long len, unsigned long pgoff,
-@@ -665,68 +658,3 @@ void flush_dcache_icache_hugepage(struct page *page)
+@@ -691,68 +684,3 @@ void flush_dcache_icache_hugepage(struct page *page)
  		}
  	}
  }
@@ -126,7 +127,7 @@ index b5d92dc32844..51716c11d0fb 100644
 -	return 1;
 -}
 diff --git a/include/linux/hugetlb.h b/include/linux/hugetlb.h
-index f895a79c6f5c..edfca4278319 100644
+index aa0553357534..9f585513afa6 100644
 --- a/include/linux/hugetlb.h
 +++ b/include/linux/hugetlb.h
 @@ -16,29 +16,11 @@ struct user_struct;
@@ -160,10 +161,10 @@ index f895a79c6f5c..edfca4278319 100644
  
  #include <linux/mempolicy.h>
 diff --git a/mm/Kconfig b/mm/Kconfig
-index 48840b28482b..0b4352557dd5 100644
+index f0c76ba47695..fcde50b13640 100644
 --- a/mm/Kconfig
 +++ b/mm/Kconfig
-@@ -769,4 +769,14 @@ config GUP_GET_PTE_LOW_HIGH
+@@ -765,4 +765,14 @@ config GUP_BENCHMARK
  config ARCH_HAS_PTE_SPECIAL
  	bool
  
@@ -179,10 +180,10 @@ index 48840b28482b..0b4352557dd5 100644
 +
  endmenu
 diff --git a/mm/gup.c b/mm/gup.c
-index 9d68cef2fa90..2f8bf7a71c74 100644
+index d2c14fc4b5d4..426c58eebb13 100644
 --- a/mm/gup.c
 +++ b/mm/gup.c
-@@ -1966,6 +1966,88 @@ static int __gup_device_huge_pud(pud_t pud, pud_t *pudp, unsigned long addr,
+@@ -1881,6 +1881,88 @@ static int __gup_device_huge_pud(pud_t pud, pud_t *pudp, unsigned long addr,
  }
  #endif
  
@@ -272,5 +273,5 @@ index 9d68cef2fa90..2f8bf7a71c74 100644
  		unsigned long end, unsigned int flags, struct page **pages, int *nr)
  {
 -- 
-2.7.4
+2.27.0
 

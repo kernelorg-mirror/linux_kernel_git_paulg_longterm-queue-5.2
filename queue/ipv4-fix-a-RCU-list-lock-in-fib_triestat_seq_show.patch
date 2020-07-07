@@ -1,4 +1,4 @@
-From fbe4e0c1b298b4665ee6915266c9d6c5b934ef4a Mon Sep 17 00:00:00 2001
+From 31015932b2e0f92626da1a9d94e9e300061c6938 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Wed, 25 Mar 2020 18:01:00 -0400
 Subject: [PATCH] ipv4: fix a RCU-list lock in fib_triestat_seq_show
@@ -34,12 +34,13 @@ number of items  may prevent scheduling for a long time.
 Signed-off-by: Qian Cai <cai@lca.pw>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_trie.c b/net/ipv4/fib_trie.c
-index ff0c24371e33..3be0affbabd3 100644
+index e6261756057f..77da7df84494 100644
 --- a/net/ipv4/fib_trie.c
 +++ b/net/ipv4/fib_trie.c
-@@ -2577,6 +2577,7 @@ static int fib_triestat_seq_show(struct seq_file *seq, void *v)
+@@ -2347,6 +2347,7 @@ static int fib_triestat_seq_show(struct seq_file *seq, void *v)
  		   " %zd bytes, size of tnode: %zd bytes.\n",
  		   LEAF_SIZE, TNODE_SIZE(0));
  
@@ -47,7 +48,7 @@ index ff0c24371e33..3be0affbabd3 100644
  	for (h = 0; h < FIB_TABLE_HASHSZ; h++) {
  		struct hlist_head *head = &net->ipv4.fib_table_hash[h];
  		struct fib_table *tb;
-@@ -2596,7 +2597,9 @@ static int fib_triestat_seq_show(struct seq_file *seq, void *v)
+@@ -2366,7 +2367,9 @@ static int fib_triestat_seq_show(struct seq_file *seq, void *v)
  			trie_show_usage(seq, t->stats);
  #endif
  		}

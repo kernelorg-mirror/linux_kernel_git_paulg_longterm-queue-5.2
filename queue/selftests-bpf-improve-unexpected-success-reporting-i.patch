@@ -1,4 +1,4 @@
-From 416c572821841bef2cbb6346fb559901efff4ff3 Mon Sep 17 00:00:00 2001
+From 09eefee9ce778ba78e4caa66a5935eef93d21e52 Mon Sep 17 00:00:00 2001
 From: Ilya Leoshkevich <iii@linux.ibm.com>
 Date: Fri, 30 Aug 2019 13:07:31 +0200
 Subject: [PATCH] selftests/bpf: improve unexpected success reporting in
@@ -14,12 +14,13 @@ out errno before calling sysctl() and replace the message with
 Fixes: 1f5fa9ab6e2e ("selftests/bpf: Test BPF_CGROUP_SYSCTL")
 Signed-off-by: Ilya Leoshkevich <iii@linux.ibm.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/bpf/test_sysctl.c b/tools/testing/selftests/bpf/test_sysctl.c
-index 908f327839d5..106644f7e73e 100644
+index 6290da6aaaca..38a4e152b384 100644
 --- a/tools/testing/selftests/bpf/test_sysctl.c
 +++ b/tools/testing/selftests/bpf/test_sysctl.c
-@@ -1499,6 +1499,7 @@ static int run_test_case(int cgfd, struct sysctl_test *test)
+@@ -1505,6 +1505,7 @@ static int run_test_case(int cgfd, struct sysctl_test *test)
  			goto err;
  	}
  
@@ -27,7 +28,7 @@ index 908f327839d5..106644f7e73e 100644
  	if (access_sysctl(sysctl_path, test) == -1) {
  		if (test->result == OP_EPERM && errno == EPERM)
  			goto out;
-@@ -1507,7 +1508,7 @@ static int run_test_case(int cgfd, struct sysctl_test *test)
+@@ -1513,7 +1514,7 @@ static int run_test_case(int cgfd, struct sysctl_test *test)
  	}
  
  	if (test->result != SUCCESS) {

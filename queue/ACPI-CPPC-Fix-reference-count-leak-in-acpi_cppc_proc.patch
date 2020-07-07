@@ -1,4 +1,4 @@
-From 4d8be4bc94f74bb7d096e1c2e44457b530d5a170 Mon Sep 17 00:00:00 2001
+From 385337ab409e3c5f5452c6e8eee242890decfa68 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Wed, 27 May 2020 17:35:51 -0500
 Subject: [PATCH] ACPI: CPPC: Fix reference count leak in
@@ -15,12 +15,13 @@ Fixes: 158c998ea44b ("ACPI / CPPC: add sysfs support to compute delivered perfor
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Cc: 4.10+ <stable@vger.kernel.org> # 4.10+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/cppc_acpi.c b/drivers/acpi/cppc_acpi.c
-index f8184004294a..7a99b19bb893 100644
+index a1a858ad4d18..f9b1a2abdbe2 100644
 --- a/drivers/acpi/cppc_acpi.c
 +++ b/drivers/acpi/cppc_acpi.c
-@@ -846,6 +846,7 @@ int acpi_cppc_processor_probe(struct acpi_processor *pr)
+@@ -865,6 +865,7 @@ int acpi_cppc_processor_probe(struct acpi_processor *pr)
  			"acpi_cppc");
  	if (ret) {
  		per_cpu(cpc_desc_ptr, pr->id) = NULL;

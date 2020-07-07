@@ -1,4 +1,4 @@
-From ec52c7134b1fcef0edfc56d55072fd4f261ef198 Mon Sep 17 00:00:00 2001
+From 2a5667ca8996f54a27dd830f05dabc2c1c07b097 Mon Sep 17 00:00:00 2001
 From: Julien Grall <julien.grall@arm.com>
 Date: Mon, 14 Oct 2019 11:21:13 +0100
 Subject: [PATCH] arm64: cpufeature: Treat ID_AA64ZFR0_EL1 as RAZ when SVE is
@@ -22,12 +22,13 @@ Reviewed-by: Mark Rutland <mark.rutland@arm.com>
 Reviewed-by: Dave Martin <dave.martin@arm.com>
 Fixes: 06a916feca2b ("arm64: Expose SVE2 features for userspace")
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/cpufeature.c b/arch/arm64/kernel/cpufeature.c
-index cabebf1a7976..80f459ad0190 100644
+index 0a3e9c6b9d3c..7bbea1b179f8 100644
 --- a/arch/arm64/kernel/cpufeature.c
 +++ b/arch/arm64/kernel/cpufeature.c
-@@ -176,11 +176,16 @@ static const struct arm64_ftr_bits ftr_id_aa64pfr1[] = {
+@@ -173,11 +173,16 @@ static const struct arm64_ftr_bits ftr_id_aa64pfr1[] = {
  };
  
  static const struct arm64_ftr_bits ftr_id_aa64zfr0[] = {

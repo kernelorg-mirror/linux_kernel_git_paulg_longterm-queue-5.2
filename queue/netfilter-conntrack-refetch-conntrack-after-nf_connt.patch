@@ -1,4 +1,4 @@
-From d005fbb855d3b5660d62ee5a6bd2d99c13ff8cf3 Mon Sep 17 00:00:00 2001
+From 803662241ef35cd049118b327fa5ff07dcafe4f1 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Wed, 1 Jul 2020 13:17:40 +0200
 Subject: [PATCH] netfilter: conntrack: refetch conntrack after
@@ -31,12 +31,13 @@ attached to the skbuff. Otherwise, this triggers UAF.
 Closes: https://bugzilla.netfilter.org/show_bug.cgi?id=1436
 Fixes: ee04805ff54a ("netfilter: conntrack: make conntrack userspace helpers work again")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index 79cd9dde457b..f33d72c5b06e 100644
+index 25a00dbeaf55..63618729d84d 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
-@@ -2158,6 +2158,8 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
+@@ -2014,6 +2014,8 @@ static int nf_conntrack_update(struct net *net, struct sk_buff *skb)
  		err = __nf_conntrack_update(net, skb, ct, ctinfo);
  		if (err < 0)
  			return err;
@@ -46,5 +47,5 @@ index 79cd9dde457b..f33d72c5b06e 100644
  
  	return nf_confirm_cthelper(skb, ct, ctinfo);
 -- 
-2.24.1
+2.27.0
 

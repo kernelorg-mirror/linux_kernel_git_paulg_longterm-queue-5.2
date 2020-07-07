@@ -1,4 +1,4 @@
-From 32e5b57232c0411e7dea96625c415510430ac079 Mon Sep 17 00:00:00 2001
+From 9d9b3ae718392574d2f293d76e51310159da9320 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Mon, 25 May 2020 14:25:02 +0200
 Subject: [PATCH] spi: pxa2xx: Fix controller unregister order
@@ -42,12 +42,13 @@ Cc: Tsuchiya Yuto <kitakar@gmail.com>
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=206403#c1
 Link: https://lore.kernel.org/r/834c446b1cf3284d2660f1bee1ebe3e737cd02a9.1590408496.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index 73d2a65d0b6e..f456ce18f79e 100644
+index 4f23ccbe1e1b..eb581162bfc3 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -1884,7 +1884,7 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
+@@ -1866,7 +1866,7 @@ static int pxa2xx_spi_probe(struct platform_device *pdev)
  
  	/* Register with the SPI framework */
  	platform_set_drvdata(pdev, drv_data);
@@ -56,7 +57,7 @@ index 73d2a65d0b6e..f456ce18f79e 100644
  	if (status != 0) {
  		dev_err(&pdev->dev, "problem registering spi controller\n");
  		goto out_error_pm_runtime_enabled;
-@@ -1916,6 +1916,8 @@ static int pxa2xx_spi_remove(struct platform_device *pdev)
+@@ -1902,6 +1902,8 @@ static int pxa2xx_spi_remove(struct platform_device *pdev)
  
  	pm_runtime_get_sync(&pdev->dev);
  

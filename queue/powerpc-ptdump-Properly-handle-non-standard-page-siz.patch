@@ -1,4 +1,4 @@
-From b00ff6d8c1c3898b0f768cbb38ef722d25bd2f39 Mon Sep 17 00:00:00 2001
+From 50cce7284c64901e34ad982f6422aae1ebd55ec7 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@csgroup.eu>
 Date: Tue, 19 May 2020 05:48:54 +0000
 Subject: [PATCH] powerpc/ptdump: Properly handle non standard page size
@@ -13,12 +13,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Christophe Leroy <christophe.leroy@csgroup.eu>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/a53b2a0ffd042a8d85464bf90d55bc5b970e00a1.1589866984.git.christophe.leroy@csgroup.eu
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/ptdump/ptdump.c b/arch/powerpc/mm/ptdump/ptdump.c
-index 1f97668853e3..98d82dcf6f0b 100644
+index 49cee97c0207..485363358395 100644
 --- a/arch/powerpc/mm/ptdump/ptdump.c
 +++ b/arch/powerpc/mm/ptdump/ptdump.c
-@@ -60,6 +60,7 @@ struct pg_state {
+@@ -62,6 +62,7 @@ struct pg_state {
  	unsigned long start_address;
  	unsigned long start_pa;
  	unsigned long last_pa;
@@ -26,7 +27,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  	unsigned int level;
  	u64 current_flags;
  	bool check_wx;
-@@ -168,9 +169,9 @@ static void dump_addr(struct pg_state *st, unsigned long addr)
+@@ -163,9 +164,9 @@ static void dump_addr(struct pg_state *st, unsigned long addr)
  #endif
  
  	pt_dump_seq_printf(st->seq, REG "-" REG " ", st->start_address, addr - 1);
@@ -38,7 +39,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  	} else {
  		pt_dump_seq_printf(st->seq, " " REG " ", st->start_pa);
  		delta = (addr - st->start_address) >> 10;
-@@ -195,7 +196,7 @@ static void note_prot_wx(struct pg_state *st, unsigned long addr)
+@@ -196,7 +197,7 @@ static void note_prot_wx(struct pg_state *st, unsigned long addr)
  }
  
  static void note_page(struct pg_state *st, unsigned long addr,
@@ -47,7 +48,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  {
  	u64 flag = val & pg_level[level].mask;
  	u64 pa = val & PTE_RPN_MASK;
-@@ -207,6 +208,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
+@@ -208,6 +209,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
  		st->start_address = addr;
  		st->start_pa = pa;
  		st->last_pa = pa;
@@ -55,7 +56,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  		pt_dump_seq_printf(st->seq, "---[ %s ]---\n", st->marker->name);
  	/*
  	 * Dump the section of virtual memory when:
-@@ -218,7 +220,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
+@@ -219,7 +221,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
  	 */
  	} else if (flag != st->current_flags || level != st->level ||
  		   addr >= st->marker[1].start_address ||
@@ -64,7 +65,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  		    (pa != st->start_pa || st->start_pa != st->last_pa))) {
  
  		/* Check the PTE flags */
-@@ -246,6 +248,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
+@@ -247,6 +249,7 @@ static void note_page(struct pg_state *st, unsigned long addr,
  		st->start_address = addr;
  		st->start_pa = pa;
  		st->last_pa = pa;
@@ -72,7 +73,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  		st->current_flags = flag;
  		st->level = level;
  	} else {
-@@ -261,7 +264,7 @@ static void walk_pte(struct pg_state *st, pmd_t *pmd, unsigned long start)
+@@ -262,7 +265,7 @@ static void walk_pte(struct pg_state *st, pmd_t *pmd, unsigned long start)
  
  	for (i = 0; i < PTRS_PER_PTE; i++, pte++) {
  		addr = start + i * PAGE_SIZE;
@@ -81,7 +82,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  
  	}
  }
-@@ -278,7 +281,7 @@ static void walk_pmd(struct pg_state *st, pud_t *pud, unsigned long start)
+@@ -279,7 +282,7 @@ static void walk_pmd(struct pg_state *st, pud_t *pud, unsigned long start)
  			/* pmd exists */
  			walk_pte(st, pmd, addr);
  		else
@@ -90,7 +91,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  	}
  }
  
-@@ -294,7 +297,7 @@ static void walk_pud(struct pg_state *st, pgd_t *pgd, unsigned long start)
+@@ -295,7 +298,7 @@ static void walk_pud(struct pg_state *st, pgd_t *pgd, unsigned long start)
  			/* pud exists */
  			walk_pmd(st, pud, addr);
  		else
@@ -99,7 +100,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  	}
  }
  
-@@ -313,7 +316,7 @@ static void walk_pagetables(struct pg_state *st)
+@@ -316,7 +319,7 @@ static void walk_pagetables(struct pg_state *st)
  			/* pgd exists */
  			walk_pud(st, pgd, addr);
  		else
@@ -108,7 +109,7 @@ index 1f97668853e3..98d82dcf6f0b 100644
  	}
  }
  
-@@ -368,7 +371,7 @@ static int ptdump_show(struct seq_file *m, void *v)
+@@ -375,7 +378,7 @@ static int ptdump_show(struct seq_file *m, void *v)
  
  	/* Traverse kernel page tables */
  	walk_pagetables(&st);

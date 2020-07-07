@@ -1,4 +1,4 @@
-From d8ad6d39c35d2b44b3d48b787df7f3359381dcbf Mon Sep 17 00:00:00 2001
+From 3a5c702acf4ea605b6dbeb1b78c7252e300cc7c5 Mon Sep 17 00:00:00 2001
 From: Bob Haarman <inglorion@google.com>
 Date: Tue, 2 Jun 2020 12:30:59 -0700
 Subject: [PATCH] x86_64: Fix jiffies ODR violation
@@ -83,9 +83,10 @@ Reviewed-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Cc: stable@vger.kernel.org
 Link: https://github.com/ClangBuiltLinux/linux/issues/852
 Link: https://lkml.kernel.org/r/20200602193100.229287-1-inglorion@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/time.c b/arch/x86/kernel/time.c
-index 106e7f87f534..f39572982635 100644
+index 2acbab329754..befb70359551 100644
 --- a/arch/x86/kernel/time.c
 +++ b/arch/x86/kernel/time.c
 @@ -25,10 +25,6 @@
@@ -100,10 +101,10 @@ index 106e7f87f534..f39572982635 100644
  {
  	unsigned long pc = instruction_pointer(regs);
 diff --git a/arch/x86/kernel/vmlinux.lds.S b/arch/x86/kernel/vmlinux.lds.S
-index 1bf7e312361f..7c35556c7827 100644
+index 4d1517022a14..b3f6a15b9593 100644
 --- a/arch/x86/kernel/vmlinux.lds.S
 +++ b/arch/x86/kernel/vmlinux.lds.S
-@@ -40,13 +40,13 @@ OUTPUT_FORMAT(CONFIG_OUTPUT_FORMAT)
+@@ -36,13 +36,13 @@ OUTPUT_FORMAT(CONFIG_OUTPUT_FORMAT)
  #ifdef CONFIG_X86_32
  OUTPUT_ARCH(i386)
  ENTRY(phys_startup_32)

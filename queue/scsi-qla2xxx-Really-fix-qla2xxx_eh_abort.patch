@@ -1,4 +1,4 @@
-From 8dd9593cc07ad7d999bef81b06789ef873a94881 Mon Sep 17 00:00:00 2001
+From dcb308597573e689165a7058ffd526b9cbbc59f4 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Thu, 8 Aug 2019 20:01:23 -0700
 Subject: [PATCH] scsi: qla2xxx: Really fix qla2xxx_eh_abort()
@@ -23,9 +23,10 @@ Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Tested-by: Himanshu Madhani <hmadhani@marvell.com>
 Reviewed-by: Himanshu Madhani <hmadhani@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_os.c b/drivers/scsi/qla2xxx/qla_os.c
-index b667f13b62df..db1f1aac79f2 100644
+index a288ae1f43ea..3248ffe8c70e 100644
 --- a/drivers/scsi/qla2xxx/qla_os.c
 +++ b/drivers/scsi/qla2xxx/qla_os.c
 @@ -1269,6 +1269,7 @@ static int
@@ -36,7 +37,7 @@ index b667f13b62df..db1f1aac79f2 100644
  	srb_t *sp;
  	int ret;
  	unsigned int id;
-@@ -1307,6 +1308,7 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
+@@ -1304,6 +1305,7 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
  		return SUCCESS;
  	}
  
@@ -44,7 +45,7 @@ index b667f13b62df..db1f1aac79f2 100644
  	if (sp_get(sp)){
  		/* ref_count is already 0 */
  		spin_unlock_irqrestore(qpair->qp_lock_ptr, flags);
-@@ -1334,6 +1336,23 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
+@@ -1331,6 +1333,23 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
  		sp->done(sp, DID_ABORT << 16);
  		ret = SUCCESS;
  		break;
@@ -68,7 +69,7 @@ index b667f13b62df..db1f1aac79f2 100644
  	default:
  		/*
  		 * Either abort failed or abort and completion raced. Let
-@@ -1343,6 +1362,8 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
+@@ -1340,6 +1359,8 @@ qla2xxx_eh_abort(struct scsi_cmnd *cmd)
  		break;
  	}
  

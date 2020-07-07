@@ -1,4 +1,4 @@
-From dbbe2ad02e9df26e372f38cc3e70dab9222c832e Mon Sep 17 00:00:00 2001
+From be5fb22c92f2c61431eebc76dc3007ce6a6c18fc Mon Sep 17 00:00:00 2001
 From: Anthony Steinhauser <asteinhauser@google.com>
 Date: Sun, 5 Jan 2020 12:19:43 -0800
 Subject: [PATCH] x86/speculation: Prevent rogue cross-process SSBD shutdown
@@ -45,12 +45,13 @@ Fixes: 5bfbe3ad5840 ("x86/speculation: Prepare for per task indirect branch spec
 Signed-off-by: Anthony Steinhauser <asteinhauser@google.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/process.c b/arch/x86/kernel/process.c
-index 35638f1c5791..8f4533c1a4ec 100644
+index 75fea0d48c0e..a04e43ff4b5e 100644
 --- a/arch/x86/kernel/process.c
 +++ b/arch/x86/kernel/process.c
-@@ -545,28 +545,20 @@ static __always_inline void __speculation_ctrl_update(unsigned long tifp,
+@@ -428,28 +428,20 @@ static __always_inline void __speculation_ctrl_update(unsigned long tifp,
  
  	lockdep_assert_irqs_disabled();
  

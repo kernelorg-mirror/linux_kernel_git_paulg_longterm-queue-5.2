@@ -1,4 +1,4 @@
-From 530f32fc370fd1431ea9802dbc53ab5601dfccdb Mon Sep 17 00:00:00 2001
+From ab9644f0c02fee86b6286ce4bf81250be693b5e2 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Thu, 14 May 2020 16:44:24 +0200
 Subject: [PATCH] aio: fix async fsync creds
@@ -30,12 +30,13 @@ Fixes: c9582eb0ff7d ("fuse: Fail all requests with invalid uids or gids")
 Cc: stable@vger.kernel.org  # 4.18+
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/aio.c b/fs/aio.c
-index 5f3d3d814928..6483f9274d5e 100644
+index 31f2ff3c507b..9bc3ffabd775 100644
 --- a/fs/aio.c
 +++ b/fs/aio.c
-@@ -176,6 +176,7 @@ struct fsync_iocb {
+@@ -175,6 +175,7 @@ struct fsync_iocb {
  	struct file		*file;
  	struct work_struct	work;
  	bool			datasync;
@@ -43,7 +44,7 @@ index 5f3d3d814928..6483f9274d5e 100644
  };
  
  struct poll_iocb {
-@@ -1589,8 +1590,11 @@ static int aio_write(struct kiocb *req, const struct iocb *iocb,
+@@ -1590,8 +1591,11 @@ static int aio_write(struct kiocb *req, const struct iocb *iocb,
  static void aio_fsync_work(struct work_struct *work)
  {
  	struct aio_kiocb *iocb = container_of(work, struct aio_kiocb, fsync.work);
@@ -55,7 +56,7 @@ index 5f3d3d814928..6483f9274d5e 100644
  	iocb_put(iocb);
  }
  
-@@ -1604,6 +1608,10 @@ static int aio_fsync(struct fsync_iocb *req, const struct iocb *iocb,
+@@ -1605,6 +1609,10 @@ static int aio_fsync(struct fsync_iocb *req, const struct iocb *iocb,
  	if (unlikely(!req->file->f_op->fsync))
  		return -EINVAL;
  

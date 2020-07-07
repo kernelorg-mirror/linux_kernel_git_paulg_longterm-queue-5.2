@@ -1,4 +1,4 @@
-From 1c6463b6fc36f2261df1a68ee13a5ebd980914b1 Mon Sep 17 00:00:00 2001
+From b5cbd6e6c421317fd8fef91212f897293d906477 Mon Sep 17 00:00:00 2001
 From: Vivien Didelot <vivien.didelot@gmail.com>
 Date: Fri, 9 Aug 2019 18:47:58 -0400
 Subject: [PATCH] net: dsa: mv88e6xxx: fix SMI bit checking
@@ -13,12 +13,13 @@ other bits, thus replace it with a mask.
 Fixes: e7ba0fad9c53 ("net: dsa: mv88e6xxx: refine SMI support")
 Signed-off-by: Vivien Didelot <vivien.didelot@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/dsa/mv88e6xxx/smi.c b/drivers/net/dsa/mv88e6xxx/smi.c
-index 5fc78a063843..18e87a5a20a3 100644
+index 92e9324f1fb9..919e0d6e0134 100644
 --- a/drivers/net/dsa/mv88e6xxx/smi.c
 +++ b/drivers/net/dsa/mv88e6xxx/smi.c
-@@ -64,7 +64,7 @@ static int mv88e6xxx_smi_direct_wait(struct mv88e6xxx_chip *chip,
+@@ -60,7 +60,7 @@ static int mv88e6xxx_smi_direct_wait(struct mv88e6xxx_chip *chip,
  		if (err)
  			return err;
  

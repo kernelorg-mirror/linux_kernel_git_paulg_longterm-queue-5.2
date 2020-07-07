@@ -1,4 +1,4 @@
-From 1cf084d161f40baf4aa6976bb2dcef114adbebd6 Mon Sep 17 00:00:00 2001
+From 1553685fa14a53486850fc5bcf2ee10df4f6c892 Mon Sep 17 00:00:00 2001
 From: Neil Armstrong <narmstrong@baylibre.com>
 Date: Wed, 21 Aug 2019 15:35:18 +0200
 Subject: [PATCH] usb: dwc3: meson-g12a: fix suspend resume regulator
@@ -34,12 +34,13 @@ Tested-by: Kevin Hilman <khilman@baylibre.com>
 Reported-by: Kevin Hilman <khilman@baylibre.com>
 Signed-off-by: Neil Armstrong <narmstrong@baylibre.com>
 Signed-off-by: Felipe Balbi <felipe.balbi@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc3/dwc3-meson-g12a.c b/drivers/usb/dwc3/dwc3-meson-g12a.c
-index d73ccd9e1366..8a3ec1a951fe 100644
+index 2aec31a2eacb..6c6a7a0b0b35 100644
 --- a/drivers/usb/dwc3/dwc3-meson-g12a.c
 +++ b/drivers/usb/dwc3/dwc3-meson-g12a.c
-@@ -562,7 +562,13 @@ static int __maybe_unused dwc3_meson_g12a_runtime_resume(struct device *dev)
+@@ -538,7 +538,13 @@ static int __maybe_unused dwc3_meson_g12a_runtime_resume(struct device *dev)
  static int __maybe_unused dwc3_meson_g12a_suspend(struct device *dev)
  {
  	struct dwc3_meson_g12a *priv = dev_get_drvdata(dev);
@@ -54,7 +55,7 @@ index d73ccd9e1366..8a3ec1a951fe 100644
  
  	for (i = 0 ; i < PHY_COUNT ; ++i) {
  		phy_power_off(priv->phys[i]);
-@@ -597,6 +603,12 @@ static int __maybe_unused dwc3_meson_g12a_resume(struct device *dev)
+@@ -573,6 +579,12 @@ static int __maybe_unused dwc3_meson_g12a_resume(struct device *dev)
  			return ret;
  	}
  

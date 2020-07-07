@@ -1,4 +1,4 @@
-From d8bd8c6e2cfab8b78b537715255be8d7557791c0 Mon Sep 17 00:00:00 2001
+From 27b73e8ec7d19daf453b177bc4188b0dd6427252 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Fri, 22 May 2020 18:15:49 +0200
 Subject: [PATCH] efi/efivars: Add missing kobject_put() in sysfs entry
@@ -16,9 +16,10 @@ Add this missing call to the error path.
 Cc: <stable@vger.kernel.org>
 Reported-by: 亿一 <teroincn@gmail.com>
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/efivars.c b/drivers/firmware/efi/efivars.c
-index 78ad1ba8c987..26528a46d99e 100644
+index aff3dfb4d7ba..d187585db97a 100644
 --- a/drivers/firmware/efi/efivars.c
 +++ b/drivers/firmware/efi/efivars.c
 @@ -522,8 +522,10 @@ efivar_create_sysfs_entry(struct efivar_entry *new_var)

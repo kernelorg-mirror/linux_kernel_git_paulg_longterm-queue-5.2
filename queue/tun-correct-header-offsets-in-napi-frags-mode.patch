@@ -1,4 +1,4 @@
-From 96aa1b22bd6bb9fccf62f6261f390ed6f3e7967f Mon Sep 17 00:00:00 2001
+From 1eaad4a247894c9ee066afadf4183a8afecdef13 Mon Sep 17 00:00:00 2001
 From: Willem de Bruijn <willemb@google.com>
 Date: Sat, 30 May 2020 15:41:31 -0400
 Subject: [PATCH] tun: correct header offsets in napi frags mode
@@ -25,12 +25,13 @@ Fixes: 90e33d459407 ("tun: enable napi_gro_frags() for TUN/TAP driver")
 Signed-off-by: Willem de Bruijn <willemb@google.com>
 Acked-by: Petar Penkov <ppenkov@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/tun.c b/drivers/net/tun.c
-index c54f967e2c66..b0ab882c021e 100644
+index b95caa64f6f5..ed20985cb7dd 100644
 --- a/drivers/net/tun.c
 +++ b/drivers/net/tun.c
-@@ -1872,8 +1872,11 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
+@@ -1909,8 +1909,11 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
  		skb->dev = tun->dev;
  		break;
  	case IFF_TAP:
@@ -44,7 +45,7 @@ index c54f967e2c66..b0ab882c021e 100644
  		break;
  	}
  
-@@ -1930,9 +1933,12 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
+@@ -1967,9 +1970,12 @@ static ssize_t tun_get_user(struct tun_struct *tun, struct tun_file *tfile,
  	}
  
  	if (frags) {

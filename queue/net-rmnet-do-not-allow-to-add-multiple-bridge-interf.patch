@@ -1,4 +1,4 @@
-From 2fb2799a2abb39d7dbb48abb3baa1133bf5e921a Mon Sep 17 00:00:00 2001
+From e0958dd9250eda5fadc3de0374d1b13a660ba4e1 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Thu, 2 Jul 2020 17:08:55 +0000
 Subject: [PATCH] net: rmnet: do not allow to add multiple bridge interfaces
@@ -61,9 +61,10 @@ Splat looks like:
 Fixes: 037f9cdf72fb ("net: rmnet: use upper/lower device infrastructure")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
-index 2c8c252b7b97..fcdecddb2812 100644
+index 497aaad10a06..decfd82fdef3 100644
 --- a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 +++ b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 @@ -429,6 +429,11 @@ int rmnet_add_bridge(struct net_device *rmnet_dev,
@@ -79,5 +80,5 @@ index 2c8c252b7b97..fcdecddb2812 100644
  		NL_SET_ERR_MSG_MOD(extack,
  				   "slave cannot be another rmnet dev");
 -- 
-2.24.1
+2.27.0
 

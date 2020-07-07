@@ -1,4 +1,4 @@
-From 324ac45f25e634eca6346953ae531e8da3e0c73d Mon Sep 17 00:00:00 2001
+From 1310b145ee261a19e3cde214b878b2bdf50824ad Mon Sep 17 00:00:00 2001
 From: Esben Haabendal <esben@geanix.com>
 Date: Wed, 1 Jul 2020 16:56:57 +0200
 Subject: [PATCH] uio_pdrv_genirq: Remove warning when irq is not specified
@@ -15,12 +15,13 @@ Signed-off-by: Esben Haabendal <esben@geanix.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200701145659.3978-2-esben@geanix.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/uio/uio_pdrv_genirq.c b/drivers/uio/uio_pdrv_genirq.c
-index ae319ef3a832..1d69dd49c6d2 100644
+index 10688d79d180..3d9fab21a21e 100644
 --- a/drivers/uio/uio_pdrv_genirq.c
 +++ b/drivers/uio/uio_pdrv_genirq.c
-@@ -159,7 +159,7 @@ static int uio_pdrv_genirq_probe(struct platform_device *pdev)
+@@ -144,7 +144,7 @@ static int uio_pdrv_genirq_probe(struct platform_device *pdev)
  	priv->pdev = pdev;
  
  	if (!uioinfo->irq) {
@@ -30,5 +31,5 @@ index ae319ef3a832..1d69dd49c6d2 100644
  		if (ret == -ENXIO && pdev->dev.of_node)
  			uioinfo->irq = UIO_IRQ_NONE;
 -- 
-2.24.1
+2.27.0
 

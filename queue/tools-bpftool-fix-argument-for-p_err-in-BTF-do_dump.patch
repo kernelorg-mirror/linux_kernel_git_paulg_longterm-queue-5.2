@@ -1,4 +1,4 @@
-From ed4a3983cd3eb93aaf80de8d8a36efed808acff2 Mon Sep 17 00:00:00 2001
+From f09a490ce67d81022fbf693e425f38d59ce8d69b Mon Sep 17 00:00:00 2001
 From: Quentin Monnet <quentin.monnet@netronome.com>
 Date: Thu, 15 Aug 2019 15:32:17 +0100
 Subject: [PATCH] tools: bpftool: fix argument for p_err() in BTF do_dump()
@@ -14,12 +14,13 @@ Fixes: c93cc69004dt ("bpftool: add ability to dump BTF types")
 Signed-off-by: Quentin Monnet <quentin.monnet@netronome.com>
 Reviewed-by: Jakub Kicinski <jakub.kicinski@netronome.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/bpf/bpftool/btf.c b/tools/bpf/bpftool/btf.c
-index 1b8ec91899e6..8805637f1a7e 100644
+index 7317438ecd9e..1fbf353364d6 100644
 --- a/tools/bpf/bpftool/btf.c
 +++ b/tools/bpf/bpftool/btf.c
-@@ -449,7 +449,7 @@ static int do_dump(int argc, char **argv)
+@@ -517,7 +517,7 @@ static int do_dump(int argc, char **argv)
  
  		btf_id = strtoul(*argv, &endptr, 0);
  		if (*endptr) {

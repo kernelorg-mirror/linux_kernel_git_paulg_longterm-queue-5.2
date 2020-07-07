@@ -1,4 +1,4 @@
-From 3ec2a0ed3fec4ec8b27d9b71fdcbc1c30d1542d3 Mon Sep 17 00:00:00 2001
+From 1391eb676780a6e8af3757bb775227d705c5d8f0 Mon Sep 17 00:00:00 2001
 From: Ilya Leoshkevich <iii@linux.ibm.com>
 Date: Fri, 30 Aug 2019 13:07:32 +0200
 Subject: [PATCH] selftests/bpf: fix endianness issues in test_sysctl
@@ -23,9 +23,10 @@ Fixes: 786047dd08de ("selftests/bpf: Test bpf_sysctl_{get,set}_new_value helpers
 Fixes: 8549ddc832d6 ("selftests/bpf: Test bpf_strtol and bpf_strtoul helpers")
 Signed-off-by: Ilya Leoshkevich <iii@linux.ibm.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/testing/selftests/bpf/test_sysctl.c b/tools/testing/selftests/bpf/test_sysctl.c
-index 106644f7e73e..fc33ae36b760 100644
+index 38a4e152b384..3f21eb83f5f5 100644
 --- a/tools/testing/selftests/bpf/test_sysctl.c
 +++ b/tools/testing/selftests/bpf/test_sysctl.c
 @@ -13,6 +13,7 @@
@@ -36,7 +37,7 @@ index 106644f7e73e..fc33ae36b760 100644
  #include "bpf_rlimit.h"
  #include "bpf_util.h"
  #include "cgroup_helpers.h"
-@@ -214,7 +215,8 @@ static struct sysctl_test tests[] = {
+@@ -220,7 +221,8 @@ static struct sysctl_test tests[] = {
  			/* if (ret == expected && */
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, sizeof("tcp_mem") - 1, 6),
  			/*     buf == "tcp_mem\0") */
@@ -46,7 +47,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -255,7 +257,8 @@ static struct sysctl_test tests[] = {
+@@ -261,7 +263,8 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, -E2BIG, 6),
  
  			/*     buf[0:7] == "tcp_me\0") */
@@ -56,7 +57,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -298,12 +301,14 @@ static struct sysctl_test tests[] = {
+@@ -304,12 +307,14 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, 16, 14),
  
  			/*     buf[0:8] == "net/ipv4" && */
@@ -73,7 +74,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 8),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 6),
  
-@@ -350,12 +355,14 @@ static struct sysctl_test tests[] = {
+@@ -356,12 +361,14 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, -E2BIG, 10),
  
  			/*     buf[0:8] == "net/ipv4" && */
@@ -90,7 +91,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 8),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -396,7 +403,8 @@ static struct sysctl_test tests[] = {
+@@ -402,7 +409,8 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, -E2BIG, 6),
  
  			/*     buf[0:8] == "net/ip\0") */
@@ -100,7 +101,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -431,7 +439,8 @@ static struct sysctl_test tests[] = {
+@@ -437,7 +445,8 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, 6, 6),
  
  			/*     buf[0:6] == "Linux\n\0") */
@@ -110,7 +111,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -469,7 +478,8 @@ static struct sysctl_test tests[] = {
+@@ -475,7 +484,8 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, 6, 6),
  
  			/*     buf[0:6] == "Linux\n\0") */
@@ -120,7 +121,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -507,7 +517,8 @@ static struct sysctl_test tests[] = {
+@@ -513,7 +523,8 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, -E2BIG, 6),
  
  			/*     buf[0:6] == "Linux\0") */
@@ -130,7 +131,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 0),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -650,7 +661,8 @@ static struct sysctl_test tests[] = {
+@@ -656,7 +667,8 @@ static struct sysctl_test tests[] = {
  
  			/*     buf[0:4] == "606\0") */
  			BPF_LDX_MEM(BPF_W, BPF_REG_9, BPF_REG_7, 0),
@@ -140,7 +141,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			/* return DENY; */
  			BPF_MOV64_IMM(BPF_REG_0, 0),
-@@ -685,17 +697,20 @@ static struct sysctl_test tests[] = {
+@@ -691,17 +703,20 @@ static struct sysctl_test tests[] = {
  			BPF_JMP_IMM(BPF_JNE, BPF_REG_0, 23, 14),
  
  			/*     buf[0:8] == "3000000 " && */
@@ -164,7 +165,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_LDX_MEM(BPF_DW, BPF_REG_9, BPF_REG_7, 16),
  			BPF_JMP_REG(BPF_JNE, BPF_REG_8, BPF_REG_9, 2),
  
-@@ -735,7 +750,8 @@ static struct sysctl_test tests[] = {
+@@ -741,7 +756,8 @@ static struct sysctl_test tests[] = {
  
  			/*     buf[0:3] == "60\0") */
  			BPF_LDX_MEM(BPF_W, BPF_REG_9, BPF_REG_7, 0),
@@ -174,7 +175,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			/* return DENY; */
  			BPF_MOV64_IMM(BPF_REG_0, 0),
-@@ -757,7 +773,8 @@ static struct sysctl_test tests[] = {
+@@ -763,7 +779,8 @@ static struct sysctl_test tests[] = {
  			/* sysctl_set_new_value arg2 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -184,7 +185,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_2, BPF_REG_7),
-@@ -791,7 +808,7 @@ static struct sysctl_test tests[] = {
+@@ -797,7 +814,7 @@ static struct sysctl_test tests[] = {
  			/* sysctl_set_new_value arg2 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -193,7 +194,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_2, BPF_REG_7),
-@@ -825,8 +842,9 @@ static struct sysctl_test tests[] = {
+@@ -831,8 +848,9 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -205,7 +206,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
  
-@@ -869,7 +887,8 @@ static struct sysctl_test tests[] = {
+@@ -875,7 +893,8 @@ static struct sysctl_test tests[] = {
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
  			/* "600 602\0" */
@@ -215,7 +216,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
  
-@@ -937,7 +956,8 @@ static struct sysctl_test tests[] = {
+@@ -943,7 +962,8 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -225,7 +226,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -969,8 +989,9 @@ static struct sysctl_test tests[] = {
+@@ -975,8 +995,9 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -237,7 +238,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
  
-@@ -1012,7 +1033,8 @@ static struct sysctl_test tests[] = {
+@@ -1018,7 +1039,8 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -247,7 +248,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -1052,7 +1074,8 @@ static struct sysctl_test tests[] = {
+@@ -1058,7 +1080,8 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -257,7 +258,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -1092,7 +1115,9 @@ static struct sysctl_test tests[] = {
+@@ -1098,7 +1121,9 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -268,7 +269,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 0),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -1132,8 +1157,10 @@ static struct sysctl_test tests[] = {
+@@ -1138,8 +1163,10 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -281,7 +282,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
  
-@@ -1175,8 +1202,10 @@ static struct sysctl_test tests[] = {
+@@ -1181,8 +1208,10 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -8),
@@ -294,7 +295,7 @@ index 106644f7e73e..fc33ae36b760 100644
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
  
-@@ -1218,11 +1247,14 @@ static struct sysctl_test tests[] = {
+@@ -1224,11 +1253,14 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) 9223372036854775807 */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -24),
@@ -312,7 +313,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 16),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -1266,11 +1298,14 @@ static struct sysctl_test tests[] = {
+@@ -1272,11 +1304,14 @@ static struct sysctl_test tests[] = {
  			/* arg1 (buf) 9223372036854775808 */
  			BPF_MOV64_REG(BPF_REG_7, BPF_REG_10),
  			BPF_ALU64_IMM(BPF_ADD, BPF_REG_7, -24),
@@ -330,7 +331,7 @@ index 106644f7e73e..fc33ae36b760 100644
  			BPF_STX_MEM(BPF_DW, BPF_REG_7, BPF_REG_0, 16),
  
  			BPF_MOV64_REG(BPF_REG_1, BPF_REG_7),
-@@ -1344,20 +1379,24 @@ static size_t probe_prog_length(const struct bpf_insn *fp)
+@@ -1350,20 +1385,24 @@ static size_t probe_prog_length(const struct bpf_insn *fp)
  static int fixup_sysctl_value(const char *buf, size_t buf_len,
  			      struct bpf_insn *prog, size_t insn_num)
  {

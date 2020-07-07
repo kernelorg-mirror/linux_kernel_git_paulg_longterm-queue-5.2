@@ -1,4 +1,4 @@
-From c774ad010873bb89dcc0cdcb1e96aef6664d8caf Mon Sep 17 00:00:00 2001
+From d4f780d2a2e8f3f10f818a32ada0164fe8f3b650 Mon Sep 17 00:00:00 2001
 From: Suman Anna <s-anna@ti.com>
 Date: Mon, 20 Apr 2020 11:06:00 -0500
 Subject: [PATCH] remoteproc: Fix and restore the parenting hierarchy for vdev
@@ -25,12 +25,13 @@ Reviewed-by: Mathieu Poirier <mathieu.poirier@linaro.org>
 Acked-by: Arnaud Pouliquen <arnaud.pouliquen@st.com>
 Link: https://lore.kernel.org/r/20200420160600.10467-3-s-anna@ti.com
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/remoteproc_core.c b/drivers/remoteproc/remoteproc_core.c
-index 7350161a3ed0..9c6d9ff7a1fc 100644
+index 6b9f80b67bb9..e0f71cd0a6ec 100644
 --- a/drivers/remoteproc/remoteproc_core.c
 +++ b/drivers/remoteproc/remoteproc_core.c
-@@ -517,7 +517,7 @@ static int rproc_handle_vdev(struct rproc *rproc, struct fw_rsc_vdev *rsc,
+@@ -511,7 +511,7 @@ static int rproc_handle_vdev(struct rproc *rproc, struct fw_rsc_vdev *rsc,
  
  	/* Initialise vdev subdevice */
  	snprintf(name, sizeof(name), "vdev%dbuffer", rvdev->index);

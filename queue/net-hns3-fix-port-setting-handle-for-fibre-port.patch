@@ -1,4 +1,4 @@
-From 24283ece5a0f1040842367966c8e0245b871e309 Mon Sep 17 00:00:00 2001
+From 5ade680f57542f337b4cc9fcba1f017d0be874f8 Mon Sep 17 00:00:00 2001
 From: Guangbin Huang <huangguangbin2@huawei.com>
 Date: Wed, 11 Sep 2019 10:40:36 +0800
 Subject: [PATCH] net: hns3: fix port setting handle for fibre port
@@ -13,12 +13,13 @@ Fixes: 22f48e24a23d ("net: hns3: add autoneg and change speed support for fibre 
 Signed-off-by: Guangbin Huang <huangguangbin2@huawei.com>
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c b/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
-index f5a681d03b5e..680c3508876d 100644
+index 411d6c9bc9f0..5e515b85c6e2 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
-@@ -726,6 +726,12 @@ static int hns3_check_ksettings_param(const struct net_device *netdev,
+@@ -685,6 +685,12 @@ static int hns3_check_ksettings_param(struct net_device *netdev,
  	u8 duplex;
  	int ret;
  
@@ -31,7 +32,7 @@ index f5a681d03b5e..680c3508876d 100644
  	if (ops->get_ksettings_an_result) {
  		ops->get_ksettings_an_result(handle, &autoneg, &speed, &duplex);
  		if (cmd->base.autoneg == autoneg && cmd->base.speed == speed &&
-@@ -787,6 +793,15 @@ static int hns3_set_link_ksettings(struct net_device *netdev,
+@@ -741,6 +747,15 @@ static int hns3_set_link_ksettings(struct net_device *netdev,
  			return ret;
  	}
  

@@ -1,4 +1,4 @@
-From 7c582bf4ed84f3eb58bdd1f63024a14c17551e7d Mon Sep 17 00:00:00 2001
+From ac41dd7e97e9a6ec97a57fce5a471c275ded67d3 Mon Sep 17 00:00:00 2001
 From: James Morse <james.morse@arm.com>
 Date: Fri, 29 May 2020 15:06:54 +0000
 Subject: [PATCH] KVM: arm64: Stop writing aarch32's CSSELR into ACTLR
@@ -34,12 +34,13 @@ Signed-off-by: James Morse <james.morse@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200529150656.7339-2-james.morse@arm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kvm/sys_regs.c b/arch/arm64/kvm/sys_regs.c
-index ad1d57501d6d..12f8d57a3cb8 100644
+index 9a7de66f4476..6c888d5431b5 100644
 --- a/arch/arm64/kvm/sys_regs.c
 +++ b/arch/arm64/kvm/sys_regs.c
-@@ -1319,10 +1319,16 @@ static bool access_clidr(struct kvm_vcpu *vcpu, struct sys_reg_params *p,
+@@ -1276,10 +1276,16 @@ static bool access_clidr(struct kvm_vcpu *vcpu, struct sys_reg_params *p,
  static bool access_csselr(struct kvm_vcpu *vcpu, struct sys_reg_params *p,
  			  const struct sys_reg_desc *r)
  {

@@ -1,4 +1,4 @@
-From 5c3e82fe159622e46e91458c1a6509c321a62820 Mon Sep 17 00:00:00 2001
+From d9d795dd9401336834c10ee4f8f8d5636db32962 Mon Sep 17 00:00:00 2001
 From: Qiujun Huang <hqjagain@gmail.com>
 Date: Fri, 27 Mar 2020 11:07:51 +0800
 Subject: [PATCH] sctp: fix refcount bug in sctp_wfree
@@ -41,9 +41,10 @@ Reported-and-tested-by: syzbot+cea71eec5d6de256d54d@syzkaller.appspotmail.com
 Signed-off-by: Qiujun Huang <hqjagain@gmail.com>
 Acked-by: Marcelo Ricardo Leitner <mleitner@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/socket.c b/net/sctp/socket.c
-index 1b56fc440606..757740115e93 100644
+index 2d3e096ae751..ed0682f33c8b 100644
 --- a/net/sctp/socket.c
 +++ b/net/sctp/socket.c
 @@ -147,29 +147,44 @@ static void sctp_clear_owner_w(struct sctp_chunk *chunk)
@@ -97,7 +98,7 @@ index 1b56fc440606..757740115e93 100644
  }
  
  static void sctp_for_each_rx_skb(struct sctp_association *asoc, struct sock *sk,
-@@ -9574,9 +9589,9 @@ static int sctp_sock_migrate(struct sock *oldsk, struct sock *newsk,
+@@ -9316,9 +9331,9 @@ static int sctp_sock_migrate(struct sock *oldsk, struct sock *newsk,
  	 * paths won't try to lock it and then oldsk.
  	 */
  	lock_sock_nested(newsk, SINGLE_DEPTH_NESTING);

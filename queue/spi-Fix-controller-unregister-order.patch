@@ -1,4 +1,4 @@
-From 84855678add8aba927faf76bc2f130a40f94b6f7 Mon Sep 17 00:00:00 2001
+From b7ab5367a1eb4e0b1ae3b313d1a41a2d3b10c2c7 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Fri, 15 May 2020 17:58:01 +0200
 Subject: [PATCH] spi: Fix controller unregister order
@@ -22,12 +22,13 @@ Cc: stable@vger.kernel.org # v3.4+
 Cc: Linus Walleij <linus.walleij@linaro.org>
 Link: https://lore.kernel.org/r/8aaf9d44c153fe233b17bc2dec4eb679898d7e7b.1589557526.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi.c b/drivers/spi/spi.c
-index 531d1de85f7f..25eb96d329ab 100644
+index d512d9c216c0..598d209225d5 100644
 --- a/drivers/spi/spi.c
 +++ b/drivers/spi/spi.c
-@@ -2763,6 +2763,8 @@ void spi_unregister_controller(struct spi_controller *ctlr)
+@@ -2472,6 +2472,8 @@ void spi_unregister_controller(struct spi_controller *ctlr)
  	struct spi_controller *found;
  	int id = ctlr->bus_num;
  
@@ -36,7 +37,7 @@ index 531d1de85f7f..25eb96d329ab 100644
  	/* First make sure that this controller was ever added */
  	mutex_lock(&board_lock);
  	found = idr_find(&spi_master_idr, id);
-@@ -2775,7 +2777,6 @@ void spi_unregister_controller(struct spi_controller *ctlr)
+@@ -2484,7 +2486,6 @@ void spi_unregister_controller(struct spi_controller *ctlr)
  	list_del(&ctlr->list);
  	mutex_unlock(&board_lock);
  

@@ -1,4 +1,4 @@
-From 4df3bea7f9d2ddd9ac2c29ba945c7c4db2def29c Mon Sep 17 00:00:00 2001
+From ba8861a8b066f6b6294c3ee1624fbfd23eb9ce1b Mon Sep 17 00:00:00 2001
 From: Justin Chen <justinpopo6@gmail.com>
 Date: Mon, 20 Apr 2020 15:08:49 -0400
 Subject: [PATCH] spi: bcm-qspi: when tx/rx buffer is NULL set to 0
@@ -16,12 +16,13 @@ Signed-off-by: Kamal Dasu <kdasu.kdev@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200420190853.45614-6-kdasu.kdev@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-bcm-qspi.c b/drivers/spi/spi-bcm-qspi.c
-index 22f9fe1bf976..afed1ea62ec1 100644
+index 71c2cd638b90..1808bfc400f8 100644
 --- a/drivers/spi/spi-bcm-qspi.c
 +++ b/drivers/spi/spi-bcm-qspi.c
-@@ -666,7 +666,7 @@ static void read_from_hw(struct bcm_qspi *qspi, int slots)
+@@ -670,7 +670,7 @@ static void read_from_hw(struct bcm_qspi *qspi, int slots)
  			if (buf)
  				buf[tp.byte] = read_rxram_slot_u8(qspi, slot);
  			dev_dbg(&qspi->pdev->dev, "RD %02x\n",
@@ -30,7 +31,7 @@ index 22f9fe1bf976..afed1ea62ec1 100644
  		} else {
  			u16 *buf = tp.trans->rx_buf;
  
-@@ -674,7 +674,7 @@ static void read_from_hw(struct bcm_qspi *qspi, int slots)
+@@ -678,7 +678,7 @@ static void read_from_hw(struct bcm_qspi *qspi, int slots)
  				buf[tp.byte / 2] = read_rxram_slot_u16(qspi,
  								      slot);
  			dev_dbg(&qspi->pdev->dev, "RD %04x\n",
@@ -39,7 +40,7 @@ index 22f9fe1bf976..afed1ea62ec1 100644
  		}
  
  		update_qspi_trans_byte_count(qspi, &tp,
-@@ -729,13 +729,13 @@ static int write_to_hw(struct bcm_qspi *qspi, struct spi_device *spi)
+@@ -733,13 +733,13 @@ static int write_to_hw(struct bcm_qspi *qspi, struct spi_device *spi)
  	while (!tstatus && slot < MSPI_NUM_CDRAM) {
  		if (tp.trans->bits_per_word <= 8) {
  			const u8 *buf = tp.trans->tx_buf;

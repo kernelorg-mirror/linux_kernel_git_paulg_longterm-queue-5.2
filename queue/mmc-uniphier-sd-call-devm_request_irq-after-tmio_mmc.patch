@@ -1,4 +1,4 @@
-From 5d1f42e14b135773c0cc1d82e904c5b223783a9d Mon Sep 17 00:00:00 2001
+From 4f3598face613882e4bb3d66b5f0110486f6dbe8 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <yamada.masahiro@socionext.com>
 Date: Mon, 11 May 2020 15:21:58 +0900
 Subject: [PATCH] mmc: uniphier-sd: call devm_request_irq() after
@@ -21,12 +21,13 @@ Signed-off-by: Masahiro Yamada <yamada.masahiro@socionext.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200511062158.1790924-1-yamada.masahiro@socionext.com
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/uniphier-sd.c b/drivers/mmc/host/uniphier-sd.c
-index a1683c49cb90..f82baf99fd69 100644
+index 91a2be41edf6..a16d16f97190 100644
 --- a/drivers/mmc/host/uniphier-sd.c
 +++ b/drivers/mmc/host/uniphier-sd.c
-@@ -610,11 +610,6 @@ static int uniphier_sd_probe(struct platform_device *pdev)
+@@ -616,11 +616,6 @@ static int uniphier_sd_probe(struct platform_device *pdev)
  		}
  	}
  
@@ -38,7 +39,7 @@ index a1683c49cb90..f82baf99fd69 100644
  	if (priv->caps & UNIPHIER_SD_CAP_EXTENDED_IP)
  		host->dma_ops = &uniphier_sd_internal_dma_ops;
  	else
-@@ -642,8 +637,15 @@ static int uniphier_sd_probe(struct platform_device *pdev)
+@@ -648,8 +643,15 @@ static int uniphier_sd_probe(struct platform_device *pdev)
  	if (ret)
  		goto free_host;
  

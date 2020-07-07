@@ -1,4 +1,4 @@
-From 862b2509d157c629dd26d7ac6c6cdbf043d332eb Mon Sep 17 00:00:00 2001
+From d785ed9e84fe15e6d0c6449dfc7c3934fd951f16 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 3 Jun 2020 17:37:08 +0200
 Subject: [PATCH] ALSA: usb-audio: Fix inconsistent card PM state after resume
@@ -52,12 +52,13 @@ Reported-and-tested-by: Macpaul Lin <macpaul.lin@mediatek.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200603153709.6293-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.c b/sound/usb/card.c
-index fd6fd1726ea0..359f7a04be1c 100644
+index 54f9ce38471e..f9a64e9526f5 100644
 --- a/sound/usb/card.c
 +++ b/sound/usb/card.c
-@@ -843,9 +843,6 @@ static int usb_audio_suspend(struct usb_interface *intf, pm_message_t message)
+@@ -810,9 +810,6 @@ static int usb_audio_suspend(struct usb_interface *intf, pm_message_t message)
  	if (chip == (void *)-1L)
  		return 0;
  
@@ -67,7 +68,7 @@ index fd6fd1726ea0..359f7a04be1c 100644
  	if (!chip->num_suspended_intf++) {
  		list_for_each_entry(as, &chip->pcm_list, list) {
  			snd_usb_pcm_suspend(as);
-@@ -858,6 +855,11 @@ static int usb_audio_suspend(struct usb_interface *intf, pm_message_t message)
+@@ -825,6 +822,11 @@ static int usb_audio_suspend(struct usb_interface *intf, pm_message_t message)
  			snd_usb_mixer_suspend(mixer);
  	}
  
@@ -79,7 +80,7 @@ index fd6fd1726ea0..359f7a04be1c 100644
  	return 0;
  }
  
-@@ -871,10 +873,10 @@ static int __usb_audio_resume(struct usb_interface *intf, bool reset_resume)
+@@ -838,10 +840,10 @@ static int __usb_audio_resume(struct usb_interface *intf, bool reset_resume)
  
  	if (chip == (void *)-1L)
  		return 0;
@@ -92,7 +93,7 @@ index fd6fd1726ea0..359f7a04be1c 100644
  
  	list_for_each_entry(as, &chip->pcm_list, list) {
  		err = snd_usb_pcm_resume(as);
-@@ -896,9 +898,12 @@ static int __usb_audio_resume(struct usb_interface *intf, bool reset_resume)
+@@ -863,9 +865,12 @@ static int __usb_audio_resume(struct usb_interface *intf, bool reset_resume)
  		snd_usbmidi_resume(p);
  	}
  
@@ -108,7 +109,7 @@ index fd6fd1726ea0..359f7a04be1c 100644
  err_out:
  	atomic_dec(&chip->active); /* allow autopm after this point */
 diff --git a/sound/usb/usbaudio.h b/sound/usb/usbaudio.h
-index 1c892c7f14d7..e0ebfb25fbd5 100644
+index e360680f45f3..55a2119c2411 100644
 --- a/sound/usb/usbaudio.h
 +++ b/sound/usb/usbaudio.h
 @@ -26,7 +26,7 @@ struct snd_usb_audio {

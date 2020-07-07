@@ -1,4 +1,4 @@
-From 0392727c261bab65a35cd4f82ee9459bc237591d Mon Sep 17 00:00:00 2001
+From 602139b62f94bc34c60cf8a3e45a018bf34bcb98 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Mon, 20 Apr 2020 15:08:45 -0400
 Subject: [PATCH] spi: bcm-qspi: Handle clock probe deferral
@@ -13,12 +13,13 @@ Signed-off-by: Kamal Dasu <kdasu.kdev@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200420190853.45614-2-kdasu.kdev@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-bcm-qspi.c b/drivers/spi/spi-bcm-qspi.c
-index afed1ea62ec1..4c0d0cc4d3b1 100644
+index 902bdbfedea8..71c2cd638b90 100644
 --- a/drivers/spi/spi-bcm-qspi.c
 +++ b/drivers/spi/spi-bcm-qspi.c
-@@ -1227,6 +1227,11 @@ int bcm_qspi_probe(struct platform_device *pdev,
+@@ -1219,6 +1219,11 @@ int bcm_qspi_probe(struct platform_device *pdev,
  	}
  
  	qspi = spi_master_get_devdata(master);
@@ -30,7 +31,7 @@ index afed1ea62ec1..4c0d0cc4d3b1 100644
  	qspi->pdev = pdev;
  	qspi->trans_pos.trans = NULL;
  	qspi->trans_pos.byte = 0;
-@@ -1340,13 +1345,6 @@ int bcm_qspi_probe(struct platform_device *pdev,
+@@ -1331,13 +1336,6 @@ int bcm_qspi_probe(struct platform_device *pdev,
  		qspi->soc_intc = NULL;
  	}
  

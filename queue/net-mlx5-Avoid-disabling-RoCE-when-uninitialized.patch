@@ -1,4 +1,4 @@
-From 3a6ef5158d4a01a2ddd88c3c978e6de0d10ee759 Mon Sep 17 00:00:00 2001
+From 78a679d95d9ee7cdcea9846e970180bce72e572b Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Thu, 29 Aug 2019 23:42:34 +0000
 Subject: [PATCH] net/mlx5: Avoid disabling RoCE when uninitialized
@@ -13,9 +13,10 @@ Fixes: 80f09dfc237f ("net/mlx5: Eswitch, enable RoCE loopback traffic")
 Signed-off-by: Maor Gottlieb <maorg@mellanox.com>
 Reviewed-by: Mark Bloch <markb@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/rdma.c b/drivers/net/ethernet/mellanox/mlx5/core/rdma.c
-index 18af6981e0be..0fc7de4aa572 100644
+index 401441aefbcb..c70a75470358 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/rdma.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/rdma.c
 @@ -14,9 +14,6 @@ static void mlx5_rdma_disable_roce_steering(struct mlx5_core_dev *dev)

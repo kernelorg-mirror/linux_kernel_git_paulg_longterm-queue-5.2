@@ -1,4 +1,4 @@
-From ca8b19d61e3fce5d2d7790cde27a0b57bcb3f341 Mon Sep 17 00:00:00 2001
+From 1def1f6e3a359d27846b8f3ffe1ece38e1703a09 Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Mon, 25 May 2020 14:25:01 +0200
 Subject: [PATCH] spi: dw: Fix controller unregister order
@@ -35,12 +35,13 @@ Cc: stable@vger.kernel.org # v3.14+
 Cc: Baruch Siach <baruch@tkos.co.il>
 Link: https://lore.kernel.org/r/3fff8cb8ae44a9893840d0688be15bb88c090a14.1590408496.git.lukas@wunner.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index 31e3f866d11a..780ffad64a91 100644
+index c7d2f74f0d69..82c5c027ec4c 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
-@@ -526,7 +526,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
+@@ -532,7 +532,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
  		}
  	}
  
@@ -49,7 +50,7 @@ index 31e3f866d11a..780ffad64a91 100644
  	if (ret) {
  		dev_err(&master->dev, "problem registering spi master\n");
  		goto err_dma_exit;
-@@ -550,6 +550,8 @@ void dw_spi_remove_host(struct dw_spi *dws)
+@@ -556,6 +556,8 @@ void dw_spi_remove_host(struct dw_spi *dws)
  {
  	dw_spi_debugfs_remove(dws);
  

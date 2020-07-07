@@ -1,4 +1,4 @@
-From 64c7d7ea22d86cacb65d0c097cc447bc0e6d8abd Mon Sep 17 00:00:00 2001
+From dd9bcbedb03329d5eb917c6271ff61205e86fd14 Mon Sep 17 00:00:00 2001
 From: "Rafael J. Wysocki" <rafael.j.wysocki@intel.com>
 Date: Thu, 21 May 2020 19:08:09 +0200
 Subject: [PATCH] PM: runtime: clk: Fix clk_pm_runtime_get() error path
@@ -17,12 +17,13 @@ Fixes: 9a34b45397e5 clk: Add support for runtime PM
 Cc: 4.15+ <stable@vger.kernel.org> # 4.15+
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
 Reviewed-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/clk.c b/drivers/clk/clk.c
-index 2dfb30b963c4..407f6919604c 100644
+index 04181de06ac6..2eb7f8cd27a8 100644
 --- a/drivers/clk/clk.c
 +++ b/drivers/clk/clk.c
-@@ -114,7 +114,11 @@ static int clk_pm_runtime_get(struct clk_core *core)
+@@ -108,7 +108,11 @@ static int clk_pm_runtime_get(struct clk_core *core)
  		return 0;
  
  	ret = pm_runtime_get_sync(core->dev);

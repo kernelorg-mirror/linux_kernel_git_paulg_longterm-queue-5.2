@@ -1,4 +1,4 @@
-From 52f325f4eb321ea2e8a0779f49a3866be58bc694 Mon Sep 17 00:00:00 2001
+From d61bd5509ce0eae767284ba4efb3d29b55844c1f Mon Sep 17 00:00:00 2001
 From: Robin Murphy <robin.murphy@arm.com>
 Date: Mon, 30 Sep 2019 15:11:00 +0100
 Subject: [PATCH] iommu/io-pgtable-arm: Correct Mali attributes
@@ -20,12 +20,13 @@ Reviewed-by: Steven Price <steven.price@arm.com>
 Reviewed-by: Rob Herring <robh@kernel.org>
 Signed-off-by: Robin Murphy <robin.murphy@arm.com>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iommu/io-pgtable-arm.c b/drivers/iommu/io-pgtable-arm.c
-index 4c91359057c5..90cb37af761c 100644
+index 4b6b2f3150a9..3310d9d9cb2e 100644
 --- a/drivers/iommu/io-pgtable-arm.c
 +++ b/drivers/iommu/io-pgtable-arm.c
-@@ -166,6 +166,9 @@
+@@ -165,6 +165,9 @@
  #define ARM_MALI_LPAE_TTBR_READ_INNER	BIT(2)
  #define ARM_MALI_LPAE_TTBR_SHARE_OUTER	BIT(4)
  
@@ -35,7 +36,7 @@ index 4c91359057c5..90cb37af761c 100644
  /* IOPTE accessors */
  #define iopte_deref(pte,d) __va(iopte_to_paddr(pte, d))
  
-@@ -1015,27 +1018,51 @@ arm_32_lpae_alloc_pgtable_s2(struct io_pgtable_cfg *cfg, void *cookie)
+@@ -1003,27 +1006,51 @@ arm_32_lpae_alloc_pgtable_s2(struct io_pgtable_cfg *cfg, void *cookie)
  static struct io_pgtable *
  arm_mali_lpae_alloc_pgtable(struct io_pgtable_cfg *cfg, void *cookie)
  {

@@ -1,4 +1,4 @@
-From c96b6acc8f89a4a7f6258dfe1d077654c11415be Mon Sep 17 00:00:00 2001
+From fcd24f5d55eeec0771a987d1ae9b3ed2d8b1c162 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Tue, 9 Jun 2020 22:18:16 +0800
 Subject: [PATCH] dccp: Fix possible memleak in dccp_init and dccp_fini
@@ -18,9 +18,10 @@ Fixes: c92c81df93df ("net: dccp: fix kernel crash on module load")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/inet_hashtables.h b/include/net/inet_hashtables.h
-index ad64ba6a057f..92560974ea67 100644
+index d0019d3395cf..59802eb8d2cc 100644
 --- a/include/net/inet_hashtables.h
 +++ b/include/net/inet_hashtables.h
 @@ -185,6 +185,12 @@ static inline spinlock_t *inet_ehash_lockp(
@@ -37,7 +38,7 @@ index ad64ba6a057f..92560974ea67 100644
  {
  	kvfree(hashinfo->ehash_locks);
 diff --git a/net/dccp/proto.c b/net/dccp/proto.c
-index 4af8a98fe784..c13b6609474b 100644
+index 5bad08dc4316..cb61a9d281f6 100644
 --- a/net/dccp/proto.c
 +++ b/net/dccp/proto.c
 @@ -1139,14 +1139,14 @@ static int __init dccp_init(void)

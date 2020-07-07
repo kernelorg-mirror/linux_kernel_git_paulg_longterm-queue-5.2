@@ -1,4 +1,4 @@
-From fcf8f4eb81fb266f56505e821591070becc9eeb0 Mon Sep 17 00:00:00 2001
+From c5562c9c107527d9ab8d8b346d39e516013ff5f1 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Wed, 4 Mar 2020 23:25:22 +0000
 Subject: [PATCH] net: rmnet: print error message when command fails
@@ -12,9 +12,10 @@ is used in this patch.
 
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
-index d846a0ccea8f..63d0c2017ee5 100644
+index 02cdbb22d335..e7a6e5fe5070 100644
 --- a/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 +++ b/drivers/net/ethernet/qualcomm/rmnet/rmnet_config.c
 @@ -122,11 +122,10 @@ static int rmnet_newlink(struct net *src_net, struct net_device *dev,
@@ -60,7 +61,7 @@ index d846a0ccea8f..63d0c2017ee5 100644
  
  	return 0;
  }
-@@ -406,14 +409,22 @@ int rmnet_add_bridge(struct net_device *rmnet_dev,
+@@ -413,14 +416,22 @@ int rmnet_add_bridge(struct net_device *rmnet_dev,
  	/* If there is more than one rmnet dev attached, its probably being
  	 * used for muxing. Skip the briding in that case
  	 */
@@ -128,5 +129,5 @@ index 14d77c709d4a..4967f3461ed1 100644
  		      struct rmnet_endpoint *ep);
  void rmnet_vnd_rx_fixup(struct sk_buff *skb, struct net_device *dev);
 -- 
-2.7.4
+2.27.0
 

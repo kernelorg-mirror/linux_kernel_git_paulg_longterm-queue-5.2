@@ -1,4 +1,4 @@
-From 3204be4109ad681523e3461ce64454c79278450a Mon Sep 17 00:00:00 2001
+From 8762ea4e263cf4888551991113f1caaa42620199 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Tue, 9 Jun 2020 08:40:35 +0100
 Subject: [PATCH] KVM: arm64: Make vcpu_cp1x() work on Big Endian hosts
@@ -20,12 +20,13 @@ Reported-by: James Morse <james.morse@arm.com>
 Tested-by: James Morse <james.morse@arm.com>
 Acked-by: James Morse <james.morse@arm.com>
 Signed-off-by: Marc Zyngier <maz@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/kvm_host.h b/arch/arm64/include/asm/kvm_host.h
-index 59029e90b557..521eaedfdcc3 100644
+index 9f19c354b165..5ecf3ea2ede4 100644
 --- a/arch/arm64/include/asm/kvm_host.h
 +++ b/arch/arm64/include/asm/kvm_host.h
-@@ -404,8 +404,10 @@ void vcpu_write_sys_reg(struct kvm_vcpu *vcpu, u64 val, int reg);
+@@ -392,8 +392,10 @@ void vcpu_write_sys_reg(struct kvm_vcpu *vcpu, u64 val, int reg);
   * CP14 and CP15 live in the same array, as they are backed by the
   * same system registers.
   */

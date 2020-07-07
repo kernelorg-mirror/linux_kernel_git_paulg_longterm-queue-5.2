@@ -1,4 +1,4 @@
-From 2ebac8bb3c2d35f5135466490fc8eeaf3f3e2d37 Mon Sep 17 00:00:00 2001
+From bbe5eea04a1d75b06e3102f915e84a5fb690c5b9 Mon Sep 17 00:00:00 2001
 From: Sean Christopherson <sean.j.christopherson@intel.com>
 Date: Thu, 27 Feb 2020 09:44:30 -0800
 Subject: [PATCH] KVM: nVMX: Consult only the "basic" exit reason when routing
@@ -31,12 +31,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sean Christopherson <sean.j.christopherson@intel.com>
 Message-Id: <20200227174430.26371-1-sean.j.christopherson@intel.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/nested.c b/arch/x86/kvm/vmx/nested.c
-index e44f33c82332..c80ffd94086c 100644
+index 30f23f4b439e..c6deeed854f1 100644
 --- a/arch/x86/kvm/vmx/nested.c
 +++ b/arch/x86/kvm/vmx/nested.c
-@@ -5577,7 +5577,7 @@ bool nested_vmx_exit_reflected(struct kvm_vcpu *vcpu, u32 exit_reason)
+@@ -5125,7 +5125,7 @@ bool nested_vmx_exit_reflected(struct kvm_vcpu *vcpu, u32 exit_reason)
  				vmcs_read32(VM_EXIT_INTR_ERROR_CODE),
  				KVM_ISA_VMX);
  

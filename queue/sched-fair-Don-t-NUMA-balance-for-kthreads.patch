@@ -1,4 +1,4 @@
-From 18f855e574d9799a0e7489f8ae6fd8447d0dd74a Mon Sep 17 00:00:00 2001
+From d8781da59fa5ac26895944d0471082c571f99223 Mon Sep 17 00:00:00 2001
 From: Jens Axboe <axboe@kernel.dk>
 Date: Tue, 26 May 2020 09:38:31 -0600
 Subject: [PATCH] sched/fair: Don't NUMA balance for kthreads
@@ -30,12 +30,13 @@ Signed-off-by: Jens Axboe <axboe@kernel.dk>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Acked-by: Peter Zijlstra <peterz@infradead.org>
 Link: https://lore.kernel.org/r/865de121-8190-5d30-ece5-3b097dc74431@kernel.dk
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 538ba5d94e99..da3e5b54715b 100644
+index 95667bb3daca..9ca90fc24207 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -2908,7 +2908,7 @@ static void task_tick_numa(struct rq *rq, struct task_struct *curr)
+@@ -2659,7 +2659,7 @@ static void task_tick_numa(struct rq *rq, struct task_struct *curr)
  	/*
  	 * We don't care about NUMA placement if we don't have memory.
  	 */

@@ -1,4 +1,4 @@
-From 582eea230536a6f104097dd46205822005d5fe3a Mon Sep 17 00:00:00 2001
+From dd35f3c4c89da5a7f91fbd9f8ceef0a3c07d02e8 Mon Sep 17 00:00:00 2001
 From: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Date: Thu, 26 Mar 2020 20:47:46 -0300
 Subject: [PATCH] sctp: fix possibly using a bad saddr with a given dst
@@ -27,9 +27,10 @@ Reported-by: Jin Meng <meng.a.jin@nokia-sbell.com>
 Signed-off-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Tested-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/ipv6.c b/net/sctp/ipv6.c
-index bc734cfaa29e..c87af430107a 100644
+index 9cc55a3e6d48..579908a2d2d7 100644
 --- a/net/sctp/ipv6.c
 +++ b/net/sctp/ipv6.c
 @@ -228,7 +228,8 @@ static void sctp_v6_get_dst(struct sctp_transport *t, union sctp_addr *saddr,
@@ -108,7 +109,7 @@ index bc734cfaa29e..c87af430107a 100644
  	}
  }
 diff --git a/net/sctp/protocol.c b/net/sctp/protocol.c
-index 78af2fcf90cc..092d1afdee0d 100644
+index 015c81ac6fe5..46c5c0020650 100644
 --- a/net/sctp/protocol.c
 +++ b/net/sctp/protocol.c
 @@ -409,7 +409,8 @@ static void sctp_v4_get_dst(struct sctp_transport *t, union sctp_addr *saddr,

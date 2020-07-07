@@ -1,4 +1,4 @@
-From fe8d33bd33d527dee3155d2bccd714a655f37334 Mon Sep 17 00:00:00 2001
+From c199b1da50378f7affda84f07a8d56108b0a4f41 Mon Sep 17 00:00:00 2001
 From: Ludovic Barre <ludovic.barre@st.com>
 Date: Tue, 26 May 2020 17:51:02 +0200
 Subject: [PATCH] mmc: mmci_sdmmc: fix DMA API warning overlapping mappings
@@ -44,12 +44,13 @@ Link: https://lore.kernel.org/r/20200526155103.12514-2-ludovic.barre@st.com
 Fixes: 46b723dd867d ("mmc: mmci: add stm32 sdmmc variant")
 Cc: stable@vger.kernel.org
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/mmci_stm32_sdmmc.c b/drivers/mmc/host/mmci_stm32_sdmmc.c
-index 14f99d8aa3f0..2965b1c062e1 100644
+index 8e83ae6920ae..0953bd8a4f79 100644
 --- a/drivers/mmc/host/mmci_stm32_sdmmc.c
 +++ b/drivers/mmc/host/mmci_stm32_sdmmc.c
-@@ -188,6 +188,9 @@ static int sdmmc_idma_start(struct mmci_host *host, unsigned int *datactrl)
+@@ -162,6 +162,9 @@ static int sdmmc_idma_start(struct mmci_host *host, unsigned int *datactrl)
  static void sdmmc_idma_finalize(struct mmci_host *host, struct mmc_data *data)
  {
  	writel_relaxed(0, host->base + MMCI_STM32_IDMACTRLR);

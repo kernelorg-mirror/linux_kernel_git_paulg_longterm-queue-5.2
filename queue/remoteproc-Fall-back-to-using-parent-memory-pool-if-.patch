@@ -1,4 +1,4 @@
-From db9178a4f8c4e523f824892cb8bab00961b07385 Mon Sep 17 00:00:00 2001
+From a8f7cdb5dc1365b7b6c1b44c8c19d0792f1feb4e Mon Sep 17 00:00:00 2001
 From: Tero Kristo <t-kristo@ti.com>
 Date: Mon, 20 Apr 2020 11:05:59 -0500
 Subject: [PATCH] remoteproc: Fall back to using parent memory pool if no
@@ -22,12 +22,13 @@ Signed-off-by: Tero Kristo <t-kristo@ti.com>
 Signed-off-by: Suman Anna <s-anna@ti.com>
 Link: https://lore.kernel.org/r/20200420160600.10467-2-s-anna@ti.com
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/remoteproc_virtio.c b/drivers/remoteproc/remoteproc_virtio.c
-index 15ec5fc65257..dfd3808c34fd 100644
+index 371f4673c6be..c45ba428791b 100644
 --- a/drivers/remoteproc/remoteproc_virtio.c
 +++ b/drivers/remoteproc/remoteproc_virtio.c
-@@ -375,6 +375,18 @@ int rproc_add_virtio_dev(struct rproc_vdev *rvdev, int id)
+@@ -374,6 +374,18 @@ int rproc_add_virtio_dev(struct rproc_vdev *rvdev, int id)
  				goto out;
  			}
  		}

@@ -1,4 +1,4 @@
-From 4bd784411aca022622e484eb262f5a0540ae732c Mon Sep 17 00:00:00 2001
+From fea8eec16eeb137b7221ef4e5cd136ab7474e48d Mon Sep 17 00:00:00 2001
 From: Ulf Hansson <ulf.hansson@linaro.org>
 Date: Tue, 19 May 2020 17:24:34 +0200
 Subject: [PATCH] mmc: tmio: Further fixup runtime PM management at remove
@@ -31,12 +31,13 @@ Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200519152434.6867-1-ulf.hansson@linaro.org
 Tested-by: Geert Uytterhoeven <geert+renesas@glider.be>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/tmio_mmc_core.c b/drivers/mmc/host/tmio_mmc_core.c
-index f31afd1c2671..ba301fb7656b 100644
+index 0c5d040d194c..5c7869f4fc3d 100644
 --- a/drivers/mmc/host/tmio_mmc_core.c
 +++ b/drivers/mmc/host/tmio_mmc_core.c
-@@ -1231,12 +1231,14 @@ void tmio_mmc_host_remove(struct tmio_mmc_host *host)
+@@ -1295,12 +1295,14 @@ void tmio_mmc_host_remove(struct tmio_mmc_host *host)
  	cancel_work_sync(&host->done);
  	cancel_delayed_work_sync(&host->delayed_reset_work);
  	tmio_mmc_release_dma(host);

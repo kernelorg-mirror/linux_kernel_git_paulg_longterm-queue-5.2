@@ -1,4 +1,4 @@
-From cc352735d49c9c25fd711795bee35d3d001ddffa Mon Sep 17 00:00:00 2001
+From f2f4dc1df42fae72f3f3e2585ca20c54c5b9ea81 Mon Sep 17 00:00:00 2001
 From: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Date: Tue, 6 Aug 2019 15:19:58 -0700
 Subject: [PATCH] ASoC: SOF: Intel: hda: Initialize HDA controller after i915
@@ -18,12 +18,13 @@ Signed-off-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Reviewed-by: Takashi Iwai <tiwai@suse.de>
 Link: https://lore.kernel.org/r/20190806221958.19180-1-ranjani.sridharan@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/sof/intel/hda.c b/sound/soc/sof/intel/hda.c
-index 136f98bf5d7e..82f61c4e74bd 100644
+index 5c6cf188668e..35c9055ea439 100644
 --- a/sound/soc/sof/intel/hda.c
 +++ b/sound/soc/sof/intel/hda.c
-@@ -321,10 +321,23 @@ static int hda_init_caps(struct snd_sof_dev *sdev)
+@@ -301,10 +301,23 @@ static int hda_init_caps(struct snd_sof_dev *sdev)
  	if (bus->ppcap)
  		dev_dbg(sdev->dev, "PP capability, will probe DSP later.\n");
  
@@ -47,7 +48,7 @@ index 136f98bf5d7e..82f61c4e74bd 100644
  		return ret;
  	}
  
-@@ -332,13 +345,6 @@ static int hda_init_caps(struct snd_sof_dev *sdev)
+@@ -312,13 +325,6 @@ static int hda_init_caps(struct snd_sof_dev *sdev)
  	if (bus->mlcap)
  		snd_hdac_ext_bus_get_ml_capabilities(bus);
  

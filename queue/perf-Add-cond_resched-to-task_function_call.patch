@@ -1,4 +1,4 @@
-From 2ed6edd33a214bca02bd2b45e3fc3038a059436b Mon Sep 17 00:00:00 2001
+From c3e917377562343369ac0d5db184a23b3797f8e7 Mon Sep 17 00:00:00 2001
 From: Barret Rhoden <brho@google.com>
 Date: Tue, 14 Apr 2020 18:29:20 -0400
 Subject: [PATCH] perf: Add cond_resched() to task_function_call()
@@ -18,12 +18,13 @@ Reported-by: syzbot+bb4935a5c09b5ff79940@syzkaller.appspotmail.com
 Signed-off-by: Barret Rhoden <brho@google.com>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Link: https://lkml.kernel.org/r/20200414222920.121401-1-brho@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/core.c b/kernel/events/core.c
-index 52951e9e8e1b..80cf996a7f19 100644
+index ab650d239094..0e6168c4cb7a 100644
 --- a/kernel/events/core.c
 +++ b/kernel/events/core.c
-@@ -95,11 +95,11 @@ static void remote_function(void *data)
+@@ -93,11 +93,11 @@ static void remote_function(void *data)
   * @info:	the function call argument
   *
   * Calls the function @func when the task is currently running. This might
@@ -39,7 +40,7 @@ index 52951e9e8e1b..80cf996a7f19 100644
   */
  static int
  task_function_call(struct task_struct *p, remote_function_f func, void *info)
-@@ -112,11 +112,16 @@ task_function_call(struct task_struct *p, remote_function_f func, void *info)
+@@ -110,11 +110,16 @@ task_function_call(struct task_struct *p, remote_function_f func, void *info)
  	};
  	int ret;
  
