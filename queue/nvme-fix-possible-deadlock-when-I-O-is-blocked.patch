@@ -1,4 +1,4 @@
-From 3b4b19721ec652ad2c4fe51dfbe5124212b5f581 Mon Sep 17 00:00:00 2001
+From ea5c122e0d6adaf1fdcfadb49d26b7f42480243c Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Wed, 24 Jun 2020 01:53:08 -0700
 Subject: [PATCH] nvme: fix possible deadlock when I/O is blocked
@@ -102,17 +102,17 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 915fa2e609eb..28f4388c1337 100644
+index faa68f266acd..fa193daa02ae 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -1974,7 +1974,6 @@ static int __nvme_revalidate_disk(struct gendisk *disk, struct nvme_id_ns *id)
+@@ -1769,7 +1769,6 @@ static void __nvme_revalidate_disk(struct gendisk *disk, struct nvme_id_ns *id)
  	if (ns->head->disk) {
  		nvme_update_disk_info(ns->head->disk, ns, id);
  		blk_queue_stack_limits(ns->head->disk->queue, ns->queue);
 -		revalidate_disk(ns->head->disk);
  	}
  #endif
- 	return 0;
+ }
 -- 
-2.24.1
+2.7.4
 
