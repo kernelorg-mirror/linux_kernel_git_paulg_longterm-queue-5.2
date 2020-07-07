@@ -1,4 +1,4 @@
-From 075e238d12c21c8bde700d21fb48be7a3aa80194 Mon Sep 17 00:00:00 2001
+From 39ae3ad213287d2e41d7e73b54f5324c56a5e337 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Marek=20Beh=C3=BAn?= <marek.behun@nic.cz>
 Date: Mon, 18 Nov 2019 19:15:05 +0100
 Subject: [PATCH] mdio_bus: fix mdio_register_device when RESET_CONTROLLER is
@@ -29,12 +29,12 @@ Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/phy/mdio_bus.c b/drivers/net/phy/mdio_bus.c
-index 35876562e32a..c87cb8c0dac8 100644
+index a19890845f62..9af391e0c0f9 100644
 --- a/drivers/net/phy/mdio_bus.c
 +++ b/drivers/net/phy/mdio_bus.c
-@@ -65,7 +65,8 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
- 		reset = devm_reset_control_get_exclusive(&mdiodev->dev,
- 							 "phy");
+@@ -69,7 +69,8 @@ static int mdiobus_register_reset(struct mdio_device *mdiodev)
+ 		reset = of_reset_control_get_exclusive(mdiodev->dev.of_node,
+ 						       "phy");
  	if (IS_ERR(reset)) {
 -		if (PTR_ERR(reset) == -ENOENT || PTR_ERR(reset) == -ENOSYS)
 +		if (PTR_ERR(reset) == -ENOENT || PTR_ERR(reset) == -ENOSYS ||
@@ -43,5 +43,5 @@ index 35876562e32a..c87cb8c0dac8 100644
  		else
  			return PTR_ERR(reset);
 -- 
-2.27.0
+2.7.4
 
