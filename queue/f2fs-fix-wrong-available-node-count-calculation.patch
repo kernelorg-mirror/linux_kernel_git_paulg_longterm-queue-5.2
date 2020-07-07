@@ -1,4 +1,4 @@
-From 27cae0bcc0510ba009f01806b4af13940ad96f7d Mon Sep 17 00:00:00 2001
+From 5d79e81583516a29aa6ac9163be40847e88363f8 Mon Sep 17 00:00:00 2001
 From: Chao Yu <yuchao0@huawei.com>
 Date: Mon, 5 Aug 2019 18:27:25 +0800
 Subject: [PATCH] f2fs: fix wrong available node count calculation
@@ -20,10 +20,10 @@ Signed-off-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
 
 diff --git a/fs/f2fs/node.c b/fs/f2fs/node.c
-index a18b2a895771..d9ba1db2d01e 100644
+index e1e035db99b3..5a3500d9c544 100644
 --- a/fs/f2fs/node.c
 +++ b/fs/f2fs/node.c
-@@ -2964,7 +2964,7 @@ static int init_node_manager(struct f2fs_sb_info *sbi)
+@@ -2971,7 +2971,7 @@ static int init_node_manager(struct f2fs_sb_info *sbi)
  
  	/* not used nids: 0, node, meta, (and root counted as valid node) */
  	nm_i->available_nids = nm_i->max_nid - sbi->total_valid_node_count -
@@ -33,10 +33,10 @@ index a18b2a895771..d9ba1db2d01e 100644
  	nm_i->nid_cnt[PREALLOC_NID] = 0;
  	nm_i->nat_cnt = 0;
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index 3435c8bccf3e..46d10a94721d 100644
+index 4b4ac8535f74..bda141e392ec 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1269,8 +1269,7 @@ static int f2fs_statfs(struct dentry *dentry, struct kstatfs *buf)
+@@ -1251,8 +1251,7 @@ static int f2fs_statfs(struct dentry *dentry, struct kstatfs *buf)
  	else
  		buf->f_bavail = 0;
  
@@ -46,7 +46,7 @@ index 3435c8bccf3e..46d10a94721d 100644
  
  	if (avail_node_count > user_block_count) {
  		buf->f_files = user_block_count;
-@@ -2700,8 +2699,7 @@ int f2fs_sanity_check_ckpt(struct f2fs_sb_info *sbi)
+@@ -2659,8 +2658,7 @@ int f2fs_sanity_check_ckpt(struct f2fs_sb_info *sbi)
  	}
  
  	valid_node_count = le32_to_cpu(ckpt->valid_node_count);
@@ -54,8 +54,8 @@ index 3435c8bccf3e..46d10a94721d 100644
 -						F2FS_RESERVED_NODE_NUM;
 +	avail_node_count = sbi->total_node_count - F2FS_RESERVED_NODE_NUM;
  	if (valid_node_count > avail_node_count) {
- 		f2fs_err(sbi, "Wrong valid_node_count: %u, avail_node_count: %u",
- 			 valid_node_count, avail_node_count);
+ 		f2fs_msg(sbi->sb, KERN_ERR,
+ 			"Wrong valid_node_count: %u, avail_node_count: %u",
 -- 
-2.27.0
+2.7.4
 
