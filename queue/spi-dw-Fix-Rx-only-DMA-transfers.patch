@@ -1,4 +1,4 @@
-From 46164fde6b7890e7a3982d54549947c8394c0192 Mon Sep 17 00:00:00 2001
+From a8b2c9e5b67077d5f4419a4c36f26cf9ac83cacb Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Fri, 29 May 2020 16:11:57 +0300
 Subject: [PATCH] spi: dw: Fix Rx-only DMA transfers
@@ -31,11 +31,11 @@ Link: https://lore.kernel.org/r/20200529131205.31838-9-Sergey.Semin@baikalelectr
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index 73af58dbcd6a..1f1a3536b7cf 100644
+index 82c5c027ec4c..07d1c170c657 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
-@@ -515,6 +515,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
- 			dev_warn(dev, "DMA init failed\n");
+@@ -529,6 +529,7 @@ int dw_spi_add_host(struct device *dev, struct dw_spi *dws)
+ 			dws->dma_inited = 0;
  		} else {
  			master->can_dma = dws->dma_ops->can_dma;
 +			master->flags |= SPI_CONTROLLER_MUST_TX;
