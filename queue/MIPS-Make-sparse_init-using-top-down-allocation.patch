@@ -1,4 +1,4 @@
-From 269b3a9ac538c4ae87f84be640b9fa89914a2489 Mon Sep 17 00:00:00 2001
+From 67ff5ee1cbf3cbc0f34b5d1ea711532a3f4a3c90 Mon Sep 17 00:00:00 2001
 From: Tiezhu Yang <yangtiezhu@loongson.cn>
 Date: Tue, 21 Apr 2020 19:59:46 +0800
 Subject: [PATCH] MIPS: Make sparse_init() using top-down allocation
@@ -66,11 +66,11 @@ Signed-off-by: Tiezhu Yang <yangtiezhu@loongson.cn>
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
 
 diff --git a/arch/mips/kernel/setup.c b/arch/mips/kernel/setup.c
-index 5481a0c68521..8db533cd816c 100644
+index ab349d2381c3..569f46e95c5a 100644
 --- a/arch/mips/kernel/setup.c
 +++ b/arch/mips/kernel/setup.c
-@@ -700,7 +700,17 @@ static void __init arch_mem_init(char **cmdline_p)
- 		memblock_reserve(crashk_res.start, resource_size(&crashk_res));
+@@ -817,7 +817,17 @@ static void __init arch_mem_init(char **cmdline_p)
+ 				 crashk_res.end - crashk_res.start + 1);
  #endif
  	device_tree_init();
 +
