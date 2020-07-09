@@ -1,4 +1,4 @@
-From 9d2d75ede59bc1edd8561f2ee9d4702a5ea0ae30 Mon Sep 17 00:00:00 2001
+From fe43ef1bb412637c413897dbfc99291afe50c73c Mon Sep 17 00:00:00 2001
 From: Gavin Shan <gshan@redhat.com>
 Date: Tue, 28 Apr 2020 09:57:00 +1000
 Subject: [PATCH] arm64/kernel: Fix range on invalidating dcache for boot page
@@ -33,10 +33,10 @@ Link: https://lore.kernel.org/r/20200427235700.112220-1-gshan@redhat.com
 Signed-off-by: Will Deacon <will@kernel.org>
 
 diff --git a/arch/arm64/include/asm/pgtable.h b/arch/arm64/include/asm/pgtable.h
-index 8c20e2bd6287..5caff09c6a3a 100644
+index c8db83b0187c..0edd9a0e945f 100644
 --- a/arch/arm64/include/asm/pgtable.h
 +++ b/arch/arm64/include/asm/pgtable.h
-@@ -457,6 +457,7 @@ extern pgd_t init_pg_dir[PTRS_PER_PGD];
+@@ -413,6 +413,7 @@ extern pgd_t init_pg_dir[PTRS_PER_PGD];
  extern pgd_t init_pg_end[];
  extern pgd_t swapper_pg_dir[PTRS_PER_PGD];
  extern pgd_t idmap_pg_dir[PTRS_PER_PGD];
@@ -45,10 +45,10 @@ index 8c20e2bd6287..5caff09c6a3a 100644
  
  extern void set_swapper_pgd(pgd_t *pgdp, pgd_t pgd);
 diff --git a/arch/arm64/kernel/head.S b/arch/arm64/kernel/head.S
-index 01aa238c7b10..a46caf2fd35e 100644
+index 2cdacd1c141b..191ad192a741 100644
 --- a/arch/arm64/kernel/head.S
 +++ b/arch/arm64/kernel/head.S
-@@ -393,13 +393,19 @@ SYM_FUNC_START_LOCAL(__create_page_tables)
+@@ -391,13 +391,19 @@ __create_page_tables:
  
  	/*
  	 * Since the page tables have been populated with non-cacheable
@@ -72,11 +72,11 @@ index 01aa238c7b10..a46caf2fd35e 100644
  
  	ret	x28
 diff --git a/arch/arm64/kernel/vmlinux.lds.S b/arch/arm64/kernel/vmlinux.lds.S
-index be8b28551c24..81cb501b84f3 100644
+index 803b24d2464a..6ef635c35ff3 100644
 --- a/arch/arm64/kernel/vmlinux.lds.S
 +++ b/arch/arm64/kernel/vmlinux.lds.S
-@@ -133,6 +133,7 @@ SECTIONS
- 
+@@ -142,6 +142,7 @@ SECTIONS
+ 	. = ALIGN(PAGE_SIZE);
  	idmap_pg_dir = .;
  	. += IDMAP_DIR_SIZE;
 +	idmap_pg_end = .;
