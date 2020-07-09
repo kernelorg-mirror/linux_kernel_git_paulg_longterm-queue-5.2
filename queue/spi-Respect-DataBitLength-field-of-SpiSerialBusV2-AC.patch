@@ -1,4 +1,4 @@
-From 0dadde344d965566589cd82797893d5aa06557a3 Mon Sep 17 00:00:00 2001
+From 43d44d56c8e4bcdc8b9e2c1cb2efbc56dd1fec18 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Mon, 13 Apr 2020 21:04:06 +0300
 Subject: [PATCH] spi: Respect DataBitLength field of SpiSerialBusV2() ACPI
@@ -19,17 +19,17 @@ Link: https://lore.kernel.org/r/20200413180406.1826-1-andriy.shevchenko@linux.in
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi.c b/drivers/spi/spi.c
-index 0996d238f61e..531d1de85f7f 100644
+index 598d209225d5..c7a5d71e020d 100644
 --- a/drivers/spi/spi.c
 +++ b/drivers/spi/spi.c
-@@ -2111,6 +2111,7 @@ static int acpi_spi_add_resource(struct acpi_resource *ares, void *data)
+@@ -1862,6 +1862,7 @@ static int acpi_spi_add_resource(struct acpi_resource *ares, void *data)
  			}
  
- 			lookup->max_speed_hz = sb->connection_speed;
+ 			spi->max_speed_hz = sb->connection_speed;
 +			lookup->bits_per_word = sb->data_bit_length;
  
  			if (sb->clock_phase == ACPI_SPI_SECOND_PHASE)
- 				lookup->mode |= SPI_CPHA;
+ 				spi->mode |= SPI_CPHA;
 -- 
 2.27.0
 
