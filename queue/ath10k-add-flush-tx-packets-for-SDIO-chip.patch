@@ -1,4 +1,4 @@
-From dd7fc5545bbafdbd6c1efdc996b61883b285bdc5 Mon Sep 17 00:00:00 2001
+From 9a5308c41107681fb7ac0c409585eeb73cdb10da Mon Sep 17 00:00:00 2001
 From: Wen Gong <wgong@codeaurora.org>
 Date: Tue, 21 Apr 2020 15:09:35 +0300
 Subject: [PATCH] ath10k: add flush tx packets for SDIO chip
@@ -180,10 +180,10 @@ Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200415233730.10581-1-wgong@codeaurora.org
 
 diff --git a/drivers/net/wireless/ath/ath10k/htt.h b/drivers/net/wireless/ath/ath10k/htt.h
-index 462a25b3056d..8f3710cf28f4 100644
+index 4cee5492abc8..4ad62c1cc6ea 100644
 --- a/drivers/net/wireless/ath/ath10k/htt.h
 +++ b/drivers/net/wireless/ath/ath10k/htt.h
-@@ -2049,6 +2049,7 @@ struct ath10k_htt_tx_ops {
+@@ -1995,6 +1995,7 @@ struct ath10k_htt_tx_ops {
  	int (*htt_h2t_aggr_cfg_msg)(struct ath10k_htt *htt,
  				    u8 max_subfrms_ampdu,
  				    u8 max_subfrms_amsdu);
@@ -191,7 +191,7 @@ index 462a25b3056d..8f3710cf28f4 100644
  };
  
  static inline int ath10k_htt_send_rx_ring_cfg(struct ath10k_htt *htt)
-@@ -2088,6 +2089,12 @@ static inline int ath10k_htt_tx(struct ath10k_htt *htt,
+@@ -2034,6 +2035,12 @@ static inline int ath10k_htt_tx(struct ath10k_htt *htt,
  	return htt->tx_ops->htt_tx(htt, txmode, msdu);
  }
  
@@ -205,17 +205,16 @@ index 462a25b3056d..8f3710cf28f4 100644
  {
  	if (!htt->tx_ops->htt_alloc_txbuff)
 diff --git a/drivers/net/wireless/ath/ath10k/htt_tx.c b/drivers/net/wireless/ath/ath10k/htt_tx.c
-index ff044426c337..4fd10ac3a941 100644
+index d8e9cc0bb772..e726acaf9e36 100644
 --- a/drivers/net/wireless/ath/ath10k/htt_tx.c
 +++ b/drivers/net/wireless/ath/ath10k/htt_tx.c
-@@ -529,10 +529,15 @@ void ath10k_htt_tx_destroy(struct ath10k_htt *htt)
+@@ -529,9 +529,14 @@ void ath10k_htt_tx_destroy(struct ath10k_htt *htt)
  	htt->tx_mem_allocated = false;
  }
  
 -void ath10k_htt_tx_stop(struct ath10k_htt *htt)
 +static void ath10k_htt_flush_tx_queue(struct ath10k_htt *htt)
  {
- 	ath10k_htc_stop_hl(htt->ar);
  	idr_for_each(&htt->pending_tx, ath10k_htt_tx_clean_up_pending, htt->ar);
 +}
 +
@@ -225,19 +224,19 @@ index ff044426c337..4fd10ac3a941 100644
  	idr_destroy(&htt->pending_tx);
  }
  
-@@ -1825,6 +1830,7 @@ static const struct ath10k_htt_tx_ops htt_tx_ops_hl = {
+@@ -1746,6 +1751,7 @@ static const struct ath10k_htt_tx_ops htt_tx_ops_hl = {
+ 	.htt_send_rx_ring_cfg = ath10k_htt_send_rx_ring_cfg_hl,
  	.htt_send_frag_desc_bank_cfg = ath10k_htt_send_frag_desc_bank_cfg_32,
  	.htt_tx = ath10k_htt_tx_hl,
- 	.htt_h2t_aggr_cfg_msg = ath10k_htt_h2t_aggr_cfg_msg_32,
 +	.htt_flush_tx = ath10k_htt_flush_tx_queue,
  };
  
  void ath10k_htt_set_tx_ops(struct ath10k_htt *htt)
 diff --git a/drivers/net/wireless/ath/ath10k/mac.c b/drivers/net/wireless/ath/ath10k/mac.c
-index a59a7a5631a8..6791c0035be0 100644
+index c4bc49676f42..d02e041912e8 100644
 --- a/drivers/net/wireless/ath/ath10k/mac.c
 +++ b/drivers/net/wireless/ath/ath10k/mac.c
-@@ -7224,6 +7224,7 @@ static void ath10k_flush(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+@@ -6993,6 +6993,7 @@ static void ath10k_flush(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
  					ath10k_wmi_peer_flush(ar, arvif->vdev_id,
  							      arvif->bssid, bitmap);
  			}
