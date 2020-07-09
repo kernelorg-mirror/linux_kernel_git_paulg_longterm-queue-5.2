@@ -1,4 +1,4 @@
-From a2ac81c6ef4018ea49c034ce165bb9ea1cf99f3e Mon Sep 17 00:00:00 2001
+From e49f0878f019a058694153e590ef300c3fd40454 Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Thu, 21 May 2020 17:07:16 +0300
 Subject: [PATCH] mips: Fix cpu_has_mips64r1/2 activation for MIPS32 CPUs
@@ -32,7 +32,7 @@ Cc: devicetree@vger.kernel.org
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
 
 diff --git a/arch/mips/include/asm/cpu-features.h b/arch/mips/include/asm/cpu-features.h
-index 227d7416591c..14532cd25807 100644
+index 4e2bea8875f5..92ec31166edd 100644
 --- a/arch/mips/include/asm/cpu-features.h
 +++ b/arch/mips/include/asm/cpu-features.h
 @@ -291,10 +291,12 @@
@@ -48,8 +48,8 @@ index 227d7416591c..14532cd25807 100644
 +# define cpu_has_mips64r2	(cpu_has_64bits && \
 +				 __isa_range_or_flag(2, 6, MIPS_CPU_ISA_M64R2))
  #endif
- #ifndef cpu_has_mips64r5
- # define cpu_has_mips64r5	(cpu_has_64bits && \
+ #ifndef cpu_has_mips64r6
+ # define cpu_has_mips64r6	__isa_ge_and_flag(6, MIPS_CPU_ISA_M64R6)
 -- 
 2.27.0
 
