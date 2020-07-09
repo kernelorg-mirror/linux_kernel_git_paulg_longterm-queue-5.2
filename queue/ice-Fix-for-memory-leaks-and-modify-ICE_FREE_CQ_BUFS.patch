@@ -1,4 +1,4 @@
-From 68d270783742783f96e89ef92ac24ab3c7fb1d31 Mon Sep 17 00:00:00 2001
+From 72c56f5ddab84b7321163e80d22a5f8cca52300a Mon Sep 17 00:00:00 2001
 From: Surabhi Boob <surabhi.boob@intel.com>
 Date: Fri, 15 May 2020 17:36:43 -0700
 Subject: [PATCH] ice: Fix for memory leaks and modify ICE_FREE_CQ_BUFS
@@ -15,7 +15,7 @@ Tested-by: Andrew Bowers <andrewx.bowers@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
 
 diff --git a/drivers/net/ethernet/intel/ice/ice_controlq.c b/drivers/net/ethernet/intel/ice/ice_controlq.c
-index 9a865962296d..62c2c1e621d2 100644
+index 7ad740632329..b33e24e02aab 100644
 --- a/drivers/net/ethernet/intel/ice/ice_controlq.c
 +++ b/drivers/net/ethernet/intel/ice/ice_controlq.c
 @@ -199,7 +199,9 @@ ice_alloc_rq_bufs(struct ice_hw *hw, struct ice_ctl_q_info *cq)
@@ -103,7 +103,7 @@ index 9a865962296d..62c2c1e621d2 100644
 -	/* free the buffer info list */					\
 -	if ((qi)->ring.cmd_buf)						\
 -		devm_kfree(ice_hw_to_dev(hw), (qi)->ring.cmd_buf);	\
--	/* free DMA head */						\
+-	/* free dma head */						\
 -	devm_kfree(ice_hw_to_dev(hw), (qi)->ring.dma_head);		\
 -} while (0)
 -
