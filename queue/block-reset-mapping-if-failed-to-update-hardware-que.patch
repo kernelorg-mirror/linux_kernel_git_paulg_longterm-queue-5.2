@@ -1,4 +1,4 @@
-From aa880ad690ab6d4c53934af85fb5a43e69ecb0f5 Mon Sep 17 00:00:00 2001
+From 5b02e984949d272dc135b5f1e31d2b932bf5a4a5 Mon Sep 17 00:00:00 2001
 From: Weiping Zhang <zhangweiping@didiglobal.com>
 Date: Wed, 13 May 2020 08:44:05 +0800
 Subject: [PATCH] block: reset mapping if failed to update hardware queue count
@@ -46,12 +46,12 @@ Tested-by: Bart van Assche <bvanassche@acm.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index bc34d6b572b6..d82cefb0474f 100644
+index 4100684c15a5..a7c5c3bc5863 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -3365,8 +3365,8 @@ static void __blk_mq_update_nr_hw_queues(struct blk_mq_tag_set *set,
- 		goto reregister;
+@@ -3305,8 +3305,8 @@ static void __blk_mq_update_nr_hw_queues(struct blk_mq_tag_set *set,
  
+ 	prev_nr_hw_queues = set->nr_hw_queues;
  	set->nr_hw_queues = nr_hw_queues;
 -	blk_mq_update_queue_map(set);
  fallback:
