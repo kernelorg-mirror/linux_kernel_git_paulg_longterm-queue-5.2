@@ -1,4 +1,4 @@
-From f7d31e65368aeef973fab788aa22c4f1d5a6af66 Mon Sep 17 00:00:00 2001
+From b63cad4f934feddb853ce89ad0dc74614f0e6f96 Mon Sep 17 00:00:00 2001
 From: Jon Doron <arilou@gmail.com>
 Date: Fri, 24 Apr 2020 14:37:40 +0300
 Subject: [PATCH] x86/kvm/hyper-v: Explicitly align hcall param for
@@ -32,13 +32,13 @@ Message-Id: <20200424113746.3473563-2-arilou@gmail.com>
 Reviewed-by: Roman Kagan <rvkagan@yandex-team.ru>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
-diff --git a/Documentation/virt/kvm/api.rst b/Documentation/virt/kvm/api.rst
-index d871dacb984e..d0569db2b1e2 100644
---- a/Documentation/virt/kvm/api.rst
-+++ b/Documentation/virt/kvm/api.rst
-@@ -5067,9 +5067,11 @@ EOI was received.
-   #define KVM_EXIT_HYPERV_SYNIC          1
-   #define KVM_EXIT_HYPERV_HCALL          2
+diff --git a/Documentation/virtual/kvm/api.txt b/Documentation/virtual/kvm/api.txt
+index 2a4531bb06bd..4ba152d2778c 100644
+--- a/Documentation/virtual/kvm/api.txt
++++ b/Documentation/virtual/kvm/api.txt
+@@ -4398,9 +4398,11 @@ EOI was received.
+ #define KVM_EXIT_HYPERV_SYNIC          1
+ #define KVM_EXIT_HYPERV_HCALL          2
  			__u32 type;
 +			__u32 pad1;
  			union {
@@ -49,7 +49,7 @@ index d871dacb984e..d0569db2b1e2 100644
  					__u64 evt_page;
  					__u64 msg_page;
 diff --git a/include/uapi/linux/kvm.h b/include/uapi/linux/kvm.h
-index fc0075988b80..cc04aceb8793 100644
+index 2fe12b40d503..c32a985f9745 100644
 --- a/include/uapi/linux/kvm.h
 +++ b/include/uapi/linux/kvm.h
 @@ -189,9 +189,11 @@ struct kvm_hyperv_exit {
