@@ -1,4 +1,4 @@
-From b6983e80b03bd4fd42de71993b3ac7403edac758 Mon Sep 17 00:00:00 2001
+From 00b3e759ba8ef225f3a3bbee0119cd134edbe96a Mon Sep 17 00:00:00 2001
 From: Brian Foster <bfoster@redhat.com>
 Date: Wed, 6 May 2020 13:25:20 -0700
 Subject: [PATCH] xfs: reset buffer write failure state on successful
@@ -40,10 +40,10 @@ Reviewed-by: Allison Collins <allison.henderson@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 
 diff --git a/fs/xfs/xfs_buf.c b/fs/xfs/xfs_buf.c
-index d5d6a68bb1e6..fd76a84cefdd 100644
+index 548344e25128..a2e864c61401 100644
 --- a/fs/xfs/xfs_buf.c
 +++ b/fs/xfs/xfs_buf.c
-@@ -1197,8 +1197,10 @@ xfs_buf_ioend(
+@@ -1243,8 +1243,10 @@ xfs_buf_ioend(
  		bp->b_ops->verify_read(bp);
  	}
  
@@ -55,7 +55,7 @@ index d5d6a68bb1e6..fd76a84cefdd 100644
  
  	if (bp->b_iodone)
  		(*(bp->b_iodone))(bp);
-@@ -1274,7 +1276,7 @@ xfs_bwrite(
+@@ -1304,7 +1306,7 @@ xfs_bwrite(
  
  	bp->b_flags |= XBF_WRITE;
  	bp->b_flags &= ~(XBF_ASYNC | XBF_READ | _XBF_DELWRI_Q |
@@ -63,8 +63,8 @@ index d5d6a68bb1e6..fd76a84cefdd 100644
 +			 XBF_DONE);
  
  	error = xfs_buf_submit(bp);
- 	if (error)
-@@ -1996,7 +1998,7 @@ xfs_buf_delwri_submit_buffers(
+ 	if (error) {
+@@ -2040,7 +2042,7 @@ xfs_buf_delwri_submit_buffers(
  		 * synchronously. Otherwise, drop the buffer from the delwri
  		 * queue and submit async.
  		 */
