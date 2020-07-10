@@ -1,4 +1,4 @@
-From d505b8af58912ae1e1a211fabc9995b19bd40828 Mon Sep 17 00:00:00 2001
+From df650425c189a47f38fedaf0038a8706adaedf7a Mon Sep 17 00:00:00 2001
 From: Huaixin Chang <changhuaixin@linux.alibaba.com>
 Date: Sat, 25 Apr 2020 18:52:48 +0800
 Subject: [PATCH] sched: Defend cfs and rt bandwidth quota against overflow
@@ -20,10 +20,10 @@ Reviewed-by: Ben Segall <bsegall@google.com>
 Link: https://lkml.kernel.org/r/20200425105248.60093-1-changhuaixin@linux.alibaba.com
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 74fb89b5ce3e..fa905b6daafa 100644
+index 2949320b4d56..5b4aadb7003e 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -7379,6 +7379,8 @@ static DEFINE_MUTEX(cfs_constraints_mutex);
+@@ -6577,6 +6577,8 @@ static DEFINE_MUTEX(cfs_constraints_mutex);
  
  const u64 max_cfs_quota_period = 1 * NSEC_PER_SEC; /* 1s */
  static const u64 min_cfs_quota_period = 1 * NSEC_PER_MSEC; /* 1ms */
@@ -32,7 +32,7 @@ index 74fb89b5ce3e..fa905b6daafa 100644
  
  static int __cfs_schedulable(struct task_group *tg, u64 period, u64 runtime);
  
-@@ -7406,6 +7408,12 @@ static int tg_set_cfs_bandwidth(struct task_group *tg, u64 period, u64 quota)
+@@ -6604,6 +6606,12 @@ static int tg_set_cfs_bandwidth(struct task_group *tg, u64 period, u64 quota)
  	if (period > max_cfs_quota_period)
  		return -EINVAL;
  
@@ -46,7 +46,7 @@ index 74fb89b5ce3e..fa905b6daafa 100644
  	 * Prevent race between setting of cfs_rq->runtime_enabled and
  	 * unthrottle_offline_cfs_rqs().
 diff --git a/kernel/sched/rt.c b/kernel/sched/rt.c
-index df11d88c9895..6d60ba21ed29 100644
+index 1e6b909dca36..c4108c93b2cf 100644
 --- a/kernel/sched/rt.c
 +++ b/kernel/sched/rt.c
 @@ -9,6 +9,8 @@
@@ -58,7 +58,7 @@ index df11d88c9895..6d60ba21ed29 100644
  
  static int do_sched_rt_period_timer(struct rt_bandwidth *rt_b, int overrun);
  
-@@ -2585,6 +2587,12 @@ static int tg_set_rt_bandwidth(struct task_group *tg,
+@@ -2522,6 +2524,12 @@ static int tg_set_rt_bandwidth(struct task_group *tg,
  	if (rt_period == 0)
  		return -EINVAL;
  
@@ -69,9 +69,9 @@ index df11d88c9895..6d60ba21ed29 100644
 +		return -EINVAL;
 +
  	mutex_lock(&rt_constraints_mutex);
+ 	read_lock(&tasklist_lock);
  	err = __rt_schedulable(tg, rt_period, rt_runtime);
- 	if (err)
-@@ -2702,7 +2710,9 @@ static int sched_rt_global_validate(void)
+@@ -2643,7 +2651,9 @@ static int sched_rt_global_validate(void)
  		return -EINVAL;
  
  	if ((sysctl_sched_rt_runtime != RUNTIME_INF) &&
@@ -83,10 +83,10 @@ index df11d88c9895..6d60ba21ed29 100644
  
  	return 0;
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
-index 2bd2a222318a..f7ab6334e992 100644
+index 85b5c6974c3e..2efae7800633 100644
 --- a/kernel/sched/sched.h
 +++ b/kernel/sched/sched.h
-@@ -1915,6 +1915,8 @@ extern void init_dl_inactive_task_timer(struct sched_dl_entity *dl_se);
+@@ -1800,6 +1800,8 @@ extern void init_dl_rq_bw_ratio(struct dl_rq *dl_rq);
  #define BW_SHIFT		20
  #define BW_UNIT			(1 << BW_SHIFT)
  #define RATIO_SHIFT		8
