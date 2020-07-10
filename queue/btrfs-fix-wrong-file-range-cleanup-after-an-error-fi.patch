@@ -1,4 +1,4 @@
-From e2c8e92d1140754073ad3799eb6620c76bab2078 Mon Sep 17 00:00:00 2001
+From c4baaf76ab728943a94d83c3418287c566f45239 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 27 May 2020 11:15:53 +0100
 Subject: [PATCH] btrfs: fix wrong file range cleanup after an error filling
@@ -21,18 +21,18 @@ Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 4583f0763571..1b6cd937f214 100644
+index 6f5afc27c8d8..1c2654efc229 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -1141,7 +1141,7 @@ static noinline int cow_file_range(struct inode *inode,
+@@ -1137,7 +1137,7 @@ static noinline int cow_file_range(struct inode *inode,
  	 */
  	if (extent_reserved) {
  		extent_clear_unlock_delalloc(inode, start,
 -					     start + cur_alloc_size,
 +					     start + cur_alloc_size - 1,
+ 					     start + cur_alloc_size,
  					     locked_page,
  					     clear_bits,
- 					     page_ops);
 -- 
 2.27.0
 
