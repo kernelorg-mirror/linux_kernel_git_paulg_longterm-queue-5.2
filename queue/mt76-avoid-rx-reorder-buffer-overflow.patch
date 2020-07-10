@@ -1,4 +1,4 @@
-From 7c4f744d6703757be959f521a7a441bf34745d99 Mon Sep 17 00:00:00 2001
+From 15e530de90f5b7a851a6d834ff6f445038692b38 Mon Sep 17 00:00:00 2001
 From: Ryder Lee <ryder.lee@mediatek.com>
 Date: Sat, 25 Apr 2020 03:32:22 +0800
 Subject: [PATCH] mt76: avoid rx reorder buffer overflow
@@ -12,10 +12,10 @@ Signed-off-by: Ryder Lee <ryder.lee@mediatek.com>
 Signed-off-by: Felix Fietkau <nbd@nbd.name>
 
 diff --git a/drivers/net/wireless/mediatek/mt76/agg-rx.c b/drivers/net/wireless/mediatek/mt76/agg-rx.c
-index f77f03530259..acdbe6f8248d 100644
+index 27e3ff039c48..caeb5086737c 100644
 --- a/drivers/net/wireless/mediatek/mt76/agg-rx.c
 +++ b/drivers/net/wireless/mediatek/mt76/agg-rx.c
-@@ -152,8 +152,8 @@ void mt76_rx_aggr_reorder(struct sk_buff *skb, struct sk_buff_head *frames)
+@@ -154,8 +154,8 @@ void mt76_rx_aggr_reorder(struct sk_buff *skb, struct sk_buff_head *frames)
  	struct ieee80211_sta *sta;
  	struct mt76_rx_tid *tid;
  	bool sn_less;
@@ -26,7 +26,7 @@ index f77f03530259..acdbe6f8248d 100644
  
  	__skb_queue_tail(frames, skb);
  
-@@ -239,7 +239,7 @@ void mt76_rx_aggr_reorder(struct sk_buff *skb, struct sk_buff_head *frames)
+@@ -240,7 +240,7 @@ void mt76_rx_aggr_reorder(struct sk_buff *skb, struct sk_buff_head *frames)
  }
  
  int mt76_rx_aggr_start(struct mt76_dev *dev, struct mt76_wcid *wcid, u8 tidno,
@@ -43,12 +43,12 @@ index f77f03530259..acdbe6f8248d 100644
 +	u16 size = tid->size;
  	int i;
  
- 	spin_lock_bh(&tid->lock);
+ 	cancel_delayed_work(&tid->reorder_work);
 diff --git a/drivers/net/wireless/mediatek/mt76/mt76.h b/drivers/net/wireless/mediatek/mt76/mt76.h
-index 728a2fb8b14d..67cab570bb71 100644
+index 259a980a15d1..6e556fbace22 100644
 --- a/drivers/net/wireless/mediatek/mt76/mt76.h
 +++ b/drivers/net/wireless/mediatek/mt76/mt76.h
-@@ -244,8 +244,8 @@ struct mt76_rx_tid {
+@@ -248,8 +248,8 @@ struct mt76_rx_tid {
  	struct delayed_work reorder_work;
  
  	u16 head;
@@ -57,9 +57,9 @@ index 728a2fb8b14d..67cab570bb71 100644
 +	u16 size;
 +	u16 nframes;
  
- 	u8 num;
+ 	u8 started:1, stopped:1, timer_pending:1;
  
-@@ -798,7 +798,7 @@ int mt76_get_survey(struct ieee80211_hw *hw, int idx,
+@@ -712,7 +712,7 @@ int mt76_get_survey(struct ieee80211_hw *hw, int idx,
  void mt76_set_stream_caps(struct mt76_dev *dev, bool vht);
  
  int mt76_rx_aggr_start(struct mt76_dev *dev, struct mt76_wcid *wcid, u8 tid,
