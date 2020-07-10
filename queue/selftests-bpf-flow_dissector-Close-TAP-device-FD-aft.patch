@@ -1,4 +1,4 @@
-From b8215dce7dfd817ca38807f55165bf502146cd68 Mon Sep 17 00:00:00 2001
+From a7f795ac6d33da89a23fc709c6c54b6ba3ef5617 Mon Sep 17 00:00:00 2001
 From: Jakub Sitnicki <jakub@cloudflare.com>
 Date: Sun, 31 May 2020 10:28:44 +0200
 Subject: [PATCH] selftests/bpf, flow_dissector: Close TAP device FD after the
@@ -16,11 +16,11 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/20200531082846.2117903-11-jakub@cloudflare.com
 
 diff --git a/tools/testing/selftests/bpf/prog_tests/flow_dissector.c b/tools/testing/selftests/bpf/prog_tests/flow_dissector.c
-index 2301c4d3ecec..ef5aab2f60b5 100644
+index c938283ac232..00316afb06ac 100644
 --- a/tools/testing/selftests/bpf/prog_tests/flow_dissector.c
 +++ b/tools/testing/selftests/bpf/prog_tests/flow_dissector.c
-@@ -524,6 +524,7 @@ void test_flow_dissector(void)
- 		CHECK_ATTR(err, tests[i].name, "bpf_map_delete_elem %d\n", err);
+@@ -265,6 +265,7 @@ void test_flow_dissector(void)
+ 		CHECK_FLOW_KEYS(tests[i].name, flow_keys, tests[i].keys);
  	}
  
 +	close(tap_fd);
