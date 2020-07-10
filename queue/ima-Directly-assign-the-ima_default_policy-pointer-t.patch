@@ -1,4 +1,4 @@
-From 067a436b1b0aafa593344fddd711a755a58afb3b Mon Sep 17 00:00:00 2001
+From 075c908ebd729f828d9e3cdb7088fa5d52fcbe4f Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Wed, 3 Jun 2020 17:08:20 +0200
 Subject: [PATCH] ima: Directly assign the ima_default_policy pointer to
@@ -36,19 +36,19 @@ Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
 
 diff --git a/security/integrity/ima/ima_policy.c b/security/integrity/ima/ima_policy.c
-index ef7f68cc935e..e493063a3c34 100644
+index 7b53f2ca58e2..947154659fc1 100644
 --- a/security/integrity/ima/ima_policy.c
 +++ b/security/integrity/ima/ima_policy.c
-@@ -204,7 +204,7 @@ static struct ima_rule_entry *arch_policy_entry __ro_after_init;
+@@ -200,7 +200,7 @@ struct ima_rule_entry *arch_policy_entry __ro_after_init;
  static LIST_HEAD(ima_default_rules);
  static LIST_HEAD(ima_policy_rules);
  static LIST_HEAD(ima_temp_rules);
 -static struct list_head *ima_rules;
 +static struct list_head *ima_rules = &ima_default_rules;
  
- /* Pre-allocated buffer used for matching keyrings. */
- static char *ima_keyrings;
-@@ -768,7 +768,6 @@ void __init ima_init_policy(void)
+ static int ima_policy __initdata;
+ 
+@@ -616,7 +616,6 @@ void __init ima_init_policy(void)
  			  ARRAY_SIZE(default_appraise_rules),
  			  IMA_DEFAULT_POLICY);
  
