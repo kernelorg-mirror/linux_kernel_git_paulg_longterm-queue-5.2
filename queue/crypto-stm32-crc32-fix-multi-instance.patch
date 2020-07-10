@@ -1,4 +1,4 @@
-From 10b89c43a64eb0d236903b79a3bc9d8f6cbfd9c7 Mon Sep 17 00:00:00 2001
+From debae0a45b82a4c3e0b41ba0eaa6ec0aa638f1a6 Mon Sep 17 00:00:00 2001
 From: Nicolas Toromanoff <nicolas.toromanoff@st.com>
 Date: Tue, 12 May 2020 16:11:11 +0200
 Subject: [PATCH] crypto: stm32/crc32 - fix multi-instance
@@ -16,11 +16,11 @@ Fixes: b51dbe90912a ("crypto: stm32 - Support for STM32 CRC32 crypto module")
 Signed-off-by: Nicolas Toromanoff <nicolas.toromanoff@st.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
-diff --git a/drivers/crypto/stm32/stm32-crc32.c b/drivers/crypto/stm32/stm32-crc32.c
-index 1c3e411b7acb..10304511f9b4 100644
---- a/drivers/crypto/stm32/stm32-crc32.c
-+++ b/drivers/crypto/stm32/stm32-crc32.c
-@@ -91,16 +91,29 @@ static int stm32_crc_setkey(struct crypto_shash *tfm, const u8 *key,
+diff --git a/drivers/crypto/stm32/stm32_crc32.c b/drivers/crypto/stm32/stm32_crc32.c
+index c2b7d220ecda..5da7d4a8aad4 100644
+--- a/drivers/crypto/stm32/stm32_crc32.c
++++ b/drivers/crypto/stm32/stm32_crc32.c
+@@ -93,16 +93,29 @@ static int stm32_crc_setkey(struct crypto_shash *tfm, const u8 *key,
  	return 0;
  }
  
@@ -53,7 +53,7 @@ index 1c3e411b7acb..10304511f9b4 100644
  	pm_runtime_get_sync(crc->dev);
  
  	/* Reset, set key, poly and configure in bit reverse mode */
-@@ -125,9 +138,9 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
+@@ -127,9 +140,9 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
  	struct stm32_crc_ctx *mctx = crypto_shash_ctx(desc->tfm);
  	struct stm32_crc *crc;
  
@@ -66,7 +66,7 @@ index 1c3e411b7acb..10304511f9b4 100644
  
  	pm_runtime_get_sync(crc->dev);
  
-@@ -200,6 +213,8 @@ static int stm32_crc_digest(struct shash_desc *desc, const u8 *data,
+@@ -202,6 +215,8 @@ static int stm32_crc_digest(struct shash_desc *desc, const u8 *data,
  	return stm32_crc_init(desc) ?: stm32_crc_finup(desc, data, length, out);
  }
  
@@ -75,7 +75,7 @@ index 1c3e411b7acb..10304511f9b4 100644
  static struct shash_alg algs[] = {
  	/* CRC-32 */
  	{
-@@ -290,12 +305,18 @@ static int stm32_crc_probe(struct platform_device *pdev)
+@@ -294,12 +309,18 @@ static int stm32_crc_probe(struct platform_device *pdev)
  	list_add(&crc->list, &crc_list.dev_list);
  	spin_unlock(&crc_list.lock);
  
@@ -99,7 +99,7 @@ index 1c3e411b7acb..10304511f9b4 100644
  
  	dev_info(dev, "Initialized\n");
  
-@@ -316,7 +337,10 @@ static int stm32_crc_remove(struct platform_device *pdev)
+@@ -320,7 +341,10 @@ static int stm32_crc_remove(struct platform_device *pdev)
  	list_del(&crc->list);
  	spin_unlock(&crc_list.lock);
  
