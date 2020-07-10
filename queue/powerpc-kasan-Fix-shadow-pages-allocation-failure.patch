@@ -1,4 +1,4 @@
-From d2a91cef9bbdeb87b7449fdab1a6be6000930210 Mon Sep 17 00:00:00 2001
+From 9a2a03742a00d42d85b601f082494791e11e477a Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@csgroup.eu>
 Date: Tue, 19 May 2020 05:48:45 +0000
 Subject: [PATCH] powerpc/kasan: Fix shadow pages allocation failure
@@ -18,27 +18,26 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/c24163ee5d5f8cdf52fefa45055ceb35435b8f15.1589866984.git.christophe.leroy@csgroup.eu
 
 diff --git a/arch/powerpc/include/asm/kasan.h b/arch/powerpc/include/asm/kasan.h
-index fc900937f653..4769bbf7173a 100644
+index 6db06f58deed..b68eeff77806 100644
 --- a/arch/powerpc/include/asm/kasan.h
 +++ b/arch/powerpc/include/asm/kasan.h
-@@ -27,12 +27,10 @@
+@@ -27,11 +27,9 @@
  
  #ifdef CONFIG_KASAN
  void kasan_early_init(void);
 -void kasan_mmu_init(void);
  void kasan_init(void);
- void kasan_late_init(void);
  #else
  static inline void kasan_init(void) { }
 -static inline void kasan_mmu_init(void) { }
- static inline void kasan_late_init(void) { }
  #endif
  
+ #endif /* __ASSEMBLY */
 diff --git a/arch/powerpc/mm/init_32.c b/arch/powerpc/mm/init_32.c
-index 872df48ae41b..a6991ef8727d 100644
+index b04896a88d79..68f7446193d1 100644
 --- a/arch/powerpc/mm/init_32.c
 +++ b/arch/powerpc/mm/init_32.c
-@@ -170,8 +170,6 @@ void __init MMU_init(void)
+@@ -175,8 +175,6 @@ void __init MMU_init(void)
  	btext_unmap();
  #endif
  
@@ -48,11 +47,11 @@ index 872df48ae41b..a6991ef8727d 100644
  
  	/* Shortly after that, the entire linear mapping will be available */
 diff --git a/arch/powerpc/mm/kasan/kasan_init_32.c b/arch/powerpc/mm/kasan/kasan_init_32.c
-index 8b15fe09b967..b7c287adfd59 100644
+index 1cfe57b51d7e..b01d4b72eccf 100644
 --- a/arch/powerpc/mm/kasan/kasan_init_32.c
 +++ b/arch/powerpc/mm/kasan/kasan_init_32.c
-@@ -131,7 +131,7 @@ static void __init kasan_unmap_early_shadow_vmalloc(void)
- 	flush_tlb_kernel_range(k_start, k_end);
+@@ -129,7 +129,7 @@ static void __init kasan_remap_early_shadow_ro(void)
+ 	flush_tlb_kernel_range(KASAN_SHADOW_START, KASAN_SHADOW_END);
  }
  
 -void __init kasan_mmu_init(void)
@@ -60,7 +59,7 @@ index 8b15fe09b967..b7c287adfd59 100644
  {
  	int ret;
  	struct memblock_region *reg;
-@@ -159,6 +159,8 @@ void __init kasan_mmu_init(void)
+@@ -156,6 +156,8 @@ void __init kasan_mmu_init(void)
  
  void __init kasan_init(void)
  {
