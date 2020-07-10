@@ -1,4 +1,4 @@
-From 5214028dd89e49ba27007c3ee475279e584261f0 Mon Sep 17 00:00:00 2001
+From f8e004787a7e5aea3dfa5c599efa213df92d9592 Mon Sep 17 00:00:00 2001
 From: Arvind Sankar <nivedita@alum.mit.edu>
 Date: Fri, 7 Feb 2020 16:49:26 -0500
 Subject: [PATCH] x86/boot: Correct relocation destination on old linkers
@@ -67,7 +67,7 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Link: https://lkml.kernel.org/r/20200207214926.3564079-1-nivedita@alum.mit.edu
 
 diff --git a/arch/x86/boot/compressed/head_32.S b/arch/x86/boot/compressed/head_32.S
-index ab3307036ba4..03557f2174bf 100644
+index 01d628ea3402..c6c4b877f3d2 100644
 --- a/arch/x86/boot/compressed/head_32.S
 +++ b/arch/x86/boot/compressed/head_32.S
 @@ -49,16 +49,17 @@
@@ -89,9 +89,9 @@ index ab3307036ba4..03557f2174bf 100644
 +	.hidden _end
  
  	__HEAD
- SYM_FUNC_START(startup_32)
+ ENTRY(startup_32)
 diff --git a/arch/x86/boot/compressed/head_64.S b/arch/x86/boot/compressed/head_64.S
-index 6b11060c3a0f..e821a7d7d5c4 100644
+index 514f8797a475..0ad88e343ec5 100644
 --- a/arch/x86/boot/compressed/head_64.S
 +++ b/arch/x86/boot/compressed/head_64.S
 @@ -42,6 +42,7 @@
