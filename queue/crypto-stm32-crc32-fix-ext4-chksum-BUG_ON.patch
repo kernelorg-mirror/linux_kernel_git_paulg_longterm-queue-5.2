@@ -1,4 +1,4 @@
-From 49c2c082e00e0bc4f5cbb7c21c7f0f873b35ab09 Mon Sep 17 00:00:00 2001
+From b8317a1790e0ee0198aedd9307bbe11ec28b11c5 Mon Sep 17 00:00:00 2001
 From: Nicolas Toromanoff <nicolas.toromanoff@st.com>
 Date: Tue, 12 May 2020 16:11:09 +0200
 Subject: [PATCH] crypto: stm32/crc32 - fix ext4 chksum BUG_ON()
@@ -13,10 +13,10 @@ Fixes: b51dbe90912a ("crypto: stm32 - Support for STM32 CRC32 crypto module")
 Signed-off-by: Nicolas Toromanoff <nicolas.toromanoff@st.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
-diff --git a/drivers/crypto/stm32/stm32-crc32.c b/drivers/crypto/stm32/stm32-crc32.c
-index 8e92e4ac79f1..c6156bf6c603 100644
---- a/drivers/crypto/stm32/stm32-crc32.c
-+++ b/drivers/crypto/stm32/stm32-crc32.c
+diff --git a/drivers/crypto/stm32/stm32_crc32.c b/drivers/crypto/stm32/stm32_crc32.c
+index 440c9f1bd006..110af7fc3510 100644
+--- a/drivers/crypto/stm32/stm32_crc32.c
++++ b/drivers/crypto/stm32/stm32_crc32.c
 @@ -28,8 +28,10 @@
  
  /* Registers values */
@@ -46,7 +46,7 @@ index 8e92e4ac79f1..c6156bf6c603 100644
  };
  
  static int stm32_crc32_cra_init(struct crypto_tfm *tfm)
-@@ -99,25 +98,22 @@ static int stm32_crc_init(struct shash_desc *desc)
+@@ -101,25 +100,22 @@ static int stm32_crc_init(struct shash_desc *desc)
  	struct stm32_crc *crc;
  
  	spin_lock_bh(&crc_list.lock);
@@ -81,7 +81,7 @@ index 8e92e4ac79f1..c6156bf6c603 100644
  
  	return 0;
  }
-@@ -126,31 +122,49 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
+@@ -128,31 +124,49 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
  			    unsigned int length)
  {
  	struct stm32_crc_desc_ctx *ctx = shash_desc_ctx(desc);
@@ -149,7 +149,7 @@ index 8e92e4ac79f1..c6156bf6c603 100644
  
  	/* Store partial result */
  	ctx->partial = readl_relaxed(crc->regs + CRC_DR);
-@@ -158,22 +172,6 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
+@@ -160,22 +174,6 @@ static int stm32_crc_update(struct shash_desc *desc, const u8 *d8,
  	pm_runtime_mark_last_busy(crc->dev);
  	pm_runtime_put_autosuspend(crc->dev);
  
