@@ -1,4 +1,4 @@
-From 68f5fc4ea9ddf9f77720d568144219c4e6452cde Mon Sep 17 00:00:00 2001
+From 52893a0b35df2a76574b4780dc3f0a8a3b55f989 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Fri, 8 May 2020 14:53:41 +0800
 Subject: [PATCH] PCI: Avoid Pericom USB controller OHCI/EHCI PME# defect
@@ -30,13 +30,13 @@ Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 28c9a2409c50..7b4a98d0f0fd 100644
+index 61777723c227..c0db6d590a0b 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -5567,3 +5567,16 @@ static void pci_fixup_no_d0_pme(struct pci_dev *dev)
- 	dev->pme_support &= ~(PCI_PM_CAP_PME_D0 >> PCI_PM_CAP_PME_SHIFT);
+@@ -5397,3 +5397,16 @@ static void apex_pci_fixup_class(struct pci_dev *pdev)
  }
- DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_ASMEDIA, 0x2142, pci_fixup_no_d0_pme);
+ DECLARE_PCI_FIXUP_CLASS_HEADER(0x1ac1, 0x089a,
+ 			       PCI_CLASS_NOT_DEFINED, 8, apex_pci_fixup_class);
 +
 +/*
 + * Device [12d8:0x400e] and [12d8:0x400f]
