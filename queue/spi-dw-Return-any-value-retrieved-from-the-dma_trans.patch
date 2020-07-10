@@ -1,4 +1,4 @@
-From f0410bbf7d0fb80149e3b17d11d31f5b5197873e Mon Sep 17 00:00:00 2001
+From ad97816185d6203aae575a6ec7194f0632902c81 Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Fri, 29 May 2020 16:11:51 +0300
 Subject: [PATCH] spi: dw: Return any value retrieved from the dma_transfer
@@ -30,10 +30,10 @@ Link: https://lore.kernel.org/r/20200529131205.31838-3-Sergey.Semin@baikalelectr
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-dw-mid.c b/drivers/spi/spi-dw-mid.c
-index b1710132b7b2..7ff1acaa55f8 100644
+index b044d4071690..b07710c76fc9 100644
 --- a/drivers/spi/spi-dw-mid.c
 +++ b/drivers/spi/spi-dw-mid.c
-@@ -288,7 +288,7 @@ static int mid_spi_dma_transfer(struct dw_spi *dws, struct spi_transfer *xfer)
+@@ -266,7 +266,7 @@ static int mid_spi_dma_transfer(struct dw_spi *dws, struct spi_transfer *xfer)
  		dma_async_issue_pending(dws->txchan);
  	}
  
@@ -43,10 +43,10 @@ index b1710132b7b2..7ff1acaa55f8 100644
  
  static void mid_spi_dma_stop(struct dw_spi *dws)
 diff --git a/drivers/spi/spi-dw.c b/drivers/spi/spi-dw.c
-index e6fc0bcf214d..73af58dbcd6a 100644
+index 07d1c170c657..c2f96941ad04 100644
 --- a/drivers/spi/spi-dw.c
 +++ b/drivers/spi/spi-dw.c
-@@ -389,11 +389,8 @@ static int dw_spi_transfer_one(struct spi_controller *master,
+@@ -381,11 +381,8 @@ static int dw_spi_transfer_one(struct spi_controller *master,
  
  	spi_enable_chip(dws, 1);
  
@@ -58,8 +58,8 @@ index e6fc0bcf214d..73af58dbcd6a 100644
 +	if (dws->dma_mapped)
 +		return dws->dma_ops->dma_transfer(dws, transfer);
  
- 	return 1;
- }
+ 	if (chip->poll_mode)
+ 		return poll_transfer(dws);
 -- 
 2.27.0
 
