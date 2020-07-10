@@ -1,4 +1,4 @@
-From 10b0c75d7bc19606fa9a62c8ab9180e95c0e0385 Mon Sep 17 00:00:00 2001
+From eb098b3ddd87ac563b22e0e2337140a97d2c63a7 Mon Sep 17 00:00:00 2001
 From: Devulapally Shiva Krishna <shiva@chelsio.com>
 Date: Tue, 5 May 2020 08:42:55 +0530
 Subject: [PATCH] Crypto/chcr: fix for ccm(aes) failed test
@@ -16,12 +16,12 @@ Signed-off-by: Devulapally Shiva Krishna <shiva@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/crypto/chelsio/chcr_algo.c b/drivers/crypto/chelsio/chcr_algo.c
-index 51adba5685a4..6b1a656e0a89 100644
+index c40b4f3e14aa..6c3ca14ea3f6 100644
 --- a/drivers/crypto/chelsio/chcr_algo.c
 +++ b/drivers/crypto/chelsio/chcr_algo.c
-@@ -2925,7 +2925,7 @@ static void fill_sec_cpl_for_aead(struct cpl_tx_sec_pdu *sec_cpl,
+@@ -2830,7 +2830,7 @@ static void fill_sec_cpl_for_aead(struct cpl_tx_sec_pdu *sec_cpl,
  	unsigned int mac_mode = CHCR_SCMD_AUTH_MODE_CBCMAC;
- 	unsigned int rx_channel_id = reqctx->rxqidx / ctx->rxq_perchan;
+ 	unsigned int c_id = a_ctx(tfm)->tx_chan_id;
  	unsigned int ccm_xtra;
 -	unsigned char tag_offset = 0, auth_offset = 0;
 +	unsigned int tag_offset = 0, auth_offset = 0;
