@@ -1,4 +1,4 @@
-From 3e443eb353eda6f4b4796e07f2599683fa752f1d Mon Sep 17 00:00:00 2001
+From ab3238fb58b2c918cc3f5ad62dba487a2f1346de Mon Sep 17 00:00:00 2001
 From: Isaac Vaughn <isaac.vaughn@Knights.ucf.edu>
 Date: Fri, 6 Sep 2019 23:21:38 +0000
 Subject: [PATCH] EDAC/amd64: Add PCI device IDs for family 17h, model 70h
@@ -18,13 +18,14 @@ Cc: Mauro Carvalho Chehab <mchehab@kernel.org>
 Cc: Robert Richter <rrichter@marvell.com>
 Cc: Tony Luck <tony.luck@intel.com>
 Link: https://lkml.kernel.org/r/20190906192131.8ced0ca112146f32d82b6cae@knights.ucf.edu
+[PG: undo bp s/base_addr/addr_mask/g above for older v5.2 codebase.]
 
 diff --git a/drivers/edac/amd64_edac.c b/drivers/edac/amd64_edac.c
-index 18ba9c898389..c1d4536ae466 100644
+index e011b0cf113f..b7d48fdb3512 100644
 --- a/drivers/edac/amd64_edac.c
 +++ b/drivers/edac/amd64_edac.c
-@@ -2317,6 +2317,15 @@ static struct amd64_family_type family_types[] = {
- 			.dbam_to_cs		= f17_addr_mask_to_cs_size,
+@@ -2266,6 +2266,15 @@ static struct amd64_family_type family_types[] = {
+ 			.dbam_to_cs		= f17_base_addr_to_cs_size,
  		}
  	},
 +	[F17_M70H_CPUS] = {
@@ -33,13 +34,13 @@ index 18ba9c898389..c1d4536ae466 100644
 +		.f6_id = PCI_DEVICE_ID_AMD_17H_M70H_DF_F6,
 +		.ops = {
 +			.early_channel_count	= f17_early_channel_count,
-+			.dbam_to_cs		= f17_addr_mask_to_cs_size,
++			.dbam_to_cs		= f17_base_addr_to_cs_size,
 +		}
 +	},
  };
  
  /*
-@@ -3355,6 +3364,10 @@ static struct amd64_family_type *per_family_init(struct amd64_pvt *pvt)
+@@ -3304,6 +3313,10 @@ static struct amd64_family_type *per_family_init(struct amd64_pvt *pvt)
  			fam_type = &family_types[F17_M30H_CPUS];
  			pvt->ops = &family_types[F17_M30H_CPUS].ops;
  			break;
@@ -51,7 +52,7 @@ index 18ba9c898389..c1d4536ae466 100644
  		/* fall through */
  	case 0x18:
 diff --git a/drivers/edac/amd64_edac.h b/drivers/edac/amd64_edac.h
-index 8addc4d95577..8c3cda81e619 100644
+index 4dce6a2ac75f..d8c79c9465df 100644
 --- a/drivers/edac/amd64_edac.h
 +++ b/drivers/edac/amd64_edac.h
 @@ -120,6 +120,8 @@
@@ -63,7 +64,7 @@ index 8addc4d95577..8c3cda81e619 100644
  
  /*
   * Function 1 - Address Map
-@@ -289,6 +291,7 @@ enum amd_families {
+@@ -286,6 +288,7 @@ enum amd_families {
  	F17_CPUS,
  	F17_M10H_CPUS,
  	F17_M30H_CPUS,
