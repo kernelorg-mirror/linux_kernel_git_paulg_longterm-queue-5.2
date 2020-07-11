@@ -1,4 +1,4 @@
-From 8418897f1bf87da0cb6936489d57a4320c32c0af Mon Sep 17 00:00:00 2001
+From ce40ed3a27513642d73ad6005a50812f74a1bba3 Mon Sep 17 00:00:00 2001
 From: Jeffle Xu <jefflexu@linux.alibaba.com>
 Date: Thu, 23 Apr 2020 15:46:44 +0800
 Subject: [PATCH] ext4: fix error pointer dereference
@@ -39,12 +39,13 @@ Reviewed-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/1587628004-95123-1-git-send-email-jefflexu@linux.alibaba.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/xattr.c b/fs/ext4/xattr.c
-index 21df43a25328..01ba66373e97 100644
+index 491f9ee4040e..894a61010ae9 100644
 --- a/fs/ext4/xattr.c
 +++ b/fs/ext4/xattr.c
-@@ -1800,8 +1800,11 @@ ext4_xattr_block_find(struct inode *inode, struct ext4_xattr_info *i,
+@@ -1820,8 +1820,11 @@ ext4_xattr_block_find(struct inode *inode, struct ext4_xattr_info *i,
  	if (EXT4_I(inode)->i_file_acl) {
  		/* The inode already has an extended attribute block. */
  		bs->bh = ext4_sb_bread(sb, EXT4_I(inode)->i_file_acl, REQ_PRIO);

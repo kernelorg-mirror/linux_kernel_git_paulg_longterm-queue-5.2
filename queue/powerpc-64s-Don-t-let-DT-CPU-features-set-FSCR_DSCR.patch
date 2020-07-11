@@ -1,4 +1,4 @@
-From 993e3d96fd08c3ebf7566e43be9b8cd622063e6d Mon Sep 17 00:00:00 2001
+From 74ea16ce8318ac54809fad14462b223242226629 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Thu, 28 May 2020 00:58:41 +1000
 Subject: [PATCH] powerpc/64s: Don't let DT CPU features set FSCR_DSCR
@@ -27,12 +27,13 @@ Fixes: 5a61ef74f269 ("powerpc/64s: Support new device tree binding for discoveri
 Cc: stable@vger.kernel.org # v4.12+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200527145843.2761782-2-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/dt_cpu_ftrs.c b/arch/powerpc/kernel/dt_cpu_ftrs.c
-index 36bc0d5c4f3a..fca4d7ff22b9 100644
+index 16cafdd40e7c..cf55c756f829 100644
 --- a/arch/powerpc/kernel/dt_cpu_ftrs.c
 +++ b/arch/powerpc/kernel/dt_cpu_ftrs.c
-@@ -346,6 +346,14 @@ static int __init feat_enable_dscr(struct dt_cpu_feature *f)
+@@ -345,6 +345,14 @@ static int __init feat_enable_dscr(struct dt_cpu_feature *f)
  {
  	u64 lpcr;
  

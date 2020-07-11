@@ -1,4 +1,4 @@
-From 6ee28442a465ab4c4be45e3b15015af24b1ba906 Mon Sep 17 00:00:00 2001
+From edeca840e0910dd0ccdad6a9e76c3c1b79dc6308 Mon Sep 17 00:00:00 2001
 From: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Date: Mon, 27 Apr 2020 12:28:58 +0200
 Subject: [PATCH] ima: Remove redundant policy rule set in add_rules()
@@ -11,12 +11,13 @@ It is not necessary to set the flag again for the POLICY_CHECK hook.
 
 Signed-off-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/ima/ima_policy.c b/security/integrity/ima/ima_policy.c
-index c334e0dc6083..ea9b991f0232 100644
+index 947154659fc1..9d4ba2ffa30e 100644
 --- a/security/integrity/ima/ima_policy.c
 +++ b/security/integrity/ima/ima_policy.c
-@@ -643,11 +643,8 @@ static void add_rules(struct ima_rule_entry *entries, int count,
+@@ -494,11 +494,8 @@ static void add_rules(struct ima_rule_entry *entries, int count,
  
  			list_add_tail(&entry->list, &ima_policy_rules);
  		}

@@ -1,4 +1,4 @@
-From 0c4395fb2aa77341269ea619c5419ea48171883f Mon Sep 17 00:00:00 2001
+From 562b3abef0373c7fd8224c3e39b866d14c266681 Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Tue, 14 Apr 2020 10:01:31 +0200
 Subject: [PATCH] evm: Fix possible memory leak in evm_calc_hmac_or_hash()
@@ -13,12 +13,13 @@ Fixes: 50b977481fce9 ("EVM: Add support for portable signature format")
 Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/evm/evm_crypto.c b/security/integrity/evm/evm_crypto.c
-index 35682852ddea..499ea01b2edc 100644
+index fbc2ee6d46fc..ee6bd945f3d6 100644
 --- a/security/integrity/evm/evm_crypto.c
 +++ b/security/integrity/evm/evm_crypto.c
-@@ -241,7 +241,7 @@ static int evm_calc_hmac_or_hash(struct dentry *dentry,
+@@ -243,7 +243,7 @@ static int evm_calc_hmac_or_hash(struct dentry *dentry,
  
  	/* Portable EVM signatures must include an IMA hash */
  	if (type == EVM_XATTR_PORTABLE_DIGSIG && !ima_present)

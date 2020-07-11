@@ -1,4 +1,4 @@
-From 0348801151b5aefbcf9d6e9b9e30aceb3a2a7b13 Mon Sep 17 00:00:00 2001
+From d33eb735a0469c195a43ae303f63288600f07129 Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Mon, 1 Jun 2020 21:50:19 -0700
 Subject: [PATCH] x86: fix vmap arguments in map_irq_stack
@@ -37,12 +37,13 @@ Cc: Vasily Gorbik <gor@linux.ibm.com>
 Cc: Will Deacon <will@kernel.org>
 Link: http://lkml.kernel.org/r/20200414131348.444715-3-hch@lst.de
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/irq_64.c b/arch/x86/kernel/irq_64.c
-index 12df3a4abfdd..6b32ab009c19 100644
+index 6bf6517a05bb..5bfa35f3dbac 100644
 --- a/arch/x86/kernel/irq_64.c
 +++ b/arch/x86/kernel/irq_64.c
-@@ -43,7 +43,7 @@ static int map_irq_stack(unsigned int cpu)
+@@ -52,7 +52,7 @@ static int map_irq_stack(unsigned int cpu)
  		pages[i] = pfn_to_page(pa >> PAGE_SHIFT);
  	}
  

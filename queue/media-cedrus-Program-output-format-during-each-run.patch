@@ -1,4 +1,4 @@
-From a8876c22eab9a871834f85de83e98bbf7e6e264d Mon Sep 17 00:00:00 2001
+From 8a3af8454e5a4e867ab215b5498c94a1a6dec4ef Mon Sep 17 00:00:00 2001
 From: Samuel Holland <samuel@sholland.org>
 Date: Sat, 9 May 2020 22:06:42 +0200
 Subject: [PATCH] media: cedrus: Program output format during each run
@@ -29,12 +29,13 @@ Reviewed-by: Jernej Skrabec <jernej.skrabec@siol.net>
 Reviewed-by: Ezequiel Garcia <ezequiel@collabora.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/media/sunxi/cedrus/cedrus_dec.c b/drivers/staging/media/sunxi/cedrus/cedrus_dec.c
-index 4a2fc33a1d79..58c48e4fdfe9 100644
+index 4d6d602cdde6..986c04c82530 100644
 --- a/drivers/staging/media/sunxi/cedrus/cedrus_dec.c
 +++ b/drivers/staging/media/sunxi/cedrus/cedrus_dec.c
-@@ -74,6 +74,8 @@ void cedrus_device_run(void *priv)
+@@ -52,6 +52,8 @@ void cedrus_device_run(void *priv)
  
  	v4l2_m2m_buf_copy_metadata(run.src, run.dst, true);
  
@@ -44,10 +45,10 @@ index 4a2fc33a1d79..58c48e4fdfe9 100644
  
  	/* Complete request(s) controls if needed. */
 diff --git a/drivers/staging/media/sunxi/cedrus/cedrus_video.c b/drivers/staging/media/sunxi/cedrus/cedrus_video.c
-index 15cf1f10221b..ed3f511f066f 100644
+index 9673874ece10..8bd2fd03b710 100644
 --- a/drivers/staging/media/sunxi/cedrus/cedrus_video.c
 +++ b/drivers/staging/media/sunxi/cedrus/cedrus_video.c
-@@ -273,7 +273,6 @@ static int cedrus_s_fmt_vid_cap(struct file *file, void *priv,
+@@ -281,7 +281,6 @@ static int cedrus_s_fmt_vid_cap(struct file *file, void *priv,
  				struct v4l2_format *f)
  {
  	struct cedrus_ctx *ctx = cedrus_file2ctx(file);
@@ -55,7 +56,7 @@ index 15cf1f10221b..ed3f511f066f 100644
  	struct vb2_queue *vq;
  	int ret;
  
-@@ -287,8 +286,6 @@ static int cedrus_s_fmt_vid_cap(struct file *file, void *priv,
+@@ -295,8 +294,6 @@ static int cedrus_s_fmt_vid_cap(struct file *file, void *priv,
  
  	ctx->dst_fmt = f->fmt.pix;
  

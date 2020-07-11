@@ -1,4 +1,4 @@
-From 18f1ca46858eac22437819937ae44aa9a8f9f2fa Mon Sep 17 00:00:00 2001
+From d066826fdec04aab28e30ee005efb012359b86dd Mon Sep 17 00:00:00 2001
 From: Nathan Chancellor <natechancellor@gmail.com>
 Date: Tue, 21 Apr 2020 14:47:04 -0700
 Subject: [PATCH] lib/mpi: Fix 64-bit MIPS build with Clang
@@ -44,12 +44,13 @@ Link: https://github.com/ClangBuiltLinux/linux/issues/885
 Reported-by: Dmitry Golovin <dima@golovin.in>
 Signed-off-by: Nathan Chancellor <natechancellor@gmail.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/mpi/longlong.h b/lib/mpi/longlong.h
-index 2dceaca27489..bfff2e398ffe 100644
+index e01b705556aa..6c5229f98c9e 100644
 --- a/lib/mpi/longlong.h
 +++ b/lib/mpi/longlong.h
-@@ -653,7 +653,7 @@ do {						\
+@@ -671,7 +671,7 @@ do {						\
  	**************  MIPS/64  **************
  	***************************************/
  #if (defined(__mips) && __mips >= 3) && W_TYPE_SIZE == 64

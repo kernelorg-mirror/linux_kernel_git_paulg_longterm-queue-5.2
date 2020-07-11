@@ -1,4 +1,4 @@
-From 72f96347628e73dbb61b307f18dd19293cc6792a Mon Sep 17 00:00:00 2001
+From 8153ec2e085d2a5b0bf8d10a96e8e1c99e9cc8f3 Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Wed, 29 Apr 2020 13:02:00 -0700
 Subject: [PATCH] net: bcmgenet: set Rx mode before starting netif
@@ -17,12 +17,13 @@ Fixes: b6e978e50444 ("net: bcmgenet: add suspend/resume callbacks")
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index 351d0282f199..eb0dd4d4800c 100644
+index b0635b21f8cb..ed38893dc643 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-@@ -65,6 +65,9 @@
+@@ -69,6 +69,9 @@
  #define GENET_RDMA_REG_OFF	(priv->hw_params->rdma_offset + \
  				TOTAL_DESC * DMA_DESC_SIZE)
  
@@ -32,7 +33,7 @@ index 351d0282f199..eb0dd4d4800c 100644
  static inline void bcmgenet_writel(u32 value, void __iomem *offset)
  {
  	/* MIPS chips strapped for BE will automagically configure the
-@@ -2793,6 +2796,7 @@ static void bcmgenet_netif_start(struct net_device *dev)
+@@ -2856,6 +2859,7 @@ static void bcmgenet_netif_start(struct net_device *dev)
  	struct bcmgenet_priv *priv = netdev_priv(dev);
  
  	/* Start the network engine */

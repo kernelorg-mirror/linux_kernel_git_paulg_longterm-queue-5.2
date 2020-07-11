@@ -1,4 +1,4 @@
-From 89efda52e6b6930f80f5adda9c3c9edfb1397191 Mon Sep 17 00:00:00 2001
+From 6d259dbab02624679d252d031b85680a44bf04fa Mon Sep 17 00:00:00 2001
 From: Marcos Paulo de Souza <mpdesouza@suse.com>
 Date: Sun, 10 May 2020 23:15:07 -0300
 Subject: [PATCH] btrfs: send: emit file capabilities after chown
@@ -47,9 +47,10 @@ Suggested-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Marcos Paulo de Souza <mpdesouza@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/send.c b/fs/btrfs/send.c
-index c5f41bd86765..4f3b8d2bb56b 100644
+index 5031ad789f49..577a3a6e5bed 100644
 --- a/fs/btrfs/send.c
 +++ b/fs/btrfs/send.c
 @@ -23,6 +23,7 @@
@@ -60,7 +61,7 @@ index c5f41bd86765..4f3b8d2bb56b 100644
  
  /*
   * Maximum number of references an extent can have in order for us to attempt to
-@@ -4545,6 +4546,10 @@ static int __process_new_xattr(int num, struct btrfs_key *di_key,
+@@ -4521,6 +4522,10 @@ static int __process_new_xattr(int num, struct btrfs_key *di_key,
  	struct fs_path *p;
  	struct posix_acl_xattr_header dummy_acl;
  
@@ -71,7 +72,7 @@ index c5f41bd86765..4f3b8d2bb56b 100644
  	p = fs_path_alloc();
  	if (!p)
  		return -ENOMEM;
-@@ -5107,6 +5112,64 @@ static int send_extent_data(struct send_ctx *sctx,
+@@ -5083,6 +5088,64 @@ static int send_extent_data(struct send_ctx *sctx,
  	return 0;
  }
  
@@ -136,7 +137,7 @@ index c5f41bd86765..4f3b8d2bb56b 100644
  static int clone_range(struct send_ctx *sctx,
  		       struct clone_root *clone_root,
  		       const u64 disk_byte,
-@@ -5972,6 +6035,10 @@ static int finish_inode_if_needed(struct send_ctx *sctx, int at_end)
+@@ -5986,6 +6049,10 @@ static int finish_inode_if_needed(struct send_ctx *sctx, int at_end)
  			goto out;
  	}
  

@@ -1,4 +1,4 @@
-From 1fac39fd0316b19c3e57a182524332332d1643ce Mon Sep 17 00:00:00 2001
+From 004886b4d7fefab860e5b3cc398a1dfd3537d7b3 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 2 May 2020 20:29:50 +0200
 Subject: [PATCH] platform/x86: intel-vbtn: Also handle tablet-mode switch on
@@ -30,12 +30,13 @@ Fixes: de9647efeaa9 ("platform/x86: intel-vbtn: Only activate tablet mode switch
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Reviewed-by: Mario Limonciello <Mario.limonciello@dell.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index 500fae82e12c..4921fc15dc6c 100644
+index 23cda7aa96cd..5f8120d12859 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -158,12 +158,22 @@ static void detect_tablet_mode(struct platform_device *device)
+@@ -157,12 +157,22 @@ static void detect_tablet_mode(struct platform_device *device)
  static bool intel_vbtn_has_switches(acpi_handle handle)
  {
  	const char *chassis_type = dmi_get_system_info(DMI_CHASSIS_TYPE);

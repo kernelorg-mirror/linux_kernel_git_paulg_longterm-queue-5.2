@@ -1,4 +1,4 @@
-From b9a5c3d4c34d8bd9fd75f7f28d18a57cb68da237 Mon Sep 17 00:00:00 2001
+From d4f849ff26f2c299a35d97131c8b0b3f8af72c49 Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Sat, 4 Apr 2020 10:11:28 +0200
 Subject: [PATCH] nvme: refine the Qemu Identify CNS quirk
@@ -13,12 +13,13 @@ Signed-off-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 3d0c7d90ad25..a9af83918afe 100644
+index fa193daa02ae..1a10f777e36f 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -1027,6 +1027,19 @@ void nvme_stop_keep_alive(struct nvme_ctrl *ctrl)
+@@ -995,6 +995,19 @@ void nvme_stop_keep_alive(struct nvme_ctrl *ctrl)
  }
  EXPORT_SYMBOL_GPL(nvme_stop_keep_alive);
  
@@ -38,7 +39,7 @@ index 3d0c7d90ad25..a9af83918afe 100644
  static int nvme_identify_ctrl(struct nvme_ctrl *dev, struct nvme_id_ctrl **id)
  {
  	struct nvme_command c = { };
-@@ -3814,8 +3827,7 @@ static void nvme_scan_work(struct work_struct *work)
+@@ -3607,8 +3620,7 @@ static void nvme_scan_work(struct work_struct *work)
  
  	mutex_lock(&ctrl->scan_lock);
  	nn = le32_to_cpu(id->nn);

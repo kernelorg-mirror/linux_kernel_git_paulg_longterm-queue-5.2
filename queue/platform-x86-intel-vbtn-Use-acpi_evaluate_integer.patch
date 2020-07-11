@@ -1,4 +1,4 @@
-From 18937875a231d831c309716d6d8fc358f8381881 Mon Sep 17 00:00:00 2001
+From 2c6de62e66726c2253cac9b2dde426086ec25dea Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 2 May 2020 20:29:47 +0200
 Subject: [PATCH] platform/x86: intel-vbtn: Use acpi_evaluate_integer()
@@ -13,12 +13,13 @@ helper function.
 Fixes: de9647efeaa9 ("platform/x86: intel-vbtn: Only activate tablet mode switch on 2-in-1's")
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index b5880936d785..191894d648bb 100644
+index a0d0cecff55f..0bcfa20dd614 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -119,28 +119,21 @@ static void detect_tablet_mode(struct platform_device *device)
+@@ -118,28 +118,21 @@ static void detect_tablet_mode(struct platform_device *device)
  	const char *chassis_type = dmi_get_system_info(DMI_CHASSIS_TYPE);
  	struct intel_vbtn_priv *priv = dev_get_drvdata(&device->dev);
  	acpi_handle handle = ACPI_HANDLE(&device->dev);

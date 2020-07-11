@@ -1,4 +1,4 @@
-From 2ae5d0d7d8868df7c05c2013c0b9cddd4d40610e Mon Sep 17 00:00:00 2001
+From 6ab23c75b899fcfa42a5d45aeba58efbc7345ca2 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Thu, 23 Apr 2020 20:01:13 +0900
 Subject: [PATCH] perf probe: Check address correctness by map instead of
@@ -69,12 +69,13 @@ Cc: Namhyung Kim <namhyung@kernel.org>
 Cc: stable@vger.kernel.org
 Link: http://lore.kernel.org/lkml/158763967332.30755.4922496724365529088.stgit@devnote2
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/probe-event.c b/tools/perf/util/probe-event.c
-index 63d936f6e993..a08f373d3305 100644
+index f61547330187..787e5971519d 100644
 --- a/tools/perf/util/probe-event.c
 +++ b/tools/perf/util/probe-event.c
-@@ -236,21 +236,22 @@ static void clear_probe_trace_events(struct probe_trace_event *tevs, int ntevs)
+@@ -234,21 +234,22 @@ static void clear_probe_trace_events(struct probe_trace_event *tevs, int ntevs)
  static bool kprobe_blacklist__listed(unsigned long address);
  static bool kprobe_warn_out_range(const char *symbol, unsigned long address)
  {

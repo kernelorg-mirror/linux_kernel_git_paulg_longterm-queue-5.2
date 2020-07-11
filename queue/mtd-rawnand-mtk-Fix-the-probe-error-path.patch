@@ -1,4 +1,4 @@
-From 8a82bbcadec877f5f938c54026278dfc1f05a332 Mon Sep 17 00:00:00 2001
+From 89a0e101ec77cc896aa37786c35ba9feb8439bfa Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Tue, 19 May 2020 15:00:00 +0200
 Subject: [PATCH] mtd: rawnand: mtk: Fix the probe error path
@@ -19,12 +19,13 @@ Fixes: d44154f969a4 ("mtd: nand: Provide nand_cleanup() function to free NAND re
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/linux-mtd/20200519130035.1883-28-miquel.raynal@bootlin.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/mtk_nand.c b/drivers/mtd/nand/raw/mtk_nand.c
-index e7ec30e784fd..9dad08bed2bb 100644
+index d6a1354f4f62..080736f931ca 100644
 --- a/drivers/mtd/nand/raw/mtk_nand.c
 +++ b/drivers/mtd/nand/raw/mtk_nand.c
-@@ -1419,7 +1419,7 @@ static int mtk_nfc_nand_chip_init(struct device *dev, struct mtk_nfc *nfc,
+@@ -1380,7 +1380,7 @@ static int mtk_nfc_nand_chip_init(struct device *dev, struct mtk_nfc *nfc,
  	ret = mtd_device_register(mtd, NULL, 0);
  	if (ret) {
  		dev_err(dev, "mtd parse partition error\n");

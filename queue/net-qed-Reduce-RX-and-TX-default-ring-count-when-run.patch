@@ -1,4 +1,4 @@
-From 73e030977f7884dbe1be0018bab517e8d02760f8 Mon Sep 17 00:00:00 2001
+From 805aca649088e83e8bb6523b7acbccad386d22f1 Mon Sep 17 00:00:00 2001
 From: Bhupesh Sharma <bhsharma@redhat.com>
 Date: Mon, 11 May 2020 15:41:41 +0530
 Subject: [PATCH] net: qed*: Reduce RX and TX default ring count when running
@@ -84,12 +84,13 @@ Cc: Manish Chopra <manishc@marvell.com>
 Cc: David S. Miller <davem@davemloft.net>
 Signed-off-by: Bhupesh Sharma <bhsharma@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qede/qede.h b/drivers/net/ethernet/qlogic/qede/qede.h
-index 1a708f95ce94..f6f0b51620ab 100644
+index 956019f356e5..f993d19ac0ee 100644
 --- a/drivers/net/ethernet/qlogic/qede/qede.h
 +++ b/drivers/net/ethernet/qlogic/qede/qede.h
-@@ -575,12 +575,14 @@ int qede_add_tc_flower_fltr(struct qede_dev *edev, __be16 proto,
+@@ -557,12 +557,14 @@ int qede_add_tc_flower_fltr(struct qede_dev *edev, __be16 proto,
  #define RX_RING_SIZE		((u16)BIT(RX_RING_SIZE_POW))
  #define NUM_RX_BDS_MAX		(RX_RING_SIZE - 1)
  #define NUM_RX_BDS_MIN		128
@@ -105,7 +106,7 @@ index 1a708f95ce94..f6f0b51620ab 100644
  
  #define QEDE_MIN_PKT_LEN		64
 diff --git a/drivers/net/ethernet/qlogic/qede/qede_main.c b/drivers/net/ethernet/qlogic/qede/qede_main.c
-index 256506024b88..8cb2408b12ac 100644
+index ff522260ca3b..cd4e1a14257f 100644
 --- a/drivers/net/ethernet/qlogic/qede/qede_main.c
 +++ b/drivers/net/ethernet/qlogic/qede/qede_main.c
 @@ -29,6 +29,7 @@
@@ -116,7 +117,7 @@ index 256506024b88..8cb2408b12ac 100644
  #include <linux/module.h>
  #include <linux/pci.h>
  #include <linux/version.h>
-@@ -715,8 +716,14 @@ static struct qede_dev *qede_alloc_etherdev(struct qed_dev *cdev,
+@@ -720,8 +721,14 @@ static struct qede_dev *qede_alloc_etherdev(struct qed_dev *cdev,
  	edev->dp_module = dp_module;
  	edev->dp_level = dp_level;
  	edev->ops = qed_ops;

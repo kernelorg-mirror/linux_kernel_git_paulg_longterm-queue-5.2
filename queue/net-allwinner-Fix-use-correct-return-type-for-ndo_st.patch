@@ -1,4 +1,4 @@
-From 09f6c44aaae0f1bdb8b983d7762676d5018c53bc Mon Sep 17 00:00:00 2001
+From 8c66e5a51e9ef13550eda7eaa717a74638e0d1f8 Mon Sep 17 00:00:00 2001
 From: Yunjian Wang <wangyunjian@huawei.com>
 Date: Tue, 5 May 2020 10:49:20 +0800
 Subject: [PATCH] net: allwinner: Fix use correct return type for
@@ -12,12 +12,13 @@ leak one skb if 'channel' == 3.
 
 Signed-off-by: Yunjian Wang <wangyunjian@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/allwinner/sun4i-emac.c b/drivers/net/ethernet/allwinner/sun4i-emac.c
-index 18d3b4340bd4..b3b8a8010142 100644
+index 9e06dff619c3..2c07fc1eaecc 100644
 --- a/drivers/net/ethernet/allwinner/sun4i-emac.c
 +++ b/drivers/net/ethernet/allwinner/sun4i-emac.c
-@@ -417,7 +417,7 @@ static void emac_timeout(struct net_device *dev, unsigned int txqueue)
+@@ -432,7 +432,7 @@ static void emac_timeout(struct net_device *dev)
  /* Hardware start transmission.
   * Send a packet to media from the upper layer.
   */
@@ -26,7 +27,7 @@ index 18d3b4340bd4..b3b8a8010142 100644
  {
  	struct emac_board_info *db = netdev_priv(dev);
  	unsigned long channel;
-@@ -425,7 +425,7 @@ static int emac_start_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -440,7 +440,7 @@ static int emac_start_xmit(struct sk_buff *skb, struct net_device *dev)
  
  	channel = db->tx_fifo_stat & 3;
  	if (channel == 3)

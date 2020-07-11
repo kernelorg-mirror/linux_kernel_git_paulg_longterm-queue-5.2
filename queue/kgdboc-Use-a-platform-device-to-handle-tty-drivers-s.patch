@@ -1,4 +1,4 @@
-From 68e55f61c13842baf825958129698c5371db432c Mon Sep 17 00:00:00 2001
+From 2c6a459dff9e2ae5c8f6b6c204d495aa48dc00b6 Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Thu, 7 May 2020 13:08:41 -0700
 Subject: [PATCH] kgdboc: Use a platform device to handle tty drivers showing
@@ -49,9 +49,10 @@ Reviewed-by: Daniel Thompson <daniel.thompson@linaro.org>
 Link: https://lore.kernel.org/r/20200507130644.v4.3.I4a493cfb0f9f740ce8fd2ab58e62dc92d18fed30@changeid
 [daniel.thompson@linaro.org: Make config_mutex static]
 Signed-off-by: Daniel Thompson <daniel.thompson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/kgdboc.c b/drivers/tty/serial/kgdboc.c
-index 8a1a4d1b6768..e90a6016dbcb 100644
+index bfe5e9e034ec..53e7e43cc596 100644
 --- a/drivers/tty/serial/kgdboc.c
 +++ b/drivers/tty/serial/kgdboc.c
 @@ -20,6 +20,7 @@
@@ -95,7 +96,7 @@ index 8a1a4d1b6768..e90a6016dbcb 100644
  }
  
  static int configure_kgdboc(void)
-@@ -198,20 +204,79 @@ static int configure_kgdboc(void)
+@@ -200,20 +206,79 @@ static int configure_kgdboc(void)
  	kgdb_unregister_io_module(&kgdboc_io_ops);
  noconfig:
  	kgdboc_unregister_kbd();
@@ -180,7 +181,7 @@ index 8a1a4d1b6768..e90a6016dbcb 100644
  }
  
  static int kgdboc_get_char(void)
-@@ -234,24 +299,20 @@ static int param_set_kgdboc_var(const char *kmessage,
+@@ -236,24 +301,20 @@ static int param_set_kgdboc_var(const char *kmessage,
  				const struct kernel_param *kp)
  {
  	size_t len = strlen(kmessage);
@@ -208,7 +209,7 @@ index 8a1a4d1b6768..e90a6016dbcb 100644
  	strcpy(config, kmessage);
  	/* Chop out \n char as a result of echo */
  	if (len && config[len - 1] == '\n')
-@@ -260,8 +321,30 @@ static int param_set_kgdboc_var(const char *kmessage,
+@@ -262,8 +323,30 @@ static int param_set_kgdboc_var(const char *kmessage,
  	if (configured == 1)
  		cleanup_kgdboc();
  
@@ -241,7 +242,7 @@ index 8a1a4d1b6768..e90a6016dbcb 100644
  }
  
  static int dbg_restore_graphics;
-@@ -320,15 +403,8 @@ __setup("kgdboc=", kgdboc_option_setup);
+@@ -322,15 +405,8 @@ __setup("kgdboc=", kgdboc_option_setup);
  /* This is only available if kgdboc is a built in for early debugging */
  static int __init kgdboc_early_init(char *opt)
  {
@@ -258,7 +259,7 @@ index 8a1a4d1b6768..e90a6016dbcb 100644
  	return 0;
  }
  
-@@ -336,7 +412,7 @@ early_param("ekgdboc", kgdboc_early_init);
+@@ -338,7 +414,7 @@ early_param("ekgdboc", kgdboc_early_init);
  #endif /* CONFIG_KGDB_SERIAL_CONSOLE */
  
  module_init(init_kgdboc);

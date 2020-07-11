@@ -1,4 +1,4 @@
-From 19a33ca6c209f5e22c73b6beb4b1974153e93050 Mon Sep 17 00:00:00 2001
+From 7671052571ef8927f3f11b7b9752779fff744dee Mon Sep 17 00:00:00 2001
 From: Marco Elver <elver@google.com>
 Date: Thu, 11 Jul 2019 20:53:52 -0700
 Subject: [PATCH] lib/test_kasan: add bitops tests
@@ -29,9 +29,10 @@ Cc: Arnd Bergmann <arnd@arndb.de>
 Cc: Josh Poimboeuf <jpoimboe@redhat.com>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/test_kasan.c b/lib/test_kasan.c
-index e3c593c38eff..d85f25c65b0a 100644
+index 248062b0bf64..e67c7749272c 100644
 --- a/lib/test_kasan.c
 +++ b/lib/test_kasan.c
 @@ -7,16 +7,17 @@
@@ -55,7 +56,7 @@ index e3c593c38eff..d85f25c65b0a 100644
  
  /*
   * Note: test functions are marked noinline so that their names appear in
-@@ -619,6 +620,79 @@ static noinline void __init kasan_strings(void)
+@@ -620,6 +621,79 @@ static noinline void __init kasan_strings(void)
  	strnlen(ptr, 1);
  }
  
@@ -135,7 +136,7 @@ index e3c593c38eff..d85f25c65b0a 100644
  static int __init kmalloc_tests_init(void)
  {
  	/*
-@@ -660,6 +734,7 @@ static int __init kmalloc_tests_init(void)
+@@ -661,6 +735,7 @@ static int __init kmalloc_tests_init(void)
  	kasan_memchr();
  	kasan_memcmp();
  	kasan_strings();

@@ -1,4 +1,4 @@
-From e45a4b652dbd2f8b5a3b8e97e89f602a58cb28aa Mon Sep 17 00:00:00 2001
+From c18dacd587800b3151f245f5dc26db6604b5cfc6 Mon Sep 17 00:00:00 2001
 From: Boris Brezillon <boris.brezillon@collabora.com>
 Date: Mon, 18 May 2020 17:52:37 +0200
 Subject: [PATCH] mtd: rawnand: Fix nand_gpio_waitrdy()
@@ -15,12 +15,13 @@ Signed-off-by: Boris Brezillon <boris.brezillon@collabora.com>
 Reviewed-by: Tudor Ambarus <tudor.ambarus@microchip.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200518155237.297549-1-boris.brezillon@collabora.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/nand_base.c b/drivers/mtd/nand/raw/nand_base.c
-index c4d6d5482b31..79e8052bdff9 100644
+index 525aaf5189d2..360b61411f07 100644
 --- a/drivers/mtd/nand/raw/nand_base.c
 +++ b/drivers/mtd/nand/raw/nand_base.c
-@@ -790,8 +790,14 @@ EXPORT_SYMBOL_GPL(nand_soft_waitrdy);
+@@ -731,8 +731,14 @@ EXPORT_SYMBOL_GPL(nand_soft_waitrdy);
  int nand_gpio_waitrdy(struct nand_chip *chip, struct gpio_desc *gpiod,
  		      unsigned long timeout_ms)
  {

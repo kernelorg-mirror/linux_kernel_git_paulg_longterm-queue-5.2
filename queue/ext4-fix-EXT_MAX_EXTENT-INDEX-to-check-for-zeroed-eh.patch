@@ -1,4 +1,4 @@
-From c36a71b4e35ab35340facdd6964a00956b9fef0a Mon Sep 17 00:00:00 2001
+From 52116cbb1fd575d63de5ae2532339a674ae44c83 Mon Sep 17 00:00:00 2001
 From: Harshad Shirwadkar <harshadshirwadkar@gmail.com>
 Date: Mon, 20 Apr 2020 19:39:59 -0700
 Subject: [PATCH] ext4: fix EXT_MAX_EXTENT/INDEX to check for zeroed eh_max
@@ -16,9 +16,10 @@ Signed-off-by: Harshad Shirwadkar <harshadshirwadkar@gmail.com>
 Link: https://lore.kernel.org/r/20200421023959.20879-2-harshadshirwadkar@gmail.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
 Cc: stable@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/ext4_extents.h b/fs/ext4/ext4_extents.h
-index 1c216fcc202a..44e59881a1f0 100644
+index 98bd0e9ee7df..ca78fd709845 100644
 --- a/fs/ext4/ext4_extents.h
 +++ b/fs/ext4/ext4_extents.h
 @@ -170,10 +170,13 @@ struct partial_cluster {

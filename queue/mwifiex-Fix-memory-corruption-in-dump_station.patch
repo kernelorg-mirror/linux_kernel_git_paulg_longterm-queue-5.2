@@ -1,4 +1,4 @@
-From 3aa42bae9c4d1641aeb36f1a8585cd1d506cf471 Mon Sep 17 00:00:00 2001
+From d10371be86b87b6828fc88b9022e58ac4fc340f7 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pali=20Roh=C3=A1r?= <pali@kernel.org>
 Date: Fri, 15 May 2020 09:59:24 +0200
 Subject: [PATCH] mwifiex: Fix memory corruption in dump_station
@@ -48,9 +48,10 @@ Signed-off-by: Pali Rohár <pali@kernel.org>
 Acked-by: Ganapathi Bhat <ganapathi.bhat@nxp.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200515075924.13841-1-pali@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/cfg80211.c b/drivers/net/wireless/marvell/mwifiex/cfg80211.c
-index 1566d2197906..12bfd653a405 100644
+index e11a4bb67172..1f0c8cea48ae 100644
 --- a/drivers/net/wireless/marvell/mwifiex/cfg80211.c
 +++ b/drivers/net/wireless/marvell/mwifiex/cfg80211.c
 @@ -1496,7 +1496,8 @@ mwifiex_cfg80211_dump_station(struct wiphy *wiphy, struct net_device *dev,

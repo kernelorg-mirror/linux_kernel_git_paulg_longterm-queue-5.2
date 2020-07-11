@@ -1,4 +1,4 @@
-From c6fddb28bad26e5472cb7acf7b04cd5126f1a4ab Mon Sep 17 00:00:00 2001
+From c02ea213787c88a2fad5b3ee85a60cb807061fa6 Mon Sep 17 00:00:00 2001
 From: Stephane Eranian <eranian@google.com>
 Date: Thu, 2 Apr 2020 08:43:54 -0700
 Subject: [PATCH] tools api fs: Make xxx__mountpoint() more scalable
@@ -65,9 +65,10 @@ Cc: Thomas Gleixner <tglx@linutronix.de>
 Link: http://lore.kernel.org/lkml/20200402154357.107873-3-irogers@google.com
 Signed-off-by: Ian Rogers <irogers@google.com>
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/api/fs/fs.c b/tools/lib/api/fs/fs.c
-index 027b18f7ed8c..82f53d81a7a7 100644
+index bd021a0eeef8..4cc69675c2a9 100644
 --- a/tools/lib/api/fs/fs.c
 +++ b/tools/lib/api/fs/fs.c
 @@ -90,6 +90,7 @@ struct fs {
@@ -148,7 +149,7 @@ index 027b18f7ed8c..82f53d81a7a7 100644
  }
  
 diff --git a/tools/lib/api/fs/fs.h b/tools/lib/api/fs/fs.h
-index 936edb95e1f3..aa222ca30311 100644
+index 92d03b8396b1..3b70003e7cfb 100644
 --- a/tools/lib/api/fs/fs.h
 +++ b/tools/lib/api/fs/fs.h
 @@ -18,6 +18,18 @@

@@ -1,4 +1,4 @@
-From bfcba38d95a0aed146a958a84a2177af1459eddc Mon Sep 17 00:00:00 2001
+From fe4a45cf09eb8956cde63d7ee16d32c42a2966c5 Mon Sep 17 00:00:00 2001
 From: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Date: Wed, 25 Mar 2020 13:20:00 +0100
 Subject: [PATCH] media: ov5640: fix use of destroyed mutex
@@ -19,12 +19,13 @@ Cc: stable@vger.kernel.org # v4.14+
 Reviewed-by: Benoit Parrot <bparrot@ti.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/i2c/ov5640.c b/drivers/media/i2c/ov5640.c
-index 854031f0b64a..2fe4a7ac0592 100644
+index 2312412dcc51..7fb8cd22101e 100644
 --- a/drivers/media/i2c/ov5640.c
 +++ b/drivers/media/i2c/ov5640.c
-@@ -3093,8 +3093,8 @@ static int ov5640_probe(struct i2c_client *client)
+@@ -3069,8 +3069,8 @@ static int ov5640_probe(struct i2c_client *client,
  free_ctrls:
  	v4l2_ctrl_handler_free(&sensor->ctrls.handler);
  entity_cleanup:
@@ -34,7 +35,7 @@ index 854031f0b64a..2fe4a7ac0592 100644
  	return ret;
  }
  
-@@ -3104,9 +3104,9 @@ static int ov5640_remove(struct i2c_client *client)
+@@ -3080,9 +3080,9 @@ static int ov5640_remove(struct i2c_client *client)
  	struct ov5640_dev *sensor = to_ov5640_dev(sd);
  
  	v4l2_async_unregister_subdev(&sensor->sd);

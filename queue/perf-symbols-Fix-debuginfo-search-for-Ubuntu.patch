@@ -1,4 +1,4 @@
-From 85afd35575a3c1a3a905722dde5ee70b49282e70 Mon Sep 17 00:00:00 2001
+From ec39b4c18ee3f3a593df999fc8ded3fdc7e07fd6 Mon Sep 17 00:00:00 2001
 From: Adrian Hunter <adrian.hunter@intel.com>
 Date: Tue, 26 May 2020 18:52:07 +0300
 Subject: [PATCH] perf symbols: Fix debuginfo search for Ubuntu
@@ -40,12 +40,13 @@ Cc: Jiri Olsa <jolsa@redhat.com>
 Cc: stable@vger.kernel.org
 Link: http://lore.kernel.org/lkml/20200526155207.9172-1-adrian.hunter@intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/dso.c b/tools/perf/util/dso.c
-index f338990e0fe6..99f0a39c3c59 100644
+index e059976d9d93..01d76a990cf5 100644
 --- a/tools/perf/util/dso.c
 +++ b/tools/perf/util/dso.c
-@@ -47,6 +47,7 @@ char dso__symtab_origin(const struct dso *dso)
+@@ -41,6 +41,7 @@ char dso__symtab_origin(const struct dso *dso)
  		[DSO_BINARY_TYPE__BUILD_ID_CACHE_DEBUGINFO]	= 'D',
  		[DSO_BINARY_TYPE__FEDORA_DEBUGINFO]		= 'f',
  		[DSO_BINARY_TYPE__UBUNTU_DEBUGINFO]		= 'u',
@@ -53,7 +54,7 @@ index f338990e0fe6..99f0a39c3c59 100644
  		[DSO_BINARY_TYPE__OPENEMBEDDED_DEBUGINFO]	= 'o',
  		[DSO_BINARY_TYPE__BUILDID_DEBUGINFO]		= 'b',
  		[DSO_BINARY_TYPE__SYSTEM_PATH_DSO]		= 'd',
-@@ -129,6 +130,21 @@ int dso__read_binary_type_filename(const struct dso *dso,
+@@ -123,6 +124,21 @@ int dso__read_binary_type_filename(const struct dso *dso,
  		snprintf(filename + len, size - len, "%s", dso->long_name);
  		break;
  
@@ -76,10 +77,10 @@ index f338990e0fe6..99f0a39c3c59 100644
  	{
  		const char *last_slash;
 diff --git a/tools/perf/util/dso.h b/tools/perf/util/dso.h
-index e3e9e3b77297..d3d03274b0d1 100644
+index 6e3f63781e51..560c492c44b1 100644
 --- a/tools/perf/util/dso.h
 +++ b/tools/perf/util/dso.h
-@@ -30,6 +30,7 @@ enum dso_binary_type {
+@@ -27,6 +27,7 @@ enum dso_binary_type {
  	DSO_BINARY_TYPE__BUILD_ID_CACHE_DEBUGINFO,
  	DSO_BINARY_TYPE__FEDORA_DEBUGINFO,
  	DSO_BINARY_TYPE__UBUNTU_DEBUGINFO,
@@ -88,10 +89,10 @@ index e3e9e3b77297..d3d03274b0d1 100644
  	DSO_BINARY_TYPE__SYSTEM_PATH_DSO,
  	DSO_BINARY_TYPE__GUEST_KMODULE,
 diff --git a/tools/perf/util/probe-finder.c b/tools/perf/util/probe-finder.c
-index e4cff49384f4..55924255c535 100644
+index c400133e9e69..8f4cf2e2b5aa 100644
 --- a/tools/perf/util/probe-finder.c
 +++ b/tools/perf/util/probe-finder.c
-@@ -101,6 +101,7 @@ enum dso_binary_type distro_dwarf_types[] = {
+@@ -100,6 +100,7 @@ enum dso_binary_type distro_dwarf_types[] = {
  	DSO_BINARY_TYPE__UBUNTU_DEBUGINFO,
  	DSO_BINARY_TYPE__OPENEMBEDDED_DEBUGINFO,
  	DSO_BINARY_TYPE__BUILDID_DEBUGINFO,
@@ -100,10 +101,10 @@ index e4cff49384f4..55924255c535 100644
  };
  
 diff --git a/tools/perf/util/symbol.c b/tools/perf/util/symbol.c
-index 381da6b39f89..57cbe7a29868 100644
+index 3b49eb4e3ed9..ad893b4bd526 100644
 --- a/tools/perf/util/symbol.c
 +++ b/tools/perf/util/symbol.c
-@@ -79,6 +79,7 @@ static enum dso_binary_type binary_type_symtab[] = {
+@@ -70,6 +70,7 @@ static enum dso_binary_type binary_type_symtab[] = {
  	DSO_BINARY_TYPE__SYSTEM_PATH_KMODULE,
  	DSO_BINARY_TYPE__SYSTEM_PATH_KMODULE_COMP,
  	DSO_BINARY_TYPE__OPENEMBEDDED_DEBUGINFO,
@@ -111,7 +112,7 @@ index 381da6b39f89..57cbe7a29868 100644
  	DSO_BINARY_TYPE__NOT_FOUND,
  };
  
-@@ -1529,6 +1530,7 @@ static bool dso__is_compatible_symtab_type(struct dso *dso, bool kmod,
+@@ -1432,6 +1433,7 @@ static bool dso__is_compatible_symtab_type(struct dso *dso, bool kmod,
  	case DSO_BINARY_TYPE__SYSTEM_PATH_DSO:
  	case DSO_BINARY_TYPE__FEDORA_DEBUGINFO:
  	case DSO_BINARY_TYPE__UBUNTU_DEBUGINFO:

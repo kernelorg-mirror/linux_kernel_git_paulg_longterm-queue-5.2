@@ -1,4 +1,4 @@
-From f327236df2afc8c3c711e7e070f122c26974f4da Mon Sep 17 00:00:00 2001
+From fe2746f7b2679755527f4b347e1715fe7b660d39 Mon Sep 17 00:00:00 2001
 From: Sharon <sara.sharon@intel.com>
 Date: Fri, 29 May 2020 09:39:29 +0300
 Subject: [PATCH] iwlwifi: mvm: fix aux station leak
@@ -14,12 +14,13 @@ Add a proper de-initialization of the station.
 Signed-off-by: Sharon <sara.sharon@intel.com>
 Signed-off-by: Luca Coelho <luciano.coelho@intel.com>
 Link: https://lore.kernel.org/r/iwlwifi.20200529092401.0121c5be55e9.Id7516fbb3482131d0c9dfb51ff20b226617ddb49@changeid
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-index 10df77ab1a77..77916231ff7d 100644
+index 0324db2f6325..1fc74c8d7dd2 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/mac80211.c
-@@ -1208,14 +1208,13 @@ void __iwl_mvm_mac_stop(struct iwl_mvm *mvm)
+@@ -1190,14 +1190,13 @@ void __iwl_mvm_mac_stop(struct iwl_mvm *mvm)
  	 */
  	flush_work(&mvm->roc_done_wk);
  
@@ -37,10 +38,10 @@ index 10df77ab1a77..77916231ff7d 100644
  	 * Clear IN_HW_RESTART and HW_RESTART_REQUESTED flag when stopping the
  	 * hw (as restart_complete() won't be called in this case) and mac80211
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-index 44d4720b7629..fee01cbbd3ac 100644
+index e0670b25ef61..214d710e2baf 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/sta.c
-@@ -2093,16 +2093,24 @@ int iwl_mvm_rm_snif_sta(struct iwl_mvm *mvm, struct ieee80211_vif *vif)
+@@ -2075,16 +2075,24 @@ int iwl_mvm_rm_snif_sta(struct iwl_mvm *mvm, struct ieee80211_vif *vif)
  	return ret;
  }
  
@@ -71,7 +72,7 @@ index 44d4720b7629..fee01cbbd3ac 100644
  
  /*
 diff --git a/drivers/net/wireless/intel/iwlwifi/mvm/sta.h b/drivers/net/wireless/intel/iwlwifi/mvm/sta.h
-index 8d70093847cb..da2d1ac01229 100644
+index 6e93c30492b7..223e1a2c8efb 100644
 --- a/drivers/net/wireless/intel/iwlwifi/mvm/sta.h
 +++ b/drivers/net/wireless/intel/iwlwifi/mvm/sta.h
 @@ -8,7 +8,7 @@
@@ -92,7 +93,7 @@ index 8d70093847cb..da2d1ac01229 100644
   * All rights reserved.
   *
   * Redistribution and use in source and binary forms, with or without
-@@ -541,7 +541,7 @@ int iwl_mvm_sta_tx_agg(struct iwl_mvm *mvm, struct ieee80211_sta *sta,
+@@ -530,7 +530,7 @@ int iwl_mvm_sta_tx_agg(struct iwl_mvm *mvm, struct ieee80211_sta *sta,
  		       int tid, u8 queue, bool start);
  
  int iwl_mvm_add_aux_sta(struct iwl_mvm *mvm);

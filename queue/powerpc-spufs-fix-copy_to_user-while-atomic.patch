@@ -1,4 +1,4 @@
-From 88413a6bfbbe2f648df399b62f85c934460b7a4d Mon Sep 17 00:00:00 2001
+From 565b1ef02d12eecf21c94cc22308c6fd45491e11 Mon Sep 17 00:00:00 2001
 From: Jeremy Kerr <jk@ozlabs.org>
 Date: Tue, 5 May 2020 12:12:50 +0200
 Subject: [PATCH] powerpc/spufs: fix copy_to_user while atomic
@@ -20,9 +20,10 @@ Reviewed-by: Arnd Bergmann <arnd@arndb.de>
 [hch: renamed to function to avoid ___-prefixes]
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Al Viro <viro@zeniv.linux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/cell/spufs/file.c b/arch/powerpc/platforms/cell/spufs/file.c
-index c0f950a3f4e1..f4a4dfb191e7 100644
+index d40253a18b1c..512c87bc20a3 100644
 --- a/arch/powerpc/platforms/cell/spufs/file.c
 +++ b/arch/powerpc/platforms/cell/spufs/file.c
 @@ -1978,8 +1978,9 @@ static ssize_t __spufs_mbox_info_read(struct spu_context *ctx,

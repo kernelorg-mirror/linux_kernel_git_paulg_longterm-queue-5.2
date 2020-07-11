@@ -1,4 +1,4 @@
-From f6ba524970c4b73b234bf41ecd6628f5803b1559 Mon Sep 17 00:00:00 2001
+From a7af97ad68941b3b1628338cce08aa691b563c69 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 2 May 2020 20:29:48 +0200
 Subject: [PATCH] platform/x86: intel-vbtn: Split keymap into buttons and
@@ -15,12 +15,13 @@ when we do not have them (and for doing the same for the buttons).
 Fixes: de9647efeaa9 ("platform/x86: intel-vbtn: Only activate tablet mode switch on 2-in-1's")
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index 191894d648bb..634096cef21a 100644
+index 0bcfa20dd614..e42203776727 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -40,14 +40,20 @@ static const struct key_entry intel_vbtn_keymap[] = {
+@@ -39,14 +39,20 @@ static const struct key_entry intel_vbtn_keymap[] = {
  	{ KE_IGNORE, 0xC7, { KEY_VOLUMEDOWN } },	/* volume-down key release */
  	{ KE_KEY,    0xC8, { KEY_ROTATE_LOCK_TOGGLE } },	/* rotate-lock key press */
  	{ KE_KEY,    0xC9, { KEY_ROTATE_LOCK_TOGGLE } },	/* rotate-lock key release */
@@ -42,7 +43,7 @@ index 191894d648bb..634096cef21a 100644
  	struct input_dev *input_dev;
  	bool wakeup_mode;
  };
-@@ -55,13 +61,29 @@ struct intel_vbtn_priv {
+@@ -54,13 +60,29 @@ struct intel_vbtn_priv {
  static int intel_vbtn_input_setup(struct platform_device *device)
  {
  	struct intel_vbtn_priv *priv = dev_get_drvdata(&device->dev);

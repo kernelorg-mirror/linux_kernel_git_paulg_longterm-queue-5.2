@@ -1,4 +1,4 @@
-From d0f23741c202c685447050713907f3be39a985ee Mon Sep 17 00:00:00 2001
+From 7f3712847c1545a543d448c75c5582e3377f02df Mon Sep 17 00:00:00 2001
 From: Mark Starovoytov <mstarovoitov@marvell.com>
 Date: Thu, 30 Apr 2020 11:04:34 +0300
 Subject: [PATCH] net: atlantic: make hw_get_regs optional
@@ -9,12 +9,13 @@ This patch fixes potential crash in case if hw_get_regs is NULL.
 
 Signed-off-by: Mark Starovoytov <mstarovoitov@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-index 57102f35e9f3..2dbea5cd7684 100644
+index 6fa4bbebf5dc..9574f091d5a0 100644
 --- a/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
 +++ b/drivers/net/ethernet/aquantia/atlantic/aq_nic.c
-@@ -778,6 +778,9 @@ int aq_nic_get_regs(struct aq_nic_s *self, struct ethtool_regs *regs, void *p)
+@@ -674,6 +674,9 @@ int aq_nic_get_regs(struct aq_nic_s *self, struct ethtool_regs *regs, void *p)
  	u32 *regs_buff = p;
  	int err = 0;
  
@@ -24,7 +25,7 @@ index 57102f35e9f3..2dbea5cd7684 100644
  	regs->version = 1;
  
  	err = self->aq_hw_ops->hw_get_regs(self->aq_hw,
-@@ -792,6 +795,9 @@ int aq_nic_get_regs(struct aq_nic_s *self, struct ethtool_regs *regs, void *p)
+@@ -688,6 +691,9 @@ int aq_nic_get_regs(struct aq_nic_s *self, struct ethtool_regs *regs, void *p)
  
  int aq_nic_get_regs_count(struct aq_nic_s *self)
  {

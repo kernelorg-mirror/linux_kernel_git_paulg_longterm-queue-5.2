@@ -1,4 +1,4 @@
-From 0d7c83463fdf7841350f37960a7abadd3e650b41 Mon Sep 17 00:00:00 2001
+From ff1f4e6043ff04d12593f6c0426bdb84d689a021 Mon Sep 17 00:00:00 2001
 From: Pablo Neira Ayuso <pablo@netfilter.org>
 Date: Fri, 24 Apr 2020 21:55:34 +0200
 Subject: [PATCH] netfilter: nft_nat: return EOPNOTSUPP if type or flags are
@@ -10,9 +10,10 @@ Instead of EINVAL which should be used for malformed netlink messages.
 
 Fixes: eb31628e37a0 ("netfilter: nf_tables: Add support for IPv6 NAT")
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/nft_nat.c b/net/netfilter/nft_nat.c
-index 8b44a4de5329..bb49a217635e 100644
+index c3c93e95b46e..243e8107f456 100644
 --- a/net/netfilter/nft_nat.c
 +++ b/net/netfilter/nft_nat.c
 @@ -129,7 +129,7 @@ static int nft_nat_init(const struct nft_ctx *ctx, const struct nft_expr *expr,

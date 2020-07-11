@@ -1,4 +1,4 @@
-From 86da9f736740eba602389908574dfbb0f517baa5 Mon Sep 17 00:00:00 2001
+From f37e76b36397bf39d730d48be23a7ec602be22b4 Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Wed, 27 May 2020 12:01:53 +0800
 Subject: [PATCH] bcache: fix refcount underflow in bcache_device_free()
@@ -55,12 +55,13 @@ and the the underflow issue can be avoided.
 
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index 467149f3bcc5..a10a3c78f4ff 100644
+index 013c7772f232..5b7cfb1d3968 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -797,7 +797,9 @@ static void bcache_device_free(struct bcache_device *d)
+@@ -782,7 +782,9 @@ static void bcache_device_free(struct bcache_device *d)
  		bcache_device_detach(d);
  
  	if (disk) {
@@ -71,7 +72,7 @@ index 467149f3bcc5..a10a3c78f4ff 100644
  			del_gendisk(disk);
  
  		if (disk->queue)
-@@ -805,7 +807,8 @@ static void bcache_device_free(struct bcache_device *d)
+@@ -790,7 +792,8 @@ static void bcache_device_free(struct bcache_device *d)
  
  		ida_simple_remove(&bcache_device_idx,
  				  first_minor_to_idx(disk->first_minor));

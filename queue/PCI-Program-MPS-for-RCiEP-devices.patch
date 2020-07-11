@@ -1,4 +1,4 @@
-From aa0ce96d72dd2e1b0dfd0fb868f82876e7790878 Mon Sep 17 00:00:00 2001
+From 47dc6f29605f731de471f56713dee09ceb971a45 Mon Sep 17 00:00:00 2001
 From: Ashok Raj <ashok.raj@intel.com>
 Date: Fri, 27 Mar 2020 14:16:15 -0700
 Subject: [PATCH] PCI: Program MPS for RCiEP devices
@@ -20,12 +20,13 @@ Tested-by: Dave Jiang <dave.jiang@intel.com>
 Signed-off-by: Ashok Raj <ashok.raj@intel.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/probe.c b/drivers/pci/probe.c
-index e064ded6fbec..27c43ff63cd5 100644
+index e5ba8769a30e..23a2bc9780f4 100644
 --- a/drivers/pci/probe.c
 +++ b/drivers/pci/probe.c
-@@ -1937,13 +1937,33 @@ static void pci_configure_mps(struct pci_dev *dev)
+@@ -1884,13 +1884,33 @@ static void pci_configure_mps(struct pci_dev *dev)
  	struct pci_dev *bridge = pci_upstream_bridge(dev);
  	int mps, mpss, p_mps, rc;
  

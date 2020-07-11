@@ -1,4 +1,4 @@
-From e91de6afa81c10e9f855c5695eb9a53168d96b73 Mon Sep 17 00:00:00 2001
+From 6c43e0d9fd50560a3f90418950668fd122da5b1b Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Fri, 29 May 2020 16:06:59 -0700
 Subject: [PATCH] bpf: Fix running sk_skb program types with ktls
@@ -52,12 +52,13 @@ Signed-off-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Link: https://lore.kernel.org/bpf/159079361946.5745.605854335665044485.stgit@john-Precision-5820-Tower
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/skmsg.h b/include/linux/skmsg.h
-index ad31c9fb7158..08674cd14d5a 100644
+index 4de5905fa5e5..59dc1976341e 100644
 --- a/include/linux/skmsg.h
 +++ b/include/linux/skmsg.h
-@@ -437,4 +437,12 @@ static inline void psock_progs_drop(struct sk_psock_progs *progs)
+@@ -450,4 +450,12 @@ static inline void psock_progs_drop(struct sk_psock_progs *progs)
  	psock_set_prog(&progs->skb_verdict, NULL);
  }
  
@@ -71,10 +72,10 @@ index ad31c9fb7158..08674cd14d5a 100644
 +}
  #endif /* _LINUX_SKMSG_H */
 diff --git a/include/net/tls.h b/include/net/tls.h
-index 3e7b44cae0d9..3212d3c214a9 100644
+index eb9ef0ede45a..f458227161a9 100644
 --- a/include/net/tls.h
 +++ b/include/net/tls.h
-@@ -571,6 +571,15 @@ static inline bool tls_sw_has_ctx_tx(const struct sock *sk)
+@@ -547,6 +547,15 @@ static inline bool tls_sw_has_ctx_tx(const struct sock *sk)
  	return !!tls_sw_ctx_tx(ctx);
  }
  
@@ -91,7 +92,7 @@ index 3e7b44cae0d9..3212d3c214a9 100644
  void tls_device_write_space(struct sock *sk, struct tls_context *ctx);
  
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index 9d72f71e9b47..351afbf6bfba 100644
+index d909ce0c5241..4438469b404c 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
 @@ -7,6 +7,7 @@
@@ -102,7 +103,7 @@ index 9d72f71e9b47..351afbf6bfba 100644
  
  static bool sk_msg_try_coalesce_ok(struct sk_msg *msg, int elem_first_coalesce)
  {
-@@ -714,6 +715,38 @@ static void sk_psock_skb_redirect(struct sk_psock *psock, struct sk_buff *skb)
+@@ -719,6 +720,38 @@ static void sk_psock_skb_redirect(struct sk_psock *psock, struct sk_buff *skb)
  	}
  }
  
@@ -141,7 +142,7 @@ index 9d72f71e9b47..351afbf6bfba 100644
  static void sk_psock_verdict_apply(struct sk_psock *psock,
  				   struct sk_buff *skb, int verdict)
  {
-@@ -792,9 +825,13 @@ static void sk_psock_strp_data_ready(struct sock *sk)
+@@ -797,9 +830,13 @@ static void sk_psock_strp_data_ready(struct sock *sk)
  	rcu_read_lock();
  	psock = sk_psock(sk);
  	if (likely(psock)) {
@@ -159,10 +160,10 @@ index 9d72f71e9b47..351afbf6bfba 100644
  	rcu_read_unlock();
  }
 diff --git a/net/tls/tls_sw.c b/net/tls/tls_sw.c
-index 8c2763eb6aae..24f64bc0de18 100644
+index 14e8706e46b6..eff098d15e56 100644
 --- a/net/tls/tls_sw.c
 +++ b/net/tls/tls_sw.c
-@@ -1742,6 +1742,7 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1737,6 +1737,7 @@ int tls_sw_recvmsg(struct sock *sk,
  	long timeo;
  	bool is_kvec = iov_iter_is_kvec(&msg->msg_iter);
  	bool is_peek = flags & MSG_PEEK;
@@ -170,7 +171,7 @@ index 8c2763eb6aae..24f64bc0de18 100644
  	int num_async = 0;
  	int pending;
  
-@@ -1752,6 +1753,7 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1747,6 +1748,7 @@ int tls_sw_recvmsg(struct sock *sk,
  
  	psock = sk_psock_get(sk);
  	lock_sock(sk);
@@ -178,7 +179,7 @@ index 8c2763eb6aae..24f64bc0de18 100644
  
  	/* Process pending decrypted records. It must be non-zero-copy */
  	err = process_rx_list(ctx, msg, &control, &cmsg, 0, len, false,
-@@ -1805,11 +1807,12 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1800,11 +1802,12 @@ int tls_sw_recvmsg(struct sock *sk,
  
  		if (to_decrypt <= len && !is_kvec && !is_peek &&
  		    ctx->control == TLS_RECORD_TYPE_DATA &&
@@ -193,7 +194,7 @@ index 8c2763eb6aae..24f64bc0de18 100644
  			async_capable = ctx->async_capable;
  		else
  			async_capable = false;
-@@ -1859,6 +1862,19 @@ int tls_sw_recvmsg(struct sock *sk,
+@@ -1854,6 +1857,19 @@ int tls_sw_recvmsg(struct sock *sk,
  			goto pick_next_record;
  
  		if (!zc) {

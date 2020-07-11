@@ -1,4 +1,4 @@
-From 386e5e6e1aa90b479fcf0467935922df8524393d Mon Sep 17 00:00:00 2001
+From 7da7ef1772b33eb25b13e97c3b48ec4e02b63069 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Thu, 30 Apr 2020 13:59:32 -0700
 Subject: [PATCH] nvme-tcp: use bh_lock in data_ready
@@ -12,12 +12,13 @@ Fixes: 3f2304f8c6d6 ("nvme-tcp: add NVMe over TCP host driver")
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index c15a92163c1f..4862fa962011 100644
+index 1d9f43629cae..4bf01f2cd3f3 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -794,11 +794,11 @@ static void nvme_tcp_data_ready(struct sock *sk)
+@@ -783,11 +783,11 @@ static void nvme_tcp_data_ready(struct sock *sk)
  {
  	struct nvme_tcp_queue *queue;
  

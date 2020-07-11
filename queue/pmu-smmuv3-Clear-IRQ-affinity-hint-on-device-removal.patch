@@ -1,4 +1,4 @@
-From 10f6cd2af21bb44faab31a50ec3361d7649e5a39 Mon Sep 17 00:00:00 2001
+From 4e54d1758e46d83141f267452d19a9434a0a2968 Mon Sep 17 00:00:00 2001
 From: Jean-Philippe Brucker <jean-philippe@linaro.org>
 Date: Wed, 22 Apr 2020 10:48:06 +0200
 Subject: [PATCH] pmu/smmuv3: Clear IRQ affinity hint on device removal
@@ -35,12 +35,13 @@ Fixes: 7d839b4b9e00 ("perf/smmuv3: Add arm64 smmuv3 pmu driver")
 Signed-off-by: Jean-Philippe Brucker <jean-philippe@linaro.org>
 Link: https://lore.kernel.org/r/20200422084805.237738-1-jean-philippe@linaro.org
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/perf/arm_smmuv3_pmu.c b/drivers/perf/arm_smmuv3_pmu.c
-index f01a57e5a5f3..48e28ef93a70 100644
+index a6c518a3d063..10f335b64931 100644
 --- a/drivers/perf/arm_smmuv3_pmu.c
 +++ b/drivers/perf/arm_smmuv3_pmu.c
-@@ -814,7 +814,7 @@ static int smmu_pmu_probe(struct platform_device *pdev)
+@@ -788,7 +788,7 @@ static int smmu_pmu_probe(struct platform_device *pdev)
  	if (err) {
  		dev_err(dev, "Error %d registering hotplug, PMU @%pa\n",
  			err, &res_0->start);
@@ -49,7 +50,7 @@ index f01a57e5a5f3..48e28ef93a70 100644
  	}
  
  	err = perf_pmu_register(&smmu_pmu->pmu, name, -1);
-@@ -833,6 +833,8 @@ static int smmu_pmu_probe(struct platform_device *pdev)
+@@ -807,6 +807,8 @@ static int smmu_pmu_probe(struct platform_device *pdev)
  
  out_unregister:
  	cpuhp_state_remove_instance_nocalls(cpuhp_state_num, &smmu_pmu->node);
@@ -58,7 +59,7 @@ index f01a57e5a5f3..48e28ef93a70 100644
  	return err;
  }
  
-@@ -842,6 +844,7 @@ static int smmu_pmu_remove(struct platform_device *pdev)
+@@ -816,6 +818,7 @@ static int smmu_pmu_remove(struct platform_device *pdev)
  
  	perf_pmu_unregister(&smmu_pmu->pmu);
  	cpuhp_state_remove_instance_nocalls(cpuhp_state_num, &smmu_pmu->node);

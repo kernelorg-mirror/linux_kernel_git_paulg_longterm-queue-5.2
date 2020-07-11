@@ -1,4 +1,4 @@
-From 08adf452e628b0e2ce9a01048cfbec52353703d7 Mon Sep 17 00:00:00 2001
+From afc89ebeaeef4820aa3317c4b0aa78a22b57925d Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Wed, 6 May 2020 11:31:40 -0700
 Subject: [PATCH] ext4: fix race between ext4_sync_parent() and rename()
@@ -45,9 +45,10 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Link: https://lore.kernel.org/r/20200506183140.541194-1-ebiggers@kernel.org
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/fsync.c b/fs/ext4/fsync.c
-index e10206e7f4bb..093c359952cd 100644
+index 5508baa11bb6..8a28d47bd502 100644
 --- a/fs/ext4/fsync.c
 +++ b/fs/ext4/fsync.c
 @@ -44,30 +44,28 @@

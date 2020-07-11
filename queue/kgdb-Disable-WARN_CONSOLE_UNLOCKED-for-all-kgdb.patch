@@ -1,4 +1,4 @@
-From 202164fbfa2b2ffa3e66b504e0f126ba9a745006 Mon Sep 17 00:00:00 2001
+From 57639a221f671fd05ecb223cd55c1479c9e801d9 Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Thu, 7 May 2020 13:08:39 -0700
 Subject: [PATCH] kgdb: Disable WARN_CONSOLE_UNLOCKED for all kgdb
@@ -40,12 +40,13 @@ Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Reviewed-by: Daniel Thompson <daniel.thompson@linaro.org>
 Link: https://lore.kernel.org/r/20200507130644.v4.1.Ied2b058357152ebcc8bf68edd6f20a11d98d7d4e@changeid
 Signed-off-by: Daniel Thompson <daniel.thompson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/debug/debug_core.c b/kernel/debug/debug_core.c
-index 2266ba27f27d..b542f36499c6 100644
+index 5cc608de6883..a21d3428032a 100644
 --- a/kernel/debug/debug_core.c
 +++ b/kernel/debug/debug_core.c
-@@ -666,6 +666,8 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -634,6 +634,8 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  	if (kgdb_skipexception(ks->ex_vector, ks->linux_regs))
  		goto kgdb_restore;
  
@@ -54,7 +55,7 @@ index 2266ba27f27d..b542f36499c6 100644
  	/* Call the I/O driver's pre_exception routine */
  	if (dbg_io_ops->pre_exception)
  		dbg_io_ops->pre_exception();
-@@ -738,6 +740,8 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -706,6 +708,8 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  	if (dbg_io_ops->post_exception)
  		dbg_io_ops->post_exception();
  

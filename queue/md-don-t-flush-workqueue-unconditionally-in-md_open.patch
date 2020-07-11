@@ -1,4 +1,4 @@
-From f6766ff6afff70e2aaf39e1511e16d471de7c3ae Mon Sep 17 00:00:00 2001
+From 714cb66be745686a6ff482244cb35e0486fdf1d4 Mon Sep 17 00:00:00 2001
 From: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Date: Sat, 4 Apr 2020 23:57:09 +0200
 Subject: [PATCH] md: don't flush workqueue unconditionally in md_open
@@ -137,12 +137,13 @@ the flush is necessary to avoid race condition, so leave it as it is.
 
 Signed-off-by: Guoqing Jiang <guoqing.jiang@cloud.ionos.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/md.c b/drivers/md/md.c
-index a970fdd0ce8c..f5dfa503fb6f 100644
+index 9926496a5c69..1dbfe8213575 100644
 --- a/drivers/md/md.c
 +++ b/drivers/md/md.c
-@@ -7768,7 +7768,8 @@ static int md_open(struct block_device *bdev, fmode_t mode)
+@@ -7468,7 +7468,8 @@ static int md_open(struct block_device *bdev, fmode_t mode)
  		 */
  		mddev_put(mddev);
  		/* Wait until bdev->bd_disk is definitely gone */

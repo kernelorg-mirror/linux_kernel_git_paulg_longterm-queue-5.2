@@ -1,4 +1,4 @@
-From e955f959ac52e145f27ff2be9078b646d0352af0 Mon Sep 17 00:00:00 2001
+From a78906d916a1f7fdd364a2fbcf7975e10a3ff8a7 Mon Sep 17 00:00:00 2001
 From: Brad Love <brad@nextdimension.cc>
 Date: Thu, 14 Nov 2019 21:03:57 +0100
 Subject: [PATCH] media: si2157: Better check for running tuner in init
@@ -13,12 +13,13 @@ Replaces the previous "garbage check".
 Signed-off-by: Brad Love <brad@nextdimension.cc>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/tuners/si2157.c b/drivers/media/tuners/si2157.c
-index 69c625eaee25..e1e23e78fd19 100644
+index 7be893def190..06bbc80df314 100644
 --- a/drivers/media/tuners/si2157.c
 +++ b/drivers/media/tuners/si2157.c
-@@ -81,24 +81,23 @@ static int si2157_init(struct dvb_frontend *fe)
+@@ -75,24 +75,23 @@ static int si2157_init(struct dvb_frontend *fe)
  	struct si2157_cmd cmd;
  	const struct firmware *fw;
  	const char *fw_name;

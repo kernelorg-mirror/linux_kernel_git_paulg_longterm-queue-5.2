@@ -1,4 +1,4 @@
-From 6f1a1d103b48b1533a9c804e7a069e2c8e937ce7 Mon Sep 17 00:00:00 2001
+From 9f9c88577790a0a5683b445abe87006c348f9510 Mon Sep 17 00:00:00 2001
 From: Roberto Sassu <roberto.sassu@huawei.com>
 Date: Wed, 25 Mar 2020 11:47:06 +0100
 Subject: [PATCH] ima: Switch to ima_hash_algo for boot aggregate
@@ -25,9 +25,10 @@ Reported-by: Jerry Snitselaar <jsnitsel@redhat.com>
 Suggested-by: James Bottomley <James.Bottomley@HansenPartnership.com>
 Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/ima/ima_crypto.c b/security/integrity/ima/ima_crypto.c
-index 423c84f95a14..8e445a671225 100644
+index ad6cbbccc8d9..75c436aaa6c5 100644
 --- a/security/integrity/ima/ima_crypto.c
 +++ b/security/integrity/ima/ima_crypto.c
 @@ -655,18 +655,29 @@ static void __init ima_pcrread(u32 idx, struct tpm_digest *d)
@@ -114,10 +115,10 @@ index 423c84f95a14..8e445a671225 100644
  	ima_free_tfm(tfm);
  
 diff --git a/security/integrity/ima/ima_init.c b/security/integrity/ima/ima_init.c
-index 567468188a61..fc1e1002b48d 100644
+index 1e47c1026471..4f05c8bb79f4 100644
 --- a/security/integrity/ima/ima_init.c
 +++ b/security/integrity/ima/ima_init.c
-@@ -25,7 +25,7 @@ struct tpm_chip *ima_tpm_chip;
+@@ -27,7 +27,7 @@ struct tpm_chip *ima_tpm_chip;
  /* Add the boot aggregate to the IMA measurement list and extend
   * the PCR register.
   *
@@ -126,7 +127,7 @@ index 567468188a61..fc1e1002b48d 100644
   * assuming a TPM chip exists, and zeroes if the TPM chip does not
   * exist.  Add the boot aggregate measurement to the measurement
   * list and extend the PCR register.
-@@ -49,15 +49,27 @@ static int __init ima_add_boot_aggregate(void)
+@@ -51,15 +51,27 @@ static int __init ima_add_boot_aggregate(void)
  	int violation = 0;
  	struct {
  		struct ima_digest_data hdr;

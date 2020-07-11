@@ -1,4 +1,4 @@
-From 049ceac308b0d57c4f06b9fb957cdf95d315cf0b Mon Sep 17 00:00:00 2001
+From d0a4dbbefefaff5d3d50f9cf36c11a7dfa84f92d Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Fri, 1 May 2020 18:39:00 +0100
 Subject: [PATCH] libertas_tf: avoid a null dereference in pointer priv
@@ -19,9 +19,10 @@ Fixes: baa0280f08c7 ("libertas_tf: don't defer firmware loading until start()")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200501173900.296658-1-colin.king@canonical.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/libertas_tf/if_usb.c b/drivers/net/wireless/marvell/libertas_tf/if_usb.c
-index 25ac9db35dbf..bedc09215088 100644
+index 28a8bd3cf10c..636bfdef28ee 100644
 --- a/drivers/net/wireless/marvell/libertas_tf/if_usb.c
 +++ b/drivers/net/wireless/marvell/libertas_tf/if_usb.c
 @@ -247,10 +247,10 @@ static void if_usb_disconnect(struct usb_interface *intf)

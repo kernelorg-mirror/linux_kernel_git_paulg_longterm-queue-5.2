@@ -1,4 +1,4 @@
-From 5fc6266af7b427243da24f3443a50cd4584aac06 Mon Sep 17 00:00:00 2001
+From 95d7e0d6fd8961ca5061e81e11136451633dafa6 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Linus=20L=C3=BCssing?= <linus.luessing@c0d3.blue>
 Date: Sun, 5 Jul 2020 21:10:17 +0200
 Subject: [PATCH] bridge: mcast: Fix MLD2 Report IPv6 payload length check
@@ -20,12 +20,13 @@ Fixes: e57f61858b7c ("net: bridge: mcast: fix stale nsrcs pointer in igmp3/mld2 
 Acked-by: Nikolay Aleksandrov <nikolay@cumulusnetworks.com>
 Signed-off-by: Linus Lüssing <linus.luessing@c0d3.blue>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bridge/br_multicast.c b/net/bridge/br_multicast.c
-index 83490bf73a13..4c4a93abde68 100644
+index f8cac3702712..9e3e46bbb06e 100644
 --- a/net/bridge/br_multicast.c
 +++ b/net/bridge/br_multicast.c
-@@ -1007,7 +1007,7 @@ static int br_ip6_multicast_mld2_report(struct net_bridge *br,
+@@ -991,7 +991,7 @@ static int br_ip6_multicast_mld2_report(struct net_bridge *br,
  		nsrcs_offset = len + offsetof(struct mld2_grec, grec_nsrcs);
  
  		if (skb_transport_offset(skb) + ipv6_transport_len(skb) <

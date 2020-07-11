@@ -1,4 +1,4 @@
-From 8025751d4d55a2f32be6bdf825b6a80c299875f5 Mon Sep 17 00:00:00 2001
+From 735445ecf9217063060197af53564419cef7a354 Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Thu, 25 Jun 2020 16:13:18 -0700
 Subject: [PATCH] bpf, sockmap: RCU dereferenced psock may be used outside RCU
@@ -50,12 +50,13 @@ Signed-off-by: John Fastabend <john.fastabend@gmail.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Link: https://lore.kernel.org/bpf/159312679888.18340.15248924071966273998.stgit@john-XPS-13-9370
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index c41ab6906b21..6a32a1fd34f8 100644
+index 240adbbd26bd..e16f985631ae 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -781,11 +781,18 @@ static void sk_psock_verdict_apply(struct sk_psock *psock,
+@@ -786,11 +786,18 @@ static void sk_psock_verdict_apply(struct sk_psock *psock,
  
  static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
  {
@@ -75,7 +76,7 @@ index c41ab6906b21..6a32a1fd34f8 100644
  	prog = READ_ONCE(psock->progs.skb_verdict);
  	if (likely(prog)) {
  		skb_orphan(skb);
-@@ -794,6 +801,7 @@ static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
+@@ -799,6 +806,7 @@ static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
  		ret = sk_psock_map_verd(ret, tcp_skb_bpf_redirect_fetch(skb));
  	}
  	sk_psock_verdict_apply(psock, skb, ret);

@@ -1,4 +1,4 @@
-From 9f984cacf4f4d53fd8a3f44d7f13528b81c1f6a8 Mon Sep 17 00:00:00 2001
+From 3ab9dac90c08701c0fc2a888f778a0b9d1f7a331 Mon Sep 17 00:00:00 2001
 From: Brad Love <brad@nextdimension.cc>
 Date: Thu, 14 May 2020 18:40:43 +0200
 Subject: [PATCH] media: dvbdev: Fix tuner->demod media controller link
@@ -122,12 +122,13 @@ Signed-off-by: Brad Love <brad@nextdimension.cc>
 Reviewed-by: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/dvb-core/dvbdev.c b/drivers/media/dvb-core/dvbdev.c
-index 80b6a71aa33e..959fa2820259 100644
+index 7557fbf9d306..075dc4f8e25a 100644
 --- a/drivers/media/dvb-core/dvbdev.c
 +++ b/drivers/media/dvb-core/dvbdev.c
-@@ -707,9 +707,10 @@ int dvb_create_media_graph(struct dvb_adapter *adap,
+@@ -708,9 +708,10 @@ int dvb_create_media_graph(struct dvb_adapter *adap,
  	}
  
  	if (ntuner && ndemod) {

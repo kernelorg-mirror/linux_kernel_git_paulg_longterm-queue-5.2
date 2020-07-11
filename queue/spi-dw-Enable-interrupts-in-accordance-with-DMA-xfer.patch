@@ -1,4 +1,4 @@
-From 43dba9f3f98c2b184a19f856f06fe22817bfd9e0 Mon Sep 17 00:00:00 2001
+From 7202cacc7f0d96e323f4ec3b69d867f740207f23 Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Fri, 22 May 2020 03:07:51 +0300
 Subject: [PATCH] spi: dw: Enable interrupts in accordance with DMA xfer mode
@@ -26,12 +26,13 @@ Cc: linux-mips@vger.kernel.org
 Cc: devicetree@vger.kernel.org
 Link: https://lore.kernel.org/r/20200522000806.7381-3-Sergey.Semin@baikalelectronics.ru
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-dw-mid.c b/drivers/spi/spi-dw-mid.c
-index f9757a370699..1578dfebc92b 100644
+index 242ac2768518..b044d4071690 100644
 --- a/drivers/spi/spi-dw-mid.c
 +++ b/drivers/spi/spi-dw-mid.c
-@@ -243,19 +243,23 @@ static struct dma_async_tx_descriptor *dw_spi_dma_prepare_rx(struct dw_spi *dws,
+@@ -220,19 +220,23 @@ static struct dma_async_tx_descriptor *dw_spi_dma_prepare_rx(struct dw_spi *dws,
  
  static int mid_spi_dma_setup(struct dw_spi *dws, struct spi_transfer *xfer)
  {

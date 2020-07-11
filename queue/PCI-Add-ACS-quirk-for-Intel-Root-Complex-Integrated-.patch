@@ -1,4 +1,4 @@
-From 3247bd10a4502a3075ce8e1c3c7d31ef76f193ce Mon Sep 17 00:00:00 2001
+From a872a41ccf78e402f630d75f9a3878f20ba4c219 Mon Sep 17 00:00:00 2001
 From: Ashok Raj <ashok.raj@intel.com>
 Date: Thu, 28 May 2020 13:57:42 -0700
 Subject: [PATCH] PCI: Add ACS quirk for Intel Root Complex Integrated
@@ -69,12 +69,13 @@ Cc: stable@vger.kernel.org
 Cc: Lu Baolu <baolu.lu@linux.intel.com>
 Cc: Mark Scott <mscott@forcepoint.com>,
 Cc: Romil Sharma <rsharma@forcepoint.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 15341eacc50d..5cd2a3bd115a 100644
+index 812b59f6c3da..cfcd9de3dcb0 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4682,6 +4682,20 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4595,6 +4595,20 @@ static int pci_quirk_mf_endpoint_acs(struct pci_dev *dev, u16 acs_flags)
  		PCI_ACS_CR | PCI_ACS_UF | PCI_ACS_DT);
  }
  
@@ -95,7 +96,7 @@ index 15341eacc50d..5cd2a3bd115a 100644
  static int pci_quirk_brcm_acs(struct pci_dev *dev, u16 acs_flags)
  {
  	/*
-@@ -4764,6 +4778,7 @@ static const struct pci_dev_acs_enabled {
+@@ -4677,6 +4691,7 @@ static const struct pci_dev_acs_enabled {
  	/* I219 */
  	{ PCI_VENDOR_ID_INTEL, 0x15b7, pci_quirk_mf_endpoint_acs },
  	{ PCI_VENDOR_ID_INTEL, 0x15b8, pci_quirk_mf_endpoint_acs },

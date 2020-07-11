@@ -1,4 +1,4 @@
-From cfae58ed681c5fe0185db843013ecc71cd265ebf Mon Sep 17 00:00:00 2001
+From 3c575fcaa29b2a07e4998520531ebe57cc5b3c8c Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Fri, 15 May 2020 20:39:16 +0200
 Subject: [PATCH] platform/x86: intel-vbtn: Only blacklist SW_TABLET_MODE on
@@ -37,12 +37,13 @@ Cc: Mario Limonciello <mario.limonciello@dell.com>
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Reviewed-by: Mario Limonciello <Mario.limonciello@dell.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index ef92c1c3adbd..0487b606a274 100644
+index 5f8120d12859..d122f33d43ac 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -170,21 +170,18 @@ static bool intel_vbtn_has_buttons(acpi_handle handle)
+@@ -157,21 +157,18 @@ static void detect_tablet_mode(struct platform_device *device)
  static bool intel_vbtn_has_switches(acpi_handle handle)
  {
  	const char *chassis_type = dmi_get_system_info(DMI_CHASSIS_TYPE);

@@ -1,4 +1,4 @@
-From 4c09f8b6913a779ca0c70ea8058bf21537eebb3b Mon Sep 17 00:00:00 2001
+From b800659830af06f0d28c19a90842626f4dee552a Mon Sep 17 00:00:00 2001
 From: Wei Yongjun <weiyongjun1@huawei.com>
 Date: Wed, 29 Apr 2020 07:30:53 +0000
 Subject: [PATCH] selinux: fix error return code in policydb_read()
@@ -11,12 +11,13 @@ handling case instead of 0, as done elsewhere in this function.
 Fixes: acdf52d97f82 ("selinux: convert to kvmalloc")
 Signed-off-by: Wei Yongjun <weiyongjun1@huawei.com>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/ss/policydb.c b/security/selinux/ss/policydb.c
-index 1c0041576643..a42369dd96a9 100644
+index f8efaa9f647c..23abad429668 100644
 --- a/security/selinux/ss/policydb.c
 +++ b/security/selinux/ss/policydb.c
-@@ -2638,6 +2638,7 @@ int policydb_read(struct policydb *p, void *fp)
+@@ -2494,6 +2494,7 @@ int policydb_read(struct policydb *p, void *fp)
  	if (rc)
  		goto bad;
  

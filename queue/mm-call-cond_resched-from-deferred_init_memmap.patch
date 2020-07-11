@@ -1,4 +1,4 @@
-From da97f2d56bbd880b4138916a7ef96f9881a551b2 Mon Sep 17 00:00:00 2001
+From 5c303b9b5e8942642277ae07bbe87f8d61825f5b Mon Sep 17 00:00:00 2001
 From: Pavel Tatashin <pasha.tatashin@soleen.com>
 Date: Wed, 3 Jun 2020 15:59:27 -0700
 Subject: [PATCH] mm: call cond_resched() from deferred_init_memmap()
@@ -62,12 +62,13 @@ Cc: Vlastimil Babka <vbabka@suse.cz>
 Cc: <stable@vger.kernel.org>	[4.17+]
 Link: http://lkml.kernel.org/r/20200403140952.17177-4-pasha.tatashin@soleen.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index c75561a3f144..2dbc571f68de 100644
+index 3c82f8fa2ac5..10fa8891be62 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -1870,7 +1870,7 @@ static int __init deferred_init_memmap(void *data)
+@@ -1769,7 +1769,7 @@ static int __init deferred_init_memmap(void *data)
  	 */
  	while (spfn < epfn) {
  		nr_pages += deferred_init_maxorder(&i, zone, &spfn, &epfn);

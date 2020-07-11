@@ -1,4 +1,4 @@
-From e1ebe9f9c88e5a78fcc4670a9063c9b3cd87dda4 Mon Sep 17 00:00:00 2001
+From 164873da9bcefcfd900d5b40a4c1eb00a07316af Mon Sep 17 00:00:00 2001
 From: Bingbu Cao <bingbu.cao@intel.com>
 Date: Tue, 24 Mar 2020 05:16:48 +0100
 Subject: [PATCH] media: staging: imgu: do not hold spinlock during freeing mmu
@@ -18,12 +18,13 @@ Signed-off-by: Bingbu Cao <bingbu.cao@intel.com>
 Reviewed-by: Tomasz Figa <tfiga@chromium.org>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/media/ipu3/ipu3-mmu.c b/drivers/staging/media/ipu3/ipu3-mmu.c
-index 5f3ff964f3e7..cb9bf5fb29a5 100644
+index cfc2bdfb14b3..ccc4704082f4 100644
 --- a/drivers/staging/media/ipu3/ipu3-mmu.c
 +++ b/drivers/staging/media/ipu3/ipu3-mmu.c
-@@ -174,8 +174,10 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
+@@ -177,8 +177,10 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
  	spin_lock_irqsave(&mmu->lock, flags);
  
  	l2pt = mmu->l2pts[l1pt_idx];
@@ -36,7 +37,7 @@ index 5f3ff964f3e7..cb9bf5fb29a5 100644
  
  	spin_unlock_irqrestore(&mmu->lock, flags);
  
-@@ -190,8 +192,9 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
+@@ -193,8 +195,9 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
  
  	l2pt = mmu->l2pts[l1pt_idx];
  	if (l2pt) {
@@ -47,7 +48,7 @@ index 5f3ff964f3e7..cb9bf5fb29a5 100644
  	}
  
  	l2pt = new_l2pt;
-@@ -200,7 +203,6 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
+@@ -203,7 +206,6 @@ static u32 *imgu_mmu_get_l2pt(struct imgu_mmu *mmu, u32 l1pt_idx)
  	pteval = IPU3_ADDR2PTE(virt_to_phys(new_l2pt));
  	mmu->l1pt[l1pt_idx] = pteval;
  

@@ -1,4 +1,4 @@
-From 50c8ab8d9fbf5b18d5162a797ca26568afc0af1a Mon Sep 17 00:00:00 2001
+From 7c4f31efc58091b8ea7f43452f8cd85e97aca744 Mon Sep 17 00:00:00 2001
 From: Tuan Phan <tuanphan@os.amperecomputing.com>
 Date: Wed, 20 May 2020 10:13:07 -0700
 Subject: [PATCH] ACPI/IORT: Fix PMCG node single ID mapping handling
@@ -19,12 +19,13 @@ Reviewed-by: Hanjun Guo <guoahanjun@huawei.com>
 Acked-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Link: https://lore.kernel.org/r/1589994787-28637-1-git-send-email-tuanphan@os.amperecomputing.com
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/acpi/arm64/iort.c b/drivers/acpi/arm64/iort.c
-index 619a3e503346..9c40709c2f4e 100644
+index 8569b79e8b58..2124c3a2b24b 100644
 --- a/drivers/acpi/arm64/iort.c
 +++ b/drivers/acpi/arm64/iort.c
-@@ -388,6 +388,7 @@ static struct acpi_iort_node *iort_node_get_id(struct acpi_iort_node *node,
+@@ -361,6 +361,7 @@ static struct acpi_iort_node *iort_node_get_id(struct acpi_iort_node *node,
  static int iort_get_id_mapping_index(struct acpi_iort_node *node)
  {
  	struct acpi_iort_smmu_v3 *smmu;
@@ -32,7 +33,7 @@ index 619a3e503346..9c40709c2f4e 100644
  
  	switch (node->type) {
  	case ACPI_IORT_NODE_SMMU_V3:
-@@ -415,6 +416,10 @@ static int iort_get_id_mapping_index(struct acpi_iort_node *node)
+@@ -388,6 +389,10 @@ static int iort_get_id_mapping_index(struct acpi_iort_node *node)
  
  		return smmu->id_mapping_index;
  	case ACPI_IORT_NODE_PMCG:

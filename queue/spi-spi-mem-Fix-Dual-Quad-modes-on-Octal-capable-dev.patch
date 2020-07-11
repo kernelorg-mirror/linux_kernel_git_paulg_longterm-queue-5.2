@@ -1,4 +1,4 @@
-From 80300a7d5f2d7178335652f41d2e55ba898b4ec1 Mon Sep 17 00:00:00 2001
+From aa8ff8bbf623870b4b48b32565b48c95ba354cdc Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Thu, 16 Apr 2020 12:14:18 +0200
 Subject: [PATCH] spi: spi-mem: Fix Dual/Quad modes on Octal-capable devices
@@ -13,9 +13,10 @@ Fixes: b12a084c8729ef42 ("spi: spi-mem: add support for octal mode I/O data tran
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Link: https://lore.kernel.org/r/20200416101418.14379-1-geert+renesas@glider.be
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-mem.c b/drivers/spi/spi-mem.c
-index adaa0c49f966..9a86cc27fcc0 100644
+index 9f0fa9f3116d..de0ba3e5449f 100644
 --- a/drivers/spi/spi-mem.c
 +++ b/drivers/spi/spi-mem.c
 @@ -108,15 +108,17 @@ static int spi_check_buswidth_req(struct spi_mem *mem, u8 buswidth, bool tx)

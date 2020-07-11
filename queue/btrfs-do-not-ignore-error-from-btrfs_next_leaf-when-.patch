@@ -1,4 +1,4 @@
-From 7e4a3f7ed5d54926ec671bbb13e171cfe179cc50 Mon Sep 17 00:00:00 2001
+From 3181b47837e31fee7379b79470ecbbfae7afa396 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 18 May 2020 12:15:09 +0100
 Subject: [PATCH] btrfs: do not ignore error from btrfs_next_leaf() when
@@ -18,12 +18,13 @@ So fix that by returning the error from btrfs_next_leaf().
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/file-item.c b/fs/btrfs/file-item.c
-index 687529c61d13..c3f3c25dda38 100644
+index c78d58432ea3..ce5a413d334f 100644
 --- a/fs/btrfs/file-item.c
 +++ b/fs/btrfs/file-item.c
-@@ -889,10 +889,12 @@ int btrfs_csum_file_blocks(struct btrfs_trans_handle *trans,
+@@ -791,10 +791,12 @@ int btrfs_csum_file_blocks(struct btrfs_trans_handle *trans,
  		nritems = btrfs_header_nritems(path->nodes[0]);
  		if (!nritems || (path->slots[0] >= nritems - 1)) {
  			ret = btrfs_next_leaf(root, path);

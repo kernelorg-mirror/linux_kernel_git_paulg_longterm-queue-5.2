@@ -1,4 +1,4 @@
-From 4b50c8c4eaf06a825d1c005c0b1b4a8307087b83 Mon Sep 17 00:00:00 2001
+From c07a8de2f9531483bf95bd26955a10f271a18b78 Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Sun, 31 May 2020 17:47:06 +0900
 Subject: [PATCH] kbuild: force to build vmlinux if CONFIG_MODVERSION=y
@@ -17,12 +17,13 @@ build using the "make dir/" syntax"). [1]
 [1]: https://git.kernel.org/pub/scm/linux/kernel/git/history/history.git/commit/?id=15c6240cdc44bbeef3c4797ec860f9765ef4f1a7
 Cc: linux-stable <stable@vger.kernel.org> # v2.5.71+
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/Makefile b/Makefile
-index 2df903429d31..b856f84e28c9 100644
+index 3cc258744df7..92741c4a9b9e 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -619,12 +619,8 @@ KBUILD_MODULES :=
+@@ -579,12 +579,8 @@ KBUILD_MODULES :=
  KBUILD_BUILTIN := 1
  
  # If we have only "make modules", don't compile built-in objects.
@@ -36,7 +37,7 @@ index 2df903429d31..b856f84e28c9 100644
  endif
  
  # If we have "make <whatever> modules", compile modules
-@@ -1337,6 +1333,13 @@ ifdef CONFIG_MODULES
+@@ -1297,6 +1293,13 @@ ifdef CONFIG_MODULES
  
  all: modules
  

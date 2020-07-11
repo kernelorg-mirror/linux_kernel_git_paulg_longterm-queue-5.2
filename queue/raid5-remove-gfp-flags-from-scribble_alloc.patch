@@ -1,4 +1,4 @@
-From ba54d4d4d2844c234f1b4692bd8c9e0f833c8a54 Mon Sep 17 00:00:00 2001
+From 2b46afd50be14f7363627dcfa8e692701f59f8ed Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Thu, 9 Apr 2020 22:17:21 +0800
 Subject: [PATCH] raid5: remove gfp flags from scribble_alloc()
@@ -23,9 +23,10 @@ Fixes: b330e6a49dc3 ("md: convert to kvmalloc")
 Suggested-by: Michal Hocko <mhocko@suse.com>
 Signed-off-by: Coly Li <colyli@suse.de>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/raid5.c b/drivers/md/raid5.c
-index ba00e9877f02..190dd70db514 100644
+index 37b0d8e31ab8..9313dc8e3389 100644
 --- a/drivers/md/raid5.c
 +++ b/drivers/md/raid5.c
 @@ -2228,14 +2228,19 @@ static int grow_stripes(struct r5conf *conf, int num)
@@ -60,7 +61,7 @@ index ba00e9877f02..190dd70db514 100644
  		if (err)
  			break;
  	}
-@@ -6759,8 +6763,7 @@ static int alloc_scratch_buffer(struct r5conf *conf, struct raid5_percpu *percpu
+@@ -6761,8 +6765,7 @@ static int alloc_scratch_buffer(struct r5conf *conf, struct raid5_percpu *percpu
  			       conf->previous_raid_disks),
  			   max(conf->chunk_sectors,
  			       conf->prev_chunk_sectors)

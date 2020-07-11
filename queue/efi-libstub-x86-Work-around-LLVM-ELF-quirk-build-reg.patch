@@ -1,4 +1,4 @@
-From f77767ed5f4d398b29119563155e4ece2dfeee13 Mon Sep 17 00:00:00 2001
+From 12fa3496613f5e6284f8941db18aefccd7e062c9 Mon Sep 17 00:00:00 2001
 From: Ard Biesheuvel <ardb@kernel.org>
 Date: Mon, 4 May 2020 10:06:29 +0200
 Subject: [PATCH] efi/libstub/x86: Work around LLVM ELF quirk build regression
@@ -27,12 +27,13 @@ Cc: Sami Tolvanen <samitolvanen@google.com>
 Reported-by: Arnd Bergmann <arnd@arndb.de>
 Suggested-by: Fangrui Song <maskray@google.com>
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/libstub/Makefile b/drivers/firmware/efi/libstub/Makefile
-index 8d246b51bd49..e5a49dc8e9bc 100644
+index ee0661ddb25b..8c5b5529dbc0 100644
 --- a/drivers/firmware/efi/libstub/Makefile
 +++ b/drivers/firmware/efi/libstub/Makefile
-@@ -30,6 +30,7 @@ KBUILD_CFLAGS			:= $(cflags-y) -DDISABLE_BRANCH_PROFILING \
+@@ -28,6 +28,7 @@ KBUILD_CFLAGS			:= $(cflags-y) -DDISABLE_BRANCH_PROFILING \
  				   -D__NO_FORTIFY \
  				   $(call cc-option,-ffreestanding) \
  				   $(call cc-option,-fno-stack-protector) \

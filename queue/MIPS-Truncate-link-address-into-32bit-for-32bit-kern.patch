@@ -1,4 +1,4 @@
-From ff487d41036035376e47972c7c522490b839ab37 Mon Sep 17 00:00:00 2001
+From 5031443c11c7c5d96d5c7a12114b28be195424c4 Mon Sep 17 00:00:00 2001
 From: Jiaxun Yang <jiaxun.yang@flygoat.com>
 Date: Wed, 6 May 2020 13:52:45 +0800
 Subject: [PATCH] MIPS: Truncate link address into 32bit for 32bit kernel
@@ -19,12 +19,13 @@ Tested-by: Nathan Chancellor <natechancellor@gmail.com>
 Cc: Maciej W. Rozycki <macro@linux-mips.org>
 Tested-by: Nick Desaulniers <ndesaulniers@google.com>
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/mips/Makefile b/arch/mips/Makefile
-index e1c44aed8156..b6ee29e4565a 100644
+index eceff9b75b22..cc7e25d0df57 100644
 --- a/arch/mips/Makefile
 +++ b/arch/mips/Makefile
-@@ -288,12 +288,23 @@ ifdef CONFIG_64BIT
+@@ -289,12 +289,23 @@ ifdef CONFIG_64BIT
    endif
  endif
  
@@ -50,7 +51,7 @@ index e1c44aed8156..b6ee29e4565a 100644
  		  PLATFORM="$(platform-y)" \
  		  ITS_INPUTS="$(its-y)"
 diff --git a/arch/mips/boot/compressed/Makefile b/arch/mips/boot/compressed/Makefile
-index 0df0ee8a298d..6e56caef69f0 100644
+index d859f079b771..378cbfb31ee7 100644
 --- a/arch/mips/boot/compressed/Makefile
 +++ b/arch/mips/boot/compressed/Makefile
 @@ -90,7 +90,7 @@ ifneq ($(zload-y),)
@@ -63,10 +64,10 @@ index 0df0ee8a298d..6e56caef69f0 100644
  UIMAGE_LOADADDR = $(VMLINUZ_LOAD_ADDRESS)
  
 diff --git a/arch/mips/kernel/vmlinux.lds.S b/arch/mips/kernel/vmlinux.lds.S
-index a5f00ec73ea6..f185a85a27c1 100644
+index 33ee0d18fb0a..eb9d7af93836 100644
 --- a/arch/mips/kernel/vmlinux.lds.S
 +++ b/arch/mips/kernel/vmlinux.lds.S
-@@ -55,7 +55,7 @@ SECTIONS
+@@ -50,7 +50,7 @@ SECTIONS
  	/* . = 0xa800000000300000; */
  	. = 0xffffffff80300000;
  #endif

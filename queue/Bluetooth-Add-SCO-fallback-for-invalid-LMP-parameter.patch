@@ -1,4 +1,4 @@
-From 56b5453a86203a44726f523b4133c1feca49ce7c Mon Sep 17 00:00:00 2001
+From 1daf964e35820bf6c262afcd8c28bfd08597efa5 Mon Sep 17 00:00:00 2001
 From: Hsin-Yu Chao <hychao@chromium.org>
 Date: Fri, 15 May 2020 17:27:04 +0800
 Subject: [PATCH] Bluetooth: Add SCO fallback for invalid LMP parameters error
@@ -89,12 +89,13 @@ to the SCO fallback case. Verified with below log:
 
 Signed-off-by: Hsin-Yu Chao <hychao@chromium.org>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/hci_event.c b/net/bluetooth/hci_event.c
-index 73aabca0064b..f024b3d57a1c 100644
+index 9e4fcf406d9c..041c37f7ae89 100644
 --- a/net/bluetooth/hci_event.c
 +++ b/net/bluetooth/hci_event.c
-@@ -4337,6 +4337,7 @@ static void hci_sync_conn_complete_evt(struct hci_dev *hdev,
+@@ -4144,6 +4144,7 @@ static void hci_sync_conn_complete_evt(struct hci_dev *hdev,
  	case 0x11:	/* Unsupported Feature or Parameter Value */
  	case 0x1c:	/* SCO interval rejected */
  	case 0x1a:	/* Unsupported Remote Feature */

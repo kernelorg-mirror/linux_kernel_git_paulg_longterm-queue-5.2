@@ -1,4 +1,4 @@
-From a48b284b403a4a073d8beb72d2bb33e54df67fb6 Mon Sep 17 00:00:00 2001
+From c47fe836fd8a3201f776ed0cfd9b22d2e06184c9 Mon Sep 17 00:00:00 2001
 From: Paul Moore <paul@paul-moore.com>
 Date: Mon, 20 Apr 2020 10:09:29 -0400
 Subject: [PATCH] audit: fix a net reference leak in audit_send_reply()
@@ -13,12 +13,13 @@ handful of other cleanups that came up while fixing the code.
 Reported-by: teroincn@gmail.com
 Reviewed-by: Richard Guy Briggs <rgb@redhat.com>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/audit.c b/kernel/audit.c
-index b69c8b460341..66b81358b64f 100644
+index 1bac4d7f2228..6420af2713c8 100644
 --- a/kernel/audit.c
 +++ b/kernel/audit.c
-@@ -924,19 +924,30 @@ struct sk_buff *audit_make_reply(int seq, int type, int done,
+@@ -923,19 +923,30 @@ struct sk_buff *audit_make_reply(int seq, int type, int done,
  	return NULL;
  }
  
@@ -53,7 +54,7 @@ index b69c8b460341..66b81358b64f 100644
  	return 0;
  }
  
-@@ -950,35 +961,32 @@ static int audit_send_reply_thread(void *arg)
+@@ -949,35 +960,32 @@ static int audit_send_reply_thread(void *arg)
   * @payload: payload data
   * @size: payload size
   *

@@ -1,4 +1,4 @@
-From 5a6d6a6ccb5f48ca8cf7c6d64ff83fd9c7999390 Mon Sep 17 00:00:00 2001
+From 224123e30105f6781f878fc4d1dd5d94bbbbe1cd Mon Sep 17 00:00:00 2001
 From: Huaixin Chang <changhuaixin@linux.alibaba.com>
 Date: Mon, 20 Apr 2020 10:44:21 +0800
 Subject: [PATCH] sched/fair: Refill bandwidth before scaling
@@ -20,12 +20,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Reviewed-by: Ben Segall <bsegall@google.com>
 Reviewed-by: Phil Auld <pauld@redhat.com>
 Link: https://lkml.kernel.org/r/20200420024421.22442-3-changhuaixin@linux.alibaba.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index c0216ef33c0c..fac5b2f85247 100644
+index 9ca90fc24207..4702f3afa5ac 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -5159,6 +5159,8 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
+@@ -4947,6 +4947,8 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
  		if (!overrun)
  			break;
  
@@ -34,7 +35,7 @@ index c0216ef33c0c..fac5b2f85247 100644
  		if (++count > 3) {
  			u64 new, old = ktime_to_ns(cfs_b->period);
  
-@@ -5188,8 +5190,6 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
+@@ -4976,8 +4978,6 @@ static enum hrtimer_restart sched_cfs_period_timer(struct hrtimer *timer)
  			/* reset count so we don't come right back in here */
  			count = 0;
  		}

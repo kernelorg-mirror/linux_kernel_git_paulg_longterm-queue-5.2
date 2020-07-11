@@ -1,4 +1,4 @@
-From 31e1b3efa802f97a17628dde280006c4cee4ce5e Mon Sep 17 00:00:00 2001
+From 591bae02e4fd68c6323d40e60f9feefcf2f703a2 Mon Sep 17 00:00:00 2001
 From: YuanJunQing <yuanjunqing66@163.com>
 Date: Wed, 27 May 2020 14:11:30 +0800
 Subject: [PATCH] MIPS: Fix IRQ tracing when call handle_fpe() and
@@ -15,12 +15,13 @@ Register "a1" is unsaved in this function,
 
 Signed-off-by: YuanJunQing <yuanjunqing66@163.com>
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/mips/kernel/genex.S b/arch/mips/kernel/genex.S
-index 8236fb291e3f..a1b966f3578e 100644
+index 398b905b027d..370ffc7dc6e3 100644
 --- a/arch/mips/kernel/genex.S
 +++ b/arch/mips/kernel/genex.S
-@@ -476,20 +476,20 @@ NESTED(nmi_handler, PT_SIZE, sp)
+@@ -477,20 +477,20 @@ NESTED(nmi_handler, PT_SIZE, sp)
  	.endm
  
  	.macro	__build_clear_fpe

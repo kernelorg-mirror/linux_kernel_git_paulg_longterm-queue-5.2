@@ -1,4 +1,4 @@
-From 54505a1e2083fc54cbe8779b97479f969cd30a00 Mon Sep 17 00:00:00 2001
+From c401d6c05b0fd36e75c11b68c775319d6694c2ca Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Tue, 26 May 2020 10:47:49 -0400
 Subject: [PATCH] alpha: fix memory barriers so that they conform to the
@@ -30,12 +30,13 @@ Cc: stable@vger.kernel.org      # v4.17+
 Acked-by: Ivan Kokshaysky <ink@jurassic.park.msu.ru>
 Reviewed-by: Maciej W. Rozycki <macro@linux-mips.org>
 Signed-off-by: Matt Turner <mattst88@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/alpha/include/asm/io.h b/arch/alpha/include/asm/io.h
-index 13bea465f1c0..a4d0c19f1e79 100644
+index ccf9d65166bb..ead9c7acb643 100644
 --- a/arch/alpha/include/asm/io.h
 +++ b/arch/alpha/include/asm/io.h
-@@ -309,14 +309,18 @@ static inline int __is_mmio(const volatile void __iomem *addr)
+@@ -327,14 +327,18 @@ static inline int __is_mmio(const volatile void __iomem *addr)
  #if IO_CONCAT(__IO_PREFIX,trivial_io_bw)
  extern inline unsigned int ioread8(void __iomem *addr)
  {
@@ -56,7 +57,7 @@ index 13bea465f1c0..a4d0c19f1e79 100644
  	mb();
  	return ret;
  }
-@@ -357,7 +361,9 @@ extern inline void outw(u16 b, unsigned long port)
+@@ -375,7 +379,9 @@ extern inline void outw(u16 b, unsigned long port)
  #if IO_CONCAT(__IO_PREFIX,trivial_io_lq)
  extern inline unsigned int ioread32(void __iomem *addr)
  {
@@ -67,7 +68,7 @@ index 13bea465f1c0..a4d0c19f1e79 100644
  	mb();
  	return ret;
  }
-@@ -402,14 +408,18 @@ extern inline void __raw_writew(u16 b, volatile void __iomem *addr)
+@@ -420,14 +426,18 @@ extern inline void __raw_writew(u16 b, volatile void __iomem *addr)
  
  extern inline u8 readb(const volatile void __iomem *addr)
  {
@@ -88,7 +89,7 @@ index 13bea465f1c0..a4d0c19f1e79 100644
  	mb();
  	return ret;
  }
-@@ -450,14 +460,18 @@ extern inline void __raw_writeq(u64 b, volatile void __iomem *addr)
+@@ -468,14 +478,18 @@ extern inline void __raw_writeq(u64 b, volatile void __iomem *addr)
  
  extern inline u32 readl(const volatile void __iomem *addr)
  {
@@ -109,7 +110,7 @@ index 13bea465f1c0..a4d0c19f1e79 100644
  	mb();
  	return ret;
  }
-@@ -486,14 +500,44 @@ extern inline void writeq(u64 b, volatile void __iomem *addr)
+@@ -504,14 +518,44 @@ extern inline void writeq(u64 b, volatile void __iomem *addr)
  #define outb_p		outb
  #define outw_p		outw
  #define outl_p		outl

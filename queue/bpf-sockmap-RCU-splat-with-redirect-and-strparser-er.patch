@@ -1,4 +1,4 @@
-From 93dd5f185916b05e931cffae636596f21f98546e Mon Sep 17 00:00:00 2001
+From fd83e99017b0512a652269726cd637bad31c4fab Mon Sep 17 00:00:00 2001
 From: John Fastabend <john.fastabend@gmail.com>
 Date: Thu, 25 Jun 2020 16:12:59 -0700
 Subject: [PATCH] bpf, sockmap: RCU splat with redirect and strparser error or
@@ -93,12 +93,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: Martin KaFai Lau <kafai@fb.com>
 Acked-by: Jakub Sitnicki <jakub@cloudflare.com>
 Link: https://lore.kernel.org/bpf/159312677907.18340.11064813152758406626.stgit@john-XPS-13-9370
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/skmsg.c b/net/core/skmsg.c
-index 351afbf6bfba..c41ab6906b21 100644
+index 4438469b404c..240adbbd26bd 100644
 --- a/net/core/skmsg.c
 +++ b/net/core/skmsg.c
-@@ -683,7 +683,7 @@ static struct sk_psock *sk_psock_from_strp(struct strparser *strp)
+@@ -688,7 +688,7 @@ static struct sk_psock *sk_psock_from_strp(struct strparser *strp)
  	return container_of(parser, struct sk_psock, parser);
  }
  
@@ -107,7 +108,7 @@ index 351afbf6bfba..c41ab6906b21 100644
  {
  	struct sk_psock *psock_other;
  	struct sock *sk_other;
-@@ -715,12 +715,11 @@ static void sk_psock_skb_redirect(struct sk_psock *psock, struct sk_buff *skb)
+@@ -720,12 +720,11 @@ static void sk_psock_skb_redirect(struct sk_psock *psock, struct sk_buff *skb)
  	}
  }
  
@@ -122,7 +123,7 @@ index 351afbf6bfba..c41ab6906b21 100644
  		break;
  	case __SK_PASS:
  	case __SK_DROP:
-@@ -741,8 +740,8 @@ int sk_psock_tls_strp_read(struct sk_psock *psock, struct sk_buff *skb)
+@@ -746,8 +745,8 @@ int sk_psock_tls_strp_read(struct sk_psock *psock, struct sk_buff *skb)
  		ret = sk_psock_bpf_run(psock, prog, skb);
  		ret = sk_psock_map_verd(ret, tcp_skb_bpf_redirect_fetch(skb));
  	}
@@ -132,7 +133,7 @@ index 351afbf6bfba..c41ab6906b21 100644
  	return ret;
  }
  EXPORT_SYMBOL_GPL(sk_psock_tls_strp_read);
-@@ -770,7 +769,7 @@ static void sk_psock_verdict_apply(struct sk_psock *psock,
+@@ -775,7 +774,7 @@ static void sk_psock_verdict_apply(struct sk_psock *psock,
  		}
  		goto out_free;
  	case __SK_REDIRECT:
@@ -141,7 +142,7 @@ index 351afbf6bfba..c41ab6906b21 100644
  		break;
  	case __SK_DROP:
  		/* fall-through */
-@@ -794,8 +793,8 @@ static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
+@@ -799,8 +798,8 @@ static void sk_psock_strp_read(struct strparser *strp, struct sk_buff *skb)
  		ret = sk_psock_bpf_run(psock, prog, skb);
  		ret = sk_psock_map_verd(ret, tcp_skb_bpf_redirect_fetch(skb));
  	}

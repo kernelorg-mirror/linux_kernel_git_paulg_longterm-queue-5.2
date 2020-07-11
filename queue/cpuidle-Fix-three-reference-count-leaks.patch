@@ -1,4 +1,4 @@
-From c343bf1ba5efcbf2266a1fe3baefec9cc82f867f Mon Sep 17 00:00:00 2001
+From 6927c7e567f562edc00ce512acbbb53e485ae21d Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Thu, 28 May 2020 13:20:46 -0500
 Subject: [PATCH] cpuidle: Fix three reference count leaks
@@ -14,12 +14,13 @@ Previous commit "b8eb718348b8" fixed a similar problem.
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 [ rjw: Subject ]
 Signed-off-by: Rafael J. Wysocki <rafael.j.wysocki@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpuidle/sysfs.c b/drivers/cpuidle/sysfs.c
-index 14c0eb536787..091d1caceb41 100644
+index eb20adb5de23..61221c97c015 100644
 --- a/drivers/cpuidle/sysfs.c
 +++ b/drivers/cpuidle/sysfs.c
-@@ -484,7 +484,7 @@ static int cpuidle_add_state_sysfs(struct cpuidle_device *device)
+@@ -473,7 +473,7 @@ static int cpuidle_add_state_sysfs(struct cpuidle_device *device)
  		ret = kobject_init_and_add(&kobj->kobj, &ktype_state_cpuidle,
  					   &kdev->kobj, "state%d", i);
  		if (ret) {
@@ -28,7 +29,7 @@ index 14c0eb536787..091d1caceb41 100644
  			goto error_state;
  		}
  		cpuidle_add_s2idle_attr_group(kobj);
-@@ -615,7 +615,7 @@ static int cpuidle_add_driver_sysfs(struct cpuidle_device *dev)
+@@ -604,7 +604,7 @@ static int cpuidle_add_driver_sysfs(struct cpuidle_device *dev)
  	ret = kobject_init_and_add(&kdrv->kobj, &ktype_driver_cpuidle,
  				   &kdev->kobj, "driver");
  	if (ret) {
@@ -37,7 +38,7 @@ index 14c0eb536787..091d1caceb41 100644
  		return ret;
  	}
  
-@@ -709,7 +709,7 @@ int cpuidle_add_sysfs(struct cpuidle_device *dev)
+@@ -698,7 +698,7 @@ int cpuidle_add_sysfs(struct cpuidle_device *dev)
  	error = kobject_init_and_add(&kdev->kobj, &ktype_cpuidle, &cpu_dev->kobj,
  				   "cpuidle");
  	if (error) {

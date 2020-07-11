@@ -1,4 +1,4 @@
-From 629dcb38dc351947ed6a26a997d4b587f3bd5c7e Mon Sep 17 00:00:00 2001
+From 5814e8ed681f208343d8dc5b9aba40dae6f4c621 Mon Sep 17 00:00:00 2001
 From: Brian Foster <bfoster@redhat.com>
 Date: Wed, 6 May 2020 13:25:22 -0700
 Subject: [PATCH] xfs: fix duplicate verification from xfs_qm_dqflush()
@@ -16,12 +16,13 @@ Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Allison Collins <allison.henderson@oracle.com>
 Reviewed-by: Darrick J. Wong <darrick.wong@oracle.com>
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_dquot.c b/fs/xfs/xfs_dquot.c
-index af2c8e5ceea0..265feb62290d 100644
+index a1af984e4913..59b2b29542f4 100644
 --- a/fs/xfs/xfs_dquot.c
 +++ b/fs/xfs/xfs_dquot.c
-@@ -1116,13 +1116,12 @@ xfs_qm_dqflush(
+@@ -1120,13 +1120,12 @@ xfs_qm_dqflush(
  	dqb = bp->b_addr + dqp->q_bufoffset;
  	ddqp = &dqb->dd_diskdq;
  

@@ -1,4 +1,4 @@
-From 3d1c60460fb2823a19ead9e6ec8f184dd7271aa7 Mon Sep 17 00:00:00 2001
+From 585fd2c8445ac41853d1f5e6e2f8791cd069019e Mon Sep 17 00:00:00 2001
 From: Maharaja Kennadyrajan <mkenna@codeaurora.org>
 Date: Thu, 26 Mar 2020 18:36:36 +0200
 Subject: [PATCH] ath10k: Fix the race condition in firmware dump work queue
@@ -19,12 +19,13 @@ Signed-off-by: Govindaraj Saminathan <gsamin@codeaurora.org>
 Signed-off-by: Maharaja Kennadyrajan <mkenna@codeaurora.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/1585213077-28439-1-git-send-email-mkenna@codeaurora.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/pci.c b/drivers/net/wireless/ath/ath10k/pci.c
-index ded7a220a4aa..cd1c5d60261f 100644
+index 5f9e7209a609..05644d2b95b9 100644
 --- a/drivers/net/wireless/ath/ath10k/pci.c
 +++ b/drivers/net/wireless/ath/ath10k/pci.c
-@@ -2074,6 +2074,7 @@ static void ath10k_pci_hif_stop(struct ath10k *ar)
+@@ -2078,6 +2078,7 @@ static void ath10k_pci_hif_stop(struct ath10k *ar)
  	ath10k_pci_irq_sync(ar);
  	napi_synchronize(&ar->napi);
  	napi_disable(&ar->napi);

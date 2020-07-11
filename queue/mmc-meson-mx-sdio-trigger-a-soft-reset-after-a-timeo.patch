@@ -1,4 +1,4 @@
-From 91995b904ec2e44b5c159ac6a5d3f154345a4de7 Mon Sep 17 00:00:00 2001
+From 5afa8ca3ee6c8a52ae740c2787e0a6301f1ddc04 Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Mon, 4 May 2020 00:28:05 +0200
 Subject: [PATCH] mmc: meson-mx-sdio: trigger a soft reset after a timeout or
@@ -54,9 +54,10 @@ Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Link: https://lore.kernel.org/r/20200503222805.2668941-1-martin.blumenstingl@googlemail.com
 Tested-by: Tobias Baumann <017623705678@o2online.de>
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mmc/host/meson-mx-sdio.c b/drivers/mmc/host/meson-mx-sdio.c
-index 2e58743d83bb..3813b544f571 100644
+index 999214e8cf2b..360d523132bd 100644
 --- a/drivers/mmc/host/meson-mx-sdio.c
 +++ b/drivers/mmc/host/meson-mx-sdio.c
 @@ -246,6 +246,9 @@ static void meson_mx_mmc_request_done(struct meson_mx_mmc_host *host)

@@ -1,4 +1,4 @@
-From c444eb564fb16645c172d550359cb3d75fe8a040 Mon Sep 17 00:00:00 2001
+From 6f65e3e9f06b3af28463a07afdc4d0120677b112 Mon Sep 17 00:00:00 2001
 From: Andrea Arcangeli <aarcange@redhat.com>
 Date: Wed, 27 May 2020 19:06:24 -0400
 Subject: [PATCH] mm: thp: make the THP mapcount atomic against
@@ -37,12 +37,13 @@ Acked-by: Kirill A. Shutemov <kirill.shutemov@linux.intel.com>
 Fixes: 6d0a07edd17c ("mm: thp: calculate the mapcount correctly for THP pages during WP faults")
 Cc: stable@vger.kernel.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/huge_memory.c b/mm/huge_memory.c
-index 11fe0b4dbe67..dddc863b3cbc 100644
+index 84ef8add7bc9..7cc039aa63ab 100644
 --- a/mm/huge_memory.c
 +++ b/mm/huge_memory.c
-@@ -2385,6 +2385,8 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
+@@ -2283,6 +2283,8 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
  {
  	spinlock_t *ptl;
  	struct mmu_notifier_range range;
@@ -51,7 +52,7 @@ index 11fe0b4dbe67..dddc863b3cbc 100644
  
  	mmu_notifier_range_init(&range, MMU_NOTIFY_CLEAR, 0, vma, vma->vm_mm,
  				address & HPAGE_PMD_MASK,
-@@ -2397,11 +2399,32 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
+@@ -2295,11 +2297,32 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
  	 * pmd against. Otherwise we can end up replacing wrong page.
  	 */
  	VM_BUG_ON(freeze && !page);
@@ -87,7 +88,7 @@ index 11fe0b4dbe67..dddc863b3cbc 100644
  		if (PageMlocked(page))
  			clear_page_mlock(page);
  	} else if (!(pmd_devmap(*pmd) || is_pmd_migration_entry(*pmd)))
-@@ -2409,6 +2432,8 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
+@@ -2307,6 +2330,8 @@ void __split_huge_pmd(struct vm_area_struct *vma, pmd_t *pmd,
  	__split_huge_pmd_locked(vma, pmd, range.start, freeze);
  out:
  	spin_unlock(ptl);

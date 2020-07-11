@@ -1,4 +1,4 @@
-From 47227d27e2fcb01a9e8f5958d8997cf47a820afc Mon Sep 17 00:00:00 2001
+From ee0183171f5610138f1c5f3f4d6f5da3fabd3804 Mon Sep 17 00:00:00 2001
 From: Daniel Axtens <dja@axtens.net>
 Date: Wed, 3 Jun 2020 15:56:46 -0700
 Subject: [PATCH] string.h: fix incompatibility between FORTIFY_SOURCE and
@@ -142,12 +142,13 @@ Cc: Andrey Ryabinin <aryabinin@virtuozzo.com>
 Cc: Alexander Potapenko <glider@google.com>
 Link: http://lkml.kernel.org/r/20200423154503.5103-3-dja@axtens.net
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/string.h b/include/linux/string.h
-index 6dfbb2efa815..9b7a0632e87a 100644
+index 4deb11f7976b..375750448f42 100644
 --- a/include/linux/string.h
 +++ b/include/linux/string.h
-@@ -272,6 +272,31 @@ void __read_overflow3(void) __compiletime_error("detected read beyond size of ob
+@@ -250,6 +250,31 @@ void __read_overflow3(void) __compiletime_error("detected read beyond size of ob
  void __write_overflow(void) __compiletime_error("detected write beyond size of object passed as 1st parameter");
  
  #if !defined(__NO_FORTIFY) && defined(__OPTIMIZE__) && defined(CONFIG_FORTIFY_SOURCE)
@@ -179,7 +180,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  __FORTIFY_INLINE char *strncpy(char *p, const char *q, __kernel_size_t size)
  {
  	size_t p_size = __builtin_object_size(p, 0);
-@@ -279,14 +304,14 @@ __FORTIFY_INLINE char *strncpy(char *p, const char *q, __kernel_size_t size)
+@@ -257,14 +282,14 @@ __FORTIFY_INLINE char *strncpy(char *p, const char *q, __kernel_size_t size)
  		__write_overflow();
  	if (p_size < size)
  		fortify_panic(__func__);
@@ -196,7 +197,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  	if (strlcat(p, q, p_size) >= p_size)
  		fortify_panic(__func__);
  	return p;
-@@ -300,7 +325,7 @@ __FORTIFY_INLINE __kernel_size_t strlen(const char *p)
+@@ -278,7 +303,7 @@ __FORTIFY_INLINE __kernel_size_t strlen(const char *p)
  	/* Work around gcc excess stack consumption issue */
  	if (p_size == (size_t)-1 ||
  	    (__builtin_constant_p(p[p_size - 1]) && p[p_size - 1] == '\0'))
@@ -205,7 +206,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  	ret = strnlen(p, p_size);
  	if (p_size <= ret)
  		fortify_panic(__func__);
-@@ -333,7 +358,7 @@ __FORTIFY_INLINE size_t strlcpy(char *p, const char *q, size_t size)
+@@ -311,7 +336,7 @@ __FORTIFY_INLINE size_t strlcpy(char *p, const char *q, size_t size)
  			__write_overflow();
  		if (len >= p_size)
  			fortify_panic(__func__);
@@ -214,7 +215,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  		p[len] = '\0';
  	}
  	return ret;
-@@ -346,12 +371,12 @@ __FORTIFY_INLINE char *strncat(char *p, const char *q, __kernel_size_t count)
+@@ -324,12 +349,12 @@ __FORTIFY_INLINE char *strncat(char *p, const char *q, __kernel_size_t count)
  	size_t p_size = __builtin_object_size(p, 0);
  	size_t q_size = __builtin_object_size(q, 0);
  	if (p_size == (size_t)-1 && q_size == (size_t)-1)
@@ -229,7 +230,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  	p[p_len + copy_len] = '\0';
  	return p;
  }
-@@ -363,7 +388,7 @@ __FORTIFY_INLINE void *memset(void *p, int c, __kernel_size_t size)
+@@ -341,7 +366,7 @@ __FORTIFY_INLINE void *memset(void *p, int c, __kernel_size_t size)
  		__write_overflow();
  	if (p_size < size)
  		fortify_panic(__func__);
@@ -238,7 +239,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  }
  
  __FORTIFY_INLINE void *memcpy(void *p, const void *q, __kernel_size_t size)
-@@ -378,7 +403,7 @@ __FORTIFY_INLINE void *memcpy(void *p, const void *q, __kernel_size_t size)
+@@ -356,7 +381,7 @@ __FORTIFY_INLINE void *memcpy(void *p, const void *q, __kernel_size_t size)
  	}
  	if (p_size < size || q_size < size)
  		fortify_panic(__func__);
@@ -247,7 +248,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  }
  
  __FORTIFY_INLINE void *memmove(void *p, const void *q, __kernel_size_t size)
-@@ -393,7 +418,7 @@ __FORTIFY_INLINE void *memmove(void *p, const void *q, __kernel_size_t size)
+@@ -371,7 +396,7 @@ __FORTIFY_INLINE void *memmove(void *p, const void *q, __kernel_size_t size)
  	}
  	if (p_size < size || q_size < size)
  		fortify_panic(__func__);
@@ -256,7 +257,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  }
  
  extern void *__real_memscan(void *, int, __kernel_size_t) __RENAME(memscan);
-@@ -419,7 +444,7 @@ __FORTIFY_INLINE int memcmp(const void *p, const void *q, __kernel_size_t size)
+@@ -397,7 +422,7 @@ __FORTIFY_INLINE int memcmp(const void *p, const void *q, __kernel_size_t size)
  	}
  	if (p_size < size || q_size < size)
  		fortify_panic(__func__);
@@ -265,7 +266,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  }
  
  __FORTIFY_INLINE void *memchr(const void *p, int c, __kernel_size_t size)
-@@ -429,7 +454,7 @@ __FORTIFY_INLINE void *memchr(const void *p, int c, __kernel_size_t size)
+@@ -407,7 +432,7 @@ __FORTIFY_INLINE void *memchr(const void *p, int c, __kernel_size_t size)
  		__read_overflow();
  	if (p_size < size)
  		fortify_panic(__func__);
@@ -274,7 +275,7 @@ index 6dfbb2efa815..9b7a0632e87a 100644
  }
  
  void *__real_memchr_inv(const void *s, int c, size_t n) __RENAME(memchr_inv);
-@@ -460,11 +485,22 @@ __FORTIFY_INLINE char *strcpy(char *p, const char *q)
+@@ -438,11 +463,22 @@ __FORTIFY_INLINE char *strcpy(char *p, const char *q)
  	size_t p_size = __builtin_object_size(p, 0);
  	size_t q_size = __builtin_object_size(q, 0);
  	if (p_size == (size_t)-1 && q_size == (size_t)-1)

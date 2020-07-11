@@ -1,4 +1,4 @@
-From 4e3319c23a66dabfd6c35f4d2633d64d99b68096 Mon Sep 17 00:00:00 2001
+From 541ea8f0e60e12b0e5fa1c22de6596f2e84a6b09 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@csgroup.eu>
 Date: Tue, 19 May 2020 05:48:59 +0000
 Subject: [PATCH] powerpc/mm: Fix conditions to perform MMU specific management
@@ -17,12 +17,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Christophe Leroy <christophe.leroy@csgroup.eu>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/7d565fb8f51b18a3d98445a830b2f6548cb2da2a.1589866984.git.christophe.leroy@csgroup.eu
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/pgtable_32.c b/arch/powerpc/mm/pgtable_32.c
-index 9934659cb871..bd0cb6e3573e 100644
+index ff085dc9cae2..5159445a21dd 100644
 --- a/arch/powerpc/mm/pgtable_32.c
 +++ b/arch/powerpc/mm/pgtable_32.c
-@@ -185,7 +185,7 @@ void mark_initmem_nx(void)
+@@ -360,7 +360,7 @@ void mark_initmem_nx(void)
  	unsigned long numpages = PFN_UP((unsigned long)_einittext) -
  				 PFN_DOWN((unsigned long)_sinittext);
  
@@ -31,7 +32,7 @@ index 9934659cb871..bd0cb6e3573e 100644
  		mmu_mark_initmem_nx();
  	else
  		change_page_attr(page, numpages, PAGE_KERNEL);
-@@ -197,7 +197,7 @@ void mark_rodata_ro(void)
+@@ -372,7 +372,7 @@ void mark_rodata_ro(void)
  	struct page *page;
  	unsigned long numpages;
  

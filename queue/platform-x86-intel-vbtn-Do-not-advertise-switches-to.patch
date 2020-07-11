@@ -1,4 +1,4 @@
-From 990fbb48067bf8cfa34b7d1e6e1674eaaef2f450 Mon Sep 17 00:00:00 2001
+From e4165dfd94e2ed9cb23c8d4d64f83ffb4d451411 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 2 May 2020 20:29:49 +0200
 Subject: [PATCH] platform/x86: intel-vbtn: Do not advertise switches to
@@ -20,12 +20,13 @@ use the mere presence of this switch for certain heuristics.
 Fixes: de9647efeaa9 ("platform/x86: intel-vbtn: Only activate tablet mode switch on 2-in-1's")
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index 634096cef21a..500fae82e12c 100644
+index e42203776727..23cda7aa96cd 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -55,6 +55,7 @@ static const struct key_entry intel_vbtn_switchmap[] = {
+@@ -54,6 +54,7 @@ static const struct key_entry intel_vbtn_switchmap[] = {
  struct intel_vbtn_priv {
  	struct key_entry keymap[KEYMAP_LEN];
  	struct input_dev *input_dev;
@@ -33,7 +34,7 @@ index 634096cef21a..500fae82e12c 100644
  	bool wakeup_mode;
  };
  
-@@ -70,7 +71,7 @@ static int intel_vbtn_input_setup(struct platform_device *device)
+@@ -69,7 +70,7 @@ static int intel_vbtn_input_setup(struct platform_device *device)
  		keymap_len += ARRAY_SIZE(intel_vbtn_keymap);
  	}
  
@@ -42,7 +43,7 @@ index 634096cef21a..500fae82e12c 100644
  		memcpy(&priv->keymap[keymap_len], intel_vbtn_switchmap,
  		       ARRAY_SIZE(intel_vbtn_switchmap) *
  		       sizeof(struct key_entry));
-@@ -138,16 +139,12 @@ static void notify_handler(acpi_handle handle, u32 event, void *context)
+@@ -137,16 +138,12 @@ static void notify_handler(acpi_handle handle, u32 event, void *context)
  
  static void detect_tablet_mode(struct platform_device *device)
  {
@@ -59,7 +60,7 @@ index 634096cef21a..500fae82e12c 100644
  	status = acpi_evaluate_integer(handle, "VGBS", NULL, &vgbs);
  	if (ACPI_FAILURE(status))
  		return;
-@@ -158,6 +155,19 @@ static void detect_tablet_mode(struct platform_device *device)
+@@ -157,6 +154,19 @@ static void detect_tablet_mode(struct platform_device *device)
  	input_report_switch(priv->input_dev, SW_DOCK, m);
  }
  
@@ -79,7 +80,7 @@ index 634096cef21a..500fae82e12c 100644
  static int intel_vbtn_probe(struct platform_device *device)
  {
  	acpi_handle handle = ACPI_HANDLE(&device->dev);
-@@ -176,13 +186,16 @@ static int intel_vbtn_probe(struct platform_device *device)
+@@ -175,13 +185,16 @@ static int intel_vbtn_probe(struct platform_device *device)
  		return -ENOMEM;
  	dev_set_drvdata(&device->dev, priv);
  

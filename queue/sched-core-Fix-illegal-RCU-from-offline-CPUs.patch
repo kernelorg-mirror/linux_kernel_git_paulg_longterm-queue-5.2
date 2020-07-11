@@ -1,4 +1,4 @@
-From bf2c59fce4074e55d622089b34be3a6bc95484fb Mon Sep 17 00:00:00 2001
+From 5cbc660c01f9d86d2ae0c02fbae3ed103f86bc0f Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Wed, 1 Apr 2020 17:40:33 -0400
 Subject: [PATCH] sched/core: Fix illegal RCU from offline CPUs
@@ -50,9 +50,10 @@ Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Acked-by: Michael Ellerman <mpe@ellerman.id.au> (powerpc)
 Link: https://lkml.kernel.org/r/20200401214033.8448-1-cai@lca.pw
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/powernv/smp.c b/arch/powerpc/platforms/powernv/smp.c
-index 13e251699346..b2ba3e95bda7 100644
+index 001dfac8354a..d87981f90fdc 100644
 --- a/arch/powerpc/platforms/powernv/smp.c
 +++ b/arch/powerpc/platforms/powernv/smp.c
 @@ -167,7 +167,6 @@ static void pnv_smp_cpu_kill_self(void)
@@ -64,7 +65,7 @@ index 13e251699346..b2ba3e95bda7 100644
  	DBG("CPU%d offline\n", cpu);
  	generic_set_cpu_dead(cpu);
 diff --git a/include/linux/sched/mm.h b/include/linux/sched/mm.h
-index c49257a3b510..a132d875d351 100644
+index 8557ec664213..b35921dfb68e 100644
 --- a/include/linux/sched/mm.h
 +++ b/include/linux/sched/mm.h
 @@ -49,6 +49,8 @@ static inline void mmdrop(struct mm_struct *mm)
@@ -77,7 +78,7 @@ index c49257a3b510..a132d875d351 100644
   * This has to be called after a get_task_mm()/mmget_not_zero()
   * followed by taking the mmap_sem for writing before modifying the
 diff --git a/kernel/cpu.c b/kernel/cpu.c
-index 2371292f30b0..244d30544377 100644
+index 0fcb8fb79207..0e483a4aaf84 100644
 --- a/kernel/cpu.c
 +++ b/kernel/cpu.c
 @@ -3,6 +3,7 @@
@@ -88,7 +89,7 @@ index 2371292f30b0..244d30544377 100644
  #include <linux/proc_fs.h>
  #include <linux/smp.h>
  #include <linux/init.h>
-@@ -564,6 +565,21 @@ static int bringup_cpu(unsigned int cpu)
+@@ -554,6 +555,21 @@ static int bringup_cpu(unsigned int cpu)
  	return bringup_wait_for_ap(cpu);
  }
  
@@ -110,7 +111,7 @@ index 2371292f30b0..244d30544377 100644
  /*
   * Hotplug state machine related functions
   */
-@@ -1549,7 +1565,7 @@ static struct cpuhp_step cpuhp_hp_states[] = {
+@@ -1417,7 +1433,7 @@ static struct cpuhp_step cpuhp_hp_states[] = {
  	[CPUHP_BRINGUP_CPU] = {
  		.name			= "cpu:bringup",
  		.startup.single		= bringup_cpu,
@@ -120,10 +121,10 @@ index 2371292f30b0..244d30544377 100644
  	},
  	/* Final state before CPU kills itself */
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 2e6ba9e301f0..f6ae2629f4e1 100644
+index 013b473dfbba..2949320b4d56 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -6197,13 +6197,14 @@ void idle_task_exit(void)
+@@ -5566,13 +5566,14 @@ void idle_task_exit(void)
  	struct mm_struct *mm = current->active_mm;
  
  	BUG_ON(cpu_online(smp_processor_id()));

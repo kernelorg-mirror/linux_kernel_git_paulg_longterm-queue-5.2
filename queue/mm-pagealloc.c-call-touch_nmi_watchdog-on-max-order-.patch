@@ -1,4 +1,4 @@
-From 117003c32771df617acf66e140fbdbdeb0ac71f5 Mon Sep 17 00:00:00 2001
+From 2fb7f41d425c3ab3eaf8c68e1ca0a148c45abb4b Mon Sep 17 00:00:00 2001
 From: Daniel Jordan <daniel.m.jordan@oracle.com>
 Date: Wed, 3 Jun 2020 15:59:20 -0700
 Subject: [PATCH] mm/pagealloc.c: call touch_nmi_watchdog() on max order
@@ -45,12 +45,13 @@ Cc: Yiqian Wei <yiwei@redhat.com>
 Cc: <stable@vger.kernel.org>	[4.17+]
 Link: http://lkml.kernel.org/r/20200403140952.17177-2-pasha.tatashin@soleen.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index 045c4aeeec9a..148cf9a73f0b 100644
+index 744af5f2dc06..21473d992097 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -1693,7 +1693,6 @@ static void __init deferred_free_pages(unsigned long pfn,
+@@ -1592,7 +1592,6 @@ static void __init deferred_free_pages(unsigned long pfn,
  		} else if (!(pfn & nr_pgmask)) {
  			deferred_free_range(pfn - nr_free, nr_free);
  			nr_free = 1;
@@ -58,7 +59,7 @@ index 045c4aeeec9a..148cf9a73f0b 100644
  		} else {
  			nr_free++;
  		}
-@@ -1723,7 +1722,6 @@ static unsigned long  __init deferred_init_pages(struct zone *zone,
+@@ -1622,7 +1621,6 @@ static unsigned long  __init deferred_init_pages(struct zone *zone,
  			continue;
  		} else if (!page || !(pfn & nr_pgmask)) {
  			page = pfn_to_page(pfn);
@@ -66,7 +67,7 @@ index 045c4aeeec9a..148cf9a73f0b 100644
  		} else {
  			page++;
  		}
-@@ -1863,8 +1861,10 @@ static int __init deferred_init_memmap(void *data)
+@@ -1762,8 +1760,10 @@ static int __init deferred_init_memmap(void *data)
  	 * that we can avoid introducing any issues with the buddy
  	 * allocator.
  	 */
@@ -78,7 +79,7 @@ index 045c4aeeec9a..148cf9a73f0b 100644
  zone_empty:
  	pgdat_resize_unlock(pgdat, &flags);
  
-@@ -1948,6 +1948,7 @@ deferred_grow_zone(struct zone *zone, unsigned int order)
+@@ -1847,6 +1847,7 @@ deferred_grow_zone(struct zone *zone, unsigned int order)
  		first_deferred_pfn = spfn;
  
  		nr_pages += deferred_init_maxorder(&i, zone, &spfn, &epfn);

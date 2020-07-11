@@ -1,4 +1,4 @@
-From d321dd233b9f2bb407b8e6b4759408f09ec207c3 Mon Sep 17 00:00:00 2001
+From 93bf02bda4e6698bbb26bcea4c431f5204427424 Mon Sep 17 00:00:00 2001
 From: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Date: Fri, 13 Mar 2020 00:47:09 +0100
 Subject: [PATCH] media: imx: imx7-mipi-csis: Cleanup and fix subdev pad format
@@ -29,12 +29,13 @@ Signed-off-by: Laurent Pinchart <laurent.pinchart@ideasonboard.com>
 Acked-by: Rui Miguel Silva <rmfrfs@gmail.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/media/imx/imx7-mipi-csis.c b/drivers/staging/media/imx/imx7-mipi-csis.c
-index fbc1a924652a..6318f0aebb4b 100644
+index 56a977932ddf..0e95390d499f 100644
 --- a/drivers/staging/media/imx/imx7-mipi-csis.c
 +++ b/drivers/staging/media/imx/imx7-mipi-csis.c
-@@ -669,28 +669,6 @@ static int mipi_csis_init_cfg(struct v4l2_subdev *mipi_sd,
+@@ -657,28 +657,6 @@ static int mipi_csis_init_cfg(struct v4l2_subdev *mipi_sd,
  	return 0;
  }
  
@@ -63,7 +64,7 @@ index fbc1a924652a..6318f0aebb4b 100644
  static struct v4l2_mbus_framefmt *
  mipi_csis_get_format(struct csi_state *state,
  		     struct v4l2_subdev_pad_config *cfg,
-@@ -703,53 +681,67 @@ mipi_csis_get_format(struct csi_state *state,
+@@ -691,53 +669,67 @@ mipi_csis_get_format(struct csi_state *state,
  	return &state->format_mbus;
  }
  

@@ -1,4 +1,4 @@
-From 0d14f06cd6657ba3446a5eb780672da487b068e7 Mon Sep 17 00:00:00 2001
+From f9e384bb84cea58a35b5dcb74d744a5607c7c15f Mon Sep 17 00:00:00 2001
 From: Marcos Scriven <marcos@scriven.org>
 Date: Wed, 20 May 2020 18:23:30 -0500
 Subject: [PATCH] PCI: Avoid FLR for AMD Matisse HD Audio & USB 3.0
@@ -18,12 +18,13 @@ devices.
 Link: https://lore.kernel.org/r/CAAri2DpkcuQZYbT6XsALhx2e6vRqPHwtbjHYeiH7MNp4zmt1RA@mail.gmail.com
 Signed-off-by: Marcos Scriven <marcos@scriven.org>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 28c9a2409c50..ff310f0cac22 100644
+index c0db6d590a0b..5c3eba8b22be 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -5129,13 +5129,23 @@ static void quirk_intel_qat_vf_cap(struct pci_dev *pdev)
+@@ -5040,13 +5040,23 @@ static void quirk_intel_qat_vf_cap(struct pci_dev *pdev)
  }
  DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_INTEL, 0x443, quirk_intel_qat_vf_cap);
  

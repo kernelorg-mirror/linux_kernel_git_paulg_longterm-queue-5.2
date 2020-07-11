@@ -1,4 +1,4 @@
-From 96f3a9392799dd0f6472648a7366622ffd0989f3 Mon Sep 17 00:00:00 2001
+From 9f641a38270a2f91e49dccf56e6ace395798d388 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Mon, 10 Feb 2020 18:51:33 +0100
 Subject: [PATCH] media: dvb: return -EREMOTEIO on i2c transfer failure.
@@ -18,9 +18,10 @@ Fixes: fbfee8684ff2 ("V4L/DVB (5651): Dibusb-mb: convert pll handling to properl
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: Sean Young <sean@mess.org>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/media/usb/dvb-usb/dibusb-mb.c b/drivers/media/usb/dvb-usb/dibusb-mb.c
-index f462c918d5a4..e9dc27f73970 100644
+index d4ea72bf09c5..5131c8d4c632 100644
 --- a/drivers/media/usb/dvb-usb/dibusb-mb.c
 +++ b/drivers/media/usb/dvb-usb/dibusb-mb.c
 @@ -81,7 +81,7 @@ static int dibusb_tuner_probe_and_attach(struct dvb_usb_adapter *adap)

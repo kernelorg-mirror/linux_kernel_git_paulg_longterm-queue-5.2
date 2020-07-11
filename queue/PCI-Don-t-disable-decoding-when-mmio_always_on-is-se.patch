@@ -1,4 +1,4 @@
-From b6caa1d8c80cb71b6162cb1f1ec13aa655026c9f Mon Sep 17 00:00:00 2001
+From e04a22cf2b68f4971639c08c553d5612efa64248 Mon Sep 17 00:00:00 2001
 From: Jiaxun Yang <jiaxun.yang@flygoat.com>
 Date: Tue, 26 May 2020 17:21:12 +0800
 Subject: [PATCH] PCI: Don't disable decoding when mmio_always_on is set
@@ -14,12 +14,13 @@ their decoding.
 Signed-off-by: Jiaxun Yang <jiaxun.yang@flygoat.com>
 Acked-by: Bjorn Helgaas <helgaas@kernel.org>
 Signed-off-by: Thomas Bogendoerfer <tsbogend@alpha.franken.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/probe.c b/drivers/pci/probe.c
-index 77b8a145c39b..d9c2c3301a8a 100644
+index 3d3f05ed7c8f..e5ba8769a30e 100644
 --- a/drivers/pci/probe.c
 +++ b/drivers/pci/probe.c
-@@ -1822,7 +1822,7 @@ int pci_setup_device(struct pci_dev *dev)
+@@ -1772,7 +1772,7 @@ int pci_setup_device(struct pci_dev *dev)
  	/* Device class may be changed after fixup */
  	class = dev->class >> 8;
  

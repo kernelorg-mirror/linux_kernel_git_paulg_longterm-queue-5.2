@@ -1,4 +1,4 @@
-From 88eb0ee17b2ece64fcf6689a4557a5c2e7a89c4b Mon Sep 17 00:00:00 2001
+From 67176798ce4b7c8cc2d1282407c312bfcf2ded3a Mon Sep 17 00:00:00 2001
 From: Jesper Dangaard Brouer <brouer@redhat.com>
 Date: Thu, 14 May 2020 12:50:49 +0200
 Subject: [PATCH] ixgbe: Fix XDP redirect on archs with PAGE_SIZE above 4K
@@ -22,12 +22,13 @@ Signed-off-by: Jesper Dangaard Brouer <brouer@redhat.com>
 Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Cc: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
 Link: https://lore.kernel.org/bpf/158945344946.97035.17031588499266605743.stgit@firesoul
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c b/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
-index 718931d951bc..ea6834bae04c 100644
+index 1a0437623844..40c01f53fc5f 100644
 --- a/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
 +++ b/drivers/net/ethernet/intel/ixgbe/ixgbe_main.c
-@@ -2254,7 +2254,8 @@ static void ixgbe_rx_buffer_flip(struct ixgbe_ring *rx_ring,
+@@ -2252,7 +2252,8 @@ static void ixgbe_rx_buffer_flip(struct ixgbe_ring *rx_ring,
  	rx_buffer->page_offset ^= truesize;
  #else
  	unsigned int truesize = ring_uses_build_skb(rx_ring) ?

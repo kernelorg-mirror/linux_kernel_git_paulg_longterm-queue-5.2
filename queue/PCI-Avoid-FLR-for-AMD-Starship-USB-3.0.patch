@@ -1,4 +1,4 @@
-From 5727043c73fdfe04597971b5f3f4850d879c1f4f Mon Sep 17 00:00:00 2001
+From bf821eb03f92f953b069aaed83c454331cd2c511 Mon Sep 17 00:00:00 2001
 From: Kevin Buettner <kevinb@redhat.com>
 Date: Sun, 24 May 2020 00:35:29 -0700
 Subject: [PATCH] PCI: Avoid FLR for AMD Starship USB 3.0
@@ -37,12 +37,13 @@ motherboard with an AMD Ryzen Threadripper 3970X.
 Link: https://lore.kernel.org/r/20200524003529.598434ff@f31-4.lan
 Signed-off-by: Kevin Buettner <kevinb@redhat.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index ff310f0cac22..15341eacc50d 100644
+index 5c3eba8b22be..812b59f6c3da 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -5133,6 +5133,7 @@ DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_INTEL, 0x443, quirk_intel_qat_vf_cap);
+@@ -5044,6 +5044,7 @@ DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_INTEL, 0x443, quirk_intel_qat_vf_cap);
   * FLR may cause the following to devices to hang:
   *
   * AMD Starship/Matisse HD Audio Controller 0x1487
@@ -50,7 +51,7 @@ index ff310f0cac22..15341eacc50d 100644
   * AMD Matisse USB 3.0 Host Controller 0x149c
   * Intel 82579LM Gigabit Ethernet Controller 0x1502
   * Intel 82579V Gigabit Ethernet Controller 0x1503
-@@ -5143,6 +5144,7 @@ static void quirk_no_flr(struct pci_dev *dev)
+@@ -5054,6 +5055,7 @@ static void quirk_no_flr(struct pci_dev *dev)
  	dev->dev_flags |= PCI_DEV_FLAGS_NO_FLR_RESET;
  }
  DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_AMD, 0x1487, quirk_no_flr);

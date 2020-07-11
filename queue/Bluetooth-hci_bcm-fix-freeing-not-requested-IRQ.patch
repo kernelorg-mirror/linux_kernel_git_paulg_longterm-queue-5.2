@@ -1,4 +1,4 @@
-From 81bd5d0c62437c02caac6b3f942fcda874063cb0 Mon Sep 17 00:00:00 2001
+From 405aed5d2a688fd4aacf13e3a76950d2253e4591 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Thu, 2 Apr 2020 14:55:20 +0200
 Subject: [PATCH] Bluetooth: hci_bcm: fix freeing not-requested IRQ
@@ -35,12 +35,13 @@ Cc: stable@vger.kernel.org
 Fixes: 6cc4396c8829 ("Bluetooth: hci_bcm: Add wake-up capability")
 Signed-off-by: Michał Mirosław <mirq-linux@rere.qmqm.pl>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/bluetooth/hci_bcm.c b/drivers/bluetooth/hci_bcm.c
-index 36b7f0d00c4b..19e4587f366c 100644
+index ae2624fce913..02b742270047 100644
 --- a/drivers/bluetooth/hci_bcm.c
 +++ b/drivers/bluetooth/hci_bcm.c
-@@ -118,6 +118,7 @@ struct bcm_device {
+@@ -107,6 +107,7 @@ struct bcm_device {
  	u32			oper_speed;
  	int			irq;
  	bool			irq_active_low;
@@ -48,7 +49,7 @@ index 36b7f0d00c4b..19e4587f366c 100644
  
  #ifdef CONFIG_PM
  	struct hci_uart		*hu;
-@@ -333,6 +334,8 @@ static int bcm_request_irq(struct bcm_data *bcm)
+@@ -319,6 +320,8 @@ static int bcm_request_irq(struct bcm_data *bcm)
  		goto unlock;
  	}
  
@@ -57,7 +58,7 @@ index 36b7f0d00c4b..19e4587f366c 100644
  	device_init_wakeup(bdev->dev, true);
  
  	pm_runtime_set_autosuspend_delay(bdev->dev,
-@@ -514,7 +517,7 @@ static int bcm_close(struct hci_uart *hu)
+@@ -487,7 +490,7 @@ static int bcm_close(struct hci_uart *hu)
  	}
  
  	if (bdev) {

@@ -1,4 +1,4 @@
-From 6eefaee4f2d366a389da0eb95e524ba82bf358c4 Mon Sep 17 00:00:00 2001
+From bcf9cf7c4c2d1538fa642ad4eda74652e562dacf Mon Sep 17 00:00:00 2001
 From: Evan Green <evgreen@chromium.org>
 Date: Mon, 27 Apr 2020 16:32:48 -0700
 Subject: [PATCH] spi: pxa2xx: Apply CS clk quirk to BXT
@@ -20,12 +20,13 @@ Cc: Shobhit Srivastava <shobhit.srivastava@intel.com>
 Cc: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Link: https://lore.kernel.org/r/20200427163238.1.Ib1faaabe236e37ea73be9b8dcc6aa034cb3c8804@changeid
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-pxa2xx.c b/drivers/spi/spi-pxa2xx.c
-index 73d2a65d0b6e..20dcbd35611a 100644
+index 842b6e8519ad..197d64228c7c 100644
 --- a/drivers/spi/spi-pxa2xx.c
 +++ b/drivers/spi/spi-pxa2xx.c
-@@ -150,6 +150,7 @@ static const struct lpss_config lpss_platforms[] = {
+@@ -148,6 +148,7 @@ static const struct lpss_config lpss_platforms[] = {
  		.tx_threshold_hi = 48,
  		.cs_sel_shift = 8,
  		.cs_sel_mask = 3 << 8,

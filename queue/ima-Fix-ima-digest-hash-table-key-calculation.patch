@@ -1,4 +1,4 @@
-From 1129d31b55d509f15e72dc68e4b5c3a4d7b4da8d Mon Sep 17 00:00:00 2001
+From c827f83df738e0f20e612cd352fd5152e8605487 Mon Sep 17 00:00:00 2001
 From: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Date: Tue, 28 Apr 2020 09:30:10 +0200
 Subject: [PATCH] ima: Fix ima digest hash table key calculation
@@ -20,9 +20,10 @@ Signed-off-by: Roberto Sassu <roberto.sassu@huawei.com>
 Signed-off-by: Krzysztof Struczynski <krzysztof.struczynski@huawei.com>
 Acked-by: David.Laight@aculab.com (big endian system concerns)
 Signed-off-by: Mimi Zohar <zohar@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/integrity/ima/ima.h b/security/integrity/ima/ima.h
-index 467dfdbea25c..02796473238b 100644
+index ca10917b5f89..f1deda6b7d40 100644
 --- a/security/integrity/ima/ima.h
 +++ b/security/integrity/ima/ima.h
 @@ -36,7 +36,7 @@ enum tpm_pcrs { TPM_PCR0 = 0, TPM_PCR8 = 8 };
@@ -34,7 +35,7 @@ index 467dfdbea25c..02796473238b 100644
  #define IMA_MEASURE_HTABLE_SIZE (1 << IMA_HASH_BITS)
  
  #define IMA_TEMPLATE_FIELD_ID_MAX_LEN	16
-@@ -179,9 +179,10 @@ struct ima_h_table {
+@@ -163,9 +163,10 @@ struct ima_h_table {
  };
  extern struct ima_h_table ima_htable;
  

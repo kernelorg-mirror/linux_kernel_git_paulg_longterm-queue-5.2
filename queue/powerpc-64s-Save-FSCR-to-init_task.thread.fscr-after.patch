@@ -1,4 +1,4 @@
-From 912c0a7f2b5daa3cbb2bc10f303981e493de73bd Mon Sep 17 00:00:00 2001
+From 6023ef29cdfe6a93ac5edd16b84a99b3dbaa85e1 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Thu, 28 May 2020 00:58:42 +1000
 Subject: [PATCH] powerpc/64s: Save FSCR to init_task.thread.fscr after feature
@@ -37,12 +37,13 @@ Fixes: 5a61ef74f269 ("powerpc/64s: Support new device tree binding for discoveri
 Cc: stable@vger.kernel.org # v4.12+
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200527145843.2761782-3-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/prom.c b/arch/powerpc/kernel/prom.c
-index 9a651366d385..6a3bac357e24 100644
+index 7159e791a70d..0d1a67b3e8da 100644
 --- a/arch/powerpc/kernel/prom.c
 +++ b/arch/powerpc/kernel/prom.c
-@@ -690,6 +690,23 @@ static void __init tm_init(void)
+@@ -684,6 +684,23 @@ static void __init tm_init(void)
  static void tm_init(void) { }
  #endif /* CONFIG_PPC_TRANSACTIONAL_MEM */
  
@@ -66,7 +67,7 @@ index 9a651366d385..6a3bac357e24 100644
  void __init early_init_devtree(void *params)
  {
  	phys_addr_t limit;
-@@ -778,6 +795,8 @@ void __init early_init_devtree(void *params)
+@@ -769,6 +786,8 @@ void __init early_init_devtree(void *params)
  		BUG();
  	}
  

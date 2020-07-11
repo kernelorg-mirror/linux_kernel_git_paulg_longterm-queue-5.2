@@ -1,4 +1,4 @@
-From 3d060856adfc59afb9d029c233141334cfaba418 Mon Sep 17 00:00:00 2001
+From 846ec138f13ecbd808ef0089d19cb62cb2be72e4 Mon Sep 17 00:00:00 2001
 From: Pavel Tatashin <pasha.tatashin@soleen.com>
 Date: Wed, 3 Jun 2020 15:59:24 -0700
 Subject: [PATCH] mm: initialize deferred pages with interrupts enabled
@@ -44,12 +44,13 @@ Cc: Yiqian Wei <yiwei@redhat.com>
 Cc: <stable@vger.kernel.org>	[4.17+]
 Link: http://lkml.kernel.org/r/20200403140952.17177-3-pasha.tatashin@soleen.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/mmzone.h b/include/linux/mmzone.h
-index cd8bd5f90552..2f79ff4477ba 100644
+index 70394cabaf4e..5f370f1525c4 100644
 --- a/include/linux/mmzone.h
 +++ b/include/linux/mmzone.h
-@@ -680,6 +680,8 @@ typedef struct pglist_data {
+@@ -699,6 +699,8 @@ typedef struct pglist_data {
  	/*
  	 * Must be held any time you expect node_start_pfn,
  	 * node_present_pages, node_spanned_pages or nr_zones to stay constant.
@@ -59,10 +60,10 @@ index cd8bd5f90552..2f79ff4477ba 100644
  	 * pgdat_resize_lock() and pgdat_resize_unlock() are provided to
  	 * manipulate node_size_lock without checking for CONFIG_MEMORY_HOTPLUG
 diff --git a/mm/page_alloc.c b/mm/page_alloc.c
-index 148cf9a73f0b..c75561a3f144 100644
+index 21473d992097..3c82f8fa2ac5 100644
 --- a/mm/page_alloc.c
 +++ b/mm/page_alloc.c
-@@ -1844,6 +1844,13 @@ static int __init deferred_init_memmap(void *data)
+@@ -1743,6 +1743,13 @@ static int __init deferred_init_memmap(void *data)
  	BUG_ON(pgdat->first_deferred_pfn > pgdat_end_pfn(pgdat));
  	pgdat->first_deferred_pfn = ULONG_MAX;
  
@@ -76,7 +77,7 @@ index 148cf9a73f0b..c75561a3f144 100644
  	/* Only the highest zone is deferred so find it */
  	for (zid = 0; zid < MAX_NR_ZONES; zid++) {
  		zone = pgdat->node_zones + zid;
-@@ -1866,8 +1873,6 @@ static int __init deferred_init_memmap(void *data)
+@@ -1765,8 +1772,6 @@ static int __init deferred_init_memmap(void *data)
  		touch_nmi_watchdog();
  	}
  zone_empty:
@@ -85,7 +86,7 @@ index 148cf9a73f0b..c75561a3f144 100644
  	/* Sanity check that the next zone really is unpopulated */
  	WARN_ON(++zid < MAX_NR_ZONES && populated_zone(++zone));
  
-@@ -1909,17 +1914,6 @@ deferred_grow_zone(struct zone *zone, unsigned int order)
+@@ -1808,17 +1813,6 @@ deferred_grow_zone(struct zone *zone, unsigned int order)
  
  	pgdat_resize_lock(pgdat, &flags);
  

@@ -1,4 +1,4 @@
-From fd689871bbfbb41cd77379d3e9e5f4def0f7d6c6 Mon Sep 17 00:00:00 2001
+From e34b61021dcab2b0f704602281b8d9461751d530 Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Thu, 7 May 2020 21:04:08 +0800
 Subject: [PATCH] block: alloc map and request for new hardware queue
@@ -112,12 +112,13 @@ Tested-by: Weiping Zhang <zhangweiping@didiglobal.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index 9e518aefc04b..d0fda6cf38f5 100644
+index 563d0c413835..4100684c15a5 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -2533,18 +2533,6 @@ static void blk_mq_map_swqueue(struct request_queue *q)
+@@ -2490,18 +2490,6 @@ static void blk_mq_map_swqueue(struct request_queue *q)
  	 * If the cpu isn't present, the cpu is mapped to first hctx.
  	 */
  	for_each_possible_cpu(i) {
@@ -136,7 +137,7 @@ index 9e518aefc04b..d0fda6cf38f5 100644
  
  		ctx = per_cpu_ptr(q->queue_ctx, i);
  		for (j = 0; j < set->nr_maps; j++) {
-@@ -2553,6 +2541,18 @@ static void blk_mq_map_swqueue(struct request_queue *q)
+@@ -2510,6 +2498,18 @@ static void blk_mq_map_swqueue(struct request_queue *q)
  						HCTX_TYPE_DEFAULT, i);
  				continue;
  			}

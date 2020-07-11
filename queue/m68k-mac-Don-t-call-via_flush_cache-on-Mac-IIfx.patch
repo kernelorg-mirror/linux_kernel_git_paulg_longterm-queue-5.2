@@ -1,4 +1,4 @@
-From bcc44f6b74106b31f0b0408b70305a40360d63b7 Mon Sep 17 00:00:00 2001
+From 871ab7106affcd089d1038f58db02c0d8c6db5e2 Mon Sep 17 00:00:00 2001
 From: Finn Thain <fthain@telegraphics.com.au>
 Date: Wed, 20 May 2020 14:32:02 +1000
 Subject: [PATCH] m68k: mac: Don't call via_flush_cache() on Mac IIfx
@@ -79,6 +79,7 @@ Signed-off-by: Finn Thain <fthain@telegraphics.com.au>
 Cc: Joshua Thompson <funaho@jurai.org>
 Link: https://lore.kernel.org/r/b8bbeef197d6b3898e82ed0d231ad08f575a4b34.1589949122.git.fthain@telegraphics.com.au
 Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/m68k/include/asm/mac_via.h b/arch/m68k/include/asm/mac_via.h
 index de1470c4d829..1149251ea58d 100644
@@ -93,7 +94,7 @@ index de1470c4d829..1149251ea58d 100644
  extern void via_irq_enable(int);
  extern void via_irq_disable(int);
 diff --git a/arch/m68k/mac/config.c b/arch/m68k/mac/config.c
-index 611f73bfc87c..d0126ab01360 100644
+index 11be08f4f750..b3d2dbb27231 100644
 --- a/arch/m68k/mac/config.c
 +++ b/arch/m68k/mac/config.c
 @@ -59,7 +59,6 @@ extern void iop_preinit(void);

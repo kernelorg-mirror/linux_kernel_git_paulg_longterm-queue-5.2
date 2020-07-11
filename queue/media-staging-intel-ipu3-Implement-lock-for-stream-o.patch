@@ -1,4 +1,4 @@
-From 33e3c349b2bf1235be458df09fb8d237141486c4 Mon Sep 17 00:00:00 2001
+From f76440435393ef43eb28815a38080acb2bef94ce Mon Sep 17 00:00:00 2001
 From: Bingbu Cao <bingbu.cao@intel.com>
 Date: Thu, 26 Mar 2020 15:54:37 +0100
 Subject: [PATCH] media: staging/intel-ipu3: Implement lock for stream on/off
@@ -40,9 +40,10 @@ Signed-off-by: Rajmohan Mani <rajmohan.mani@intel.com>
 Signed-off-by: Bingbu Cao <bingbu.cao@intel.com>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/media/ipu3/ipu3-v4l2.c b/drivers/staging/media/ipu3/ipu3-v4l2.c
-index 09c8ede1457c..db8b5d13631a 100644
+index a7bc22040ed8..3d69177c1373 100644
 --- a/drivers/staging/media/ipu3/ipu3-v4l2.c
 +++ b/drivers/staging/media/ipu3/ipu3-v4l2.c
 @@ -367,8 +367,10 @@ static void imgu_vb2_buf_queue(struct vb2_buffer *vb)
@@ -100,10 +101,10 @@ index 09c8ede1457c..db8b5d13631a 100644
  }
  
 diff --git a/drivers/staging/media/ipu3/ipu3.c b/drivers/staging/media/ipu3/ipu3.c
-index 4d53aad31483..a25a997cfd7e 100644
+index 0d29ca7e486d..8cc38a8fcf5d 100644
 --- a/drivers/staging/media/ipu3/ipu3.c
 +++ b/drivers/staging/media/ipu3/ipu3.c
-@@ -675,6 +675,7 @@ static int imgu_pci_probe(struct pci_dev *pci_dev,
+@@ -663,6 +663,7 @@ static int imgu_pci_probe(struct pci_dev *pci_dev,
  		return r;
  
  	mutex_init(&imgu->lock);
@@ -111,7 +112,7 @@ index 4d53aad31483..a25a997cfd7e 100644
  	atomic_set(&imgu->qbuf_barrier, 0);
  	init_waitqueue_head(&imgu->buf_drain_wq);
  
-@@ -738,6 +739,7 @@ static int imgu_pci_probe(struct pci_dev *pci_dev,
+@@ -726,6 +727,7 @@ static int imgu_pci_probe(struct pci_dev *pci_dev,
  out_css_powerdown:
  	imgu_css_set_powerdown(&pci_dev->dev, imgu->base);
  out_mutex_destroy:
@@ -119,7 +120,7 @@ index 4d53aad31483..a25a997cfd7e 100644
  	mutex_destroy(&imgu->lock);
  
  	return r;
-@@ -755,6 +757,7 @@ static void imgu_pci_remove(struct pci_dev *pci_dev)
+@@ -743,6 +745,7 @@ static void imgu_pci_remove(struct pci_dev *pci_dev)
  	imgu_css_set_powerdown(&pci_dev->dev, imgu->base);
  	imgu_dmamap_exit(imgu);
  	imgu_mmu_exit(imgu->mmu);
