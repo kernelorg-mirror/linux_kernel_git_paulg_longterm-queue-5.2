@@ -12,14 +12,14 @@ automatically load the module.
 Signed-off-by: Yazen Ghannam <yazen.ghannam@amd.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Link: https://lkml.kernel.org/r/20200110015651.14887-5-Yazen.Ghannam@amd.com
-[PG: s/base_addr/addr_mask/g for older v5.2 codebase.]
+[PG: s/base_addr/addr_mask/g and no max_mcs for older v5.2 codebase.]
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/edac/amd64_edac.c b/drivers/edac/amd64_edac.c
 index 65a82aa0a71d..bef9e658774c 100644
 --- a/drivers/edac/amd64_edac.c
 +++ b/drivers/edac/amd64_edac.c
-@@ -2275,6 +2275,16 @@ static struct amd64_family_type family_types[] = {
+@@ -2275,6 +2275,15 @@ static struct amd64_family_type family_types[] = {
  			.dbam_to_cs		= f17_base_addr_to_cs_size,
  		}
  	},
@@ -27,7 +27,6 @@ index 65a82aa0a71d..bef9e658774c 100644
 +		.ctl_name = "F19h",
 +		.f0_id = PCI_DEVICE_ID_AMD_19H_DF_F0,
 +		.f6_id = PCI_DEVICE_ID_AMD_19H_DF_F6,
-+		.max_mcs = 8,
 +		.ops = {
 +			.early_channel_count	= f17_early_channel_count,
 +			.dbam_to_cs		= f17_base_addr_to_cs_size,
