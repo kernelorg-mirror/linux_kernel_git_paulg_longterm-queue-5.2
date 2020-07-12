@@ -1,4 +1,4 @@
-From 494a94e38dcf62543a32a4424d646ff80b4b28bd Mon Sep 17 00:00:00 2001
+From 796022ef92de01d48c3d4d7d3b919c0a6391b3b1 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Tue, 19 May 2020 16:12:30 +0300
 Subject: [PATCH] gpio: dwapb: Call acpi_gpiochip_free_interrupts() on GPIO
@@ -21,10 +21,10 @@ Link: https://lore.kernel.org/r/20200519131233.59032-1-andriy.shevchenko@linux.i
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
 
 diff --git a/drivers/gpio/gpio-dwapb.c b/drivers/gpio/gpio-dwapb.c
-index 8639c4a7f469..e5d844304f8d 100644
+index 3108be5e208c..9210cfbe19a5 100644
 --- a/drivers/gpio/gpio-dwapb.c
 +++ b/drivers/gpio/gpio-dwapb.c
-@@ -505,26 +505,33 @@ static int dwapb_gpio_add_port(struct dwapb_gpio *gpio,
+@@ -532,26 +532,33 @@ static int dwapb_gpio_add_port(struct dwapb_gpio *gpio,
  		dwapb_configure_irqs(gpio, port, pp);
  
  	err = gpiochip_add_data(&port->gc, port);
@@ -66,7 +66,7 @@ index 8639c4a7f469..e5d844304f8d 100644
 +	}
  }
  
- static void dwapb_get_irq(struct device *dev, struct fwnode_handle *fwnode,
+ static struct dwapb_platform_data *
 -- 
 2.27.0
 
