@@ -1,4 +1,4 @@
-From bb5cce12ac717c7462217cd493ed701d12d6dbce Mon Sep 17 00:00:00 2001
+From 8ddbb73bc3934eaabfbcefb53219dd2caea643d6 Mon Sep 17 00:00:00 2001
 From: Andre Przywara <andre.przywara@arm.com>
 Date: Wed, 13 May 2020 11:29:58 +0100
 Subject: [PATCH] arm64: dts: fvp/juno: Fix node address fields
@@ -16,20 +16,19 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 Signed-off-by: Sudeep Holla <sudeep.holla@arm.com>
 
 diff --git a/arch/arm/boot/dts/vexpress-v2m-rs1.dtsi b/arch/arm/boot/dts/vexpress-v2m-rs1.dtsi
-index 5c183483ec3b..8010cdcdb37a 100644
+index d3963e9eaf48..1aa543eeb96f 100644
 --- a/arch/arm/boot/dts/vexpress-v2m-rs1.dtsi
 +++ b/arch/arm/boot/dts/vexpress-v2m-rs1.dtsi
-@@ -31,7 +31,7 @@ motherboard {
+@@ -30,20 +30,20 @@
  			#interrupt-cells = <1>;
  			ranges;
  
--			nor_flash: flash@0,00000000 {
-+			nor_flash: flash@0 {
+-			flash@0,00000000 {
++			flash@0 {
  				compatible = "arm,vexpress-flash", "cfi-flash";
  				reg = <0 0x00000000 0x04000000>,
  				      <4 0x00000000 0x04000000>;
-@@ -41,13 +41,13 @@ partitions {
- 				};
+ 				bank-width = <4>;
  			};
  
 -			psram@1,00000000 {
@@ -44,7 +43,7 @@ index 5c183483ec3b..8010cdcdb37a 100644
  				compatible = "smsc,lan9118", "smsc,lan9115";
  				reg = <2 0x02000000 0x10000>;
  				interrupts = <15>;
-@@ -59,14 +59,14 @@ ethernet@2,02000000 {
+@@ -55,14 +55,14 @@
  				vddvario-supply = <&v2m_fixed_3v3>;
  			};
  
@@ -62,10 +61,10 @@ index 5c183483ec3b..8010cdcdb37a 100644
  				#address-cells = <1>;
  				#size-cells = <1>;
 diff --git a/arch/arm64/boot/dts/arm/foundation-v8.dtsi b/arch/arm64/boot/dts/arm/foundation-v8.dtsi
-index 12f039fa3dad..e26b492795c5 100644
+index 3f78373f708a..0969cd0e99a5 100644
 --- a/arch/arm64/boot/dts/arm/foundation-v8.dtsi
 +++ b/arch/arm64/boot/dts/arm/foundation-v8.dtsi
-@@ -151,7 +151,7 @@ bus@8000000 {
+@@ -151,7 +151,7 @@
  				<0 0 41 &gic 0 0 GIC_SPI 41 IRQ_TYPE_LEVEL_HIGH>,
  				<0 0 42 &gic 0 0 GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>;
  
@@ -74,7 +73,7 @@ index 12f039fa3dad..e26b492795c5 100644
  			compatible = "smsc,lan91c111";
  			reg = <2 0x02000000 0x10000>;
  			interrupts = <15>;
-@@ -178,7 +178,7 @@ v2m_refclk32khz: refclk32khz {
+@@ -178,7 +178,7 @@
  			clock-output-names = "v2m:refclk32khz";
  		};
  
@@ -84,10 +83,10 @@ index 12f039fa3dad..e26b492795c5 100644
  			#address-cells = <1>;
  			#size-cells = <1>;
 diff --git a/arch/arm64/boot/dts/arm/juno-motherboard.dtsi b/arch/arm64/boot/dts/arm/juno-motherboard.dtsi
-index e3983ded3c3c..d5cefddde08c 100644
+index 1792b074e9a3..cad3b16dba24 100644
 --- a/arch/arm64/boot/dts/arm/juno-motherboard.dtsi
 +++ b/arch/arm64/boot/dts/arm/juno-motherboard.dtsi
-@@ -103,7 +103,7 @@ nmi-button {
+@@ -103,7 +103,7 @@
  				};
  			};
  
@@ -95,9 +94,9 @@ index e3983ded3c3c..d5cefddde08c 100644
 +			flash@0 {
  				/* 2 * 32MiB NOR Flash memory mounted on CS0 */
  				compatible = "arm,vexpress-flash", "cfi-flash";
- 				reg = <0 0x00000000 0x04000000>;
-@@ -120,7 +120,7 @@ partitions {
- 				};
+ 				linux,part-probe = "afs";
+@@ -118,7 +118,7 @@
+ 				status = "disabled";
  			};
  
 -			ethernet@2,00000000 {
@@ -105,7 +104,7 @@ index e3983ded3c3c..d5cefddde08c 100644
  				compatible = "smsc,lan9118", "smsc,lan9115";
  				reg = <2 0x00000000 0x10000>;
  				interrupts = <3>;
-@@ -133,7 +133,7 @@ ethernet@2,00000000 {
+@@ -131,7 +131,7 @@
  				vddvario-supply = <&mb_fixed_3v3>;
  			};
  
@@ -115,10 +114,10 @@ index e3983ded3c3c..d5cefddde08c 100644
  				#address-cells = <1>;
  				#size-cells = <1>;
 diff --git a/arch/arm64/boot/dts/arm/rtsm_ve-motherboard-rs2.dtsi b/arch/arm64/boot/dts/arm/rtsm_ve-motherboard-rs2.dtsi
-index 60703b5763c6..350cbf17e8b4 100644
+index 57b0b9d7f3fa..29e6962c70bd 100644
 --- a/arch/arm64/boot/dts/arm/rtsm_ve-motherboard-rs2.dtsi
 +++ b/arch/arm64/boot/dts/arm/rtsm_ve-motherboard-rs2.dtsi
-@@ -9,7 +9,7 @@ bus@8000000 {
+@@ -9,7 +9,7 @@
  		motherboard {
  			arm,v2m-memory-map = "rs2";
  
@@ -128,10 +127,10 @@ index 60703b5763c6..350cbf17e8b4 100644
  					compatible = "virtio,mmio";
  					reg = <0x140000 0x200>;
 diff --git a/arch/arm64/boot/dts/arm/rtsm_ve-motherboard.dtsi b/arch/arm64/boot/dts/arm/rtsm_ve-motherboard.dtsi
-index e333c8d2d0e4..d1bfa62ca073 100644
+index 454cf6c44c49..768e34fc3485 100644
 --- a/arch/arm64/boot/dts/arm/rtsm_ve-motherboard.dtsi
 +++ b/arch/arm64/boot/dts/arm/rtsm_ve-motherboard.dtsi
-@@ -17,14 +17,14 @@ motherboard {
+@@ -17,14 +17,14 @@
  			#interrupt-cells = <1>;
  			ranges;
  
@@ -148,7 +147,7 @@ index e333c8d2d0e4..d1bfa62ca073 100644
  				compatible = "smsc,lan91c111";
  				reg = <2 0x02000000 0x10000>;
  				interrupts = <15>;
-@@ -51,7 +51,7 @@ v2m_refclk32khz: refclk32khz {
+@@ -51,7 +51,7 @@
  				clock-output-names = "v2m:refclk32khz";
  			};
  
