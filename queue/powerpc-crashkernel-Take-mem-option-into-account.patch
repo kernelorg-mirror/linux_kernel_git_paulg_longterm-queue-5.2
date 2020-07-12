@@ -1,4 +1,4 @@
-From be5470e0c285a68dc3afdea965032f5ddc8269d7 Mon Sep 17 00:00:00 2001
+From 3420d8f9a4d40c9f52819ee006455eb4664dff53 Mon Sep 17 00:00:00 2001
 From: Pingfan Liu <kernelfans@gmail.com>
 Date: Wed, 1 Apr 2020 22:00:44 +0800
 Subject: [PATCH] powerpc/crashkernel: Take "mem=" option into account
@@ -34,11 +34,11 @@ Reviewed-by: Hari Bathini <hbathini@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/1585749644-4148-1-git-send-email-kernelfans@gmail.com
 
-diff --git a/arch/powerpc/kexec/core.c b/arch/powerpc/kexec/core.c
-index 078fe3d76feb..56da5eb2b923 100644
---- a/arch/powerpc/kexec/core.c
-+++ b/arch/powerpc/kexec/core.c
-@@ -115,11 +115,12 @@ void machine_kexec(struct kimage *image)
+diff --git a/arch/powerpc/kernel/machine_kexec.c b/arch/powerpc/kernel/machine_kexec.c
+index c4ed328a7b96..7a1c11a7cba5 100644
+--- a/arch/powerpc/kernel/machine_kexec.c
++++ b/arch/powerpc/kernel/machine_kexec.c
+@@ -114,11 +114,12 @@ void machine_kexec(struct kimage *image)
  
  void __init reserve_crashkernel(void)
  {
@@ -53,7 +53,7 @@ index 078fe3d76feb..56da5eb2b923 100644
  			&crash_size, &crash_base);
  	if (ret == 0 && crash_size > 0) {
  		crashk_res.start = crash_base;
-@@ -178,6 +179,7 @@ void __init reserve_crashkernel(void)
+@@ -177,6 +178,7 @@ void __init reserve_crashkernel(void)
  	/* Crash kernel trumps memory limit */
  	if (memory_limit && memory_limit <= crashk_res.end) {
  		memory_limit = crashk_res.end + 1;
@@ -61,7 +61,7 @@ index 078fe3d76feb..56da5eb2b923 100644
  		printk("Adjusted memory limit for crashkernel, now 0x%llx\n",
  		       memory_limit);
  	}
-@@ -186,7 +188,7 @@ void __init reserve_crashkernel(void)
+@@ -185,7 +187,7 @@ void __init reserve_crashkernel(void)
  			"for crashkernel (System RAM: %ldMB)\n",
  			(unsigned long)(crash_size >> 20),
  			(unsigned long)(crashk_res.start >> 20),
