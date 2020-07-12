@@ -1,4 +1,4 @@
-From 33a7c831565c43a7ee2f38c7df4c4a40e1dfdfed Mon Sep 17 00:00:00 2001
+From 1928c4ac98d4688117980afc963b733f4849ec37 Mon Sep 17 00:00:00 2001
 From: Jakub Sitnicki <jakub@cloudflare.com>
 Date: Sun, 7 Jun 2020 22:52:28 +0200
 Subject: [PATCH] bpf, sockhash: Fix memory leak when unlinking sockets in
@@ -34,17 +34,17 @@ Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200607205229.2389672-2-jakub@cloudflare.com
 
 diff --git a/net/core/sock_map.c b/net/core/sock_map.c
-index 00a26cf2cfe9..ea46f07a22d8 100644
+index 28778176442c..285976f79cba 100644
 --- a/net/core/sock_map.c
 +++ b/net/core/sock_map.c
-@@ -1031,6 +1031,7 @@ static void sock_hash_free(struct bpf_map *map)
+@@ -902,6 +902,7 @@ static void sock_hash_free(struct bpf_map *map)
  			sock_map_unref(elem->sk, elem);
- 			rcu_read_unlock();
  			release_sock(elem->sk);
+ 			sock_put(elem->sk);
 +			sock_hash_free_elem(htab, elem);
+ 			rcu_read_unlock();
  		}
  	}
- 
 -- 
 2.27.0
 
