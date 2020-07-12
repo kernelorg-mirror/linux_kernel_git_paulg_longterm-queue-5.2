@@ -1,4 +1,4 @@
-From 454b0289c6b5f2c66164654b80212d15fbef7a03 Mon Sep 17 00:00:00 2001
+From 4aa141d1a00b9683ad28ddf7cb3b9ba9169351ec Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Tue, 26 May 2020 18:33:00 +0100
 Subject: [PATCH] sparc32: mm: Don't try to free page-table pages if ctor()
@@ -20,17 +20,17 @@ Signed-off-by: Will Deacon <will@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/arch/sparc/mm/srmmu.c b/arch/sparc/mm/srmmu.c
-index c861c0f0df73..589370a21b12 100644
+index aaebbc00d262..ae22398c3157 100644
 --- a/arch/sparc/mm/srmmu.c
 +++ b/arch/sparc/mm/srmmu.c
-@@ -365,7 +365,6 @@ pgtable_t pte_alloc_one(struct mm_struct *mm)
+@@ -379,7 +379,6 @@ pgtable_t pte_alloc_one(struct mm_struct *mm)
  		return NULL;
- 	page = pfn_to_page(__nocache_pa((unsigned long)ptep) >> PAGE_SHIFT);
- 	if (!pgtable_pte_page_ctor(page)) {
+ 	page = pfn_to_page(__nocache_pa(pte) >> PAGE_SHIFT);
+ 	if (!pgtable_page_ctor(page)) {
 -		__free_page(page);
  		return NULL;
  	}
- 	return ptep;
+ 	return page;
 -- 
 2.27.0
 
