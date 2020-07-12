@@ -1,4 +1,4 @@
-From bcf41dc480b179bfb669a232080a2e26dc7294b4 Mon Sep 17 00:00:00 2001
+From a3f5856c9ec109878875de99aa819d84944d0dea Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Uwe=20Kleine-K=C3=B6nig?= <u.kleine-koenig@pengutronix.de>
 Date: Mon, 20 Apr 2020 20:27:51 +0300
 Subject: [PATCH] gpio: pca953x: fix handling of automatic address incrementing
@@ -53,12 +53,12 @@ Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Bartosz Golaszewski <bgolaszewski@baylibre.com>
 
 diff --git a/drivers/gpio/gpio-pca953x.c b/drivers/gpio/gpio-pca953x.c
-index 41be681ae77c..590b07236637 100644
+index d58d96c7fe0c..5ec4af344c06 100644
 --- a/drivers/gpio/gpio-pca953x.c
 +++ b/drivers/gpio/gpio-pca953x.c
-@@ -308,8 +308,22 @@ static const struct regmap_config pca953x_i2c_regmap = {
+@@ -305,8 +305,22 @@ static const struct regmap_config pca953x_i2c_regmap = {
+ 	.volatile_reg = pca953x_volatile_register,
  
- 	.disable_locking = true,
  	.cache_type = REGCACHE_RBTREE,
 -	/* REVISIT: should be 0x7f but some 24 bit chips use REG_ADDR_AI */
 -	.max_register = 0xff,
@@ -81,7 +81,7 @@ index 41be681ae77c..590b07236637 100644
  };
  
  static u8 pca953x_recalc_addr(struct pca953x_chip *chip, int reg, int off,
-@@ -320,18 +334,6 @@ static u8 pca953x_recalc_addr(struct pca953x_chip *chip, int reg, int off,
+@@ -317,18 +331,6 @@ static u8 pca953x_recalc_addr(struct pca953x_chip *chip, int reg, int off,
  	int pinctrl = (reg & PCAL_PINCTRL_MASK) << 1;
  	u8 regaddr = pinctrl | addr | (off / BANK_SZ);
  
@@ -100,15 +100,15 @@ index 41be681ae77c..590b07236637 100644
  	return regaddr;
  }
  
-@@ -882,6 +884,7 @@ static int pca953x_probe(struct i2c_client *client,
+@@ -896,6 +898,7 @@ static int pca953x_probe(struct i2c_client *client,
  	int ret;
  	u32 invert = 0;
  	struct regulator *reg;
 +	const struct regmap_config *regmap_config;
  
- 	chip = devm_kzalloc(&client->dev, sizeof(*chip), GFP_KERNEL);
- 	if (chip == NULL)
-@@ -944,7 +947,17 @@ static int pca953x_probe(struct i2c_client *client,
+ 	chip = devm_kzalloc(&client->dev,
+ 			sizeof(struct pca953x_chip), GFP_KERNEL);
+@@ -963,7 +966,17 @@ static int pca953x_probe(struct i2c_client *client,
  
  	i2c_set_clientdata(client, chip);
  
@@ -127,7 +127,7 @@ index 41be681ae77c..590b07236637 100644
  	if (IS_ERR(chip->regmap)) {
  		ret = PTR_ERR(chip->regmap);
  		goto err_exit;
-@@ -975,7 +988,6 @@ static int pca953x_probe(struct i2c_client *client,
+@@ -994,7 +1007,6 @@ static int pca953x_probe(struct i2c_client *client,
  	/* initialize cached registers from their original values.
  	 * we can't share this chip with another i2c master.
  	 */
