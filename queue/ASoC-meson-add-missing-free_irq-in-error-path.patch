@@ -1,4 +1,4 @@
-From 3b8a299a58b2afce464ae11324b59dcf0f1d10a7 Mon Sep 17 00:00:00 2001
+From 8150e967d0cb023f236dcc616b47a3084187cf2c Mon Sep 17 00:00:00 2001
 From: "Pavel Machek (CIP)" <pavel@denx.de>
 Date: Sat, 6 Jun 2020 17:31:03 +0200
 Subject: [PATCH] ASoC: meson: add missing free_irq() in error path
@@ -14,10 +14,10 @@ Link: https://lore.kernel.org/r/20200606153103.GA17905@amd
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/meson/axg-fifo.c b/sound/soc/meson/axg-fifo.c
-index 2e9b56b29d31..b2e867113226 100644
+index 01c1c7db2510..db4f2363b822 100644
 --- a/sound/soc/meson/axg-fifo.c
 +++ b/sound/soc/meson/axg-fifo.c
-@@ -249,7 +249,7 @@ int axg_fifo_pcm_open(struct snd_soc_component *component,
+@@ -226,7 +226,7 @@ static int axg_fifo_pcm_open(struct snd_pcm_substream *ss)
  	/* Enable pclk to access registers and clock the fifo ip */
  	ret = clk_prepare_enable(fifo->pclk);
  	if (ret)
@@ -26,7 +26,7 @@ index 2e9b56b29d31..b2e867113226 100644
  
  	/* Setup status2 so it reports the memory pointer */
  	regmap_update_bits(fifo->map, FIFO_CTRL1,
-@@ -269,8 +269,14 @@ int axg_fifo_pcm_open(struct snd_soc_component *component,
+@@ -246,8 +246,14 @@ static int axg_fifo_pcm_open(struct snd_pcm_substream *ss)
  	/* Take memory arbitror out of reset */
  	ret = reset_control_deassert(fifo->arb);
  	if (ret)
@@ -41,7 +41,7 @@ index 2e9b56b29d31..b2e867113226 100644
 +	free_irq(fifo->irq, ss);
  	return ret;
  }
- EXPORT_SYMBOL_GPL(axg_fifo_pcm_open);
+ 
 -- 
 2.27.0
 
