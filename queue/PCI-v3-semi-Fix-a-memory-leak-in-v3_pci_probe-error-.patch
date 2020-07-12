@@ -1,4 +1,4 @@
-From bca718988b9008d0d5f504e2d318178fc84958c1 Mon Sep 17 00:00:00 2001
+From 579fb0c8d79a6125e900dec7f2953750728bb203 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sat, 18 Apr 2020 10:16:37 +0200
 Subject: [PATCH] PCI: v3-semi: Fix a memory leak in v3_pci_probe() error
@@ -19,12 +19,12 @@ Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Linus Walleij <linus.walleij@linaro.org>
 
 diff --git a/drivers/pci/controller/pci-v3-semi.c b/drivers/pci/controller/pci-v3-semi.c
-index bd05221f5a22..ddcb4571a79b 100644
+index d219404bad92..9a86bb7448ac 100644
 --- a/drivers/pci/controller/pci-v3-semi.c
 +++ b/drivers/pci/controller/pci-v3-semi.c
-@@ -720,7 +720,7 @@ static int v3_pci_probe(struct platform_device *pdev)
- 	int irq;
+@@ -743,7 +743,7 @@ static int v3_pci_probe(struct platform_device *pdev)
  	int ret;
+ 	LIST_HEAD(res);
  
 -	host = pci_alloc_host_bridge(sizeof(*v3));
 +	host = devm_pci_alloc_host_bridge(dev, sizeof(*v3));
