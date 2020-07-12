@@ -1,4 +1,4 @@
-From 78631aecc52c4b2adcf611769df2ff9c67ac16d0 Mon Sep 17 00:00:00 2001
+From 97d35321723942683bfbc62bec950c6753d53f0e Mon Sep 17 00:00:00 2001
 From: Andre Przywara <andre.przywara@arm.com>
 Date: Wed, 13 May 2020 11:30:06 +0100
 Subject: [PATCH] arm64: dts: fvp: Fix GIC child nodes
@@ -23,12 +23,12 @@ Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 Signed-off-by: Sudeep Holla <sudeep.holla@arm.com>
 
 diff --git a/arch/arm64/boot/dts/arm/foundation-v8-gicv2.dtsi b/arch/arm64/boot/dts/arm/foundation-v8-gicv2.dtsi
-index f17e744163a5..655fdcce1561 100644
+index 15fe81738e94..dfb23dfc0b0f 100644
 --- a/arch/arm64/boot/dts/arm/foundation-v8-gicv2.dtsi
 +++ b/arch/arm64/boot/dts/arm/foundation-v8-gicv2.dtsi
-@@ -8,7 +8,7 @@ / {
+@@ -8,7 +8,7 @@
  	gic: interrupt-controller@2c001000 {
- 		compatible = "arm,gic-400", "arm,cortex-a15-gic";
+ 		compatible = "arm,cortex-a15-gic", "arm,cortex-a9-gic";
  		#interrupt-cells = <3>;
 -		#address-cells = <2>;
 +		#address-cells = <1>;
@@ -39,7 +39,7 @@ diff --git a/arch/arm64/boot/dts/arm/foundation-v8-gicv3.dtsi b/arch/arm64/boot/
 index f2c75c756039..906f51935b36 100644
 --- a/arch/arm64/boot/dts/arm/foundation-v8-gicv3.dtsi
 +++ b/arch/arm64/boot/dts/arm/foundation-v8-gicv3.dtsi
-@@ -8,9 +8,9 @@ / {
+@@ -8,9 +8,9 @@
  	gic: interrupt-controller@2f000000 {
  		compatible = "arm,gic-v3";
  		#interrupt-cells = <3>;
@@ -52,7 +52,7 @@ index f2c75c756039..906f51935b36 100644
  		interrupt-controller;
  		reg =	<0x0 0x2f000000 0x0 0x10000>,
  			<0x0 0x2f100000 0x0 0x200000>,
-@@ -22,7 +22,7 @@ gic: interrupt-controller@2f000000 {
+@@ -22,7 +22,7 @@
  		its: its@2f020000 {
  			compatible = "arm,gic-v3-its";
  			msi-controller;
@@ -62,10 +62,10 @@ index f2c75c756039..906f51935b36 100644
  	};
  };
 diff --git a/arch/arm64/boot/dts/arm/foundation-v8.dtsi b/arch/arm64/boot/dts/arm/foundation-v8.dtsi
-index e5b8a9b5c410..63efb88595d4 100644
+index 0969cd0e99a5..05d1657170b4 100644
 --- a/arch/arm64/boot/dts/arm/foundation-v8.dtsi
 +++ b/arch/arm64/boot/dts/arm/foundation-v8.dtsi
-@@ -128,49 +128,49 @@ bus@8000000 {
+@@ -107,49 +107,49 @@
  
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0 63>;
