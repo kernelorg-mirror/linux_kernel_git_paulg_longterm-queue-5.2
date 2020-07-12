@@ -1,4 +1,4 @@
-From 9b46418c40fe910e6537618f9932a8be78a3dd6c Mon Sep 17 00:00:00 2001
+From a21ef42b6722a62e62f585cd961e3c1a11df1ad7 Mon Sep 17 00:00:00 2001
 From: Miklos Szeredi <mszeredi@redhat.com>
 Date: Wed, 20 May 2020 11:39:35 +0200
 Subject: [PATCH] fuse: copy_file_range should truncate cache
@@ -16,12 +16,12 @@ Fixes: 88bc7d5097a1 ("fuse: add support for copy_file_range()")
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
 
 diff --git a/fs/fuse/file.c b/fs/fuse/file.c
-index d365008fda44..336d1cf72da0 100644
+index 4ae3af9ebc22..b39e25f55e1d 100644
 --- a/fs/fuse/file.c
 +++ b/fs/fuse/file.c
-@@ -3337,6 +3337,24 @@ static ssize_t __fuse_copy_file_range(struct file *file_in, loff_t pos_in,
- 	if (err)
- 		goto out;
+@@ -3155,6 +3155,24 @@ static ssize_t fuse_copy_file_range(struct file *file_in, loff_t pos_in,
+ 
+ 	inode_lock(inode_out);
  
 +	/*
 +	 * Write out dirty pages in the destination file before sending the COPY
@@ -44,7 +44,7 @@ index d365008fda44..336d1cf72da0 100644
  	err = fuse_writeback_range(inode_out, pos_out, pos_out + len - 1);
  	if (err)
  		goto out;
-@@ -3360,6 +3378,10 @@ static ssize_t __fuse_copy_file_range(struct file *file_in, loff_t pos_in,
+@@ -3178,6 +3196,10 @@ static ssize_t fuse_copy_file_range(struct file *file_in, loff_t pos_in,
  	if (err)
  		goto out;
  
