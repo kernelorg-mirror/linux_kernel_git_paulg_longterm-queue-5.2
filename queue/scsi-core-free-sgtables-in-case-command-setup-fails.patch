@@ -1,4 +1,4 @@
-From 20a66f2bf280277ab5bb22e27445153b4eb0ac88 Mon Sep 17 00:00:00 2001
+From 6f9b9ce735e26e65e0a6a58de1266a95840786e5 Mon Sep 17 00:00:00 2001
 From: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Date: Tue, 28 Apr 2020 19:45:55 +0900
 Subject: [PATCH] scsi: core: free sgtables in case command setup fails
@@ -29,10 +29,10 @@ Signed-off-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/scsi_lib.c b/drivers/scsi/scsi_lib.c
-index 53b9ff12e030..01d229ea4e1c 100644
+index 3093e8f3af6e..74f79e622a57 100644
 --- a/drivers/scsi/scsi_lib.c
 +++ b/drivers/scsi/scsi_lib.c
-@@ -531,7 +531,7 @@ static void scsi_uninit_cmd(struct scsi_cmnd *cmd)
+@@ -539,7 +539,7 @@ static void scsi_uninit_cmd(struct scsi_cmnd *cmd)
  	}
  }
  
@@ -40,17 +40,17 @@ index 53b9ff12e030..01d229ea4e1c 100644
 +static void scsi_free_sgtables(struct scsi_cmnd *cmd)
  {
  	if (cmd->sdb.table.nents)
- 		sg_free_table_chained(&cmd->sdb.table,
-@@ -543,7 +543,7 @@ static void scsi_mq_free_sgtables(struct scsi_cmnd *cmd)
+ 		sg_free_table_chained(&cmd->sdb.table, true);
+@@ -549,7 +549,7 @@ static void scsi_mq_free_sgtables(struct scsi_cmnd *cmd)
  
  static void scsi_mq_uninit_cmd(struct scsi_cmnd *cmd)
  {
 -	scsi_mq_free_sgtables(cmd);
 +	scsi_free_sgtables(cmd);
  	scsi_uninit_cmd(cmd);
+ 	scsi_del_cmd_from_list(cmd);
  }
- 
-@@ -1032,7 +1032,7 @@ blk_status_t scsi_init_io(struct scsi_cmnd *cmd)
+@@ -1047,7 +1047,7 @@ blk_status_t scsi_init_io(struct scsi_cmnd *cmd)
  
  	return BLK_STS_OK;
  out_free_sgtables:
@@ -59,7 +59,7 @@ index 53b9ff12e030..01d229ea4e1c 100644
  	return ret;
  }
  EXPORT_SYMBOL(scsi_init_io);
-@@ -1163,6 +1163,7 @@ static blk_status_t scsi_setup_cmnd(struct scsi_device *sdev,
+@@ -1198,6 +1198,7 @@ static blk_status_t scsi_setup_cmnd(struct scsi_device *sdev,
  		struct request *req)
  {
  	struct scsi_cmnd *cmd = blk_mq_rq_to_pdu(req);
@@ -67,7 +67,7 @@ index 53b9ff12e030..01d229ea4e1c 100644
  
  	if (!blk_rq_bytes(req))
  		cmd->sc_data_direction = DMA_NONE;
-@@ -1172,9 +1173,14 @@ static blk_status_t scsi_setup_cmnd(struct scsi_device *sdev,
+@@ -1207,9 +1208,14 @@ static blk_status_t scsi_setup_cmnd(struct scsi_device *sdev,
  		cmd->sc_data_direction = DMA_FROM_DEVICE;
  
  	if (blk_rq_is_scsi(req))
