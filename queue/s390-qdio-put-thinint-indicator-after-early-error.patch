@@ -1,4 +1,4 @@
-From 75e82bec6b2622c6f455b7a543fb5476a5d0eed7 Mon Sep 17 00:00:00 2001
+From cf28c7c5fec23a98a9bd99e60afb74c6eaf8b8fa Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Thu, 9 Apr 2020 09:59:39 +0200
 Subject: [PATCH] s390/qdio: put thinint indicator after early error
@@ -19,23 +19,23 @@ Reviewed-by: Benjamin Block <bblock@linux.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/drivers/s390/cio/qdio.h b/drivers/s390/cio/qdio.h
-index 3cf223bc1d5f..a2afd7bc100b 100644
+index a06944399865..e4e035f69860 100644
 --- a/drivers/s390/cio/qdio.h
 +++ b/drivers/s390/cio/qdio.h
-@@ -364,7 +364,6 @@ static inline int multicast_outbound(struct qdio_q *q)
+@@ -373,7 +373,6 @@ static inline int multicast_outbound(struct qdio_q *q)
  extern u64 last_ai_time;
  
  /* prototypes for thin interrupt */
 -void qdio_setup_thinint(struct qdio_irq *irq_ptr);
  int qdio_establish_thinint(struct qdio_irq *irq_ptr);
  void qdio_shutdown_thinint(struct qdio_irq *irq_ptr);
- void tiqdio_add_device(struct qdio_irq *irq_ptr);
+ void tiqdio_add_input_queues(struct qdio_irq *irq_ptr);
 diff --git a/drivers/s390/cio/qdio_setup.c b/drivers/s390/cio/qdio_setup.c
-index d12f094db056..8edfa0982221 100644
+index 1693eda88d39..892edb9c1250 100644
 --- a/drivers/s390/cio/qdio_setup.c
 +++ b/drivers/s390/cio/qdio_setup.c
-@@ -480,7 +480,6 @@ int qdio_setup_irq(struct qdio_irq *irq_ptr, struct qdio_initialize *init_data)
- 	}
+@@ -479,7 +479,6 @@ int qdio_setup_irq(struct qdio_initialize *init_data)
+ 	setup_queues(irq_ptr, init_data);
  
  	setup_qib(irq_ptr, init_data);
 -	qdio_setup_thinint(irq_ptr);
@@ -43,10 +43,10 @@ index d12f094db056..8edfa0982221 100644
  			init_data->qib_param_field,
  			init_data->input_slib_elements,
 diff --git a/drivers/s390/cio/qdio_thinint.c b/drivers/s390/cio/qdio_thinint.c
-index ae50373617cd..0faa0ad21732 100644
+index d9763bbecbf9..82aa511fd374 100644
 --- a/drivers/s390/cio/qdio_thinint.c
 +++ b/drivers/s390/cio/qdio_thinint.c
-@@ -227,17 +227,19 @@ int __init tiqdio_register_thinints(void)
+@@ -267,17 +267,19 @@ int __init tiqdio_register_thinints(void)
  
  int qdio_establish_thinint(struct qdio_irq *irq_ptr)
  {
