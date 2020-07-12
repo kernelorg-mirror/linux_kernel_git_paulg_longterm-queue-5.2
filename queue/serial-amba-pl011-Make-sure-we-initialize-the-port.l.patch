@@ -1,4 +1,4 @@
-From 8508f4cba308f785b2fd4b8c38849c117b407297 Mon Sep 17 00:00:00 2001
+From 413d5cb51382f12f0a120b039c2ad385d5c72dc0 Mon Sep 17 00:00:00 2001
 From: John Stultz <john.stultz@linaro.org>
 Date: Tue, 28 Apr 2020 18:40:50 +0000
 Subject: [PATCH] serial: amba-pl011: Make sure we initialize the port.lock
@@ -66,11 +66,11 @@ Link: https://lore.kernel.org/r/20200428184050.6501-1-john.stultz@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/tty/serial/amba-pl011.c b/drivers/tty/serial/amba-pl011.c
-index 2296bb0f9578..458fc3d9d48c 100644
+index af21122dfade..1d501154e9f7 100644
 --- a/drivers/tty/serial/amba-pl011.c
 +++ b/drivers/tty/serial/amba-pl011.c
-@@ -2575,6 +2575,7 @@ static int pl011_setup_port(struct device *dev, struct uart_amba_port *uap,
- 	uap->port.has_sysrq = IS_ENABLED(CONFIG_SERIAL_AMBA_PL011_CONSOLE);
+@@ -2585,6 +2585,7 @@ static int pl011_setup_port(struct device *dev, struct uart_amba_port *uap,
+ 	uap->port.fifosize = uap->fifosize;
  	uap->port.flags = UPF_BOOT_AUTOCONF;
  	uap->port.line = index;
 +	spin_lock_init(&uap->port.lock);
