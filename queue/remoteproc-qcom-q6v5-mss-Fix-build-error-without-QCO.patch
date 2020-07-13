@@ -1,0 +1,36 @@
+From f1d72c55d94e6ae2f612043f2117b6ad1c82e137 Mon Sep 17 00:00:00 2001
+From: YueHaibing <yuehaibing@huawei.com>
+Date: Thu, 4 Jul 2019 14:46:49 +0800
+Subject: [PATCH] remoteproc: qcom: q6v5-mss: Fix build error without
+ QCOM_MDT_LOADER
+
+commit f1d72c55d94e6ae2f612043f2117b6ad1c82e137 upstream.
+
+If QCOM_Q6V5_MSS is set but QCOM_MDT_LOADER is not,
+building will fails:
+
+drivers/remoteproc/qcom_q6v5_mss.o: In function `q6v5_start':
+qcom_q6v5_mss.c:(.text+0x3260): undefined reference to `qcom_mdt_read_metadata'
+
+Add QCOM_MDT_LOADER dependency for QCOM_Q6V5_MSS.
+
+Reported-by: Hulk Robot <hulkci@huawei.com>
+Fixes: f04b91383456 ("remoteproc: qcom: q6v5-mss: Support loading non-split images")
+Signed-off-by: YueHaibing <yuehaibing@huawei.com>
+Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+
+diff --git a/drivers/remoteproc/Kconfig b/drivers/remoteproc/Kconfig
+index 6e5eabd9ede4..c18097c60ab8 100644
+--- a/drivers/remoteproc/Kconfig
++++ b/drivers/remoteproc/Kconfig
+@@ -115,6 +115,7 @@ config QCOM_Q6V5_MSS
+ 	depends on RPMSG_QCOM_GLINK_SMEM || RPMSG_QCOM_GLINK_SMEM=n
+ 	depends on QCOM_SYSMON || QCOM_SYSMON=n
+ 	select MFD_SYSCON
++	select QCOM_MDT_LOADER
+ 	select QCOM_Q6V5_COMMON
+ 	select QCOM_RPROC_COMMON
+ 	select QCOM_SCM
+-- 
+2.27.0
+
