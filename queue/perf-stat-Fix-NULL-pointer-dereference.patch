@@ -1,4 +1,4 @@
-From c0c652fc705de75f4ba52e93053acc1ed3933e74 Mon Sep 17 00:00:00 2001
+From bfac7361393b090b0c82c63b172664734a4cb12f Mon Sep 17 00:00:00 2001
 From: Hongbo Yao <yaohongbo@huawei.com>
 Date: Fri, 5 Jun 2020 17:17:40 +0800
 Subject: [PATCH] perf stat: Fix NULL pointer dereference
@@ -20,10 +20,10 @@ Link: https://lore.kernel.org/lkml/20200608163625.GC3073@kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
 diff --git a/tools/perf/util/stat-display.c b/tools/perf/util/stat-display.c
-index 3c6976f7574c..57d0706e1330 100644
+index 94bed4031def..5280e84b9318 100644
 --- a/tools/perf/util/stat-display.c
 +++ b/tools/perf/util/stat-display.c
-@@ -668,7 +668,7 @@ static void print_aggr(struct perf_stat_config *config,
+@@ -648,7 +648,7 @@ static void print_aggr(struct perf_stat_config *config,
  	int s;
  	bool first;
  
@@ -32,7 +32,7 @@ index 3c6976f7574c..57d0706e1330 100644
  		return;
  
  	aggr_update_shadow(config, evlist);
-@@ -1169,7 +1169,7 @@ static void print_percore(struct perf_stat_config *config,
+@@ -1120,7 +1120,7 @@ static void print_percore(struct perf_stat_config *config,
  	int s;
  	bool first = true;
  
@@ -40,7 +40,7 @@ index 3c6976f7574c..57d0706e1330 100644
 +	if (!config->aggr_map || !config->aggr_get_id)
  		return;
  
- 	if (config->percore_show_thread)
+ 	for (s = 0; s < config->aggr_map->nr; s++) {
 -- 
 2.27.0
 
