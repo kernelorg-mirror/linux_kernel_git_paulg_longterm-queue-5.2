@@ -1,4 +1,4 @@
-From 0b6d4ca04a86b9dababbb76e58d33c437e127b77 Mon Sep 17 00:00:00 2001
+From 386de2ef843a93638ffbd5c96800af56345f072b Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Thu, 4 Jun 2020 21:57:48 -0700
 Subject: [PATCH] f2fs: don't return vmalloc() memory from f2fs_kmalloc()
@@ -23,10 +23,10 @@ Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
 
 diff --git a/fs/f2fs/checkpoint.c b/fs/f2fs/checkpoint.c
-index 3dc3ac6fe143..236064930251 100644
+index c7891a9853e1..9889d9526ef9 100644
 --- a/fs/f2fs/checkpoint.c
 +++ b/fs/f2fs/checkpoint.c
-@@ -895,8 +895,8 @@ int f2fs_get_valid_checkpoint(struct f2fs_sb_info *sbi)
+@@ -896,8 +896,8 @@ int f2fs_get_valid_checkpoint(struct f2fs_sb_info *sbi)
  	int i;
  	int err;
  
@@ -38,17 +38,17 @@ index 3dc3ac6fe143..236064930251 100644
  		return -ENOMEM;
  	/*
 diff --git a/fs/f2fs/f2fs.h b/fs/f2fs/f2fs.h
-index fb180020e175..7794e2f0d6e8 100644
+index dfb70a0e2fc9..5a07de66b334 100644
 --- a/fs/f2fs/f2fs.h
 +++ b/fs/f2fs/f2fs.h
-@@ -2997,18 +2997,12 @@ static inline bool f2fs_may_extent_tree(struct inode *inode)
+@@ -2774,18 +2774,12 @@ static inline bool f2fs_may_extent_tree(struct inode *inode)
  static inline void *f2fs_kmalloc(struct f2fs_sb_info *sbi,
  					size_t size, gfp_t flags)
  {
 -	void *ret;
 -
  	if (time_to_inject(sbi, FAULT_KMALLOC)) {
- 		f2fs_show_injection_info(sbi, FAULT_KMALLOC);
+ 		f2fs_show_injection_info(FAULT_KMALLOC);
  		return NULL;
  	}
  
@@ -62,10 +62,10 @@ index fb180020e175..7794e2f0d6e8 100644
  
  static inline void *f2fs_kzalloc(struct f2fs_sb_info *sbi,
 diff --git a/fs/f2fs/node.c b/fs/f2fs/node.c
-index e0bb0f7e0506..03e24df1c84f 100644
+index 5a3500d9c544..75fced457c24 100644
 --- a/fs/f2fs/node.c
 +++ b/fs/f2fs/node.c
-@@ -2993,7 +2993,7 @@ static int __get_nat_bitmaps(struct f2fs_sb_info *sbi)
+@@ -2888,7 +2888,7 @@ static int __get_nat_bitmaps(struct f2fs_sb_info *sbi)
  		return 0;
  
  	nm_i->nat_bits_blocks = F2FS_BLK_ALIGN((nat_bits_bytes << 1) + 8);
@@ -74,7 +74,7 @@ index e0bb0f7e0506..03e24df1c84f 100644
  			nm_i->nat_bits_blocks << F2FS_BLKSIZE_BITS, GFP_KERNEL);
  	if (!nm_i->nat_bits)
  		return -ENOMEM;
-@@ -3126,9 +3126,9 @@ static int init_free_nid_cache(struct f2fs_sb_info *sbi)
+@@ -3021,9 +3021,9 @@ static int init_free_nid_cache(struct f2fs_sb_info *sbi)
  	int i;
  
  	nm_i->free_nid_bitmap =
@@ -88,10 +88,10 @@ index e0bb0f7e0506..03e24df1c84f 100644
  		return -ENOMEM;
  
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index a71da699cb2d..f3c151169542 100644
+index 4e53cb115e6d..b7539664c937 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -3033,7 +3033,7 @@ static int init_blkz_info(struct f2fs_sb_info *sbi, int devi)
+@@ -2847,7 +2847,7 @@ static int init_blkz_info(struct f2fs_sb_info *sbi, int devi)
  	if (nr_sectors & (bdev_zone_sectors(bdev) - 1))
  		FDEV(devi).nr_blkz++;
  
