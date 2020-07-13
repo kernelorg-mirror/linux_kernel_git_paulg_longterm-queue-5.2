@@ -1,4 +1,4 @@
-From a24eaa5c51255b344d5a321f1eeb3205f2775498 Mon Sep 17 00:00:00 2001
+From 88823b6f6093f6c7717833dce82bb50123dd4bc9 Mon Sep 17 00:00:00 2001
 From: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Date: Tue, 2 Jun 2020 20:42:33 -0400
 Subject: [PATCH] drm/amd/display: Revalidate bandwidth before commiting DC
@@ -35,12 +35,12 @@ Reviewed-by: Hersen Wu <hersenxs.wu@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc.c b/drivers/gpu/drm/amd/display/dc/core/dc.c
-index b4e2053bca9f..6f93a6ca4cf0 100644
+index 26313c6c5d95..2009a4dcb5f3 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc.c
-@@ -2538,6 +2538,12 @@ void dc_commit_updates_for_stream(struct dc *dc,
- 
- 	copy_stream_update_to_stream(dc, context, stream, stream_update);
+@@ -1962,6 +1962,12 @@ void dc_commit_updates_for_stream(struct dc *dc,
+ 		}
+ 	}
  
 +	if (!dc->res_pool->funcs->validate_bandwidth(dc, context, false)) {
 +		DC_ERROR("Mode validation failed for stream update!\n");
