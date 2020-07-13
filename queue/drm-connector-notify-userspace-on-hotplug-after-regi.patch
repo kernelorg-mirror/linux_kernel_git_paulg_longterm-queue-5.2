@@ -1,4 +1,4 @@
-From 968d81a64a883af2d16dd3f8a6ad6b67db2fde58 Mon Sep 17 00:00:00 2001
+From 328e01c2484b0b48ba3204f961ec4b39b8a07cd0 Mon Sep 17 00:00:00 2001
 From: Jeykumar Sankaran <jsanka@codeaurora.org>
 Date: Tue, 2 Jun 2020 20:37:31 -0700
 Subject: [PATCH] drm/connector: notify userspace on hotplug after register
@@ -18,7 +18,7 @@ Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/1591155451-10393-1-git-send-email-jsanka@codeaurora.org
 
 diff --git a/drivers/gpu/drm/drm_connector.c b/drivers/gpu/drm/drm_connector.c
-index b1099e1251a2..d877ddc6dc57 100644
+index b34c3d38bf15..4b728a5cbf6b 100644
 --- a/drivers/gpu/drm/drm_connector.c
 +++ b/drivers/gpu/drm/drm_connector.c
 @@ -27,6 +27,7 @@
@@ -29,7 +29,7 @@ index b1099e1251a2..d877ddc6dc57 100644
  
  #include <linux/uaccess.h>
  
-@@ -523,6 +524,10 @@ int drm_connector_register(struct drm_connector *connector)
+@@ -478,6 +479,10 @@ int drm_connector_register(struct drm_connector *connector)
  	drm_mode_object_register(connector->dev, &connector->base);
  
  	connector->registration_state = DRM_CONNECTOR_REGISTERED;
@@ -41,19 +41,19 @@ index b1099e1251a2..d877ddc6dc57 100644
  
  err_debugfs:
 diff --git a/drivers/gpu/drm/drm_sysfs.c b/drivers/gpu/drm/drm_sysfs.c
-index 939f0032aab1..f0336c804639 100644
+index 74857fafb0b8..04ae7f0d5ae2 100644
 --- a/drivers/gpu/drm/drm_sysfs.c
 +++ b/drivers/gpu/drm/drm_sysfs.c
-@@ -291,9 +291,6 @@ int drm_sysfs_connector_add(struct drm_connector *connector)
+@@ -282,9 +282,6 @@ int drm_sysfs_connector_add(struct drm_connector *connector)
  		return PTR_ERR(connector->kdev);
  	}
  
 -	/* Let userspace know we have a new connector */
 -	drm_sysfs_hotplug_event(dev);
 -
- 	if (connector->ddc)
- 		return sysfs_create_link(&connector->kdev->kobj,
- 				 &connector->ddc->dev.kobj, "ddc");
+ 	return 0;
+ }
+ 
 -- 
 2.27.0
 
