@@ -1,4 +1,4 @@
-From 7f6225e446cc8dfa4c3c7959a4de3dd03ec277bf Mon Sep 17 00:00:00 2001
+From b6a8e1dd4c4e47f6db142e80594d9ca7956549ef Mon Sep 17 00:00:00 2001
 From: "zhangyi (F)" <yi.zhang@huawei.com>
 Date: Wed, 4 Dec 2019 20:46:14 +0800
 Subject: [PATCH] jbd2: clean __jbd2_journal_abort_hard() and
@@ -14,12 +14,13 @@ Signed-off-by: zhangyi (F) <yi.zhang@huawei.com>
 Reviewed-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20191204124614.45424-5-yi.zhang@huawei.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/jbd2/journal.c b/fs/jbd2/journal.c
-index a821c469cab6..60bf8ff78913 100644
+index 897760b69866..094e15e1ccaa 100644
 --- a/fs/jbd2/journal.c
 +++ b/fs/jbd2/journal.c
-@@ -96,7 +96,6 @@ EXPORT_SYMBOL(jbd2_journal_release_jbd_inode);
+@@ -101,7 +101,6 @@ EXPORT_SYMBOL(jbd2_journal_release_jbd_inode);
  EXPORT_SYMBOL(jbd2_journal_begin_ordered_truncate);
  EXPORT_SYMBOL(jbd2_inode_cache);
  
@@ -27,7 +28,7 @@ index a821c469cab6..60bf8ff78913 100644
  static int jbd2_journal_create_slab(size_t slab_size);
  
  #ifdef CONFIG_JBD2_DEBUG
-@@ -805,7 +804,7 @@ int jbd2_journal_bmap(journal_t *journal, unsigned long blocknr,
+@@ -810,7 +809,7 @@ int jbd2_journal_bmap(journal_t *journal, unsigned long blocknr,
  					"at offset %lu on %s\n",
  			       __func__, blocknr, journal->j_devname);
  			err = -EIO;
@@ -36,7 +37,7 @@ index a821c469cab6..60bf8ff78913 100644
  		}
  	} else {
  		*retp = blocknr; /* +journal->j_blk_offset */
-@@ -2103,64 +2102,6 @@ int jbd2_journal_wipe(journal_t *journal, int write)
+@@ -2075,64 +2074,6 @@ int jbd2_journal_wipe(journal_t *journal, int write)
  	return err;
  }
  
@@ -101,7 +102,7 @@ index a821c469cab6..60bf8ff78913 100644
  /**
   * void jbd2_journal_abort () - Shutdown the journal immediately.
   * @journal: the journal to shutdown.
-@@ -2204,7 +2145,47 @@ static void __journal_abort_soft (journal_t *journal, int errno)
+@@ -2176,7 +2117,47 @@ static void __journal_abort_soft (journal_t *journal, int errno)
  
  void jbd2_journal_abort(journal_t *journal, int errno)
  {
@@ -151,7 +152,7 @@ index a821c469cab6..60bf8ff78913 100644
  
  /**
 diff --git a/include/linux/jbd2.h b/include/linux/jbd2.h
-index ce44b687d02b..f613d8529863 100644
+index 3fcb2fe739d0..cbf045e091f1 100644
 --- a/include/linux/jbd2.h
 +++ b/include/linux/jbd2.h
 @@ -1403,7 +1403,6 @@ extern int	   jbd2_journal_skip_recovery	(journal_t *);

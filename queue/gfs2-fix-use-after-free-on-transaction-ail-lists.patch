@@ -1,4 +1,4 @@
-From 83d060ca8d90fa1e3feac227f995c013100862d3 Mon Sep 17 00:00:00 2001
+From 640f3056a3ff7c54c82bec297b1cf6e19c6657a4 Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Thu, 4 Jun 2020 14:28:58 -0500
 Subject: [PATCH] gfs2: fix use-after-free on transaction ail lists
@@ -30,12 +30,13 @@ so we pass sdp into the function instead of the transaction itself.
 
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/log.c b/fs/gfs2/log.c
-index a7415ab91c5f..3e4734431783 100644
+index 62f451aa84f9..cc0b71d44a1a 100644
 --- a/fs/gfs2/log.c
 +++ b/fs/gfs2/log.c
-@@ -1018,8 +1018,10 @@ void gfs2_log_flush(struct gfs2_sbd *sdp, struct gfs2_glock *gl, u32 flags)
+@@ -881,8 +881,10 @@ void gfs2_log_flush(struct gfs2_sbd *sdp, struct gfs2_glock *gl, u32 flags)
   * @new: New transaction to be merged
   */
  
@@ -47,7 +48,7 @@ index a7415ab91c5f..3e4734431783 100644
  	WARN_ON_ONCE(!test_bit(TR_ATTACHED, &old->tr_flags));
  
  	old->tr_num_buf_new	+= new->tr_num_buf_new;
-@@ -1031,6 +1033,11 @@ static void gfs2_merge_trans(struct gfs2_trans *old, struct gfs2_trans *new)
+@@ -894,6 +896,11 @@ static void gfs2_merge_trans(struct gfs2_trans *old, struct gfs2_trans *new)
  
  	list_splice_tail_init(&new->tr_databuf, &old->tr_databuf);
  	list_splice_tail_init(&new->tr_buf, &old->tr_buf);
@@ -59,7 +60,7 @@ index a7415ab91c5f..3e4734431783 100644
  }
  
  static void log_refund(struct gfs2_sbd *sdp, struct gfs2_trans *tr)
-@@ -1042,7 +1049,7 @@ static void log_refund(struct gfs2_sbd *sdp, struct gfs2_trans *tr)
+@@ -905,7 +912,7 @@ static void log_refund(struct gfs2_sbd *sdp, struct gfs2_trans *tr)
  	gfs2_log_lock(sdp);
  
  	if (sdp->sd_log_tr) {

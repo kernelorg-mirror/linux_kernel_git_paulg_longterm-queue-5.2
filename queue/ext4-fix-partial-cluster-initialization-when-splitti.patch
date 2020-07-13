@@ -1,4 +1,4 @@
-From cfb3c85a600c6aa25a2581b3c1c4db3460f14e46 Mon Sep 17 00:00:00 2001
+From 551d7463412b77f14ce0e7508f24cf543bd06e17 Mon Sep 17 00:00:00 2001
 From: Jeffle Xu <jefflexu@linux.alibaba.com>
 Date: Fri, 22 May 2020 12:18:44 +0800
 Subject: [PATCH] ext4: fix partial cluster initialization when splitting
@@ -98,12 +98,13 @@ Reviewed-by: Eric Whitney <enwlinux@gmail.com>
 Cc: stable@kernel.org # v3.19+
 Link: https://lore.kernel.org/r/1590121124-37096-1-git-send-email-jefflexu@linux.alibaba.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/extents.c b/fs/ext4/extents.c
-index 7d088ff1e902..221f240eae60 100644
+index a3b04b68c2a0..cfcdc7f0d19e 100644
 --- a/fs/ext4/extents.c
 +++ b/fs/ext4/extents.c
-@@ -2844,7 +2844,7 @@ int ext4_ext_remove_space(struct inode *inode, ext4_lblk_t start,
+@@ -2964,7 +2964,7 @@ int ext4_ext_remove_space(struct inode *inode, ext4_lblk_t start,
  			 * in use to avoid freeing it when removing blocks.
  			 */
  			if (sbi->s_cluster_ratio > 1) {

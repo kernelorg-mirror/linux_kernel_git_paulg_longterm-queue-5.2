@@ -1,4 +1,4 @@
-From baaa7ebf25c78c5cb712fac16b7f549100beddd3 Mon Sep 17 00:00:00 2001
+From 9e33667049eaa263215db0baab5096ab08bee829 Mon Sep 17 00:00:00 2001
 From: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Date: Mon, 11 May 2020 09:15:18 +0300
 Subject: [PATCH] f2fs: report delalloc reserve as non-free in statfs for
@@ -16,12 +16,13 @@ Fixes: ddc34e328d06 ("f2fs: introduce f2fs_statfs_project")
 Signed-off-by: Konstantin Khlebnikov <khlebnikov@yandex-team.ru>
 Reviewed-by: Chao Yu <yuchao0@huawei.com>
 Signed-off-by: Jaegeuk Kim <jaegeuk@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/f2fs/super.c b/fs/f2fs/super.c
-index 582bbf40c559..f6c5c7ec5a12 100644
+index bda141e392ec..4e53cb115e6d 100644
 --- a/fs/f2fs/super.c
 +++ b/fs/f2fs/super.c
-@@ -1283,7 +1283,8 @@ static int f2fs_statfs_project(struct super_block *sb,
+@@ -1197,7 +1197,8 @@ static int f2fs_statfs_project(struct super_block *sb,
  		limit >>= sb->s_blocksize_bits;
  
  	if (limit && buf->f_blocks > limit) {

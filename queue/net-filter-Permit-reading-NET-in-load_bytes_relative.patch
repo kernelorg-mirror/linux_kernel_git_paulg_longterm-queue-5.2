@@ -1,4 +1,4 @@
-From 0f5d82f187e1beda3fe7295dfc500af266a5bd80 Mon Sep 17 00:00:00 2001
+From dca9f3ee14fad0060e7deeca681fdf187258e58f Mon Sep 17 00:00:00 2001
 From: YiFei Zhu <zhuyifei1999@gmail.com>
 Date: Wed, 10 Jun 2020 13:41:39 -0500
 Subject: [PATCH] net/filter: Permit reading NET in load_bytes_relative when
@@ -23,12 +23,13 @@ Signed-off-by: YiFei Zhu <zhuyifei@google.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Reviewed-by: Stanislav Fomichev <sdf@google.com>
 Link: https://lore.kernel.org/bpf/76bb820ddb6a95f59a772ecbd8c8a336f646b362.1591812755.git.zhuyifei@google.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/filter.c b/net/core/filter.c
-index 90d2eb77002f..1b7d1180931c 100644
+index 5e7685f471e3..f311dde6600a 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -1755,25 +1755,27 @@ BPF_CALL_5(bpf_skb_load_bytes_relative, const struct sk_buff *, skb,
+@@ -1765,25 +1765,27 @@ BPF_CALL_5(bpf_skb_load_bytes_relative, const struct sk_buff *, skb,
  	   u32, offset, void *, to, u32, len, u32, start_header)
  {
  	u8 *end = skb_tail_pointer(skb);

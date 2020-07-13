@@ -1,4 +1,4 @@
-From 34d8673a01b053b6231a995a4eec9341163d63be Mon Sep 17 00:00:00 2001
+From ebe59b8afb02bc42852eb1d55158c8a4eb81eda3 Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Wed, 9 Jan 2019 12:22:32 -0700
 Subject: [PATCH] NTB: perf: Fix race condition when run with ntb_test
@@ -20,12 +20,13 @@ Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Acked-by: Allen Hubbe <allenbh@gmail.com>
 Tested-by: Alexander Fomichev <fomichev.ru@gmail.com>
 Signed-off-by: Jon Mason <jdmason@kudzu.us>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ntb/test/ntb_perf.c b/drivers/ntb/test/ntb_perf.c
-index e38dc695d57f..89df1350fefd 100644
+index a78e4f396298..104cb181efc4 100644
 --- a/drivers/ntb/test/ntb_perf.c
 +++ b/drivers/ntb/test/ntb_perf.c
-@@ -159,6 +159,8 @@ struct perf_peer {
+@@ -158,6 +158,8 @@ struct perf_peer {
  	/* NTB connection setup service */
  	struct work_struct	service;
  	unsigned long		sts;
@@ -34,7 +35,7 @@ index e38dc695d57f..89df1350fefd 100644
  };
  #define to_peer_service(__work) \
  	container_of(__work, struct perf_peer, service)
-@@ -547,6 +549,7 @@ static int perf_setup_outbuf(struct perf_peer *peer)
+@@ -546,6 +548,7 @@ static int perf_setup_outbuf(struct perf_peer *peer)
  
  	/* Initialization is finally done */
  	set_bit(PERF_STS_DONE, &peer->sts);
@@ -42,7 +43,7 @@ index e38dc695d57f..89df1350fefd 100644
  
  	return 0;
  }
-@@ -638,6 +641,7 @@ static void perf_service_work(struct work_struct *work)
+@@ -637,6 +640,7 @@ static void perf_service_work(struct work_struct *work)
  		perf_setup_outbuf(peer);
  
  	if (test_and_clear_bit(PERF_CMD_CLEAR, &peer->sts)) {
@@ -50,7 +51,7 @@ index e38dc695d57f..89df1350fefd 100644
  		clear_bit(PERF_STS_DONE, &peer->sts);
  		if (test_bit(0, &peer->perf->busy_flag) &&
  		    peer == peer->perf->test_peer) {
-@@ -1077,8 +1081,9 @@ static int perf_submit_test(struct perf_peer *peer)
+@@ -1044,8 +1048,9 @@ static int perf_submit_test(struct perf_peer *peer)
  	struct perf_thread *pthr;
  	int tidx, ret;
  
@@ -62,7 +63,7 @@ index e38dc695d57f..89df1350fefd 100644
  
  	if (test_and_set_bit_lock(0, &perf->busy_flag))
  		return -EBUSY;
-@@ -1449,6 +1454,7 @@ static int perf_init_peers(struct perf_ctx *perf)
+@@ -1411,6 +1416,7 @@ static int perf_init_peers(struct perf_ctx *perf)
  			peer->gidx = pidx;
  		}
  		INIT_WORK(&peer->service, perf_service_work);

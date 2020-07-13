@@ -1,4 +1,4 @@
-From d246a3061528be6d852156d25c02ea69d6db7e65 Mon Sep 17 00:00:00 2001
+From 0db63f3b03ee457ea59eb26f546a16314070aea6 Mon Sep 17 00:00:00 2001
 From: Mark Zhang <markz@mellanox.com>
 Date: Wed, 27 May 2020 16:57:03 +0300
 Subject: [PATCH] IB/mlx5: Fix DEVX support for MLX5_CMD_OP_INIT2INIT_QP
@@ -17,12 +17,13 @@ Signed-off-by: Mark Zhang <markz@mellanox.com>
 Reviewed-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/devx.c b/drivers/infiniband/hw/mlx5/devx.c
-index 3047e7d60a9b..9454a66c12cc 100644
+index d05b81343dcb..4c1f4fe5eb02 100644
 --- a/drivers/infiniband/hw/mlx5/devx.c
 +++ b/drivers/infiniband/hw/mlx5/devx.c
-@@ -495,6 +495,10 @@ static u64 devx_get_obj_id(const void *in)
+@@ -306,6 +306,10 @@ static u64 devx_get_obj_id(const void *in)
  		obj_id = get_enc_obj_id(MLX5_CMD_OP_CREATE_QP,
  					MLX5_GET(rst2init_qp_in, in, qpn));
  		break;

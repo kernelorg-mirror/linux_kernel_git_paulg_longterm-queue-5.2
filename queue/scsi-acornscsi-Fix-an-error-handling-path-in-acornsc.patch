@@ -1,4 +1,4 @@
-From 42c76c9848e13dbe0538d7ae0147a269dfa859cb Mon Sep 17 00:00:00 2001
+From 09286539b25554fef02ee6476304ed8e2a551e7f Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sat, 30 May 2020 10:16:22 +0200
 Subject: [PATCH] scsi: acornscsi: Fix an error handling path in
@@ -13,9 +13,10 @@ Link: https://lore.kernel.org/r/20200530081622.577888-1-christophe.jaillet@wanad
 Fixes: e95a1b656a98 ("[ARM] rpc: acornscsi: update to new style ecard driver")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/arm/acornscsi.c b/drivers/scsi/arm/acornscsi.c
-index ddb52e7ba622..9a912fd0f70b 100644
+index d12dd89538df..deab66598910 100644
 --- a/drivers/scsi/arm/acornscsi.c
 +++ b/drivers/scsi/arm/acornscsi.c
 @@ -2911,8 +2911,10 @@ static int acornscsi_probe(struct expansion_card *ec, const struct ecard_id *id)

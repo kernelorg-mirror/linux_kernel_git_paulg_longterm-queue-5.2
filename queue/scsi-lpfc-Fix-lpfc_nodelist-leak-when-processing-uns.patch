@@ -1,4 +1,4 @@
-From 7217e6e694da3aae6d17db8a7f7460c8d4817ebf Mon Sep 17 00:00:00 2001
+From 43b793be0c3379589bb4b1a0ba3d5c8cb449f417 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Mon, 25 May 2020 22:16:24 +0800
 Subject: [PATCH] scsi: lpfc: Fix lpfc_nodelist leak when processing
@@ -27,12 +27,13 @@ Reviewed-by: James Smart <james.smart@broadcom.com>
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_els.c b/drivers/scsi/lpfc/lpfc_els.c
-index 565a21401660..3d670568a276 100644
+index 46a65073ebc2..c958e550911f 100644
 --- a/drivers/scsi/lpfc/lpfc_els.c
 +++ b/drivers/scsi/lpfc/lpfc_els.c
-@@ -8508,6 +8508,8 @@ lpfc_els_unsol_buffer(struct lpfc_hba *phba, struct lpfc_sli_ring *pring,
+@@ -8181,6 +8181,8 @@ lpfc_els_unsol_buffer(struct lpfc_hba *phba, struct lpfc_sli_ring *pring,
  	spin_lock_irq(shost->host_lock);
  	if (ndlp->nlp_flag & NLP_IN_DEV_LOSS) {
  		spin_unlock_irq(shost->host_lock);

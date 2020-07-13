@@ -1,4 +1,4 @@
-From 6442df49400b466431979e7634849a464a5f1861 Mon Sep 17 00:00:00 2001
+From b0e3d304cd9c4e3ffdea39eaf3a47ec4da35d940 Mon Sep 17 00:00:00 2001
 From: Alex Elder <elder@linaro.org>
 Date: Wed, 15 Apr 2020 14:48:52 -0600
 Subject: [PATCH] remoteproc: Fix IDR initialisation in rproc_alloc()
@@ -27,12 +27,13 @@ Reviewed-by: Suman Anna <s-anna@ti.com>
 Reviewed-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 Link: https://lore.kernel.org/r/20200415204858.2448-2-mathieu.poirier@linaro.org
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/remoteproc_core.c b/drivers/remoteproc/remoteproc_core.c
-index e12a54e67588..80056513ae71 100644
+index e0f71cd0a6ec..3bceb333cf04 100644
 --- a/drivers/remoteproc/remoteproc_core.c
 +++ b/drivers/remoteproc/remoteproc_core.c
-@@ -2053,6 +2053,7 @@ struct rproc *rproc_alloc(struct device *dev, const char *name,
+@@ -2022,6 +2022,7 @@ struct rproc *rproc_alloc(struct device *dev, const char *name,
  	rproc->dev.type = &rproc_type;
  	rproc->dev.class = &rproc_class;
  	rproc->dev.driver_data = rproc;
@@ -40,7 +41,7 @@ index e12a54e67588..80056513ae71 100644
  
  	/* Assign a unique device index and name */
  	rproc->index = ida_simple_get(&rproc_dev_index, 0, 0, GFP_KERNEL);
-@@ -2078,8 +2079,6 @@ struct rproc *rproc_alloc(struct device *dev, const char *name,
+@@ -2046,8 +2047,6 @@ struct rproc *rproc_alloc(struct device *dev, const char *name,
  
  	mutex_init(&rproc->lock);
  

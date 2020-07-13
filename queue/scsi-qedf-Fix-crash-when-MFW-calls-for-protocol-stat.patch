@@ -1,4 +1,4 @@
-From ad40f5256095c68dc17c991eb976261d5ea2daaa Mon Sep 17 00:00:00 2001
+From 9deff9436aa92bded018ab9c8d3fa2ea46fbe064 Mon Sep 17 00:00:00 2001
 From: Chad Dupuis <cdupuis@marvell.com>
 Date: Thu, 16 Apr 2020 01:43:13 -0700
 Subject: [PATCH] scsi: qedf: Fix crash when MFW calls for protocol stats while
@@ -20,12 +20,13 @@ Link: https://lore.kernel.org/r/20200416084314.18851-9-skashyap@marvell.com
 Signed-off-by: Chad Dupuis <cdupuis@marvell.com>
 Signed-off-by: Saurav Kashyap <skashyap@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qedf/qedf.h b/drivers/scsi/qedf/qedf.h
-index f8a98e5e3cb5..e163be8af965 100644
+index 5a021217bfc9..1fe4aa3befd5 100644
 --- a/drivers/scsi/qedf/qedf.h
 +++ b/drivers/scsi/qedf/qedf.h
-@@ -355,6 +355,7 @@ struct qedf_ctx {
+@@ -354,6 +354,7 @@ struct qedf_ctx {
  #define QEDF_GRCDUMP_CAPTURE		4
  #define QEDF_IN_RECOVERY		5
  #define QEDF_DBG_STOP_IO		6
@@ -34,10 +35,10 @@ index f8a98e5e3cb5..e163be8af965 100644
  	int fipvlan_retries;
  	u8 num_queues;
 diff --git a/drivers/scsi/qedf/qedf_main.c b/drivers/scsi/qedf/qedf_main.c
-index 3823cdfec46a..e7ddb5651261 100644
+index 6ef0f741bf89..7b24c21edc37 100644
 --- a/drivers/scsi/qedf/qedf_main.c
 +++ b/drivers/scsi/qedf/qedf_main.c
-@@ -3190,7 +3190,7 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
+@@ -3101,7 +3101,7 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
  {
  	int rc = -EINVAL;
  	struct fc_lport *lport;
@@ -46,7 +47,7 @@ index 3823cdfec46a..e7ddb5651261 100644
  	struct Scsi_Host *host;
  	bool is_vf = false;
  	struct qed_ll2_params params;
-@@ -3220,6 +3220,7 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
+@@ -3131,6 +3131,7 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
  
  		/* Initialize qedf_ctx */
  		qedf = lport_priv(lport);
@@ -54,7 +55,7 @@ index 3823cdfec46a..e7ddb5651261 100644
  		qedf->lport = lport;
  		qedf->ctlr.lp = lport;
  		qedf->pdev = pdev;
-@@ -3244,9 +3245,12 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
+@@ -3154,9 +3155,12 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
  	} else {
  		/* Init pointers during recovery */
  		qedf = pci_get_drvdata(pdev);
@@ -67,7 +68,7 @@ index 3823cdfec46a..e7ddb5651261 100644
  	host = lport->host;
  
  	/* Allocate mempool for qedf_io_work structs */
-@@ -3553,6 +3557,10 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
+@@ -3453,6 +3457,10 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
  	else
  		fc_fabric_login(lport);
  
@@ -78,7 +79,7 @@ index 3823cdfec46a..e7ddb5651261 100644
  	/* All good */
  	return 0;
  
-@@ -3578,6 +3586,11 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
+@@ -3478,6 +3486,11 @@ static int __qedf_probe(struct pci_dev *pdev, int mode)
  err1:
  	scsi_host_put(lport->host);
  err0:
@@ -90,7 +91,7 @@ index 3823cdfec46a..e7ddb5651261 100644
  	return rc;
  }
  
-@@ -3727,11 +3740,25 @@ void qedf_get_protocol_tlv_data(void *dev, void *data)
+@@ -3627,11 +3640,25 @@ void qedf_get_protocol_tlv_data(void *dev, void *data)
  {
  	struct qedf_ctx *qedf = dev;
  	struct qed_mfw_tlv_fcoe *fcoe = data;

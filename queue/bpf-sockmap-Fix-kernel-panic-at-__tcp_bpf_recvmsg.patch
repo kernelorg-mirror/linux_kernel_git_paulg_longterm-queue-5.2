@@ -1,4 +1,4 @@
-From 487082fb7bd2a32b66927d2b22e3a81b072b44f0 Mon Sep 17 00:00:00 2001
+From cc4977b73a82ade7f0f4630e5e23778ddc9c1eb5 Mon Sep 17 00:00:00 2001
 From: dihu <anny.hu@linux.alibaba.com>
 Date: Fri, 5 Jun 2020 16:46:25 +0800
 Subject: [PATCH] bpf/sockmap: Fix kernel panic at __tcp_bpf_recvmsg
@@ -37,12 +37,13 @@ Signed-off-by: Alexei Starovoitov <ast@kernel.org>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
 Acked-by: Jakub Sitnicki <jakub@cloudflare.com>
 Link: https://lore.kernel.org/bpf/20200605084625.9783-1-anny.hu@linux.alibaba.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_bpf.c b/net/ipv4/tcp_bpf.c
-index 629aaa9a1eb9..2b915aafda42 100644
+index 69b025408390..ad9f38202731 100644
 --- a/net/ipv4/tcp_bpf.c
 +++ b/net/ipv4/tcp_bpf.c
-@@ -64,6 +64,9 @@ int __tcp_bpf_recvmsg(struct sock *sk, struct sk_psock *psock,
+@@ -96,6 +96,9 @@ int __tcp_bpf_recvmsg(struct sock *sk, struct sk_psock *psock,
  		} while (i != msg_rx->sg.end);
  
  		if (unlikely(peek)) {

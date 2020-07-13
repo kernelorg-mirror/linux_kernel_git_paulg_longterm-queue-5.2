@@ -1,4 +1,4 @@
-From 1f32ef79897052ef7d3d154610d8d6af95abde83 Mon Sep 17 00:00:00 2001
+From a0117cecef9ea4ff45e4a7db6abe6e1a280c3462 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 12 Jun 2020 23:58:51 +0100
 Subject: [PATCH] afs: afs_write_end() should change i_size under the right
@@ -15,12 +15,13 @@ accessed by that piece of code.
 
 Fixes: 4343d00872e1 ("afs: Get rid of the afs_writeback record")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/write.c b/fs/afs/write.c
-index 9270bb01be67..a55cb73e0449 100644
+index 90a69bfe1508..34b50b2eeb97 100644
 --- a/fs/afs/write.c
 +++ b/fs/afs/write.c
-@@ -194,11 +194,11 @@ int afs_write_end(struct file *file, struct address_space *mapping,
+@@ -195,11 +195,11 @@ int afs_write_end(struct file *file, struct address_space *mapping,
  
  	i_size = i_size_read(&vnode->vfs_inode);
  	if (maybe_i_size > i_size) {

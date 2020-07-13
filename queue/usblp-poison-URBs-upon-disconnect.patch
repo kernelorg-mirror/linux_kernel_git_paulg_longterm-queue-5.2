@@ -1,4 +1,4 @@
-From 296a193b06120aa6ae7cf5c0d7b5e5b55968026e Mon Sep 17 00:00:00 2001
+From d71e4e1b00d3d05e5b6c7092fcc5c564777ba931 Mon Sep 17 00:00:00 2001
 From: Oliver Neukum <oneukum@suse.com>
 Date: Thu, 7 May 2020 10:58:06 +0200
 Subject: [PATCH] usblp: poison URBs upon disconnect
@@ -12,9 +12,10 @@ Signed-off-by: Oliver Neukum <oneukum@suse.com>
 Reported-by: syzbot+be5b5f86a162a6c281e6@syzkaller.appspotmail.com
 Link: https://lore.kernel.org/r/20200507085806.5793-1-oneukum@suse.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/class/usblp.c b/drivers/usb/class/usblp.c
-index 0d8e3f3804a3..084c48c5848f 100644
+index 4a80103675d5..419804c9c974 100644
 --- a/drivers/usb/class/usblp.c
 +++ b/drivers/usb/class/usblp.c
 @@ -468,7 +468,8 @@ static int usblp_release(struct inode *inode, struct file *file)

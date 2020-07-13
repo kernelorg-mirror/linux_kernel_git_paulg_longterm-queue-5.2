@@ -1,4 +1,4 @@
-From c2e929b18cea6cbf71364f22d742d9aad7f4677a Mon Sep 17 00:00:00 2001
+From bb2785e9e030ba9069302373edce05adf8597984 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Thu, 5 Mar 2020 23:48:52 -0500
 Subject: [PATCH] powerpc/64s/pgtable: fix an undefined behaviour
@@ -33,12 +33,13 @@ Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Reviewed-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Link: https://lore.kernel.org/r/20200306044852.3236-1-cai@lca.pw
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/book3s/64/pgtable.h b/arch/powerpc/include/asm/book3s/64/pgtable.h
-index e1f551159f7d..ec17fc343be0 100644
+index daae0757807b..e8b60bc8e7b9 100644
 --- a/arch/powerpc/include/asm/book3s/64/pgtable.h
 +++ b/arch/powerpc/include/asm/book3s/64/pgtable.h
-@@ -1003,10 +1003,25 @@ extern struct page *pgd_page(pgd_t pgd);
+@@ -990,10 +990,25 @@ extern struct page *pgd_page(pgd_t pgd);
  #define pud_page_vaddr(pud)	__va(pud_val(pud) & ~PUD_MASKED_BITS)
  #define pgd_page_vaddr(pgd)	__va(pgd_val(pgd) & ~PGD_MASKED_BITS)
  

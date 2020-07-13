@@ -1,4 +1,4 @@
-From e16b9ed61e078d836a0f24a82080cf29d7539c7e Mon Sep 17 00:00:00 2001
+From 92e55a6a644d50f85297fb8070ad95088fb8ea94 Mon Sep 17 00:00:00 2001
 From: Luo Jiaxing <luojiaxing@huawei.com>
 Date: Fri, 15 May 2020 22:13:42 +0800
 Subject: [PATCH] scsi: hisi_sas: Do not reset phy timer to wait for stray phy
@@ -19,12 +19,13 @@ Link: https://lore.kernel.org/r/1589552025-165012-2-git-send-email-john.garry@hu
 Signed-off-by: Luo Jiaxing <luojiaxing@huawei.com>
 Signed-off-by: John Garry <john.garry@huawei.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/hisi_sas/hisi_sas_main.c b/drivers/scsi/hisi_sas/hisi_sas_main.c
-index 9a6deb21fe4d..11caa4b0d797 100644
+index 4755f8704b1b..d8553c855194 100644
 --- a/drivers/scsi/hisi_sas/hisi_sas_main.c
 +++ b/drivers/scsi/hisi_sas/hisi_sas_main.c
-@@ -898,8 +898,11 @@ void hisi_sas_phy_oob_ready(struct hisi_hba *hisi_hba, int phy_no)
+@@ -936,8 +936,11 @@ void hisi_sas_phy_oob_ready(struct hisi_hba *hisi_hba, int phy_no)
  	struct hisi_sas_phy *phy = &hisi_hba->phy[phy_no];
  	struct device *dev = hisi_hba->dev;
  

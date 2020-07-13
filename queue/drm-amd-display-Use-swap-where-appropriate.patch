@@ -1,4 +1,4 @@
-From 34b86b75dfc90ab3d996c224314ce51772a3b351 Mon Sep 17 00:00:00 2001
+From 6d0a75b6f8636272030f9c5c9fa079a38955fc8a Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Ville=20Syrj=C3=A4l=C3=A4?= <ville.syrjala@linux.intel.com>
 Date: Thu, 10 Oct 2019 16:11:57 +0300
 Subject: [PATCH] drm/amd/display: Use swap() where appropriate
@@ -41,12 +41,13 @@ Cc: amd-gfx@lists.freedesktop.org
 Reviewed-by: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Signed-off-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/dc/bios/bios_parser.c b/drivers/gpu/drm/amd/display/dc/bios/bios_parser.c
-index 221e0f56389f..823843cd2613 100644
+index a4c97d32e751..57c27c3848f3 100644
 --- a/drivers/gpu/drm/amd/display/dc/bios/bios_parser.c
 +++ b/drivers/gpu/drm/amd/display/dc/bios/bios_parser.c
-@@ -2543,7 +2543,6 @@ static enum bp_result construct_integrated_info(
+@@ -2541,7 +2541,6 @@ static enum bp_result construct_integrated_info(
  
  	/* Sort voltage table from low to high*/
  	if (result == BP_RESULT_OK) {
@@ -54,7 +55,7 @@ index 221e0f56389f..823843cd2613 100644
  		uint32_t i;
  		uint32_t j;
  
-@@ -2553,10 +2552,8 @@ static enum bp_result construct_integrated_info(
+@@ -2551,10 +2550,8 @@ static enum bp_result construct_integrated_info(
  						info->disp_clk_voltage[j].max_supported_clk <
  						info->disp_clk_voltage[j-1].max_supported_clk) {
  					/* swap j and j - 1*/
@@ -68,10 +69,10 @@ index 221e0f56389f..823843cd2613 100644
  			}
  		}
 diff --git a/drivers/gpu/drm/amd/display/dc/bios/bios_parser2.c b/drivers/gpu/drm/amd/display/dc/bios/bios_parser2.c
-index dff65c0fe82f..7873abea4112 100644
+index fd5266a58297..2c97c042807b 100644
 --- a/drivers/gpu/drm/amd/display/dc/bios/bios_parser2.c
 +++ b/drivers/gpu/drm/amd/display/dc/bios/bios_parser2.c
-@@ -1613,8 +1613,6 @@ static enum bp_result construct_integrated_info(
+@@ -1605,8 +1605,6 @@ static enum bp_result construct_integrated_info(
  
  	struct atom_common_table_header *header;
  	struct atom_data_revision revision;
@@ -80,7 +81,7 @@ index dff65c0fe82f..7873abea4112 100644
  	uint32_t i;
  	uint32_t j;
  
-@@ -1644,10 +1642,8 @@ static enum bp_result construct_integrated_info(
+@@ -1636,10 +1634,8 @@ static enum bp_result construct_integrated_info(
  				info->disp_clk_voltage[j-1].max_supported_clk
  				) {
  				/* swap j and j - 1*/
@@ -94,10 +95,10 @@ index dff65c0fe82f..7873abea4112 100644
  		}
  	}
 diff --git a/drivers/gpu/drm/amd/display/dc/core/dc.c b/drivers/gpu/drm/amd/display/dc/core/dc.c
-index 824c0d3b2100..41b51f43a64b 100644
+index 2009a4dcb5f3..6efe9215c052 100644
 --- a/drivers/gpu/drm/amd/display/dc/core/dc.c
 +++ b/drivers/gpu/drm/amd/display/dc/core/dc.c
-@@ -939,15 +939,11 @@ static void program_timing_sync(
+@@ -949,15 +949,11 @@ static void program_timing_sync(
  
  		/* set first pipe with plane as master */
  		for (j = 0; j < group_size; j++) {

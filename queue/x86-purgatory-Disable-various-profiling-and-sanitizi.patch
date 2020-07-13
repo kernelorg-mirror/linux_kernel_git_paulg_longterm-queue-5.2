@@ -1,4 +1,4 @@
-From e2ac07c06058ae2d58b45bbf2a2a352771d76fcb Mon Sep 17 00:00:00 2001
+From 31576d4cbd928db8cc4c0cd8c72e2920fcad7261 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Tue, 17 Mar 2020 14:08:40 +0100
 Subject: [PATCH] x86/purgatory: Disable various profiling and sanitizing
@@ -27,12 +27,13 @@ __gcov_exit() when CONFIG_GCOV_KERNEL is enabled.
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Link: https://lkml.kernel.org/r/20200317130841.290418-1-hdegoede@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/purgatory/Makefile b/arch/x86/purgatory/Makefile
-index fb4ee5444379..9733d1cc791d 100644
+index b81b5172cf99..2cfa0caef133 100644
 --- a/arch/x86/purgatory/Makefile
 +++ b/arch/x86/purgatory/Makefile
-@@ -17,7 +17,10 @@ CFLAGS_sha256.o := -D__DISABLE_EXPORTS
+@@ -15,7 +15,10 @@ $(obj)/sha256.o: $(srctree)/lib/sha256.c FORCE
  LDFLAGS_purgatory.ro := -e purgatory_start -r --no-undefined -nostdlib -z nodefaultlib
  targets += purgatory.ro
  
@@ -43,7 +44,7 @@ index fb4ee5444379..9733d1cc791d 100644
  KCOV_INSTRUMENT := n
  
  # These are adjustments to the compiler flags used for objects that
-@@ -25,7 +28,7 @@ KCOV_INSTRUMENT := n
+@@ -23,7 +26,7 @@ KCOV_INSTRUMENT := n
  
  PURGATORY_CFLAGS_REMOVE := -mcmodel=kernel
  PURGATORY_CFLAGS := -mcmodel=large -ffreestanding -fno-zero-initialized-in-bss

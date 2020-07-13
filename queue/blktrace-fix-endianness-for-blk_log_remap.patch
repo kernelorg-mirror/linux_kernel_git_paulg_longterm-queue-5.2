@@ -1,4 +1,4 @@
-From 5aec598c456fe3c1b71a1202cbb42bdc2a643277 Mon Sep 17 00:00:00 2001
+From 7faca4f4ad5dfbe810771851c9651dfd8b264d42 Mon Sep 17 00:00:00 2001
 From: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Date: Thu, 4 Jun 2020 00:13:30 -0700
 Subject: [PATCH] blktrace: fix endianness for blk_log_remap()
@@ -12,12 +12,13 @@ sparse.
 
 Signed-off-by: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index f857b4684beb..5773f0ba7e76 100644
+index b72a5b57da49..49bf5860ad1a 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -1260,17 +1260,6 @@ static __u64 get_pdu_int(const struct trace_entry *ent, bool has_cg)
+@@ -1272,17 +1272,6 @@ static __u64 get_pdu_int(const struct trace_entry *ent, bool has_cg)
  	return be64_to_cpu(*val);
  }
  
@@ -35,7 +36,7 @@ index f857b4684beb..5773f0ba7e76 100644
  typedef void (blk_log_action_t) (struct trace_iterator *iter, const char *act,
  	bool has_cg);
  
-@@ -1410,13 +1399,13 @@ static void blk_log_with_error(struct trace_seq *s,
+@@ -1408,13 +1397,13 @@ static void blk_log_with_error(struct trace_seq *s,
  
  static void blk_log_remap(struct trace_seq *s, const struct trace_entry *ent, bool has_cg)
  {

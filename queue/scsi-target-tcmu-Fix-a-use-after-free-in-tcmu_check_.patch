@@ -1,4 +1,4 @@
-From 9d7464b18892332e35ff37f0b024429a1a9835e6 Mon Sep 17 00:00:00 2001
+From bd33981a842e750121be6461d371da63adc3284d Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Sat, 23 May 2020 13:11:29 +0300
 Subject: [PATCH] scsi: target: tcmu: Fix a use after free in
@@ -15,9 +15,10 @@ Reviewed-by: Mike Christie <mchristi@redhat.com>
 Reviewed-by: David Disseldorp <ddiss@suse.de>
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_user.c b/drivers/target/target_core_user.c
-index 1d030d57c28c..0e281d30d81e 100644
+index 61d2c0f02aa2..e68c20ee140a 100644
 --- a/drivers/target/target_core_user.c
 +++ b/drivers/target/target_core_user.c
 @@ -1292,13 +1292,13 @@ static void tcmu_check_expired_queue_cmd(struct tcmu_cmd *cmd)

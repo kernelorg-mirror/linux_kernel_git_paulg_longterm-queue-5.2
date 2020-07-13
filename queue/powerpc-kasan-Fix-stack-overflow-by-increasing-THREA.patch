@@ -1,4 +1,4 @@
-From edbadaf0671072298e506074128b64e003c5812c Mon Sep 17 00:00:00 2001
+From d2860258bcc61e575b257c1a94b3a76f5d4fd8b8 Mon Sep 17 00:00:00 2001
 From: Christophe Leroy <christophe.leroy@c-s.fr>
 Date: Wed, 8 Apr 2020 15:58:49 +0000
 Subject: [PATCH] powerpc/kasan: Fix stack overflow by increasing THREAD_SHIFT
@@ -16,12 +16,13 @@ Signed-off-by: Christophe Leroy <christophe.leroy@c-s.fr>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=207129
 Link: https://lore.kernel.org/r/2c50f3b1c9bbaa4217c9a98f3044bd2a36c46a4f.1586361277.git.christophe.leroy@c-s.fr
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/Kconfig b/arch/powerpc/Kconfig
-index 8324d98728db..30e2111ca15d 100644
+index ef2d088f86b7..1cbadb60612d 100644
 --- a/arch/powerpc/Kconfig
 +++ b/arch/powerpc/Kconfig
-@@ -772,6 +772,7 @@ config THREAD_SHIFT
+@@ -721,6 +721,7 @@ config THREAD_SHIFT
  	range 13 15
  	default "15" if PPC_256K_PAGES
  	default "14" if PPC64

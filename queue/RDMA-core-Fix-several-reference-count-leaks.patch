@@ -1,4 +1,4 @@
-From 0b8e125e213204508e1b3c4bdfe69713280b7abd Mon Sep 17 00:00:00 2001
+From 76dcba4bda50d5964371ae2c0096d3487e66ec49 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Wed, 27 May 2020 22:02:30 -0500
 Subject: [PATCH] RDMA/core: Fix several reference count leaks.
@@ -15,12 +15,13 @@ Link: https://lore.kernel.org/r/20200528030231.9082-1-wu000273@umn.edu
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Reviewed-by: Jason Gunthorpe <jgg@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/sysfs.c b/drivers/infiniband/core/sysfs.c
-index 087682e6969e..defe9cd4c5ee 100644
+index c78d0c9646ae..2b9991b37bc8 100644
 --- a/drivers/infiniband/core/sysfs.c
 +++ b/drivers/infiniband/core/sysfs.c
-@@ -1058,8 +1058,7 @@ static int add_port(struct ib_core_device *coredev, int port_num)
+@@ -1044,8 +1044,7 @@ static int add_port(struct ib_core_device *coredev, int port_num)
  				   coredev->ports_kobj,
  				   "%d", port_num);
  	if (ret) {
@@ -30,7 +31,7 @@ index 087682e6969e..defe9cd4c5ee 100644
  	}
  
  	p->gid_attr_group = kzalloc(sizeof(*p->gid_attr_group), GFP_KERNEL);
-@@ -1072,8 +1071,7 @@ static int add_port(struct ib_core_device *coredev, int port_num)
+@@ -1058,8 +1057,7 @@ static int add_port(struct ib_core_device *coredev, int port_num)
  	ret = kobject_init_and_add(&p->gid_attr_group->kobj, &gid_attr_type,
  				   &p->kobj, "gid_attrs");
  	if (ret) {
@@ -40,7 +41,7 @@ index 087682e6969e..defe9cd4c5ee 100644
  	}
  
  	if (device->ops.process_mad && is_full_dev) {
-@@ -1404,8 +1402,10 @@ int ib_port_register_module_stat(struct ib_device *device, u8 port_num,
+@@ -1386,8 +1384,10 @@ int ib_port_register_module_stat(struct ib_device *device, u8 port_num,
  
  		ret = kobject_init_and_add(kobj, ktype, &port->kobj, "%s",
  					   name);

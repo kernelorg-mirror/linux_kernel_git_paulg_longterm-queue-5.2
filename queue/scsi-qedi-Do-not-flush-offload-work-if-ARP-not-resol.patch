@@ -1,4 +1,4 @@
-From 927527aea0e2a9c1d336c7d33f77f1911481d008 Mon Sep 17 00:00:00 2001
+From 0f7421dfe15a70b51e8e2660f4c21d89604a8e0a Mon Sep 17 00:00:00 2001
 From: Nilesh Javali <njavali@marvell.com>
 Date: Tue, 7 Apr 2020 23:43:30 -0700
 Subject: [PATCH] scsi: qedi: Do not flush offload work if ARP not resolved
@@ -71,12 +71,13 @@ Reviewed-by: Lee Duncan <lduncan@suse.com>
 Signed-off-by: Nilesh Javali <njavali@marvell.com>
 Signed-off-by: Manish Rangankar <mrangankar@marvell.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qedi/qedi_iscsi.c b/drivers/scsi/qedi/qedi_iscsi.c
-index 26b11515f43e..80c724bf16d7 100644
+index 84a639698343..0f57c8073406 100644
 --- a/drivers/scsi/qedi/qedi_iscsi.c
 +++ b/drivers/scsi/qedi/qedi_iscsi.c
-@@ -1000,7 +1000,8 @@ static void qedi_ep_disconnect(struct iscsi_endpoint *ep)
+@@ -997,7 +997,8 @@ static void qedi_ep_disconnect(struct iscsi_endpoint *ep)
  	if (qedi_ep->state == EP_STATE_OFLDCONN_START)
  		goto ep_exit_recover;
  

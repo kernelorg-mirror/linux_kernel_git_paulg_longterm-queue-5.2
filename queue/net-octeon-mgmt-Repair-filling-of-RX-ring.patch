@@ -1,4 +1,4 @@
-From 0c34bb598c510e070160029f34efeeb217000f8d Mon Sep 17 00:00:00 2001
+From 5e44f747b5d55277f0abe812db9cf7732c2191e7 Mon Sep 17 00:00:00 2001
 From: Alexander Sverdlin <alexander.sverdlin@nokia.com>
 Date: Fri, 29 May 2020 14:17:10 +0200
 Subject: [PATCH] net: octeon: mgmt: Repair filling of RX ring
@@ -19,12 +19,13 @@ Fixes: a999933db9ed ("MIPS: remove mips_swiotlb_ops")
 Cc: stable@vger.kernel.org
 Signed-off-by: Alexander Sverdlin <alexander.sverdlin@nokia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cavium/octeon/octeon_mgmt.c b/drivers/net/ethernet/cavium/octeon/octeon_mgmt.c
-index 9d868403d86c..cbaa1924afbe 100644
+index cdd7e5da4a74..d375e438d805 100644
 --- a/drivers/net/ethernet/cavium/octeon/octeon_mgmt.c
 +++ b/drivers/net/ethernet/cavium/octeon/octeon_mgmt.c
-@@ -234,6 +234,11 @@ static void octeon_mgmt_rx_fill_ring(struct net_device *netdev)
+@@ -235,6 +235,11 @@ static void octeon_mgmt_rx_fill_ring(struct net_device *netdev)
  
  		/* Put it in the ring.  */
  		p->rx_ring[p->rx_next_fill] = re.d64;

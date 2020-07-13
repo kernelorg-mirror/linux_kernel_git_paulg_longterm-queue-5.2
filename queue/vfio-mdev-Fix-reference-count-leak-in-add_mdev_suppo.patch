@@ -1,4 +1,4 @@
-From aa8ba13cae3134b8ef1c1b6879f66372531da738 Mon Sep 17 00:00:00 2001
+From fbf8f79fa5fcbc45318e0b1ba25e02ee32df2bd8 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Wed, 27 May 2020 21:01:09 -0500
 Subject: [PATCH] vfio/mdev: Fix reference count leak in
@@ -17,9 +17,10 @@ Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Reviewed-by: Kirti Wankhede <kwankhede@nvidia.com>
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vfio/mdev/mdev_sysfs.c b/drivers/vfio/mdev/mdev_sysfs.c
-index 8ad14e5c02bf..917fd84c1c6f 100644
+index 7570c7602ab4..f32c582611eb 100644
 --- a/drivers/vfio/mdev/mdev_sysfs.c
 +++ b/drivers/vfio/mdev/mdev_sysfs.c
 @@ -110,7 +110,7 @@ static struct mdev_type *add_mdev_supported_type(struct mdev_parent *parent,

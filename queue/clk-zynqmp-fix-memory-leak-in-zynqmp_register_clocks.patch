@@ -1,4 +1,4 @@
-From 58b0fb86260063f86afecaebf4056c876fff2a19 Mon Sep 17 00:00:00 2001
+From eff2e408e6fd7935562531f7a51cd7314de37eab Mon Sep 17 00:00:00 2001
 From: Quanyang Wang <quanyang.wang@windriver.com>
 Date: Mon, 2 Mar 2020 13:50:43 -0800
 Subject: [PATCH] clk: zynqmp: fix memory leak in zynqmp_register_clocks
@@ -40,9 +40,10 @@ Signed-off-by: Tejas Patel <tejas.patel@xilinx.com>
 Signed-off-by: Jolly Shah <jolly.shah@xilinx.com>
 Link: https://lkml.kernel.org/r/1583185843-20707-5-git-send-email-jolly.shah@xilinx.com
 Signed-off-by: Stephen Boyd <sboyd@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/zynqmp/clkc.c b/drivers/clk/zynqmp/clkc.c
-index 3e83c51d65a6..e8b2cf205377 100644
+index a11f93ecbf34..6f057ab9df03 100644
 --- a/drivers/clk/zynqmp/clkc.c
 +++ b/drivers/clk/zynqmp/clkc.c
 @@ -558,7 +558,7 @@ static struct clk_hw *zynqmp_register_clk_topology(int clk_id, char *clk_name,

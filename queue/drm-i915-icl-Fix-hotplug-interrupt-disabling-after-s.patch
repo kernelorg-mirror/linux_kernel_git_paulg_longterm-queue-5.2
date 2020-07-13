@@ -1,4 +1,4 @@
-From a3005c2edf7e8c3478880db1ca84028a2b6819bb Mon Sep 17 00:00:00 2001
+From d658062b9848555e6d0508eee16cd579d927daab Mon Sep 17 00:00:00 2001
 From: Imre Deak <imre.deak@intel.com>
 Date: Fri, 12 Jun 2020 15:17:31 +0300
 Subject: [PATCH] drm/i915/icl+: Fix hotplug interrupt disabling after storm
@@ -22,12 +22,13 @@ Reviewed-by: Ville Syrjälä <ville.syrjala@linux.intel.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200612121731.19596-1-imre.deak@intel.com
 (cherry picked from commit 587a87b9d7e94927edcdea018565bc1939381eb1)
 Signed-off-by: Joonas Lahtinen <joonas.lahtinen@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/i915_irq.c b/drivers/gpu/drm/i915/i915_irq.c
-index 4dc601dffc08..284cf078135a 100644
+index b92cfd69134b..e5ca3c11c202 100644
 --- a/drivers/gpu/drm/i915/i915_irq.c
 +++ b/drivers/gpu/drm/i915/i915_irq.c
-@@ -3125,6 +3125,7 @@ static void gen11_hpd_irq_setup(struct drm_i915_private *dev_priv)
+@@ -3749,6 +3749,7 @@ static void gen11_hpd_irq_setup(struct drm_i915_private *dev_priv)
  
  	val = I915_READ(GEN11_DE_HPD_IMR);
  	val &= ~hotplug_irqs;

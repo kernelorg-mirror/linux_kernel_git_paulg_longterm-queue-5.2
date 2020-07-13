@@ -1,4 +1,4 @@
-From 3be60b564de49875e47974c37fabced893cd0931 Mon Sep 17 00:00:00 2001
+From b8b1f85ee632b1c0243162069d7b28f6fd87dc74 Mon Sep 17 00:00:00 2001
 From: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Date: Mon, 25 May 2020 13:41:25 -0700
 Subject: [PATCH] scsi: ufs-qcom: Fix scheduling while atomic issue
@@ -23,12 +23,13 @@ Reviewed-by: Bean Huo <beanhuo@micron.com>
 Reviewed-by: Avri Altman <avri.altman@wdc.com>
 Signed-off-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ufs/ufs-qcom.c b/drivers/scsi/ufs/ufs-qcom.c
-index 00ce8d6cbb36..2e6ddb5cdfc2 100644
+index 63413173b80e..6aa8d2fb16a9 100644
 --- a/drivers/scsi/ufs/ufs-qcom.c
 +++ b/drivers/scsi/ufs/ufs-qcom.c
-@@ -1658,11 +1658,11 @@ static void ufs_qcom_dump_dbg_regs(struct ufs_hba *hba)
+@@ -1531,11 +1531,11 @@ static void ufs_qcom_dump_dbg_regs(struct ufs_hba *hba)
  
  	/* sleep a bit intermittently as we are dumping too much data */
  	ufs_qcom_print_hw_debug_reg_all(hba, NULL, ufs_qcom_dump_regs_wrapper);

@@ -1,4 +1,4 @@
-From 1cb3b0095c3d0bb96912bfbbce4fc006d41f367c Mon Sep 17 00:00:00 2001
+From bebbb146c05e41ecea54ccd219cc1ffeae68e8c0 Mon Sep 17 00:00:00 2001
 From: Qais Yousef <qais.yousef@arm.com>
 Date: Mon, 18 May 2020 16:49:29 +0100
 Subject: [PATCH] usb/ohci-platform: Fix a warning when hibernating
@@ -74,12 +74,13 @@ CC: linux-usb@vger.kernel.org
 CC: linux-kernel@vger.kernel.org
 Link: https://lore.kernel.org/r/20200518154931.6144-1-qais.yousef@arm.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/ohci-platform.c b/drivers/usb/host/ohci-platform.c
-index 7addfc2cbadc..4a8456f12a73 100644
+index 65a1c3fdc88c..f40112c5920d 100644
 --- a/drivers/usb/host/ohci-platform.c
 +++ b/drivers/usb/host/ohci-platform.c
-@@ -299,6 +299,11 @@ static int ohci_platform_resume(struct device *dev)
+@@ -301,6 +301,11 @@ static int ohci_platform_resume(struct device *dev)
  	}
  
  	ohci_resume(hcd, false);

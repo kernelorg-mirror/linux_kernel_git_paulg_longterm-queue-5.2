@@ -1,4 +1,4 @@
-From 8c935deacebb8fac8f41378701eb79d12f3c2e2d Mon Sep 17 00:00:00 2001
+From ecd71234a9b73690c9b1db0327b2656bc70d5d35 Mon Sep 17 00:00:00 2001
 From: Fabrice Gasnier <fabrice.gasnier@st.com>
 Date: Thu, 23 Apr 2020 13:55:53 +0200
 Subject: [PATCH] usb: dwc2: gadget: move gadget resume after the core is in L0
@@ -20,12 +20,13 @@ Fixes: f81f46e1f530 ("usb: dwc2: implement hibernation during bus suspend/resume
 Acked-by: Minas Harutyunyan <hminas@synopsys.com>
 Signed-off-by: Fabrice Gasnier <fabrice.gasnier@st.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc2/core_intr.c b/drivers/usb/dwc2/core_intr.c
-index 876ff31261d5..55f1d14fc414 100644
+index 6af6add3d4c0..6272b4ae4740 100644
 --- a/drivers/usb/dwc2/core_intr.c
 +++ b/drivers/usb/dwc2/core_intr.c
-@@ -416,10 +416,13 @@ static void dwc2_handle_wakeup_detected_intr(struct dwc2_hsotg *hsotg)
+@@ -421,10 +421,13 @@ static void dwc2_handle_wakeup_detected_intr(struct dwc2_hsotg *hsotg)
  			if (ret && (ret != -ENOTSUPP))
  				dev_err(hsotg->dev, "exit power_down failed\n");
  

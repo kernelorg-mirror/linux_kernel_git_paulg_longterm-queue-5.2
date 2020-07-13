@@ -1,4 +1,4 @@
-From f0bd62b64016508938df9babe47f65c2c727d25c Mon Sep 17 00:00:00 2001
+From f1a0cd81f983d5ec85062335717a29152ad60b4b Mon Sep 17 00:00:00 2001
 From: Alexander Tsoy <alexander@tsoy.me>
 Date: Fri, 24 Apr 2020 05:24:48 +0300
 Subject: [PATCH] ALSA: usb-audio: Improve frames size computation
@@ -25,9 +25,10 @@ new method is enabled for synchronous and adaptive playback endpoints.
 Signed-off-by: Alexander Tsoy <alexander@tsoy.me>
 Link: https://lore.kernel.org/r/20200424022449.14972-1-alexander@tsoy.me
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.h b/sound/usb/card.h
-index 395403a2d33f..820e564656ed 100644
+index f39f23e3525d..d6219fba9699 100644
 --- a/sound/usb/card.h
 +++ b/sound/usb/card.h
 @@ -84,6 +84,10 @@ struct snd_usb_endpoint {
@@ -42,7 +43,7 @@ index 395403a2d33f..820e564656ed 100644
  	unsigned int freqm;		/* momentary sampling rate in fs/fps in Q16.16 format */
  	int	   freqshift;		/* how much to shift the feedback value to get Q16.16 */
 diff --git a/sound/usb/endpoint.c b/sound/usb/endpoint.c
-index 4a9a2f6ef5a4..d8dc7cb56d43 100644
+index 3a817918ebfe..125d3f2c9ed1 100644
 --- a/sound/usb/endpoint.c
 +++ b/sound/usb/endpoint.c
 @@ -124,12 +124,12 @@ int snd_usb_endpoint_implicit_feedback_sink(struct snd_usb_endpoint *ep)
@@ -100,7 +101,7 @@ index 4a9a2f6ef5a4..d8dc7cb56d43 100644
  		else
  			counts = snd_usb_endpoint_next_packet_size(ep);
  
-@@ -874,10 +899,17 @@ int snd_usb_endpoint_set_params(struct snd_usb_endpoint *ep,
+@@ -1061,10 +1086,17 @@ int snd_usb_endpoint_set_params(struct snd_usb_endpoint *ep,
  	ep->maxpacksize = fmt->maxpacksize;
  	ep->fill_max = !!(fmt->attributes & UAC_EP_CS_ATTR_FILL_MAX);
  
@@ -120,7 +121,7 @@ index 4a9a2f6ef5a4..d8dc7cb56d43 100644
  
  	/* calculate the frequency in 16.16 format */
  	ep->freqm = ep->freqn;
-@@ -936,6 +968,7 @@ int snd_usb_endpoint_start(struct snd_usb_endpoint *ep)
+@@ -1123,6 +1155,7 @@ int snd_usb_endpoint_start(struct snd_usb_endpoint *ep)
  	ep->active_mask = 0;
  	ep->unlink_mask = 0;
  	ep->phase = 0;
@@ -141,10 +142,10 @@ index 63a39d4fa8d8..d23fa0a8c11b 100644
  
  void snd_usb_handle_sync_urb(struct snd_usb_endpoint *ep,
 diff --git a/sound/usb/pcm.c b/sound/usb/pcm.c
-index a4e4064f9aee..b50965ab3b3a 100644
+index a07155faaac6..43eb4ecdec72 100644
 --- a/sound/usb/pcm.c
 +++ b/sound/usb/pcm.c
-@@ -1579,6 +1579,8 @@ static void prepare_playback_urb(struct snd_usb_substream *subs,
+@@ -1580,6 +1580,8 @@ static void prepare_playback_urb(struct snd_usb_substream *subs,
  	for (i = 0; i < ctx->packets; i++) {
  		if (ctx->packet_size[i])
  			counts = ctx->packet_size[i];

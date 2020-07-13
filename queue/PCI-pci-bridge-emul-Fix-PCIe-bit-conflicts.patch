@@ -1,4 +1,4 @@
-From c88d19181771bd189147681ef38fc1533ebeff4c Mon Sep 17 00:00:00 2001
+From 586d07d9aaae8554ec3b073727a2ad2e605adaad Mon Sep 17 00:00:00 2001
 From: Jon Derrick <jonathan.derrick@intel.com>
 Date: Mon, 11 May 2020 12:21:14 -0400
 Subject: [PATCH] PCI: pci-bridge-emul: Fix PCIe bit conflicts
@@ -19,12 +19,13 @@ Link: https://lore.kernel.org/r/20200511162117.6674-2-jonathan.derrick@intel.com
 Signed-off-by: Jon Derrick <jonathan.derrick@intel.com>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Rob Herring <robh@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci-bridge-emul.c b/drivers/pci/pci-bridge-emul.c
-index 4f4f54bc732e..faa414655f33 100644
+index 702966e4fcaa..84f1865b1ab6 100644
 --- a/drivers/pci/pci-bridge-emul.c
 +++ b/drivers/pci/pci-bridge-emul.c
-@@ -185,8 +185,8 @@ static const struct pci_bridge_reg_behavior pcie_cap_regs_behavior[] = {
+@@ -195,8 +195,8 @@ static const struct pci_bridge_reg_behavior pcie_cap_regs_behavior[] = {
  		 * RO, the rest is reserved
  		 */
  		.w1c = GENMASK(19, 16),
@@ -35,7 +36,7 @@ index 4f4f54bc732e..faa414655f33 100644
  	},
  
  	[PCI_EXP_LNKCAP / 4] = {
-@@ -226,7 +226,7 @@ static const struct pci_bridge_reg_behavior pcie_cap_regs_behavior[] = {
+@@ -236,7 +236,7 @@ static const struct pci_bridge_reg_behavior pcie_cap_regs_behavior[] = {
  			PCI_EXP_SLTSTA_CC | PCI_EXP_SLTSTA_DLLSC) << 16,
  		.ro = (PCI_EXP_SLTSTA_MRLSS | PCI_EXP_SLTSTA_PDS |
  		       PCI_EXP_SLTSTA_EIS) << 16,

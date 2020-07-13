@@ -1,4 +1,4 @@
-From cf26deff9036cd3270af562dbec545239e5c7f07 Mon Sep 17 00:00:00 2001
+From 46da4a1ae13d1dbda0d36e3e278e8d42c1098c7d Mon Sep 17 00:00:00 2001
 From: Yishai Hadas <yishaih@mellanox.com>
 Date: Mon, 6 Apr 2020 20:35:40 +0300
 Subject: [PATCH] RDMA/mlx5: Fix udata response upon SRQ creation
@@ -13,9 +13,10 @@ Link: https://lore.kernel.org/r/20200406173540.1466477-1-leon@kernel.org
 Signed-off-by: Yishai Hadas <yishaih@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/srq.c b/drivers/infiniband/hw/mlx5/srq.c
-index b1a8a9175040..6d1ff13d2283 100644
+index 4e7fde86c96b..c29c1f7da4a1 100644
 --- a/drivers/infiniband/hw/mlx5/srq.c
 +++ b/drivers/infiniband/hw/mlx5/srq.c
 @@ -310,12 +310,18 @@ int mlx5_ib_create_srq(struct ib_srq *ib_srq,

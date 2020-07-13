@@ -1,4 +1,4 @@
-From de308d1815c9e8fe602a958c5c76142ff6501d75 Mon Sep 17 00:00:00 2001
+From 5bd8a3ba2e29e071246a115c0cd012af309fa873 Mon Sep 17 00:00:00 2001
 From: Borislav Petkov <bp@suse.de>
 Date: Mon, 25 May 2020 12:38:39 +0200
 Subject: [PATCH] x86/apic: Make TSC deadline timer detection message visible
@@ -22,12 +22,13 @@ dmesg.
 
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Link: https://lkml.kernel.org/r/20200525104218.27018-1-bp@alien8.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/apic/apic.c b/arch/x86/kernel/apic/apic.c
-index e53dda210cd7..21d2f1de1057 100644
+index 46a57fae033b..8dadfd73c5ad 100644
 --- a/arch/x86/kernel/apic/apic.c
 +++ b/arch/x86/kernel/apic/apic.c
-@@ -2093,7 +2093,7 @@ void __init init_apic_mappings(void)
+@@ -2038,7 +2038,7 @@ void __init init_apic_mappings(void)
  	unsigned int new_apicid;
  
  	if (apic_validate_deadline_timer())

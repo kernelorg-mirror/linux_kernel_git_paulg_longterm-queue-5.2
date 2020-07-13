@@ -1,4 +1,4 @@
-From 13fcc6356a94558a0a4857dc00cd26b3834a1b3e Mon Sep 17 00:00:00 2001
+From dc23dbf57c7b88fc7fd8193ca3bf6caff070e56e Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 16 Apr 2020 14:20:32 +0100
 Subject: [PATCH] afs: Always include dir in bulk status fetch from
@@ -21,12 +21,13 @@ which the lookup is being done.
 Reported-by: Dave Botsch <botsch@cnf.cornell.edu>
 Suggested-by: Jeffrey Altman <jaltman@auristor.com>
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/dir.c b/fs/afs/dir.c
-index d1e1caa23c8b..3c486340b220 100644
+index 02052f5269ae..429698d0a596 100644
 --- a/fs/afs/dir.c
 +++ b/fs/afs/dir.c
-@@ -658,7 +658,8 @@ static struct inode *afs_do_lookup(struct inode *dir, struct dentry *dentry,
+@@ -659,7 +659,8 @@ static struct inode *afs_do_lookup(struct inode *dir, struct dentry *dentry,
  
  	cookie->ctx.actor = afs_lookup_filldir;
  	cookie->name = dentry->d_name;
@@ -36,7 +37,7 @@ index d1e1caa23c8b..3c486340b220 100644
  
  	read_seqlock_excl(&dvnode->cb_lock);
  	dcbi = rcu_dereference_protected(dvnode->cb_interest,
-@@ -709,7 +710,11 @@ static struct inode *afs_do_lookup(struct inode *dir, struct dentry *dentry,
+@@ -710,7 +711,11 @@ static struct inode *afs_do_lookup(struct inode *dir, struct dentry *dentry,
  	if (!cookie->inodes)
  		goto out_s;
  

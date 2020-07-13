@@ -1,4 +1,4 @@
-From 803e45550b11c8e43d89812356fe6f105adebdf9 Mon Sep 17 00:00:00 2001
+From 238bb9ec4baa554971d5157c8b72d8b240ecc33e Mon Sep 17 00:00:00 2001
 From: Viacheslav Dubeyko <v.dubeiko@yadro.com>
 Date: Wed, 22 Apr 2020 13:55:52 +0300
 Subject: [PATCH] scsi: qla2xxx: Fix issue with adapter's stopping state
@@ -59,12 +59,13 @@ Reviewed-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Reviewed-by: Himanshu Madhani <himanshu.madhani@oracle.com>
 Signed-off-by: Viacheslav Dubeyko <v.dubeiko@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/tcm_qla2xxx.c b/drivers/scsi/qla2xxx/tcm_qla2xxx.c
-index 1f0a185b2a95..bf00ae16b487 100644
+index 91b65fc17f19..8fb8fb8a48ad 100644
 --- a/drivers/scsi/qla2xxx/tcm_qla2xxx.c
 +++ b/drivers/scsi/qla2xxx/tcm_qla2xxx.c
-@@ -949,6 +949,7 @@ static ssize_t tcm_qla2xxx_tpg_enable_store(struct config_item *item,
+@@ -922,6 +922,7 @@ static ssize_t tcm_qla2xxx_tpg_enable_store(struct config_item *item,
  
  		atomic_set(&tpg->lport_tpg_enabled, 0);
  		qlt_stop_phase1(vha->vha_tgt.qla_tgt);
@@ -72,7 +73,7 @@ index 1f0a185b2a95..bf00ae16b487 100644
  	}
  
  	return count;
-@@ -1111,6 +1112,7 @@ static ssize_t tcm_qla2xxx_npiv_tpg_enable_store(struct config_item *item,
+@@ -1084,6 +1085,7 @@ static ssize_t tcm_qla2xxx_npiv_tpg_enable_store(struct config_item *item,
  
  		atomic_set(&tpg->lport_tpg_enabled, 0);
  		qlt_stop_phase1(vha->vha_tgt.qla_tgt);

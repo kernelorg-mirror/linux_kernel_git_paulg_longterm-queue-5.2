@@ -1,4 +1,4 @@
-From eadf79286a4badebc95af7061530bdb50a7e6f38 Mon Sep 17 00:00:00 2001
+From 7613b91a9ddecb8deeef257ffa0e1a8b9e826ad1 Mon Sep 17 00:00:00 2001
 From: Jordan Crouse <jcrouse@codeaurora.org>
 Date: Fri, 1 May 2020 13:43:26 -0600
 Subject: [PATCH] drm/msm: Check for powered down HW in the devfreq callbacks
@@ -27,12 +27,13 @@ Cc: stable@vger.kernel.org
 Reviewed-by: Eric Anholt <eric@anholt.net>
 Signed-off-by: Jordan Crouse <jcrouse@codeaurora.org>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/adreno/a5xx_gpu.c b/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
-index 724024a2243a..662d02289533 100644
+index f1f9c32cf86a..1471676b8b84 100644
 --- a/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
 +++ b/drivers/gpu/drm/msm/adreno/a5xx_gpu.c
-@@ -1404,6 +1404,10 @@ static unsigned long a5xx_gpu_busy(struct msm_gpu *gpu)
+@@ -1319,6 +1319,10 @@ static unsigned long a5xx_gpu_busy(struct msm_gpu *gpu)
  {
  	u64 busy_cycles, busy_time;
  
@@ -43,7 +44,7 @@ index 724024a2243a..662d02289533 100644
  	busy_cycles = gpu_read64(gpu, REG_A5XX_RBBM_PERFCTR_RBBM_0_LO,
  			REG_A5XX_RBBM_PERFCTR_RBBM_0_HI);
  
-@@ -1412,6 +1416,8 @@ static unsigned long a5xx_gpu_busy(struct msm_gpu *gpu)
+@@ -1327,6 +1331,8 @@ static unsigned long a5xx_gpu_busy(struct msm_gpu *gpu)
  
  	gpu->devfreq.busy_cycles = busy_cycles;
  
@@ -53,10 +54,10 @@ index 724024a2243a..662d02289533 100644
  		return ~0LU;
  
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index 40cb4535d554..b4aa93710409 100644
+index 6910d0468e3c..8026e4035e17 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -108,6 +108,13 @@ static void __a6xx_gmu_set_freq(struct a6xx_gmu *gmu, int index)
+@@ -107,6 +107,13 @@ static void __a6xx_gmu_set_freq(struct a6xx_gmu *gmu, int index)
  	struct msm_gpu *gpu = &adreno_gpu->base;
  	int ret;
  
@@ -70,7 +71,7 @@ index 40cb4535d554..b4aa93710409 100644
  	gmu_write(gmu, REG_A6XX_GMU_DCVS_ACK_OPTION, 0);
  
  	gmu_write(gmu, REG_A6XX_GMU_DCVS_PERF_SETTING,
-@@ -134,6 +141,7 @@ static void __a6xx_gmu_set_freq(struct a6xx_gmu *gmu, int index)
+@@ -133,6 +140,7 @@ static void __a6xx_gmu_set_freq(struct a6xx_gmu *gmu, int index)
  	 * for now leave it at max so that the performance is nominal.
  	 */
  	icc_set_bw(gpu->icc_path, 0, MBps_to_icc(7216));
@@ -79,10 +80,10 @@ index 40cb4535d554..b4aa93710409 100644
  
  void a6xx_gmu_set_freq(struct msm_gpu *gpu, unsigned long freq)
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
-index 68af24150de5..2c09d2c21773 100644
+index 194a38d64066..b17b09f7abbc 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
-@@ -810,6 +810,11 @@ static unsigned long a6xx_gpu_busy(struct msm_gpu *gpu)
+@@ -788,6 +788,11 @@ static unsigned long a6xx_gpu_busy(struct msm_gpu *gpu)
  	struct a6xx_gpu *a6xx_gpu = to_a6xx_gpu(adreno_gpu);
  	u64 busy_cycles, busy_time;
  
@@ -94,7 +95,7 @@ index 68af24150de5..2c09d2c21773 100644
  	busy_cycles = gmu_read64(&a6xx_gpu->gmu,
  			REG_A6XX_GMU_CX_GMU_POWER_COUNTER_XOCLK_0_L,
  			REG_A6XX_GMU_CX_GMU_POWER_COUNTER_XOCLK_0_H);
-@@ -819,6 +824,8 @@ static unsigned long a6xx_gpu_busy(struct msm_gpu *gpu)
+@@ -797,6 +802,8 @@ static unsigned long a6xx_gpu_busy(struct msm_gpu *gpu)
  
  	gpu->devfreq.busy_cycles = busy_cycles;
  

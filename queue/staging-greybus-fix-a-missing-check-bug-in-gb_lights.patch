@@ -1,4 +1,4 @@
-From 9bb086e5ba9495ac150fbbcc5c8c2bccc06261dd Mon Sep 17 00:00:00 2001
+From eea287b2c4a34ce4eaf2ebe2d5615f77c9e3cfb8 Mon Sep 17 00:00:00 2001
 From: Chen Zhou <chenzhou10@huawei.com>
 Date: Wed, 1 Apr 2020 11:00:17 +0800
 Subject: [PATCH] staging: greybus: fix a missing-check bug in
@@ -13,12 +13,13 @@ Signed-off-by: Chen Zhou <chenzhou10@huawei.com>
 Acked-by: Rui Miguel Silva <rmfrfs@gmail.com>
 Link: https://lore.kernel.org/r/20200401030017.100274-1-chenzhou10@huawei.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/greybus/light.c b/drivers/staging/greybus/light.c
-index d6ba25f21d80..d2672b65c3f4 100644
+index 010ae1e9c7fb..3bd6e0f05bf0 100644
 --- a/drivers/staging/greybus/light.c
 +++ b/drivers/staging/greybus/light.c
-@@ -1026,7 +1026,8 @@ static int gb_lights_light_config(struct gb_lights *glights, u8 id)
+@@ -1028,7 +1028,8 @@ static int gb_lights_light_config(struct gb_lights *glights, u8 id)
  
  	light->channels_count = conf.channel_count;
  	light->name = kstrndup(conf.name, NAMES_MAX, GFP_KERNEL);

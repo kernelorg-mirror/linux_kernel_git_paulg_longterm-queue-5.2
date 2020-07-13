@@ -1,4 +1,4 @@
-From a0948ddba65f4f6d3cfb5e2b84685485d0452966 Mon Sep 17 00:00:00 2001
+From 0d3da357458565c9fb8fb954b43373860a7fde7e Mon Sep 17 00:00:00 2001
 From: Stefan Riedmueller <s.riedmueller@phytec.de>
 Date: Fri, 3 Apr 2020 15:07:28 +0200
 Subject: [PATCH] watchdog: da9062: No need to ping manually before setting
@@ -22,12 +22,13 @@ Reviewed-by: Adam Thomson <Adam.Thomson.Opensource@diasemi.com>
 Link: https://lore.kernel.org/r/20200403130728.39260-3-s.riedmueller@phytec.de
 Signed-off-by: Guenter Roeck <linux@roeck-us.net>
 Signed-off-by: Wim Van Sebroeck <wim@linux-watchdog.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/watchdog/da9062_wdt.c b/drivers/watchdog/da9062_wdt.c
-index 10b37dd65bed..706fb09c2f24 100644
+index 649400580867..7929797edcdb 100644
 --- a/drivers/watchdog/da9062_wdt.c
 +++ b/drivers/watchdog/da9062_wdt.c
-@@ -67,11 +67,6 @@ static int da9062_wdt_update_timeout_register(struct da9062_watchdog *wdt,
+@@ -55,11 +55,6 @@ static int da9062_wdt_update_timeout_register(struct da9062_watchdog *wdt,
  					      unsigned int regval)
  {
  	struct da9062 *chip = wdt->hw;

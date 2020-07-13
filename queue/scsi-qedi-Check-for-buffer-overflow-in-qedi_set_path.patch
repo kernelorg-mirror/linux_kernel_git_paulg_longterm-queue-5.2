@@ -1,4 +1,4 @@
-From 4a4c0cfb4be74e216dd4446b254594707455bfc6 Mon Sep 17 00:00:00 2001
+From daaf9804ca176ca7c89fcdefd0037ae70065595b Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 28 Apr 2020 16:19:39 +0300
 Subject: [PATCH] scsi: qedi: Check for buffer overflow in qedi_set_path()
@@ -18,12 +18,13 @@ Fixes: ace7f46ba5fd ("scsi: qedi: Add QLogic FastLinQ offload iSCSI driver frame
 Acked-by: Manish Rangankar <mrangankar@marvell.com>
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qedi/qedi_iscsi.c b/drivers/scsi/qedi/qedi_iscsi.c
-index b867a143d263..425e665ec08b 100644
+index 8829880a54c3..84a639698343 100644
 --- a/drivers/scsi/qedi/qedi_iscsi.c
 +++ b/drivers/scsi/qedi/qedi_iscsi.c
-@@ -1221,6 +1221,10 @@ static int qedi_set_path(struct Scsi_Host *shost, struct iscsi_path *path_data)
+@@ -1214,6 +1214,10 @@ static int qedi_set_path(struct Scsi_Host *shost, struct iscsi_path *path_data)
  	}
  
  	iscsi_cid = (u32)path_data->handle;

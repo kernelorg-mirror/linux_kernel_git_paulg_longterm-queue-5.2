@@ -1,4 +1,4 @@
-From eafa80041645cd7604c4357b1a0cd4a3c81f2227 Mon Sep 17 00:00:00 2001
+From 326316c93475ccfe1859b54b8c1ffa1fae42944d Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 21 May 2020 16:13:00 +0100
 Subject: [PATCH] usb: gadget: lpc32xx_udc: don't dereference ep pointer before
@@ -16,12 +16,13 @@ Addresses-Coverity: ("Dereference before null check")
 Fixes: 24a28e428351 ("USB: gadget driver for LPC32xx")
 Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/lpc32xx_udc.c b/drivers/usb/gadget/udc/lpc32xx_udc.c
-index cb997b82c008..465d0b7c6522 100644
+index 36b7dd7bebf6..69f5b32ead28 100644
 --- a/drivers/usb/gadget/udc/lpc32xx_udc.c
 +++ b/drivers/usb/gadget/udc/lpc32xx_udc.c
-@@ -1614,17 +1614,17 @@ static int lpc32xx_ep_enable(struct usb_ep *_ep,
+@@ -1617,17 +1617,17 @@ static int lpc32xx_ep_enable(struct usb_ep *_ep,
  			     const struct usb_endpoint_descriptor *desc)
  {
  	struct lpc32xx_ep *ep = container_of(_ep, struct lpc32xx_ep, ep);
@@ -43,7 +44,7 @@ index cb997b82c008..465d0b7c6522 100644
  	maxpacket = usb_endpoint_maxp(desc);
  	if ((maxpacket == 0) || (maxpacket > ep->maxpacket)) {
  		dev_dbg(udc->dev, "bad ep descriptor's packet size\n");
-@@ -1872,7 +1872,7 @@ static int lpc32xx_ep_dequeue(struct usb_ep *_ep, struct usb_request *_req)
+@@ -1875,7 +1875,7 @@ static int lpc32xx_ep_dequeue(struct usb_ep *_ep, struct usb_request *_req)
  static int lpc32xx_ep_set_halt(struct usb_ep *_ep, int value)
  {
  	struct lpc32xx_ep *ep = container_of(_ep, struct lpc32xx_ep, ep);
@@ -52,7 +53,7 @@ index cb997b82c008..465d0b7c6522 100644
  	unsigned long flags;
  
  	if ((!ep) || (ep->hwep_num <= 1))
-@@ -1882,6 +1882,7 @@ static int lpc32xx_ep_set_halt(struct usb_ep *_ep, int value)
+@@ -1885,6 +1885,7 @@ static int lpc32xx_ep_set_halt(struct usb_ep *_ep, int value)
  	if (ep->is_in)
  		return -EAGAIN;
  

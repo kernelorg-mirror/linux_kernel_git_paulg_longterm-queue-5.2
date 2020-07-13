@@ -1,4 +1,4 @@
-From a4abc6b12eb1f7a533c2e7484cfa555454ff0977 Mon Sep 17 00:00:00 2001
+From ef93d1234d695ddac0fbc910a421ed4e2575bbd8 Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Mon, 25 May 2020 22:15:41 +0800
 Subject: [PATCH] nfsd: Fix svc_xprt refcnt leak when setup callback client
@@ -20,12 +20,13 @@ failed.
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/nfs4callback.c b/fs/nfsd/nfs4callback.c
-index 966ca75418c8..7fbe9840a03e 100644
+index 2ff7f5cf99b7..5703e7898369 100644
 --- a/fs/nfsd/nfs4callback.c
 +++ b/fs/nfsd/nfs4callback.c
-@@ -1306,6 +1306,8 @@ static void nfsd4_process_cb_update(struct nfsd4_callback *cb)
+@@ -1235,6 +1235,8 @@ static void nfsd4_process_cb_update(struct nfsd4_callback *cb)
  	err = setup_callback_client(clp, &conn, ses);
  	if (err) {
  		nfsd4_mark_cb_down(clp, err);

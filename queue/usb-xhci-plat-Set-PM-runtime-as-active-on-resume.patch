@@ -1,4 +1,4 @@
-From 79112cc3c29f4a8c73a21428fbcbcb0afb005e3e Mon Sep 17 00:00:00 2001
+From fa8fbc3a7c6701ff4b44aa9df1f5ec5336b1d6fc Mon Sep 17 00:00:00 2001
 From: Qais Yousef <qais.yousef@arm.com>
 Date: Mon, 18 May 2020 16:49:30 +0100
 Subject: [PATCH] usb/xhci-plat: Set PM runtime as active on resume
@@ -23,12 +23,13 @@ CC: linux-usb@vger.kernel.org
 CC: linux-kernel@vger.kernel.org
 Link: https://lore.kernel.org/r/20200518154931.6144-2-qais.yousef@arm.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-plat.c b/drivers/usb/host/xhci-plat.c
-index 38ac6efb2cc2..f6b4089bfc4a 100644
+index 19c5eee20eb4..64fb384695d0 100644
 --- a/drivers/usb/host/xhci-plat.c
 +++ b/drivers/usb/host/xhci-plat.c
-@@ -419,7 +419,15 @@ static int __maybe_unused xhci_plat_resume(struct device *dev)
+@@ -415,7 +415,15 @@ static int __maybe_unused xhci_plat_resume(struct device *dev)
  	if (ret)
  		return ret;
  

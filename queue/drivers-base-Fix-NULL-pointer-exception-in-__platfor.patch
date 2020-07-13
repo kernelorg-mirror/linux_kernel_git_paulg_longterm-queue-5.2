@@ -1,4 +1,4 @@
-From 388bcc6ecc609fca1b4920de7dc3806c98ec535e Mon Sep 17 00:00:00 2001
+From 36eb15391228475b32111de42428928ef6e19744 Mon Sep 17 00:00:00 2001
 From: Kuppuswamy Sathyanarayanan <sathyanarayanan.kuppuswamy@linux.intel.com>
 Date: Wed, 8 Apr 2020 14:40:03 -0700
 Subject: [PATCH] drivers: base: Fix NULL pointer exception in
@@ -60,12 +60,13 @@ which should never happen.  If it does, the driver needs to be fixed.
 Signed-off-by: Kuppuswamy Sathyanarayanan <sathyanarayanan.kuppuswamy@linux.intel.com>
 Link: https://lore.kernel.org/r/20200408214003.3356-1-sathyanarayanan.kuppuswamy@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/platform.c b/drivers/base/platform.c
-index 2e454c18b3a9..2c1812d75762 100644
+index 2c496b831e05..639c427258a5 100644
 --- a/drivers/base/platform.c
 +++ b/drivers/base/platform.c
-@@ -849,6 +849,8 @@ int __init_or_module __platform_driver_probe(struct platform_driver *drv,
+@@ -821,6 +821,8 @@ int __init_or_module __platform_driver_probe(struct platform_driver *drv,
  	/* temporary section violation during probe() */
  	drv->probe = probe;
  	retval = code = __platform_driver_register(drv, module);

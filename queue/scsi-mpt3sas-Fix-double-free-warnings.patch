@@ -1,4 +1,4 @@
-From cbbfdb2a2416c9f0cde913cf09670097ac281282 Mon Sep 17 00:00:00 2001
+From 508e1e514647d8086ccb77bd27a086b91d7a222e Mon Sep 17 00:00:00 2001
 From: Suganath Prabu S <suganath-prabu.subramani@broadcom.com>
 Date: Fri, 8 May 2020 07:07:38 -0400
 Subject: [PATCH] scsi: mpt3sas: Fix double free warnings
@@ -17,12 +17,13 @@ Link: https://lore.kernel.org/r/20200508110738.30732-1-suganath-prabu.subramani@
 Reported-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Suganath Prabu S <suganath-prabu.subramani@broadcom.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mpt3sas/mpt3sas_base.c b/drivers/scsi/mpt3sas/mpt3sas_base.c
-index 7fa3bdb906b6..dc260fef9897 100644
+index d7038c562edb..eeb6d58ae867 100644
 --- a/drivers/scsi/mpt3sas/mpt3sas_base.c
 +++ b/drivers/scsi/mpt3sas/mpt3sas_base.c
-@@ -4899,7 +4899,9 @@ _base_release_memory_pools(struct MPT3SAS_ADAPTER *ioc)
+@@ -4380,7 +4380,9 @@ _base_release_memory_pools(struct MPT3SAS_ADAPTER *ioc)
  	}
  
  	kfree(ioc->hpr_lookup);

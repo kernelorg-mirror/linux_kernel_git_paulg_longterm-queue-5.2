@@ -1,4 +1,4 @@
-From ace342097768e35fd41934285604fa97da1e235a Mon Sep 17 00:00:00 2001
+From bf7358f2f7fa76d477d09ca5b837f336ce82fc0a Mon Sep 17 00:00:00 2001
 From: Geert Uytterhoeven <geert+renesas@glider.be>
 Date: Thu, 7 May 2020 09:47:13 +0200
 Subject: [PATCH] clk: renesas: cpg-mssr: Fix STBCR suspend/resume handling
@@ -22,12 +22,13 @@ message by printing the register index.
 Fixes: fde35c9c7db5732c ("clk: renesas: cpg-mssr: Add R7S9210 support")
 Signed-off-by: Geert Uytterhoeven <geert+renesas@glider.be>
 Link: https://lore.kernel.org/r/20200507074713.30113-1-geert+renesas@glider.be
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/renesas/renesas-cpg-mssr.c b/drivers/clk/renesas/renesas-cpg-mssr.c
-index 8f6dff362869..dcb6e2706d37 100644
+index cbe5fb468b7f..1aa00acddde7 100644
 --- a/drivers/clk/renesas/renesas-cpg-mssr.c
 +++ b/drivers/clk/renesas/renesas-cpg-mssr.c
-@@ -818,7 +818,8 @@ static int cpg_mssr_suspend_noirq(struct device *dev)
+@@ -804,7 +804,8 @@ static int cpg_mssr_suspend_noirq(struct device *dev)
  	/* Save module registers with bits under our control */
  	for (reg = 0; reg < ARRAY_SIZE(priv->smstpcr_saved); reg++) {
  		if (priv->smstpcr_saved[reg].mask)
@@ -37,7 +38,7 @@ index 8f6dff362869..dcb6e2706d37 100644
  				readl(priv->base + SMSTPCR(reg));
  	}
  
-@@ -878,8 +879,9 @@ static int cpg_mssr_resume_noirq(struct device *dev)
+@@ -864,8 +865,9 @@ static int cpg_mssr_resume_noirq(struct device *dev)
  		}
  
  		if (!i)

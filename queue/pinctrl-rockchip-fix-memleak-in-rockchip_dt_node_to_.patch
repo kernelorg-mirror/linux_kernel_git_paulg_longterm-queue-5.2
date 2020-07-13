@@ -1,4 +1,4 @@
-From d7faa8ffb6be57bf8233a4b5a636d76b83c51ce7 Mon Sep 17 00:00:00 2001
+From 312e10ef404038e9468a0e9e0f5d787d6ad0adb3 Mon Sep 17 00:00:00 2001
 From: Dafna Hirschfeld <dafna.hirschfeld@collabora.com>
 Date: Wed, 6 May 2020 12:09:03 +0200
 Subject: [PATCH] pinctrl: rockchip: fix memleak in rockchip_dt_node_to_map
@@ -20,12 +20,13 @@ Signed-off-by: Dafna Hirschfeld <dafna.hirschfeld@collabora.com>
 Reviewed-by: Heiko Stuebner <heiko@sntech.de>
 Link: https://lore.kernel.org/r/20200506100903.15420-1-dafna.hirschfeld@collabora.com
 Signed-off-by: Linus Walleij <linus.walleij@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pinctrl/pinctrl-rockchip.c b/drivers/pinctrl/pinctrl-rockchip.c
-index a9299f0bd21e..c07324d1f265 100644
+index 62a622159006..814cf20899e1 100644
 --- a/drivers/pinctrl/pinctrl-rockchip.c
 +++ b/drivers/pinctrl/pinctrl-rockchip.c
-@@ -508,8 +508,8 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
+@@ -506,8 +506,8 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
  	}
  
  	map_num += grp->npins;
@@ -36,7 +37,7 @@ index a9299f0bd21e..c07324d1f265 100644
  	if (!new_map)
  		return -ENOMEM;
  
-@@ -519,7 +519,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
+@@ -517,7 +517,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
  	/* create mux map */
  	parent = of_get_parent(np);
  	if (!parent) {
@@ -45,7 +46,7 @@ index a9299f0bd21e..c07324d1f265 100644
  		return -EINVAL;
  	}
  	new_map[0].type = PIN_MAP_TYPE_MUX_GROUP;
-@@ -546,6 +546,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
+@@ -544,6 +544,7 @@ static int rockchip_dt_node_to_map(struct pinctrl_dev *pctldev,
  static void rockchip_dt_free_map(struct pinctrl_dev *pctldev,
  				    struct pinctrl_map *map, unsigned num_maps)
  {

@@ -1,4 +1,4 @@
-From 4919b33b63c8b69d8dcf2b867431d0e3b6dc6d28 Mon Sep 17 00:00:00 2001
+From ca97fa5f6c5324dd97e29bda2f030870df1ee574 Mon Sep 17 00:00:00 2001
 From: Tyrel Datwyler <tyreld@linux.ibm.com>
 Date: Wed, 3 Jun 2020 15:36:32 -0500
 Subject: [PATCH] scsi: ibmvscsi: Don't send host info in adapter info MAD
@@ -22,9 +22,10 @@ erroneously report the host's info as our own.
 Link: https://lore.kernel.org/r/20200603203632.18426-1-tyreld@linux.ibm.com
 Signed-off-by: Tyrel Datwyler <tyreld@linux.ibm.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/ibmvscsi/ibmvscsi.c b/drivers/scsi/ibmvscsi/ibmvscsi.c
-index be173135e05e..392e7681d866 100644
+index f1d8d058f079..4744d0c6da1f 100644
 --- a/drivers/scsi/ibmvscsi/ibmvscsi.c
 +++ b/drivers/scsi/ibmvscsi/ibmvscsi.c
 @@ -415,6 +415,8 @@ static int ibmvscsi_reenable_crq_queue(struct crq_queue *queue,

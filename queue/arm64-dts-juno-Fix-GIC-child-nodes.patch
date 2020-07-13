@@ -1,4 +1,4 @@
-From a78aee9e434932a500db36cc6d88daeff3745e9f Mon Sep 17 00:00:00 2001
+From 60020f13e8dd32f2b59beca03be95e67b7ae8309 Mon Sep 17 00:00:00 2001
 From: Andre Przywara <andre.przywara@arm.com>
 Date: Wed, 13 May 2020 11:30:05 +0100
 Subject: [PATCH] arm64: dts: juno: Fix GIC child nodes
@@ -17,12 +17,13 @@ field of the interrupt-map property depends on the GIC's address-size.
 Link: https://lore.kernel.org/r/20200513103016.130417-10-andre.przywara@arm.com
 Signed-off-by: Andre Przywara <andre.przywara@arm.com>
 Signed-off-by: Sudeep Holla <sudeep.holla@arm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/boot/dts/arm/juno-base.dtsi b/arch/arm64/boot/dts/arm/juno-base.dtsi
-index 3feefd61eb76..dfb2fef37030 100644
+index 14b5ffcf1d62..24e040970190 100644
 --- a/arch/arm64/boot/dts/arm/juno-base.dtsi
 +++ b/arch/arm64/boot/dts/arm/juno-base.dtsi
-@@ -74,35 +74,35 @@ gic: interrupt-controller@2c010000 {
+@@ -62,35 +62,35 @@
  		      <0x0 0x2c02f000 0 0x2000>,
  		      <0x0 0x2c04f000 0 0x2000>,
  		      <0x0 0x2c06f000 0 0x2000>;
@@ -65,7 +66,7 @@ index 3feefd61eb76..dfb2fef37030 100644
  		};
  	};
  
-@@ -546,10 +546,10 @@ pcie_ctlr: pcie@40000000 {
+@@ -519,10 +519,10 @@
  			 <0x42000000 0x40 0x00000000 0x40 0x00000000 0x1 0x00000000>;
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0 0 7>;
@@ -80,7 +81,7 @@ index 3feefd61eb76..dfb2fef37030 100644
  		msi-parent = <&v2m_0>;
  		status = "disabled";
  		iommu-map-mask = <0x0>;	/* RC has no means to output PCI RID */
-@@ -813,19 +813,19 @@ bus@8000000 {
+@@ -786,19 +786,19 @@
  
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0 15>;
@@ -113,7 +114,7 @@ index 3feefd61eb76..dfb2fef37030 100644
  	};
  
  	site2: tlx@60000000 {
-@@ -835,6 +835,6 @@ site2: tlx@60000000 {
+@@ -808,6 +808,6 @@
  		ranges = <0 0 0x60000000 0x10000000>;
  		#interrupt-cells = <1>;
  		interrupt-map-mask = <0 0>;

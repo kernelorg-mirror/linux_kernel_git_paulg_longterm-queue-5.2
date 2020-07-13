@@ -1,4 +1,4 @@
-From f839544ccff60cbe534282aac68858fc3fb278ca Mon Sep 17 00:00:00 2001
+From ddcaad56417bb078e2c5acee76973d8d76c796cc Mon Sep 17 00:00:00 2001
 From: Viacheslav Dubeyko <v.dubeiko@yadro.com>
 Date: Fri, 10 Apr 2020 11:07:08 +0300
 Subject: [PATCH] scsi: qla2xxx: Fix warning after FC target reset
@@ -84,12 +84,13 @@ Link: https://lore.kernel.org/r/1d7b21bf9f7676643239eb3d60eaca7cfa505cf0.camel@y
 Reviewed-by: Roman Bolshakov <r.bolshakov@yadro.com>
 Signed-off-by: Viacheslav Dubeyko <v.dubeiko@yadro.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/qla2xxx/qla_os.c b/drivers/scsi/qla2xxx/qla_os.c
-index 4c645d568cf7..f51ade7cfcc8 100644
+index 42466f325d87..4af35179475f 100644
 --- a/drivers/scsi/qla2xxx/qla_os.c
 +++ b/drivers/scsi/qla2xxx/qla_os.c
-@@ -6878,6 +6878,7 @@ qla2x00_do_dpc(void *data)
+@@ -6326,6 +6326,7 @@ qla2x00_do_dpc(void *data)
  
  			if (do_reset && !(test_and_set_bit(ABORT_ISP_ACTIVE,
  			    &base_vha->dpc_flags))) {

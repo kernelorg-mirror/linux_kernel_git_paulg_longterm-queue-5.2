@@ -1,4 +1,4 @@
-From 498b98e939007f8bb65094dfa229e84b6bf30e62 Mon Sep 17 00:00:00 2001
+From da9d9adaea39a2c0dd8a3a8efcfe51bbbcff841f Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Fri, 21 Jun 2019 18:21:45 -0700
 Subject: [PATCH] soc: qcom: mdt_loader: Support loading non-split images
@@ -13,12 +13,13 @@ back to the split-out segments.
 Acked-by: Andy Gross <agross@kernel.org>
 Reviewed-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/qcom/mdt_loader.c b/drivers/soc/qcom/mdt_loader.c
-index 1c488024c698..1c970d6dd532 100644
+index 9ca7d9484de0..24cd193dec55 100644
 --- a/drivers/soc/qcom/mdt_loader.c
 +++ b/drivers/soc/qcom/mdt_loader.c
-@@ -74,6 +74,66 @@ ssize_t qcom_mdt_get_size(const struct firmware *fw)
+@@ -66,6 +66,66 @@ ssize_t qcom_mdt_get_size(const struct firmware *fw)
  }
  EXPORT_SYMBOL_GPL(qcom_mdt_get_size);
  
@@ -85,7 +86,7 @@ index 1c488024c698..1c970d6dd532 100644
  static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
  			   const char *firmware, int pas_id, void *mem_region,
  			   phys_addr_t mem_phys, size_t mem_size,
-@@ -86,12 +146,14 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
+@@ -78,12 +138,14 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
  	phys_addr_t mem_reloc;
  	phys_addr_t min_addr = PHYS_ADDR_MAX;
  	phys_addr_t max_addr = 0;
@@ -101,7 +102,7 @@ index 1c488024c698..1c970d6dd532 100644
  	int i;
  
  	if (!fw || !mem_region || !mem_phys || !mem_size)
-@@ -109,7 +171,15 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
+@@ -101,7 +163,15 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
  		return -ENOMEM;
  
  	if (pas_init) {
@@ -118,7 +119,7 @@ index 1c488024c698..1c970d6dd532 100644
  		if (ret) {
  			dev_err(dev, "invalid firmware metadata\n");
  			goto out;
-@@ -170,7 +240,19 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
+@@ -162,7 +232,19 @@ static int __qcom_mdt_load(struct device *dev, const struct firmware *fw,
  
  		ptr = mem_region + offset;
  

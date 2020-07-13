@@ -1,4 +1,4 @@
-From 65de50969a77509452ae590e9449b70a22b923bb Mon Sep 17 00:00:00 2001
+From db708860fb69aa7fc6927cf67cac2198faa50ca4 Mon Sep 17 00:00:00 2001
 From: Tom Rix <trix@redhat.com>
 Date: Wed, 10 Jun 2020 14:57:13 -0700
 Subject: [PATCH] selinux: fix double free
@@ -21,12 +21,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Tom Rix <trix@redhat.com>
 Acked-by: Stephen Smalley <stephen.smalley.work@gmail.com>
 Signed-off-by: Paul Moore <paul@paul-moore.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/selinux/ss/services.c b/security/selinux/ss/services.c
-index 313919bd42f8..ef0afd878bfc 100644
+index 3585ef8c4836..e3cfbb182243 100644
 --- a/security/selinux/ss/services.c
 +++ b/security/selinux/ss/services.c
-@@ -2888,8 +2888,12 @@ int security_get_bools(struct selinux_state *state,
+@@ -2845,8 +2845,12 @@ int security_get_bools(struct selinux_state *state,
  	if (*names) {
  		for (i = 0; i < *len; i++)
  			kfree((*names)[i]);

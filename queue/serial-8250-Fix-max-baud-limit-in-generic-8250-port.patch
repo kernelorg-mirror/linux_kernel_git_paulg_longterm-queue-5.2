@@ -1,4 +1,4 @@
-From 7b668c064ec33f3d687c3a413d05e355172e6c92 Mon Sep 17 00:00:00 2001
+From 02944753393dfc0ea31b8a0284e010ac1777468e Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Thu, 7 May 2020 02:31:32 +0300
 Subject: [PATCH] serial: 8250: Fix max baud limit in generic 8250 port
@@ -47,12 +47,13 @@ Cc: linux-arm-kernel@lists.infradead.org
 Cc: linux-mediatek@lists.infradead.org
 Link: https://lore.kernel.org/r/20200506233136.11842-2-Sergey.Semin@baikalelectronics.ru
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_port.c b/drivers/tty/serial/8250/8250_port.c
-index f77bf820b7a3..4d83c85a7389 100644
+index 5c34e57bb342..5fdeec6089bb 100644
 --- a/drivers/tty/serial/8250/8250_port.c
 +++ b/drivers/tty/serial/8250/8250_port.c
-@@ -2615,6 +2615,8 @@ static unsigned int serial8250_get_baud_rate(struct uart_port *port,
+@@ -2628,6 +2628,8 @@ static unsigned int serial8250_get_baud_rate(struct uart_port *port,
  					     struct ktermios *termios,
  					     struct ktermios *old)
  {
@@ -61,7 +62,7 @@ index f77bf820b7a3..4d83c85a7389 100644
  	/*
  	 * Ask the core to calculate the divisor for us.
  	 * Allow 1% tolerance at the upper limit so uart clks marginally
-@@ -2623,7 +2625,7 @@ static unsigned int serial8250_get_baud_rate(struct uart_port *port,
+@@ -2636,7 +2638,7 @@ static unsigned int serial8250_get_baud_rate(struct uart_port *port,
  	 */
  	return uart_get_baud_rate(port, termios, old,
  				  port->uartclk / 16 / UART_DIV_MAX,

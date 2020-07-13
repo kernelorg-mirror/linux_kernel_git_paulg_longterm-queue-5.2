@@ -1,4 +1,4 @@
-From 1a0aa991a6274161c95a844c58cfb801d681eb59 Mon Sep 17 00:00:00 2001
+From 31e6ea5f074498d7584838faea9d291ce6ccb549 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 12 May 2020 17:02:56 +0900
 Subject: [PATCH] kprobes: Fix to protect kick_kprobe_optimizer() by
@@ -28,12 +28,13 @@ Cc: Ziqian SUN <zsun@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/kprobes.c b/kernel/kprobes.c
-index ceb0e273bd69..0e185763578b 100644
+index 10f80184097f..e6fe420040c4 100644
 --- a/kernel/kprobes.c
 +++ b/kernel/kprobes.c
-@@ -592,11 +592,12 @@ static void kprobe_optimizer(struct work_struct *work)
+@@ -586,11 +586,12 @@ static void kprobe_optimizer(struct work_struct *work)
  	mutex_unlock(&module_mutex);
  	mutex_unlock(&text_mutex);
  	cpus_read_unlock();

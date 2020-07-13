@@ -1,4 +1,4 @@
-From 7cf81954705b7e5b057f7dc39a7ded54422ab6e1 Mon Sep 17 00:00:00 2001
+From d90cd1475c9ea2d1a054a513a168eacf0a6a4cc6 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Fri, 29 May 2020 14:54:43 +1000
 Subject: [PATCH] crypto: algif_skcipher - Cap recv SG list at ctx->used
@@ -14,9 +14,10 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 Reviewed-by: Stephan Mueller <smueller@chronox.de>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/algif_skcipher.c b/crypto/algif_skcipher.c
-index e2c8ab408bed..4c3bdffe0c3a 100644
+index ab97b6c7b81d..ec5567c87a6d 100644
 --- a/crypto/algif_skcipher.c
 +++ b/crypto/algif_skcipher.c
 @@ -74,14 +74,10 @@ static int _skcipher_recvmsg(struct socket *sock, struct msghdr *msg,

@@ -1,4 +1,4 @@
-From 77251e41f89a813b4090f5199442f217bbf11297 Mon Sep 17 00:00:00 2001
+From b8abf4e8fc4ff5a43d6ff0f508a92a0cbc1fbdab Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Thu, 4 Jun 2020 11:52:53 -0700
 Subject: [PATCH] crypto: algboss - don't wait during notifier callback
@@ -37,12 +37,13 @@ Cc: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Reported-by: Kai Lüke <kai@kinvolk.io>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/algboss.c b/crypto/algboss.c
-index 535f1f87e6c1..5ebccbd6b74e 100644
+index a62149d6c839..2d41e67532c0 100644
 --- a/crypto/algboss.c
 +++ b/crypto/algboss.c
-@@ -178,8 +178,6 @@ static int cryptomgr_schedule_probe(struct crypto_larval *larval)
+@@ -188,8 +188,6 @@ static int cryptomgr_schedule_probe(struct crypto_larval *larval)
  	if (IS_ERR(thread))
  		goto err_put_larval;
  

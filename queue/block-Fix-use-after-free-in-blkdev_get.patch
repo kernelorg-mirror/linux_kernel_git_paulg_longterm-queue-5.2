@@ -1,4 +1,4 @@
-From 2d3a8e2deddea6c89961c422ec0c5b851e648c14 Mon Sep 17 00:00:00 2001
+From 49f75b05293197116e6bd02ac0496138f6b150c0 Mon Sep 17 00:00:00 2001
 From: Jason Yan <yanaijie@huawei.com>
 Date: Tue, 16 Jun 2020 20:16:55 +0800
 Subject: [PATCH] block: Fix use-after-free in blkdev_get()
@@ -141,12 +141,13 @@ Cc: Ming Lei <ming.lei@redhat.com>
 Cc: Jan Kara <jack@suse.cz>
 Cc: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/block_dev.c b/fs/block_dev.c
-index 47860e589388..08c87db3a92b 100644
+index a9e7c1b69437..ff09b7be4878 100644
 --- a/fs/block_dev.c
 +++ b/fs/block_dev.c
-@@ -1565,10 +1565,8 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
+@@ -1548,10 +1548,8 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
  	 */
  	if (!for_part) {
  		ret = devcgroup_inode_permission(bdev->bd_inode, perm);
@@ -158,7 +159,7 @@ index 47860e589388..08c87db3a92b 100644
  	}
  
   restart:
-@@ -1637,8 +1635,10 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
+@@ -1623,8 +1621,10 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
  				goto out_clear;
  			BUG_ON(for_part);
  			ret = __blkdev_get(whole, mode, 1);
@@ -170,7 +171,7 @@ index 47860e589388..08c87db3a92b 100644
  			bdev->bd_contains = whole;
  			bdev->bd_part = disk_get_part(disk, partno);
  			if (!(disk->flags & GENHD_FL_UP) ||
-@@ -1688,7 +1688,6 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
+@@ -1677,7 +1677,6 @@ static int __blkdev_get(struct block_device *bdev, fmode_t mode, int for_part)
  	disk_unblock_events(disk);
  	put_disk_and_module(disk);
   out:
@@ -178,7 +179,7 @@ index 47860e589388..08c87db3a92b 100644
  
  	return ret;
  }
-@@ -1755,6 +1754,9 @@ int blkdev_get(struct block_device *bdev, fmode_t mode, void *holder)
+@@ -1744,6 +1743,9 @@ int blkdev_get(struct block_device *bdev, fmode_t mode, void *holder)
  		bdput(whole);
  	}
  

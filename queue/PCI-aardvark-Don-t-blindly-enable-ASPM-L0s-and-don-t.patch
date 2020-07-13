@@ -1,4 +1,4 @@
-From 90c6cb4a355e7befcb557d217d1d8b8bd5875a05 Mon Sep 17 00:00:00 2001
+From 7414cb87806d173a4d7047ea8ccb453b7fb2d5ee Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Pali=20Roh=C3=A1r?= <pali@kernel.org>
 Date: Thu, 30 Apr 2020 10:06:15 +0200
 Subject: [PATCH] PCI: aardvark: Don't blindly enable ASPM L0s and don't write
@@ -42,12 +42,13 @@ Signed-off-by: Pali Rohár <pali@kernel.org>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Rob Herring <robh@kernel.org>
 Acked-by: Thomas Petazzoni <thomas.petazzoni@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/pci-aardvark.c b/drivers/pci/controller/pci-aardvark.c
-index f9955b494267..74b90940a9d4 100644
+index b15d735a7868..a2006cc1de8c 100644
 --- a/drivers/pci/controller/pci-aardvark.c
 +++ b/drivers/pci/controller/pci-aardvark.c
-@@ -356,10 +356,6 @@ static void advk_pcie_setup_hw(struct advk_pcie *pcie)
+@@ -344,10 +344,6 @@ static void advk_pcie_setup_hw(struct advk_pcie *pcie)
  
  	advk_pcie_wait_for_link(pcie);
  

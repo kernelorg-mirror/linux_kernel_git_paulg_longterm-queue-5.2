@@ -1,4 +1,4 @@
-From 1f1fbc70c10e81f70e9fbe2102d439c883269811 Mon Sep 17 00:00:00 2001
+From 129edbbf18caf1a39f2e48ffbc8abcb3d7cb1741 Mon Sep 17 00:00:00 2001
 From: Vitaly Kuznetsov <vkuznets@redhat.com>
 Date: Tue, 28 Apr 2020 11:38:24 +0200
 Subject: [PATCH] x86/idt: Keep spurious entries unset in system_vectors
@@ -23,12 +23,13 @@ issues.
 Signed-off-by: Vitaly Kuznetsov <vkuznets@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Link: https://lkml.kernel.org/r/20200428093824.1451532-4-vkuznets@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/idt.c b/arch/x86/kernel/idt.c
-index 0e9205137de8..36fef90a38e7 100644
+index 87ef69a72c52..7bb4c3cbf4dc 100644
 --- a/arch/x86/kernel/idt.c
 +++ b/arch/x86/kernel/idt.c
-@@ -321,7 +321,11 @@ void __init idt_setup_apic_and_irq_gates(void)
+@@ -318,7 +318,11 @@ void __init idt_setup_apic_and_irq_gates(void)
  
  #ifdef CONFIG_X86_LOCAL_APIC
  	for_each_clear_bit_from(i, system_vectors, NR_VECTORS) {

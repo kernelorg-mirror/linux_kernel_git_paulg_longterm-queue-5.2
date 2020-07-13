@@ -1,4 +1,4 @@
-From fb68ada81e65d593b51544fa43c284322107a742 Mon Sep 17 00:00:00 2001
+From c3778750ca8a03c2644610aeab497e276dfd34fe Mon Sep 17 00:00:00 2001
 From: Cristian Klein <cristian.klein@elastisys.com>
 Date: Fri, 8 May 2020 17:26:04 +0200
 Subject: [PATCH] HID: Add quirks for Trust Panora Graphic Tablet
@@ -36,12 +36,13 @@ $ sudo usbhid-dump -d 145f:0212
 
 Signed-off-by: Cristian Klein <cristian.klein@elastisys.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 1c71a1aa76b2..f03f1cc913ce 100644
+index 0171f3c444d3..4a74614c22c1 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -1157,6 +1157,9 @@
+@@ -1144,6 +1144,9 @@
  #define USB_DEVICE_ID_TPV_OPTICAL_TOUCHSCREEN_8882	0x8882
  #define USB_DEVICE_ID_TPV_OPTICAL_TOUCHSCREEN_8883	0x8883
  
@@ -52,10 +53,10 @@ index 1c71a1aa76b2..f03f1cc913ce 100644
  #define USB_DEVICE_ID_TURBOX_KEYBOARD	0x0201
  #define USB_DEVICE_ID_ASUS_MD_5110	0x5110
 diff --git a/drivers/hid/hid-quirks.c b/drivers/hid/hid-quirks.c
-index e4cb543de0cd..ca8b5c261c7c 100644
+index 2fd456fdb132..76a4539b1224 100644
 --- a/drivers/hid/hid-quirks.c
 +++ b/drivers/hid/hid-quirks.c
-@@ -168,6 +168,7 @@ static const struct hid_device_id hid_quirks[] = {
+@@ -167,6 +167,7 @@ static const struct hid_device_id hid_quirks[] = {
  	{ HID_USB_DEVICE(USB_VENDOR_ID_TOUCHPACK, USB_DEVICE_ID_TOUCHPACK_RTS), HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_TPV, USB_DEVICE_ID_TPV_OPTICAL_TOUCHSCREEN_8882), HID_QUIRK_NOGET },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_TPV, USB_DEVICE_ID_TPV_OPTICAL_TOUCHSCREEN_8883), HID_QUIRK_NOGET },

@@ -1,4 +1,4 @@
-From e2bd1dcbe1aa34ff5570b3427c530e4332ecf0fe Mon Sep 17 00:00:00 2001
+From 8d538ec66aacf2613571bc81911a971df2409ec5 Mon Sep 17 00:00:00 2001
 From: Raghavendra Rao Ananta <rananta@codeaurora.org>
 Date: Mon, 27 Apr 2020 20:26:01 -0700
 Subject: [PATCH] tty: hvc: Fix data abort due to race in hvc_open
@@ -20,9 +20,10 @@ $ ./simple_open_close /dev/hvc0 & ./simple_open_close /dev/hvc0 &
 Signed-off-by: Raghavendra Rao Ananta <rananta@codeaurora.org>
 Link: https://lore.kernel.org/r/20200428032601.22127-1-rananta@codeaurora.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/hvc/hvc_console.c b/drivers/tty/hvc/hvc_console.c
-index 436cc51c92c3..ebe26fe5ac09 100644
+index cdcc64ea2554..f8e43a6faea9 100644
 --- a/drivers/tty/hvc/hvc_console.c
 +++ b/drivers/tty/hvc/hvc_console.c
 @@ -75,6 +75,8 @@ static LIST_HEAD(hvc_structs);
@@ -61,7 +62,7 @@ index 436cc51c92c3..ebe26fe5ac09 100644
  	} /* else count == 0 */
  	spin_unlock_irqrestore(&hp->port.lock, flags);
  
-@@ -384,6 +394,8 @@ static int hvc_open(struct tty_struct *tty, struct file * filp)
+@@ -383,6 +393,8 @@ static int hvc_open(struct tty_struct *tty, struct file * filp)
  	/* Force wakeup of the polling thread */
  	hvc_kick();
  

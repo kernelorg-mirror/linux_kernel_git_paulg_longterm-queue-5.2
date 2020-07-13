@@ -1,4 +1,4 @@
-From bc84cff2c92ae5ccb2c37da73756e7174b1b430f Mon Sep 17 00:00:00 2001
+From 700c17909514bdd83ba1ac16199cfdc444dd12f2 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 10 May 2020 11:53:03 +0200
 Subject: [PATCH] extcon: adc-jack: Fix an error handling path in
@@ -17,9 +17,10 @@ This has the extra benefit to simplify the remove function.
 Fixes: 19939860dcae ("extcon: adc_jack: adc-jack driver to support 3.5 pi or simliar devices")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Signed-off-by: Chanwoo Choi <cw00.choi@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/extcon/extcon-adc-jack.c b/drivers/extcon/extcon-adc-jack.c
-index ad02dc6747a4..0317b614b680 100644
+index ee9b5f70bfa4..2341e7a19085 100644
 --- a/drivers/extcon/extcon-adc-jack.c
 +++ b/drivers/extcon/extcon-adc-jack.c
 @@ -124,7 +124,7 @@ static int adc_jack_probe(struct platform_device *pdev)
@@ -31,7 +32,7 @@ index ad02dc6747a4..0317b614b680 100644
  	if (IS_ERR(data->chan))
  		return PTR_ERR(data->chan);
  
-@@ -164,7 +164,6 @@ static int adc_jack_remove(struct platform_device *pdev)
+@@ -166,7 +166,6 @@ static int adc_jack_remove(struct platform_device *pdev)
  
  	free_irq(data->irq, data);
  	cancel_work_sync(&data->handler.work);

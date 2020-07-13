@@ -1,4 +1,4 @@
-From bb413489288e4e457353bac513fddb6330d245ca Mon Sep 17 00:00:00 2001
+From bf5119a691d929240c5dbdd007daac66286b5895 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Fri, 12 Jun 2020 00:15:13 +0100
 Subject: [PATCH] afs: Fix non-setting of mtime when writing into mmap
@@ -15,12 +15,13 @@ Found with the generic/215 xfstest.
 
 Fixes: 1cf7a1518aef ("afs: Implement shared-writeable mmap")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/afs/write.c b/fs/afs/write.c
-index 768497f82aee..9270bb01be67 100644
+index 98eb7adbce91..90a69bfe1508 100644
 --- a/fs/afs/write.c
 +++ b/fs/afs/write.c
-@@ -844,6 +844,7 @@ vm_fault_t afs_page_mkwrite(struct vm_fault *vmf)
+@@ -812,6 +812,7 @@ vm_fault_t afs_page_mkwrite(struct vm_fault *vmf)
  			     vmf->page->index, priv);
  	SetPagePrivate(vmf->page);
  	set_page_private(vmf->page, priv);

@@ -1,4 +1,4 @@
-From 48bc3cd3e07a1486f45d9971c75d6090976c3b1b Mon Sep 17 00:00:00 2001
+From fadaa1c58fc54d255dd7eed3f9e362fd36df686d Mon Sep 17 00:00:00 2001
 From: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Date: Thu, 4 Jun 2020 00:13:28 -0700
 Subject: [PATCH] blktrace: use errno instead of bi_status
@@ -11,12 +11,13 @@ This fixes the sparse warning.
 
 Signed-off-by: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index 1e5499414cdf..e2013bd0e2a6 100644
+index 16bdcc1f7073..02fc5a0764ff 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -995,8 +995,10 @@ static void blk_add_trace_split(void *ignore,
+@@ -1005,8 +1005,10 @@ static void blk_add_trace_split(void *ignore,
  
  		__blk_add_trace(bt, bio->bi_iter.bi_sector,
  				bio->bi_iter.bi_size, bio_op(bio), bio->bi_opf,
@@ -29,7 +30,7 @@ index 1e5499414cdf..e2013bd0e2a6 100644
  	}
  	rcu_read_unlock();
  }
-@@ -1033,7 +1035,8 @@ static void blk_add_trace_bio_remap(void *ignore,
+@@ -1043,7 +1045,8 @@ static void blk_add_trace_bio_remap(void *ignore,
  	r.sector_from = cpu_to_be64(from);
  
  	__blk_add_trace(bt, bio->bi_iter.bi_sector, bio->bi_iter.bi_size,

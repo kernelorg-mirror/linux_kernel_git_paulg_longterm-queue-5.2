@@ -1,4 +1,4 @@
-From 1a446873d7dd3a450f685928ce7f1907bde4583d Mon Sep 17 00:00:00 2001
+From 26043109d7a1e259ae9c69aec3e7034d6f311a1a Mon Sep 17 00:00:00 2001
 From: Yong Zhi <yong.zhi@intel.com>
 Date: Fri, 1 May 2020 18:44:21 -0500
 Subject: [PATCH] ASoC: max98373: reorder max98373_reset() in resume
@@ -30,12 +30,13 @@ Fix by moving max98373_reset() after cache_only set to false in max98373_resume(
 Signed-off-by: Yong Zhi <yong.zhi@intel.com>
 Link: https://lore.kernel.org/r/1588376661-29799-1-git-send-email-yong.zhi@intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/codecs/max98373.c b/sound/soc/codecs/max98373.c
-index cae1def8902d..96718e3a1ad0 100644
+index 528695cd6a1c..569f7ca227e6 100644
 --- a/sound/soc/codecs/max98373.c
 +++ b/sound/soc/codecs/max98373.c
-@@ -850,8 +850,8 @@ static int max98373_resume(struct device *dev)
+@@ -843,8 +843,8 @@ static int max98373_resume(struct device *dev)
  {
  	struct max98373_priv *max98373 = dev_get_drvdata(dev);
  

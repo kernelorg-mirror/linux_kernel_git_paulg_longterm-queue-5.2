@@ -1,4 +1,4 @@
-From 9b38cc704e844e41d9cf74e647bff1d249512cb3 Mon Sep 17 00:00:00 2001
+From e2c9eb107bf2cf61cc328af2813b92fb7a7d511d Mon Sep 17 00:00:00 2001
 From: Jiri Olsa <jolsa@redhat.com>
 Date: Tue, 12 May 2020 17:03:18 +0900
 Subject: [PATCH] kretprobe: Prevent triggering kretprobe from within
@@ -111,12 +111,13 @@ Reported-by: "Ziqian SUN (Zamir)" <zsun@redhat.com>
 Acked-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Jiri Olsa <jolsa@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/kprobes/core.c b/arch/x86/kernel/kprobes/core.c
-index 3bafe1bd4dc7..8a5ec10e95dc 100644
+index c88c1ec5938a..636426345e65 100644
 --- a/arch/x86/kernel/kprobes/core.c
 +++ b/arch/x86/kernel/kprobes/core.c
-@@ -753,16 +753,11 @@ asm(
+@@ -746,16 +746,11 @@ asm(
  NOKPROBE_SYMBOL(kretprobe_trampoline);
  STACK_FRAME_NON_STANDARD(kretprobe_trampoline);
  
@@ -133,7 +134,7 @@ index 3bafe1bd4dc7..8a5ec10e95dc 100644
  	struct kretprobe_instance *ri = NULL;
  	struct hlist_head *head, empty_rp;
  	struct hlist_node *tmp;
-@@ -772,16 +767,12 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
+@@ -765,16 +760,12 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
  	void *frame_pointer;
  	bool skipped = false;
  
@@ -151,7 +152,7 @@ index 3bafe1bd4dc7..8a5ec10e95dc 100644
  
  	INIT_HLIST_HEAD(&empty_rp);
  	kretprobe_hash_lock(current, &head, &flags);
-@@ -857,7 +848,7 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
+@@ -850,7 +841,7 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
  			__this_cpu_write(current_kprobe, &ri->rp->kp);
  			ri->ret_addr = correct_ret_addr;
  			ri->rp->handler(ri, regs);
@@ -160,7 +161,7 @@ index 3bafe1bd4dc7..8a5ec10e95dc 100644
  		}
  
  		recycle_rp_inst(ri, &empty_rp);
-@@ -873,8 +864,7 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
+@@ -866,8 +857,7 @@ __used __visible void *trampoline_handler(struct pt_regs *regs)
  
  	kretprobe_hash_unlock(current, &flags);
  
@@ -171,7 +172,7 @@ index 3bafe1bd4dc7..8a5ec10e95dc 100644
  	hlist_for_each_entry_safe(ri, tmp, &empty_rp, hlist) {
  		hlist_del(&ri->hlist);
 diff --git a/include/linux/kprobes.h b/include/linux/kprobes.h
-index 594265bfd390..05ed663e6c7b 100644
+index 443d9800ca3f..1fa574fd485e 100644
 --- a/include/linux/kprobes.h
 +++ b/include/linux/kprobes.h
 @@ -350,6 +350,10 @@ static inline struct kprobe_ctlblk *get_kprobe_ctlblk(void)
@@ -186,10 +187,10 @@ index 594265bfd390..05ed663e6c7b 100644
  int register_kprobe(struct kprobe *p);
  void unregister_kprobe(struct kprobe *p);
 diff --git a/kernel/kprobes.c b/kernel/kprobes.c
-index 5cb7791c16b3..4a904cc56d68 100644
+index e6fe420040c4..bc923db69c7f 100644
 --- a/kernel/kprobes.c
 +++ b/kernel/kprobes.c
-@@ -1241,6 +1241,26 @@ __releases(hlist_lock)
+@@ -1213,6 +1213,26 @@ __releases(hlist_lock)
  }
  NOKPROBE_SYMBOL(kretprobe_table_unlock);
  
@@ -216,7 +217,7 @@ index 5cb7791c16b3..4a904cc56d68 100644
  /*
   * This function is called from finish_task_switch when task tk becomes dead,
   * so that we can recycle any function-return probe instances associated
-@@ -1258,6 +1278,8 @@ void kprobe_flush_task(struct task_struct *tk)
+@@ -1230,6 +1250,8 @@ void kprobe_flush_task(struct task_struct *tk)
  		/* Early boot.  kretprobe_table_locks not yet initialized. */
  		return;
  
@@ -225,7 +226,7 @@ index 5cb7791c16b3..4a904cc56d68 100644
  	INIT_HLIST_HEAD(&empty_rp);
  	hash = hash_ptr(tk, KPROBE_HASH_BITS);
  	head = &kretprobe_inst_table[hash];
-@@ -1271,6 +1293,8 @@ void kprobe_flush_task(struct task_struct *tk)
+@@ -1243,6 +1265,8 @@ void kprobe_flush_task(struct task_struct *tk)
  		hlist_del(&ri->hlist);
  		kfree(ri);
  	}

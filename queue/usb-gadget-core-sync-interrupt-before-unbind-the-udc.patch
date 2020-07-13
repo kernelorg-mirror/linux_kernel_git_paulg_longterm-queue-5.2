@@ -1,4 +1,4 @@
-From 3c73bc52195def14165c3a7d91bdbb33b51725f5 Mon Sep 17 00:00:00 2001
+From ee5492f165d8e9e1dafc0ef3850d5356f2adc67b Mon Sep 17 00:00:00 2001
 From: Peter Chen <peter.chen@nxp.com>
 Date: Sun, 10 May 2020 13:30:41 +0800
 Subject: [PATCH] usb: gadget: core: sync interrupt before unbind the udc
@@ -91,9 +91,10 @@ Rebooting in 5 seconds..
 Reviewed-by: Jun Li <jun.li@nxp.com>
 Signed-off-by: Peter Chen <peter.chen@nxp.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/core.c b/drivers/usb/gadget/udc/core.c
-index 9b11046480fe..2e28dde8376f 100644
+index 51fa614b4079..0e7820158aaa 100644
 --- a/drivers/usb/gadget/udc/core.c
 +++ b/drivers/usb/gadget/udc/core.c
 @@ -1297,6 +1297,8 @@ static void usb_gadget_remove_driver(struct usb_udc *udc)
@@ -106,10 +107,10 @@ index 9b11046480fe..2e28dde8376f 100644
  	usb_gadget_udc_stop(udc);
  
 diff --git a/include/linux/usb/gadget.h b/include/linux/usb/gadget.h
-index 281eabae7f33..6a178177e4c9 100644
+index 7595056b96c1..cbda5cfbcec1 100644
 --- a/include/linux/usb/gadget.h
 +++ b/include/linux/usb/gadget.h
-@@ -376,6 +376,7 @@ struct usb_gadget_ops {
+@@ -369,6 +369,7 @@ struct usb_gadget_ops {
   * @connected: True if gadget is connected.
   * @lpm_capable: If the gadget max_speed is FULL or HIGH, this flag
   *	indicates that it supports LPM as per the LPM ECN & errata.
@@ -117,7 +118,7 @@ index 281eabae7f33..6a178177e4c9 100644
   *
   * Gadgets have a mostly-portable "gadget driver" implementing device
   * functions, handling all usb configurations and interfaces.  Gadget
-@@ -430,6 +431,7 @@ struct usb_gadget {
+@@ -423,6 +424,7 @@ struct usb_gadget {
  	unsigned			deactivated:1;
  	unsigned			connected:1;
  	unsigned			lpm_capable:1;

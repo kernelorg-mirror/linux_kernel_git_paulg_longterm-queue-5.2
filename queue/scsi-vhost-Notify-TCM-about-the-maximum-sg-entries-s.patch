@@ -1,4 +1,4 @@
-From 5ae6a6a915033bfee79e76e0c374d4f927909edc Mon Sep 17 00:00:00 2001
+From 1d37ec0020f70f997933c9497b4af0f9863112d0 Mon Sep 17 00:00:00 2001
 From: Sudhakar Panneerselvam <sudhakar.panneerselvam@oracle.com>
 Date: Fri, 22 May 2020 16:51:57 +0000
 Subject: [PATCH] scsi: vhost: Notify TCM about the maximum sg entries
@@ -23,12 +23,13 @@ Cc: Stefan Hajnoczi <stefanha@redhat.com>
 Reviewed-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Sudhakar Panneerselvam <sudhakar.panneerselvam@oracle.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vhost/scsi.c b/drivers/vhost/scsi.c
-index 7653667a8cdc..3146ab880400 100644
+index a9caf1bc3c3e..88ce114790d7 100644
 --- a/drivers/vhost/scsi.c
 +++ b/drivers/vhost/scsi.c
-@@ -2280,6 +2280,7 @@ static struct configfs_attribute *vhost_scsi_wwn_attrs[] = {
+@@ -2290,6 +2290,7 @@ static struct configfs_attribute *vhost_scsi_wwn_attrs[] = {
  static const struct target_core_fabric_ops vhost_scsi_ops = {
  	.module				= THIS_MODULE,
  	.fabric_name			= "vhost",

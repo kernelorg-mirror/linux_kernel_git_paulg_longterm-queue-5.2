@@ -1,4 +1,4 @@
-From 24ebec25fb270100e252b19c288e21bd7d8cc7f7 Mon Sep 17 00:00:00 2001
+From 8d528a28c8de19282c1f41a4c630dfe78e94d909 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Fri, 29 May 2020 14:12:18 +0100
 Subject: [PATCH] arm64: hw_breakpoint: Don't invoke overflow handler on
@@ -26,12 +26,13 @@ Cc: James Morse <james.morse@arm.com>
 Fixes: 57f4959bad0a ("arm64: kernel: Add support for User Access Override")
 Reported-by: Luis Machado <luis.machado@linaro.org>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/hw_breakpoint.c b/arch/arm64/kernel/hw_breakpoint.c
-index 0b727edf4104..af234a1e08b7 100644
+index 67b3bae50b92..29eb4636d095 100644
 --- a/arch/arm64/kernel/hw_breakpoint.c
 +++ b/arch/arm64/kernel/hw_breakpoint.c
-@@ -730,6 +730,27 @@ static u64 get_distance_from_watchpoint(unsigned long addr, u64 val,
+@@ -726,6 +726,27 @@ static u64 get_distance_from_watchpoint(unsigned long addr, u64 val,
  		return 0;
  }
  
@@ -59,7 +60,7 @@ index 0b727edf4104..af234a1e08b7 100644
  static int watchpoint_handler(unsigned long addr, unsigned int esr,
  			      struct pt_regs *regs)
  {
-@@ -739,7 +760,6 @@ static int watchpoint_handler(unsigned long addr, unsigned int esr,
+@@ -735,7 +756,6 @@ static int watchpoint_handler(unsigned long addr, unsigned int esr,
  	u64 val;
  	struct perf_event *wp, **slots;
  	struct debug_info *debug_info;
@@ -67,7 +68,7 @@ index 0b727edf4104..af234a1e08b7 100644
  	struct arch_hw_breakpoint_ctrl ctrl;
  
  	slots = this_cpu_ptr(wp_on_reg);
-@@ -777,25 +797,13 @@ static int watchpoint_handler(unsigned long addr, unsigned int esr,
+@@ -773,25 +793,13 @@ static int watchpoint_handler(unsigned long addr, unsigned int esr,
  		if (dist != 0)
  			continue;
  

@@ -1,4 +1,4 @@
-From 6bf6be1127f7e6d4bf39f84d56854e944d045d74 Mon Sep 17 00:00:00 2001
+From 6a72ae50ef6fbd6abfad37202a9d3efb01bae35f Mon Sep 17 00:00:00 2001
 From: Chen Yu <yu.c.chen@intel.com>
 Date: Fri, 22 May 2020 01:59:00 +0800
 Subject: [PATCH] e1000e: Do not wake up the system via WOL if device wakeup is
@@ -24,12 +24,13 @@ Cc: <Stable@vger.kernel.org>
 Signed-off-by: Chen Yu <yu.c.chen@intel.com>
 Tested-by: Aaron Brown <aaron.f.brown@intel.com>
 Signed-off-by: Jeff Kirsher <jeffrey.t.kirsher@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/e1000e/netdev.c b/drivers/net/ethernet/intel/e1000e/netdev.c
-index a279f4fa9962..e2ad3f38c75c 100644
+index e07fd86169a3..4ac19ce5e251 100644
 --- a/drivers/net/ethernet/intel/e1000e/netdev.c
 +++ b/drivers/net/ethernet/intel/e1000e/netdev.c
-@@ -6611,11 +6611,17 @@ static int __e1000_shutdown(struct pci_dev *pdev, bool runtime)
+@@ -6330,11 +6330,17 @@ static int __e1000_shutdown(struct pci_dev *pdev, bool runtime)
  	struct net_device *netdev = pci_get_drvdata(pdev);
  	struct e1000_adapter *adapter = netdev_priv(netdev);
  	struct e1000_hw *hw = &adapter->hw;
@@ -50,7 +51,7 @@ index a279f4fa9962..e2ad3f38c75c 100644
  	status = er32(STATUS);
  	if (status & E1000_STATUS_LU)
  		wufc &= ~E1000_WUFC_LNKC;
-@@ -6672,7 +6678,7 @@ static int __e1000_shutdown(struct pci_dev *pdev, bool runtime)
+@@ -6391,7 +6397,7 @@ static int __e1000_shutdown(struct pci_dev *pdev, bool runtime)
  	if (adapter->hw.phy.type == e1000_phy_igp_3) {
  		e1000e_igp3_phy_powerdown_workaround_ich8lan(&adapter->hw);
  	} else if (hw->mac.type >= e1000_pch_lpt) {

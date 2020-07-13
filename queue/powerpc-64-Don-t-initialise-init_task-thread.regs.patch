@@ -1,4 +1,4 @@
-From 7ffa8b7dc11752827329e4e84a574ea6aaf24716 Mon Sep 17 00:00:00 2001
+From 1080876ef7e17ea29942601c23aeb113605edefc Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Tue, 28 Apr 2020 22:31:30 +1000
 Subject: [PATCH] powerpc/64: Don't initialise init_task->thread.regs
@@ -136,12 +136,13 @@ any more.
 Reported-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200428123130.73078-1-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/include/asm/processor.h b/arch/powerpc/include/asm/processor.h
-index bfa336fbcfeb..a51964b4ec42 100644
+index ef573fe9873e..c92795f55ffb 100644
 --- a/arch/powerpc/include/asm/processor.h
 +++ b/arch/powerpc/include/asm/processor.h
-@@ -300,7 +300,6 @@ struct thread_struct {
+@@ -291,7 +291,6 @@ struct thread_struct {
  #else
  #define INIT_THREAD  { \
  	.ksp = INIT_SP, \
@@ -150,10 +151,10 @@ index bfa336fbcfeb..a51964b4ec42 100644
  	.fpexc_mode = 0, \
  	.fscr = FSCR_TAR | FSCR_EBB \
 diff --git a/arch/powerpc/kernel/head_64.S b/arch/powerpc/kernel/head_64.S
-index ddfbd02140d9..0e05a9a47a4b 100644
+index 91d297e696dd..b838f08929cb 100644
 --- a/arch/powerpc/kernel/head_64.S
 +++ b/arch/powerpc/kernel/head_64.S
-@@ -947,15 +947,8 @@ start_here_multiplatform:
+@@ -944,15 +944,8 @@ start_here_multiplatform:
  	std	r0,0(r4)
  #endif
  

@@ -1,4 +1,4 @@
-From 98f4e140264eeb52f22ff05be6b6dd48237255ac Mon Sep 17 00:00:00 2001
+From 307c77454c96f5624d347cba6181eae3bda0dbf9 Mon Sep 17 00:00:00 2001
 From: Sanjay R Mehta <sanju.mehta@amd.com>
 Date: Tue, 5 May 2020 23:21:49 -0500
 Subject: [PATCH] ntb_perf: pass correct struct device to dma_alloc_coherent
@@ -19,12 +19,13 @@ Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Signed-off-by: Sanjay R Mehta <sanju.mehta@amd.com>
 Signed-off-by: Arindam Nath <arindam.nath@amd.com>
 Signed-off-by: Jon Mason <jdmason@kudzu.us>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ntb/test/ntb_perf.c b/drivers/ntb/test/ntb_perf.c
-index f73b126dde65..b4e3f6e41320 100644
+index c6a1dee3c429..7b1c65e0e217 100644
 --- a/drivers/ntb/test/ntb_perf.c
 +++ b/drivers/ntb/test/ntb_perf.c
-@@ -557,7 +557,7 @@ static void perf_free_inbuf(struct perf_peer *peer)
+@@ -556,7 +556,7 @@ static void perf_free_inbuf(struct perf_peer *peer)
  		return;
  
  	(void)ntb_mw_clear_trans(peer->perf->ntb, peer->pidx, peer->gidx);
@@ -33,7 +34,7 @@ index f73b126dde65..b4e3f6e41320 100644
  			  peer->inbuf, peer->inbuf_xlat);
  	peer->inbuf = NULL;
  }
-@@ -586,8 +586,9 @@ static int perf_setup_inbuf(struct perf_peer *peer)
+@@ -585,8 +585,9 @@ static int perf_setup_inbuf(struct perf_peer *peer)
  
  	perf_free_inbuf(peer);
  
@@ -45,7 +46,7 @@ index f73b126dde65..b4e3f6e41320 100644
  	if (!peer->inbuf) {
  		dev_err(&perf->ntb->dev, "Failed to alloc inbuf of %pa\n",
  			&peer->inbuf_size);
-@@ -1554,4 +1555,3 @@ static void __exit perf_exit(void)
+@@ -1509,4 +1510,3 @@ static void __exit perf_exit(void)
  	destroy_workqueue(perf_wq);
  }
  module_exit(perf_exit);

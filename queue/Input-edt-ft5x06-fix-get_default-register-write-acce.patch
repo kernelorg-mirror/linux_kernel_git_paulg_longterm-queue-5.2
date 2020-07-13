@@ -1,4 +1,4 @@
-From 255cdaf73412de13608fb776101402dca68bed2b Mon Sep 17 00:00:00 2001
+From 983aa8242e05c61a5a70a7c0613e70d48ebbee21 Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Sat, 9 May 2020 14:34:35 -0700
 Subject: [PATCH] Input: edt-ft5x06 - fix get_default register write access
@@ -14,12 +14,13 @@ Fixes: b6eba86030bf ("Input: edt-ft5x06 - add offset support for ev-ft5726")
 Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Link: https://lore.kernel.org/r/20200227112819.16754-2-m.felsch@pengutronix.de
 Signed-off-by: Dmitry Torokhov <dmitry.torokhov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/input/touchscreen/edt-ft5x06.c b/drivers/input/touchscreen/edt-ft5x06.c
-index d2587724c52a..9b8450794a8a 100644
+index 522f0f04c61e..d123bd56b657 100644
 --- a/drivers/input/touchscreen/edt-ft5x06.c
 +++ b/drivers/input/touchscreen/edt-ft5x06.c
-@@ -938,19 +938,25 @@ static void edt_ft5x06_ts_get_defaults(struct device *dev,
+@@ -941,19 +941,25 @@ static void edt_ft5x06_ts_get_defaults(struct device *dev,
  
  	error = device_property_read_u32(dev, "offset", &val);
  	if (!error) {

@@ -1,4 +1,4 @@
-From 445aeeb569f8d7904f8cf80b7c6826bb651ef80e Mon Sep 17 00:00:00 2001
+From 8af4500a6a5b07f328963300f8ec2b7770f4b597 Mon Sep 17 00:00:00 2001
 From: Wei Yongjun <weiyongjun1@huawei.com>
 Date: Wed, 29 Apr 2020 09:35:03 +0000
 Subject: [PATCH] mailbox: zynqmp-ipi: Fix NULL vs IS_ERR() check in
@@ -13,9 +13,10 @@ is NULL instead of IS_ERR.
 Fixes: 4981b82ba2ff ("mailbox: ZynqMP IPI mailbox controller")
 Signed-off-by: Wei Yongjun <weiyongjun1@huawei.com>
 Signed-off-by: Jassi Brar <jaswinder.singh@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mailbox/zynqmp-ipi-mailbox.c b/drivers/mailbox/zynqmp-ipi-mailbox.c
-index a4d176f160b8..f44079d62b1a 100644
+index 86887c9a349a..f9cc674ba9b7 100644
 --- a/drivers/mailbox/zynqmp-ipi-mailbox.c
 +++ b/drivers/mailbox/zynqmp-ipi-mailbox.c
 @@ -504,10 +504,9 @@ static int zynqmp_ipi_mbox_probe(struct zynqmp_ipi_mbox *ipi_mbox,

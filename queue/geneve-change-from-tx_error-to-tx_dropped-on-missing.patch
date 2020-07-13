@@ -1,4 +1,4 @@
-From 9d149045b3c0e44c049cdbce8a64e19415290017 Mon Sep 17 00:00:00 2001
+From 6d8bc0b0ce8ecd334af72c9a5e2244f6ca373605 Mon Sep 17 00:00:00 2001
 From: Jiri Benc <jbenc@redhat.com>
 Date: Wed, 3 Jun 2020 11:12:14 +0200
 Subject: [PATCH] geneve: change from tx_error to tx_dropped on missing
@@ -27,9 +27,10 @@ hopefully will make admins panic less.
 
 Signed-off-by: Jiri Benc <jbenc@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/geneve.c b/drivers/net/geneve.c
-index 6b461be1820b..75266580b586 100644
+index a5b93fd7d1cb..22912d26e057 100644
 --- a/drivers/net/geneve.c
 +++ b/drivers/net/geneve.c
 @@ -987,9 +987,10 @@ static netdev_tx_t geneve_xmit(struct sk_buff *skb, struct net_device *dev)

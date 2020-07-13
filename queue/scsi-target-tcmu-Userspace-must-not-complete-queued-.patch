@@ -1,4 +1,4 @@
-From 61fb2482216679b9e1e797440c148bb143a5040a Mon Sep 17 00:00:00 2001
+From 2aeec693f0760d15372f55a5625404f05ad23172 Mon Sep 17 00:00:00 2001
 From: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Date: Mon, 18 May 2020 18:48:33 +0200
 Subject: [PATCH] scsi: target: tcmu: Userspace must not complete queued
@@ -26,9 +26,10 @@ Link: https://lore.kernel.org/r/20200518164833.12775-1-bstroesser@ts.fujitsu.com
 Acked-by: Mike Christie <mchristi@redhat.com>
 Signed-off-by: Bodo Stroesser <bstroesser@ts.fujitsu.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/target/target_core_user.c b/drivers/target/target_core_user.c
-index 72ffd359fc4d..1d030d57c28c 100644
+index b1a812b9c08c..61d2c0f02aa2 100644
 --- a/drivers/target/target_core_user.c
 +++ b/drivers/target/target_core_user.c
 @@ -882,41 +882,24 @@ static inline size_t tcmu_cmd_get_cmd_size(struct tcmu_cmd *tcmu_cmd,
@@ -273,7 +274,7 @@ index 72ffd359fc4d..1d030d57c28c 100644
  	idr_destroy(&udev->commands);
  	WARN_ON(!all_expired);
  
-@@ -2037,9 +2010,6 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
+@@ -2019,9 +1992,6 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
  	mutex_lock(&udev->cmdr_lock);
  
  	idr_for_each_entry(&udev->commands, cmd, i) {
@@ -283,7 +284,7 @@ index 72ffd359fc4d..1d030d57c28c 100644
  		pr_debug("removing cmd %u on dev %s from ring (is expired %d)\n",
  			  cmd->cmd_id, udev->name,
  			  test_bit(TCMU_CMD_BIT_EXPIRED, &cmd->flags));
-@@ -2076,6 +2046,8 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
+@@ -2059,6 +2029,8 @@ static void tcmu_reset_ring(struct tcmu_dev *udev, u8 err_level)
  
  	del_timer(&udev->cmd_timer);
  
@@ -292,7 +293,7 @@ index 72ffd359fc4d..1d030d57c28c 100644
  	mutex_unlock(&udev->cmdr_lock);
  }
  
-@@ -2699,6 +2671,7 @@ static void find_free_blocks(void)
+@@ -2680,6 +2652,7 @@ static void find_free_blocks(void)
  static void check_timedout_devices(void)
  {
  	struct tcmu_dev *udev, *tmp_dev;
@@ -300,7 +301,7 @@ index 72ffd359fc4d..1d030d57c28c 100644
  	LIST_HEAD(devs);
  
  	spin_lock_bh(&timed_out_udevs_lock);
-@@ -2709,9 +2682,24 @@ static void check_timedout_devices(void)
+@@ -2690,9 +2663,24 @@ static void check_timedout_devices(void)
  		spin_unlock_bh(&timed_out_udevs_lock);
  
  		mutex_lock(&udev->cmdr_lock);

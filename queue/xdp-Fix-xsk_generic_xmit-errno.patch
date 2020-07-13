@@ -1,4 +1,4 @@
-From aa2cad0600ed2ca6a0ab39948d4db1666b6c962b Mon Sep 17 00:00:00 2001
+From ca995a73434700384c970752de54dfde3b1a025f Mon Sep 17 00:00:00 2001
 From: Li RongQing <lirongqing@baidu.com>
 Date: Thu, 11 Jun 2020 13:11:06 +0800
 Subject: [PATCH] xdp: Fix xsk_generic_xmit errno
@@ -17,12 +17,13 @@ Signed-off-by: Li RongQing <lirongqing@baidu.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Björn Töpel <bjorn.topel@intel.com>
 Link: https://lore.kernel.org/bpf/1591852266-24017-1-git-send-email-lirongqing@baidu.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/xdp/xsk.c b/net/xdp/xsk.c
-index b6c0f08bd80d..3700266229f6 100644
+index 5e0637db92ea..ce6ff65b5095 100644
 --- a/net/xdp/xsk.c
 +++ b/net/xdp/xsk.c
-@@ -352,10 +352,8 @@ static int xsk_generic_xmit(struct sock *sk)
+@@ -256,10 +256,8 @@ static int xsk_generic_xmit(struct sock *sk, struct msghdr *m,
  
  		len = desc.len;
  		skb = sock_alloc_send_skb(sk, len, 1, &err);

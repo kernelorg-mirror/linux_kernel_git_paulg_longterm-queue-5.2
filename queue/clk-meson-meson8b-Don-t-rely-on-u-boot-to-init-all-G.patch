@@ -1,4 +1,4 @@
-From a29ae8600d50ece1856b062a39ed296b8b952259 Mon Sep 17 00:00:00 2001
+From 9e91bb2efc61e1d2c29014b0bef66e24d30821bd Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Fri, 1 May 2020 23:57:17 +0200
 Subject: [PATCH] clk: meson: meson8b: Don't rely on u-boot to init all GP_PLL
@@ -29,12 +29,13 @@ Fixes: b882964b376f21 ("clk: meson: meson8b: add support for the GP_PLL clock on
 Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 Link: https://lore.kernel.org/r/20200501215717.735393-1-martin.blumenstingl@googlemail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/meson/meson8b.c b/drivers/clk/meson/meson8b.c
-index 811af1c11456..edc09d050ecf 100644
+index cb09012f976f..4ed74ec30005 100644
 --- a/drivers/clk/meson/meson8b.c
 +++ b/drivers/clk/meson/meson8b.c
-@@ -1918,6 +1918,13 @@ static struct clk_regmap meson8b_mali = {
+@@ -1706,6 +1706,13 @@ static struct clk_regmap meson8b_mali = {
  	},
  };
  
@@ -48,7 +49,7 @@ index 811af1c11456..edc09d050ecf 100644
  static const struct pll_params_table meson8m2_gp_pll_params_table[] = {
  	PLL_PARAMS(182, 3),
  	{ /* sentinel */ },
-@@ -1951,6 +1958,8 @@ static struct clk_regmap meson8m2_gp_pll_dco = {
+@@ -1739,6 +1746,8 @@ static struct clk_regmap meson8m2_gp_pll_dco = {
  			.width   = 1,
  		},
  		.table = meson8m2_gp_pll_params_table,
@@ -58,7 +59,7 @@ index 811af1c11456..edc09d050ecf 100644
  	.hw.init = &(struct clk_init_data){
  		.name = "gp_pll_dco",
 diff --git a/drivers/clk/meson/meson8b.h b/drivers/clk/meson/meson8b.h
-index 94ce3ef0c1d5..cd38ae2a9cb5 100644
+index ed37196187e6..64aa3e5d3538 100644
 --- a/drivers/clk/meson/meson8b.h
 +++ b/drivers/clk/meson/meson8b.h
 @@ -20,6 +20,10 @@

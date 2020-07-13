@@ -1,4 +1,4 @@
-From 7c47a219b95d0e06b5ef5fcc7bad807895015eac Mon Sep 17 00:00:00 2001
+From fec0af4b689dd8eca27c9820d4f283a9c899be4f Mon Sep 17 00:00:00 2001
 From: Feng Tang <feng.tang@intel.com>
 Date: Fri, 17 Apr 2020 12:48:28 +0800
 Subject: [PATCH] ipmi: use vzalloc instead of kmalloc for user creation
@@ -36,9 +36,10 @@ inclusion issue.
 
 Signed-off-by: Feng Tang <feng.tang@intel.com>
 Signed-off-by: Corey Minyard <cminyard@mvista.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/ipmi/ipmi_msghandler.c b/drivers/char/ipmi/ipmi_msghandler.c
-index c48d8f086382..9afd220cd824 100644
+index ba2aad18a0ae..7d04e7fac196 100644
 --- a/drivers/char/ipmi/ipmi_msghandler.c
 +++ b/drivers/char/ipmi/ipmi_msghandler.c
 @@ -33,6 +33,7 @@
@@ -49,7 +50,7 @@ index c48d8f086382..9afd220cd824 100644
  
  #define IPMI_DRIVER_VERSION "39.2"
  
-@@ -1153,7 +1154,7 @@ static void free_user_work(struct work_struct *work)
+@@ -1168,7 +1169,7 @@ static void free_user_work(struct work_struct *work)
  					      remove_work);
  
  	cleanup_srcu_struct(&user->release_barrier);
@@ -58,7 +59,7 @@ index c48d8f086382..9afd220cd824 100644
  }
  
  int ipmi_create_user(unsigned int          if_num,
-@@ -1185,7 +1186,7 @@ int ipmi_create_user(unsigned int          if_num,
+@@ -1200,7 +1201,7 @@ int ipmi_create_user(unsigned int          if_num,
  	if (rv)
  		return rv;
  
@@ -67,7 +68,7 @@ index c48d8f086382..9afd220cd824 100644
  	if (!new_user)
  		return -ENOMEM;
  
-@@ -1232,7 +1233,7 @@ int ipmi_create_user(unsigned int          if_num,
+@@ -1247,7 +1248,7 @@ int ipmi_create_user(unsigned int          if_num,
  
  out_kfree:
  	srcu_read_unlock(&ipmi_interfaces_srcu, index);

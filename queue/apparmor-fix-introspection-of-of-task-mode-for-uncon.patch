@@ -1,4 +1,4 @@
-From dd2569fbb053719f7df7ef8fdbb45cf47156a701 Mon Sep 17 00:00:00 2001
+From 75e0f1cc491f8284b00fb2430bb57bd9b39644c2 Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Fri, 5 Jun 2020 18:12:21 -0700
 Subject: [PATCH] apparmor: fix introspection of of task mode for unconfined
@@ -32,12 +32,13 @@ Fix two issues with introspecting the task mode.
 
 Fixes: f1bd904175e8 ("apparmor: add the base fns() for domain labels")
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/label.c b/security/apparmor/label.c
-index 676eebcbfd68..23f7a193df4f 100644
+index bd9b8f6f4c04..f2db60d94e2e 100644
 --- a/security/apparmor/label.c
 +++ b/security/apparmor/label.c
-@@ -1558,13 +1558,13 @@ static const char *label_modename(struct aa_ns *ns, struct aa_label *label,
+@@ -1531,13 +1531,13 @@ static const char *label_modename(struct aa_ns *ns, struct aa_label *label,
  
  	label_for_each(i, label, profile) {
  		if (aa_ns_visible(ns, profile->ns, flags & FLAG_VIEW_SUBNS)) {

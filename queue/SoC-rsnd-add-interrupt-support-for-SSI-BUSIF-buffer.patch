@@ -1,4 +1,4 @@
-From 66c705d07d784fb6b4622c6e47b6acae357472db Mon Sep 17 00:00:00 2001
+From 7a30e5dd81cd0a269c61b02edf71cea079995ccc Mon Sep 17 00:00:00 2001
 From: Yongbo Zhang <giraffesnn123@gmail.com>
 Date: Tue, 12 May 2020 17:30:03 +0800
 Subject: [PATCH] SoC: rsnd: add interrupt support for SSI BUSIF buffer
@@ -16,6 +16,7 @@ Tested-by: Chen Li <licheng0822@thundersoft.com>
 Acked-by: Kuninori Morimoto <kuninori.morimoto.gx@renesas.com>
 Link: https://lore.kernel.org/r/20200512093003.28332-1-giraffesnn123@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/sh/rcar/gen.c b/sound/soc/sh/rcar/gen.c
 index af19010b9d88..8bd49c8a9517 100644
@@ -37,7 +38,7 @@ index af19010b9d88..8bd49c8a9517 100644
  		RSND_GEN_S_REG(HDMI1_SEL,	0x9e4),
  
 diff --git a/sound/soc/sh/rcar/rsnd.h b/sound/soc/sh/rcar/rsnd.h
-index ea6cbaa9743e..d47608ff5fac 100644
+index 7727add3eb1a..dd7ea04c689f 100644
 --- a/sound/soc/sh/rcar/rsnd.h
 +++ b/sound/soc/sh/rcar/rsnd.h
 @@ -189,6 +189,14 @@ enum rsnd_reg {
@@ -64,7 +65,7 @@ index ea6cbaa9743e..d47608ff5fac 100644
  
  struct rsnd_priv;
 diff --git a/sound/soc/sh/rcar/ssi.c b/sound/soc/sh/rcar/ssi.c
-index 4a7d3413917f..47d5ddb526f2 100644
+index 8a145fb646c4..2664220f3302 100644
 --- a/sound/soc/sh/rcar/ssi.c
 +++ b/sound/soc/sh/rcar/ssi.c
 @@ -372,6 +372,9 @@ static void rsnd_ssi_config_init(struct rsnd_mod *mod,

@@ -1,4 +1,4 @@
-From 1c709b766e73e54d64b1dde1b7cfbcf25bcb15b9 Mon Sep 17 00:00:00 2001
+From a95b1952097f47d4c28ed98852c94364d6a3cf97 Mon Sep 17 00:00:00 2001
 From: Olga Kornievskaia <olga.kornievskaia@gmail.com>
 Date: Sun, 26 Apr 2020 11:30:00 -0400
 Subject: [PATCH] NFSv4.1 fix rpc_call_done assignment for BIND_CONN_TO_SESSION
@@ -8,12 +8,13 @@ commit 1c709b766e73e54d64b1dde1b7cfbcf25bcb15b9 upstream.
 Fixes: 02a95dee8cf0 ("NFS add callback_ops to nfs4_proc_bind_conn_to_session_callback")
 Signed-off-by: Olga Kornievskaia <kolga@netapp.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/nfs4proc.c b/fs/nfs/nfs4proc.c
-index 9056f3dd380e..e32717fd1169 100644
+index b22b3585d9f1..beee0332adf7 100644
 --- a/fs/nfs/nfs4proc.c
 +++ b/fs/nfs/nfs4proc.c
-@@ -7909,7 +7909,7 @@ nfs4_bind_one_conn_to_session_done(struct rpc_task *task, void *calldata)
+@@ -7760,7 +7760,7 @@ nfs4_bind_one_conn_to_session_done(struct rpc_task *task, void *calldata)
  }
  
  static const struct rpc_call_ops nfs4_bind_one_conn_to_session_ops = {

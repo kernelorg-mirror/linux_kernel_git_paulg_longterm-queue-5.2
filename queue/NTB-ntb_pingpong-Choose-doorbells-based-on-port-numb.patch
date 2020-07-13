@@ -1,4 +1,4 @@
-From ca93c45755da98302c93abdd788fc09113baf9e0 Mon Sep 17 00:00:00 2001
+From f095703fa9ef740eec0e7fa46e4c379d90fc7856 Mon Sep 17 00:00:00 2001
 From: Logan Gunthorpe <logang@deltatee.com>
 Date: Wed, 9 Jan 2019 12:22:29 -0700
 Subject: [PATCH] NTB: ntb_pingpong: Choose doorbells based on port number
@@ -20,9 +20,10 @@ Signed-off-by: Logan Gunthorpe <logang@deltatee.com>
 Acked-by: Allen Hubbe <allenbh@gmail.com>
 Tested-by: Alexander Fomichev <fomichev.ru@gmail.com>
 Signed-off-by: Jon Mason <jdmason@kudzu.us>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ntb/test/ntb_pingpong.c b/drivers/ntb/test/ntb_pingpong.c
-index 04dd46647db3..2164e8492772 100644
+index 65865e460ab8..18d00eec7b02 100644
 --- a/drivers/ntb/test/ntb_pingpong.c
 +++ b/drivers/ntb/test/ntb_pingpong.c
 @@ -121,15 +121,14 @@ static int pp_find_next_peer(struct pp_ctx *pp)
@@ -55,7 +56,7 @@ index 04dd46647db3..2164e8492772 100644
  	pp->pmask = GENMASK_ULL(pidx, 0) >> 1;
  	pp->nmask = GENMASK_ULL(pcnt - 1, pidx);
  
-@@ -432,4 +431,3 @@ static void __exit pp_exit(void)
+@@ -435,4 +434,3 @@ static void __exit pp_exit(void)
  	debugfs_remove_recursive(pp_dbgfs_topdir);
  }
  module_exit(pp_exit);

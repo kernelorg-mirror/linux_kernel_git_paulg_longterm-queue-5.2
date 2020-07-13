@@ -1,4 +1,4 @@
-From 0414b93e78d87ecc24ae1a7e61fe97deb29fa2f4 Mon Sep 17 00:00:00 2001
+From 68a286dda22b9f4ade8d4fab18b55a4bc7ee4b33 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Fri, 1 May 2020 12:39:21 +0100
 Subject: [PATCH] PCI: dwc: Fix inner MSI IRQ domain registration
@@ -23,12 +23,13 @@ Link: https://lore.kernel.org/r/20200501113921.366597-1-maz@kernel.org
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Acked-by: Jingoo Han <jingoohan1@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/dwc/pcie-designware-host.c b/drivers/pci/controller/dwc/pcie-designware-host.c
-index 395feb8ca051..3c43311bb95c 100644
+index 96f3e373279a..c8b93aae77ed 100644
 --- a/drivers/pci/controller/dwc/pcie-designware-host.c
 +++ b/drivers/pci/controller/dwc/pcie-designware-host.c
-@@ -264,6 +264,8 @@ int dw_pcie_allocate_domains(struct pcie_port *pp)
+@@ -263,6 +263,8 @@ int dw_pcie_allocate_domains(struct pcie_port *pp)
  		return -ENOMEM;
  	}
  

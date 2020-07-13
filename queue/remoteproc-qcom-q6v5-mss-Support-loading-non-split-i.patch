@@ -1,4 +1,4 @@
-From f04b913834569efbbee442f2a3fb6199ce94dbbc Mon Sep 17 00:00:00 2001
+From 8fd0d0587dc58e2362c4b0eb805d4c390bbbc4c9 Mon Sep 17 00:00:00 2001
 From: Bjorn Andersson <bjorn.andersson@linaro.org>
 Date: Fri, 21 Jun 2019 18:21:46 -0700
 Subject: [PATCH] remoteproc: qcom: q6v5-mss: Support loading non-split images
@@ -12,12 +12,13 @@ back to the split-out segments.
 
 Reviewed-by: Jeffrey Hugo <jeffrey.l.hugo@gmail.com>
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/qcom_q6v5_mss.c b/drivers/remoteproc/qcom_q6v5_mss.c
-index eacdf10fcfaf..f932d1b846ce 100644
+index 0ef8dcbf3807..0b5e778b51e1 100644
 --- a/drivers/remoteproc/qcom_q6v5_mss.c
 +++ b/drivers/remoteproc/qcom_q6v5_mss.c
-@@ -667,23 +667,29 @@ static int q6v5_mpss_init_image(struct q6v5 *qproc, const struct firmware *fw)
+@@ -659,23 +659,29 @@ static int q6v5_mpss_init_image(struct q6v5 *qproc, const struct firmware *fw)
  {
  	unsigned long dma_attrs = DMA_ATTR_FORCE_CONTIGUOUS;
  	dma_addr_t phys;
@@ -51,7 +52,7 @@ index eacdf10fcfaf..f932d1b846ce 100644
  	if (ret) {
  		dev_err(qproc->dev,
  			"assigning Q6 access to metadata failed: %d\n", ret);
-@@ -701,14 +707,14 @@ static int q6v5_mpss_init_image(struct q6v5 *qproc, const struct firmware *fw)
+@@ -693,14 +699,14 @@ static int q6v5_mpss_init_image(struct q6v5 *qproc, const struct firmware *fw)
  		dev_err(qproc->dev, "MPSS header authentication failed: %d\n", ret);
  
  	/* Metadata authentication done, remove modem access */
@@ -69,7 +70,7 @@ index eacdf10fcfaf..f932d1b846ce 100644
  
  	return ret < 0 ? ret : 0;
  }
-@@ -989,7 +995,18 @@ static int q6v5_mpss_load(struct q6v5 *qproc)
+@@ -1001,7 +1007,18 @@ static int q6v5_mpss_load(struct q6v5 *qproc)
  
  		ptr = qproc->mpss_region + offset;
  

@@ -1,4 +1,4 @@
-From 0d3051c790ed2ef6bd91b92b07220313f06b95b3 Mon Sep 17 00:00:00 2001
+From 038a96057633507ddb40f8f0af8f69e592672051 Mon Sep 17 00:00:00 2001
 From: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Date: Fri, 17 Apr 2020 20:41:25 +0200
 Subject: [PATCH] clk: meson: meson8b: Fix the polarity of the RESET_N lines
@@ -17,12 +17,13 @@ Fixes: 189621726bc2f6 ("clk: meson: meson8b: register the built-in reset control
 Signed-off-by: Martin Blumenstingl <martin.blumenstingl@googlemail.com>
 Signed-off-by: Jerome Brunet <jbrunet@baylibre.com>
 Link: https://lore.kernel.org/r/20200417184127.1319871-3-martin.blumenstingl@googlemail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/clk/meson/meson8b.c b/drivers/clk/meson/meson8b.c
-index 90d284ffc780..1dec8d5404a1 100644
+index 173ac8835de0..71a830f73a95 100644
 --- a/drivers/clk/meson/meson8b.c
 +++ b/drivers/clk/meson/meson8b.c
-@@ -3506,54 +3506,87 @@ static struct clk_regmap *const meson8b_clk_regmaps[] = {
+@@ -3049,54 +3049,87 @@ static struct clk_regmap *const meson8b_clk_regmaps[] = {
  static const struct meson8b_clk_reset_line {
  	u32 reg;
  	u8 bit_idx;
@@ -126,7 +127,7 @@ index 90d284ffc780..1dec8d5404a1 100644
  	},
  };
  
-@@ -3562,22 +3595,22 @@ static int meson8b_clk_reset_update(struct reset_controller_dev *rcdev,
+@@ -3105,22 +3138,22 @@ static int meson8b_clk_reset_update(struct reset_controller_dev *rcdev,
  {
  	struct meson8b_clk_reset *meson8b_clk_reset =
  		container_of(rcdev, struct meson8b_clk_reset, reset);

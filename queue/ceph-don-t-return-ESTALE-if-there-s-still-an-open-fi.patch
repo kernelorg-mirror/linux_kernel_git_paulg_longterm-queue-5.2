@@ -1,4 +1,4 @@
-From 878dabb64117406abd40977b87544d05bb3031fc Mon Sep 17 00:00:00 2001
+From 47f05248f7bd56209e6287b4c7053cd1944d1d00 Mon Sep 17 00:00:00 2001
 From: Luis Henriques <lhenriques@suse.com>
 Date: Mon, 18 May 2020 18:47:26 +0100
 Subject: [PATCH] ceph: don't return -ESTALE if there's still an open file
@@ -27,9 +27,10 @@ Signed-off-by: Luis Henriques <lhenriques@suse.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
 Acked-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/export.c b/fs/ceph/export.c
-index 79dc06881e78..e088843a7734 100644
+index 07fd7192af68..8982e0c2c6a5 100644
 --- a/fs/ceph/export.c
 +++ b/fs/ceph/export.c
 @@ -172,9 +172,16 @@ struct inode *ceph_lookup_inode(struct super_block *sb, u64 ino)

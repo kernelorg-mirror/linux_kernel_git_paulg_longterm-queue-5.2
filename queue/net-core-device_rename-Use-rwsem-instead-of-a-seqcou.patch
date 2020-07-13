@@ -1,4 +1,4 @@
-From 11d6011c2cf29f7c8181ebde6c8bc0c4d83adcd7 Mon Sep 17 00:00:00 2001
+From b4bd3c20bedc8c2709759fbf1114b709f3f441ce Mon Sep 17 00:00:00 2001
 From: "Ahmed S. Darwish" <a.darwish@linutronix.de>
 Date: Wed, 3 Jun 2020 16:49:44 +0200
 Subject: [PATCH] net: core: device_rename: Use rwsem instead of a seqcount
@@ -38,9 +38,10 @@ Reported-by: Dan Carpenter <dan.carpenter@oracle.com> [ v1 missing up_read() on 
 Signed-off-by: Ahmed S. Darwish <a.darwish@linutronix.de>
 Reviewed-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 10684833f864..061496a1f640 100644
+index 30c68a91878e..4466ba0f791c 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
 @@ -79,6 +79,7 @@
@@ -60,7 +61,7 @@ index 10684833f864..061496a1f640 100644
  
  static inline void dev_base_seq_inc(struct net *net)
  {
-@@ -998,33 +999,28 @@ EXPORT_SYMBOL(dev_get_by_napi_id);
+@@ -898,33 +899,28 @@ EXPORT_SYMBOL(dev_get_by_napi_id);
   *	@net: network namespace
   *	@name: a pointer to the buffer where the name will be stored.
   *	@ifindex: the ifindex of the interface to get the name from.
@@ -104,7 +105,7 @@ index 10684833f864..061496a1f640 100644
  }
  
  /**
-@@ -1296,10 +1292,10 @@ int dev_change_name(struct net_device *dev, const char *newname)
+@@ -1197,10 +1193,10 @@ int dev_change_name(struct net_device *dev, const char *newname)
  	    likely(!(dev->priv_flags & IFF_LIVE_RENAME_OK)))
  		return -EBUSY;
  
@@ -117,7 +118,7 @@ index 10684833f864..061496a1f640 100644
  		return 0;
  	}
  
-@@ -1307,7 +1303,7 @@ int dev_change_name(struct net_device *dev, const char *newname)
+@@ -1208,7 +1204,7 @@ int dev_change_name(struct net_device *dev, const char *newname)
  
  	err = dev_get_valid_name(net, dev, newname);
  	if (err < 0) {
@@ -126,7 +127,7 @@ index 10684833f864..061496a1f640 100644
  		return err;
  	}
  
-@@ -1322,11 +1318,11 @@ int dev_change_name(struct net_device *dev, const char *newname)
+@@ -1223,11 +1219,11 @@ int dev_change_name(struct net_device *dev, const char *newname)
  	if (ret) {
  		memcpy(dev->name, oldname, IFNAMSIZ);
  		dev->name_assign_type = old_assign_type;
@@ -140,7 +141,7 @@ index 10684833f864..061496a1f640 100644
  
  	netdev_adjacent_rename_links(dev, oldname);
  
-@@ -1347,7 +1343,7 @@ int dev_change_name(struct net_device *dev, const char *newname)
+@@ -1248,7 +1244,7 @@ int dev_change_name(struct net_device *dev, const char *newname)
  		/* err >= 0 after dev_alloc_name() or stores the first errno */
  		if (err >= 0) {
  			err = ret;

@@ -1,4 +1,4 @@
-From 347adb0d6385c3220dc01ab61807a5b1892901cc Mon Sep 17 00:00:00 2001
+From 74a773d7e119372ba652cb00d311924c5500a671 Mon Sep 17 00:00:00 2001
 From: Sai Prakash Ranjan <saiprakash.ranjan@codeaurora.org>
 Date: Mon, 18 May 2020 12:02:32 -0600
 Subject: [PATCH] coresight: tmc: Fix TMC mode read in tmc_read_prepare_etb()
@@ -46,12 +46,13 @@ Signed-off-by: Sai Prakash Ranjan <saiprakash.ranjan@codeaurora.org>
 Signed-off-by: Mathieu Poirier <mathieu.poirier@linaro.org>
 Link: https://lore.kernel.org/r/20200518180242.7916-14-mathieu.poirier@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwtracing/coresight/coresight-tmc-etf.c b/drivers/hwtracing/coresight/coresight-tmc-etf.c
-index d0cc3985b72a..36cce2bfb744 100644
+index 8de109de171f..64b12fe2660f 100644
 --- a/drivers/hwtracing/coresight/coresight-tmc-etf.c
 +++ b/drivers/hwtracing/coresight/coresight-tmc-etf.c
-@@ -596,13 +596,6 @@ int tmc_read_prepare_etb(struct tmc_drvdata *drvdata)
+@@ -592,13 +592,6 @@ int tmc_read_prepare_etb(struct tmc_drvdata *drvdata)
  		goto out;
  	}
  
@@ -65,7 +66,7 @@ index d0cc3985b72a..36cce2bfb744 100644
  	/* Don't interfere if operated from Perf */
  	if (drvdata->mode == CS_MODE_PERF) {
  		ret = -EINVAL;
-@@ -616,8 +609,15 @@ int tmc_read_prepare_etb(struct tmc_drvdata *drvdata)
+@@ -612,8 +605,15 @@ int tmc_read_prepare_etb(struct tmc_drvdata *drvdata)
  	}
  
  	/* Disable the TMC if need be */

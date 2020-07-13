@@ -1,4 +1,4 @@
-From 0aca8a5575544bd21b3363058afb8f1e81505150 Mon Sep 17 00:00:00 2001
+From 597d1cea2bd6310a81b03f8bed55a2ca4a958179 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Wed, 13 May 2020 09:39:15 -0400
 Subject: [PATCH] KVM: PPC: Book3S HV: Ignore kmemleak false positives
@@ -55,9 +55,10 @@ unreferenced object 0xc0002001f0c03900 (size 256):
 
 Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_64_mmu_radix.c b/arch/powerpc/kvm/book3s_64_mmu_radix.c
-index 16c947bd5e87..97b45eaa7014 100644
+index 08b2dfbc5305..f98685226992 100644
 --- a/arch/powerpc/kvm/book3s_64_mmu_radix.c
 +++ b/arch/powerpc/kvm/book3s_64_mmu_radix.c
 @@ -353,7 +353,13 @@ static struct kmem_cache *kvm_pmd_cache;
@@ -75,7 +76,7 @@ index 16c947bd5e87..97b45eaa7014 100644
  }
  
  static void kvmppc_pte_free(pte_t *ptep)
-@@ -363,7 +369,13 @@ static void kvmppc_pte_free(pte_t *ptep)
+@@ -369,7 +375,13 @@ static inline int pmd_is_leaf(pmd_t pmd)
  
  static pmd_t *kvmppc_pmd_alloc(void)
  {

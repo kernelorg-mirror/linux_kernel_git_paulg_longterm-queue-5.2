@@ -1,4 +1,4 @@
-From 7f0d5053c5a9d23fe5c2d337495a9d79038d267b Mon Sep 17 00:00:00 2001
+From eed0b06fdf84e16af43c1fd877971fdddd4b5158 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Fri, 1 May 2020 12:40:11 +0300
 Subject: [PATCH] ALSA: isa/wavefront: prevent out of bounds write in ioctl
@@ -11,12 +11,13 @@ prevent out of bounds writes.
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Link: https://lore.kernel.org/r/20200501094011.GA960082@mwanda
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/isa/wavefront/wavefront_synth.c b/sound/isa/wavefront/wavefront_synth.c
-index c5b1d5900eed..d6420d224d09 100644
+index aec1c46e6697..1dfb2b8e6fd6 100644
 --- a/sound/isa/wavefront/wavefront_synth.c
 +++ b/sound/isa/wavefront/wavefront_synth.c
-@@ -1171,7 +1171,10 @@ wavefront_send_alias (snd_wavefront_t *dev, wavefront_patch_info *header)
+@@ -1172,7 +1172,10 @@ wavefront_send_alias (snd_wavefront_t *dev, wavefront_patch_info *header)
  				      "alias for %d\n",
  				      header->number,
  				      header->hdr.a.OriginalSample);
@@ -28,7 +29,7 @@ index c5b1d5900eed..d6420d224d09 100644
  	munge_int32 (header->number, &alias_hdr[0], 2);
  	munge_int32 (header->hdr.a.OriginalSample, &alias_hdr[2], 2);
  	munge_int32 (*((unsigned int *)&header->hdr.a.sampleStartOffset),
-@@ -1202,6 +1205,9 @@ wavefront_send_multisample (snd_wavefront_t *dev, wavefront_patch_info *header)
+@@ -1203,6 +1206,9 @@ wavefront_send_multisample (snd_wavefront_t *dev, wavefront_patch_info *header)
  	int num_samples;
  	unsigned char *msample_hdr;
  

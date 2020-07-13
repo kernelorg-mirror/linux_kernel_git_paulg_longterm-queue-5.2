@@ -1,4 +1,4 @@
-From 2b9f217433e31d125fb697ca7974d3de3ecc3e92 Mon Sep 17 00:00:00 2001
+From 089158dc2533aa2f7187df2bc86d0f25eec567e5 Mon Sep 17 00:00:00 2001
 From: Andrew Murray <andrew.murray@arm.com>
 Date: Fri, 4 Oct 2019 14:29:41 +0100
 Subject: [PATCH] PCI: rcar: Fix incorrect programming of OB windows
@@ -23,12 +23,13 @@ Tested-by: Marek Vasut <marek.vasut+renesas@gmail.com>
 Signed-off-by: Andrew Murray <andrew.murray@arm.com>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Reviewed-by: Marek Vasut <marek.vasut+renesas@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/pcie-rcar.c b/drivers/pci/controller/pcie-rcar.c
-index 759c6542c5c8..1bae6a4abaae 100644
+index 1ad0b56f11b4..04114352d0e7 100644
 --- a/drivers/pci/controller/pcie-rcar.c
 +++ b/drivers/pci/controller/pcie-rcar.c
-@@ -333,11 +333,12 @@ static struct pci_ops rcar_pcie_ops = {
+@@ -335,11 +335,12 @@ static struct pci_ops rcar_pcie_ops = {
  };
  
  static void rcar_pcie_setup_window(int win, struct rcar_pcie *pcie,
@@ -42,7 +43,7 @@ index 759c6542c5c8..1bae6a4abaae 100644
  	u32 mask;
  
  	rcar_pci_write_reg(pcie, 0x00000000, PCIEPTCTLR(win));
-@@ -351,9 +352,9 @@ static void rcar_pcie_setup_window(int win, struct rcar_pcie *pcie,
+@@ -353,9 +354,9 @@ static void rcar_pcie_setup_window(int win, struct rcar_pcie *pcie,
  	rcar_pci_write_reg(pcie, mask << 7, PCIEPAMR(win));
  
  	if (res->flags & IORESOURCE_IO)
@@ -54,7 +55,7 @@ index 759c6542c5c8..1bae6a4abaae 100644
  
  	rcar_pci_write_reg(pcie, upper_32_bits(res_start), PCIEPAUR(win));
  	rcar_pci_write_reg(pcie, lower_32_bits(res_start) & ~0x7F,
-@@ -382,7 +383,7 @@ static int rcar_pcie_setup(struct list_head *resource, struct rcar_pcie *pci)
+@@ -384,7 +385,7 @@ static int rcar_pcie_setup(struct list_head *resource, struct rcar_pcie *pci)
  		switch (resource_type(res)) {
  		case IORESOURCE_IO:
  		case IORESOURCE_MEM:

@@ -1,4 +1,4 @@
-From e4337877c5d578722c0716f131fb774522013cf5 Mon Sep 17 00:00:00 2001
+From 2f035c19729a98e209a3d78bc831aec63c5b63d2 Mon Sep 17 00:00:00 2001
 From: Roy Spliet <nouveau@spliet.org>
 Date: Tue, 7 Apr 2020 18:07:37 +0100
 Subject: [PATCH] drm/msm/mdp5: Fix mdp5_init error path for failed mdp5_kms
@@ -12,12 +12,13 @@ behaviour, likely a nullptr exception or use-after-free troubles.
 Signed-off-by: Roy Spliet <nouveau@spliet.org>
 Reviewed-by: Abhinav Kumar <abhinavk@codeaurora.org>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/disp/mdp5/mdp5_kms.c b/drivers/gpu/drm/msm/disp/mdp5/mdp5_kms.c
-index 47b989834af1..c23a2fa13fb9 100644
+index 901009e1f219..6dcfa97d3d54 100644
 --- a/drivers/gpu/drm/msm/disp/mdp5/mdp5_kms.c
 +++ b/drivers/gpu/drm/msm/disp/mdp5/mdp5_kms.c
-@@ -943,7 +943,8 @@ static int mdp5_init(struct platform_device *pdev, struct drm_device *dev)
+@@ -1010,7 +1010,8 @@ static int mdp5_init(struct platform_device *pdev, struct drm_device *dev)
  
  	return 0;
  fail:

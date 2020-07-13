@@ -1,4 +1,4 @@
-From 11b6e5482e178055ec1f2444b55f2518713809d1 Mon Sep 17 00:00:00 2001
+From c95b9e0c7fe1156ed2e3ba83173a27622d6efebe Mon Sep 17 00:00:00 2001
 From: Gaurav Singh <gaurav1086@gmail.com>
 Date: Mon, 8 Jun 2020 13:18:17 -0300
 Subject: [PATCH] perf report: Fix NULL pointer dereference in
@@ -20,12 +20,13 @@ Cc: Namhyung Kim <namhyung@kernel.org>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/
 Signed-off-by: Gaurav Singh <gaurav1086@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/builtin-report.c b/tools/perf/builtin-report.c
-index b63b3fb2de70..5f1d2a878fad 100644
+index 3aaa1463ff75..f063465ee253 100644
 --- a/tools/perf/builtin-report.c
 +++ b/tools/perf/builtin-report.c
-@@ -478,8 +478,7 @@ static size_t hists__fprintf_nr_sample_events(struct hists *hists, struct report
+@@ -448,8 +448,7 @@ static size_t hists__fprintf_nr_sample_events(struct hists *hists, struct report
  	if (rep->time_str)
  		ret += fprintf(fp, " (time slices: %s)", rep->time_str);
  

@@ -1,4 +1,4 @@
-From 87dccf09323fc363bd0d072fcc12b96622ab8c69 Mon Sep 17 00:00:00 2001
+From a154bc1d75db970f1496394213c687f785ee7068 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 29 Apr 2020 17:42:30 +0100
 Subject: [PATCH] PCI: amlogic: meson: Don't use FAST_LINK_MODE to set up link
@@ -27,12 +27,13 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Signed-off-by: Lorenzo Pieralisi <lorenzo.pieralisi@arm.com>
 Reviewed-by: Neil Armstrong <narmstrong@baylibre.com>
 Acked-by: Rob Herring <robh@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/controller/dwc/pci-meson.c b/drivers/pci/controller/dwc/pci-meson.c
-index 3715dceca1bf..ca59ba9e0ecd 100644
+index b927a92e3463..8c9f88704874 100644
 --- a/drivers/pci/controller/dwc/pci-meson.c
 +++ b/drivers/pci/controller/dwc/pci-meson.c
-@@ -289,11 +289,11 @@ static void meson_pcie_init_dw(struct meson_pcie *mp)
+@@ -301,11 +301,11 @@ static void meson_pcie_init_dw(struct meson_pcie *mp)
  	meson_cfg_writel(mp, val, PCIE_CFG0);
  
  	val = meson_elb_readl(mp, PCIE_PORT_LINK_CTRL_OFF);

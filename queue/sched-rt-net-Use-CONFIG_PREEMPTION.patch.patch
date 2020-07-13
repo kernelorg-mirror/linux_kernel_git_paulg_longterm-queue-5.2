@@ -1,4 +1,4 @@
-From 2da2b32fd9346009e9acdb68c570ca8d3966aba7 Mon Sep 17 00:00:00 2001
+From 53980dd8002b3ed94cb78a32e5d6d817c05ae99e Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Tue, 15 Oct 2019 21:18:08 +0200
 Subject: [PATCH] sched/rt, net: Use CONFIG_PREEMPTION.patch
@@ -20,12 +20,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: netdev@vger.kernel.org
 Link: https://lore.kernel.org/r/20191015191821.11479-22-bigeasy@linutronix.de
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 46580b290450..de5f14bc639d 100644
+index e234103adc81..30c68a91878e 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -928,7 +928,7 @@ EXPORT_SYMBOL(dev_get_by_napi_id);
+@@ -901,7 +901,7 @@ EXPORT_SYMBOL(dev_get_by_napi_id);
   *
   *	The use of raw_seqcount_begin() and cond_resched() before
   *	retrying is required as we want to give the writers a chance

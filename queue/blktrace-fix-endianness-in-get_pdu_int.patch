@@ -1,4 +1,4 @@
-From 71df3fd82e7cccec7b749a8607a4662d9f7febdd Mon Sep 17 00:00:00 2001
+From c1b9bbe728051f2139f96c1596a3d26a57bcca38 Mon Sep 17 00:00:00 2001
 From: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Date: Thu, 4 Jun 2020 00:13:29 -0700
 Subject: [PATCH] blktrace: fix endianness in get_pdu_int()
@@ -10,12 +10,13 @@ __be64. This fixes sparse warning.
 
 Signed-off-by: Chaitanya Kulkarni <chaitanya.kulkarni@wdc.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index e2013bd0e2a6..f857b4684beb 100644
+index 02fc5a0764ff..b72a5b57da49 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -1256,7 +1256,7 @@ static inline __u16 t_error(const struct trace_entry *ent)
+@@ -1268,7 +1268,7 @@ static inline __u16 t_error(const struct trace_entry *ent)
  
  static __u64 get_pdu_int(const struct trace_entry *ent, bool has_cg)
  {

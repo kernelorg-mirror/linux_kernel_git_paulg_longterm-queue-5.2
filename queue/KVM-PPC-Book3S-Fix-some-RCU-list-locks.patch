@@ -1,4 +1,4 @@
-From ab8b65be183180c3eef405d449163964ecc4b571 Mon Sep 17 00:00:00 2001
+From 356c18d41e6193c57f062c9ae92db7f4a064c2e2 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Sun, 10 May 2020 01:18:34 -0400
 Subject: [PATCH] KVM: PPC: Book3S: Fix some RCU-list locks
@@ -66,12 +66,13 @@ a while to finish.
 
 Signed-off-by: Qian Cai <cai@lca.pw>
 Signed-off-by: Paul Mackerras <paulus@ozlabs.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_64_vio.c b/arch/powerpc/kvm/book3s_64_vio.c
-index 50555ad1db93..1a529df0ab44 100644
+index 446d91d6cf70..2ae6ee1d5755 100644
 --- a/arch/powerpc/kvm/book3s_64_vio.c
 +++ b/arch/powerpc/kvm/book3s_64_vio.c
-@@ -73,6 +73,7 @@ extern void kvm_spapr_tce_release_iommu_group(struct kvm *kvm,
+@@ -110,6 +110,7 @@ extern void kvm_spapr_tce_release_iommu_group(struct kvm *kvm,
  	struct kvmppc_spapr_tce_iommu_table *stit, *tmp;
  	struct iommu_table_group *table_group = NULL;
  
@@ -79,7 +80,7 @@ index 50555ad1db93..1a529df0ab44 100644
  	list_for_each_entry_rcu(stt, &kvm->arch.spapr_tce_tables, list) {
  
  		table_group = iommu_group_get_iommudata(grp);
-@@ -87,7 +88,9 @@ extern void kvm_spapr_tce_release_iommu_group(struct kvm *kvm,
+@@ -124,7 +125,9 @@ extern void kvm_spapr_tce_release_iommu_group(struct kvm *kvm,
  				kref_put(&stit->kref, kvm_spapr_tce_liobn_put);
  			}
  		}
@@ -89,7 +90,7 @@ index 50555ad1db93..1a529df0ab44 100644
  }
  
  extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
-@@ -105,12 +108,14 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
+@@ -142,12 +145,14 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
  	if (!f.file)
  		return -EBADF;
  
@@ -104,7 +105,7 @@ index 50555ad1db93..1a529df0ab44 100644
  
  	fdput(f);
  
-@@ -143,6 +148,7 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
+@@ -180,6 +185,7 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
  	if (!tbl)
  		return -EINVAL;
  
@@ -112,7 +113,7 @@ index 50555ad1db93..1a529df0ab44 100644
  	list_for_each_entry_rcu(stit, &stt->iommu_tables, next) {
  		if (tbl != stit->tbl)
  			continue;
-@@ -150,14 +156,17 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
+@@ -187,14 +193,17 @@ extern long kvm_spapr_tce_attach_iommu_group(struct kvm *kvm, int tablefd,
  		if (!kref_get_unless_zero(&stit->kref)) {
  			/* stit is being destroyed */
  			iommu_tce_table_put(tbl);
@@ -130,7 +131,7 @@ index 50555ad1db93..1a529df0ab44 100644
  
  	stit = kzalloc(sizeof(*stit), GFP_KERNEL);
  	if (!stit) {
-@@ -365,18 +374,19 @@ static long kvmppc_tce_validate(struct kvmppc_spapr_tce_table *stt,
+@@ -400,18 +409,19 @@ static long kvmppc_tce_validate(struct kvmppc_spapr_tce_table *stt,
  	if (kvmppc_tce_to_ua(stt->kvm, tce, &ua))
  		return H_TOO_HARD;
  

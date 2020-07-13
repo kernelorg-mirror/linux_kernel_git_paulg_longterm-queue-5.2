@@ -1,4 +1,4 @@
-From 57a66838e1494cd881b7f4e110ec685736e8e3ca Mon Sep 17 00:00:00 2001
+From a9dcf329026f244d9d165d0d590768a6ecd9b5ab Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Thu, 23 Apr 2020 13:14:55 +0800
 Subject: [PATCH] staging: gasket: Fix mapping refcnt leak when put attribute
@@ -25,12 +25,13 @@ Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Link: https://lore.kernel.org/r/1587618895-13660-1-git-send-email-xiyuyang19@fudan.edu.cn
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/gasket/gasket_sysfs.c b/drivers/staging/gasket/gasket_sysfs.c
-index a2d67c28f530..f24edc38c27b 100644
+index 5f0e089573a2..ad852ea1d4a9 100644
 --- a/drivers/staging/gasket/gasket_sysfs.c
 +++ b/drivers/staging/gasket/gasket_sysfs.c
-@@ -340,6 +340,7 @@ void gasket_sysfs_put_attr(struct device *device,
+@@ -339,6 +339,7 @@ void gasket_sysfs_put_attr(struct device *device,
  
  	dev_err(device, "Unable to put unknown attribute: %s\n",
  		attr->attr.attr.name);

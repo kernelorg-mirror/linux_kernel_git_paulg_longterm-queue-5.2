@@ -1,4 +1,4 @@
-From 3ed4aaa94fc07db3cd0c91be95e3e1b9782a2710 Mon Sep 17 00:00:00 2001
+From e22b9f62291216b4bc507dfc43140cac717073f4 Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Wed, 25 Sep 2019 08:02:48 -0700
 Subject: [PATCH] apparmor: fix nnp subset test for unconfined
@@ -14,12 +14,13 @@ https://bugs.launchpad.net/bugs/1839037
 
 BugLink: https://bugs.launchpad.net/bugs/1844186
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/domain.c b/security/apparmor/domain.c
-index 6ceb74e0f789..f73ba303ba24 100644
+index 5dedc0173b02..1a33f490e667 100644
 --- a/security/apparmor/domain.c
 +++ b/security/apparmor/domain.c
-@@ -929,7 +929,8 @@ int apparmor_bprm_set_creds(struct linux_binprm *bprm)
+@@ -935,7 +935,8 @@ int apparmor_bprm_set_creds(struct linux_binprm *bprm)
  	 * aways results in a further reduction of permissions.
  	 */
  	if ((bprm->unsafe & LSM_UNSAFE_NO_NEW_PRIVS) &&
@@ -29,7 +30,7 @@ index 6ceb74e0f789..f73ba303ba24 100644
  		error = -EPERM;
  		info = "no new privs";
  		goto audit;
-@@ -1207,7 +1208,7 @@ int aa_change_hat(const char *hats[], int count, u64 token, int flags)
+@@ -1213,7 +1214,7 @@ int aa_change_hat(const char *hats[], int count, u64 token, int flags)
  		 * reduce restrictions.
  		 */
  		if (task_no_new_privs(current) && !unconfined(label) &&
@@ -38,7 +39,7 @@ index 6ceb74e0f789..f73ba303ba24 100644
  			/* not an apparmor denial per se, so don't log it */
  			AA_DEBUG("no_new_privs - change_hat denied");
  			error = -EPERM;
-@@ -1228,7 +1229,7 @@ int aa_change_hat(const char *hats[], int count, u64 token, int flags)
+@@ -1234,7 +1235,7 @@ int aa_change_hat(const char *hats[], int count, u64 token, int flags)
  		 * reduce restrictions.
  		 */
  		if (task_no_new_privs(current) && !unconfined(label) &&
@@ -47,7 +48,7 @@ index 6ceb74e0f789..f73ba303ba24 100644
  			/* not an apparmor denial per se, so don't log it */
  			AA_DEBUG("no_new_privs - change_hat denied");
  			error = -EPERM;
-@@ -1424,7 +1425,7 @@ int aa_change_profile(const char *fqname, int flags)
+@@ -1429,7 +1430,7 @@ int aa_change_profile(const char *fqname, int flags)
  		 * reduce restrictions.
  		 */
  		if (task_no_new_privs(current) && !unconfined(label) &&
@@ -69,7 +70,7 @@ index 47942c4ba7ca..255764ab06e2 100644
  					     struct aa_label *set,
  					     struct aa_label *sub);
 diff --git a/security/apparmor/label.c b/security/apparmor/label.c
-index bb34094421c4..ba3987242282 100644
+index f2db60d94e2e..01a1ddacd21b 100644
 --- a/security/apparmor/label.c
 +++ b/security/apparmor/label.c
 @@ -550,6 +550,39 @@ bool aa_label_is_subset(struct aa_label *set, struct aa_label *sub)

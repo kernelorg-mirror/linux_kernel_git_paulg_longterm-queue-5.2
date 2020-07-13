@@ -1,4 +1,4 @@
-From 281c377872ff5d15d80df25fc4df02d2676c7cde Mon Sep 17 00:00:00 2001
+From 881efc8f2224e40e9e08331bcc0c59b96359a856 Mon Sep 17 00:00:00 2001
 From: Tero Kristo <t-kristo@ti.com>
 Date: Wed, 27 May 2020 15:24:29 +0300
 Subject: [PATCH] crypto: omap-sham - add proper load balancing support for
@@ -15,12 +15,13 @@ multicore support while doing it.
 
 Signed-off-by: Tero Kristo <t-kristo@ti.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/omap-sham.c b/drivers/crypto/omap-sham.c
-index 45bc551ebc20..82691a057d2a 100644
+index e8e2907bd9f4..107cf3c579ce 100644
 --- a/drivers/crypto/omap-sham.c
 +++ b/drivers/crypto/omap-sham.c
-@@ -168,8 +168,6 @@ struct omap_sham_hmac_ctx {
+@@ -165,8 +165,6 @@ struct omap_sham_hmac_ctx {
  };
  
  struct omap_sham_ctx {
@@ -29,7 +30,7 @@ index 45bc551ebc20..82691a057d2a 100644
  	unsigned long		flags;
  
  	/* fallback stuff */
-@@ -934,27 +932,35 @@ static int omap_sham_update_dma_stop(struct omap_sham_dev *dd)
+@@ -918,27 +916,35 @@ static int omap_sham_update_dma_stop(struct omap_sham_dev *dd)
  	return 0;
  }
  
@@ -78,7 +79,7 @@ index 45bc551ebc20..82691a057d2a 100644
  
  	ctx->flags = 0;
  
-@@ -1224,8 +1230,7 @@ static int omap_sham_handle_queue(struct omap_sham_dev *dd,
+@@ -1187,8 +1193,7 @@ static int omap_sham_handle_queue(struct omap_sham_dev *dd,
  static int omap_sham_enqueue(struct ahash_request *req, unsigned int op)
  {
  	struct omap_sham_reqctx *ctx = ahash_request_ctx(req);
@@ -88,7 +89,7 @@ index 45bc551ebc20..82691a057d2a 100644
  
  	ctx->op = op;
  
-@@ -1235,7 +1240,7 @@ static int omap_sham_enqueue(struct ahash_request *req, unsigned int op)
+@@ -1198,7 +1203,7 @@ static int omap_sham_enqueue(struct ahash_request *req, unsigned int op)
  static int omap_sham_update(struct ahash_request *req)
  {
  	struct omap_sham_reqctx *ctx = ahash_request_ctx(req);
@@ -97,7 +98,7 @@ index 45bc551ebc20..82691a057d2a 100644
  
  	if (!req->nbytes)
  		return 0;
-@@ -1328,21 +1333,8 @@ static int omap_sham_setkey(struct crypto_ahash *tfm, const u8 *key,
+@@ -1302,21 +1307,8 @@ static int omap_sham_setkey(struct crypto_ahash *tfm, const u8 *key,
  	struct omap_sham_hmac_ctx *bctx = tctx->base;
  	int bs = crypto_shash_blocksize(bctx->shash);
  	int ds = crypto_shash_digestsize(bctx->shash);
@@ -119,7 +120,7 @@ index 45bc551ebc20..82691a057d2a 100644
  	err = crypto_shash_setkey(tctx->fallback, key, keylen);
  	if (err)
  		return err;
-@@ -1359,7 +1351,7 @@ static int omap_sham_setkey(struct crypto_ahash *tfm, const u8 *key,
+@@ -1334,7 +1326,7 @@ static int omap_sham_setkey(struct crypto_ahash *tfm, const u8 *key,
  
  	memset(bctx->ipad + keylen, 0, bs - keylen);
  
@@ -128,7 +129,7 @@ index 45bc551ebc20..82691a057d2a 100644
  		memcpy(bctx->opad, bctx->ipad, bs);
  
  		for (i = 0; i < bs; i++) {
-@@ -2171,6 +2163,7 @@ static int omap_sham_probe(struct platform_device *pdev)
+@@ -2137,6 +2129,7 @@ static int omap_sham_probe(struct platform_device *pdev)
  	}
  
  	dd->flags |= dd->pdata->flags;
@@ -136,7 +137,7 @@ index 45bc551ebc20..82691a057d2a 100644
  
  	pm_runtime_use_autosuspend(dev);
  	pm_runtime_set_autosuspend_delay(dev, DEFAULT_AUTOSUSPEND_DELAY);
-@@ -2198,6 +2191,9 @@ static int omap_sham_probe(struct platform_device *pdev)
+@@ -2164,6 +2157,9 @@ static int omap_sham_probe(struct platform_device *pdev)
  	spin_unlock(&sham.lock);
  
  	for (i = 0; i < dd->pdata->algs_info_size; i++) {
@@ -146,7 +147,7 @@ index 45bc551ebc20..82691a057d2a 100644
  		for (j = 0; j < dd->pdata->algs_info[i].size; j++) {
  			struct ahash_alg *alg;
  
-@@ -2249,9 +2245,11 @@ static int omap_sham_remove(struct platform_device *pdev)
+@@ -2215,9 +2211,11 @@ static int omap_sham_remove(struct platform_device *pdev)
  	list_del(&dd->list);
  	spin_unlock(&sham.lock);
  	for (i = dd->pdata->algs_info_size - 1; i >= 0; i--)
