@@ -1,4 +1,4 @@
-From 3f4aa981816368fe6b1d13c2bfbe76df9687e787 Mon Sep 17 00:00:00 2001
+From 9d6b29b2f21f2f0efc5029e10168d0fcf0cb37f2 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Sat, 13 Jun 2020 00:03:48 +0100
 Subject: [PATCH] afs: Fix EOF corruption
@@ -52,18 +52,18 @@ Fixes: 31143d5d515e ("AFS: implement basic file write support")
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/fs/afs/inode.c b/fs/afs/inode.c
-index cd0a0060950b..8d10bfb392d1 100644
+index 18a50d4febcf..ae7a69112c43 100644
 --- a/fs/afs/inode.c
 +++ b/fs/afs/inode.c
-@@ -168,6 +168,7 @@ static void afs_apply_status(struct afs_operation *op,
+@@ -171,6 +171,7 @@ static void afs_apply_status(struct afs_fs_cursor *fc,
  	struct timespec64 t;
  	umode_t mode;
  	bool data_changed = false;
 +	bool change_size = false;
  
- 	_enter("{%llx:%llu.%u} %s",
- 	       vp->fid.vid, vp->fid.vnode, vp->fid.unique,
-@@ -226,6 +227,7 @@ static void afs_apply_status(struct afs_operation *op,
+ 	BUG_ON(test_bit(AFS_VNODE_UNSET, &vnode->flags));
+ 
+@@ -226,6 +227,7 @@ static void afs_apply_status(struct afs_fs_cursor *fc,
  		} else {
  			set_bit(AFS_VNODE_ZAP_DATA, &vnode->flags);
  		}
@@ -71,7 +71,7 @@ index cd0a0060950b..8d10bfb392d1 100644
  	} else if (vnode->status.type == AFS_FTYPE_DIR) {
  		/* Expected directory change is handled elsewhere so
  		 * that we can locally edit the directory and save on a
-@@ -233,11 +235,19 @@ static void afs_apply_status(struct afs_operation *op,
+@@ -233,11 +235,19 @@ static void afs_apply_status(struct afs_fs_cursor *fc,
  		 */
  		if (test_bit(AFS_VNODE_DIR_VALID, &vnode->flags))
  			data_changed = false;
