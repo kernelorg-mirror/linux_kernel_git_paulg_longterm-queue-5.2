@@ -1,4 +1,4 @@
-From c25bf185e57213b54ea0d632ac04907310993433 Mon Sep 17 00:00:00 2001
+From 40329cf5ece1ec012a7e3b312969f7fb80a19d16 Mon Sep 17 00:00:00 2001
 From: "J. Bruce Fields" <bfields@redhat.com>
 Date: Wed, 3 Jun 2020 11:12:32 -0400
 Subject: [PATCH] nfsd: safer handling of corrupted c_type
@@ -12,19 +12,19 @@ than trying to fix it by removing a cache entry.
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
 
 diff --git a/fs/nfsd/nfscache.c b/fs/nfsd/nfscache.c
-index f30a7def7899..0a0cf1fd77d3 100644
+index da52b594362a..f9dbb177b236 100644
 --- a/fs/nfsd/nfscache.c
 +++ b/fs/nfsd/nfscache.c
-@@ -477,8 +477,7 @@ int nfsd_cache_lookup(struct svc_rqst *rqstp)
+@@ -476,8 +476,7 @@ nfsd_cache_lookup(struct svc_rqst *rqstp)
  		rtn = RC_REPLY;
  		break;
  	default:
 -		printk(KERN_WARNING "nfsd: bad repcache type %d\n", rp->c_type);
--		nfsd_reply_cache_free_locked(b, rp, nn);
+-		nfsd_reply_cache_free_locked(b, rp);
 +		WARN_ONCE(1, "nfsd: bad repcache type %d\n", rp->c_type);
  	}
  
- out_trace:
+ 	goto out;
 -- 
 2.27.0
 
