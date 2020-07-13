@@ -1,4 +1,4 @@
-From 829b37b8cddb1db75c1b7905505b90e593b15db1 Mon Sep 17 00:00:00 2001
+From f7a52ff34d6c8fe668a24a94c6eda9a571ef69d1 Mon Sep 17 00:00:00 2001
 From: Theodore Ts'o <tytso@mit.edu>
 Date: Wed, 10 Jun 2020 11:16:37 -0400
 Subject: [PATCH] ext4: avoid race conditions when remounting with options that
@@ -16,57 +16,35 @@ files would temporarily treated as DAX --- and then not.
 Cc: stable@kernel.org
 Reported-by: syzbot+bca9799bf129256190da@syzkaller.appspotmail.com
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[PG: use v5.4.x-stable version instead of mainline.]
 
 diff --git a/fs/ext4/super.c b/fs/ext4/super.c
-index a22d67c5bc00..edf06c1bee9d 100644
+index d23a14971d32..8f66e4f4256e 100644
 --- a/fs/ext4/super.c
 +++ b/fs/ext4/super.c
-@@ -2104,16 +2104,40 @@ static int handle_mount_opt(struct super_block *sb, char *opt, int token,
- 		switch (token) {
- 		case Opt_dax:
- 		case Opt_dax_always:
-+			if (is_remount &&
-+			    (!(sbi->s_mount_opt & EXT4_MOUNT_DAX_ALWAYS) ||
-+			     (sbi->s_mount_opt2 & EXT4_MOUNT2_DAX_NEVER))) {
-+			fail_dax_change_remount:
-+				ext4_msg(sb, KERN_ERR, "can't change "
-+					 "dax mount option while remounting");
-+				return -1;
-+			}
-+			if (is_remount &&
-+			    (test_opt(sb, DATA_FLAGS) ==
-+			     EXT4_MOUNT_JOURNAL_DATA)) {
-+				    ext4_msg(sb, KERN_ERR, "can't mount with "
-+					     "both data=journal and dax");
-+				    return -1;
-+			}
- 			ext4_msg(sb, KERN_WARNING,
- 				"DAX enabled. Warning: EXPERIMENTAL, use at your own risk");
- 			sbi->s_mount_opt |= EXT4_MOUNT_DAX_ALWAYS;
- 			sbi->s_mount_opt2 &= ~EXT4_MOUNT2_DAX_NEVER;
- 			break;
- 		case Opt_dax_never:
-+			if (is_remount &&
-+			    (!(sbi->s_mount_opt2 & EXT4_MOUNT2_DAX_NEVER) ||
-+			     (sbi->s_mount_opt & EXT4_MOUNT_DAX_ALWAYS)))
-+				goto fail_dax_change_remount;
- 			sbi->s_mount_opt2 |= EXT4_MOUNT2_DAX_NEVER;
- 			sbi->s_mount_opt &= ~EXT4_MOUNT_DAX_ALWAYS;
- 			break;
- 		case Opt_dax_inode:
-+			if (is_remount &&
-+			    ((sbi->s_mount_opt & EXT4_MOUNT_DAX_ALWAYS) ||
-+			     (sbi->s_mount_opt2 & EXT4_MOUNT2_DAX_NEVER) ||
-+			     !(sbi->s_mount_opt2 & EXT4_MOUNT2_DAX_INODE)))
-+				goto fail_dax_change_remount;
- 			sbi->s_mount_opt &= ~EXT4_MOUNT_DAX_ALWAYS;
- 			sbi->s_mount_opt2 &= ~EXT4_MOUNT2_DAX_NEVER;
- 			/* Strictly for printing options */
-@@ -5454,12 +5478,6 @@ static int ext4_remount(struct super_block *sb, int *flags, char *data)
+@@ -2023,6 +2023,16 @@ static int handle_mount_opt(struct super_block *sb, char *opt, int token,
+ #endif
+ 	} else if (token == Opt_dax) {
+ #ifdef CONFIG_FS_DAX
++		if (is_remount && test_opt(sb, DAX)) {
++			ext4_msg(sb, KERN_ERR, "can't mount with "
++				"both data=journal and dax");
++			return -1;
++		}
++		if (is_remount && !(sbi->s_mount_opt & EXT4_MOUNT_DAX)) {
++			ext4_msg(sb, KERN_ERR, "can't change "
++					"dax mount option while remounting");
++			return -1;
++		}
+ 		ext4_msg(sb, KERN_WARNING,
+ 		"DAX enabled. Warning: EXPERIMENTAL, use at your own risk");
+ 		sbi->s_mount_opt |= m->mount_opt;
+@@ -5345,12 +5355,6 @@ static int ext4_remount(struct super_block *sb, int *flags, char *data)
  			err = -EINVAL;
  			goto restore_opts;
  		}
--		if (test_opt(sb, DAX_ALWAYS)) {
+-		if (test_opt(sb, DAX)) {
 -			ext4_msg(sb, KERN_ERR, "can't mount with "
 -				 "both data=journal and dax");
 -			err = -EINVAL;
@@ -75,24 +53,18 @@ index a22d67c5bc00..edf06c1bee9d 100644
  	} else if (test_opt(sb, DATA_FLAGS) == EXT4_MOUNT_ORDERED_DATA) {
  		if (test_opt(sb, JOURNAL_ASYNC_COMMIT)) {
  			ext4_msg(sb, KERN_ERR, "can't mount with "
-@@ -5475,18 +5493,6 @@ static int ext4_remount(struct super_block *sb, int *flags, char *data)
+@@ -5366,12 +5370,6 @@ static int ext4_remount(struct super_block *sb, int *flags, char *data)
  		goto restore_opts;
  	}
  
--	if ((sbi->s_mount_opt ^ old_opts.s_mount_opt) & EXT4_MOUNT_DAX_ALWAYS ||
--	    (sbi->s_mount_opt2 ^ old_opts.s_mount_opt2) & EXT4_MOUNT2_DAX_NEVER ||
--	    (sbi->s_mount_opt2 ^ old_opts.s_mount_opt2) & EXT4_MOUNT2_DAX_INODE) {
+-	if ((sbi->s_mount_opt ^ old_opts.s_mount_opt) & EXT4_MOUNT_DAX) {
 -		ext4_msg(sb, KERN_WARNING, "warning: refusing change of "
--			"dax mount option with busy inodes while remounting");
--		sbi->s_mount_opt &= ~EXT4_MOUNT_DAX_ALWAYS;
--		sbi->s_mount_opt |= old_opts.s_mount_opt & EXT4_MOUNT_DAX_ALWAYS;
--		sbi->s_mount_opt2 &= ~(EXT4_MOUNT2_DAX_NEVER | EXT4_MOUNT2_DAX_INODE);
--		sbi->s_mount_opt2 |= old_opts.s_mount_opt2 &
--				     (EXT4_MOUNT2_DAX_NEVER | EXT4_MOUNT2_DAX_INODE);
+-			"dax flag with busy inodes while remounting");
+-		sbi->s_mount_opt ^= EXT4_MOUNT_DAX;
 -	}
 -
  	if (sbi->s_mount_flags & EXT4_MF_FS_ABORTED)
- 		ext4_abort(sb, EXT4_ERR_ESHUTDOWN, "Abort forced by user");
+ 		ext4_abort(sb, "Abort forced by user");
  
 -- 
 2.27.0
