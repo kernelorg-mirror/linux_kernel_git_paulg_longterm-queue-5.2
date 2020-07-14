@@ -1,0 +1,36 @@
+From 1a3db27ad9a72d033235b9673653962c02e3486e Mon Sep 17 00:00:00 2001
+From: Valentin Longchamp <valentin@longchamp.me>
+Date: Tue, 9 Jun 2020 22:11:54 +0200
+Subject: [PATCH] net: sched: export __netdev_watchdog_up()
+
+commit 1a3db27ad9a72d033235b9673653962c02e3486e upstream.
+
+Since the quiesce/activate rework, __netdev_watchdog_up() is directly
+called in the ucc_geth driver.
+
+Unfortunately, this function is not available for modules and thus
+ucc_geth cannot be built as a module anymore. Fix it by exporting
+__netdev_watchdog_up().
+
+Since the commit introducing the regression was backported to stable
+branches, this one should ideally be as well.
+
+Fixes: 79dde73cf9bc ("net/ethernet/freescale: rework quiesce/activate for ucc_geth")
+Signed-off-by: Valentin Longchamp <valentin@longchamp.me>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+
+diff --git a/net/sched/sch_generic.c b/net/sched/sch_generic.c
+index b19a0021a0bd..265a61d011df 100644
+--- a/net/sched/sch_generic.c
++++ b/net/sched/sch_generic.c
+@@ -464,6 +464,7 @@ void __netdev_watchdog_up(struct net_device *dev)
+ 			dev_hold(dev);
+ 	}
+ }
++EXPORT_SYMBOL_GPL(__netdev_watchdog_up);
+ 
+ static void dev_watchdog_up(struct net_device *dev)
+ {
+-- 
+2.27.0
+
