@@ -1,4 +1,4 @@
-From a13b9d0b97211579ea63b96c606de79b963c0f47 Mon Sep 17 00:00:00 2001
+From e760eb0ae35fdf305ad96a118a4ebb699ff17bc4 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Mon, 8 Jun 2020 20:15:09 -0700
 Subject: [PATCH] x86/cpu: Use pinning mask for CR4 bits needing to be 0
@@ -19,10 +19,10 @@ Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/202006082013.71E29A42@keescook
 
 diff --git a/arch/x86/kernel/cpu/common.c b/arch/x86/kernel/cpu/common.c
-index 043d93cdcaad..95c090a45b4b 100644
+index 22d201a66f17..1c44715818e6 100644
 --- a/arch/x86/kernel/cpu/common.c
 +++ b/arch/x86/kernel/cpu/common.c
-@@ -347,6 +347,9 @@ static __always_inline void setup_umip(struct cpuinfo_x86 *c)
+@@ -366,6 +366,9 @@ static __always_inline void setup_umip(struct cpuinfo_x86 *c)
  	cr4_clear_bits(X86_CR4_UMIP);
  }
  
@@ -32,7 +32,7 @@ index 043d93cdcaad..95c090a45b4b 100644
  static DEFINE_STATIC_KEY_FALSE_RO(cr_pinning);
  static unsigned long cr4_pinned_bits __ro_after_init;
  
-@@ -371,20 +374,20 @@ EXPORT_SYMBOL(native_write_cr0);
+@@ -390,20 +393,20 @@ EXPORT_SYMBOL(native_write_cr0);
  
  void native_write_cr4(unsigned long val)
  {
@@ -59,8 +59,8 @@ index 043d93cdcaad..95c090a45b4b 100644
 +			  bits_changed);
  	}
  }
- #if IS_MODULE(CONFIG_LKDTM)
-@@ -419,7 +422,7 @@ void cr4_init(void)
+ EXPORT_SYMBOL(native_write_cr4);
+@@ -415,7 +418,7 @@ void cr4_init(void)
  	if (boot_cpu_has(X86_FEATURE_PCID))
  		cr4 |= X86_CR4_PCIDE;
  	if (static_branch_likely(&cr_pinning))
@@ -69,7 +69,7 @@ index 043d93cdcaad..95c090a45b4b 100644
  
  	__write_cr4(cr4);
  
-@@ -434,10 +437,7 @@ void cr4_init(void)
+@@ -430,10 +433,7 @@ void cr4_init(void)
   */
  static void __init setup_cr_pinning(void)
  {
