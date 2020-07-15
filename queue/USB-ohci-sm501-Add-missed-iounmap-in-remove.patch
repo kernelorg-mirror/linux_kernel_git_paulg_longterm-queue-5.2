@@ -1,4 +1,4 @@
-From 07c112fb09c86c0231f6ff0061a000ffe91c8eb9 Mon Sep 17 00:00:00 2001
+From 0dbef2cc13be21578d7d43c5014eda79132391b1 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Wed, 10 Jun 2020 10:48:44 +0800
 Subject: [PATCH] USB: ohci-sm501: Add missed iounmap() in remove
@@ -17,17 +17,17 @@ Link: https://lore.kernel.org/r/20200610024844.3628408-1-hslester96@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/usb/host/ohci-sm501.c b/drivers/usb/host/ohci-sm501.c
-index cff965240327..b91d50da6127 100644
+index c26228c25f99..6b3f1a0bb311 100644
 --- a/drivers/usb/host/ohci-sm501.c
 +++ b/drivers/usb/host/ohci-sm501.c
-@@ -191,6 +191,7 @@ static int ohci_hcd_sm501_drv_remove(struct platform_device *pdev)
+@@ -195,6 +195,7 @@ static int ohci_hcd_sm501_drv_remove(struct platform_device *pdev)
  	struct resource	*mem;
  
  	usb_remove_hcd(hcd);
 +	iounmap(hcd->regs);
  	release_mem_region(hcd->rsrc_start, hcd->rsrc_len);
  	usb_put_hcd(hcd);
- 	mem = platform_get_resource(pdev, IORESOURCE_MEM, 1);
+ 	dma_release_declared_memory(&pdev->dev);
 -- 
 2.27.0
 
