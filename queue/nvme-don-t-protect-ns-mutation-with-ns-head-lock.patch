@@ -1,4 +1,4 @@
-From e164471dcf19308d154adb69e7760d8ba426a77f Mon Sep 17 00:00:00 2001
+From 1bd5721fb2bddd47c3265f6448dcc112216a3a95 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Wed, 24 Jun 2020 01:53:10 -0700
 Subject: [PATCH] nvme: don't protect ns mutation with ns->head->lock
@@ -26,10 +26,10 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 0ef183c1153e..5c48a38aebf8 100644
+index d7e5570763ea..0a7b6760c1a9 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -409,11 +409,10 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
+@@ -404,11 +404,10 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
  {
  	struct nvme_ns_head *head = ns->head;
  
@@ -42,7 +42,7 @@ index 0ef183c1153e..5c48a38aebf8 100644
  	if (!(head->disk->flags & GENHD_FL_UP))
  		device_add_disk(&head->subsys->dev, head->disk,
  				nvme_ns_id_attr_groups);
-@@ -426,9 +425,10 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
+@@ -421,9 +420,10 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
  			__nvme_find_path(head, node);
  		srcu_read_unlock(&head->srcu, srcu_idx);
  	}
@@ -55,7 +55,7 @@ index 0ef183c1153e..5c48a38aebf8 100644
  }
  
  static int nvme_parse_ana_log(struct nvme_ctrl *ctrl, void *data,
-@@ -483,14 +483,12 @@ static inline bool nvme_state_is_live(enum nvme_ana_state state)
+@@ -474,14 +474,12 @@ static inline bool nvme_state_is_live(enum nvme_ana_state state)
  static void nvme_update_ns_ana_state(struct nvme_ana_group_desc *desc,
  		struct nvme_ns *ns)
  {
@@ -70,17 +70,17 @@ index 0ef183c1153e..5c48a38aebf8 100644
  }
  
  static int nvme_update_ana_state(struct nvme_ctrl *ctrl,
-@@ -669,10 +667,8 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
- 			nvme_update_ns_ana_state(&desc, ns);
- 		}
+@@ -653,10 +651,8 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
+ 		nvme_parse_ana_log(ns->ctrl, ns, nvme_set_ns_ana_state);
+ 		mutex_unlock(&ns->ctrl->ana_lock);
  	} else {
 -		mutex_lock(&ns->head->lock);
  		ns->ana_state = NVME_ANA_OPTIMIZED; 
  		nvme_mpath_set_live(ns);
 -		mutex_unlock(&ns->head->lock);
  	}
+ }
  
- 	if (bdi_cap_stable_pages_required(ns->queue->backing_dev_info)) {
 -- 
 2.27.0
 
