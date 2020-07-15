@@ -1,4 +1,4 @@
-From 6784beada631800f2c5afd567e5628c843362cee Mon Sep 17 00:00:00 2001
+From 2cb11bcae1dea3a582f8a509d65230db061e2132 Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Sat, 20 Jun 2020 12:46:03 +0900
 Subject: [PATCH] tracing: Fix event trigger to accept redundant spaces
@@ -30,12 +30,12 @@ Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 
 diff --git a/kernel/trace/trace_events_trigger.c b/kernel/trace/trace_events_trigger.c
-index 3a74736da363..f725802160c0 100644
+index 39f8b3856c3a..586ea94e0db1 100644
 --- a/kernel/trace/trace_events_trigger.c
 +++ b/kernel/trace/trace_events_trigger.c
-@@ -216,11 +216,17 @@ static int event_trigger_regex_open(struct inode *inode, struct file *file)
+@@ -211,11 +211,17 @@ static int event_trigger_regex_open(struct inode *inode, struct file *file)
  
- int trigger_process_regex(struct trace_event_file *file, char *buff)
+ static int trigger_process_regex(struct trace_event_file *file, char *buff)
  {
 -	char *command, *next = buff;
 +	char *command, *next;
@@ -52,7 +52,7 @@ index 3a74736da363..f725802160c0 100644
  	command = (command[0] != '!') ? command : command + 1;
  
  	mutex_lock(&trigger_cmd_mutex);
-@@ -630,8 +636,14 @@ event_trigger_callback(struct event_command *cmd_ops,
+@@ -618,8 +624,14 @@ event_trigger_callback(struct event_command *cmd_ops,
  	int ret;
  
  	/* separate the trigger from the filter (t:n [if filter]) */
@@ -68,7 +68,7 @@ index 3a74736da363..f725802160c0 100644
  
  	trigger_ops = cmd_ops->get_trigger_ops(cmd, trigger);
  
-@@ -1368,6 +1380,11 @@ int event_enable_trigger_func(struct event_command *cmd_ops,
+@@ -1356,6 +1368,11 @@ int event_enable_trigger_func(struct event_command *cmd_ops,
  	trigger = strsep(&param, " \t");
  	if (!trigger)
  		return -EINVAL;
