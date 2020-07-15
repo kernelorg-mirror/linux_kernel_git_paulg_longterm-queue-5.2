@@ -1,4 +1,4 @@
-From f2f02ebd8f3833626642688b2d2c6a7b3c141fa9 Mon Sep 17 00:00:00 2001
+From 9543d690d4065f92e6489a8e82841af2bf8be5fa Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <masahiroy@kernel.org>
 Date: Sun, 14 Jun 2020 23:43:40 +0900
 Subject: [PATCH] kbuild: improve cc-option to clean up all temporary files
@@ -31,11 +31,11 @@ Another example is -ftest-coverage, which outputs the coverage data into
 Signed-off-by: Masahiro Yamada <masahiroy@kernel.org>
 
 diff --git a/scripts/Kbuild.include b/scripts/Kbuild.include
-index 0c3dc983439b..9a15fbf66aa1 100644
+index 9104fc753b4d..2ea6bcefc43d 100644
 --- a/scripts/Kbuild.include
 +++ b/scripts/Kbuild.include
-@@ -86,20 +86,21 @@ cc-cross-prefix = $(firstword $(foreach c, $(1), \
- 			$(if $(shell command -v -- $(c)gcc 2>/dev/null), $(c))))
+@@ -82,20 +82,21 @@ cc-cross-prefix = $(firstword $(foreach c, $(filter-out -%, $(1)), \
+ 			$(if $(shell command -v $(c)gcc 2>/dev/null), $(c))))
  
  # output directory for tests below
 -TMPOUT := $(if $(KBUILD_EXTMOD),$(firstword $(KBUILD_EXTMOD))/)
