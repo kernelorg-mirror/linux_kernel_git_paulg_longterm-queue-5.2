@@ -1,4 +1,4 @@
-From 478237a595120a18e9b52fd2c57a6e8b7a01e411 Mon Sep 17 00:00:00 2001
+From 89fa7a6ed9bbafddd7ffcbed9e7edd2d3203ae85 Mon Sep 17 00:00:00 2001
 From: Vincenzo Frascino <vincenzo.frascino@arm.com>
 Date: Tue, 24 Mar 2020 12:10:27 +0000
 Subject: [PATCH] s390/vdso: fix vDSO clock_getres()
@@ -25,7 +25,7 @@ Signed-off-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 
 diff --git a/arch/s390/include/asm/vdso.h b/arch/s390/include/asm/vdso.h
-index 3bcfdeb01395..0cd085cdeb4f 100644
+index 169d7604eb80..f3ba84fa9bd1 100644
 --- a/arch/s390/include/asm/vdso.h
 +++ b/arch/s390/include/asm/vdso.h
 @@ -36,6 +36,7 @@ struct vdso_data {
@@ -37,7 +37,7 @@ index 3bcfdeb01395..0cd085cdeb4f 100644
  
  struct vdso_per_cpu_data {
 diff --git a/arch/s390/kernel/asm-offsets.c b/arch/s390/kernel/asm-offsets.c
-index 165031bd3370..5d8cc1864566 100644
+index b6628586ab70..a65cb4924bdb 100644
 --- a/arch/s390/kernel/asm-offsets.c
 +++ b/arch/s390/kernel/asm-offsets.c
 @@ -76,6 +76,7 @@ int main(void)
@@ -47,8 +47,8 @@ index 165031bd3370..5d8cc1864566 100644
 +	OFFSET(__VDSO_CLOCK_REALTIME_RES, vdso_data, hrtimer_res);
  	OFFSET(__VDSO_ECTG_BASE, vdso_per_cpu_data, ectg_timer_base);
  	OFFSET(__VDSO_ECTG_USER, vdso_per_cpu_data, ectg_user_time);
- 	OFFSET(__VDSO_GETCPU_VAL, vdso_per_cpu_data, getcpu_val);
-@@ -86,7 +87,6 @@ int main(void)
+ 	OFFSET(__VDSO_CPU_NR, vdso_per_cpu_data, cpu_nr);
+@@ -87,7 +88,6 @@ int main(void)
  	DEFINE(__CLOCK_REALTIME_COARSE, CLOCK_REALTIME_COARSE);
  	DEFINE(__CLOCK_MONOTONIC_COARSE, CLOCK_MONOTONIC_COARSE);
  	DEFINE(__CLOCK_THREAD_CPUTIME_ID, CLOCK_THREAD_CPUTIME_ID);
@@ -57,10 +57,10 @@ index 165031bd3370..5d8cc1864566 100644
  	BLANK();
  	/* idle data offsets */
 diff --git a/arch/s390/kernel/time.c b/arch/s390/kernel/time.c
-index f9d070d016e3..b1113b519432 100644
+index e8766beee5ad..8ea9db599d38 100644
 --- a/arch/s390/kernel/time.c
 +++ b/arch/s390/kernel/time.c
-@@ -301,6 +301,7 @@ void update_vsyscall(struct timekeeper *tk)
+@@ -310,6 +310,7 @@ void update_vsyscall(struct timekeeper *tk)
  
  	vdso_data->tk_mult = tk->tkr_mono.mult;
  	vdso_data->tk_shift = tk->tkr_mono.shift;
