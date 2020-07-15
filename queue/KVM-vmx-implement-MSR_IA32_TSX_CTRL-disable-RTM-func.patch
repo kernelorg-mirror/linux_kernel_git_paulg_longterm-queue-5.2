@@ -1,4 +1,4 @@
-From c11f83e0626bdc2b6c550fc8b9b6eeefbd8cefaa Mon Sep 17 00:00:00 2001
+From 8482c9a7abce3494cc5c8376016de9deb1fda408 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Mon, 18 Nov 2019 12:23:00 -0500
 Subject: [PATCH] KVM: vmx: implement MSR_IA32_TSX_CTRL disable RTM
@@ -24,10 +24,10 @@ Tested-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 04a8212704c1..73cbe02640b8 100644
+index 9a488df86cf5..16ccb318f3da 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -450,6 +450,7 @@ const u32 vmx_msr_index[] = {
+@@ -402,6 +402,7 @@ const u32 vmx_msr_index[] = {
  	MSR_SYSCALL_MASK, MSR_LSTAR, MSR_CSTAR,
  #endif
  	MSR_EFER, MSR_TSC_AUX, MSR_STAR,
@@ -35,7 +35,7 @@ index 04a8212704c1..73cbe02640b8 100644
  };
  
  #if IS_ENABLED(CONFIG_HYPERV)
-@@ -1683,6 +1684,9 @@ static void setup_msrs(struct vcpu_vmx *vmx)
+@@ -1544,6 +1545,9 @@ static void setup_msrs(struct vcpu_vmx *vmx)
  	index = __find_msr_index(vmx, MSR_TSC_AUX);
  	if (index >= 0 && guest_cpuid_has(&vmx->vcpu, X86_FEATURE_RDTSCP))
  		move_msr_up(vmx, index, save_nmsrs++);
@@ -44,8 +44,8 @@ index 04a8212704c1..73cbe02640b8 100644
 +		move_msr_up(vmx, index, save_nmsrs++);
  
  	vmx->save_nmsrs = save_nmsrs;
- 	vmx->guest_msrs_ready = false;
-@@ -1782,6 +1786,11 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+ 	vmx->guest_msrs_dirty = true;
+@@ -1643,6 +1647,11 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  #endif
  	case MSR_EFER:
  		return kvm_get_msr_common(vcpu, msr_info);
@@ -54,10 +54,10 @@ index 04a8212704c1..73cbe02640b8 100644
 +		    !(vcpu->arch.arch_capabilities & ARCH_CAP_TSX_CTRL_MSR))
 +			return 1;
 +		goto find_shared_msr;
- 	case MSR_IA32_UMWAIT_CONTROL:
- 		if (!msr_info->host_initiated && !vmx_has_waitpkg(vmx))
- 			return 1;
-@@ -1884,8 +1893,9 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+ 	case MSR_IA32_SPEC_CTRL:
+ 		if (!msr_info->host_initiated &&
+ 		    !guest_cpuid_has(vcpu, X86_FEATURE_SPEC_CTRL))
+@@ -1740,8 +1749,9 @@ static int vmx_get_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  		if (!msr_info->host_initiated &&
  		    !guest_cpuid_has(vcpu, X86_FEATURE_RDTSCP))
  			return 1;
@@ -68,7 +68,7 @@ index 04a8212704c1..73cbe02640b8 100644
  		msr = find_msr_entry(vmx, msr_info->index);
  		if (msr) {
  			msr_info->data = msr->data;
-@@ -2001,6 +2011,13 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -1836,6 +1846,13 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  					      MSR_IA32_SPEC_CTRL,
  					      MSR_TYPE_RW);
  		break;
@@ -82,7 +82,7 @@ index 04a8212704c1..73cbe02640b8 100644
  	case MSR_IA32_PRED_CMD:
  		if (!msr_info->host_initiated &&
  		    !guest_cpuid_has(vcpu, X86_FEATURE_SPEC_CTRL))
-@@ -2152,8 +2169,10 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -1985,8 +2002,10 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  		/* Check reserved bit, higher 32 bits should be zero */
  		if ((data >> 32) != 0)
  			return 1;
@@ -94,7 +94,7 @@ index 04a8212704c1..73cbe02640b8 100644
  		msr = find_msr_entry(vmx, msr_index);
  		if (msr) {
  			u64 old_msr_data = msr->data;
-@@ -4234,7 +4253,20 @@ static void vmx_vcpu_setup(struct vcpu_vmx *vmx)
+@@ -4049,7 +4068,20 @@ static void vmx_vcpu_setup(struct vcpu_vmx *vmx)
  			continue;
  		vmx->guest_msrs[j].index = i;
  		vmx->guest_msrs[j].data = 0;
@@ -117,11 +117,11 @@ index 04a8212704c1..73cbe02640b8 100644
  	}
  
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 648e84e728fc..fc54e3905fe3 100644
+index aac5dc1b9910..c8de9d9f7df8 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -1314,29 +1314,16 @@ static u64 kvm_get_arch_capabilities(void)
- 		data |= ARCH_CAP_MDS_NO;
+@@ -1308,29 +1308,16 @@ u64 kvm_get_arch_capabilities(void)
+ 		data |= ARCH_CAP_SKIP_VMENTRY_L1DFLUSH;
  
  	/*
 -	 * On TAA affected systems, export MDS_NO=0 when:
@@ -154,7 +154,7 @@ index 648e84e728fc..fc54e3905fe3 100644
 -	data &= ~ARCH_CAP_TSX_CTRL_MSR;
  	return data;
  }
- EXPORT_SYMBOL_GPL(kvm_get_arch_capabilities);
+ 
 -- 
 2.27.0
 
