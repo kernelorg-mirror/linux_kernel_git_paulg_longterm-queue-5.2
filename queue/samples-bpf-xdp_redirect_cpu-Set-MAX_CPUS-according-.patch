@@ -1,4 +1,4 @@
-From 6a09815428547657f3ffd2f5c31ac2a191e7fdf3 Mon Sep 17 00:00:00 2001
+From 3b49995ba059eea303f4bcbc6e479da37809eaa9 Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Tue, 12 May 2020 18:30:40 +0200
 Subject: [PATCH] samples/bpf: xdp_redirect_cpu: Set MAX_CPUS according to
@@ -18,20 +18,20 @@ Acked-by: Yonghong Song <yhs@fb.com>
 Link: https://lore.kernel.org/bpf/374472755001c260158c4e4b22f193bdd3c56fb7.1589300442.git.lorenzo@kernel.org
 
 diff --git a/samples/bpf/xdp_redirect_cpu_kern.c b/samples/bpf/xdp_redirect_cpu_kern.c
-index 313a8fe6d125..2baf8db1f7e7 100644
+index a306d1c75622..f6a2b9aa04b2 100644
 --- a/samples/bpf/xdp_redirect_cpu_kern.c
 +++ b/samples/bpf/xdp_redirect_cpu_kern.c
 @@ -15,7 +15,7 @@
- #include <bpf/bpf_helpers.h>
+ #include "bpf_helpers.h"
  #include "hash_func01.h"
  
 -#define MAX_CPUS 64 /* WARNING - sync with _user.c */
 +#define MAX_CPUS NR_CPUS
  
  /* Special map type that can XDP_REDIRECT frames to another CPU */
- struct {
+ struct bpf_map_def SEC("maps") cpu_map = {
 diff --git a/samples/bpf/xdp_redirect_cpu_user.c b/samples/bpf/xdp_redirect_cpu_user.c
-index 15bdf047a222..9b8f21abeac4 100644
+index 7a491cc46863..f1fedc6c2884 100644
 --- a/samples/bpf/xdp_redirect_cpu_user.c
 +++ b/samples/bpf/xdp_redirect_cpu_user.c
 @@ -13,6 +13,7 @@ static const char *__doc__ =
