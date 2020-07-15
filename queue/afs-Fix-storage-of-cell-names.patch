@@ -1,4 +1,4 @@
-From 719fdd32921fb7e3208db8832d32ae1c2d68900f Mon Sep 17 00:00:00 2001
+From 51fb620533409179887625cad497968428053a01 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 24 Jun 2020 17:00:24 +0100
 Subject: [PATCH] afs: Fix storage of cell names
@@ -18,7 +18,7 @@ Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/fs/afs/cell.c b/fs/afs/cell.c
-index 005921e3b38d..5b79cdceefa0 100644
+index 78ba5f932287..296b489861a9 100644
 --- a/fs/afs/cell.c
 +++ b/fs/afs/cell.c
 @@ -154,10 +154,17 @@ static struct afs_cell *afs_alloc_cell(struct afs_net *net,
@@ -39,7 +39,7 @@ index 005921e3b38d..5b79cdceefa0 100644
  
  	atomic_set(&cell->usage, 2);
  	INIT_WORK(&cell->manager, afs_manage_cell);
-@@ -207,6 +214,7 @@ static struct afs_cell *afs_alloc_cell(struct afs_net *net,
+@@ -203,6 +210,7 @@ static struct afs_cell *afs_alloc_cell(struct afs_net *net,
  	if (ret == -EINVAL)
  		printk(KERN_ERR "kAFS: bad VL server IP address\n");
  error:
@@ -47,19 +47,19 @@ index 005921e3b38d..5b79cdceefa0 100644
  	kfree(cell);
  	_leave(" = %d", ret);
  	return ERR_PTR(ret);
-@@ -489,6 +497,7 @@ static void afs_cell_destroy(struct rcu_head *rcu)
+@@ -483,6 +491,7 @@ static void afs_cell_destroy(struct rcu_head *rcu)
+ 
  	afs_put_vlserverlist(cell->net, rcu_access_pointer(cell->vl_servers));
- 	afs_put_cell(cell->net, cell->alias_of);
  	key_put(cell->anonymous_key);
 +	kfree(cell->name);
  	kfree(cell);
  
  	_leave(" [destroyed]");
 diff --git a/fs/afs/internal.h b/fs/afs/internal.h
-index d520535ddb62..792ac711985e 100644
+index 9ecce9cdb4cd..e16b413d133e 100644
 --- a/fs/afs/internal.h
 +++ b/fs/afs/internal.h
-@@ -388,7 +388,7 @@ struct afs_cell {
+@@ -397,7 +397,7 @@ struct afs_cell {
  	struct afs_vlserver_list __rcu *vl_servers;
  
  	u8			name_len;	/* Length of name */
