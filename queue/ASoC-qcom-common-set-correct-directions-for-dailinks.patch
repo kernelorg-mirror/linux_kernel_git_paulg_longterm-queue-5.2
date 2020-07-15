@@ -1,4 +1,4 @@
-From a2120089251f1fe221305e88df99af16f940e236 Mon Sep 17 00:00:00 2001
+From c7d7112152861c6e9f63757a3a89bf103a643038 Mon Sep 17 00:00:00 2001
 From: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Date: Fri, 12 Jun 2020 13:37:11 +0100
 Subject: [PATCH] ASoC: qcom: common: set correct directions for dailinks
@@ -18,7 +18,7 @@ Link: https://lore.kernel.org/r/20200612123711.29130-2-srinivas.kandagatla@linar
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/sound/soc/qcom/common.c b/sound/soc/qcom/common.c
-index 6c20bdd850f3..8ada4ecba847 100644
+index 5661025e8cec..de9e2f865b42 100644
 --- a/sound/soc/qcom/common.c
 +++ b/sound/soc/qcom/common.c
 @@ -4,6 +4,7 @@
@@ -29,7 +29,7 @@ index 6c20bdd850f3..8ada4ecba847 100644
  
  int qcom_snd_parse_of(struct snd_soc_card *card)
  {
-@@ -101,6 +102,15 @@ int qcom_snd_parse_of(struct snd_soc_card *card)
+@@ -83,11 +84,22 @@ int qcom_snd_parse_of(struct snd_soc_card *card)
  			}
  			link->no_pcm = 1;
  			link->ignore_pmdown_time = 1;
@@ -43,18 +43,19 @@ index 6c20bdd850f3..8ada4ecba847 100644
 +			}
 +
  		} else {
- 			dlc = devm_kzalloc(dev, sizeof(*dlc), GFP_KERNEL);
- 			if (!dlc)
-@@ -113,12 +123,12 @@ int qcom_snd_parse_of(struct snd_soc_card *card)
- 			link->codecs->dai_name = "snd-soc-dummy-dai";
- 			link->codecs->name = "snd-soc-dummy";
+ 			link->platform_of_node = link->cpu_of_node;
+ 			link->codec_dai_name = "snd-soc-dummy-dai";
+ 			link->codec_name = "snd-soc-dummy";
  			link->dynamic = 1;
 +			link->dpcm_playback = 1;
 +			link->dpcm_capture = 1;
  		}
  
  		link->ignore_suspend = 1;
- 		link->nonatomic = 1;
+@@ -97,8 +109,6 @@ int qcom_snd_parse_of(struct snd_soc_card *card)
+ 			goto err;
+ 		}
+ 
 -		link->dpcm_playback = 1;
 -		link->dpcm_capture = 1;
  		link->stream_name = link->name;
