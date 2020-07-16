@@ -1,4 +1,4 @@
-From 58d0c864e1a759a15c9df78f50ea5a5c32b3989e Mon Sep 17 00:00:00 2001
+From bf5bca2b16ec1fdc0d7d66366dbda38bec459248 Mon Sep 17 00:00:00 2001
 From: Aditya Pakki <pakki001@umn.edu>
 Date: Fri, 12 Jun 2020 15:27:55 -0500
 Subject: [PATCH] rocker: fix incorrect error handling in dma_rings_init
@@ -12,9 +12,10 @@ order consistent with cleanup in rocker_dma_rings_fini().
 
 Signed-off-by: Aditya Pakki <pakki001@umn.edu>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/rocker/rocker_main.c b/drivers/net/ethernet/rocker/rocker_main.c
-index 7585cd2270ba..fc99e7118e49 100644
+index c245a0f15066..586fe03c96e3 100644
 --- a/drivers/net/ethernet/rocker/rocker_main.c
 +++ b/drivers/net/ethernet/rocker/rocker_main.c
 @@ -647,10 +647,10 @@ static int rocker_dma_rings_init(struct rocker *rocker)

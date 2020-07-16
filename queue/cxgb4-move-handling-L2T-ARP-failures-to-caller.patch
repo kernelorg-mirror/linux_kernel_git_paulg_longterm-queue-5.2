@@ -1,4 +1,4 @@
-From 11d8cd5c9f3b46f397f889cefdb66795518aaebd Mon Sep 17 00:00:00 2001
+From 78f5e8d17f80a9ba15f977acea2b2eb4e61efce8 Mon Sep 17 00:00:00 2001
 From: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Date: Wed, 24 Jun 2020 01:51:31 +0530
 Subject: [PATCH] cxgb4: move handling L2T ARP failures to caller
@@ -14,12 +14,13 @@ skbuff.h:2091:29: warning: context imbalance in
 Fixes: 749cb5fe48bb ("cxgb4: Replace arpq_head/arpq_tail with SKB double link-list code")
 Signed-off-by: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/l2t.c b/drivers/net/ethernet/chelsio/cxgb4/l2t.c
-index 72b37a66c7d8..0ed20a9cca14 100644
+index e6fe2870137b..a440c1cf0b61 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/l2t.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/l2t.c
-@@ -502,41 +502,20 @@ u64 cxgb4_select_ntuple(struct net_device *dev,
+@@ -506,41 +506,20 @@ u64 cxgb4_select_ntuple(struct net_device *dev,
  }
  EXPORT_SYMBOL(cxgb4_select_ntuple);
  
@@ -66,7 +67,7 @@ index 72b37a66c7d8..0ed20a9cca14 100644
  	read_lock_bh(&d->lock);
  	for (e = d->l2tab[hash].first; e; e = e->next)
  		if (!addreq(e, addr) && e->ifindex == ifidx) {
-@@ -569,8 +548,25 @@ void t4_l2t_update(struct adapter *adap, struct neighbour *neigh)
+@@ -573,8 +552,25 @@ void t4_l2t_update(struct adapter *adap, struct neighbour *neigh)
  			write_l2e(adap, e, 0);
  	}
  

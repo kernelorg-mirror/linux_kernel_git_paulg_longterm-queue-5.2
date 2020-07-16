@@ -1,4 +1,4 @@
-From 814152a89ed52c722ab92e9fbabcac3cb8a39245 Mon Sep 17 00:00:00 2001
+From 1ebc327f75e66d738c363b53564123e60c375387 Mon Sep 17 00:00:00 2001
 From: Yang Yingliang <yangyingliang@huawei.com>
 Date: Tue, 16 Jun 2020 09:39:21 +0000
 Subject: [PATCH] net: fix memleak in register_netdevice()
@@ -62,12 +62,13 @@ avoid memleak.
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Yang Yingliang <yangyingliang@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 6bc2388141f6..44a14b41ad82 100644
+index 4466ba0f791c..2fe15b0f7998 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -9547,6 +9547,13 @@ int register_netdevice(struct net_device *dev)
+@@ -8960,6 +8960,13 @@ int register_netdevice(struct net_device *dev)
  		rcu_barrier();
  
  		dev->reg_state = NETREG_UNREGISTERED;

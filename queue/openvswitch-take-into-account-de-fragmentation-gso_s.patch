@@ -1,4 +1,4 @@
-From 17843655708e1941c0653af3cd61be6948e36f43 Mon Sep 17 00:00:00 2001
+From 09a3693d7f2bd8006a81ff7643852c32da21c822 Mon Sep 17 00:00:00 2001
 From: Lorenzo Bianconi <lorenzo@kernel.org>
 Date: Tue, 23 Jun 2020 18:33:15 +0200
 Subject: [PATCH] openvswitch: take into account de-fragmentation/gso_size in
@@ -18,12 +18,13 @@ execute_check_pkt_len routine
 Fixes: 4d5ec89fc8d14 ("net: openvswitch: Add a new action check_pkt_len")
 Signed-off-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/actions.c b/net/openvswitch/actions.c
-index fc0efd8833c8..2611657f40ca 100644
+index bd131469e4ca..7c541eb9ec5f 100644
 --- a/net/openvswitch/actions.c
 +++ b/net/openvswitch/actions.c
-@@ -1169,9 +1169,10 @@ static int execute_check_pkt_len(struct datapath *dp, struct sk_buff *skb,
+@@ -1206,9 +1206,10 @@ static int execute_check_pkt_len(struct datapath *dp, struct sk_buff *skb,
  				 struct sw_flow_key *key,
  				 const struct nlattr *attr, bool last)
  {
@@ -35,7 +36,7 @@ index fc0efd8833c8..2611657f40ca 100644
  	bool clone_flow_key;
  
  	/* The first netlink attribute in 'attr' is always
-@@ -1180,7 +1181,11 @@ static int execute_check_pkt_len(struct datapath *dp, struct sk_buff *skb,
+@@ -1217,7 +1218,11 @@ static int execute_check_pkt_len(struct datapath *dp, struct sk_buff *skb,
  	cpl_arg = nla_data(attr);
  	arg = nla_data(cpl_arg);
  

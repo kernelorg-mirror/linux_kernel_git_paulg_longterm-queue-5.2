@@ -1,4 +1,4 @@
-From 6743ad432ec92e680cd0d9db86cb17b949cf5a43 Mon Sep 17 00:00:00 2001
+From d2109099190324c0626c11bb2bbed7091022c51a Mon Sep 17 00:00:00 2001
 From: Masami Hiramatsu <mhiramat@kernel.org>
 Date: Tue, 12 May 2020 17:02:33 +0900
 Subject: [PATCH] kprobes: Suppress the suspicious RCU warning on kprobes
@@ -32,9 +32,10 @@ Suggested-by: Joel Fernandes <joel@joelfernandes.org>
 Reviewed-by: Joel Fernandes (Google) <joel@joelfernandes.org>
 Signed-off-by: Masami Hiramatsu <mhiramat@kernel.org>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/kprobes.c b/kernel/kprobes.c
-index 50cd84f53df0..8b2fd4145ab3 100644
+index bc923db69c7f..980fa4d008d7 100644
 --- a/kernel/kprobes.c
 +++ b/kernel/kprobes.c
 @@ -326,7 +326,8 @@ struct kprobe *get_kprobe(void *addr)

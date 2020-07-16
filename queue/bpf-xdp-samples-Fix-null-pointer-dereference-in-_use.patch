@@ -1,4 +1,4 @@
-From 6903cdae9f9f08d61e49c16cbef11c293e33a615 Mon Sep 17 00:00:00 2001
+From dfb03897fe05ff30627b77da5656b7b7ea75d5c6 Mon Sep 17 00:00:00 2001
 From: Gaurav Singh <gaurav1086@gmail.com>
 Date: Fri, 12 Jun 2020 14:53:27 -0400
 Subject: [PATCH] bpf, xdp, samples: Fix null pointer dereference in *_user
@@ -15,6 +15,7 @@ Signed-off-by: Gaurav Singh <gaurav1086@gmail.com>
 Signed-off-by: Daniel Borkmann <daniel@iogearbox.net>
 Acked-by: Jesper Dangaard Brouer <brouer@redhat.com>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/samples/bpf/xdp_monitor_user.c b/samples/bpf/xdp_monitor_user.c
 index dd558cbb2309..ef53b93db573 100644
@@ -44,10 +45,10 @@ index dd558cbb2309..ef53b93db573 100644
  		fprintf(stderr, "Mem alloc error\n");
  		exit(EXIT_FAIL_MEM);
 diff --git a/samples/bpf/xdp_redirect_cpu_user.c b/samples/bpf/xdp_redirect_cpu_user.c
-index f3468168982e..f4e755e0dd73 100644
+index f1fedc6c2884..daa903569a0f 100644
 --- a/samples/bpf/xdp_redirect_cpu_user.c
 +++ b/samples/bpf/xdp_redirect_cpu_user.c
-@@ -207,11 +207,8 @@ static struct datarec *alloc_record_per_cpu(void)
+@@ -210,11 +210,8 @@ static struct datarec *alloc_record_per_cpu(void)
  {
  	unsigned int nr_cpus = bpf_num_possible_cpus();
  	struct datarec *array;
@@ -60,7 +61,7 @@ index f3468168982e..f4e755e0dd73 100644
  	if (!array) {
  		fprintf(stderr, "Mem alloc error (nr_cpus:%u)\n", nr_cpus);
  		exit(EXIT_FAIL_MEM);
-@@ -226,11 +223,11 @@ static struct stats_record *alloc_stats_record(void)
+@@ -229,11 +226,11 @@ static struct stats_record *alloc_stats_record(void)
  
  	size = sizeof(*rec) + n_cpus * sizeof(struct record);
  	rec = malloc(size);
@@ -74,7 +75,7 @@ index f3468168982e..f4e755e0dd73 100644
  	rec->redir_err.cpu = alloc_record_per_cpu();
  	rec->kthread.cpu   = alloc_record_per_cpu();
 diff --git a/samples/bpf/xdp_rxq_info_user.c b/samples/bpf/xdp_rxq_info_user.c
-index 4fe47502ebed..caa4e7ffcfc7 100644
+index 7e2e858f140a..1ea81d7acada 100644
 --- a/samples/bpf/xdp_rxq_info_user.c
 +++ b/samples/bpf/xdp_rxq_info_user.c
 @@ -198,11 +198,8 @@ static struct datarec *alloc_record_per_cpu(void)

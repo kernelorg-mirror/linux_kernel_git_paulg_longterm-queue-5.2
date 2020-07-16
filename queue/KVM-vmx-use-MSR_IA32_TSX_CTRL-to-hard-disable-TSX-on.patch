@@ -1,4 +1,4 @@
-From b07a5c53d42a8c87b208614129e947dd2338ff9c Mon Sep 17 00:00:00 2001
+From 9edfab52ced8934cc393160e18f550b94059bb86 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Mon, 18 Nov 2019 12:23:01 -0500
 Subject: [PATCH] KVM: vmx: use MSR_IA32_TSX_CTRL to hard-disable TSX on guest
@@ -12,12 +12,13 @@ transactions from the guest to abort.
 
 Tested-by: Jim Mattson <jmattson@google.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/vmx/vmx.c b/arch/x86/kvm/vmx/vmx.c
-index 73cbe02640b8..813171bb802a 100644
+index 16ccb318f3da..f6103fcdc6ac 100644
 --- a/arch/x86/kvm/vmx/vmx.c
 +++ b/arch/x86/kvm/vmx/vmx.c
-@@ -639,6 +639,23 @@ struct shared_msr_entry *find_msr_entry(struct vcpu_vmx *vmx, u32 msr)
+@@ -566,6 +566,23 @@ struct shared_msr_entry *find_msr_entry(struct vcpu_vmx *vmx, u32 msr)
  	return NULL;
  }
  
@@ -41,7 +42,7 @@ index 73cbe02640b8..813171bb802a 100644
  void loaded_vmcs_init(struct loaded_vmcs *loaded_vmcs)
  {
  	vmcs_clear(loaded_vmcs->vmcs);
-@@ -2174,20 +2191,10 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+@@ -2007,20 +2024,10 @@ static int vmx_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
  	default:
  	find_shared_msr:
  		msr = find_msr_entry(vmx, msr_index);
@@ -66,7 +67,7 @@ index 73cbe02640b8..813171bb802a 100644
  	}
  
  	return ret;
-@@ -7142,6 +7149,15 @@ static void vmx_cpuid_update(struct kvm_vcpu *vcpu)
+@@ -6982,6 +6989,15 @@ static void vmx_cpuid_update(struct kvm_vcpu *vcpu)
  	if (boot_cpu_has(X86_FEATURE_INTEL_PT) &&
  			guest_cpuid_has(vcpu, X86_FEATURE_INTEL_PT))
  		update_intel_pt_cfg(vcpu);

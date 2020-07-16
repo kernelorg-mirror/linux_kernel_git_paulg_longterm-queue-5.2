@@ -1,4 +1,4 @@
-From 77577de64167aa0643d47ffbaacf3642632b321b Mon Sep 17 00:00:00 2001
+From 25c4f2abe8af6506c701811a9512a538e9ef7aac Mon Sep 17 00:00:00 2001
 From: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Date: Sat, 13 Jun 2020 20:27:09 +0800
 Subject: [PATCH] cifs: Fix cached_fid refcnt leak in open_shroot
@@ -24,12 +24,13 @@ Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 CC: Stable <stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index 736d86b8a910..28553d45604e 100644
+index 6c3cde309e4a..d44912f1fa78 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -763,6 +763,7 @@ int open_shroot(unsigned int xid, struct cifs_tcon *tcon,
+@@ -734,6 +734,7 @@ int open_shroot(unsigned int xid, struct cifs_tcon *tcon, struct cifs_fid *pfid)
  			/* close extra handle outside of crit sec */
  			SMB2_close(xid, tcon, fid.persistent_fid, fid.volatile_fid);
  		}

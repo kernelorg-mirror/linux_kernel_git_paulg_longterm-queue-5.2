@@ -1,4 +1,4 @@
-From 8982ae527fbef170ef298650c15d55a9ccd33973 Mon Sep 17 00:00:00 2001
+From da3c3e08957b750bbe80b3624b4bc863ec48d8a3 Mon Sep 17 00:00:00 2001
 From: Waiman Long <longman@redhat.com>
 Date: Thu, 25 Jun 2020 20:29:52 -0700
 Subject: [PATCH] mm/slab: use memzero_explicit() in kzfree()
@@ -33,12 +33,13 @@ Cc: "Jason A . Donenfeld" <Jason@zx2c4.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slab_common.c b/mm/slab_common.c
-index 9e72ba224175..37d48a56431d 100644
+index 6806442b77bb..f2e9911023a0 100644
 --- a/mm/slab_common.c
 +++ b/mm/slab_common.c
-@@ -1726,7 +1726,7 @@ void kzfree(const void *p)
+@@ -1606,7 +1606,7 @@ void kzfree(const void *p)
  	if (unlikely(ZERO_OR_NULL_PTR(mem)))
  		return;
  	ks = ksize(mem);

@@ -1,4 +1,4 @@
-From d35bd764e6899a7bea71958f08d16cea5bfa1919 Mon Sep 17 00:00:00 2001
+From c16fdc8be9954cea175410a0244370adc19b55b4 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Fri, 19 Jun 2020 11:51:34 -0400
 Subject: [PATCH] dm writecache: add cond_resched to loop in
@@ -13,12 +13,13 @@ Fixes: 48debafe4f2fe ("dm: add writecache target")
 Cc: stable@vger.kernel.org
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-writecache.c b/drivers/md/dm-writecache.c
-index 6b28990b1d84..30505d70f423 100644
+index 462881690998..2727a525b5bb 100644
 --- a/drivers/md/dm-writecache.c
 +++ b/drivers/md/dm-writecache.c
-@@ -282,6 +282,8 @@ static int persistent_memory_claim(struct dm_writecache *wc)
+@@ -280,6 +280,8 @@ static int persistent_memory_claim(struct dm_writecache *wc)
  			while (daa-- && i < p) {
  				pages[i++] = pfn_t_to_page(pfn);
  				pfn.val++;

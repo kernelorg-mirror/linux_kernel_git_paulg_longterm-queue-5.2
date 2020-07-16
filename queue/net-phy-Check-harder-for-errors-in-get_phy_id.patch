@@ -1,4 +1,4 @@
-From b2ffc75e2e990b09903f9d15ccd53bc5f3a4217c Mon Sep 17 00:00:00 2001
+From b07fbae3b388d8def5e81c31e3e0b6f40f08c3d2 Mon Sep 17 00:00:00 2001
 From: Florian Fainelli <f.fainelli@gmail.com>
 Date: Fri, 19 Jun 2020 11:47:47 -0700
 Subject: [PATCH] net: phy: Check harder for errors in get_phy_id()
@@ -26,12 +26,13 @@ Fixes: 02a6efcab675 ("net: phy: allow scanning busses with missing phys")
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 04946de74fa0..85ba95b598b5 100644
+index 5041a1f9698f..4882f43b83d0 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
-@@ -794,8 +794,10 @@ static int get_phy_id(struct mii_bus *bus, int addr, u32 *phy_id,
+@@ -797,8 +797,10 @@ static int get_phy_id(struct mii_bus *bus, int addr, u32 *phy_id,
  
  	/* Grab the bits from PHYIR2, and put them in the lower half */
  	phy_reg = mdiobus_read(bus, addr, MII_PHYSID2);

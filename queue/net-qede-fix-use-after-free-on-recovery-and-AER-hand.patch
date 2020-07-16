@@ -1,4 +1,4 @@
-From ec6c80590bde6b5dfa4970fffa3572f1acd313ca Mon Sep 17 00:00:00 2001
+From 82b21ac3d3f7c4ed90eff9c3418459b726bba699 Mon Sep 17 00:00:00 2001
 From: Alexander Lobakin <alobakin@marvell.com>
 Date: Tue, 23 Jun 2020 16:51:35 +0300
 Subject: [PATCH] net: qede: fix use-after-free on recovery and AER handling
@@ -13,12 +13,13 @@ Signed-off-by: Alexander Lobakin <alobakin@marvell.com>
 Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qede/qede_main.c b/drivers/net/ethernet/qlogic/qede/qede_main.c
-index f6ff31e73ebe..29e285430f99 100644
+index 1c2ec57ddcc1..174437df3631 100644
 --- a/drivers/net/ethernet/qlogic/qede/qede_main.c
 +++ b/drivers/net/ethernet/qlogic/qede/qede_main.c
-@@ -1318,6 +1318,7 @@ static void __qede_remove(struct pci_dev *pdev, enum qede_remove_mode mode)
+@@ -1260,6 +1260,7 @@ static void __qede_remove(struct pci_dev *pdev, enum qede_remove_mode mode)
  	if (system_state == SYSTEM_POWER_OFF)
  		return;
  	qed_ops->common->remove(cdev);

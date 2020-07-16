@@ -1,4 +1,4 @@
-From 6b69040247e14b43419a520f841f2b3052833df9 Mon Sep 17 00:00:00 2001
+From 07005814ace5983dc45e020c344c22ed5899ee17 Mon Sep 17 00:00:00 2001
 From: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Date: Tue, 23 Jun 2020 07:31:54 -0400
 Subject: [PATCH] cifs/smb3: Fix data inconsistent when zero file range
@@ -20,12 +20,13 @@ Signed-off-by: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
 Cc: stable@vger.kernel.org # v3.17
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index 28553d45604e..876a0d9e3d46 100644
+index 83668776f78e..a71efe297244 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -3188,6 +3188,11 @@ static long smb3_zero_range(struct file *file, struct cifs_tcon *tcon,
+@@ -2888,6 +2888,11 @@ static long smb3_zero_range(struct file *file, struct cifs_tcon *tcon,
  	trace_smb3_zero_enter(xid, cfile->fid.persistent_fid, tcon->tid,
  			      ses->Suid, offset, len);
  

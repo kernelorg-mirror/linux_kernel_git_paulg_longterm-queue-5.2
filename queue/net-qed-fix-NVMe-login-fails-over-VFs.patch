@@ -1,4 +1,4 @@
-From ccd7c7ce167a21dbf2b698ffcf00f11d96d44f9b Mon Sep 17 00:00:00 2001
+From 2511dbe49cab77f1f7ab5334c0c4790022d55c65 Mon Sep 17 00:00:00 2001
 From: Alexander Lobakin <alobakin@marvell.com>
 Date: Tue, 23 Jun 2020 16:51:32 +0300
 Subject: [PATCH] net: qed: fix NVMe login fails over VFs
@@ -21,9 +21,10 @@ Signed-off-by: Alexander Lobakin <alobakin@marvell.com>
 Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qed/qed_vf.c b/drivers/net/ethernet/qlogic/qed/qed_vf.c
-index 856051f50eb7..adc2c8f3d48e 100644
+index 5dda547772c1..93a0fbf6a132 100644
 --- a/drivers/net/ethernet/qlogic/qed/qed_vf.c
 +++ b/drivers/net/ethernet/qlogic/qed/qed_vf.c
 @@ -81,12 +81,17 @@ static void qed_vf_pf_req_end(struct qed_hwfn *p_hwfn, int req_status)

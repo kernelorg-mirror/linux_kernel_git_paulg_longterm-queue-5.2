@@ -1,4 +1,4 @@
-From 5eea3a63ff4aba6a26002e657a6d21934b7e2b96 Mon Sep 17 00:00:00 2001
+From dff5f4b9065cf7e91f4a544d2acc67c5afc296dc Mon Sep 17 00:00:00 2001
 From: guodeqing <geffrey.guo@huawei.com>
 Date: Wed, 17 Jun 2020 10:07:16 +0800
 Subject: [PATCH] net: Fix the arp error in some cases
@@ -30,12 +30,13 @@ Fixes: 3bfd847203c6 ("net: Use passed in table for nexthop lookups")
 Signed-off-by: guodeqing <geffrey.guo@huawei.com>
 Reviewed-by: David Ahern <dsahern@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_semantics.c b/net/ipv4/fib_semantics.c
-index e53871e4a097..1f75dc686b6b 100644
+index cf0d6666c8dd..332b9c481fa4 100644
 --- a/net/ipv4/fib_semantics.c
 +++ b/net/ipv4/fib_semantics.c
-@@ -1109,7 +1109,7 @@ static int fib_check_nh_v4_gw(struct net *net, struct fib_nh *nh, u32 table,
+@@ -1008,7 +1008,7 @@ static int fib_check_nh_v4_gw(struct net *net, struct fib_nh *nh, u32 table,
  		if (fl4.flowi4_scope < RT_SCOPE_LINK)
  			fl4.flowi4_scope = RT_SCOPE_LINK;
  

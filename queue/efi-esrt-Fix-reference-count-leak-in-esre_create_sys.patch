@@ -1,4 +1,4 @@
-From 4ddf4739be6e375116c375f0a68bf3893ffcee21 Mon Sep 17 00:00:00 2001
+From bb0c0ccac12f9e08b3b2090c905afbad01507ea7 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Thu, 28 May 2020 13:38:04 -0500
 Subject: [PATCH] efi/esrt: Fix reference count leak in
@@ -15,9 +15,10 @@ Fixes: 0bb549052d33 ("efi: Add esrt support")
 Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Link: https://lore.kernel.org/r/20200528183804.4497-1-wu000273@umn.edu
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/esrt.c b/drivers/firmware/efi/esrt.c
-index e3d692696583..d5915272141f 100644
+index d6dd5f503fa2..e8f71a50ba89 100644
 --- a/drivers/firmware/efi/esrt.c
 +++ b/drivers/firmware/efi/esrt.c
 @@ -181,7 +181,7 @@ static int esre_create_sysfs_entry(void *esre, int entry_num)

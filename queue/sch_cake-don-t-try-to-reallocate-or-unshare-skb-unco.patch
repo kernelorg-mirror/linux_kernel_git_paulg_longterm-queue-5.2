@@ -1,4 +1,4 @@
-From 9208d2863ac689a563b92f2161d8d1e7127d0add Mon Sep 17 00:00:00 2001
+From 2ed026ee9ed0704605ee2ca01b81f870bd215ace Mon Sep 17 00:00:00 2001
 From: Ilya Ponetayev <i.ponetaev@ndmsystems.com>
 Date: Thu, 25 Jun 2020 22:12:07 +0200
 Subject: [PATCH] sch_cake: don't try to reallocate or unshare skb
@@ -28,12 +28,13 @@ Signed-off-by: Ilya Ponetayev <i.ponetaev@ndmsystems.com>
 [ fix a few style issues, reflow commit message ]
 Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_cake.c b/net/sched/sch_cake.c
-index 60f8ae578819..cae006bef565 100644
+index 2277369feae5..8020d0829f1a 100644
 --- a/net/sched/sch_cake.c
 +++ b/net/sched/sch_cake.c
-@@ -1553,30 +1553,49 @@ static unsigned int cake_drop(struct Qdisc *sch, struct sk_buff **to_free)
+@@ -1517,30 +1517,49 @@ static unsigned int cake_drop(struct Qdisc *sch, struct sk_buff **to_free)
  
  static u8 cake_handle_diffserv(struct sk_buff *skb, u16 wash)
  {

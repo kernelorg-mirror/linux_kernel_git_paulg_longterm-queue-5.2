@@ -1,4 +1,4 @@
-From 7b2182ec381f8ea15c7eb1266d6b5d7da620ad93 Mon Sep 17 00:00:00 2001
+From 46b60e3caa708de788c34189bf7f03b1c835b322 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Mon, 15 Jun 2020 09:21:13 -0400
 Subject: [PATCH] xprtrdma: Fix handling of RDMA_ERROR replies
@@ -20,12 +20,13 @@ Additional clean ups:
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Cc: <stable@kernel.vger.org>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/xprtrdma/rpc_rdma.c b/net/sunrpc/xprtrdma/rpc_rdma.c
-index 2081c8fbfa48..935bbef2f7be 100644
+index 6d70cd45ef0b..ff76926b3d67 100644
 --- a/net/sunrpc/xprtrdma/rpc_rdma.c
 +++ b/net/sunrpc/xprtrdma/rpc_rdma.c
-@@ -1349,8 +1349,7 @@ rpcrdma_decode_error(struct rpcrdma_xprt *r_xprt, struct rpcrdma_rep *rep,
+@@ -1219,8 +1219,7 @@ rpcrdma_decode_error(struct rpcrdma_xprt *r_xprt, struct rpcrdma_rep *rep,
  			be32_to_cpup(p), be32_to_cpu(rep->rr_xid));
  	}
  
@@ -35,7 +36,7 @@ index 2081c8fbfa48..935bbef2f7be 100644
  }
  
  /* Perform XID lookup, reconstruction of the RPC reply, and
-@@ -1387,13 +1386,11 @@ void rpcrdma_complete_rqst(struct rpcrdma_rep *rep)
+@@ -1259,13 +1258,11 @@ void rpcrdma_complete_rqst(struct rpcrdma_rep *rep)
  	spin_unlock(&xprt->queue_lock);
  	return;
  

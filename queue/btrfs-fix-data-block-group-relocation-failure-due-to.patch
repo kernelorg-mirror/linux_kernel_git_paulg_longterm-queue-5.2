@@ -1,4 +1,4 @@
-From 432cd2a10f1c10cead91fe706ff5dc52f06d642a Mon Sep 17 00:00:00 2001
+From 50f78eb113bb681b5336e9f0d63cc3595e3d51e0 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 8 Jun 2020 13:32:55 +0100
 Subject: [PATCH] btrfs: fix data block group relocation failure due to
@@ -147,12 +147,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 12b5d61f23bb..62c3f4972ff6 100644
+index 1c2654efc229..cb78cdb6a356 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -985,6 +985,7 @@ static noinline int cow_file_range(struct inode *inode,
+@@ -978,6 +978,7 @@ static noinline int cow_file_range(struct inode *inode,
  	u64 num_bytes;
  	unsigned long ram_size;
  	u64 cur_alloc_size = 0;
@@ -160,7 +161,7 @@ index 12b5d61f23bb..62c3f4972ff6 100644
  	u64 blocksize = fs_info->sectorsize;
  	struct btrfs_key ins;
  	struct extent_map *em;
-@@ -1035,10 +1036,26 @@ static noinline int cow_file_range(struct inode *inode,
+@@ -1029,10 +1030,26 @@ static noinline int cow_file_range(struct inode *inode,
  	btrfs_drop_extent_cache(BTRFS_I(inode), start,
  			start + num_bytes - 1, 0);
  

@@ -1,4 +1,4 @@
-From a24d5072e87457a14023ee1dd3fc8b1e76f899ef Mon Sep 17 00:00:00 2001
+From 35db9245173d5f17902ff6c43c4405122c76a697 Mon Sep 17 00:00:00 2001
 From: Macpaul Lin <macpaul.lin@mediatek.com>
 Date: Wed, 24 Jun 2020 16:59:47 +0300
 Subject: [PATCH] usb: host: xhci-mtk: avoid runtime suspend when removing hcd
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Mathias Nyman <mathias.nyman@linux.intel.com>
 Link: https://lore.kernel.org/r/20200624135949.22611-4-mathias.nyman@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/xhci-mtk.c b/drivers/usb/host/xhci-mtk.c
-index bfbdb3ceed29..4311d4c9b68d 100644
+index 026fe18972d3..e3555db3f61f 100644
 --- a/drivers/usb/host/xhci-mtk.c
 +++ b/drivers/usb/host/xhci-mtk.c
-@@ -587,6 +587,9 @@ static int xhci_mtk_remove(struct platform_device *dev)
+@@ -579,6 +579,9 @@ static int xhci_mtk_remove(struct platform_device *dev)
  	struct xhci_hcd	*xhci = hcd_to_xhci(hcd);
  	struct usb_hcd  *shared_hcd = xhci->shared_hcd;
  
@@ -31,7 +32,7 @@ index bfbdb3ceed29..4311d4c9b68d 100644
  	usb_remove_hcd(shared_hcd);
  	xhci->shared_hcd = NULL;
  	device_init_wakeup(&dev->dev, false);
-@@ -597,8 +600,6 @@ static int xhci_mtk_remove(struct platform_device *dev)
+@@ -589,8 +592,6 @@ static int xhci_mtk_remove(struct platform_device *dev)
  	xhci_mtk_sch_exit(mtk);
  	xhci_mtk_clks_disable(mtk);
  	xhci_mtk_ldos_disable(mtk);

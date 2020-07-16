@@ -1,4 +1,4 @@
-From 89a3c9f5b9f0bcaa9aea3e8b2a616fcaea9aad78 Mon Sep 17 00:00:00 2001
+From 07a24eb0e8d0da4c8f2fb0aeafd094a0bba31db0 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Thu, 25 Jun 2020 11:32:34 -0400
 Subject: [PATCH] SUNRPC: Properly set the @subbuf parameter of
@@ -18,9 +18,10 @@ then results in a page fault.
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/xdr.c b/net/sunrpc/xdr.c
-index 6f7d82fb1eb0..be11d672b5b9 100644
+index eae0f979f400..683f058b9061 100644
 --- a/net/sunrpc/xdr.c
 +++ b/net/sunrpc/xdr.c
 @@ -1118,6 +1118,7 @@ xdr_buf_subsegment(struct xdr_buf *buf, struct xdr_buf *subbuf,

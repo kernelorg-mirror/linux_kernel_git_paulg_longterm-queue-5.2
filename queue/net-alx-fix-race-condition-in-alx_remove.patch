@@ -1,4 +1,4 @@
-From e89df5c4322c1bf495f62d74745895b5fd2a4393 Mon Sep 17 00:00:00 2001
+From f5c8d20d8d43878abe44bc322168b23b99174258 Mon Sep 17 00:00:00 2001
 From: Zekun Shen <bruceshenzk@gmail.com>
 Date: Mon, 15 Jun 2020 11:50:29 -0400
 Subject: [PATCH] net: alx: fix race condition in alx_remove
@@ -19,9 +19,10 @@ cancel_work_sync calls too.
 
 Signed-off-by: Zekun Shen <bruceshenzk@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/atheros/alx/main.c b/drivers/net/ethernet/atheros/alx/main.c
-index b9b4edb913c1..9b7f1af5f574 100644
+index e3538ba7d0e7..e73a677b463a 100644
 --- a/drivers/net/ethernet/atheros/alx/main.c
 +++ b/drivers/net/ethernet/atheros/alx/main.c
 @@ -1249,8 +1249,12 @@ static int __alx_open(struct alx_priv *alx, bool resume)
@@ -38,7 +39,7 @@ index b9b4edb913c1..9b7f1af5f574 100644
  	alx_free_rings(alx);
  	alx_free_napis(alx);
  }
-@@ -1855,9 +1859,6 @@ static void alx_remove(struct pci_dev *pdev)
+@@ -1860,9 +1864,6 @@ static void alx_remove(struct pci_dev *pdev)
  	struct alx_priv *alx = pci_get_drvdata(pdev);
  	struct alx_hw *hw = &alx->hw;
  

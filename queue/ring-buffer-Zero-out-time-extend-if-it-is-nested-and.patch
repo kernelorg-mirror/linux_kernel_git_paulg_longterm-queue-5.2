@@ -1,4 +1,4 @@
-From 097350d1c6e1f5808cae142006f18a0bbc57018d Mon Sep 17 00:00:00 2001
+From 654d7fa2d7c73b7a1faa76ba4d7ff6d6a6bfa577 Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Mon, 22 Jun 2020 15:18:15 -0400
 Subject: [PATCH] ring-buffer: Zero out time extend if it is nested and not
@@ -51,12 +51,13 @@ Cc: stable@vger.kernel.org
 Fixes: dc4e2801d400b ("ring-buffer: Redefine the unimplemented RINGBUF_TYPE_TIME_STAMP")
 Reported-by: Julia Lawall <julia.lawall@inria.fr>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/ring_buffer.c b/kernel/trace/ring_buffer.c
-index b8e1ca48be50..00867ff82412 100644
+index 05b0b3139ebc..0e4af9941a23 100644
 --- a/kernel/trace/ring_buffer.c
 +++ b/kernel/trace/ring_buffer.c
-@@ -2427,7 +2427,7 @@ rb_update_event(struct ring_buffer_per_cpu *cpu_buffer,
+@@ -2366,7 +2366,7 @@ rb_update_event(struct ring_buffer_per_cpu *cpu_buffer,
  	if (unlikely(info->add_timestamp)) {
  		bool abs = ring_buffer_time_stamp_abs(cpu_buffer->buffer);
  

@@ -1,4 +1,4 @@
-From a2ad7c21ad8cf1ce4ad65e13df1c2a1c29b38ac5 Mon Sep 17 00:00:00 2001
+From ae6183536cf275ce4a9a434e4b114ca4e9fa1415 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 17 Jun 2020 23:01:23 +0100
 Subject: [PATCH] rxrpc: Fix handling of rwind from an ACK packet
@@ -20,12 +20,13 @@ tracepoint.
 
 Fixes: 702f2ac87a9a ("rxrpc: Wake up the transmitter if Rx window size increases on the peer")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/input.c b/net/rxrpc/input.c
-index 299ac98e9754..767579328a06 100644
+index b2b8bbb96194..5df738d527c9 100644
 --- a/net/rxrpc/input.c
 +++ b/net/rxrpc/input.c
-@@ -722,13 +722,12 @@ static void rxrpc_input_ackinfo(struct rxrpc_call *call, struct sk_buff *skb,
+@@ -713,13 +713,12 @@ static void rxrpc_input_ackinfo(struct rxrpc_call *call, struct sk_buff *skb,
  	       ntohl(ackinfo->rxMTU), ntohl(ackinfo->maxMTU),
  	       rwind, ntohl(ackinfo->jumbo_max));
  

@@ -1,4 +1,4 @@
-From 95b2c3ec4cb1689db2389c251d39f64490ba641c Mon Sep 17 00:00:00 2001
+From d140e5ddbdfa86fc30851ebb0ae6b4a6fa21c6f4 Mon Sep 17 00:00:00 2001
 From: Charles Keepax <ckeepax@opensource.cirrus.com>
 Date: Wed, 17 Jun 2020 16:21:29 +0100
 Subject: [PATCH] regmap: Fix memory leak from regmap_register_patch
@@ -13,12 +13,13 @@ Fixes: 22f0d90a3482 ("regmap: Support register patch sets")
 Signed-off-by: Charles Keepax <ckeepax@opensource.cirrus.com>
 Link: https://lore.kernel.org/r/20200617152129.19655-1-ckeepax@opensource.cirrus.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/regmap/regmap.c b/drivers/base/regmap/regmap.c
-index 183ec789c3fd..06a796821e8b 100644
+index 59f911e57719..508bbd6ea439 100644
 --- a/drivers/base/regmap/regmap.c
 +++ b/drivers/base/regmap/regmap.c
-@@ -1349,6 +1349,7 @@ void regmap_exit(struct regmap *map)
+@@ -1356,6 +1356,7 @@ void regmap_exit(struct regmap *map)
  	if (map->hwlock)
  		hwspin_lock_free(map->hwlock);
  	kfree_const(map->name);

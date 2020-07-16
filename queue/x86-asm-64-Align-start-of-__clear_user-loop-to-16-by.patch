@@ -1,4 +1,4 @@
-From bb5570ad3b54e7930997aec76ab68256d5236d94 Mon Sep 17 00:00:00 2001
+From 25ccb42a751683234ff22110550e95e953e3440a Mon Sep 17 00:00:00 2001
 From: Matt Fleming <matt@codeblueprint.co.uk>
 Date: Thu, 18 Jun 2020 11:20:02 +0100
 Subject: [PATCH] x86/asm/64: Align start of __clear_user() loop to 16-bytes
@@ -44,9 +44,10 @@ Signed-off-by: Matt Fleming <matt@codeblueprint.co.uk>
 Signed-off-by: Borislav Petkov <bp@suse.de>
 Cc: <stable@vger.kernel.org> # v4.19+
 Link: https://lkml.kernel.org/r/20200618102002.30034-1-matt@codeblueprint.co.uk
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/lib/usercopy_64.c b/arch/x86/lib/usercopy_64.c
-index fff28c6f73a2..b0dfac3d3df7 100644
+index e0e006f1624e..67a91fd38eef 100644
 --- a/arch/x86/lib/usercopy_64.c
 +++ b/arch/x86/lib/usercopy_64.c
 @@ -24,6 +24,7 @@ unsigned long __clear_user(void __user *addr, unsigned long size)

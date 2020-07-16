@@ -1,4 +1,4 @@
-From b344579ca8478598937215f7005d6c7b84d28aee Mon Sep 17 00:00:00 2001
+From 182eec00f1400a1f687abd224db5b655ccc4bcd1 Mon Sep 17 00:00:00 2001
 From: Neal Cardwell <ncardwell@google.com>
 Date: Wed, 24 Jun 2020 12:42:02 -0400
 Subject: [PATCH] tcp_cubic: fix spurious HYSTART_DELAY exit upon drop in min
@@ -31,12 +31,13 @@ Signed-off-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_cubic.c b/net/ipv4/tcp_cubic.c
-index 8f8eefd3a3ce..c7bf5b26bf0c 100644
+index d02bb283c689..312dfcabdb72 100644
 --- a/net/ipv4/tcp_cubic.c
 +++ b/net/ipv4/tcp_cubic.c
-@@ -432,10 +432,9 @@ static void hystart_update(struct sock *sk, u32 delay)
+@@ -408,10 +408,9 @@ static void hystart_update(struct sock *sk, u32 delay)
  
  	if (hystart_detect & HYSTART_DELAY) {
  		/* obtain the minimum delay of more than sampling packets */

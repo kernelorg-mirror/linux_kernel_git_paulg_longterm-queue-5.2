@@ -1,4 +1,4 @@
-From 20d1f2d1b024f6be199a3bedf1578a1d21592bc5 Mon Sep 17 00:00:00 2001
+From 1fc8596960f377538336329d4c56f32eda4e0d24 Mon Sep 17 00:00:00 2001
 From: Doug Berger <opendmb@gmail.com>
 Date: Wed, 24 Jun 2020 18:14:55 -0700
 Subject: [PATCH] net: bcmgenet: use hardware padding of runt frames
@@ -27,12 +27,13 @@ Fixes: 474ea9cafc45 ("net: bcmgenet: correctly pad short packets")
 Signed-off-by: Doug Berger <opendmb@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/genet/bcmgenet.c b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-index c63f01e2bb03..af924a8b885f 100644
+index ed38893dc643..795ef2de5506 100644
 --- a/drivers/net/ethernet/broadcom/genet/bcmgenet.c
 +++ b/drivers/net/ethernet/broadcom/genet/bcmgenet.c
-@@ -2042,11 +2042,6 @@ static netdev_tx_t bcmgenet_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1590,11 +1590,6 @@ static netdev_tx_t bcmgenet_xmit(struct sk_buff *skb, struct net_device *dev)
  		goto out;
  	}
  
@@ -44,7 +45,7 @@ index c63f01e2bb03..af924a8b885f 100644
  	/* Retain how many bytes will be sent on the wire, without TSB inserted
  	 * by transmit checksum offload
  	 */
-@@ -2093,6 +2088,9 @@ static netdev_tx_t bcmgenet_xmit(struct sk_buff *skb, struct net_device *dev)
+@@ -1643,6 +1638,9 @@ static netdev_tx_t bcmgenet_xmit(struct sk_buff *skb, struct net_device *dev)
  		len_stat = (size << DMA_BUFLENGTH_SHIFT) |
  			   (priv->hw_params->qtag_mask << DMA_TX_QTAG_SHIFT);
  

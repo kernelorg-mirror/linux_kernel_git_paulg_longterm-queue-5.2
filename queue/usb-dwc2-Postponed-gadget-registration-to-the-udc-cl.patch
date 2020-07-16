@@ -1,4 +1,4 @@
-From e2911a7f252864da7c92a9b415ef0dc1bb3c1536 Mon Sep 17 00:00:00 2001
+From e157511984b4587a673690ed6b0a8f515c8d2838 Mon Sep 17 00:00:00 2001
 From: Minas Harutyunyan <Minas.Harutyunyan@synopsys.com>
 Date: Tue, 9 Jun 2020 12:28:11 +0400
 Subject: [PATCH] usb: dwc2: Postponed gadget registration to the udc class
@@ -18,6 +18,7 @@ Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Minas Harutyunyan <hminas@synopsys.com>
 Link: https://lore.kernel.org/r/f21cb38fecc72a230b86155d94c7e60c9cb66f58.1591690938.git.hminas@synopsys.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
 index 58721d9703b2..322b859ba165 100644
@@ -37,7 +38,7 @@ index 58721d9703b2..322b859ba165 100644
  
  	return 0;
 diff --git a/drivers/usb/dwc2/platform.c b/drivers/usb/dwc2/platform.c
-index e98d7812da2d..1627dd8d5098 100644
+index e98d7812da2d..f1acfdee4ac3 100644
 --- a/drivers/usb/dwc2/platform.c
 +++ b/drivers/usb/dwc2/platform.c
 @@ -497,6 +497,17 @@ static int dwc2_driver_probe(struct platform_device *dev)

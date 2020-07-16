@@ -1,4 +1,4 @@
-From 715028460082d07a7ec6fcd87b14b46784346a72 Mon Sep 17 00:00:00 2001
+From 5681ba0e5e5c0fdc3cc1c6f338d81244329cdae7 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Wed, 10 Jun 2020 21:51:11 +0100
 Subject: [PATCH] netfilter: ipset: fix unaligned atomic access
@@ -32,12 +32,13 @@ Fixes: 95ad1f4a9358 ("netfilter: ipset: Fix extension alignment")
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Acked-by: Jozsef Kadlecsik <kadlec@netfilter.org>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipset/ip_set_core.c b/net/netfilter/ipset/ip_set_core.c
-index 340cb955af25..56621d6bfd29 100644
+index cb814c68ee3b..cb1930fd803d 100644
 --- a/net/netfilter/ipset/ip_set_core.c
 +++ b/net/netfilter/ipset/ip_set_core.c
-@@ -460,6 +460,8 @@ ip_set_elem_len(struct ip_set *set, struct nlattr *tb[], size_t len,
+@@ -382,6 +382,8 @@ ip_set_elem_len(struct ip_set *set, struct nlattr *tb[], size_t len,
  	for (id = 0; id < IPSET_EXT_ID_MAX; id++) {
  		if (!add_extension(id, cadt_flags, tb))
  			continue;

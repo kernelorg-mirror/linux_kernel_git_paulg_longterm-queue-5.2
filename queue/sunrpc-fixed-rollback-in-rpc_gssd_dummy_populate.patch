@@ -1,4 +1,4 @@
-From b7ade38165ca0001c5a3bd5314a314abbbfbb1b7 Mon Sep 17 00:00:00 2001
+From 192b1659d46a8401d8bc97efd6f3dad39546041e Mon Sep 17 00:00:00 2001
 From: Vasily Averin <vvs@virtuozzo.com>
 Date: Mon, 1 Jun 2020 11:54:57 +0300
 Subject: [PATCH] sunrpc: fixed rollback in rpc_gssd_dummy_populate()
@@ -12,12 +12,13 @@ Fixes: commit 4b9a445e3eeb ("sunrpc: create a new dummy pipe for gssd to hold op
 Signed-off-by: Vasily Averin <vvs@virtuozzo.com>
 Reviewed-by: Jeff Layton <jlayton@redhat.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/rpc_pipe.c b/net/sunrpc/rpc_pipe.c
-index 39e14d5edaf1..e9d0953522f0 100644
+index 126d31472a99..be04bafcdb7f 100644
 --- a/net/sunrpc/rpc_pipe.c
 +++ b/net/sunrpc/rpc_pipe.c
-@@ -1317,6 +1317,7 @@ rpc_gssd_dummy_populate(struct dentry *root, struct rpc_pipe *pipe_data)
+@@ -1312,6 +1312,7 @@ rpc_gssd_dummy_populate(struct dentry *root, struct rpc_pipe *pipe_data)
  	q.len = strlen(gssd_dummy_clnt_dir[0].name);
  	clnt_dentry = d_hash_and_lookup(gssd_dentry, &q);
  	if (!clnt_dentry) {

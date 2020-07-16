@@ -1,4 +1,4 @@
-From d03727b248d0dae6199569a8d7b629a681154633 Mon Sep 17 00:00:00 2001
+From 8717cf2696aeaff6d038adb649e64e683a0d0f11 Mon Sep 17 00:00:00 2001
 From: Olga Kornievskaia <olga.kornievskaia@gmail.com>
 Date: Wed, 24 Jun 2020 13:54:08 -0400
 Subject: [PATCH] NFSv4 fix CLOSE not waiting for direct IO compeletion
@@ -25,12 +25,13 @@ Signed-off-by: Olga Kornievskaia <kolga@netapp.com>
 Suggested-by: Neil Brown <neilb@suse.com>
 CC: stable@vger.kernel.org
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/direct.c b/fs/nfs/direct.c
-index 1b79dd5cf661..3d113cf8908a 100644
+index 1aae0606dd87..eeac41249bc4 100644
 --- a/fs/nfs/direct.c
 +++ b/fs/nfs/direct.c
-@@ -267,8 +267,6 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
+@@ -397,8 +397,6 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
  {
  	struct inode *inode = dreq->inode;
  
@@ -39,7 +40,7 @@ index 1b79dd5cf661..3d113cf8908a 100644
  	if (dreq->iocb) {
  		long res = (long) dreq->error;
  		if (dreq->count != 0) {
-@@ -280,7 +278,10 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
+@@ -410,7 +408,10 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
  
  	complete(&dreq->completion);
  
@@ -50,7 +51,7 @@ index 1b79dd5cf661..3d113cf8908a 100644
  }
  
  static void nfs_direct_read_completion(struct nfs_pgio_header *hdr)
-@@ -410,8 +411,10 @@ static ssize_t nfs_direct_read_schedule_iovec(struct nfs_direct_req *dreq,
+@@ -540,8 +541,10 @@ static ssize_t nfs_direct_read_schedule_iovec(struct nfs_direct_req *dreq,
  	 * generic layer handle the completion.
  	 */
  	if (requested_bytes == 0) {
@@ -62,7 +63,7 @@ index 1b79dd5cf661..3d113cf8908a 100644
  		return result < 0 ? result : -EIO;
  	}
  
-@@ -864,8 +867,10 @@ static ssize_t nfs_direct_write_schedule_iovec(struct nfs_direct_req *dreq,
+@@ -965,8 +968,10 @@ static ssize_t nfs_direct_write_schedule_iovec(struct nfs_direct_req *dreq,
  	 * generic layer handle the completion.
  	 */
  	if (requested_bytes == 0) {
@@ -75,7 +76,7 @@ index 1b79dd5cf661..3d113cf8908a 100644
  	}
  
 diff --git a/fs/nfs/file.c b/fs/nfs/file.c
-index f96367a2463e..ccd6c1637b27 100644
+index 95dc90570786..7b3136753205 100644
 --- a/fs/nfs/file.c
 +++ b/fs/nfs/file.c
 @@ -83,6 +83,7 @@ nfs_file_release(struct inode *inode, struct file *filp)

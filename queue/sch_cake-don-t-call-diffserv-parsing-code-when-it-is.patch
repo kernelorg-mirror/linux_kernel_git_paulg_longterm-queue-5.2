@@ -1,4 +1,4 @@
-From 8c95eca0bb8c4bd2231a0d581f1ad0d50c90488c Mon Sep 17 00:00:00 2001
+From c55cb9e6312f6bf3501c8ce7df95a42fbe26e8ef Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Thu, 25 Jun 2020 22:12:08 +0200
 Subject: [PATCH] sch_cake: don't call diffserv parsing code when it is not
@@ -16,12 +16,13 @@ classification, nor to zero out the diffserv bits.
 Fixes: c87b4ecdbe8d ("sch_cake: Make sure we can write the IP header before changing DSCP bits")
 Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_cake.c b/net/sched/sch_cake.c
-index cae006bef565..094d6e652deb 100644
+index 8020d0829f1a..e1b93ff79ab5 100644
 --- a/net/sched/sch_cake.c
 +++ b/net/sched/sch_cake.c
-@@ -1551,7 +1551,7 @@ static unsigned int cake_drop(struct Qdisc *sch, struct sk_buff **to_free)
+@@ -1515,7 +1515,7 @@ static unsigned int cake_drop(struct Qdisc *sch, struct sk_buff **to_free)
  	return idx + (tin << 16);
  }
  
@@ -30,7 +31,7 @@ index cae006bef565..094d6e652deb 100644
  {
  	const int offset = skb_network_offset(skb);
  	u16 *buf, buf_;
-@@ -1612,14 +1612,17 @@ static struct cake_tin_data *cake_select_tin(struct Qdisc *sch,
+@@ -1576,14 +1576,17 @@ static struct cake_tin_data *cake_select_tin(struct Qdisc *sch,
  {
  	struct cake_sched_data *q = qdisc_priv(sch);
  	u32 tin, mark;
@@ -51,7 +52,7 @@ index cae006bef565..094d6e652deb 100644
  
  	if (q->tin_mode == CAKE_DIFFSERV_BESTEFFORT)
  		tin = 0;
-@@ -1633,6 +1636,8 @@ static struct cake_tin_data *cake_select_tin(struct Qdisc *sch,
+@@ -1597,6 +1600,8 @@ static struct cake_tin_data *cake_select_tin(struct Qdisc *sch,
  		tin = q->tin_order[TC_H_MIN(skb->priority) - 1];
  
  	else {

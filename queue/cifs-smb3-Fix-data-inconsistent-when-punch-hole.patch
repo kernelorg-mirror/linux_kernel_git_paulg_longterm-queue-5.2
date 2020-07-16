@@ -1,4 +1,4 @@
-From acc91c2d8de4ef46ed751c5f9df99ed9a109b100 Mon Sep 17 00:00:00 2001
+From ba2fee5de5d21e4b8804aaa5ceb5c0d3afef25aa Mon Sep 17 00:00:00 2001
 From: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Date: Tue, 23 Jun 2020 07:31:53 -0400
 Subject: [PATCH] cifs/smb3: Fix data inconsistent when punch hole
@@ -28,12 +28,13 @@ Reviewed-by: Pavel Shilovsky <pshilov@microsoft.com>
 Signed-off-by: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Cc: stable@vger.kernel.org # v3.17
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/smb2ops.c b/fs/cifs/smb2ops.c
-index 876a0d9e3d46..d9fdafa5eb60 100644
+index d44912f1fa78..83668776f78e 100644
 --- a/fs/cifs/smb2ops.c
 +++ b/fs/cifs/smb2ops.c
-@@ -3259,6 +3259,12 @@ static long smb3_punch_hole(struct file *file, struct cifs_tcon *tcon,
+@@ -2956,6 +2956,12 @@ static long smb3_punch_hole(struct file *file, struct cifs_tcon *tcon,
  		return rc;
  	}
  

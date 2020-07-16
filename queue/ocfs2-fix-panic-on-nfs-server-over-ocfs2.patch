@@ -1,4 +1,4 @@
-From e5a15e17a78d58f933d17cafedfcf7486a29f5b4 Mon Sep 17 00:00:00 2001
+From f56f5b73a4eebe2dd70a6d56d344145a91bef31d Mon Sep 17 00:00:00 2001
 From: Junxiao Bi <junxiao.bi@oracle.com>
 Date: Thu, 25 Jun 2020 20:29:37 -0700
 Subject: [PATCH] ocfs2: fix panic on nfs server over ocfs2
@@ -62,12 +62,13 @@ Cc: Mark Fasheh <mark@fasheh.com>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/suballoc.c b/fs/ocfs2/suballoc.c
-index 4836becb7578..45745cc3408a 100644
+index 69c21a3843af..503e724d39f5 100644
 --- a/fs/ocfs2/suballoc.c
 +++ b/fs/ocfs2/suballoc.c
-@@ -2825,9 +2825,12 @@ int ocfs2_test_inode_bit(struct ocfs2_super *osb, u64 blkno, int *res)
+@@ -2827,9 +2827,12 @@ int ocfs2_test_inode_bit(struct ocfs2_super *osb, u64 blkno, int *res)
  		goto bail;
  	}
  

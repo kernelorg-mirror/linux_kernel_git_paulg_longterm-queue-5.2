@@ -1,4 +1,4 @@
-From 740797ce3a124b7dd22b7fb832d87bc8fba1cf6f Mon Sep 17 00:00:00 2001
+From 0b6320727b2b69b90bf3b8154870c2c2f3df9c68 Mon Sep 17 00:00:00 2001
 From: Juri Lelli <juri.lelli@redhat.com>
 Date: Mon, 19 Nov 2018 16:32:01 +0100
 Subject: [PATCH] sched/core: Fix PI boosting between RT and DEADLINE tasks
@@ -49,12 +49,13 @@ Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Reviewed-by: Daniel Bristot de Oliveira <bristot@redhat.com>
 Tested-by: Daniel Wagner <dwagner@suse.de>
 Link: https://lkml.kernel.org/r/20181119153201.GB2119@localhost.localdomain
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 9eeac94224db..c1ba2e569fc9 100644
+index 5b4aadb7003e..4d2297106c92 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -4533,7 +4533,8 @@ void rt_mutex_setprio(struct task_struct *p, struct task_struct *pi_task)
+@@ -3860,7 +3860,8 @@ void rt_mutex_setprio(struct task_struct *p, struct task_struct *pi_task)
  	 */
  	if (dl_prio(prio)) {
  		if (!dl_prio(p->normal_prio) ||

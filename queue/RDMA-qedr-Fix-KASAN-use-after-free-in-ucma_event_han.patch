@@ -1,4 +1,4 @@
-From 0dfbd5ecf28cbcb81674c49d34ee97366db1be44 Mon Sep 17 00:00:00 2001
+From a733f3940f493b4f3878c85c41348ba8e2900913 Mon Sep 17 00:00:00 2001
 From: Michal Kalderon <michal.kalderon@marvell.com>
 Date: Tue, 16 Jun 2020 12:34:08 +0300
 Subject: [PATCH] RDMA/qedr: Fix KASAN: use-after-free in
@@ -41,9 +41,10 @@ Link: https://lore.kernel.org/r/20200616093408.17827-1-michal.kalderon@marvell.c
 Signed-off-by: Ariel Elior <ariel.elior@marvell.com>
 Signed-off-by: Michal Kalderon <michal.kalderon@marvell.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/qedr/qedr_iw_cm.c b/drivers/infiniband/hw/qedr/qedr_iw_cm.c
-index 792eecd206b6..97fc7dd353b0 100644
+index a98002018f0c..180f26794f28 100644
 --- a/drivers/infiniband/hw/qedr/qedr_iw_cm.c
 +++ b/drivers/infiniband/hw/qedr/qedr_iw_cm.c
 @@ -150,8 +150,17 @@ qedr_iw_issue_event(void *context,

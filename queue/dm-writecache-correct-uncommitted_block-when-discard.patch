@@ -1,4 +1,4 @@
-From 39495b12ef1cf602e6abd350dce2ef4199906531 Mon Sep 17 00:00:00 2001
+From 8e17dd02d6382edb66036395ef8e16f92ee8b7ae Mon Sep 17 00:00:00 2001
 From: Huaisheng Ye <yehs1@lenovo.com>
 Date: Fri, 12 Jun 2020 23:59:11 +0800
 Subject: [PATCH] dm writecache: correct uncommitted_block when discarding
@@ -14,12 +14,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Huaisheng Ye <yehs1@lenovo.com>
 Acked-by: Mikulas Patocka <mpatocka@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-writecache.c b/drivers/md/dm-writecache.c
-index 74f3c506f084..ddff5527dbdf 100644
+index 3791ae4288e0..462881690998 100644
 --- a/drivers/md/dm-writecache.c
 +++ b/drivers/md/dm-writecache.c
-@@ -853,6 +853,8 @@ static void writecache_discard(struct dm_writecache *wc, sector_t start, sector_
+@@ -806,6 +806,8 @@ static void writecache_discard(struct dm_writecache *wc, sector_t start, sector_
  				writecache_wait_for_ios(wc, WRITE);
  				discarded_something = true;
  			}

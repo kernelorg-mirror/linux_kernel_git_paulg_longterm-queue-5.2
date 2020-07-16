@@ -1,4 +1,4 @@
-From 0ad6f6e767ec2f613418cbc7ebe5ec4c35af540c Mon Sep 17 00:00:00 2001
+From 7ff8b90064c4d1ec544c3a8fa09cfd76376276bd Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 17 Jun 2020 22:23:25 -0700
 Subject: [PATCH] net: increment xmit_recursion level in dev_direct_xmit()
@@ -69,12 +69,13 @@ f60e5990d9c1 ("ipv6: protect skb->sk accesses from recursive dereference inside 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: syzbot <syzkaller@googlegroups.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/dev.c b/net/core/dev.c
-index 44a14b41ad82..90b59fc50dc9 100644
+index 2fe15b0f7998..5f2f1a8df3c8 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -4192,10 +4192,12 @@ int dev_direct_xmit(struct sk_buff *skb, u16 queue_id)
+@@ -3922,10 +3922,12 @@ int dev_direct_xmit(struct sk_buff *skb, u16 queue_id)
  
  	local_bh_disable();
  
@@ -88,10 +89,10 @@ index 44a14b41ad82..90b59fc50dc9 100644
  	local_bh_enable();
  
 diff --git a/net/core/sock.c b/net/core/sock.c
-index 6c4acf1f0220..94391da27754 100644
+index 14491ce4b37d..ffd832bf4646 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -718,7 +718,7 @@ bool sk_mc_loop(struct sock *sk)
+@@ -709,7 +709,7 @@ bool sk_mc_loop(struct sock *sk)
  		return inet6_sk(sk)->mc_loop;
  #endif
  	}

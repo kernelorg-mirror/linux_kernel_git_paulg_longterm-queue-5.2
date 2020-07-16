@@ -1,4 +1,4 @@
-From 1b0b283648163dae2a214ca28ed5a99f62a77319 Mon Sep 17 00:00:00 2001
+From e503c4bcb6b5b4b2c9db6faa7154754f4ed85462 Mon Sep 17 00:00:00 2001
 From: Luis Chamberlain <mcgrof@kernel.org>
 Date: Fri, 5 Jun 2020 16:58:36 +0200
 Subject: [PATCH] blktrace: break out of blktrace setup on concurrent calls
@@ -50,9 +50,10 @@ Signed-off-by: Jan Kara <jack@suse.cz>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index 5773f0ba7e76..8fd36e827f14 100644
+index 49bf5860ad1a..45369eccbc01 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
 @@ -3,6 +3,9 @@
@@ -65,7 +66,7 @@ index 5773f0ba7e76..8fd36e827f14 100644
  #include <linux/kernel.h>
  #include <linux/blkdev.h>
  #include <linux/blktrace_api.h>
-@@ -494,6 +497,16 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -495,6 +498,16 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	 */
  	strreplace(buts->name, '/', '_');
  

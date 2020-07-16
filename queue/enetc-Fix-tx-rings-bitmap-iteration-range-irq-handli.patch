@@ -1,4 +1,4 @@
-From 0574e2000fc3103cbc69ba82ec1175ce171fdf5e Mon Sep 17 00:00:00 2001
+From 5707644b16b213bbc38febca4e1f526377f5c67b Mon Sep 17 00:00:00 2001
 From: Claudiu Manoil <claudiu.manoil@nxp.com>
 Date: Fri, 26 Jun 2020 19:17:29 +0300
 Subject: [PATCH] enetc: Fix tx rings bitmap iteration range, irq handling
@@ -22,12 +22,13 @@ polling.
 Fixes: d4fd0404c1c9 ("enetc: Introduce basic PF and VF ENETC ethernet drivers")
 Signed-off-by: Claudiu Manoil <claudiu.manoil@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/enetc/enetc.c b/drivers/net/ethernet/freescale/enetc/enetc.c
-index 96831f49925c..22105d09bc89 100644
+index 491475d87736..b758183be320 100644
 --- a/drivers/net/ethernet/freescale/enetc/enetc.c
 +++ b/drivers/net/ethernet/freescale/enetc/enetc.c
-@@ -266,7 +266,7 @@ static irqreturn_t enetc_msix(int irq, void *data)
+@@ -249,7 +249,7 @@ static irqreturn_t enetc_msix(int irq, void *data)
  	/* disable interrupts */
  	enetc_wr_reg(v->rbier, 0);
  
@@ -36,7 +37,7 @@ index 96831f49925c..22105d09bc89 100644
  		enetc_wr_reg(v->tbier_base + ENETC_BDR_OFF(i), 0);
  
  	napi_schedule_irqoff(&v->napi);
-@@ -302,7 +302,7 @@ static int enetc_poll(struct napi_struct *napi, int budget)
+@@ -285,7 +285,7 @@ static int enetc_poll(struct napi_struct *napi, int budget)
  	/* enable interrupts */
  	enetc_wr_reg(v->rbier, ENETC_RBIER_RXTIE);
  

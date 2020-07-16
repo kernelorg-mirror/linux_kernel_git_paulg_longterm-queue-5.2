@@ -1,4 +1,4 @@
-From 662051215c758ae8545451628816204ed6cd372d Mon Sep 17 00:00:00 2001
+From 2f828928550177e4880a926c48e7f8d9ef8461cb Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 15 Jun 2020 20:37:07 -0700
 Subject: [PATCH] tcp: grow window for OOO packets only for SACK flows
@@ -57,12 +57,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: Venkat Venkatsubra <venkat.x.venkatsubra@oracle.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 83330a6cb242..12fda8f27b08 100644
+index 9ce144e5fd5d..0f16cf2794a9 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -4605,7 +4605,11 @@ static void tcp_data_queue_ofo(struct sock *sk, struct sk_buff *skb)
+@@ -4549,7 +4549,11 @@ static void tcp_data_queue_ofo(struct sock *sk, struct sk_buff *skb)
  	if (tcp_ooo_try_coalesce(sk, tp->ooo_last_skb,
  				 skb, &fragstolen)) {
  coalesce_done:
@@ -75,7 +76,7 @@ index 83330a6cb242..12fda8f27b08 100644
  		kfree_skb_partial(skb, fragstolen);
  		skb = NULL;
  		goto add_sack;
-@@ -4689,7 +4693,11 @@ static void tcp_data_queue_ofo(struct sock *sk, struct sk_buff *skb)
+@@ -4633,7 +4637,11 @@ static void tcp_data_queue_ofo(struct sock *sk, struct sk_buff *skb)
  		tcp_sack_new_ofo_skb(sk, seq, end_seq);
  end:
  	if (skb) {

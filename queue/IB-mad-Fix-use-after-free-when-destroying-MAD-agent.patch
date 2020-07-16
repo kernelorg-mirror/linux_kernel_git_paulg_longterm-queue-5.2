@@ -1,4 +1,4 @@
-From 116a1b9f1cb769b83e5adff323f977a62b1dcb2e Mon Sep 17 00:00:00 2001
+From 9c86e70e8b23cdbdc302f3eeb348a2ee72eefa93 Mon Sep 17 00:00:00 2001
 From: Shay Drory <shayd@mellanox.com>
 Date: Sun, 21 Jun 2020 13:47:35 +0300
 Subject: [PATCH] IB/mad: Fix use after free when destroying MAD agent
@@ -35,12 +35,13 @@ Signed-off-by: Shay Drory <shayd@mellanox.com>
 Reviewed-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/mad.c b/drivers/infiniband/core/mad.c
-index 5e080191a725..a09f8e3c7f3f 100644
+index 9947d16edef2..a9e00cdf717b 100644
 --- a/drivers/infiniband/core/mad.c
 +++ b/drivers/infiniband/core/mad.c
-@@ -509,10 +509,10 @@ static void unregister_mad_agent(struct ib_mad_agent_private *mad_agent_priv)
+@@ -639,10 +639,10 @@ static void unregister_mad_agent(struct ib_mad_agent_private *mad_agent_priv)
  	xa_erase(&ib_mad_clients, mad_agent_priv->agent.hi_tid);
  
  	flush_workqueue(port_priv->wq);

@@ -1,4 +1,4 @@
-From f650ef61e040bcb175dd8762164b00a5d627f20e Mon Sep 17 00:00:00 2001
+From 7e2b1130e2c38b926900350b25da6a3f8b132afc Mon Sep 17 00:00:00 2001
 From: Ye Bin <yebin10@huawei.com>
 Date: Fri, 5 Jun 2020 09:41:49 +0800
 Subject: [PATCH] ata/libata: Fix usage of page address by page_address in
@@ -134,12 +134,13 @@ to copy from the sglist into the buffer, and workthere.
 
 Signed-off-by: Ye Bin <yebin10@huawei.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/ata/libata-scsi.c b/drivers/ata/libata-scsi.c
-index 435781a16875..46336084b1a9 100644
+index daa23dc2ce3f..d3ba0fb0b5b7 100644
 --- a/drivers/ata/libata-scsi.c
 +++ b/drivers/ata/libata-scsi.c
-@@ -3684,12 +3684,13 @@ static unsigned int ata_scsi_mode_select_xlat(struct ata_queued_cmd *qc)
+@@ -3978,12 +3978,13 @@ static unsigned int ata_scsi_mode_select_xlat(struct ata_queued_cmd *qc)
  {
  	struct scsi_cmnd *scmd = qc->scsicmd;
  	const u8 *cdb = scmd->cmnd;
@@ -154,7 +155,7 @@ index 435781a16875..46336084b1a9 100644
  
  	VPRINTK("ENTER\n");
  
-@@ -3723,12 +3724,14 @@ static unsigned int ata_scsi_mode_select_xlat(struct ata_queued_cmd *qc)
+@@ -4017,12 +4018,14 @@ static unsigned int ata_scsi_mode_select_xlat(struct ata_queued_cmd *qc)
  	if (!scsi_sg_count(scmd) || scsi_sglist(scmd)->length < len)
  		goto invalid_param_len;
  

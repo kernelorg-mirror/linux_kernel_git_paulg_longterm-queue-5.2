@@ -1,4 +1,4 @@
-From 6476b60f32866be49d05e2e0163f337374c55b06 Mon Sep 17 00:00:00 2001
+From 1e73b570d09d950a1be23b09840a4cb78daa0b3b Mon Sep 17 00:00:00 2001
 From: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Date: Thu, 11 Jun 2020 13:41:53 +0100
 Subject: [PATCH] ASoC: q6asm: handle EOS correctly
@@ -16,9 +16,10 @@ Fixes: 68fd8480bb7b ("ASoC: qdsp6: q6asm: Add support to audio stream apis")
 Signed-off-by: Srinivas Kandagatla <srinivas.kandagatla@linaro.org>
 Link: https://lore.kernel.org/r/20200611124159.20742-3-srinivas.kandagatla@linaro.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/qcom/qdsp6/q6asm.c b/sound/soc/qcom/qdsp6/q6asm.c
-index 0e0e8f7a460a..ae4b2cabdf2d 100644
+index 4f85cb19a309..9cb014aa2fb7 100644
 --- a/sound/soc/qcom/qdsp6/q6asm.c
 +++ b/sound/soc/qcom/qdsp6/q6asm.c
 @@ -25,6 +25,7 @@
@@ -29,7 +30,7 @@ index 0e0e8f7a460a..ae4b2cabdf2d 100644
  #define ASM_NULL_POPP_TOPOLOGY			0x00010C68
  #define ASM_STREAM_CMD_FLUSH_READBUFS		0x00010C09
  #define ASM_STREAM_CMD_SET_ENCDEC_PARAM		0x00010C10
-@@ -622,9 +623,6 @@ static int32_t q6asm_stream_callback(struct apr_device *adev,
+@@ -546,9 +547,6 @@ static int32_t q6asm_stream_callback(struct apr_device *adev,
  		case ASM_SESSION_CMD_SUSPEND:
  			client_event = ASM_CLIENT_EVENT_CMD_SUSPEND_DONE;
  			break;
@@ -39,7 +40,7 @@ index 0e0e8f7a460a..ae4b2cabdf2d 100644
  		case ASM_STREAM_CMD_FLUSH:
  			client_event = ASM_CLIENT_EVENT_CMD_FLUSH_DONE;
  			break;
-@@ -727,6 +725,9 @@ static int32_t q6asm_stream_callback(struct apr_device *adev,
+@@ -651,6 +649,9 @@ static int32_t q6asm_stream_callback(struct apr_device *adev,
  			spin_unlock_irqrestore(&ac->lock, flags);
  		}
  

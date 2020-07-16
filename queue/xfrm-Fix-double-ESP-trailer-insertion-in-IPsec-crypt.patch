@@ -1,4 +1,4 @@
-From 94579ac3f6d0820adc83b5dc5358ead0158101e9 Mon Sep 17 00:00:00 2001
+From 555a791e41846374487823908244b2c663dc2fe0 Mon Sep 17 00:00:00 2001
 From: Huy Nguyen <huyn@mellanox.com>
 Date: Mon, 1 Jun 2020 16:39:37 -0500
 Subject: [PATCH] xfrm: Fix double ESP trailer insertion in IPsec crypto
@@ -22,12 +22,13 @@ Reviewed-by: Boris Pismenny <borisp@mellanox.com>
 Reviewed-by: Raed Salem <raeds@mellanox.com>
 Reviewed-by: Saeed Mahameed <saeedm@mellanox.com>
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/xfrm.h b/include/net/xfrm.h
-index 094fe682f5d7..c7d213c9f9d8 100644
+index a2907873ed56..6f8ba6682ddf 100644
 --- a/include/net/xfrm.h
 +++ b/include/net/xfrm.h
-@@ -1008,6 +1008,7 @@ struct xfrm_offload {
+@@ -1019,6 +1019,7 @@ struct xfrm_offload {
  #define	XFRM_GRO		32
  #define	XFRM_ESP_NO_TRAILER	64
  #define	XFRM_DEV_RESUME		128
@@ -36,10 +37,10 @@ index 094fe682f5d7..c7d213c9f9d8 100644
  	__u32			status;
  #define CRYPTO_SUCCESS				1
 diff --git a/net/xfrm/xfrm_device.c b/net/xfrm/xfrm_device.c
-index f50d1f97cf8e..626096bd0d29 100644
+index 79023b538235..9d76ba7e1cc7 100644
 --- a/net/xfrm/xfrm_device.c
 +++ b/net/xfrm/xfrm_device.c
-@@ -108,7 +108,7 @@ struct sk_buff *validate_xmit_xfrm(struct sk_buff *skb, netdev_features_t featur
+@@ -82,7 +82,7 @@ struct sk_buff *validate_xmit_xfrm(struct sk_buff *skb, netdev_features_t featur
  	struct xfrm_offload *xo = xfrm_offload(skb);
  	struct sec_path *sp;
  
@@ -48,7 +49,7 @@ index f50d1f97cf8e..626096bd0d29 100644
  		return skb;
  
  	if (!(features & NETIF_F_HW_ESP))
-@@ -129,6 +129,8 @@ struct sk_buff *validate_xmit_xfrm(struct sk_buff *skb, netdev_features_t featur
+@@ -103,6 +103,8 @@ struct sk_buff *validate_xmit_xfrm(struct sk_buff *skb, netdev_features_t featur
  		return skb;
  	}
  

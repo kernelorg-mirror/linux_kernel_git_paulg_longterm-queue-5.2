@@ -1,4 +1,4 @@
-From cc5277fe66cf3ad68f41f1c539b2ef0d5e432974 Mon Sep 17 00:00:00 2001
+From 5aca10ebb5b705a558c659409d22569cc60af6e5 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 2 Jun 2020 22:36:11 +0300
 Subject: [PATCH] x86/resctrl: Fix a NULL vs IS_ERR() static checker warning in
@@ -29,12 +29,13 @@ Signed-off-by: Borislav Petkov <bp@suse.de>
 Acked-by: Reinette Chatre <reinette.chatre@intel.com>
 Acked-by: Fenghua Yu <fenghua.yu@intel.com>
 Link: https://lkml.kernel.org/r/20200602193611.GA190851@mwanda
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/cpu/resctrl/rdtgroup.c b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-index 23b4b61319d3..3f844f14fc0a 100644
+index 008526962681..81200c253002 100644
 --- a/arch/x86/kernel/cpu/resctrl/rdtgroup.c
 +++ b/arch/x86/kernel/cpu/resctrl/rdtgroup.c
-@@ -1117,6 +1117,7 @@ static int rdt_cdp_peer_get(struct rdt_resource *r, struct rdt_domain *d,
+@@ -1027,6 +1027,7 @@ static int rdt_cdp_peer_get(struct rdt_resource *r, struct rdt_domain *d,
  	_d_cdp = rdt_find_domain(_r_cdp, d->id, NULL);
  	if (WARN_ON(IS_ERR_OR_NULL(_d_cdp))) {
  		_r_cdp = NULL;

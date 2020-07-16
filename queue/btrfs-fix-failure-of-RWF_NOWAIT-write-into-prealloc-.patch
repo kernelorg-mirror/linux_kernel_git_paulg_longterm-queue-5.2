@@ -1,4 +1,4 @@
-From 4b1946284dd6641afdb9457101056d9e6ee6204c Mon Sep 17 00:00:00 2001
+From 29c725f427290fa32daed581190d21d357230096 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 15 Jun 2020 18:48:58 +0100
 Subject: [PATCH] btrfs: fix failure of RWF_NOWAIT write into prealloc extent
@@ -40,12 +40,13 @@ CC: stable@vger.kernel.org # 4.14+
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/inode.c b/fs/btrfs/inode.c
-index 62b49d2db928..cfa863d2d97c 100644
+index cb78cdb6a356..6a57bf38e761 100644
 --- a/fs/btrfs/inode.c
 +++ b/fs/btrfs/inode.c
-@@ -7889,9 +7889,6 @@ static ssize_t btrfs_direct_IO(struct kiocb *iocb, struct iov_iter *iter)
+@@ -8744,9 +8744,6 @@ static ssize_t btrfs_direct_IO(struct kiocb *iocb, struct iov_iter *iter)
  			dio_data.overwrite = 1;
  			inode_unlock(inode);
  			relock = true;

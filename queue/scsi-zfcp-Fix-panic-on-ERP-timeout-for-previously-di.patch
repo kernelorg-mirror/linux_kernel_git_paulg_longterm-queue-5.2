@@ -1,4 +1,4 @@
-From 936e6b85da0476dd2edac7c51c68072da9fb4ba2 Mon Sep 17 00:00:00 2001
+From 0d5cc13b081db9f1b517b41b6e60f12e421109e4 Mon Sep 17 00:00:00 2001
 From: Steffen Maier <maier@linux.ibm.com>
 Date: Tue, 23 Jun 2020 16:02:42 +0200
 Subject: [PATCH] scsi: zfcp: Fix panic on ERP timeout for previously dismissed
@@ -90,12 +90,13 @@ Cc: <stable@vger.kernel.org> #4.15+
 Reviewed-by: Julian Wiedmann <jwi@linux.ibm.com>
 Signed-off-by: Steffen Maier <maier@linux.ibm.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/scsi/zfcp_erp.c b/drivers/s390/scsi/zfcp_erp.c
-index db320dab1fee..79f6e8fb03ca 100644
+index cb84125ab80d..08dc2efb7d8a 100644
 --- a/drivers/s390/scsi/zfcp_erp.c
 +++ b/drivers/s390/scsi/zfcp_erp.c
-@@ -577,7 +577,10 @@ static void zfcp_erp_strategy_check_fsfreq(struct zfcp_erp_action *act)
+@@ -576,7 +576,10 @@ static void zfcp_erp_strategy_check_fsfreq(struct zfcp_erp_action *act)
  				   ZFCP_STATUS_ERP_TIMEDOUT)) {
  			req->status |= ZFCP_STATUS_FSFREQ_DISMISSED;
  			zfcp_dbf_rec_run("erscf_1", act);
@@ -107,7 +108,7 @@ index db320dab1fee..79f6e8fb03ca 100644
  		}
  		if (act->status & ZFCP_STATUS_ERP_TIMEDOUT)
  			zfcp_dbf_rec_run("erscf_2", act);
-@@ -613,8 +616,14 @@ void zfcp_erp_notify(struct zfcp_erp_action *erp_action, unsigned long set_mask)
+@@ -612,8 +615,14 @@ void zfcp_erp_notify(struct zfcp_erp_action *erp_action, unsigned long set_mask)
  void zfcp_erp_timeout_handler(struct timer_list *t)
  {
  	struct zfcp_fsf_req *fsf_req = from_timer(fsf_req, t, timer);

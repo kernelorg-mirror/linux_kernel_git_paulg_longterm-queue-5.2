@@ -1,4 +1,4 @@
-From fb7861d14c8d7edac65b2fcb6e8031cb138457b2 Mon Sep 17 00:00:00 2001
+From 3995381e53f10638518b69d5d78ec2f6fe27aba4 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 16 Jun 2020 15:52:05 +0000
 Subject: [PATCH] net: core: reduce recursion limit value
@@ -61,12 +61,13 @@ Splat looks like:
 Fixes: 11a766ce915f ("net: Increase xmit RECURSION_LIMIT to 10.")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/netdevice.h b/include/linux/netdevice.h
-index 6fc613ed8eae..39e28e11863c 100644
+index aa72a9a93d8d..dea5837640ca 100644
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -3157,7 +3157,7 @@ static inline int dev_recursion_level(void)
+@@ -3041,7 +3041,7 @@ static inline int dev_recursion_level(void)
  	return this_cpu_read(softnet_data.xmit.recursion);
  }
  

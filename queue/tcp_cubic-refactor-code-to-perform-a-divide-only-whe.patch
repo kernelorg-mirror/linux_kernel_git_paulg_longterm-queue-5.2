@@ -1,4 +1,4 @@
-From f278b99ca6b2d91a5744588d81bae297179b0d1f Mon Sep 17 00:00:00 2001
+From 059d9b429b04af91af6a8444197dc5b2c5917e39 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Mon, 30 Dec 2019 06:06:19 -0800
 Subject: [PATCH] tcp_cubic: refactor code to perform a divide only when needed
@@ -76,9 +76,10 @@ Link: https://www.spinics.net/lists/netdev/msg621797.html
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Acked-by: Soheil Hassas Yeganeh <soheil@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_cubic.c b/net/ipv4/tcp_cubic.c
-index d02bb283c689..8f8eefd3a3ce 100644
+index 312dfcabdb72..c7bf5b26bf0c 100644
 --- a/net/ipv4/tcp_cubic.c
 +++ b/net/ipv4/tcp_cubic.c
 @@ -372,6 +372,26 @@ static void bictcp_state(struct sock *sk, u8 new_state)
@@ -128,7 +129,7 @@ index d02bb283c689..8f8eefd3a3ce 100644
  				NET_INC_STATS(sock_net(sk),
  					      LINUX_MIB_TCPHYSTARTTRAINDETECT);
  				NET_ADD_STATS(sock_net(sk),
-@@ -447,30 +471,11 @@ static void bictcp_acked(struct sock *sk, const struct ack_sample *sample)
+@@ -446,30 +470,11 @@ static void bictcp_acked(struct sock *sk, const struct ack_sample *sample)
  		delay = 1;
  
  	/* first time call or link delay decreases */

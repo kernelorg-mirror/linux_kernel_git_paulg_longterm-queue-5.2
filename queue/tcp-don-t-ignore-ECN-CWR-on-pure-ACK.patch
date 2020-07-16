@@ -1,4 +1,4 @@
-From 2570284060b48f3f79d8f1a2698792f36c385e9a Mon Sep 17 00:00:00 2001
+From 1b0cadf06b9cea482f3503a56814221e4374d975 Mon Sep 17 00:00:00 2001
 From: Denis Kirjanov <kda@linux-powerpc.org>
 Date: Thu, 25 Jun 2020 14:51:06 +0300
 Subject: [PATCH] tcp: don't ignore ECN CWR on pure ACK
@@ -51,12 +51,13 @@ Signed-off-by: Denis Kirjanov <denis.kirjanov@suse.com>
 Acked-by: Neal Cardwell <ncardwell@google.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_input.c b/net/ipv4/tcp_input.c
-index 12fda8f27b08..f3a0eb139b76 100644
+index 3ddc5f3dcf40..9ce144e5fd5d 100644
 --- a/net/ipv4/tcp_input.c
 +++ b/net/ipv4/tcp_input.c
-@@ -261,7 +261,8 @@ static void tcp_ecn_accept_cwr(struct sock *sk, const struct sk_buff *skb)
+@@ -260,7 +260,8 @@ static void tcp_ecn_accept_cwr(struct sock *sk, const struct sk_buff *skb)
  		 * cwnd may be very low (even just 1 packet), so we should ACK
  		 * immediately.
  		 */
@@ -66,7 +67,7 @@ index 12fda8f27b08..f3a0eb139b76 100644
  	}
  }
  
-@@ -3665,6 +3666,15 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
+@@ -3678,6 +3679,15 @@ static int tcp_ack(struct sock *sk, const struct sk_buff *skb, int flag)
  		tcp_in_ack_event(sk, ack_ev_flags);
  	}
  
@@ -82,7 +83,7 @@ index 12fda8f27b08..f3a0eb139b76 100644
  	/* We passed data and got it acked, remove any soft error
  	 * log. Something worked...
  	 */
-@@ -4800,8 +4810,6 @@ static void tcp_data_queue(struct sock *sk, struct sk_buff *skb)
+@@ -4723,8 +4733,6 @@ static void tcp_data_queue(struct sock *sk, struct sk_buff *skb)
  	skb_dst_drop(skb);
  	__skb_pull(skb, tcp_hdr(skb)->doff * 4);
  

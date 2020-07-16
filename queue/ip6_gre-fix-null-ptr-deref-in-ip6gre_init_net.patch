@@ -1,4 +1,4 @@
-From 46ef5b89ec0ecf290d74c4aee844f063933c4da4 Mon Sep 17 00:00:00 2001
+From 9ac7fe1059da0fc25891a756f99597b2935df3e8 Mon Sep 17 00:00:00 2001
 From: Wei Yongjun <weiyongjun1@huawei.com>
 Date: Mon, 13 Jul 2020 23:59:50 +0800
 Subject: [PATCH] ip6_gre: fix null-ptr-deref in ip6gre_init_net()
@@ -40,12 +40,13 @@ Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wei Yongjun <weiyongjun1@huawei.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/ip6_gre.c b/net/ipv6/ip6_gre.c
-index 6532bde82b40..3a57fb9ce049 100644
+index 9228d54513ca..8d48f7f9fdc6 100644
 --- a/net/ipv6/ip6_gre.c
 +++ b/net/ipv6/ip6_gre.c
-@@ -1562,17 +1562,18 @@ static void ip6gre_destroy_tunnels(struct net *net, struct list_head *head)
+@@ -1560,17 +1560,18 @@ static void ip6gre_destroy_tunnels(struct net *net, struct list_head *head)
  static int __net_init ip6gre_init_net(struct net *net)
  {
  	struct ip6gre_net *ign = net_generic(net, ip6gre_net_id);
@@ -68,7 +69,7 @@ index 6532bde82b40..3a57fb9ce049 100644
  	dev_net_set(ign->fb_tunnel_dev, net);
  	/* FB netdevice is special: we have one, and only one per netns.
  	 * Allowing to move it to another netns is clearly unsafe.
-@@ -1592,7 +1593,7 @@ static int __net_init ip6gre_init_net(struct net *net)
+@@ -1590,7 +1591,7 @@ static int __net_init ip6gre_init_net(struct net *net)
  	return 0;
  
  err_reg_dev:

@@ -1,4 +1,4 @@
-From 471e39df96b9a4c4ba88a2da9e25a126624d7a9c Mon Sep 17 00:00:00 2001
+From df5bb3d566e2fb4f1d24d80e3dd942674ab8fa3f Mon Sep 17 00:00:00 2001
 From: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Date: Wed, 24 Jun 2020 17:34:18 -0300
 Subject: [PATCH] sctp: Don't advertise IPv4 addresses if ipv6only is set on
@@ -17,12 +17,13 @@ Reported-by: Corey Minyard <cminyard@mvista.com>
 Signed-off-by: Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>
 Tested-by: Corey Minyard <cminyard@mvista.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sctp/constants.h b/include/net/sctp/constants.h
-index 15b4d9aec7ff..122d9e2d8dfd 100644
+index 823afc42a3aa..06e1deeef464 100644
 --- a/include/net/sctp/constants.h
 +++ b/include/net/sctp/constants.h
-@@ -353,11 +353,13 @@ enum {
+@@ -341,11 +341,13 @@ enum {
  	 ipv4_is_anycast_6to4(a))
  
  /* Flags used for the bind address copy functions.  */
@@ -40,10 +41,10 @@ index 15b4d9aec7ff..122d9e2d8dfd 100644
  
  /* Reasons to retransmit. */
 diff --git a/net/sctp/associola.c b/net/sctp/associola.c
-index 72315137d7e7..8d735461fa19 100644
+index bce6221bd083..50bbdd385eaa 100644
 --- a/net/sctp/associola.c
 +++ b/net/sctp/associola.c
-@@ -1565,12 +1565,15 @@ void sctp_assoc_rwnd_decrease(struct sctp_association *asoc, unsigned int len)
+@@ -1580,12 +1580,15 @@ void sctp_assoc_rwnd_decrease(struct sctp_association *asoc, unsigned int len)
  int sctp_assoc_set_bind_addr_from_ep(struct sctp_association *asoc,
  				     enum sctp_scope scope, gfp_t gfp)
  {
@@ -61,10 +62,10 @@ index 72315137d7e7..8d735461fa19 100644
  		flags |= SCTP_ADDR4_PEERSUPP;
  	if (asoc->peer.ipv6_address)
 diff --git a/net/sctp/bind_addr.c b/net/sctp/bind_addr.c
-index 53bc61537f44..701c5a4e441d 100644
+index f54333cbbe0f..e86a05d3878d 100644
 --- a/net/sctp/bind_addr.c
 +++ b/net/sctp/bind_addr.c
-@@ -461,6 +461,7 @@ static int sctp_copy_one_addr(struct net *net, struct sctp_bind_addr *dest,
+@@ -466,6 +466,7 @@ static int sctp_copy_one_addr(struct net *net, struct sctp_bind_addr *dest,
  		 * well as the remote peer.
  		 */
  		if ((((AF_INET == addr->sa.sa_family) &&
@@ -73,7 +74,7 @@ index 53bc61537f44..701c5a4e441d 100644
  		    (((AF_INET6 == addr->sa.sa_family) &&
  		      (flags & SCTP_ADDR6_ALLOWED) &&
 diff --git a/net/sctp/protocol.c b/net/sctp/protocol.c
-index 092d1afdee0d..cde29f3c7fb3 100644
+index 46c5c0020650..5968dbe8ca80 100644
 --- a/net/sctp/protocol.c
 +++ b/net/sctp/protocol.c
 @@ -148,7 +148,8 @@ int sctp_copy_local_addr_list(struct net *net, struct sctp_bind_addr *bp,

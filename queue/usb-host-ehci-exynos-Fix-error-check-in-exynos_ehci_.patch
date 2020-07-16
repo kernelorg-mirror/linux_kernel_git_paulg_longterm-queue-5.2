@@ -1,4 +1,4 @@
-From 44ed240d62736ad29943ec01e41e194b96f7c5e9 Mon Sep 17 00:00:00 2001
+From d31e8b31460874653408e6b23d5462ab321ebd76 Mon Sep 17 00:00:00 2001
 From: Tang Bin <tangbin@cmss.chinamobile.com>
 Date: Tue, 2 Jun 2020 19:47:08 +0800
 Subject: [PATCH] usb: host: ehci-exynos: Fix error check in
@@ -18,12 +18,13 @@ Signed-off-by: Zhang Shengju <zhangshengju@cmss.chinamobile.com>
 Signed-off-by: Tang Bin <tangbin@cmss.chinamobile.com>
 Link: https://lore.kernel.org/r/20200602114708.28620-1-tangbin@cmss.chinamobile.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/host/ehci-exynos.c b/drivers/usb/host/ehci-exynos.c
-index a4e9abcbdc4f..1a9b7572e17f 100644
+index 8e3bab1e0c1f..f433883ca2bf 100644
 --- a/drivers/usb/host/ehci-exynos.c
 +++ b/drivers/usb/host/ehci-exynos.c
-@@ -203,9 +203,8 @@ static int exynos_ehci_probe(struct platform_device *pdev)
+@@ -188,9 +188,8 @@ static int exynos_ehci_probe(struct platform_device *pdev)
  	hcd->rsrc_len = resource_size(res);
  
  	irq = platform_get_irq(pdev, 0);

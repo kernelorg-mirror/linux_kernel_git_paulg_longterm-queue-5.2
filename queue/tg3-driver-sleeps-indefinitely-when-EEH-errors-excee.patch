@@ -1,4 +1,4 @@
-From 3a2656a211caf35e56afc9425e6e518fa52f7fbc Mon Sep 17 00:00:00 2001
+From cf138ba542e60bc77ac8f67fc84990ef1f80509d Mon Sep 17 00:00:00 2001
 From: David Christensen <drc@linux.vnet.ibm.com>
 Date: Wed, 17 Jun 2020 11:51:17 -0700
 Subject: [PATCH] tg3: driver sleeps indefinitely when EEH errors exceed
@@ -16,12 +16,13 @@ Add check for pcierr_recovery which skips code already executed for the
 Signed-off-by: David Christensen <drc@linux.vnet.ibm.com>
 Reviewed-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/tg3.c b/drivers/net/ethernet/broadcom/tg3.c
-index 7a3b22b35238..ebff1fc0d8ce 100644
+index 6d1f9c822548..4163e2cb1844 100644
 --- a/drivers/net/ethernet/broadcom/tg3.c
 +++ b/drivers/net/ethernet/broadcom/tg3.c
-@@ -18168,8 +18168,8 @@ static pci_ers_result_t tg3_io_error_detected(struct pci_dev *pdev,
+@@ -18174,8 +18174,8 @@ static pci_ers_result_t tg3_io_error_detected(struct pci_dev *pdev,
  
  	rtnl_lock();
  

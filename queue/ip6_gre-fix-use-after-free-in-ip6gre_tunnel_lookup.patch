@@ -1,4 +1,4 @@
-From dafabb6590cb15f300b77c095d50312e2c7c8e0f Mon Sep 17 00:00:00 2001
+From 0c197dd0fea3938d6c6892db2ba278a89a0eac8a Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Tue, 16 Jun 2020 16:04:00 +0000
 Subject: [PATCH] ip6_gre: fix use-after-free in ip6gre_tunnel_lookup()
@@ -73,9 +73,10 @@ Suggested-by: Eric Dumazet <eric.dumazet@gmail.com>
 Fixes: c12b395a4664 ("gre: Support GRE over IPv6")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv6/ip6_gre.c b/net/ipv6/ip6_gre.c
-index 781ca8c07a0d..6532bde82b40 100644
+index d0510b4979d9..9228d54513ca 100644
 --- a/net/ipv6/ip6_gre.c
 +++ b/net/ipv6/ip6_gre.c
 @@ -127,6 +127,7 @@ static struct ip6_tnl *ip6gre_tunnel_lookup(struct net_device *dev,

@@ -1,4 +1,4 @@
-From fe35ec58f0d339221643287bbb7cee15c93a5389 Mon Sep 17 00:00:00 2001
+From 5e2dae73df7d6c0714e3e782fdef8f0225dfc0a2 Mon Sep 17 00:00:00 2001
 From: Weiping Zhang <zhangweiping@didiglobal.com>
 Date: Wed, 17 Jun 2020 14:18:37 +0800
 Subject: [PATCH] block: update hctx map when use multiple maps
@@ -32,12 +32,13 @@ The driver's hardware queue mapping is not same as block layer.
 Signed-off-by: Weiping Zhang <zhangweiping@didiglobal.com>
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index 4f57d27bfa73..a9aa6d1e44cf 100644
+index a7c5c3bc5863..0c0626aa0900 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -3479,7 +3479,9 @@ static void __blk_mq_update_nr_hw_queues(struct blk_mq_tag_set *set,
+@@ -3280,7 +3280,9 @@ static void __blk_mq_update_nr_hw_queues(struct blk_mq_tag_set *set,
  
  	if (set->nr_maps == 1 && nr_hw_queues > nr_cpu_ids)
  		nr_hw_queues = nr_cpu_ids;

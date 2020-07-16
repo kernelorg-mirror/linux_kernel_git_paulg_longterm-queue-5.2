@@ -1,4 +1,4 @@
-From 46da547e21d6cefceec3fb3dba5ebbca056627fc Mon Sep 17 00:00:00 2001
+From 73c53ddd944a4971132c9b451a63a1b7c3d7c9cb Mon Sep 17 00:00:00 2001
 From: SeongJae Park <sjpark@amazon.de>
 Date: Tue, 23 Jun 2020 10:41:22 +0200
 Subject: [PATCH] scsi: lpfc: Avoid another null dereference in
@@ -22,12 +22,13 @@ Fixes: cdb42becdd40 ("scsi: lpfc: Replace io_channels for nvme and fcp with gene
 Reviewed-by: James Smart <james.smart@broadcom.com>
 Signed-off-by: SeongJae Park <sjpark@amazon.de>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_init.c b/drivers/scsi/lpfc/lpfc_init.c
-index 69a5249e007a..6637f84a3d1b 100644
+index 2af227f31c20..546cdc345e6d 100644
 --- a/drivers/scsi/lpfc/lpfc_init.c
 +++ b/drivers/scsi/lpfc/lpfc_init.c
-@@ -11878,7 +11878,8 @@ lpfc_sli4_hba_unset(struct lpfc_hba *phba)
+@@ -11330,7 +11330,8 @@ lpfc_sli4_hba_unset(struct lpfc_hba *phba)
  	lpfc_sli4_xri_exchange_busy_wait(phba);
  
  	/* per-phba callback de-registration for hotplug event */
