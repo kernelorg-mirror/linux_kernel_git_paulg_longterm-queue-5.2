@@ -1,4 +1,4 @@
-From 6b356f6cf941d5054d7fab072cae4a5f8658e3db Mon Sep 17 00:00:00 2001
+From a32523cff2db17e635579f9d5edfb698aa756e73 Mon Sep 17 00:00:00 2001
 From: Paul Aurich <paul@darkrain42.org>
 Date: Fri, 26 Jun 2020 12:58:08 -0700
 Subject: [PATCH] SMB3: Honor 'handletimeout' flag for multiuser mounts
@@ -12,17 +12,17 @@ Signed-off-by: Steve French <stfrench@microsoft.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 
 diff --git a/fs/cifs/connect.c b/fs/cifs/connect.c
-index 6e71a1578e34..dada6d51e034 100644
+index f0bb2219ca22..8924f1427472 100644
 --- a/fs/cifs/connect.c
 +++ b/fs/cifs/connect.c
-@@ -5309,6 +5309,7 @@ cifs_construct_tcon(struct cifs_sb_info *cifs_sb, kuid_t fsuid)
+@@ -5174,6 +5174,7 @@ cifs_construct_tcon(struct cifs_sb_info *cifs_sb, kuid_t fsuid)
  	vol_info->no_lease = master_tcon->no_lease;
  	vol_info->resilient = master_tcon->use_resilient;
  	vol_info->persistent = master_tcon->use_persistent;
 +	vol_info->handle_timeout = master_tcon->handle_timeout;
  	vol_info->no_linux_ext = !master_tcon->unix_ext;
+ 	vol_info->linux_ext = master_tcon->posix_extensions;
  	vol_info->sectype = master_tcon->ses->sectype;
- 	vol_info->sign = master_tcon->ses->sign;
 -- 
 2.27.0
 
