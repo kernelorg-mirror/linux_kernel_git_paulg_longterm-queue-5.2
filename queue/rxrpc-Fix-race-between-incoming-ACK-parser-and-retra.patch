@@ -1,4 +1,4 @@
-From 2ad6691d988c0c611362ddc2aad89e0fb50e3261 Mon Sep 17 00:00:00 2001
+From acaccfa76439d1186408622aa043b81ea80503f0 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Thu, 11 Jun 2020 21:57:00 +0100
 Subject: [PATCH] rxrpc: Fix race between incoming ACK parser and retransmitter
@@ -46,7 +46,7 @@ Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/rxrpc/call_event.c b/net/rxrpc/call_event.c
-index 61a51c251e1b..aa1c8eee6557 100644
+index ea98c8896aa6..40b9d6b1d297 100644
 --- a/net/rxrpc/call_event.c
 +++ b/net/rxrpc/call_event.c
 @@ -248,7 +248,18 @@ static void rxrpc_resend(struct rxrpc_call *call, unsigned long now_j)
@@ -65,12 +65,12 @@ index 61a51c251e1b..aa1c8eee6557 100644
 +		if (!skb)
 +			continue;
 +
- 		rxrpc_get_skb(skb, rxrpc_skb_got);
+ 		rxrpc_get_skb(skb, rxrpc_skb_tx_got);
  		spin_unlock_bh(&call->lock);
  
 @@ -262,24 +273,6 @@ static void rxrpc_resend(struct rxrpc_call *call, unsigned long now_j)
  
- 		rxrpc_free_skb(skb, rxrpc_skb_freed);
+ 		rxrpc_free_skb(skb, rxrpc_skb_tx_freed);
  		spin_lock_bh(&call->lock);
 -
 -		/* We need to clear the retransmit state, but there are two
