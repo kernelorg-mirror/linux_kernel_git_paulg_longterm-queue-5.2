@@ -1,4 +1,4 @@
-From 243bce09c91b0145aeaedd5afba799d81841c030 Mon Sep 17 00:00:00 2001
+From 366250e7c75901c354dc8ce8408ef909da3fa76b Mon Sep 17 00:00:00 2001
 From: Hugh Dickins <hughd@google.com>
 Date: Thu, 25 Jun 2020 20:29:59 -0700
 Subject: [PATCH] mm: fix swap cache node allocation mask
@@ -66,7 +66,7 @@ Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/mm/swap_state.c b/mm/swap_state.c
-index e98ff460e9e9..05889e8e3c97 100644
+index 61453f1faf72..3f2e8873ccfe 100644
 --- a/mm/swap_state.c
 +++ b/mm/swap_state.c
 @@ -21,7 +21,7 @@
@@ -75,18 +75,18 @@ index e98ff460e9e9..05889e8e3c97 100644
  #include <linux/huge_mm.h>
 -
 +#include "internal.h"
+ #include <asm/pgtable.h>
  
  /*
-  * swapper_space is a fiction, retained to simplify the path through
-@@ -429,7 +429,7 @@ struct page *__read_swap_cache_async(swp_entry_t entry, gfp_t gfp_mask,
- 	__SetPageSwapBacked(page);
- 
- 	/* May fail (-ENOMEM) if XArray node allocation failed. */
--	if (add_to_swap_cache(page, entry, gfp_mask & GFP_KERNEL)) {
-+	if (add_to_swap_cache(page, entry, gfp_mask & GFP_RECLAIM_MASK)) {
- 		put_swap_page(page, entry);
- 		goto fail_unlock;
- 	}
+@@ -417,7 +417,7 @@ struct page *__read_swap_cache_async(swp_entry_t entry, gfp_t gfp_mask,
+ 		/* May fail (-ENOMEM) if XArray node allocation failed. */
+ 		__SetPageLocked(new_page);
+ 		__SetPageSwapBacked(new_page);
+-		err = add_to_swap_cache(new_page, entry, gfp_mask & GFP_KERNEL);
++		err = add_to_swap_cache(new_page, entry, gfp_mask & GFP_RECLAIM_MASK);
+ 		if (likely(!err)) {
+ 			/* Initiate read into locked page */
+ 			SetPageWorkingset(new_page);
 -- 
 2.27.0
 
