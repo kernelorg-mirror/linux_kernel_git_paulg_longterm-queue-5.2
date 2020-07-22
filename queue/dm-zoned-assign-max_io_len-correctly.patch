@@ -1,4 +1,4 @@
-From 7b2377486767503d47265e4d487a63c651f6b55d Mon Sep 17 00:00:00 2001
+From 443998bb369f4464f746681dab556031e8da97a6 Mon Sep 17 00:00:00 2001
 From: Hou Tao <houtao1@huawei.com>
 Date: Mon, 15 Jun 2020 11:33:23 +0800
 Subject: [PATCH] dm zoned: assign max_io_len correctly
@@ -15,15 +15,15 @@ Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
 
 diff --git a/drivers/md/dm-zoned-target.c b/drivers/md/dm-zoned-target.c
-index a907a9446c0b..cf915009c306 100644
+index 775b890bd736..159d27aa712b 100644
 --- a/drivers/md/dm-zoned-target.c
 +++ b/drivers/md/dm-zoned-target.c
-@@ -890,7 +890,7 @@ static int dmz_ctr(struct dm_target *ti, unsigned int argc, char **argv)
+@@ -789,7 +789,7 @@ static int dmz_ctr(struct dm_target *ti, unsigned int argc, char **argv)
  	}
  
  	/* Set target (no write same support) */
--	ti->max_io_len = dmz_zone_nr_sectors(dmz->metadata) << 9;
-+	ti->max_io_len = dmz_zone_nr_sectors(dmz->metadata);
+-	ti->max_io_len = dev->zone_nr_sectors << 9;
++	ti->max_io_len = dev->zone_nr_sectors;
  	ti->num_flush_bios = 1;
  	ti->num_discard_bios = 1;
  	ti->num_write_zeroes_bios = 1;
