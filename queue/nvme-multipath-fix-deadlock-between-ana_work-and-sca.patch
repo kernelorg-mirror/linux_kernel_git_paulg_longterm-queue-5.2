@@ -1,4 +1,4 @@
-From 489dd102a2c7c94d783a35f9412eb085b8da1aa4 Mon Sep 17 00:00:00 2001
+From 9325305bc7cb72fd4c1da3cd86f5dcece441c3f6 Mon Sep 17 00:00:00 2001
 From: Anton Eidelman <anton@lightbitslabs.com>
 Date: Wed, 24 Jun 2020 01:53:09 -0700
 Subject: [PATCH] nvme-multipath: fix deadlock between ana_work and scan_work
@@ -77,10 +77,10 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index da78e499947a..0ef183c1153e 100644
+index 117eea97cd1e..fd651bee28e5 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -640,26 +640,34 @@ static ssize_t ana_state_show(struct device *dev, struct device_attribute *attr,
+@@ -631,26 +631,34 @@ static ssize_t ana_state_show(struct device *dev, struct device_attribute *attr,
  }
  DEVICE_ATTR_RO(ana_state);
  
@@ -121,8 +121,8 @@ index da78e499947a..0ef183c1153e 100644
 +			nvme_update_ns_ana_state(&desc, ns);
 +		}
  	} else {
- 		mutex_lock(&ns->head->lock);
  		ns->ana_state = NVME_ANA_OPTIMIZED; 
+ 		nvme_mpath_set_live(ns);
 -- 
 2.27.0
 
