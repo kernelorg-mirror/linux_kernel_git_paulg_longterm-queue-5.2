@@ -1,4 +1,4 @@
-From d7a6634a4cfba073ff6a526cb4265d6e58ece234 Mon Sep 17 00:00:00 2001
+From a7d9ce6c459c37cbba41639bbe9edd39b45d0c2f Mon Sep 17 00:00:00 2001
 From: Alex Deucher <alexander.deucher@amd.com>
 Date: Thu, 25 Jun 2020 17:55:57 -0400
 Subject: [PATCH] drm/amdgpu/atomfirmware: fix vram_info fetching for renoir
@@ -16,17 +16,17 @@ Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_atomfirmware.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_atomfirmware.c
-index 58f9d8c3a17a..44f927641b89 100644
+index f96d75c6e099..e126e02e2c49 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_atomfirmware.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_atomfirmware.c
-@@ -204,6 +204,7 @@ amdgpu_atomfirmware_get_vram_info(struct amdgpu_device *adev,
- 				(mode_info->atom_context->bios + data_offset);
- 			switch (crev) {
- 			case 11:
-+			case 12:
- 				mem_channel_number = igp_info->v11.umachannelnumber;
- 				/* channel width is 64 */
- 				if (vram_width)
+@@ -139,6 +139,7 @@ int amdgpu_atomfirmware_get_vram_width(struct amdgpu_device *adev)
+ 			(mode_info->atom_context->bios + data_offset);
+ 		switch (crev) {
+ 		case 11:
++		case 12:
+ 			return igp_info->v11.umachannelnumber * 64;
+ 		default:
+ 			return 0;
 -- 
 2.27.0
 
