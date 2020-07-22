@@ -13,27 +13,11 @@ Signed-off-by: Keith Busch <kbusch@kernel.org>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[PG: use v5.4.51-stable version instead of mainline.]
 
-diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 6437f2273785..0624393d95e2 100644
---- a/drivers/nvme/host/core.c
-+++ b/drivers/nvme/host/core.c
-@@ -1909,13 +1909,6 @@ static void __nvme_revalidate_disk(struct gendisk *disk, struct nvme_id_ns *id)
- 	if (ns->head->disk) {
- 		nvme_update_disk_info(ns->head->disk, ns, id);
- 		blk_queue_stack_limits(ns->head->disk->queue, ns->queue);
--		if (bdi_cap_stable_pages_required(ns->queue->backing_dev_info)) {
--			struct backing_dev_info *info =
--				ns->head->disk->queue->backing_dev_info;
--
--                        info->capabilities |= BDI_CAP_STABLE_WRITES;
--		}
--
- 		revalidate_disk(ns->head->disk);
- 	}
- #endif
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 54603bd3e02d..9f2844935fdf 100644
+index 0a7b6760c1a9..117eea97cd1e 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
 @@ -3,6 +3,7 @@
@@ -44,9 +28,9 @@ index 54603bd3e02d..9f2844935fdf 100644
  #include <linux/moduleparam.h>
  #include <trace/events/block.h>
  #include "nvme.h"
-@@ -666,6 +667,13 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
+@@ -654,6 +655,13 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
+ 		ns->ana_state = NVME_ANA_OPTIMIZED; 
  		nvme_mpath_set_live(ns);
- 		mutex_unlock(&ns->head->lock);
  	}
 +
 +	if (bdi_cap_stable_pages_required(ns->queue->backing_dev_info)) {
