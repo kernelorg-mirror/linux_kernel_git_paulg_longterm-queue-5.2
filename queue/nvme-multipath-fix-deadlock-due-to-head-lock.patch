@@ -1,4 +1,4 @@
-From d8a22f85609fadb46ba699e0136cc3ebdeebff79 Mon Sep 17 00:00:00 2001
+From dc09f10214f5f5a188e789a8ab61fe883004d05e Mon Sep 17 00:00:00 2001
 From: Anton Eidelman <anton@lightbitslabs.com>
 Date: Wed, 24 Jun 2020 01:53:11 -0700
 Subject: [PATCH] nvme-multipath: fix deadlock due to head->lock
@@ -80,12 +80,13 @@ Fixes: 0d0b660f214d ("nvme: add ANA support")
 Signed-off-by: Anton Eidelman <anton@lightbitslabs.com>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 5c48a38aebf8..79c8caced81f 100644
+index fd651bee28e5..6be4287a5a04 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -412,11 +412,11 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
+@@ -408,11 +408,11 @@ static void nvme_mpath_set_live(struct nvme_ns *ns)
  	if (!head->disk)
  		return;
  
@@ -100,10 +101,10 @@ index 5c48a38aebf8..79c8caced81f 100644
  		int node, srcu_idx;
  
 diff --git a/drivers/nvme/host/nvme.h b/drivers/nvme/host/nvme.h
-index c0f4226d3299..2ef8d501e2a8 100644
+index 81215ca32671..08f72d018296 100644
 --- a/drivers/nvme/host/nvme.h
 +++ b/drivers/nvme/host/nvme.h
-@@ -364,6 +364,8 @@ struct nvme_ns_head {
+@@ -309,6 +309,8 @@ struct nvme_ns_head {
  	spinlock_t		requeue_lock;
  	struct work_struct	requeue_work;
  	struct mutex		lock;

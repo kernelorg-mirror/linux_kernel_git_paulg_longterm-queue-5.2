@@ -1,4 +1,4 @@
-From 5714ee50bb4375bd586858ad800b1d9772847452 Mon Sep 17 00:00:00 2001
+From 6fb7a975797c2e0f317ca6ee975b1dfb288b3335 Mon Sep 17 00:00:00 2001
 From: Kevin Buettner <kevinb@redhat.com>
 Date: Sat, 18 Jul 2020 00:20:03 -0700
 Subject: [PATCH] copy_xstate_to_kernel: Fix typo which caused GDB regression
@@ -26,12 +26,13 @@ Fixes: 9e4636545933 ("copy_xstate_to_kernel(): don't leave parts of destination 
 Cc: Al Viro <viro@zeniv.linux.org.uk>
 Cc: Dave Airlie <airlied@gmail.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/fpu/xstate.c b/arch/x86/kernel/fpu/xstate.c
-index bda2e5eaca0e..ad3a2b37927d 100644
+index 68bf07f6dffe..085afecd878c 100644
 --- a/arch/x86/kernel/fpu/xstate.c
 +++ b/arch/x86/kernel/fpu/xstate.c
-@@ -1074,7 +1074,7 @@ int copy_xstate_to_kernel(void *kbuf, struct xregs_state *xsave, unsigned int of
+@@ -1024,7 +1024,7 @@ int copy_xstate_to_kernel(void *kbuf, struct xregs_state *xsave, unsigned int of
  		copy_part(offsetof(struct fxregs_state, st_space), 128,
  			  &xsave->i387.st_space, &kbuf, &offset_start, &count);
  	if (header.xfeatures & XFEATURE_MASK_SSE)

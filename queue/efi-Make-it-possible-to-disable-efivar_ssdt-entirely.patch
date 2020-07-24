@@ -1,4 +1,4 @@
-From 435d1a471598752446a72ad1201b3c980526d869 Mon Sep 17 00:00:00 2001
+From 640d12df5c2531c7028750d69447028443b758aa Mon Sep 17 00:00:00 2001
 From: Peter Jones <pjones@redhat.com>
 Date: Mon, 15 Jun 2020 16:24:08 -0400
 Subject: [PATCH] efi: Make it possible to disable efivar_ssdt entirely
@@ -19,12 +19,13 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Peter Jones <pjones@redhat.com>
 Link: https://lore.kernel.org/r/20200615202408.2242614-1-pjones@redhat.com
 Signed-off-by: Ard Biesheuvel <ardb@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/efi/Kconfig b/drivers/firmware/efi/Kconfig
-index e6fc022bc87e..3939699e62fe 100644
+index d4ea929e8b34..6fb498ac1aa5 100644
 --- a/drivers/firmware/efi/Kconfig
 +++ b/drivers/firmware/efi/Kconfig
-@@ -278,3 +278,14 @@ config EFI_EARLYCON
+@@ -205,3 +205,14 @@ config EFI_EARLYCON
  	depends on SERIAL_EARLYCON && !ARM && !IA64
  	select FONT_SUPPORT
  	select ARCH_USE_MEMREMAP_PROT
@@ -40,10 +41,10 @@ index e6fc022bc87e..3939699e62fe 100644
 +	  See Documentation/admin-guide/acpi/ssdt-overlays.rst for more
 +	  information.
 diff --git a/drivers/firmware/efi/efi.c b/drivers/firmware/efi/efi.c
-index edc5d36caf54..5114cae4ec97 100644
+index 185d24c8eb75..816d773378a2 100644
 --- a/drivers/firmware/efi/efi.c
 +++ b/drivers/firmware/efi/efi.c
-@@ -189,7 +189,7 @@ static void generic_ops_unregister(void)
+@@ -236,7 +236,7 @@ static void generic_ops_unregister(void)
  	efivars_unregister(&generic_efivars);
  }
  

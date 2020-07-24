@@ -1,4 +1,4 @@
-From 5f8f06425a0dcdad7bedbb77e67f5c65ab4dacfc Mon Sep 17 00:00:00 2001
+From c4c4727cbe9f221e428f9bbe89c20a5025aeea9a Mon Sep 17 00:00:00 2001
 From: Dien Pham <dien.pham.ry@renesas.com>
 Date: Thu, 25 Jun 2020 20:38:19 +0900
 Subject: [PATCH] thermal/drivers/rcar_gen3: Fix undefined temperature if
@@ -31,12 +31,13 @@ Tested-by: Niklas Soderlund <niklas.soderlund+renesas@ragnatech.se>
 Reviewed-by: Amit Kucheria <amit.kucheria@linaro.org>
 Signed-off-by: Daniel Lezcano <daniel.lezcano@linaro.org>
 Link: https://lore.kernel.org/r/1593085099-2057-1-git-send-email-yoshihiro.shimoda.uh@renesas.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thermal/rcar_gen3_thermal.c b/drivers/thermal/rcar_gen3_thermal.c
-index 58fe7c1ef00b..c48c5e9b8f20 100644
+index a56463308694..7a890bde4cff 100644
 --- a/drivers/thermal/rcar_gen3_thermal.c
 +++ b/drivers/thermal/rcar_gen3_thermal.c
-@@ -167,7 +167,7 @@ static int rcar_gen3_thermal_get_temp(void *devdata, int *temp)
+@@ -169,7 +169,7 @@ static int rcar_gen3_thermal_get_temp(void *devdata, int *temp)
  {
  	struct rcar_gen3_thermal_tsc *tsc = devdata;
  	int mcelsius, val;

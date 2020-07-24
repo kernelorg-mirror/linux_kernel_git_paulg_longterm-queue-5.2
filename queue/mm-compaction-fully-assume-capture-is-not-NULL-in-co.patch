@@ -1,4 +1,4 @@
-From 6467552ca64c4ddd2b83ed73192107d7145f533b Mon Sep 17 00:00:00 2001
+From 73881a9db3052081d52c40707255fbca0cd9a974 Mon Sep 17 00:00:00 2001
 From: Vlastimil Babka <vbabka@suse.cz>
 Date: Wed, 1 Apr 2020 21:10:35 -0700
 Subject: [PATCH] mm, compaction: fully assume capture is not NULL in
@@ -58,12 +58,13 @@ Reviewed-by: Andrew Morton <akpm@linux-foundation.org>
 Acked-by: Mel Gorman <mgorman@techsingularity.net>
 Link: http://lkml.kernel.org/r/18b0df3c-0589-d96c-23fa-040798fee187@suse.cz
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/compaction.c b/mm/compaction.c
-index 000ade085b89..07947387244a 100644
+index 5ab9c2b22693..a713628eb6dc 100644
 --- a/mm/compaction.c
 +++ b/mm/compaction.c
-@@ -2314,8 +2314,7 @@ static enum compact_result compact_zone_order(struct zone *zone, int order,
+@@ -2311,8 +2311,7 @@ static enum compact_result compact_zone_order(struct zone *zone, int order,
  		.page = NULL,
  	};
  
@@ -73,7 +74,7 @@ index 000ade085b89..07947387244a 100644
  
  	ret = compact_zone(&cc, &capc);
  
-@@ -2337,6 +2336,7 @@ int sysctl_extfrag_threshold = 500;
+@@ -2334,6 +2333,7 @@ int sysctl_extfrag_threshold = 500;
   * @alloc_flags: The allocation flags of the current allocation
   * @ac: The context of current allocation
   * @prio: Determines how hard direct compaction should try to succeed

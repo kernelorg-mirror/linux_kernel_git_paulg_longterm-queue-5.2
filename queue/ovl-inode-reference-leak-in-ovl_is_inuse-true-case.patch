@@ -1,4 +1,4 @@
-From 24f14009b8f1754ec2ae4c168940c01259b0f88a Mon Sep 17 00:00:00 2001
+From 19c6f97ed9898b8c6fb893173b066c57dffa3c0c Mon Sep 17 00:00:00 2001
 From: youngjun <her0gyugyu@gmail.com>
 Date: Tue, 16 Jun 2020 17:30:43 +0900
 Subject: [PATCH] ovl: inode reference leak in ovl_is_inuse true case.
@@ -13,12 +13,13 @@ Cc: <stable@vger.kernel.org> # v4.19+
 Reviewed-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: youngjun <her0gyugyu@gmail.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/overlayfs/super.c b/fs/overlayfs/super.c
-index 91476bc422f9..498d49d5dd19 100644
+index 7621ff176d15..1e4cb019defd 100644
 --- a/fs/overlayfs/super.c
 +++ b/fs/overlayfs/super.c
-@@ -1493,14 +1493,23 @@ static int ovl_get_layers(struct super_block *sb, struct ovl_fs *ofs,
+@@ -1344,14 +1344,23 @@ static int ovl_get_lower_layers(struct super_block *sb, struct ovl_fs *ofs,
  		if (err < 0)
  			goto out;
  

@@ -1,4 +1,4 @@
-From 02c28dffb13abbaaedece1e4a6493b48ad3f913a Mon Sep 17 00:00:00 2001
+From 0517ebc4ea477401a756cc04193f6d97aa000792 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 17 Jun 2020 15:46:33 +0100
 Subject: [PATCH] rxrpc: Fix afs large storage transmission performance drop
@@ -21,9 +21,10 @@ Spotted by the generic/460 xfstest.
 
 Fixes: 2ad6691d988c ("rxrpc: Fix race between incoming ACK parser and retransmitter")
 Signed-off-by: David Howells <dhowells@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/call_event.c b/net/rxrpc/call_event.c
-index aa1c8eee6557..6be2672a65ea 100644
+index 40b9d6b1d297..97ddf2f72a56 100644
 --- a/net/rxrpc/call_event.c
 +++ b/net/rxrpc/call_event.c
 @@ -253,7 +253,7 @@ static void rxrpc_resend(struct rxrpc_call *call, unsigned long now_j)

@@ -1,4 +1,4 @@
-From 589b1c9c166dce120e27b32a83a78f55464a7ef9 Mon Sep 17 00:00:00 2001
+From e5459b203e57279fc6ee57da83c0398747953cbf Mon Sep 17 00:00:00 2001
 From: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Date: Wed, 24 Jun 2020 01:51:33 +0530
 Subject: [PATCH] cxgb4: use unaligned conversion for fetching timestamp
@@ -14,12 +14,13 @@ sge.c:3282:43: warning: cast to restricted __be64
 Fixes: a456950445a0 ("cxgb4: time stamping interface for PTP")
 Signed-off-by: Rahul Lakkireddy <rahul.lakkireddy@chelsio.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/sge.c b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-index f7b5a2f11001..3c8b4b153ec4 100644
+index 3a45ac8f0e01..506170fe3a8b 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/sge.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-@@ -3312,7 +3312,7 @@ static noinline int t4_systim_to_hwstamp(struct adapter *adapter,
+@@ -2816,7 +2816,7 @@ static noinline int t4_systim_to_hwstamp(struct adapter *adapter,
  
  	hwtstamps = skb_hwtstamps(skb);
  	memset(hwtstamps, 0, sizeof(*hwtstamps));

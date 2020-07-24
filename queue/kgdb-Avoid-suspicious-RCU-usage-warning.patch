@@ -1,4 +1,4 @@
-From 440ab9e10e2e6e5fd677473ee6f9e3af0f6904d6 Mon Sep 17 00:00:00 2001
+From c8eb19b1e45afc3f2db9b8badde39e5f09fd361d Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Tue, 2 Jun 2020 15:47:39 -0700
 Subject: [PATCH] kgdb: Avoid suspicious RCU usage warning
@@ -61,12 +61,13 @@ With this I no longer get any splats and things seem to work fine.
 Signed-off-by: Douglas Anderson <dianders@chromium.org>
 Link: https://lore.kernel.org/r/20200602154729.v2.1.I70e0d4fd46d5ed2aaf0c98a355e8e1b7a5bb7e4e@changeid
 Signed-off-by: Daniel Thompson <daniel.thompson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/debug/debug_core.c b/kernel/debug/debug_core.c
-index bc8d25f2ac8a..9e5934780f41 100644
+index 860eeffdce1b..18a6a8642495 100644
 --- a/kernel/debug/debug_core.c
 +++ b/kernel/debug/debug_core.c
-@@ -587,6 +587,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -546,6 +546,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  		arch_kgdb_ops.disable_hw_break(regs);
  
  acquirelock:
@@ -74,7 +75,7 @@ index bc8d25f2ac8a..9e5934780f41 100644
  	/*
  	 * Interrupts will be restored by the 'trap return' code, except when
  	 * single stepping.
-@@ -646,6 +647,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -602,6 +603,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  			atomic_dec(&slaves_in_kgdb);
  			dbg_touch_watchdogs();
  			local_irq_restore(flags);
@@ -82,7 +83,7 @@ index bc8d25f2ac8a..9e5934780f41 100644
  			return 0;
  		}
  		cpu_relax();
-@@ -664,6 +666,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -620,6 +622,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  		raw_spin_unlock(&dbg_master_lock);
  		dbg_touch_watchdogs();
  		local_irq_restore(flags);
@@ -90,7 +91,7 @@ index bc8d25f2ac8a..9e5934780f41 100644
  
  		goto acquirelock;
  	}
-@@ -787,6 +790,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
+@@ -743,6 +746,7 @@ static int kgdb_cpu_enter(struct kgdb_state *ks, struct pt_regs *regs,
  	raw_spin_unlock(&dbg_master_lock);
  	dbg_touch_watchdogs();
  	local_irq_restore(flags);

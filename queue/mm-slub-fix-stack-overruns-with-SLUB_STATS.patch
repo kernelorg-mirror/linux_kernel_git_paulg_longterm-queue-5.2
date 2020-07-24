@@ -1,4 +1,4 @@
-From a68ee0573991e90af2f1785db309206408bad3e5 Mon Sep 17 00:00:00 2001
+From 795a4253efce9d1865615f1a875f026b559896d8 Mon Sep 17 00:00:00 2001
 From: Qian Cai <cai@lca.pw>
 Date: Mon, 1 Jun 2020 21:45:57 -0700
 Subject: [PATCH] mm/slub: fix stack overruns with SLUB_STATS
@@ -64,12 +64,13 @@ Cc: David Rientjes <rientjes@google.com>
 Cc: Joonsoo Kim <iamjoonsoo.kim@lge.com>
 Link: http://lkml.kernel.org/r/20200429222356.4322-1-cai@lca.pw
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index 3a76de69a268..2c56cc9e4ff2 100644
+index 83f817d61d95..9e7da3b8bd0a 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -5691,7 +5691,8 @@ static void memcg_propagate_slab_attrs(struct kmem_cache *s)
+@@ -5647,7 +5647,8 @@ static void memcg_propagate_slab_attrs(struct kmem_cache *s)
  		 */
  		if (buffer)
  			buf = buffer;

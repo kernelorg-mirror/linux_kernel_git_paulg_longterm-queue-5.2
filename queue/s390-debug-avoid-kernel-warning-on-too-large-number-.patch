@@ -1,4 +1,4 @@
-From 827c4913923e0b441ba07ba4cc41e01181102303 Mon Sep 17 00:00:00 2001
+From a4c02fee0f37c3aa9bd55268a5a0b247a43c0dff Mon Sep 17 00:00:00 2001
 From: Christian Borntraeger <borntraeger@de.ibm.com>
 Date: Tue, 31 Mar 2020 05:57:23 -0400
 Subject: [PATCH] s390/debug: avoid kernel warning on too large number of pages
@@ -13,9 +13,10 @@ avoid crashes when panic_on_warn is used.
 Signed-off-by: Christian Borntraeger <borntraeger@de.ibm.com>
 Reviewed-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Heiko Carstens <heiko.carstens@de.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/debug.c b/arch/s390/kernel/debug.c
-index 636446003a06..263075a1af36 100644
+index 0ebf08c3b35e..b46a3c27eb08 100644
 --- a/arch/s390/kernel/debug.c
 +++ b/arch/s390/kernel/debug.c
 @@ -198,9 +198,10 @@ static debug_entry_t ***debug_areas_alloc(int pages_per_area, int nr_areas)

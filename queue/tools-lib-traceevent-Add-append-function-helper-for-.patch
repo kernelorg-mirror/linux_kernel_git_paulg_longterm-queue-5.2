@@ -1,4 +1,4 @@
-From 27d4d336f2872193e90ee5450559e1699fae0f6d Mon Sep 17 00:00:00 2001
+From d209f748192c7e0cfd9502d492f84320e012935e Mon Sep 17 00:00:00 2001
 From: "Steven Rostedt (VMware)" <rostedt@goodmis.org>
 Date: Tue, 24 Mar 2020 16:08:46 -0400
 Subject: [PATCH] tools lib traceevent: Add append() function helper for
@@ -21,12 +21,13 @@ Cc: Namhyung Kim <namhyung@kernel.org>
 Cc: Vlastimil Babka <vbabka@suse.cz>
 Link: http://lore.kernel.org/lkml/20200324200956.515118403@goodmis.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/traceevent/event-parse.c b/tools/lib/traceevent/event-parse.c
-index e1bd2a93c6db..eec96c31ea9e 100644
+index 13fd9fdf91e0..368a19615660 100644
 --- a/tools/lib/traceevent/event-parse.c
 +++ b/tools/lib/traceevent/event-parse.c
-@@ -1425,6 +1425,19 @@ static unsigned int type_size(const char *name)
+@@ -1392,6 +1392,19 @@ static unsigned int type_size(const char *name)
  	return 0;
  }
  
@@ -46,7 +47,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  static int event_read_fields(struct tep_event *event, struct tep_format_field **fields)
  {
  	struct tep_format_field *field = NULL;
-@@ -1432,6 +1445,7 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1399,6 +1412,7 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  	char *token;
  	char *last_token;
  	int count = 0;
@@ -54,7 +55,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  
  	do {
  		unsigned int size_dynamic = 0;
-@@ -1490,24 +1504,15 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1457,24 +1471,15 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  					field->flags |= TEP_FIELD_IS_POINTER;
  
  				if (field->type) {
@@ -82,7 +83,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  			break;
  		}
  
-@@ -1523,8 +1528,6 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1490,8 +1495,6 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  		if (strcmp(token, "[") == 0) {
  			enum tep_event_type last_type = type;
  			char *brackets = token;
@@ -91,7 +92,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  
  			field->flags |= TEP_FIELD_IS_ARRAY;
  
-@@ -1536,29 +1539,27 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1503,29 +1506,27 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  				field->arraylen = 0;
  
  		        while (strcmp(token, "]") != 0) {
@@ -129,7 +130,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  					do_warning_event(event, "failed to find token");
  					goto fail;
  				}
-@@ -1566,13 +1567,11 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1533,13 +1534,11 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  
  			free_token(token);
  
@@ -145,7 +146,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  
  			/* add brackets to type */
  
-@@ -1582,34 +1581,23 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
+@@ -1549,34 +1548,23 @@ static int event_read_fields(struct tep_event *event, struct tep_format_field **
  			 * the format: type [] item;
  			 */
  			if (type == TEP_EVENT_ITEM) {
@@ -186,7 +187,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  			}
  			free(brackets);
  		}
-@@ -2046,19 +2034,16 @@ process_op(struct tep_event *event, struct tep_print_arg *arg, char **tok)
+@@ -2013,19 +2001,16 @@ process_op(struct tep_event *event, struct tep_print_arg *arg, char **tok)
  		/* could just be a type pointer */
  		if ((strcmp(arg->op.op, "*") == 0) &&
  		    type == TEP_EVENT_DELIM && (strcmp(token, ")") == 0)) {
@@ -209,7 +210,7 @@ index e1bd2a93c6db..eec96c31ea9e 100644
  			free(arg->op.op);
  			*arg = *left;
  			free(left);
-@@ -3151,18 +3136,15 @@ process_arg_token(struct tep_event *event, struct tep_print_arg *arg,
+@@ -3118,18 +3103,15 @@ process_arg_token(struct tep_event *event, struct tep_print_arg *arg,
  		}
  		/* atoms can be more than one token long */
  		while (type == TEP_EVENT_ITEM) {

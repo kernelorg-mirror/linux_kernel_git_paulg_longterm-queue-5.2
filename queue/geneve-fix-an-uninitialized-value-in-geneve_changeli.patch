@@ -1,4 +1,4 @@
-From 32818c075c54bb0cae44dd6f7ab00b01c52b8372 Mon Sep 17 00:00:00 2001
+From 90d25f8057ef6b33bc114de64727d3871d06d943 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 22 Jul 2020 18:56:25 -0700
 Subject: [PATCH] geneve: fix an uninitialized value in geneve_changelink()
@@ -15,9 +15,10 @@ Cc: Sabrina Dubroca <sd@queasysnail.net>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Reviewed-by: Sabrina Dubroca <sd@queasysnail.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/geneve.c b/drivers/net/geneve.c
-index 4661ef865807..dec52b763d50 100644
+index fcf53c95cafc..42bc72f7685a 100644
 --- a/drivers/net/geneve.c
 +++ b/drivers/net/geneve.c
 @@ -1615,11 +1615,11 @@ static int geneve_changelink(struct net_device *dev, struct nlattr *tb[],

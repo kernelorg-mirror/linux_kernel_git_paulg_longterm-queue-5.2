@@ -1,4 +1,4 @@
-From c31244669f57963b6ce133a5555b118fc50aec95 Mon Sep 17 00:00:00 2001
+From 61eec8a1caa7941ac7c8250c0141706a147c49f4 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Wed, 24 Jun 2020 01:53:12 -0700
 Subject: [PATCH] nvme-multipath: fix bogus request queue reference put
@@ -53,12 +53,13 @@ Reported-by: Anton Eidelman <anton@lightbitslabs.com>
 Tested-by: Anton Eidelman <anton@lightbitslabs.com>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 79c8caced81f..18d084ed497e 100644
+index 6be4287a5a04..1129b658795b 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -690,6 +690,14 @@ void nvme_mpath_remove_disk(struct nvme_ns_head *head)
+@@ -683,6 +683,14 @@ void nvme_mpath_remove_disk(struct nvme_ns_head *head)
  	kblockd_schedule_work(&head->requeue_work);
  	flush_work(&head->requeue_work);
  	blk_cleanup_queue(head->disk->queue);

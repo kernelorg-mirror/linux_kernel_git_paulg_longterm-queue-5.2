@@ -1,4 +1,4 @@
-From 52f23478081ae0dcdb95d1650ea1e7d52d586829 Mon Sep 17 00:00:00 2001
+From f2734b999363bc99c8cbcc2e6a4d16e72ce2102f Mon Sep 17 00:00:00 2001
 From: Dongli Zhang <dongli.zhang@oracle.com>
 Date: Mon, 1 Jun 2020 21:45:47 -0700
 Subject: [PATCH] mm/slub.c: fix corrupted freechain in deactivate_slab()
@@ -51,12 +51,13 @@ Cc: David Rientjes <rientjes@google.com>
 Cc: Joonsoo Kim <iamjoonsoo.kim@lge.com>
 Link: http://lkml.kernel.org/r/20200331031450.12182-1-dongli.zhang@oracle.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index b762450fc9f0..6972c27ae394 100644
+index 3968a521efcf..83f817d61d95 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -679,6 +679,20 @@ static void slab_fix(struct kmem_cache *s, char *fmt, ...)
+@@ -644,6 +644,20 @@ static void slab_fix(struct kmem_cache *s, char *fmt, ...)
  	va_end(args);
  }
  
@@ -77,7 +78,7 @@ index b762450fc9f0..6972c27ae394 100644
  static void print_trailer(struct kmem_cache *s, struct page *page, u8 *p)
  {
  	unsigned int off;	/* Offset of last byte */
-@@ -1410,6 +1424,11 @@ static inline void inc_slabs_node(struct kmem_cache *s, int node,
+@@ -1376,6 +1390,11 @@ static inline void inc_slabs_node(struct kmem_cache *s, int node,
  static inline void dec_slabs_node(struct kmem_cache *s, int node,
  							int objects) {}
  
@@ -89,7 +90,7 @@ index b762450fc9f0..6972c27ae394 100644
  #endif /* CONFIG_SLUB_DEBUG */
  
  /*
-@@ -2093,6 +2112,14 @@ static void deactivate_slab(struct kmem_cache *s, struct page *page,
+@@ -2065,6 +2084,14 @@ static void deactivate_slab(struct kmem_cache *s, struct page *page,
  		void *prior;
  		unsigned long counters;
  

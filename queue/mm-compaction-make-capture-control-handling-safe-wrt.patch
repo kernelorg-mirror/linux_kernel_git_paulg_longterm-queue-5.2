@@ -1,4 +1,4 @@
-From b9e20f0da1f5c9c68689450a8cb436c9486434c8 Mon Sep 17 00:00:00 2001
+From a7f4fa01c0db71d7df577343c1bc1235f81e5911 Mon Sep 17 00:00:00 2001
 From: Vlastimil Babka <vbabka@suse.cz>
 Date: Thu, 25 Jun 2020 20:29:24 -0700
 Subject: [PATCH] mm, compaction: make capture control handling safe wrt
@@ -52,12 +52,13 @@ Cc: Mel Gorman <mgorman@techsingularity.net>
 Cc: <stable@vger.kernel.org>	[5.1+]
 Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/compaction.c b/mm/compaction.c
-index fd988b7e5f2b..86375605faa9 100644
+index a713628eb6dc..4df0841bd7cd 100644
 --- a/mm/compaction.c
 +++ b/mm/compaction.c
-@@ -2316,15 +2316,26 @@ static enum compact_result compact_zone_order(struct zone *zone, int order,
+@@ -2311,15 +2311,26 @@ static enum compact_result compact_zone_order(struct zone *zone, int order,
  		.page = NULL,
  	};
  

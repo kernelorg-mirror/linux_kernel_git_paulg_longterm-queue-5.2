@@ -1,4 +1,4 @@
-From aa472721c8dbe1713cf510f56ffbc56ae9e14247 Mon Sep 17 00:00:00 2001
+From 30c50b351a46b73e4ce475b54b6072652180cc73 Mon Sep 17 00:00:00 2001
 From: Chen Tao <chentao107@huawei.com>
 Date: Mon, 8 Jun 2020 09:48:59 +0800
 Subject: [PATCH] drm/msm/dpu: fix error return code in dpu_encoder_init
@@ -11,12 +11,13 @@ ERR_PTR from dpu_encoder_init.
 Fixes: 25fdd5933e4c ("drm/msm: Add SDM845 DPU support")
 Signed-off-by: Chen Tao <chentao107@huawei.com>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-index 9f8de773ed59..30254741e6ef 100644
+index c62f7abcf509..e26d2f3363ee 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-@@ -2187,7 +2187,7 @@ struct drm_encoder *dpu_encoder_init(struct drm_device *dev,
+@@ -2268,7 +2268,7 @@ struct drm_encoder *dpu_encoder_init(struct drm_device *dev,
  
  	dpu_enc = devm_kzalloc(dev->dev, sizeof(*dpu_enc), GFP_KERNEL);
  	if (!dpu_enc)

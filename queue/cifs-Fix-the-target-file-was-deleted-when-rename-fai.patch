@@ -1,4 +1,4 @@
-From 9ffad9263b467efd8f8dc7ae1941a0a655a2bab2 Mon Sep 17 00:00:00 2001
+From 1630d25429cc2f9117ba7e07d863f5b7a751c2f3 Mon Sep 17 00:00:00 2001
 From: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Date: Sun, 28 Jun 2020 21:06:38 -0400
 Subject: [PATCH] cifs: Fix the target file was deleted when rename failed.
@@ -20,12 +20,13 @@ Signed-off-by: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Steve French <stfrench@microsoft.com>
 Reviewed-by: Aurelien Aptel <aaptel@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index ce95801e9b66..49c3ea8aa845 100644
+index 7e35b2560e79..80caafe24679 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
-@@ -2044,6 +2044,7 @@ cifs_rename2(struct inode *source_dir, struct dentry *source_dentry,
+@@ -1783,6 +1783,7 @@ cifs_rename2(struct inode *source_dir, struct dentry *source_dentry,
  	FILE_UNIX_BASIC_INFO *info_buf_target;
  	unsigned int xid;
  	int rc, tmprc;
@@ -33,7 +34,7 @@ index ce95801e9b66..49c3ea8aa845 100644
  
  	if (flags & ~RENAME_NOREPLACE)
  		return -EINVAL;
-@@ -2120,8 +2121,13 @@ cifs_rename2(struct inode *source_dir, struct dentry *source_dentry,
+@@ -1859,8 +1860,13 @@ cifs_rename2(struct inode *source_dir, struct dentry *source_dentry,
  	 */
  
  unlink_target:

@@ -1,4 +1,4 @@
-From 2f57b8d57673af2c2caf8c2c7bef01be940a5c2c Mon Sep 17 00:00:00 2001
+From a7f355a9a0815e28f6a2fb3f716bfef2fd24cf01 Mon Sep 17 00:00:00 2001
 From: Fabio Estevam <festevam@gmail.com>
 Date: Sun, 21 Jun 2020 12:57:30 -0300
 Subject: [PATCH] dmaengine: imx-sdma: Fix: Remove 'always true' comparison
@@ -26,12 +26,13 @@ Signed-off-by: Fabio Estevam <festevam@gmail.com>
 Reviewed-by: Frieder Schrempf <frieder.schrempf@kontron.de>
 Link: https://lore.kernel.org/r/20200621155730.28766-1-festevam@gmail.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/imx-sdma.c b/drivers/dma/imx-sdma.c
-index 91774039ae5d..270992c4fe47 100644
+index 6b53735777d0..ad2f36fa9fdf 100644
 --- a/drivers/dma/imx-sdma.c
 +++ b/drivers/dma/imx-sdma.c
-@@ -1331,8 +1331,7 @@ static void sdma_free_chan_resources(struct dma_chan *chan)
+@@ -1328,8 +1328,7 @@ static void sdma_free_chan_resources(struct dma_chan *chan)
  
  	sdma_channel_synchronize(chan);
  
@@ -41,7 +42,7 @@ index 91774039ae5d..270992c4fe47 100644
  	if (sdmac->event_id1)
  		sdma_event_disable(sdmac, sdmac->event_id1);
  
-@@ -1632,11 +1631,9 @@ static int sdma_config(struct dma_chan *chan,
+@@ -1629,11 +1628,9 @@ static int sdma_config(struct dma_chan *chan,
  	memcpy(&sdmac->slave_config, dmaengine_cfg, sizeof(*dmaengine_cfg));
  
  	/* Set ENBLn earlier to make sure dma request triggered after that */
@@ -57,5 +58,5 @@ index 91774039ae5d..270992c4fe47 100644
  	if (sdmac->event_id1) {
  		if (sdmac->event_id1 >= sdmac->sdma->drvdata->num_events)
 -- 
-2.24.1
+2.27.0
 

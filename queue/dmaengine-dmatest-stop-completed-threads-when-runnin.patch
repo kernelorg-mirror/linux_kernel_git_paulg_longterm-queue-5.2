@@ -1,4 +1,4 @@
-From fd17d1abce426b4224a916a242b57be94272771b Mon Sep 17 00:00:00 2001
+From 355cff5e13c2ef38d4419084dc6b9a9628f9737a Mon Sep 17 00:00:00 2001
 From: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Date: Wed, 1 Jul 2020 13:12:25 +0300
 Subject: [PATCH] dmaengine: dmatest: stop completed threads when running
@@ -39,12 +39,13 @@ Reported-by: Grygorii Strashko <grygorii.strashko@ti.com>
 Signed-off-by: Peter Ujfalusi <peter.ujfalusi@ti.com>
 Link: https://lore.kernel.org/r/20200701101225.8607-1-peter.ujfalusi@ti.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/dmatest.c b/drivers/dma/dmatest.c
-index b175229a4b01..604f80357931 100644
+index c74d140aee51..dd1c65e61406 100644
 --- a/drivers/dma/dmatest.c
 +++ b/drivers/dma/dmatest.c
-@@ -1176,6 +1176,8 @@ static int dmatest_run_set(const char *val, const struct kernel_param *kp)
+@@ -1147,6 +1147,8 @@ static int dmatest_run_set(const char *val, const struct kernel_param *kp)
  	} else if (dmatest_run) {
  		if (!is_threaded_test_pending(info)) {
  			pr_info("No channels configured, continue with any\n");
@@ -54,5 +55,5 @@ index b175229a4b01..604f80357931 100644
  		}
  		start_threaded_tests(info);
 -- 
-2.24.1
+2.27.0
 

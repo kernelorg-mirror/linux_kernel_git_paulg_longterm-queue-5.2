@@ -1,4 +1,4 @@
-From 22cf8419f1319ff87ec759d0ebdff4cbafaee832 Mon Sep 17 00:00:00 2001
+From 7b37c9f70631f2d10ff5ec007d105dfa905b4972 Mon Sep 17 00:00:00 2001
 From: "J. Bruce Fields" <bfields@redhat.com>
 Date: Tue, 16 Jun 2020 16:43:18 -0400
 Subject: [PATCH] nfsd: apply umask on fs without ACL support
@@ -24,12 +24,13 @@ Tested-by: Salvatore Bonaccorso <carnil@debian.org>
 Fixes: 47057abde515 ("nfsd: add support for the umask attribute")
 Cc: stable@vger.kernel.org
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfsd/vfs.c b/fs/nfsd/vfs.c
-index c3fbab1753ec..d22a056da477 100644
+index b04c2fc64c01..c238b0d50eff 100644
 --- a/fs/nfsd/vfs.c
 +++ b/fs/nfsd/vfs.c
-@@ -1226,6 +1226,9 @@ nfsd_create_locked(struct svc_rqst *rqstp, struct svc_fh *fhp,
+@@ -1227,6 +1227,9 @@ nfsd_create_locked(struct svc_rqst *rqstp, struct svc_fh *fhp,
  		iap->ia_mode = 0;
  	iap->ia_mode = (iap->ia_mode & S_IALLUGO) | type;
  
@@ -39,7 +40,7 @@ index c3fbab1753ec..d22a056da477 100644
  	err = 0;
  	host_err = 0;
  	switch (type) {
-@@ -1458,6 +1461,9 @@ do_nfsd_create(struct svc_rqst *rqstp, struct svc_fh *fhp,
+@@ -1459,6 +1462,9 @@ do_nfsd_create(struct svc_rqst *rqstp, struct svc_fh *fhp,
  		goto out;
  	}
  

@@ -1,4 +1,4 @@
-From 72d447113bb751ded97b2e2c38f886e4a4139082 Mon Sep 17 00:00:00 2001
+From 62746b4a1370466f410b6ce9ed4939c0e1568a8d Mon Sep 17 00:00:00 2001
 From: Christoph Hellwig <hch@lst.de>
 Date: Mon, 29 Jun 2020 16:30:19 +0200
 Subject: [PATCH] nvme: fix a crash in nvme_mpath_add_disk
@@ -13,12 +13,13 @@ Reported-by: Avinash M N <Avinash.M.N@wdc.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Reviewed-by: Max Gurtovoy <maxg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 18d084ed497e..66509472fe06 100644
+index 1129b658795b..0a93a480c4f2 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -672,10 +672,11 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
+@@ -665,10 +665,11 @@ void nvme_mpath_add_disk(struct nvme_ns *ns, struct nvme_id_ns *id)
  	}
  
  	if (bdi_cap_stable_pages_required(ns->queue->backing_dev_info)) {
