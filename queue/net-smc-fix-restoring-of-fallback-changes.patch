@@ -1,4 +1,4 @@
-From 1ad24058335427d046b2e5666bcd15a62ad9e242 Mon Sep 17 00:00:00 2001
+From 43b69e815f2c1d83e85120fe8b0e70232a67142e Mon Sep 17 00:00:00 2001
 From: Karsten Graul <kgraul@linux.ibm.com>
 Date: Sat, 18 Jul 2020 15:06:18 +0200
 Subject: [PATCH] net/smc: fix restoring of fallback changes
@@ -17,10 +17,10 @@ Signed-off-by: Karsten Graul <kgraul@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/net/smc/af_smc.c b/net/smc/af_smc.c
-index d091509b5982..1163d51196da 100644
+index fe955fae2995..1070e6edeca2 100644
 --- a/net/smc/af_smc.c
 +++ b/net/smc/af_smc.c
-@@ -126,8 +126,10 @@ EXPORT_SYMBOL_GPL(smc_proto6);
+@@ -125,8 +125,10 @@ EXPORT_SYMBOL_GPL(smc_proto6);
  
  static void smc_restore_fallback_changes(struct smc_sock *smc)
  {
@@ -32,7 +32,7 @@ index d091509b5982..1163d51196da 100644
 +	}
  }
  
- static int __smc_release(struct smc_sock *smc)
+ static int smc_release(struct socket *sock)
 -- 
 2.27.0
 
