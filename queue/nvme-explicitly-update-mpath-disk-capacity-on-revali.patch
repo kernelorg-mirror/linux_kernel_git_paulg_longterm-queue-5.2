@@ -1,4 +1,4 @@
-From 05b29021fba5e725dd385151ef00b6340229b500 Mon Sep 17 00:00:00 2001
+From 12509a06f637399d5af0c7194c400a9da1c5697f Mon Sep 17 00:00:00 2001
 From: Anthony Iliopoulos <ailiop@suse.com>
 Date: Tue, 14 Jul 2020 13:11:59 +0200
 Subject: [PATCH] nvme: explicitly update mpath disk capacity on revalidation
@@ -21,23 +21,23 @@ Signed-off-by: Anthony Iliopoulos <ailiop@suse.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/core.c b/drivers/nvme/host/core.c
-index 8410d03b940d..add040168e67 100644
+index 1a10f777e36f..eee1711d9639 100644
 --- a/drivers/nvme/host/core.c
 +++ b/drivers/nvme/host/core.c
-@@ -1980,6 +1980,7 @@ static int __nvme_revalidate_disk(struct gendisk *disk, struct nvme_id_ns *id)
+@@ -1782,6 +1782,7 @@ static void __nvme_revalidate_disk(struct gendisk *disk, struct nvme_id_ns *id)
  	if (ns->head->disk) {
  		nvme_update_disk_info(ns->head->disk, ns, id);
  		blk_queue_stack_limits(ns->head->disk->queue, ns->queue);
 +		nvme_mpath_update_disk_size(ns->head->disk);
  	}
  #endif
- 	return 0;
+ }
 diff --git a/drivers/nvme/host/nvme.h b/drivers/nvme/host/nvme.h
-index 2ef8d501e2a8..1de3f9b827aa 100644
+index 08f72d018296..9036cf3c44b4 100644
 --- a/drivers/nvme/host/nvme.h
 +++ b/drivers/nvme/host/nvme.h
-@@ -604,6 +604,16 @@ static inline void nvme_trace_bio_complete(struct request *req,
- 		trace_block_bio_complete(ns->head->disk->queue, req->bio);
+@@ -504,6 +504,16 @@ static inline void nvme_mpath_check_last_path(struct nvme_ns *ns)
+ 		kblockd_schedule_work(&head->requeue_work);
  }
  
 +static inline void nvme_mpath_update_disk_size(struct gendisk *disk)
@@ -53,7 +53,7 @@ index 2ef8d501e2a8..1de3f9b827aa 100644
  extern struct device_attribute dev_attr_ana_grpid;
  extern struct device_attribute dev_attr_ana_state;
  extern struct device_attribute subsys_attr_iopolicy;
-@@ -679,6 +689,9 @@ static inline void nvme_mpath_wait_freeze(struct nvme_subsystem *subsys)
+@@ -574,6 +584,9 @@ static inline void nvme_mpath_wait_freeze(struct nvme_subsystem *subsys)
  static inline void nvme_mpath_start_freeze(struct nvme_subsystem *subsys)
  {
  }
