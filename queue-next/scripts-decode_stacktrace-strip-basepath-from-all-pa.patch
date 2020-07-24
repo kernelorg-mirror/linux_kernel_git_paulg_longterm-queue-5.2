@@ -1,0 +1,42 @@
+From 2272a5f9410709e0291ce920aab7ec8e51648b92 Mon Sep 17 00:00:00 2001
+From: Pi-Hsun Shih <pihsun@chromium.org>
+Date: Tue, 21 Jul 2020 12:57:33 +1000
+Subject: [PATCH] scripts/decode_stacktrace: strip basepath from all paths
+
+commit 2272a5f9410709e0291ce920aab7ec8e51648b92 upstream.
+
+Currently the basepath is removed only from the beginning of the string.
+When the symbol is inlined and there's multiple line outputs of addr2line,
+only the first line would have basepath removed.
+
+Change to remove the basepath prefix from all lines.
+
+Link: http://lkml.kernel.org/r/20200720082709.252805-1-pihsun@chromium.org
+Fixes: 31013836a71e ("scripts/decode_stacktrace: match basepath using shell prefix operator, not regex")
+Signed-off-by: Pi-Hsun Shih <pihsun@chromium.org>
+Signed-off-by: Shik Chen <shik@chromium.org>
+Co-developed-by: Shik Chen <shik@chromium.org>
+Cc: Sasha Levin <sashal@kernel.org>
+Cc: Stephen Boyd <swboyd@chromium.org>
+Cc: Nicolas Boichat <drinkcat@chromium.org>
+Signed-off-by: Andrew Morton <akpm@linux-foundation.org>
+Signed-off-by: Stephen Rothwell <sfr@canb.auug.org.au>
+
+diff --git a/scripts/decode_stacktrace.sh b/scripts/decode_stacktrace.sh
+index 66a6d511b524..0869def435ee 100755
+--- a/scripts/decode_stacktrace.sh
++++ b/scripts/decode_stacktrace.sh
+@@ -87,8 +87,8 @@ parse_symbol() {
+ 		return
+ 	fi
+ 
+-	# Strip out the base of the path
+-	code=${code#$basepath/}
++	# Strip out the base of the path on each line
++	code=$(while read -r line; do echo "${line#$basepath/}"; done <<< "$code")
+ 
+ 	# In the case of inlines, move everything to same line
+ 	code=${code//$'\n'/' '}
+-- 
+2.27.0
+
