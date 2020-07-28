@@ -1,4 +1,4 @@
-From 6c8f85cac98a4c6b767c4c4f6af7283724c32b47 Mon Sep 17 00:00:00 2001
+From 829a141183da7518c1cb937cdfa337ac7bfeedd7 Mon Sep 17 00:00:00 2001
 From: Nicolas Ferre <nicolas.ferre@microchip.com>
 Date: Fri, 10 Jul 2020 14:46:45 +0200
 Subject: [PATCH] net: macb: fix call to pm_runtime in the suspend/resume
@@ -19,11 +19,11 @@ Signed-off-by: Nicolas Ferre <nicolas.ferre@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index 548815255e22..f1f0976e7669 100644
+index 13be9836dbb0..0ec4ea47f966 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -4606,7 +4606,8 @@ static int __maybe_unused macb_suspend(struct device *dev)
- 
+@@ -4337,7 +4337,8 @@ static int __maybe_unused macb_suspend(struct device *dev)
+ 	netif_carrier_off(netdev);
  	if (bp->ptp_info)
  		bp->ptp_info->ptp_remove(netdev);
 -	pm_runtime_force_suspend(dev);
@@ -32,7 +32,7 @@ index 548815255e22..f1f0976e7669 100644
  
  	return 0;
  }
-@@ -4621,7 +4622,8 @@ static int __maybe_unused macb_resume(struct device *dev)
+@@ -4352,7 +4353,8 @@ static int __maybe_unused macb_resume(struct device *dev)
  	if (!netif_running(netdev))
  		return 0;
  
