@@ -1,4 +1,4 @@
-From 5ecad245de2ae23dc4e2dbece92f8ccfbaed2fa7 Mon Sep 17 00:00:00 2001
+From ed9b0e49f3185603002561878697616ef8084fc8 Mon Sep 17 00:00:00 2001
 From: Paolo Bonzini <pbonzini@redhat.com>
 Date: Tue, 30 Jun 2020 07:07:20 -0400
 Subject: [PATCH] KVM: x86: bit 8 of non-leaf PDPEs is not reserved
@@ -17,11 +17,11 @@ Reported-by: Nadav Amit <namit@vmware.com>
 Fixes: a0c0feb57992 ("KVM: x86: reserve bit 8 of non-leaf PDPEs and PML4Es in 64-bit mode on AMD", 2014-09-03)
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
 
-diff --git a/arch/x86/kvm/mmu/mmu.c b/arch/x86/kvm/mmu/mmu.c
-index 76817d13c86e..6d6a0ae7800c 100644
---- a/arch/x86/kvm/mmu/mmu.c
-+++ b/arch/x86/kvm/mmu/mmu.c
-@@ -4449,7 +4449,7 @@ __reset_rsvds_bits_mask(struct kvm_vcpu *vcpu,
+diff --git a/arch/x86/kvm/mmu.c b/arch/x86/kvm/mmu.c
+index b5e275aef605..bc5154c57b4e 100644
+--- a/arch/x86/kvm/mmu.c
++++ b/arch/x86/kvm/mmu.c
+@@ -4546,7 +4546,7 @@ __reset_rsvds_bits_mask(struct kvm_vcpu *vcpu,
  			nonleaf_bit8_rsvd | rsvd_bits(7, 7) |
  			rsvd_bits(maxphyaddr, 51);
  		rsvd_check->rsvd_bits_mask[0][2] = exb_bit_rsvd |
