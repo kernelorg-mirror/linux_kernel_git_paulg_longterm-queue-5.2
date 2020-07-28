@@ -1,4 +1,4 @@
-From 3a11ea664be6ff16387759d57aed3a015f6339a1 Mon Sep 17 00:00:00 2001
+From 6e0ac9a9108801b808692ba581605b7e9f0c6768 Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <olteanv@gmail.com>
 Date: Sun, 18 Aug 2019 21:01:10 +0300
 Subject: [PATCH] spi: spi-fsl-dspi: Replace legacy spi_master names with
@@ -14,19 +14,19 @@ Link: https://lore.kernel.org/r/20190818180115.31114-10-olteanv@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index 753584c4065c..a9bcbc458172 100644
+index b5f60a97a2d2..76d4d65e8c17 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
-@@ -171,7 +171,7 @@ struct fsl_dspi_dma {
+@@ -185,7 +185,7 @@ struct fsl_dspi_dma {
  };
  
  struct fsl_dspi {
--	struct spi_master			*master;
-+	struct spi_controller			*ctlr;
- 	struct platform_device			*pdev;
+-	struct spi_master	*master;
++	struct spi_controller	*ctlr;
+ 	struct platform_device	*pdev;
  
- 	struct regmap				*regmap;
-@@ -219,7 +219,7 @@ static u32 dspi_pop_tx_pushr(struct fsl_dspi *dspi)
+ 	struct regmap		*regmap;
+@@ -233,7 +233,7 @@ static u32 dspi_pop_tx_pushr(struct fsl_dspi *dspi)
  {
  	u16 cmd = dspi->tx_cmd, data = dspi_pop_tx(dspi);
  
@@ -35,7 +35,7 @@ index 753584c4065c..a9bcbc458172 100644
  		return data;
  
  	if (dspi->len > 0)
-@@ -318,7 +318,7 @@ static int dspi_next_xfer_dma_submit(struct fsl_dspi *dspi)
+@@ -332,7 +332,7 @@ static int dspi_next_xfer_dma_submit(struct fsl_dspi *dspi)
  	dma_async_issue_pending(dma->chan_rx);
  	dma_async_issue_pending(dma->chan_tx);
  
@@ -44,20 +44,20 @@ index 753584c4065c..a9bcbc458172 100644
  		wait_for_completion_interruptible(&dspi->dma->cmd_rx_complete);
  		return 0;
  	}
-@@ -647,10 +647,10 @@ static void dspi_eoq_read(struct fsl_dspi *dspi)
+@@ -653,10 +653,10 @@ static void dspi_eoq_read(struct fsl_dspi *dspi)
  		dspi_push_rx(dspi, fifo_read(dspi));
  }
  
 -static int dspi_transfer_one_message(struct spi_master *master,
 +static int dspi_transfer_one_message(struct spi_controller *ctlr,
- 				     struct spi_message *message)
+ 		struct spi_message *message)
  {
 -	struct fsl_dspi *dspi = spi_master_get_devdata(master);
 +	struct fsl_dspi *dspi = spi_controller_get_devdata(ctlr);
  	struct spi_device *spi = message->spi;
  	struct spi_transfer *transfer;
  	int status = 0;
-@@ -745,7 +745,7 @@ static int dspi_transfer_one_message(struct spi_master *master,
+@@ -751,7 +751,7 @@ static int dspi_transfer_one_message(struct spi_master *master,
  
  out:
  	message->status = status;
@@ -66,7 +66,7 @@ index 753584c4065c..a9bcbc458172 100644
  
  	return status;
  }
-@@ -753,7 +753,7 @@ static int dspi_transfer_one_message(struct spi_master *master,
+@@ -759,7 +759,7 @@ static int dspi_transfer_one_message(struct spi_master *master,
  static int dspi_setup(struct spi_device *spi)
  {
  	struct chip_data *chip;
@@ -75,25 +75,25 @@ index 753584c4065c..a9bcbc458172 100644
  	struct fsl_dspi_platform_data *pdata;
  	u32 cs_sck_delay = 0, sck_cs_delay = 0;
  	unsigned char br = 0, pbr = 0, pcssck = 0, cssck = 0;
-@@ -798,7 +798,7 @@ static int dspi_setup(struct spi_device *spi)
- 	if (spi->mode & SPI_CPHA)
- 		chip->ctar_val |= SPI_CTAR_CPHA;
+@@ -801,7 +801,7 @@ static int dspi_setup(struct spi_device *spi)
+ 	chip->ctar_val = SPI_CTAR_CPOL(spi->mode & SPI_CPOL ? 1 : 0)
+ 		| SPI_CTAR_CPHA(spi->mode & SPI_CPHA ? 1 : 0);
  
 -	if (!spi_controller_is_slave(dspi->master)) {
 +	if (!spi_controller_is_slave(dspi->ctlr)) {
- 		chip->ctar_val |= SPI_CTAR_PCSSCK(pcssck) |
- 				  SPI_CTAR_CSSCK(cssck) |
- 				  SPI_CTAR_PASC(pasc) |
-@@ -820,7 +820,7 @@ static void dspi_cleanup(struct spi_device *spi)
+ 		chip->ctar_val |= SPI_CTAR_LSBFE(spi->mode &
+ 						 SPI_LSB_FIRST ? 1 : 0)
+ 			| SPI_CTAR_PCSSCK(pcssck)
+@@ -822,7 +822,7 @@ static void dspi_cleanup(struct spi_device *spi)
  	struct chip_data *chip = spi_get_ctldata((struct spi_device *)spi);
  
  	dev_dbg(&spi->dev, "spi_device %u.%u cleanup\n",
--		spi->master->bus_num, spi->chip_select);
-+		spi->controller->bus_num, spi->chip_select);
+-			spi->master->bus_num, spi->chip_select);
++			spi->controller->bus_num, spi->chip_select);
  
  	kfree(chip);
  }
-@@ -893,10 +893,10 @@ MODULE_DEVICE_TABLE(of, fsl_dspi_dt_ids);
+@@ -897,10 +897,10 @@ MODULE_DEVICE_TABLE(of, fsl_dspi_dt_ids);
  #ifdef CONFIG_PM_SLEEP
  static int dspi_suspend(struct device *dev)
  {
@@ -107,7 +107,7 @@ index 753584c4065c..a9bcbc458172 100644
  	clk_disable_unprepare(dspi->clk);
  
  	pinctrl_pm_select_sleep_state(dev);
-@@ -906,8 +906,8 @@ static int dspi_suspend(struct device *dev)
+@@ -910,8 +910,8 @@ static int dspi_suspend(struct device *dev)
  
  static int dspi_resume(struct device *dev)
  {
@@ -118,7 +118,7 @@ index 753584c4065c..a9bcbc458172 100644
  	int ret;
  
  	pinctrl_pm_select_default_state(dev);
-@@ -915,7 +915,7 @@ static int dspi_resume(struct device *dev)
+@@ -919,7 +919,7 @@ static int dspi_resume(struct device *dev)
  	ret = clk_prepare_enable(dspi->clk);
  	if (ret)
  		return ret;
@@ -127,16 +127,16 @@ index 753584c4065c..a9bcbc458172 100644
  
  	return 0;
  }
-@@ -977,7 +977,7 @@ static void dspi_init(struct fsl_dspi *dspi)
+@@ -980,7 +980,7 @@ static void dspi_init(struct fsl_dspi *dspi)
+ 	unsigned int mcr = SPI_MCR_PCSIS |
+ 		(dspi->devtype_data->xspi_mode ? SPI_MCR_XSPI : 0);
  
- 	if (dspi->devtype_data->xspi_mode)
- 		mcr |= SPI_MCR_XSPI;
 -	if (!spi_controller_is_slave(dspi->master))
 +	if (!spi_controller_is_slave(dspi->ctlr))
  		mcr |= SPI_MCR_MASTER;
  
  	regmap_write(dspi->regmap, SPI_MCR, mcr);
-@@ -990,7 +990,7 @@ static void dspi_init(struct fsl_dspi *dspi)
+@@ -993,7 +993,7 @@ static void dspi_init(struct fsl_dspi *dspi)
  static int dspi_probe(struct platform_device *pdev)
  {
  	struct device_node *np = pdev->dev.of_node;
@@ -145,9 +145,9 @@ index 753584c4065c..a9bcbc458172 100644
  	struct fsl_dspi *dspi;
  	struct resource *res;
  	const struct regmap_config *regmap_config;
-@@ -998,25 +998,25 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1001,26 +1001,26 @@ static int dspi_probe(struct platform_device *pdev)
  	struct fsl_dspi_platform_data *pdata;
- 	int ret, cs_num, bus_num;
+ 	int ret = 0, cs_num, bus_num;
  
 -	master = spi_alloc_master(&pdev->dev, sizeof(struct fsl_dspi));
 -	if (!master)
@@ -161,6 +161,7 @@ index 753584c4065c..a9bcbc458172 100644
 -	dspi->master = master;
 +	dspi->ctlr = ctlr;
  
+ 	master->transfer = NULL;
 -	master->setup = dspi_setup;
 -	master->transfer_one_message = dspi_transfer_one_message;
 -	master->dev.of_node = pdev->dev.of_node;
@@ -182,7 +183,7 @@ index 753584c4065c..a9bcbc458172 100644
  
  		dspi->devtype_data = &coldfire_data;
  	} else {
-@@ -1024,38 +1024,38 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1028,38 +1028,38 @@ static int dspi_probe(struct platform_device *pdev)
  		ret = of_property_read_u32(np, "spi-num-chipselects", &cs_num);
  		if (ret < 0) {
  			dev_err(&pdev->dev, "can't get spi-num-chipselects\n");
@@ -230,7 +231,7 @@ index 753584c4065c..a9bcbc458172 100644
  	}
  
  	if (dspi->devtype_data->xspi_mode)
-@@ -1067,7 +1067,7 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1071,7 +1071,7 @@ static int dspi_probe(struct platform_device *pdev)
  		dev_err(&pdev->dev, "failed to init regmap: %ld\n",
  				PTR_ERR(dspi->regmap));
  		ret = PTR_ERR(dspi->regmap);
@@ -239,7 +240,7 @@ index 753584c4065c..a9bcbc458172 100644
  	}
  
  	if (dspi->devtype_data->xspi_mode) {
-@@ -1079,7 +1079,7 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1083,7 +1083,7 @@ static int dspi_probe(struct platform_device *pdev)
  				"failed to init pushr regmap: %ld\n",
  				PTR_ERR(dspi->regmap_pushr));
  			ret = PTR_ERR(dspi->regmap_pushr);
@@ -248,7 +249,7 @@ index 753584c4065c..a9bcbc458172 100644
  		}
  	}
  
-@@ -1087,11 +1087,11 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1091,11 +1091,11 @@ static int dspi_probe(struct platform_device *pdev)
  	if (IS_ERR(dspi->clk)) {
  		ret = PTR_ERR(dspi->clk);
  		dev_err(&pdev->dev, "unable to get clock\n");
@@ -262,7 +263,7 @@ index 753584c4065c..a9bcbc458172 100644
  
  	dspi_init(dspi);
  	dspi->irq = platform_get_irq(pdev, 0);
-@@ -1115,15 +1115,15 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1120,15 +1120,15 @@ static int dspi_probe(struct platform_device *pdev)
  		}
  	}
  
@@ -282,7 +283,7 @@ index 753584c4065c..a9bcbc458172 100644
  		goto out_clk_put;
  	}
  
-@@ -1131,21 +1131,21 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1136,21 +1136,21 @@ static int dspi_probe(struct platform_device *pdev)
  
  out_clk_put:
  	clk_disable_unprepare(dspi->clk);
