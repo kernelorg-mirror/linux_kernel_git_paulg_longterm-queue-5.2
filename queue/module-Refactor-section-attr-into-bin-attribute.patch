@@ -1,4 +1,4 @@
-From ed66f991bb19d94cae5d38f77de81f96aac7813f Mon Sep 17 00:00:00 2001
+From cb1e5e1fe5c3f2ae46fb80eca4baeba51e9f0314 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Thu, 2 Jul 2020 13:47:20 -0700
 Subject: [PATCH] module: Refactor section attr into bin attribute
@@ -17,10 +17,10 @@ Acked-by: Jessica Yu <jeyu@kernel.org>
 Signed-off-by: Kees Cook <keescook@chromium.org>
 
 diff --git a/kernel/module.c b/kernel/module.c
-index a5022ae84e50..9e2954519259 100644
+index d38a74aa9508..0fee9abb9715 100644
 --- a/kernel/module.c
 +++ b/kernel/module.c
-@@ -1510,8 +1510,7 @@ static inline bool sect_empty(const Elf_Shdr *sect)
+@@ -1452,8 +1452,7 @@ static inline bool sect_empty(const Elf_Shdr *sect)
  }
  
  struct module_sect_attr {
@@ -30,8 +30,8 @@ index a5022ae84e50..9e2954519259 100644
  	unsigned long address;
  };
  
-@@ -1521,11 +1520,16 @@ struct module_sect_attrs {
- 	struct module_sect_attr attrs[];
+@@ -1463,11 +1462,16 @@ struct module_sect_attrs {
+ 	struct module_sect_attr attrs[0];
  };
  
 -static ssize_t module_sect_show(struct module_attribute *mattr,
@@ -50,7 +50,7 @@ index a5022ae84e50..9e2954519259 100644
  	return sprintf(buf, "0x%px\n", kptr_restrict < 2 ?
  		       (void *)sattr->address : NULL);
  }
-@@ -1535,7 +1539,7 @@ static void free_sect_attrs(struct module_sect_attrs *sect_attrs)
+@@ -1477,7 +1481,7 @@ static void free_sect_attrs(struct module_sect_attrs *sect_attrs)
  	unsigned int section;
  
  	for (section = 0; section < sect_attrs->nsections; section++)
@@ -59,7 +59,7 @@ index a5022ae84e50..9e2954519259 100644
  	kfree(sect_attrs);
  }
  
-@@ -1544,42 +1548,41 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
+@@ -1486,7 +1490,7 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
  	unsigned int nloaded = 0, i, size[2];
  	struct module_sect_attrs *sect_attrs;
  	struct module_sect_attr *sattr;
@@ -68,9 +68,10 @@ index a5022ae84e50..9e2954519259 100644
  
  	/* Count loaded sections and allocate structures */
  	for (i = 0; i < info->hdr->e_shnum; i++)
- 		if (!sect_empty(&info->sechdrs[i]))
+@@ -1494,35 +1498,34 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
  			nloaded++;
- 	size[0] = ALIGN(struct_size(sect_attrs, attrs, nloaded),
+ 	size[0] = ALIGN(sizeof(*sect_attrs)
+ 			+ nloaded * sizeof(sect_attrs->attrs[0]),
 -			sizeof(sect_attrs->grp.attrs[0]));
 -	size[1] = (nloaded + 1) * sizeof(sect_attrs->grp.attrs[0]);
 +			sizeof(sect_attrs->grp.bin_attrs[0]));
@@ -115,7 +116,7 @@ index a5022ae84e50..9e2954519259 100644
  	}
  	*gattr = NULL;
  
-@@ -1669,7 +1672,7 @@ static void add_notes_attrs(struct module *mod, const struct load_info *info)
+@@ -1612,7 +1615,7 @@ static void add_notes_attrs(struct module *mod, const struct load_info *info)
  			continue;
  		if (info->sechdrs[i].sh_type == SHT_NOTE) {
  			sysfs_bin_attr_init(nattr);
