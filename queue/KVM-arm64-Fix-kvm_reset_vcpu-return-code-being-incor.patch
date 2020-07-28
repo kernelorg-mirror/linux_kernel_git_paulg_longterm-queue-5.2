@@ -1,4 +1,4 @@
-From 66b7e05dc0239c5817859f261098ba9cc2efbd2b Mon Sep 17 00:00:00 2001
+From 7e5a429647ce6962d178f1ca4e1609a628282228 Mon Sep 17 00:00:00 2001
 From: Steven Price <steven.price@arm.com>
 Date: Wed, 17 Jun 2020 11:54:56 +0100
 Subject: [PATCH] KVM: arm64: Fix kvm_reset_vcpu() return code being incorrect
@@ -21,19 +21,19 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Link: https://lore.kernel.org/r/20200617105456.28245-1-steven.price@arm.com
 
 diff --git a/arch/arm64/kvm/reset.c b/arch/arm64/kvm/reset.c
-index d3b209023727..6ed36be51b4b 100644
+index f4a8ae918827..784d485218ca 100644
 --- a/arch/arm64/kvm/reset.c
 +++ b/arch/arm64/kvm/reset.c
-@@ -245,7 +245,7 @@ static int kvm_vcpu_enable_ptrauth(struct kvm_vcpu *vcpu)
-  */
+@@ -258,7 +258,7 @@ static int kvm_vcpu_enable_ptrauth(struct kvm_vcpu *vcpu)
  int kvm_reset_vcpu(struct kvm_vcpu *vcpu)
  {
+ 	const struct kvm_regs *cpu_reset;
 -	int ret = -EINVAL;
 +	int ret;
  	bool loaded;
- 	u32 pstate;
  
-@@ -269,15 +269,19 @@ int kvm_reset_vcpu(struct kvm_vcpu *vcpu)
+ 	/* Reset PMU outside of the non-preemptible section */
+@@ -281,15 +281,19 @@ int kvm_reset_vcpu(struct kvm_vcpu *vcpu)
  
  	if (test_bit(KVM_ARM_VCPU_PTRAUTH_ADDRESS, vcpu->arch.features) ||
  	    test_bit(KVM_ARM_VCPU_PTRAUTH_GENERIC, vcpu->arch.features)) {
@@ -47,14 +47,14 @@ index d3b209023727..6ed36be51b4b 100644
  	switch (vcpu->arch.target) {
  	default:
  		if (test_bit(KVM_ARM_VCPU_EL1_32BIT, vcpu->arch.features)) {
--			if (!cpus_have_const_cap(ARM64_HAS_32BIT_EL1))
-+			if (!cpus_have_const_cap(ARM64_HAS_32BIT_EL1)) {
+-			if (!cpu_has_32bit_el1())
++			if (!cpu_has_32bit_el1()) {
 +				ret = -EINVAL;
  				goto out;
 +			}
- 			pstate = VCPU_RESET_PSTATE_SVC;
+ 			cpu_reset = &default_regs_reset32;
  		} else {
- 			pstate = VCPU_RESET_PSTATE_EL1;
+ 			cpu_reset = &default_regs_reset;
 -- 
 2.27.0
 
