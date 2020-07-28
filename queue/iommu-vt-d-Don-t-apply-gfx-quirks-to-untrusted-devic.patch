@@ -1,4 +1,4 @@
-From 67e8a5b18d41af9298db5c17193f671f235cce01 Mon Sep 17 00:00:00 2001
+From d158a61bc711abb86c78ef5987ebcf52dfd43b81 Mon Sep 17 00:00:00 2001
 From: Rajat Jain <rajatja@google.com>
 Date: Tue, 23 Jun 2020 07:13:42 +0800
 Subject: [PATCH] iommu/vt-d: Don't apply gfx quirks to untrusted devices
@@ -18,13 +18,14 @@ Reviewed-by: Mika Westerberg <mika.westerberg@linux.intel.com>
 Acked-by: Lu Baolu <baolu.lu@linux.intel.com>
 Link: https://lore.kernel.org/r/20200622231345.29722-4-baolu.lu@linux.intel.com
 Signed-off-by: Joerg Roedel <jroedel@suse.de>
+[PG: no quirk_iommu_igfx() in v5.2 - hence drop that chunk.]
 
-diff --git a/drivers/iommu/intel/iommu.c b/drivers/iommu/intel/iommu.c
-index 0fa394f7bbf9..66d07b1a3be2 100644
---- a/drivers/iommu/intel/iommu.c
-+++ b/drivers/iommu/intel/iommu.c
-@@ -6020,6 +6020,23 @@ intel_iommu_domain_set_attr(struct iommu_domain *domain,
- 	return ret;
+diff --git a/drivers/iommu/intel-iommu.c b/drivers/iommu/intel-iommu.c
+index 52238fdd4526..f3685493a724 100644
+--- a/drivers/iommu/intel-iommu.c
++++ b/drivers/iommu/intel-iommu.c
+@@ -5716,6 +5716,23 @@ intel_iommu_aux_get_pasid(struct iommu_domain *domain, struct device *dev)
+ 			dmar_domain->default_pasid : -EINVAL;
  }
  
 +/*
@@ -47,17 +48,7 @@ index 0fa394f7bbf9..66d07b1a3be2 100644
  const struct iommu_ops intel_iommu_ops = {
  	.capable		= intel_iommu_capable,
  	.domain_alloc		= intel_iommu_domain_alloc,
-@@ -6059,6 +6076,9 @@ const struct iommu_ops intel_iommu_ops = {
- 
- static void quirk_iommu_igfx(struct pci_dev *dev)
- {
-+	if (risky_device(dev))
-+		return;
-+
- 	pci_info(dev, "Disabling IOMMU for graphics on this chipset\n");
- 	dmar_map_gfx = 0;
- }
-@@ -6100,6 +6120,9 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x163D, quirk_iommu_igfx);
+@@ -5757,6 +5774,9 @@ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_INTEL, 0x2e90, quirk_iommu_g4x_gfx);
  
  static void quirk_iommu_rwbf(struct pci_dev *dev)
  {
@@ -67,7 +58,7 @@ index 0fa394f7bbf9..66d07b1a3be2 100644
  	/*
  	 * Mobile 4 Series Chipset neglects to set RWBF capability,
  	 * but needs it. Same seems to hold for the desktop versions.
-@@ -6130,6 +6153,9 @@ static void quirk_calpella_no_shadow_gtt(struct pci_dev *dev)
+@@ -5787,6 +5807,9 @@ static void quirk_calpella_no_shadow_gtt(struct pci_dev *dev)
  {
  	unsigned short ggc;
  
@@ -77,7 +68,7 @@ index 0fa394f7bbf9..66d07b1a3be2 100644
  	if (pci_read_config_word(dev, GGC, &ggc))
  		return;
  
-@@ -6163,6 +6189,12 @@ static void __init check_tylersburg_isoch(void)
+@@ -5820,6 +5843,12 @@ static void __init check_tylersburg_isoch(void)
  	pdev = pci_get_device(PCI_VENDOR_ID_INTEL, 0x3a3e, NULL);
  	if (!pdev)
  		return;
@@ -90,7 +81,7 @@ index 0fa394f7bbf9..66d07b1a3be2 100644
  	pci_dev_put(pdev);
  
  	/* System Management Registers. Might be hidden, in which case
-@@ -6172,6 +6204,11 @@ static void __init check_tylersburg_isoch(void)
+@@ -5829,6 +5858,11 @@ static void __init check_tylersburg_isoch(void)
  	if (!pdev)
  		return;
  
