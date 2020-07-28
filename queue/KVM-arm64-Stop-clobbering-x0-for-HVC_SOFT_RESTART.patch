@@ -1,4 +1,4 @@
-From b9e10d4a6c9f5cbe6369ce2c17ebc67d2e5a4be5 Mon Sep 17 00:00:00 2001
+From f117b19dfb1e15328c71c9a59cb70ba70e4acbe8 Mon Sep 17 00:00:00 2001
 From: Andrew Scull <ascull@google.com>
 Date: Mon, 6 Jul 2020 10:52:59 +0100
 Subject: [PATCH] KVM: arm64: Stop clobbering x0 for HVC_SOFT_RESTART
@@ -16,10 +16,10 @@ Signed-off-by: Marc Zyngier <maz@kernel.org>
 Link: https://lore.kernel.org/r/20200706095259.1338221-1-ascull@google.com
 
 diff --git a/arch/arm64/kvm/hyp-init.S b/arch/arm64/kvm/hyp-init.S
-index 6e6ed5581eed..e76c0e89d48e 100644
+index 160be2b4696d..dc41b505507d 100644
 --- a/arch/arm64/kvm/hyp-init.S
 +++ b/arch/arm64/kvm/hyp-init.S
-@@ -136,11 +136,15 @@ SYM_CODE_START(__kvm_handle_stub_hvc)
+@@ -136,11 +136,15 @@ ENTRY(__kvm_handle_stub_hvc)
  
  1:	cmp	x0, #HVC_RESET_VECTORS
  	b.ne	1f
@@ -36,7 +36,7 @@ index 6e6ed5581eed..e76c0e89d48e 100644
 +reset:
 +	/* Reset kvm back to the hyp stub. */
  	mrs	x5, sctlr_el2
- 	mov_q	x6, SCTLR_ELx_FLAGS
+ 	ldr	x6, =SCTLR_ELx_FLAGS
  	bic	x5, x5, x6		// Clear SCTL_M and etc
 @@ -151,7 +155,6 @@ reset:
  	/* Install stub vectors */
