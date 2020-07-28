@@ -1,4 +1,4 @@
-From f427f4d6214c183c474eeb46212d38e6c7223d6a Mon Sep 17 00:00:00 2001
+From 7a58125f4dd7c478edcd1a0cd1cac188bc5e0770 Mon Sep 17 00:00:00 2001
 From: Divya Indi <divya.indi@oracle.com>
 Date: Tue, 23 Jun 2020 19:13:09 -0700
 Subject: [PATCH] IB/sa: Resolv use-after-free in ib_nl_make_request()
@@ -48,7 +48,7 @@ Signed-off-by: Divya Indi <divya.indi@oracle.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
 
 diff --git a/drivers/infiniband/core/sa_query.c b/drivers/infiniband/core/sa_query.c
-index a2ed09a3c714..8c930bf1df89 100644
+index 440b0e1cc6b2..d2d70c89193f 100644
 --- a/drivers/infiniband/core/sa_query.c
 +++ b/drivers/infiniband/core/sa_query.c
 @@ -829,13 +829,20 @@ static int ib_nl_get_path_rec_attrs_len(ib_sa_comp_mask comp_mask)
@@ -77,7 +77,7 @@ index a2ed09a3c714..8c930bf1df89 100644
  	/* Repair the nlmsg header length */
  	nlmsg_end(skb, nlh);
  
--	return rdma_nl_multicast(&init_net, skb, RDMA_NL_GROUP_LS, gfp_mask);
+-	return rdma_nl_multicast(skb, RDMA_NL_GROUP_LS, gfp_mask);
 -}
 +	gfp_flag = ((gfp_mask & GFP_ATOMIC) == GFP_ATOMIC) ? GFP_ATOMIC :
 +		GFP_NOWAIT;
