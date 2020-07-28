@@ -1,4 +1,4 @@
-From c7aadc09321d8f9a1d3bd1e6d8a47222ecddf6c5 Mon Sep 17 00:00:00 2001
+From ea232dd9422233b04f28a73bf10730291925b96e Mon Sep 17 00:00:00 2001
 From: Peter Zijlstra <peterz@infradead.org>
 Date: Wed, 17 Jun 2020 18:25:57 +0200
 Subject: [PATCH] x86/entry: Increase entry_stack size to a full page
@@ -17,11 +17,11 @@ Tested-by: Marco Elver <elver@google.com>
 Link: https://lkml.kernel.org/r/20200618144801.819246178@infradead.org
 
 diff --git a/arch/x86/include/asm/processor.h b/arch/x86/include/asm/processor.h
-index 42cd333616c4..03b7c4ca425a 100644
+index 5024aa0f82a7..f9300c86d95d 100644
 --- a/arch/x86/include/asm/processor.h
 +++ b/arch/x86/include/asm/processor.h
-@@ -370,7 +370,7 @@ struct x86_hw_tss {
- #define IO_BITMAP_OFFSET_INVALID	(__KERNEL_TSS_LIMIT + 1)
+@@ -331,7 +331,7 @@ struct x86_hw_tss {
+ #define INVALID_IO_BITMAP_OFFSET	0x8000
  
  struct entry_stack {
 -	unsigned long		words[64];
