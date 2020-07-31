@@ -1,4 +1,4 @@
-From 6e0ac9a9108801b808692ba581605b7e9f0c6768 Mon Sep 17 00:00:00 2001
+From 597b967d64cc9cbf513558de289f928dc597851a Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <olteanv@gmail.com>
 Date: Sun, 18 Aug 2019 21:01:10 +0300
 Subject: [PATCH] spi: spi-fsl-dspi: Replace legacy spi_master names with
@@ -14,7 +14,7 @@ Link: https://lore.kernel.org/r/20190818180115.31114-10-olteanv@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index b5f60a97a2d2..76d4d65e8c17 100644
+index 758f7bbb9844..4e0714047158 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
 @@ -185,7 +185,7 @@ struct fsl_dspi_dma {
@@ -145,7 +145,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  	struct fsl_dspi *dspi;
  	struct resource *res;
  	const struct regmap_config *regmap_config;
-@@ -1001,26 +1001,26 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1001,25 +1001,25 @@ static int dspi_probe(struct platform_device *pdev)
  	struct fsl_dspi_platform_data *pdata;
  	int ret = 0, cs_num, bus_num;
  
@@ -161,7 +161,6 @@ index b5f60a97a2d2..76d4d65e8c17 100644
 -	dspi->master = master;
 +	dspi->ctlr = ctlr;
  
- 	master->transfer = NULL;
 -	master->setup = dspi_setup;
 -	master->transfer_one_message = dspi_transfer_one_message;
 -	master->dev.of_node = pdev->dev.of_node;
@@ -183,7 +182,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  
  		dspi->devtype_data = &coldfire_data;
  	} else {
-@@ -1028,38 +1028,38 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1027,38 +1027,38 @@ static int dspi_probe(struct platform_device *pdev)
  		ret = of_property_read_u32(np, "spi-num-chipselects", &cs_num);
  		if (ret < 0) {
  			dev_err(&pdev->dev, "can't get spi-num-chipselects\n");
@@ -231,7 +230,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  	}
  
  	if (dspi->devtype_data->xspi_mode)
-@@ -1071,7 +1071,7 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1070,7 +1070,7 @@ static int dspi_probe(struct platform_device *pdev)
  		dev_err(&pdev->dev, "failed to init regmap: %ld\n",
  				PTR_ERR(dspi->regmap));
  		ret = PTR_ERR(dspi->regmap);
@@ -240,7 +239,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  	}
  
  	if (dspi->devtype_data->xspi_mode) {
-@@ -1083,7 +1083,7 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1082,7 +1082,7 @@ static int dspi_probe(struct platform_device *pdev)
  				"failed to init pushr regmap: %ld\n",
  				PTR_ERR(dspi->regmap_pushr));
  			ret = PTR_ERR(dspi->regmap_pushr);
@@ -249,7 +248,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  		}
  	}
  
-@@ -1091,11 +1091,11 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1090,11 +1090,11 @@ static int dspi_probe(struct platform_device *pdev)
  	if (IS_ERR(dspi->clk)) {
  		ret = PTR_ERR(dspi->clk);
  		dev_err(&pdev->dev, "unable to get clock\n");
@@ -263,7 +262,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  
  	dspi_init(dspi);
  	dspi->irq = platform_get_irq(pdev, 0);
-@@ -1120,15 +1120,15 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1119,15 +1119,15 @@ static int dspi_probe(struct platform_device *pdev)
  		}
  	}
  
@@ -283,7 +282,7 @@ index b5f60a97a2d2..76d4d65e8c17 100644
  		goto out_clk_put;
  	}
  
-@@ -1136,21 +1136,21 @@ static int dspi_probe(struct platform_device *pdev)
+@@ -1135,21 +1135,21 @@ static int dspi_probe(struct platform_device *pdev)
  
  out_clk_put:
  	clk_disable_unprepare(dspi->clk);
