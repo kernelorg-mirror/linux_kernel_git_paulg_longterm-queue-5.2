@@ -1,4 +1,4 @@
-From eb7fbc9fb1185a7f89adeb2de724c2c96ff608e9 Mon Sep 17 00:00:00 2001
+From 59893ddaa7f7bc62092ab44d6166d660c6499344 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sat, 11 Apr 2020 15:31:58 +0200
 Subject: [PATCH] driver core: Add missing '\n' in log messages
@@ -15,25 +15,23 @@ Link: https://lore.kernel.org/r/20200411133158.27390-1-christophe.jaillet@wanado
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index 06ec0e851fa1..efe6df5bff26 100644
+index f83b0c9cd0b1..98c1d471a8eb 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -262,12 +262,12 @@ __setup("deferred_probe_timeout=", deferred_probe_timeout_setup);
- int driver_deferred_probe_check_state(struct device *dev)
+@@ -250,10 +250,10 @@ int driver_deferred_probe_check_state(struct device *dev)
  {
- 	if (!IS_ENABLED(CONFIG_MODULES) && initcalls_done) {
+ 	if (initcalls_done) {
+ 		if (!deferred_probe_timeout) {
+-			dev_WARN(dev, "deferred probe timeout, ignoring dependency");
++			dev_WARN(dev, "deferred probe timeout, ignoring dependency\n");
+ 			return -ETIMEDOUT;
+ 		}
 -		dev_warn(dev, "ignoring dependency for device, assuming no driver");
 +		dev_warn(dev, "ignoring dependency for device, assuming no driver\n");
  		return -ENODEV;
  	}
- 
- 	if (!driver_deferred_probe_timeout) {
--		dev_WARN(dev, "deferred probe timeout, ignoring dependency");
-+		dev_WARN(dev, "deferred probe timeout, ignoring dependency\n");
- 		return -ETIMEDOUT;
- 	}
- 
-@@ -283,7 +283,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
+ 	return -EPROBE_DEFER;
+@@ -268,7 +268,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
  	flush_work(&deferred_probe_work);
  
  	list_for_each_entry_safe(private, p, &deferred_probe_pending_list, deferred_probe)
@@ -42,7 +40,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  }
  static DECLARE_DELAYED_WORK(deferred_probe_timeout_work, deferred_probe_timeout_work_func);
  
-@@ -343,7 +343,7 @@ bool device_is_bound(struct device *dev)
+@@ -328,7 +328,7 @@ bool device_is_bound(struct device *dev)
  static void driver_bound(struct device *dev)
  {
  	if (device_is_bound(dev)) {
@@ -51,7 +49,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  			__func__, kobject_name(&dev->kobj));
  		return;
  	}
-@@ -512,8 +512,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -497,8 +497,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  	}
  
  	if (driver_sysfs_add(dev)) {
@@ -62,7 +60,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  		goto probe_failed;
  	}
  
-@@ -604,9 +604,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -577,9 +577,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  		break;
  	default:
  		/* driver matched but the probe failed */
@@ -74,7 +72,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  	}
  	/*
  	 * Ignore errors returned by ->probe so that the next driver can try
-@@ -631,8 +630,8 @@ static int really_probe_debug(struct device *dev, struct device_driver *drv)
+@@ -604,8 +603,8 @@ static int really_probe_debug(struct device *dev, struct device_driver *drv)
  	ret = really_probe(dev, drv);
  	rettime = ktime_get();
  	delta = ktime_sub(rettime, calltime);
@@ -85,7 +83,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  	return ret;
  }
  
-@@ -717,8 +716,7 @@ static inline bool cmdline_requested_async_probing(const char *drv_name)
+@@ -689,8 +688,7 @@ static inline bool cmdline_requested_async_probing(const char *drv_name)
  static int __init save_async_options(char *buf)
  {
  	if (strlen(buf) >= ASYNC_DRV_NAMES_MAX_LEN)
@@ -95,7 +93,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  
  	strlcpy(async_probe_drv_names, buf, ASYNC_DRV_NAMES_MAX_LEN);
  	return 0;
-@@ -793,7 +791,7 @@ static int __device_attach_driver(struct device_driver *drv, void *_data)
+@@ -765,7 +763,7 @@ static int __device_attach_driver(struct device_driver *drv, void *_data)
  		dev_dbg(dev, "Device match requests probe deferral\n");
  		driver_deferred_probe_add(dev);
  	} else if (ret < 0) {
@@ -104,7 +102,7 @@ index 06ec0e851fa1..efe6df5bff26 100644
  		return ret;
  	} /* ret > 0 means positive match */
  
-@@ -1026,7 +1024,7 @@ static int __driver_attach(struct device *dev, void *data)
+@@ -998,7 +996,7 @@ static int __driver_attach(struct device *dev, void *data)
  		dev_dbg(dev, "Device match requests probe deferral\n");
  		driver_deferred_probe_add(dev);
  	} else if (ret < 0) {
