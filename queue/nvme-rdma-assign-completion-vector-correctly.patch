@@ -1,4 +1,4 @@
-From 032a9966a22a3596addf81dacf0c1736dfedc32a Mon Sep 17 00:00:00 2001
+From 0d2243e7c6f3035ab643c5659968d75a5d634751 Mon Sep 17 00:00:00 2001
 From: Max Gurtovoy <maxg@mellanox.com>
 Date: Tue, 23 Jun 2020 17:55:25 +0300
 Subject: [PATCH] nvme-rdma: assign completion vector correctly
@@ -15,12 +15,13 @@ vector between queues.
 
 Signed-off-by: Max Gurtovoy <maxg@mellanox.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index f8f856dc0c67..13506a87a444 100644
+index d4d131661e54..bf29524cf347 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
-@@ -470,7 +470,7 @@ static int nvme_rdma_create_queue_ib(struct nvme_rdma_queue *queue)
+@@ -451,7 +451,7 @@ static int nvme_rdma_create_queue_ib(struct nvme_rdma_queue *queue)
  	 * Spread I/O queues completion vectors according their queue index.
  	 * Admin queues can always go on completion vector 0.
  	 */

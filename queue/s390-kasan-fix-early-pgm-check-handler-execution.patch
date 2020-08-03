@@ -1,4 +1,4 @@
-From 998f5bbe3dbdab81c1cfb1aef7c3892f5d24f6c7 Mon Sep 17 00:00:00 2001
+From 664755d415dcd9389a8873dd4c2b84073349466f Mon Sep 17 00:00:00 2001
 From: Vasily Gorbik <gor@linux.ibm.com>
 Date: Wed, 17 Jun 2020 15:05:49 +0200
 Subject: [PATCH] s390/kasan: fix early pgm check handler execution
@@ -17,12 +17,13 @@ Reported-and-tested-by: Alexander Egorenkov <egorenar@linux.ibm.com>
 Reviewed-by: Heiko Carstens <heiko.carstens@de.ibm.com>
 Signed-off-by: Vasily Gorbik <gor@linux.ibm.com>
 Signed-off-by: Heiko Carstens <heiko.carstens@de.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/kernel/early.c b/arch/s390/kernel/early.c
-index cd241ee66eff..078277231858 100644
+index 6312fed48530..9cebf0487ebd 100644
 --- a/arch/s390/kernel/early.c
 +++ b/arch/s390/kernel/early.c
-@@ -170,6 +170,8 @@ static noinline __init void setup_lowcore_early(void)
+@@ -154,6 +154,8 @@ static noinline __init void setup_lowcore_early(void)
  	psw_t psw;
  
  	psw.mask = PSW_MASK_BASE | PSW_DEFAULT_KEY | PSW_MASK_EA | PSW_MASK_BA;

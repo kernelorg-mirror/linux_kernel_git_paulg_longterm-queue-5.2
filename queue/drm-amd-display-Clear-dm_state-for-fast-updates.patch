@@ -1,4 +1,4 @@
-From fde9f39ac7f1ffd799a96ffa1e06b2051f0898f1 Mon Sep 17 00:00:00 2001
+From 960f133e82059add1762488ee1c80f6d544d51f8 Mon Sep 17 00:00:00 2001
 From: Mazin Rezk <mnrzk@protonmail.com>
 Date: Mon, 27 Jul 2020 05:40:46 +0000
 Subject: [PATCH] drm/amd/display: Clear dm_state for fast updates
@@ -41,12 +41,13 @@ Signed-off-by: Mazin Rezk <mnrzk@protonmail.com>
 Reviewed-by: Nicholas Kazlauskas <nicholas.kazlauskas@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 86ffa0c2880f..710edc70e37e 100644
+index 22661bd91b0a..ab7ce802c164 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -8717,20 +8717,38 @@ static int amdgpu_dm_atomic_check(struct drm_device *dev,
+@@ -6934,20 +6934,38 @@ static int amdgpu_dm_atomic_check(struct drm_device *dev,
  		 * the same resource. If we have a new DC context as part of
  		 * the DM atomic state from validation we need to free it and
  		 * retain the existing one instead.

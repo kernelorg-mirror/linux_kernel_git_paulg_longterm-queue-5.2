@@ -1,4 +1,4 @@
-From b292b50b0efcc7095d8bf15505fba6909bb35dce Mon Sep 17 00:00:00 2001
+From 9aaee9c34b7ba4f0d8680001603ea614e38c41f9 Mon Sep 17 00:00:00 2001
 From: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Date: Mon, 13 Jul 2020 11:12:54 +0900
 Subject: [PATCH] driver core: Fix probe_count imbalance in really_probe()
@@ -24,12 +24,13 @@ Signed-off-by: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Cc: stable <stable@kernel.org>
 Link: https://lore.kernel.org/r/20200713021254.3444-1-penguin-kernel@I-love.SAKURA.ne.jp
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index 2306b481109a..fce8e35b6367 100644
+index 3a8a86b14a23..8d46b9b5c385 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -276,7 +276,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
+@@ -270,7 +270,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
  
  	list_for_each_entry_safe(private, p, &deferred_probe_pending_list, deferred_probe)
  		dev_info(private->device, "deferred probe pending\n");
@@ -38,7 +39,7 @@ index 2306b481109a..fce8e35b6367 100644
  }
  static DECLARE_DELAYED_WORK(deferred_probe_timeout_work, deferred_probe_timeout_work_func);
  
-@@ -498,7 +498,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -481,7 +481,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  		 drv->bus->name, __func__, drv->name, dev_name(dev));
  	if (!list_empty(&dev->devres_head)) {
  		dev_crit(dev, "Resources present before probing\n");
@@ -48,7 +49,7 @@ index 2306b481109a..fce8e35b6367 100644
  	}
  
  re_probe:
-@@ -627,7 +628,7 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -589,7 +590,7 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  	ret = 0;
  done:
  	atomic_dec(&probe_count);

@@ -1,4 +1,4 @@
-From 0b8eb629a700c0ef15a437758db8255f8444e76c Mon Sep 17 00:00:00 2001
+From cf13fd5676132cb7b9c0c3f48597c421526a7676 Mon Sep 17 00:00:00 2001
 From: Chengguang Xu <cgxu519@mykernel.net>
 Date: Wed, 24 Jun 2020 18:21:39 +0800
 Subject: [PATCH] block: release bip in a right way in error path
@@ -12,9 +12,10 @@ Signed-off-by: Chengguang Xu <cgxu519@mykernel.net>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Acked-by: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio-integrity.c b/block/bio-integrity.c
-index 23632a33ed39..4707e90b8ee5 100644
+index ae07dd78e951..c9dc2b17ce25 100644
 --- a/block/bio-integrity.c
 +++ b/block/bio-integrity.c
 @@ -24,6 +24,18 @@ void blk_flush_integrity(void)
@@ -36,7 +37,7 @@ index 23632a33ed39..4707e90b8ee5 100644
  /**
   * bio_integrity_alloc - Allocate integrity payload and attach it to bio
   * @bio:	bio to attach integrity metadata to
-@@ -78,7 +90,7 @@ struct bio_integrity_payload *bio_integrity_alloc(struct bio *bio,
+@@ -75,7 +87,7 @@ struct bio_integrity_payload *bio_integrity_alloc(struct bio *bio,
  
  	return bip;
  err:
@@ -45,7 +46,7 @@ index 23632a33ed39..4707e90b8ee5 100644
  	return ERR_PTR(-ENOMEM);
  }
  EXPORT_SYMBOL(bio_integrity_alloc);
-@@ -99,14 +111,7 @@ void bio_integrity_free(struct bio *bio)
+@@ -96,14 +108,7 @@ void bio_integrity_free(struct bio *bio)
  		kfree(page_address(bip->bip_vec->bv_page) +
  		      bip->bip_vec->bv_offset);
  

@@ -1,4 +1,4 @@
-From 551e553f0d4ab623e2a6f424ab5834f9c7b5229c Mon Sep 17 00:00:00 2001
+From 7fd295576f24ef9be33a74c58440c2d3f6d37774 Mon Sep 17 00:00:00 2001
 From: Serge Semin <Sergey.Semin@baikalelectronics.ru>
 Date: Tue, 14 Jul 2020 15:41:12 +0300
 Subject: [PATCH] serial: 8250_mtk: Fix high-speed baud rates clamping
@@ -49,12 +49,13 @@ Cc: stable <stable@vger.kernel.org>
 Tested-by: Claire Chang <tientzu@chromium.org>
 Link: https://lore.kernel.org/r/20200714124113.20918-1-Sergey.Semin@baikalelectronics.ru
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_mtk.c b/drivers/tty/serial/8250/8250_mtk.c
-index f839380c2f4c..98b8a3e30733 100644
+index a0145d09c3f1..211c483db9a7 100644
 --- a/drivers/tty/serial/8250/8250_mtk.c
 +++ b/drivers/tty/serial/8250/8250_mtk.c
-@@ -306,8 +306,21 @@ mtk8250_set_termios(struct uart_port *port, struct ktermios *termios,
+@@ -314,8 +314,21 @@ mtk8250_set_termios(struct uart_port *port, struct ktermios *termios,
  	}
  #endif
  
@@ -76,7 +77,7 @@ index f839380c2f4c..98b8a3e30733 100644
  	/*
  	 * Mediatek UARTs use an extra highspeed register (MTK_UART_HIGHS)
  	 *
-@@ -339,6 +352,11 @@ mtk8250_set_termios(struct uart_port *port, struct ktermios *termios,
+@@ -347,6 +360,11 @@ mtk8250_set_termios(struct uart_port *port, struct ktermios *termios,
  	 */
  	spin_lock_irqsave(&port->lock, flags);
  

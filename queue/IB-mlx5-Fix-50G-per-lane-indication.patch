@@ -1,4 +1,4 @@
-From 530c8632b547ff72f11ff83654b22462a73f1f7b Mon Sep 17 00:00:00 2001
+From a052f91da0b8e5d05799a36656c91569f08a86c4 Mon Sep 17 00:00:00 2001
 From: Aya Levin <ayal@mellanox.com>
 Date: Tue, 7 Jul 2020 14:06:11 +0300
 Subject: [PATCH] IB/mlx5: Fix 50G per lane indication
@@ -22,12 +22,13 @@ Reviewed-by: Eran Ben Elisha <eranbe@mellanox.com>
 Reviewed-by: Saeed Mahameed <saeedm@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/main.c b/drivers/infiniband/hw/mlx5/main.c
-index 343a8b8361e7..6f99ed03d88e 100644
+index c4bc29b79c37..660310d54ff6 100644
 --- a/drivers/infiniband/hw/mlx5/main.c
 +++ b/drivers/infiniband/hw/mlx5/main.c
-@@ -511,7 +511,7 @@ static int mlx5_query_port_roce(struct ib_device *device, u8 port_num,
+@@ -516,7 +516,7 @@ static int mlx5_query_port_roce(struct ib_device *device, u8 port_num,
  					   mdev_port_num);
  	if (err)
  		goto out;

@@ -1,4 +1,4 @@
-From 6a1cf4e443a3b0a4d690d3c93b84b1e9cbfcb1bd Mon Sep 17 00:00:00 2001
+From 7cba98117e3bb76fd826a963559f59deb7de6ef2 Mon Sep 17 00:00:00 2001
 From: Aya Levin <ayal@mellanox.com>
 Date: Mon, 15 Jun 2020 12:48:47 +0300
 Subject: [PATCH] net/mlx5e: Fix 50G per lane indication
@@ -17,12 +17,13 @@ Fixes: a08b4ed1373d ("net/mlx5: Add support to ext_* fields introduced in Port T
 Signed-off-by: Aya Levin <ayal@mellanox.com>
 Reviewed-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en/port.c b/drivers/net/ethernet/mellanox/mlx5/core/en/port.c
-index 2a8950b3056f..3cf3e35053f7 100644
+index f777994f3005..21ce285b0572 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en/port.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en/port.c
-@@ -78,11 +78,26 @@ static const u32 mlx5e_ext_link_speed[MLX5E_EXT_LINK_MODES_NUMBER] = {
+@@ -77,11 +77,26 @@ static const u32 mlx5e_ext_link_speed[MLX5E_EXT_LINK_MODES_NUMBER] = {
  	[MLX5E_400GAUI_8]			= 400000,
  };
  
@@ -50,7 +51,7 @@ index 2a8950b3056f..3cf3e35053f7 100644
  
  	*size = ext ? ARRAY_SIZE(mlx5e_ext_link_speed) :
  		      ARRAY_SIZE(mlx5e_link_speed);
-@@ -177,7 +192,7 @@ int mlx5e_port_linkspeed(struct mlx5_core_dev *mdev, u32 *speed)
+@@ -176,7 +191,7 @@ int mlx5e_port_linkspeed(struct mlx5_core_dev *mdev, u32 *speed)
  	bool ext;
  	int err;
  
@@ -59,7 +60,7 @@ index 2a8950b3056f..3cf3e35053f7 100644
  	err = mlx5_port_query_eth_proto(mdev, 1, ext, &eproto);
  	if (err)
  		goto out;
-@@ -205,7 +220,7 @@ int mlx5e_port_max_linkspeed(struct mlx5_core_dev *mdev, u32 *speed)
+@@ -204,7 +219,7 @@ int mlx5e_port_max_linkspeed(struct mlx5_core_dev *mdev, u32 *speed)
  	int err;
  	int i;
  
@@ -69,7 +70,7 @@ index 2a8950b3056f..3cf3e35053f7 100644
  	if (err)
  		return err;
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en/port.h b/drivers/net/ethernet/mellanox/mlx5/core/en/port.h
-index a2ddd446dd59..7a7defe60792 100644
+index 4a7f4497692b..e196888f7056 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en/port.h
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en/port.h
 @@ -54,7 +54,7 @@ int mlx5e_port_linkspeed(struct mlx5_core_dev *mdev, u32 *speed);
@@ -82,10 +83,10 @@ index a2ddd446dd59..7a7defe60792 100644
  int mlx5e_port_set_pbmc(struct mlx5_core_dev *mdev, void *in);
  int mlx5e_port_query_priority2buffer(struct mlx5_core_dev *mdev, u8 *buffer);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-index ec5658bbe3c5..c2464c349117 100644
+index 8b95a732da6f..267fd4ad8727 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_ethtool.c
-@@ -200,7 +200,7 @@ static void mlx5e_ethtool_get_speed_arr(struct mlx5_core_dev *mdev,
+@@ -199,7 +199,7 @@ static void mlx5e_ethtool_get_speed_arr(struct mlx5_core_dev *mdev,
  					struct ptys2ethtool_config **arr,
  					u32 *size)
  {
@@ -94,7 +95,7 @@ index ec5658bbe3c5..c2464c349117 100644
  
  	*arr = ext ? ptys2ext_ethtool_table : ptys2legacy_ethtool_table;
  	*size = ext ? ARRAY_SIZE(ptys2ext_ethtool_table) :
-@@ -883,7 +883,7 @@ static void get_lp_advertising(struct mlx5_core_dev *mdev, u32 eth_proto_lp,
+@@ -856,7 +856,7 @@ static void get_lp_advertising(struct mlx5_core_dev *mdev, u32 eth_proto_lp,
  			       struct ethtool_link_ksettings *link_ksettings)
  {
  	unsigned long *lp_advertising = link_ksettings->link_modes.lp_advertising;
@@ -103,7 +104,7 @@ index ec5658bbe3c5..c2464c349117 100644
  
  	ptys2ethtool_adver_link(lp_advertising, eth_proto_lp, ext);
  }
-@@ -913,7 +913,7 @@ int mlx5e_ethtool_get_link_ksettings(struct mlx5e_priv *priv,
+@@ -885,7 +885,7 @@ int mlx5e_ethtool_get_link_ksettings(struct mlx5e_priv *priv,
  			   __func__, err);
  		goto err_query_regs;
  	}
@@ -112,7 +113,7 @@ index ec5658bbe3c5..c2464c349117 100644
  	eth_proto_cap    = MLX5_GET_ETH_PROTO(ptys_reg, out, ext,
  					      eth_proto_capability);
  	eth_proto_admin  = MLX5_GET_ETH_PROTO(ptys_reg, out, ext,
-@@ -1066,7 +1066,7 @@ int mlx5e_ethtool_set_link_ksettings(struct mlx5e_priv *priv,
+@@ -1037,7 +1037,7 @@ int mlx5e_ethtool_set_link_ksettings(struct mlx5e_priv *priv,
  	autoneg = link_ksettings->base.autoneg;
  	speed = link_ksettings->base.speed;
  

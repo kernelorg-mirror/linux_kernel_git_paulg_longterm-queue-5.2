@@ -1,4 +1,4 @@
-From 41c2b6b4f0f807803bb49f65835d136941a70f85 Mon Sep 17 00:00:00 2001
+From c371fd2d906cc0a3f00ecff0fbb2285474eb9a73 Mon Sep 17 00:00:00 2001
 From: Sascha Hauer <s.hauer@pengutronix.de>
 Date: Wed, 24 Jun 2020 09:00:45 +0200
 Subject: [PATCH] net: ethernet: mvneta: Add back interface mode validation
@@ -19,12 +19,13 @@ Fixes: b4748553f53f ("net: ethernet: mvneta: Fix Serdes configuration for SoCs w
 Signed-off-by: Sascha Hauer <s.hauer@pengutronix.de>
 Reviewed-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index c4552f868157..c639e3a29302 100644
+index 80381aa91109..5f3fcfbf17d8 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -5009,10 +5009,18 @@ static void mvneta_conf_mbus_windows(struct mvneta_port *pp,
+@@ -4488,10 +4488,18 @@ static void mvneta_conf_mbus_windows(struct mvneta_port *pp,
  }
  
  /* Power up the port */
@@ -44,7 +45,7 @@ index c4552f868157..c639e3a29302 100644
  }
  
  /* Device initialization routine */
-@@ -5198,7 +5206,11 @@ static int mvneta_probe(struct platform_device *pdev)
+@@ -4673,7 +4681,11 @@ static int mvneta_probe(struct platform_device *pdev)
  	if (err < 0)
  		goto err_netdev;
  
@@ -57,7 +58,7 @@ index c4552f868157..c639e3a29302 100644
  
  	/* Armada3700 network controller does not support per-cpu
  	 * operation, so only single NAPI should be initialized.
-@@ -5352,7 +5364,11 @@ static int mvneta_resume(struct device *device)
+@@ -4826,7 +4838,11 @@ static int mvneta_resume(struct device *device)
  		}
  	}
  	mvneta_defaults_set(pp);

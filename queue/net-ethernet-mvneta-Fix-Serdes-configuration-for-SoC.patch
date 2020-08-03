@@ -1,4 +1,4 @@
-From b4748553f53f2971e07d2619f13d461daac0f3bb Mon Sep 17 00:00:00 2001
+From cf6bfb915ddf1ceeb77ce4c31b61efb5300fcf0b Mon Sep 17 00:00:00 2001
 From: Sascha Hauer <s.hauer@pengutronix.de>
 Date: Tue, 16 Jun 2020 10:31:39 +0200
 Subject: [PATCH] net: ethernet: mvneta: Fix Serdes configuration for SoCs
@@ -17,12 +17,13 @@ doesn't exist.
 Suggested-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: Sascha Hauer <s.hauer@pengutronix.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index 946925bbcb2d..987aaaabe4dc 100644
+index 602f2d05c7d7..6e43fb502e40 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -106,6 +106,7 @@
+@@ -104,6 +104,7 @@
  #define      MVNETA_TX_IN_PRGRS                  BIT(1)
  #define      MVNETA_TX_FIFO_EMPTY                BIT(8)
  #define MVNETA_RX_MIN_FRAME_SIZE                 0x247c
@@ -30,7 +31,7 @@ index 946925bbcb2d..987aaaabe4dc 100644
  #define MVNETA_SERDES_CFG			 0x24A0
  #define      MVNETA_SGMII_SERDES_PROTO		 0x0cc7
  #define      MVNETA_QSGMII_SERDES_PROTO		 0x0667
-@@ -3529,26 +3530,55 @@ static int mvneta_setup_txqs(struct mvneta_port *pp)
+@@ -3163,26 +3164,55 @@ static int mvneta_setup_txqs(struct mvneta_port *pp)
  	return 0;
  }
  
@@ -93,7 +94,7 @@ index 946925bbcb2d..987aaaabe4dc 100644
  
  	mvneta_max_rx_size_set(pp, pp->pkt_size);
  	mvneta_txq_max_tx_size_set(pp, pp->pkt_size);
-@@ -3926,14 +3956,10 @@ static void mvneta_mac_config(struct phylink_config *config, unsigned int mode,
+@@ -3555,14 +3585,10 @@ static void mvneta_mac_config(struct net_device *ndev, unsigned int mode,
  	if (state->speed == SPEED_2500)
  		new_ctrl4 |= MVNETA_GMAC4_SHORT_PREAMBLE_ENABLE;
  
@@ -112,7 +113,7 @@ index 946925bbcb2d..987aaaabe4dc 100644
  	}
  
  	if (new_ctrl0 != gmac_ctrl0)
-@@ -4977,20 +5003,10 @@ static void mvneta_conf_mbus_windows(struct mvneta_port *pp,
+@@ -4456,20 +4482,10 @@ static void mvneta_conf_mbus_windows(struct mvneta_port *pp,
  }
  
  /* Power up the port */
@@ -134,7 +135,7 @@ index 946925bbcb2d..987aaaabe4dc 100644
  }
  
  /* Device initialization routine */
-@@ -5176,11 +5192,7 @@ static int mvneta_probe(struct platform_device *pdev)
+@@ -4651,11 +4667,7 @@ static int mvneta_probe(struct platform_device *pdev)
  	if (err < 0)
  		goto err_netdev;
  
@@ -147,7 +148,7 @@ index 946925bbcb2d..987aaaabe4dc 100644
  
  	/* Armada3700 network controller does not support per-cpu
  	 * operation, so only single NAPI should be initialized.
-@@ -5334,11 +5346,7 @@ static int mvneta_resume(struct device *device)
+@@ -4808,11 +4820,7 @@ static int mvneta_resume(struct device *device)
  		}
  	}
  	mvneta_defaults_set(pp);

@@ -1,4 +1,4 @@
-From 47afbdd2fa4c5775c383ba376a3d1da7d7f694dc Mon Sep 17 00:00:00 2001
+From bfec91473f1f91013724e329dc71a147da085c9e Mon Sep 17 00:00:00 2001
 From: Eran Ben Elisha <eranbe@mellanox.com>
 Date: Sun, 14 Jun 2020 17:31:26 +0300
 Subject: [PATCH] net/mlx5: Fix eeprom support for SFP module
@@ -21,9 +21,10 @@ Fixes: a708fb7b1f8d ("net/mlx5e: ethtool, Add support for EEPROM high pages quer
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Signed-off-by: Huy Nguyen <huyn@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/port.c b/drivers/net/ethernet/mellanox/mlx5/core/port.c
-index 9f829e68fc73..e4186e84b3ff 100644
+index cc262b30aed5..dc589322940c 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/port.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/port.c
 @@ -293,7 +293,40 @@ static int mlx5_query_module_num(struct mlx5_core_dev *dev, int *module_num)

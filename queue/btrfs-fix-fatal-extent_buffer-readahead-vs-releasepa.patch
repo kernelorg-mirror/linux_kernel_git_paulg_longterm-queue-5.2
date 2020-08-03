@@ -1,4 +1,4 @@
-From 6bf9cd2eed9aee6d742bb9296c994a91f5316949 Mon Sep 17 00:00:00 2001
+From 699332905606b03023418c123fe8ef89a007a6cd Mon Sep 17 00:00:00 2001
 From: Boris Burkov <boris@bur.io>
 Date: Wed, 17 Jun 2020 11:35:19 -0700
 Subject: [PATCH] btrfs: fix fatal extent_buffer readahead vs releasepage race
@@ -137,12 +137,13 @@ CC: stable@vger.kernel.org # 4.4+
 Reviewed-by: Filipe Manana <fdmanana@suse.com>
 Signed-off-by: Boris Burkov <boris@bur.io>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/extent_io.c b/fs/btrfs/extent_io.c
-index c59e07360083..95313bb7fe40 100644
+index d515ac56ea17..ff1a61e9f713 100644
 --- a/fs/btrfs/extent_io.c
 +++ b/fs/btrfs/extent_io.c
-@@ -5086,25 +5086,28 @@ struct extent_buffer *alloc_dummy_extent_buffer(struct btrfs_fs_info *fs_info,
+@@ -4981,25 +4981,28 @@ struct extent_buffer *alloc_dummy_extent_buffer(struct btrfs_fs_info *fs_info,
  static void check_buffer_tree_ref(struct extent_buffer *eb)
  {
  	int refs;
@@ -187,7 +188,7 @@ index c59e07360083..95313bb7fe40 100644
  	 */
  	refs = atomic_read(&eb->refs);
  	if (refs >= 2 && test_bit(EXTENT_BUFFER_TREE_REF, &eb->bflags))
-@@ -5555,6 +5558,11 @@ int read_extent_buffer_pages(struct extent_buffer *eb, int wait, int mirror_num)
+@@ -5449,6 +5452,11 @@ int read_extent_buffer_pages(struct extent_buffer *eb, int wait, int mirror_num)
  	clear_bit(EXTENT_BUFFER_READ_ERR, &eb->bflags);
  	eb->read_mirror = 0;
  	atomic_set(&eb->io_pages, num_reads);

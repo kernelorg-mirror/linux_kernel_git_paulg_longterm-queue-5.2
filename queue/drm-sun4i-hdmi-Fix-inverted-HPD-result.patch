@@ -1,4 +1,4 @@
-From baa1841eb797eadce6c907bdaed7cd6f01815404 Mon Sep 17 00:00:00 2001
+From 902bed931712b19f5963c3260eadef747d9a99e4 Mon Sep 17 00:00:00 2001
 From: Chen-Yu Tsai <wens@csie.org>
 Date: Sat, 11 Jul 2020 09:10:30 +0800
 Subject: [PATCH] drm: sun4i: hdmi: Fix inverted HPD result
@@ -15,12 +15,13 @@ Signed-off-by: Chen-Yu Tsai <wens@csie.org>
 Tested-by: Mans Rullgard <mans@mansr.com>
 Signed-off-by: Maxime Ripard <maxime@cerno.tech>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200711011030.21997-1-wens@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c b/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
-index 557cbe5ab35f..2f2c9f0a1071 100644
+index 04089b7487c2..68328feea192 100644
 --- a/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
 +++ b/drivers/gpu/drm/sun4i/sun4i_hdmi_enc.c
-@@ -260,7 +260,7 @@ sun4i_hdmi_connector_detect(struct drm_connector *connector, bool force)
+@@ -262,7 +262,7 @@ sun4i_hdmi_connector_detect(struct drm_connector *connector, bool force)
  	unsigned long reg;
  
  	reg = readl(hdmi->base + SUN4I_HDMI_HPD_REG);

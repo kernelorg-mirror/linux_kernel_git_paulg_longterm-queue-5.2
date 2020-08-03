@@ -1,4 +1,4 @@
-From 8ff41cc21714704ef0158a546c3c4d07fae2c952 Mon Sep 17 00:00:00 2001
+From 2a552fef8e41a1abbb227af5eedf8c9497237787 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Tue, 30 Jun 2020 14:46:15 +0300
 Subject: [PATCH] net: qrtr: Fix an out of bounds read qrtr_endpoint_post()
@@ -14,12 +14,13 @@ Reported-by: syzbot+b8fe393f999a291a9ea6@syzkaller.appspotmail.com
 Fixes: 194ccc88297a ("net: qrtr: Support decoding incoming v2 packets")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/qrtr/qrtr.c b/net/qrtr/qrtr.c
-index 059881330788..24a8c3c6da0d 100644
+index 2a4d50e04441..14c101e104ce 100644
 --- a/net/qrtr/qrtr.c
 +++ b/net/qrtr/qrtr.c
-@@ -429,7 +429,7 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
+@@ -259,7 +259,7 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
  	unsigned int ver;
  	size_t hdrlen;
  
@@ -28,7 +29,7 @@ index 059881330788..24a8c3c6da0d 100644
  		return -EINVAL;
  
  	skb = netdev_alloc_skb(NULL, len);
-@@ -443,6 +443,8 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
+@@ -273,6 +273,8 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
  
  	switch (ver) {
  	case QRTR_PROTO_VER_1:
@@ -37,7 +38,7 @@ index 059881330788..24a8c3c6da0d 100644
  		v1 = data;
  		hdrlen = sizeof(*v1);
  
-@@ -456,6 +458,8 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
+@@ -286,6 +288,8 @@ int qrtr_endpoint_post(struct qrtr_endpoint *ep, const void *data, size_t len)
  		size = le32_to_cpu(v1->size);
  		break;
  	case QRTR_PROTO_VER_2:

@@ -1,4 +1,4 @@
-From a06656211304fec653c1931c2ca6d644013b5bbb Mon Sep 17 00:00:00 2001
+From cfea18d715018c62aa644cb191276f8420c44609 Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Mon, 6 Jul 2020 19:26:02 +0800
 Subject: [PATCH] net: hns3: fix use-after-free when doing self test
@@ -44,12 +44,13 @@ Fixes: c39c4d98dc65 ("net: hns3: Add mac loopback selftest support in hns3 drive
 Signed-off-by: Yonglong Liu <liuyonglong@huawei.com>
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c b/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
-index 6b1545f982aa..2622e04e8eed 100644
+index 5e515b85c6e2..7735cf42347b 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_ethtool.c
-@@ -180,18 +180,21 @@ static void hns3_lb_check_skb_data(struct hns3_enet_ring *ring,
+@@ -163,18 +163,21 @@ static void hns3_lb_check_skb_data(struct hns3_enet_ring *ring,
  {
  	struct hns3_enet_tqp_vector *tqp_vector = ring->tqp_vector;
  	unsigned char *packet = skb->data;

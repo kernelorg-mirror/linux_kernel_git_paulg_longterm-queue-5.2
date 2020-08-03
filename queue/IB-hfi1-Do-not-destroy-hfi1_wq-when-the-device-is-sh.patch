@@ -1,4 +1,4 @@
-From 28b70cd9236563e1a88a6094673fef3c08db0d51 Mon Sep 17 00:00:00 2001
+From ab10c153dbea027443104b6e71ae558b311462d5 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Tue, 23 Jun 2020 16:40:47 -0400
 Subject: [PATCH] IB/hfi1: Do not destroy hfi1_wq when the device is shut down
@@ -67,12 +67,13 @@ Reviewed-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/init.c b/drivers/infiniband/hw/hfi1/init.c
-index 5eed4360695f..16d6788075f3 100644
+index 26b792bb1027..d5165a6179d4 100644
 --- a/drivers/infiniband/hw/hfi1/init.c
 +++ b/drivers/infiniband/hw/hfi1/init.c
-@@ -830,6 +830,25 @@ static int create_workqueues(struct hfi1_devdata *dd)
+@@ -844,6 +844,25 @@ static int create_workqueues(struct hfi1_devdata *dd)
  	return -ENOMEM;
  }
  
@@ -98,7 +99,7 @@ index 5eed4360695f..16d6788075f3 100644
  /**
   * enable_general_intr() - Enable the IRQs that will be handled by the
   * general interrupt handler.
-@@ -1104,11 +1123,10 @@ static void shutdown_device(struct hfi1_devdata *dd)
+@@ -1118,11 +1137,10 @@ static void shutdown_device(struct hfi1_devdata *dd)
  		 */
  		hfi1_quiet_serdes(ppd);
  
@@ -113,7 +114,7 @@ index 5eed4360695f..16d6788075f3 100644
  			destroy_workqueue(ppd->link_wq);
  			ppd->link_wq = NULL;
  		}
-@@ -1756,6 +1774,7 @@ static void remove_one(struct pci_dev *pdev)
+@@ -1814,6 +1832,7 @@ static void remove_one(struct pci_dev *pdev)
  	 * clear dma engines, etc.
  	 */
  	shutdown_device(dd);
@@ -122,10 +123,10 @@ index 5eed4360695f..16d6788075f3 100644
  	stop_timers(dd);
  
 diff --git a/drivers/infiniband/hw/hfi1/qp.c b/drivers/infiniband/hw/hfi1/qp.c
-index 2f3d9ce077d3..be62284e42d9 100644
+index 4e0e9fc0a777..30ba09b510fa 100644
 --- a/drivers/infiniband/hw/hfi1/qp.c
 +++ b/drivers/infiniband/hw/hfi1/qp.c
-@@ -367,7 +367,10 @@ bool _hfi1_schedule_send(struct rvt_qp *qp)
+@@ -381,7 +381,10 @@ bool _hfi1_schedule_send(struct rvt_qp *qp)
  	struct hfi1_ibport *ibp =
  		to_iport(qp->ibqp.device, qp->port_num);
  	struct hfi1_pportdata *ppd = ppd_from_ibp(ibp);
@@ -138,10 +139,10 @@ index 2f3d9ce077d3..be62284e42d9 100644
  	return iowait_schedule(&priv->s_iowait, ppd->hfi1_wq,
  			       priv->s_sde ?
 diff --git a/drivers/infiniband/hw/hfi1/tid_rdma.c b/drivers/infiniband/hw/hfi1/tid_rdma.c
-index 243b4ba0b6f6..facff133139a 100644
+index c781038bd5c1..b5bc41e10e22 100644
 --- a/drivers/infiniband/hw/hfi1/tid_rdma.c
 +++ b/drivers/infiniband/hw/hfi1/tid_rdma.c
-@@ -5406,7 +5406,10 @@ static bool _hfi1_schedule_tid_send(struct rvt_qp *qp)
+@@ -5400,7 +5400,10 @@ static bool _hfi1_schedule_tid_send(struct rvt_qp *qp)
  	struct hfi1_ibport *ibp =
  		to_iport(qp->ibqp.device, qp->port_num);
  	struct hfi1_pportdata *ppd = ppd_from_ibp(ibp);

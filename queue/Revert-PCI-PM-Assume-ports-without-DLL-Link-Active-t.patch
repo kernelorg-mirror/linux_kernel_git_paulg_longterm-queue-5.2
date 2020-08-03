@@ -1,4 +1,4 @@
-From d08c30d7a0d1826f771f16cde32bd86e48401791 Mon Sep 17 00:00:00 2001
+From 1a06dc84c123608cee38fbf0e3ac77e1c3a3a8b8 Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Fri, 17 Jul 2020 17:21:28 -0500
 Subject: [PATCH] Revert "PCI/PM: Assume ports without DLL Link Active train
@@ -30,12 +30,13 @@ Reported-by: Patrick Volkerding <volkerdi@gmail.com>
 Reported-by: Karol Herbst <kherbst@redhat.com>
 Fixes: ec411e02b7a2 ("PCI/PM: Assume ports without DLL Link Active train links in 100 ms")
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index ce096272f52b..c9338f914a0e 100644
+index fcccc7d7951e..11cba24e263c 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -4638,8 +4638,7 @@ static int pci_pm_reset(struct pci_dev *dev, int probe)
+@@ -4574,8 +4574,7 @@ static int pci_pm_reset(struct pci_dev *dev, int probe)
   * pcie_wait_for_link_delay - Wait until link is active or inactive
   * @pdev: Bridge device
   * @active: waiting for active or inactive?
@@ -45,7 +46,7 @@ index ce096272f52b..c9338f914a0e 100644
   *
   * Use this to wait till link becomes active or inactive.
   */
-@@ -4680,7 +4679,7 @@ static bool pcie_wait_for_link_delay(struct pci_dev *pdev, bool active,
+@@ -4616,7 +4615,7 @@ static bool pcie_wait_for_link_delay(struct pci_dev *pdev, bool active,
  		msleep(10);
  		timeout -= 10;
  	}
@@ -54,7 +55,7 @@ index ce096272f52b..c9338f914a0e 100644
  		msleep(delay);
  	else if (ret != active)
  		pci_info(pdev, "Data Link Layer Link Active not %s in 1000 msec\n",
-@@ -4801,28 +4800,17 @@ void pci_bridge_wait_for_secondary_bus(struct pci_dev *dev)
+@@ -4737,28 +4736,17 @@ void pci_bridge_wait_for_secondary_bus(struct pci_dev *dev)
  	if (!pcie_downstream_port(dev))
  		return;
  

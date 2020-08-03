@@ -1,4 +1,4 @@
-From 41855a898650803e24b284173354cc3e44d07725 Mon Sep 17 00:00:00 2001
+From a3b659fe0ac87441618d7694261824a507a76426 Mon Sep 17 00:00:00 2001
 From: Tom Rix <trix@redhat.com>
 Date: Mon, 6 Jul 2020 05:28:57 -0700
 Subject: [PATCH] drm/radeon: fix double free
@@ -39,12 +39,13 @@ Fixes: cc8dbbb4f62a ("drm/radeon: add dpm support for CI dGPUs (v2)")
 Signed-off-by: Tom Rix <trix@redhat.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/radeon/ci_dpm.c b/drivers/gpu/drm/radeon/ci_dpm.c
-index 134aa2b01f90..f434efdeca44 100644
+index a12439266bb0..b1ff1de6fa7c 100644
 --- a/drivers/gpu/drm/radeon/ci_dpm.c
 +++ b/drivers/gpu/drm/radeon/ci_dpm.c
-@@ -5563,6 +5563,7 @@ static int ci_parse_power_table(struct radeon_device *rdev)
+@@ -5576,6 +5576,7 @@ static int ci_parse_power_table(struct radeon_device *rdev)
  	if (!rdev->pm.dpm.ps)
  		return -ENOMEM;
  	power_state_offset = (u8 *)state_array->states;
@@ -52,7 +53,7 @@ index 134aa2b01f90..f434efdeca44 100644
  	for (i = 0; i < state_array->ucNumEntries; i++) {
  		u8 *idx;
  		power_state = (union pplib_power_state *)power_state_offset;
-@@ -5572,10 +5573,8 @@ static int ci_parse_power_table(struct radeon_device *rdev)
+@@ -5585,10 +5586,8 @@ static int ci_parse_power_table(struct radeon_device *rdev)
  		if (!rdev->pm.power_state[i].clock_info)
  			return -EINVAL;
  		ps = kzalloc(sizeof(struct ci_ps), GFP_KERNEL);
@@ -64,7 +65,7 @@ index 134aa2b01f90..f434efdeca44 100644
  		rdev->pm.dpm.ps[i].ps_priv = ps;
  		ci_parse_pplib_non_clock_info(rdev, &rdev->pm.dpm.ps[i],
  					      non_clock_info,
-@@ -5597,8 +5596,8 @@ static int ci_parse_power_table(struct radeon_device *rdev)
+@@ -5610,8 +5609,8 @@ static int ci_parse_power_table(struct radeon_device *rdev)
  			k++;
  		}
  		power_state_offset += 2 + power_state->v2.ucNumDPMLevels;

@@ -1,4 +1,4 @@
-From a8f62f183021be389561570ab5f8c701a5e70298 Mon Sep 17 00:00:00 2001
+From 06d7a4b043ebb7d62cc505f19080e9b506c38da7 Mon Sep 17 00:00:00 2001
 From: Enric Balletbo i Serra <enric.balletbo@collabora.com>
 Date: Tue, 7 Jul 2020 12:34:12 +0200
 Subject: [PATCH] Revert "thermal: mediatek: fix register index error"
@@ -94,12 +94,13 @@ Signed-off-by: Enric Balletbo i Serra <enric.balletbo@collabora.com>
 Reviewed-by: Matthias Brugger <matthias.bgg@gmail.com>
 Signed-off-by: Daniel Lezcano <daniel.lezcano@linaro.org>
 Link: https://lore.kernel.org/r/20200707103412.1010823-1-enric.balletbo@collabora.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/thermal/mtk_thermal.c b/drivers/thermal/mtk_thermal.c
-index 76e30603d4d5..1ac13a5101b8 100644
+index d6fabd0a7da6..2783973b101c 100644
 --- a/drivers/thermal/mtk_thermal.c
 +++ b/drivers/thermal/mtk_thermal.c
-@@ -591,8 +591,7 @@ static int mtk_thermal_bank_temperature(struct mtk_thermal_bank *bank)
+@@ -594,8 +594,7 @@ static int mtk_thermal_bank_temperature(struct mtk_thermal_bank *bank)
  	u32 raw;
  
  	for (i = 0; i < conf->bank_data[bank->id].num_sensors; i++) {
@@ -109,7 +110,7 @@ index 76e30603d4d5..1ac13a5101b8 100644
  
  		temp = raw_to_mcelsius(mt,
  				       conf->bank_data[bank->id].sensors[i],
-@@ -733,8 +732,7 @@ static void mtk_thermal_init_bank(struct mtk_thermal *mt, int num,
+@@ -736,8 +735,7 @@ static void mtk_thermal_init_bank(struct mtk_thermal *mt, int num,
  
  	for (i = 0; i < conf->bank_data[num].num_sensors; i++)
  		writel(conf->sensor_mux_values[conf->bank_data[num].sensors[i]],

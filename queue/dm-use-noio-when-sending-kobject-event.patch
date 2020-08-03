@@ -1,4 +1,4 @@
-From 6958c1c640af8c3f40fa8a2eee3b5b905d95b677 Mon Sep 17 00:00:00 2001
+From a66270ca9ed46b11451cf61661d042e915d0bcb3 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 8 Jul 2020 12:25:20 -0400
 Subject: [PATCH] dm: use noio when sending kobject event
@@ -18,9 +18,10 @@ Reported-by: Gabriel Krisman Bertazi <krisman@collabora.com>
 Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm.c b/drivers/md/dm.c
-index 4cc7e2599664..52449afd58eb 100644
+index d6a08750a61f..1034e1f410bc 100644
 --- a/drivers/md/dm.c
 +++ b/drivers/md/dm.c
 @@ -12,6 +12,7 @@
@@ -31,7 +32,7 @@ index 4cc7e2599664..52449afd58eb 100644
  #include <linux/sched/signal.h>
  #include <linux/blkpg.h>
  #include <linux/bio.h>
-@@ -2939,17 +2940,25 @@ EXPORT_SYMBOL_GPL(dm_internal_resume_fast);
+@@ -2887,17 +2888,25 @@ EXPORT_SYMBOL_GPL(dm_internal_resume_fast);
  int dm_kobject_uevent(struct mapped_device *md, enum kobject_action action,
  		       unsigned cookie)
  {

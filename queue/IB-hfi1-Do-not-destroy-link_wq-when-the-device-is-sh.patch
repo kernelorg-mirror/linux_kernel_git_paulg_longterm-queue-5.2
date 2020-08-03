@@ -1,4 +1,4 @@
-From 2315ec12ee8e8257bb335654c62e0cae71dc278d Mon Sep 17 00:00:00 2001
+From b9a72373066951909446a4a0c79f12b925113e81 Mon Sep 17 00:00:00 2001
 From: Kaike Wan <kaike.wan@intel.com>
 Date: Tue, 23 Jun 2020 16:40:53 -0400
 Subject: [PATCH] IB/hfi1: Do not destroy link_wq when the device is shut down
@@ -15,12 +15,13 @@ Reviewed-by: Mike Marciniszyn <mike.marciniszyn@intel.com>
 Signed-off-by: Kaike Wan <kaike.wan@intel.com>
 Signed-off-by: Dennis Dalessandro <dennis.dalessandro@intel.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/hfi1/init.c b/drivers/infiniband/hw/hfi1/init.c
-index 16d6788075f3..cb7ad1288821 100644
+index d5165a6179d4..fbff6b2f00e7 100644
 --- a/drivers/infiniband/hw/hfi1/init.c
 +++ b/drivers/infiniband/hw/hfi1/init.c
-@@ -846,6 +846,10 @@ static void destroy_workqueues(struct hfi1_devdata *dd)
+@@ -860,6 +860,10 @@ static void destroy_workqueues(struct hfi1_devdata *dd)
  			destroy_workqueue(ppd->hfi1_wq);
  			ppd->hfi1_wq = NULL;
  		}
@@ -31,7 +32,7 @@ index 16d6788075f3..cb7ad1288821 100644
  	}
  }
  
-@@ -1122,14 +1126,10 @@ static void shutdown_device(struct hfi1_devdata *dd)
+@@ -1136,14 +1140,10 @@ static void shutdown_device(struct hfi1_devdata *dd)
  		 * We can't count on interrupts since we are stopping.
  		 */
  		hfi1_quiet_serdes(ppd);

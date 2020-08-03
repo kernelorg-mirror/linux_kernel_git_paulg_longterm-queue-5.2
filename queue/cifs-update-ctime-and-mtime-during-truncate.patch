@@ -1,4 +1,4 @@
-From 5618303d8516f8ac5ecfe53ee8e8bc9a40eaf066 Mon Sep 17 00:00:00 2001
+From 71619888b3fcd8d0fa486e91f9e093d2d90d6d43 Mon Sep 17 00:00:00 2001
 From: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Date: Fri, 19 Jun 2020 22:51:29 -0400
 Subject: [PATCH] cifs: update ctime and mtime during truncate
@@ -17,12 +17,13 @@ the file size
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Zhang Xiaoxu <zhangxiaoxu5@huawei.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/inode.c b/fs/cifs/inode.c
-index 583f5e4008c2..ce95801e9b66 100644
+index 80caafe24679..ddfde6cc0c2c 100644
 --- a/fs/cifs/inode.c
 +++ b/fs/cifs/inode.c
-@@ -2535,6 +2535,15 @@ cifs_set_file_size(struct inode *inode, struct iattr *attrs,
+@@ -2262,6 +2262,15 @@ cifs_set_file_size(struct inode *inode, struct iattr *attrs,
  	if (rc == 0) {
  		cifsInode->server_eof = attrs->ia_size;
  		cifs_setsize(inode, attrs->ia_size);

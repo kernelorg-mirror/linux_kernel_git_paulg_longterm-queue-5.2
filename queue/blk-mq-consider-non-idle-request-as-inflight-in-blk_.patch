@@ -1,4 +1,4 @@
-From 05a4fed69ff00a8bd83538684cb602a4636b07a7 Mon Sep 17 00:00:00 2001
+From f9c887784cf0b2c08f56ae12454eb7d7da36bf89 Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Tue, 7 Jul 2020 11:04:33 -0400
 Subject: [PATCH] blk-mq: consider non-idle request as "inflight" in
@@ -28,12 +28,13 @@ Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
 Cc: stable@vger.kernel.org
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-mq.c b/block/blk-mq.c
-index a9aa6d1e44cf..4e0d173beaa3 100644
+index 0c0626aa0900..fc9829a5e4a4 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -828,10 +828,10 @@ static bool blk_mq_rq_inflight(struct blk_mq_hw_ctx *hctx, struct request *rq,
+@@ -821,10 +821,10 @@ static bool blk_mq_rq_inflight(struct blk_mq_hw_ctx *hctx, struct request *rq,
  			       void *priv, bool reserved)
  {
  	/*

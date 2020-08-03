@@ -1,4 +1,4 @@
-From 7a58125f4dd7c478edcd1a0cd1cac188bc5e0770 Mon Sep 17 00:00:00 2001
+From 640470b2526a2f721d1d333e452158a4883c9a67 Mon Sep 17 00:00:00 2001
 From: Divya Indi <divya.indi@oracle.com>
 Date: Tue, 23 Jun 2020 19:13:09 -0700
 Subject: [PATCH] IB/sa: Resolv use-after-free in ib_nl_make_request()
@@ -46,9 +46,10 @@ Fixes: 3ebd2fd0d011 ("IB/sa: Put netlink request into the request list before se
 Link: https://lore.kernel.org/r/1592964789-14533-1-git-send-email-divya.indi@oracle.com
 Signed-off-by: Divya Indi <divya.indi@oracle.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/sa_query.c b/drivers/infiniband/core/sa_query.c
-index 440b0e1cc6b2..d2d70c89193f 100644
+index 440b0e1cc6b2..e3058b9e814b 100644
 --- a/drivers/infiniband/core/sa_query.c
 +++ b/drivers/infiniband/core/sa_query.c
 @@ -829,13 +829,20 @@ static int ib_nl_get_path_rec_attrs_len(ib_sa_comp_mask comp_mask)

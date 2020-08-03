@@ -1,4 +1,4 @@
-From abd42781c3d2155868821f1b947ae45bbc33330d Mon Sep 17 00:00:00 2001
+From 337d149334adb62e1bab20e2c87113a771366fa6 Mon Sep 17 00:00:00 2001
 From: Zhenzhong Duan <zhenzhong.duan@gmail.com>
 Date: Thu, 18 Jun 2020 11:21:24 +0800
 Subject: [PATCH] spi: spidev: fix a race between spidev_release and
@@ -31,12 +31,13 @@ Fix it by resetting spidev->spi in device_list_lock's protection.
 Signed-off-by: Zhenzhong Duan <zhenzhong.duan@gmail.com>
 Link: https://lore.kernel.org/r/20200618032125.4650-1-zhenzhong.duan@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
-index d753df700e9e..f74ea26c382f 100644
+index 2d8ad4541742..f853b83141c6 100644
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c
-@@ -787,13 +787,13 @@ static int spidev_remove(struct spi_device *spi)
+@@ -781,13 +781,13 @@ static int spidev_remove(struct spi_device *spi)
  {
  	struct spidev_data	*spidev = spi_get_drvdata(spi);
  

@@ -1,4 +1,4 @@
-From d3d239dcb8aae6d7b10642d292b404e57604f7ea Mon Sep 17 00:00:00 2001
+From 30f756b5f3f81dfd6345d23fcda6d1073e35a666 Mon Sep 17 00:00:00 2001
 From: Sascha Hauer <s.hauer@pengutronix.de>
 Date: Wed, 24 Jun 2020 09:00:44 +0200
 Subject: [PATCH] net: ethernet: mvneta: Do not error out in non serdes modes
@@ -19,12 +19,13 @@ Fixes: b4748553f53f ("net: ethernet: mvneta: Fix Serdes configuration for SoCs w
 Signed-off-by: Sascha Hauer <s.hauer@pengutronix.de>
 Reviewed-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index af6000172848..c4552f868157 100644
+index 5f3fcfbf17d8..0f4ae3a6e043 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -3571,7 +3571,7 @@ static int mvneta_config_interface(struct mvneta_port *pp,
+@@ -3205,7 +3205,7 @@ static int mvneta_config_interface(struct mvneta_port *pp,
  				    MVNETA_HSGMII_SERDES_PROTO);
  			break;
  		default:

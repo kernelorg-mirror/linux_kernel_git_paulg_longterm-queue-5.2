@@ -1,4 +1,4 @@
-From ae8f73278ba112939c9fa7cd1796f1abc356f448 Mon Sep 17 00:00:00 2001
+From 79f9552b73bf85cea8790aa65e625d3453689049 Mon Sep 17 00:00:00 2001
 From: Peng Ma <peng.ma@nxp.com>
 Date: Fri, 24 Apr 2020 14:12:16 +0800
 Subject: [PATCH] spi: spi-fsl-dspi: Adding shutdown hook
@@ -12,9 +12,10 @@ So add the shutdown operation support.
 Signed-off-by: Peng Ma <peng.ma@nxp.com>
 Link: https://lore.kernel.org/r/20200424061216.27445-1-peng.ma@nxp.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index b5f60a97a2d2..b9b8560bd2bb 100644
+index 4e0714047158..2f37f04d917a 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
 @@ -1,6 +1,7 @@
@@ -35,7 +36,7 @@ index b5f60a97a2d2..b9b8560bd2bb 100644
  
  #define SPI_TCR			0x08
  #define SPI_TCR_GET_TCNT(x)	(((x) & 0xffff0000) >> 16)
-@@ -1155,6 +1159,24 @@ static int dspi_remove(struct platform_device *pdev)
+@@ -1154,6 +1158,24 @@ static int dspi_remove(struct platform_device *pdev)
  	return 0;
  }
  
@@ -60,7 +61,7 @@ index b5f60a97a2d2..b9b8560bd2bb 100644
  static struct platform_driver fsl_dspi_driver = {
  	.driver.name    = DRIVER_NAME,
  	.driver.of_match_table = fsl_dspi_dt_ids,
-@@ -1162,6 +1184,7 @@ static struct platform_driver fsl_dspi_driver = {
+@@ -1161,6 +1183,7 @@ static struct platform_driver fsl_dspi_driver = {
  	.driver.pm = &dspi_pm,
  	.probe          = dspi_probe,
  	.remove		= dspi_remove,

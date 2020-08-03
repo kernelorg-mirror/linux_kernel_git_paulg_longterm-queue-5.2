@@ -1,4 +1,4 @@
-From f2b2c55e512879a05456eaf5de4d1ed2f7757509 Mon Sep 17 00:00:00 2001
+From 720ec05e4d5eda53fcf65d27f413ce0033d096e5 Mon Sep 17 00:00:00 2001
 From: Kuniyuki Iwashima <kuniyu@amazon.co.jp>
 Date: Tue, 21 Jul 2020 15:15:30 +0900
 Subject: [PATCH] udp: Copy has_conns in reuseport_grow().
@@ -23,12 +23,13 @@ Reviewed-by: Benjamin Herrenschmidt <benh@amazon.com>
 Signed-off-by: Kuniyuki Iwashima <kuniyu@amazon.co.jp>
 Acked-by: Willem de Bruijn <willemb@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/core/sock_reuseport.c b/net/core/sock_reuseport.c
-index adcb3aea576d..bbdd3c7b6cb5 100644
+index 2f89777763ad..3f1fe0958ff6 100644
 --- a/net/core/sock_reuseport.c
 +++ b/net/core/sock_reuseport.c
-@@ -101,6 +101,7 @@ static struct sock_reuseport *reuseport_grow(struct sock_reuseport *reuse)
+@@ -112,6 +112,7 @@ static struct sock_reuseport *reuseport_grow(struct sock_reuseport *reuse)
  	more_reuse->prog = reuse->prog;
  	more_reuse->reuseport_id = reuse->reuseport_id;
  	more_reuse->bind_inany = reuse->bind_inany;

@@ -1,4 +1,4 @@
-From c1ed1754f271f6b7acb1bfdc8cfb62220fbed423 Mon Sep 17 00:00:00 2001
+From 87ae09c8231de2e6ce385a5d26a88629189a526a Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Thu, 11 Jun 2020 17:31:59 +0530
 Subject: [PATCH] powerpc/kvm/book3s64: Fix kernel crash with nested kvm &
@@ -45,12 +45,13 @@ Signed-off-by: Aneesh Kumar K.V <aneesh.kumar@linux.ibm.com>
 [mpe: Massage change log a bit to mention CONFIG_DEBUG_VIRTUAL]
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200611120159.680284-1-aneesh.kumar@linux.ibm.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kvm/book3s_64_mmu_radix.c b/arch/powerpc/kvm/book3s_64_mmu_radix.c
-index e738ea652192..6a73714759ba 100644
+index f98685226992..56dbc2f6e3d2 100644
 --- a/arch/powerpc/kvm/book3s_64_mmu_radix.c
 +++ b/arch/powerpc/kvm/book3s_64_mmu_radix.c
-@@ -40,7 +40,8 @@ unsigned long __kvmhv_copy_tofrom_guest_radix(int lpid, int pid,
+@@ -38,7 +38,8 @@ unsigned long __kvmhv_copy_tofrom_guest_radix(int lpid, int pid,
  	/* Can't access quadrants 1 or 2 in non-HV mode, call the HV to do it */
  	if (kvmhv_on_pseries())
  		return plpar_hcall_norets(H_COPY_TOFROM_GUEST, lpid, pid, eaddr,

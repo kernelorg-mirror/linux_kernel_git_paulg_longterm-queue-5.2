@@ -1,4 +1,4 @@
-From f2ca673d2cd5df9a76247b670e9ffd4d63682b3f Mon Sep 17 00:00:00 2001
+From a177ffa3402acd25518ed4a1c54cc2ee03255a50 Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Tue, 30 Jun 2020 11:04:40 +0100
 Subject: [PATCH] net: mvneta: fix use of state->speed
@@ -16,12 +16,13 @@ mvneta can operate at 2.5Gbps.
 Fixes: da58a931f248 ("net: mvneta: Add support for 2500Mbps SGMII")
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index c639e3a29302..7d5d9d34f4e4 100644
+index fad78571aaec..80381aa91109 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -3959,7 +3959,7 @@ static void mvneta_mac_config(struct phylink_config *config, unsigned int mode,
+@@ -3588,7 +3588,7 @@ static void mvneta_mac_config(struct net_device *ndev, unsigned int mode,
  	/* When at 2.5G, the link partner can send frames with shortened
  	 * preambles.
  	 */

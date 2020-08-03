@@ -1,4 +1,4 @@
-From 17a82716587e9d7c3b246a789add490b2b5dcab6 Mon Sep 17 00:00:00 2001
+From b28d259b77969bd1089dba8be7f87105cbed4cff Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Sun, 26 Jul 2020 11:49:39 +0200
 Subject: [PATCH] USB: iowarrior: fix up report size handling for some devices
@@ -19,9 +19,10 @@ Cc: stable <stable@kernel.org>
 Reported-by: Christoph Jung <jung@codemercs.com>
 Link: https://lore.kernel.org/r/20200726094939.1268978-1-gregkh@linuxfoundation.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/misc/iowarrior.c b/drivers/usb/misc/iowarrior.c
-index 4afd1ace3d32..70ec29681526 100644
+index a0b9f9cfbfc3..871cdb2897a9 100644
 --- a/drivers/usb/misc/iowarrior.c
 +++ b/drivers/usb/misc/iowarrior.c
 @@ -2,8 +2,9 @@
@@ -36,7 +37,7 @@ index 4afd1ace3d32..70ec29681526 100644
   *
   *  based on
  
-@@ -802,14 +803,28 @@ static int iowarrior_probe(struct usb_interface *interface,
+@@ -817,14 +818,28 @@ static int iowarrior_probe(struct usb_interface *interface,
  
  	/* we have to check the report_size often, so remember it in the endianness suitable for our machine */
  	dev->report_size = usb_endpoint_maxp(dev->int_in_endpoint);

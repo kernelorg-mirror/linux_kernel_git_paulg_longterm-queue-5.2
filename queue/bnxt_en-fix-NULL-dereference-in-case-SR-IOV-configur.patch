@@ -1,4 +1,4 @@
-From c8b1d7436045d3599bae56aef1682813ecccaad7 Mon Sep 17 00:00:00 2001
+From d70c217419edaf1cc513d3f660fc6c66ef29b0ff Mon Sep 17 00:00:00 2001
 From: Davide Caratti <dcaratti@redhat.com>
 Date: Fri, 10 Jul 2020 12:55:08 +0200
 Subject: [PATCH] bnxt_en: fix NULL dereference in case SR-IOV configuration
@@ -62,12 +62,13 @@ Signed-off-by: Davide Caratti <dcaratti@redhat.com>
 Reviewed-by: Michael Chan <michael.chan@broadcom.com>
 Acked-by: Jonathan Toppins <jtoppins@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_sriov.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_sriov.c
-index 3a9a51f7063a..392e32c7122a 100644
+index 2b90a2bb1a1d..c1dcbfdedded 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_sriov.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_sriov.c
-@@ -396,6 +396,7 @@ static void bnxt_free_vf_resources(struct bnxt *bp)
+@@ -419,6 +419,7 @@ static void bnxt_free_vf_resources(struct bnxt *bp)
  		}
  	}
  
@@ -75,7 +76,7 @@ index 3a9a51f7063a..392e32c7122a 100644
  	kfree(bp->pf.vf);
  	bp->pf.vf = NULL;
  }
-@@ -835,7 +836,6 @@ void bnxt_sriov_disable(struct bnxt *bp)
+@@ -812,7 +813,6 @@ void bnxt_sriov_disable(struct bnxt *bp)
  
  	bnxt_free_vf_resources(bp);
  

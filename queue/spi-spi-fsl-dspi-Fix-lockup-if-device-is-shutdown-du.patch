@@ -1,4 +1,4 @@
-From 3c525b69e8c1a9a6944e976603c7a1a713e728f9 Mon Sep 17 00:00:00 2001
+From ef77da8bfad0d08f80354483161ae90f2dd00e06 Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Mon, 22 Jun 2020 13:05:41 +0200
 Subject: [PATCH] spi: spi-fsl-dspi: Fix lockup if device is shutdown during
@@ -22,12 +22,13 @@ Reviewed-by: Vladimir Oltean <vladimir.oltean@nxp.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200622110543.5035-2-krzk@kernel.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index ec0fd0d366eb..ec7919d9c0d9 100644
+index a48c906c7c99..874d15555db5 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
-@@ -1452,20 +1452,7 @@ static int dspi_remove(struct platform_device *pdev)
+@@ -1169,20 +1169,7 @@ static int dspi_remove(struct platform_device *pdev)
  
  static void dspi_shutdown(struct platform_device *pdev)
  {

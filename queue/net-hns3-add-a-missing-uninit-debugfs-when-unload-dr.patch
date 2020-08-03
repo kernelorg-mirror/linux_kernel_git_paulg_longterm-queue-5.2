@@ -1,4 +1,4 @@
-From e22b5e728bbb179b912d3a3cd5c25894a89a26a2 Mon Sep 17 00:00:00 2001
+From 21e4a7e881e9dd4adf654ddf04fcddabe8ccefd6 Mon Sep 17 00:00:00 2001
 From: Huazhong Tan <tanhuazhong@huawei.com>
 Date: Mon, 6 Jul 2020 19:26:01 +0800
 Subject: [PATCH] net: hns3: add a missing uninit debugfs when unload driver
@@ -11,12 +11,13 @@ already cleared, the debugfs will not be uninitialized, so fix it.
 Fixes: b2292360bb2a ("net: hns3: Add debugfs framework registration")
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-index b14f2abc2425..c38f3bbe7d97 100644
+index 5a3900865503..6cf51b828c6e 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-@@ -4127,9 +4127,8 @@ static void hns3_client_uninit(struct hnae3_handle *handle, bool reset)
+@@ -3928,9 +3928,8 @@ static void hns3_client_uninit(struct hnae3_handle *handle, bool reset)
  
  	hns3_put_ring_config(priv);
  

@@ -1,4 +1,4 @@
-From 7684580d45bd3d84ed9b453a4cadf7a9a5605a3f Mon Sep 17 00:00:00 2001
+From 446615968c47f7f6848ac5fa6a2118daa2ed8a70 Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Mon, 22 Jun 2020 13:05:40 +0200
 Subject: [PATCH] spi: spi-fsl-dspi: Fix lockup if device is removed during SPI
@@ -20,12 +20,13 @@ Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200622110543.5035-1-krzk@kernel.org
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-fsl-dspi.c b/drivers/spi/spi-fsl-dspi.c
-index 58190c94561f..ec0fd0d366eb 100644
+index 2f37f04d917a..a48c906c7c99 100644
 --- a/drivers/spi/spi-fsl-dspi.c
 +++ b/drivers/spi/spi-fsl-dspi.c
-@@ -1434,9 +1434,18 @@ static int dspi_remove(struct platform_device *pdev)
+@@ -1151,9 +1151,18 @@ static int dspi_remove(struct platform_device *pdev)
  	struct fsl_dspi *dspi = spi_controller_get_devdata(ctlr);
  
  	/* Disconnect from the SPI framework */

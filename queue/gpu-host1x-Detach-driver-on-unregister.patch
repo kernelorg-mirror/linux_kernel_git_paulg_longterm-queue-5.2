@@ -1,4 +1,4 @@
-From d9a0a05bf8c76e6dc79230669a8b5d685b168c30 Mon Sep 17 00:00:00 2001
+From efa38019aaa4457e19a632c69f4b6df8721fc0cc Mon Sep 17 00:00:00 2001
 From: Thierry Reding <treding@nvidia.com>
 Date: Wed, 8 Apr 2020 19:38:02 +0200
 Subject: [PATCH] gpu: host1x: Detach driver on unregister
@@ -21,12 +21,13 @@ Reported-by: Sowjanya Komatineni <skomatineni@nvidia.com>
 Signed-off-by: Thierry Reding <treding@nvidia.com>
 Tested-by: Sowjanya Komatineni <skomatineni@nvidia.com>
 Signed-off-by: Thierry Reding <treding@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/host1x/bus.c b/drivers/gpu/host1x/bus.c
-index 6a995db51d6d..e201f62d62c0 100644
+index 6387302c1245..148af90cefc6 100644
 --- a/drivers/gpu/host1x/bus.c
 +++ b/drivers/gpu/host1x/bus.c
-@@ -686,8 +686,17 @@ EXPORT_SYMBOL(host1x_driver_register_full);
+@@ -656,8 +656,17 @@ EXPORT_SYMBOL(host1x_driver_register_full);
   */
  void host1x_driver_unregister(struct host1x_driver *driver)
  {

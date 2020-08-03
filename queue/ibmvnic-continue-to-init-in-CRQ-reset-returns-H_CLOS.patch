@@ -1,4 +1,4 @@
-From 8b40eb73509f5704a0e8cd25de0163876299f1a7 Mon Sep 17 00:00:00 2001
+From 5b1a8eb3905317168326eb2a137e52650d407876 Mon Sep 17 00:00:00 2001
 From: Dany Madden <drt@linux.ibm.com>
 Date: Thu, 18 Jun 2020 15:24:13 -0400
 Subject: [PATCH] ibmvnic: continue to init in CRQ reset returns H_CLOSED
@@ -11,12 +11,13 @@ establish a valid CRQ for traffic to flow after reset.
 
 Signed-off-by: Dany Madden <drt@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 2baf7b3ff4cb..0fd7eae25fe9 100644
+index 579575aaf2f8..e16ebdeb38da 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
-@@ -1971,13 +1971,18 @@ static int do_reset(struct ibmvnic_adapter *adapter,
+@@ -1878,13 +1878,18 @@ static int do_reset(struct ibmvnic_adapter *adapter,
  			release_sub_crqs(adapter, 1);
  		} else {
  			rc = ibmvnic_reset_crq(adapter);

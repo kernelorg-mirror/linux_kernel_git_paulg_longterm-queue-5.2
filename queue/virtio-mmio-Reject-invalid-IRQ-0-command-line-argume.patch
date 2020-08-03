@@ -1,4 +1,4 @@
-From 62ca18a0896f5590806e6aee7bce39f130a2d9d5 Mon Sep 17 00:00:00 2001
+From 3fa4110d99d0d8fa4ddfe10dd3d75bfcef271e4a Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Wed, 1 Jul 2020 15:53:15 -0500
 Subject: [PATCH] virtio-mmio: Reject invalid IRQ 0 command line argument
@@ -20,12 +20,13 @@ Fixes: a85a6c86c25be ("driver core: platform: Clarify that IRQ 0 is invalid")
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Acked-by: Jason Wang <jasowang@redhat.com>
 Acked-by: Michael S. Tsirkin <mst@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virtio/virtio_mmio.c b/drivers/virtio/virtio_mmio.c
-index 9d16aaffca9d..627ac0487494 100644
+index e09edb5c5e06..45a06d81ca75 100644
 --- a/drivers/virtio/virtio_mmio.c
 +++ b/drivers/virtio/virtio_mmio.c
-@@ -641,11 +641,11 @@ static int vm_cmdline_set(const char *device,
+@@ -652,11 +652,11 @@ static int vm_cmdline_set(const char *device,
  			&vm_cmdline_id, &consumed);
  
  	/*

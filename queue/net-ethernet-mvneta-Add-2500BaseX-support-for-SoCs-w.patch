@@ -1,4 +1,4 @@
-From 1a642ca7f38992b086101fe204a1ae3c90ed8016 Mon Sep 17 00:00:00 2001
+From 0c2ac9b64bc0822fe1ab53d23c19fd4a8c2fba85 Mon Sep 17 00:00:00 2001
 From: Sascha Hauer <s.hauer@pengutronix.de>
 Date: Tue, 16 Jun 2020 10:31:40 +0200
 Subject: [PATCH] net: ethernet: mvneta: Add 2500BaseX support for SoCs without
@@ -15,12 +15,13 @@ the MVNETA_SERDES_CFG register.
 
 Signed-off-by: Sascha Hauer <s.hauer@pengutronix.de>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/marvell/mvneta.c b/drivers/net/ethernet/marvell/mvneta.c
-index 987aaaabe4dc..af6000172848 100644
+index 6e43fb502e40..fad78571aaec 100644
 --- a/drivers/net/ethernet/marvell/mvneta.c
 +++ b/drivers/net/ethernet/marvell/mvneta.c
-@@ -110,6 +110,7 @@
+@@ -108,6 +108,7 @@
  #define MVNETA_SERDES_CFG			 0x24A0
  #define      MVNETA_SGMII_SERDES_PROTO		 0x0cc7
  #define      MVNETA_QSGMII_SERDES_PROTO		 0x0667
@@ -28,7 +29,7 @@ index 987aaaabe4dc..af6000172848 100644
  #define MVNETA_TYPE_PRIO                         0x24bc
  #define      MVNETA_FORCE_UNI                    BIT(21)
  #define MVNETA_TXQ_CMD_1                         0x24e4
-@@ -3564,6 +3565,11 @@ static int mvneta_config_interface(struct mvneta_port *pp,
+@@ -3198,6 +3199,11 @@ static int mvneta_config_interface(struct mvneta_port *pp,
  			mvreg_write(pp, MVNETA_SERDES_CFG,
  				    MVNETA_SGMII_SERDES_PROTO);
  			break;

@@ -1,4 +1,4 @@
-From 515a10a701d570e26dfbe6ee373f77c8bf11053f Mon Sep 17 00:00:00 2001
+From 07a03186d4fde39d5e2260ef53f383062e22f2ed Mon Sep 17 00:00:00 2001
 From: Nicolas Ferre <nicolas.ferre@microchip.com>
 Date: Fri, 10 Jul 2020 14:46:41 +0200
 Subject: [PATCH] net: macb: fix wakeup test in runtime suspend/resume routines
@@ -19,12 +19,13 @@ Cc: Harini Katakam <harini.katakam@xilinx.com>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Nicolas Ferre <nicolas.ferre@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index 52582e8ed90e..55e680f35022 100644
+index 57e802c7bfaa..624b3f8e8437 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -4654,7 +4654,7 @@ static int __maybe_unused macb_runtime_suspend(struct device *dev)
+@@ -4391,7 +4391,7 @@ static int __maybe_unused macb_runtime_suspend(struct device *dev)
  	struct net_device *netdev = dev_get_drvdata(dev);
  	struct macb *bp = netdev_priv(netdev);
  
@@ -33,7 +34,7 @@ index 52582e8ed90e..55e680f35022 100644
  		clk_disable_unprepare(bp->tx_clk);
  		clk_disable_unprepare(bp->hclk);
  		clk_disable_unprepare(bp->pclk);
-@@ -4670,7 +4670,7 @@ static int __maybe_unused macb_runtime_resume(struct device *dev)
+@@ -4407,7 +4407,7 @@ static int __maybe_unused macb_runtime_resume(struct device *dev)
  	struct net_device *netdev = dev_get_drvdata(dev);
  	struct macb *bp = netdev_priv(netdev);
  
