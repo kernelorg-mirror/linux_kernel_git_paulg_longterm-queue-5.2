@@ -1,4 +1,4 @@
-From 59893ddaa7f7bc62092ab44d6166d660c6499344 Mon Sep 17 00:00:00 2001
+From d0c2235014cad167a7983e800f14a73449638a2a Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sat, 11 Apr 2020 15:31:58 +0200
 Subject: [PATCH] driver core: Add missing '\n' in log messages
@@ -15,10 +15,10 @@ Link: https://lore.kernel.org/r/20200411133158.27390-1-christophe.jaillet@wanado
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index f83b0c9cd0b1..98c1d471a8eb 100644
+index 97c84d50185c..3a8a86b14a23 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -250,10 +250,10 @@ int driver_deferred_probe_check_state(struct device *dev)
+@@ -251,10 +251,10 @@ int driver_deferred_probe_check_state(struct device *dev)
  {
  	if (initcalls_done) {
  		if (!deferred_probe_timeout) {
@@ -31,16 +31,16 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  		return -ENODEV;
  	}
  	return -EPROBE_DEFER;
-@@ -268,7 +268,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
+@@ -269,7 +269,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
  	flush_work(&deferred_probe_work);
  
  	list_for_each_entry_safe(private, p, &deferred_probe_pending_list, deferred_probe)
 -		dev_info(private->device, "deferred probe pending");
 +		dev_info(private->device, "deferred probe pending\n");
+ 	wake_up(&probe_timeout_waitqueue);
  }
  static DECLARE_DELAYED_WORK(deferred_probe_timeout_work, deferred_probe_timeout_work_func);
- 
-@@ -328,7 +328,7 @@ bool device_is_bound(struct device *dev)
+@@ -330,7 +330,7 @@ bool device_is_bound(struct device *dev)
  static void driver_bound(struct device *dev)
  {
  	if (device_is_bound(dev)) {
@@ -49,7 +49,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  			__func__, kobject_name(&dev->kobj));
  		return;
  	}
-@@ -497,8 +497,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -499,8 +499,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  	}
  
  	if (driver_sysfs_add(dev)) {
@@ -60,7 +60,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  		goto probe_failed;
  	}
  
-@@ -577,9 +577,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
+@@ -579,9 +579,8 @@ static int really_probe(struct device *dev, struct device_driver *drv)
  		break;
  	default:
  		/* driver matched but the probe failed */
@@ -72,7 +72,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  	}
  	/*
  	 * Ignore errors returned by ->probe so that the next driver can try
-@@ -604,8 +603,8 @@ static int really_probe_debug(struct device *dev, struct device_driver *drv)
+@@ -606,8 +605,8 @@ static int really_probe_debug(struct device *dev, struct device_driver *drv)
  	ret = really_probe(dev, drv);
  	rettime = ktime_get();
  	delta = ktime_sub(rettime, calltime);
@@ -83,7 +83,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  	return ret;
  }
  
-@@ -689,8 +688,7 @@ static inline bool cmdline_requested_async_probing(const char *drv_name)
+@@ -694,8 +693,7 @@ static inline bool cmdline_requested_async_probing(const char *drv_name)
  static int __init save_async_options(char *buf)
  {
  	if (strlen(buf) >= ASYNC_DRV_NAMES_MAX_LEN)
@@ -93,7 +93,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  
  	strlcpy(async_probe_drv_names, buf, ASYNC_DRV_NAMES_MAX_LEN);
  	return 0;
-@@ -765,7 +763,7 @@ static int __device_attach_driver(struct device_driver *drv, void *_data)
+@@ -770,7 +768,7 @@ static int __device_attach_driver(struct device_driver *drv, void *_data)
  		dev_dbg(dev, "Device match requests probe deferral\n");
  		driver_deferred_probe_add(dev);
  	} else if (ret < 0) {
@@ -102,7 +102,7 @@ index f83b0c9cd0b1..98c1d471a8eb 100644
  		return ret;
  	} /* ret > 0 means positive match */
  
-@@ -998,7 +996,7 @@ static int __driver_attach(struct device *dev, void *data)
+@@ -1003,7 +1001,7 @@ static int __driver_attach(struct device *dev, void *data)
  		dev_dbg(dev, "Device match requests probe deferral\n");
  		driver_deferred_probe_add(dev);
  	} else if (ret < 0) {
