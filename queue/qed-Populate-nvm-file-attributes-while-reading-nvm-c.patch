@@ -20,12 +20,22 @@ Fixes: 1ac4329a1cff ("qed: Add configuration information to register dump and de
 Signed-off-by: Sudarsana Reddy Kalluru <skalluru@marvell.com>
 Signed-off-by: Igor Russkikh <irusskikh@marvell.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
-Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
+[PG: include p_hwfn definition from v5.4-rc1~131^2~104^2~1.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.co
 
 diff --git a/drivers/net/ethernet/qlogic/qed/qed_debug.c b/drivers/net/ethernet/qlogic/qed/qed_debug.c
-index ab8cacbdee3e..eb58fb4e3dd3 100644
+index eb58fb4e3dd3..01b6740af581 100644
 --- a/drivers/net/ethernet/qlogic/qed/qed_debug.c
 +++ b/drivers/net/ethernet/qlogic/qed/qed_debug.c
+@@ -7997,6 +7997,8 @@ static u32 qed_calc_regdump_header(enum debug_print_features feature,
+ int qed_dbg_all_data(struct qed_dev *cdev, void *buffer)
+ {
+ 	u8 cur_engine, omit_engine = 0, org_engine;
++	struct qed_hwfn *p_hwfn =
++		&cdev->hwfns[cdev->dbg_params.engine_for_debug];
+ 	u32 offset = 0, feature_size;
+ 	int rc;
+ 
 @@ -8115,6 +8115,10 @@ int qed_dbg_all_data(struct qed_dev *cdev, void *buffer)
  		DP_ERR(cdev, "qed_dbg_mcp_trace failed. rc = %d\n", rc);
  	}
