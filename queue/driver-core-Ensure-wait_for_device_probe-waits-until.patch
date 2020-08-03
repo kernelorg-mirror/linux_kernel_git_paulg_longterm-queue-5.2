@@ -1,4 +1,4 @@
-From 35a672363ab3e8dfe4ebcadb4dd0b2d06bb85ebe Mon Sep 17 00:00:00 2001
+From d2848b0d3751c4706a677c68a3c834fc7359ae76 Mon Sep 17 00:00:00 2001
 From: John Stultz <john.stultz@linaro.org>
 Date: Wed, 22 Apr 2020 20:32:45 +0000
 Subject: [PATCH] driver core: Ensure wait_for_device_probe() waits until the
@@ -71,18 +71,18 @@ Link: https://lore.kernel.org/r/20200422203245.83244-4-john.stultz@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index 9c88afa5c74a..94037be7f5d7 100644
+index f83b0c9cd0b1..97c84d50185c 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -226,6 +226,7 @@ DEFINE_SHOW_ATTRIBUTE(deferred_devs);
+@@ -225,6 +225,7 @@ static int deferred_devs_show(struct seq_file *s, void *data)
+ DEFINE_SHOW_ATTRIBUTE(deferred_devs);
  
- int driver_deferred_probe_timeout;
- EXPORT_SYMBOL_GPL(driver_deferred_probe_timeout);
+ static int deferred_probe_timeout = -1;
 +static DECLARE_WAIT_QUEUE_HEAD(probe_timeout_waitqueue);
- 
  static int __init deferred_probe_timeout_setup(char *str)
  {
-@@ -275,6 +276,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
+ 	int timeout;
+@@ -269,6 +270,7 @@ static void deferred_probe_timeout_work_func(struct work_struct *work)
  
  	list_for_each_entry_safe(private, p, &deferred_probe_pending_list, deferred_probe)
  		dev_info(private->device, "deferred probe pending");
@@ -90,7 +90,7 @@ index 9c88afa5c74a..94037be7f5d7 100644
  }
  static DECLARE_DELAYED_WORK(deferred_probe_timeout_work, deferred_probe_timeout_work_func);
  
-@@ -649,6 +651,9 @@ int driver_probe_done(void)
+@@ -630,6 +632,9 @@ int driver_probe_done(void)
   */
  void wait_for_device_probe(void)
  {
