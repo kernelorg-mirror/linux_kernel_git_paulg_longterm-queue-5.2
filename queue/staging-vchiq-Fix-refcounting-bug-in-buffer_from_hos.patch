@@ -1,4 +1,4 @@
-From 50b2677c4e276771a6383382929180b1589b835f Mon Sep 17 00:00:00 2001
+From 2a918b02fd497366d6ebd8710b7ff1e66d930a75 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 22 Jul 2020 16:06:51 +0300
 Subject: [PATCH] staging: vchiq: Fix refcounting bug in buffer_from_host()
@@ -14,18 +14,18 @@ Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Link: https://lore.kernel.org/r/20200722130651.GC220681@mwanda
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
-diff --git a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-index 744ceb50f7bb..e798d494f00f 100644
---- a/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-+++ b/drivers/staging/vc04_services/vchiq-mmal/mmal-vchiq.c
-@@ -441,6 +441,8 @@ buffer_from_host(struct vchiq_mmal_instance *instance,
- 	ret = vchiq_queue_kernel_message(instance->service_handle, &m,
- 					 sizeof(struct mmal_msg_header) +
- 					 sizeof(m.u.buffer_from_host));
+diff --git a/drivers/staging/vc04_services/bcm2835-camera/mmal-vchiq.c b/drivers/staging/vc04_services/bcm2835-camera/mmal-vchiq.c
+index 29761f6c3b55..27a7b67510a1 100644
+--- a/drivers/staging/vc04_services/bcm2835-camera/mmal-vchiq.c
++++ b/drivers/staging/vc04_services/bcm2835-camera/mmal-vchiq.c
+@@ -420,6 +420,8 @@ buffer_from_host(struct vchiq_mmal_instance *instance,
+ 					&m,
+ 					sizeof(struct mmal_msg_header) +
+ 					sizeof(m.u.buffer_from_host));
 +	if (ret)
 +		atomic_dec(&port->buffers_with_vpu);
  
- 	vchiq_release_service(instance->service_handle);
+ 	vchi_service_release(instance->handle);
  
 -- 
 2.27.0
