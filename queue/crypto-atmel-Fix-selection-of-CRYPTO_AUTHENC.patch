@@ -1,4 +1,4 @@
-From d158367682cd822aca811971e988be6a8d8f679f Mon Sep 17 00:00:00 2001
+From 4ed4fd8963f95dd50764c82eb7907e2b5a571cdc Mon Sep 17 00:00:00 2001
 From: Tudor Ambarus <tudor.ambarus@microchip.com>
 Date: Fri, 1 Nov 2019 16:40:37 +0000
 Subject: [PATCH] crypto: atmel - Fix selection of CRYPTO_AUTHENC
@@ -19,10 +19,10 @@ Signed-off-by: Tudor Ambarus <tudor.ambarus@microchip.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/drivers/crypto/Kconfig b/drivers/crypto/Kconfig
-index 8a1d04805428..c5cc04ddc4fb 100644
+index 1de2349f1be6..df178f8c4c2b 100644
 --- a/drivers/crypto/Kconfig
 +++ b/drivers/crypto/Kconfig
-@@ -494,7 +494,6 @@ endif # if CRYPTO_DEV_UX500
+@@ -471,7 +471,6 @@ endif # if CRYPTO_DEV_UX500
  config CRYPTO_DEV_ATMEL_AUTHENC
  	tristate "Support for Atmel IPSEC/SSL hw accelerator"
  	depends on ARCH_AT91 || COMPILE_TEST
@@ -30,12 +30,12 @@ index 8a1d04805428..c5cc04ddc4fb 100644
  	select CRYPTO_DEV_ATMEL_AES
  	select CRYPTO_DEV_ATMEL_SHA
  	help
-@@ -508,6 +507,7 @@ config CRYPTO_DEV_ATMEL_AES
+@@ -485,6 +484,7 @@ config CRYPTO_DEV_ATMEL_AES
  	depends on ARCH_AT91 || COMPILE_TEST
  	select CRYPTO_AES
  	select CRYPTO_AEAD
 +	select CRYPTO_AUTHENC
- 	select CRYPTO_SKCIPHER
+ 	select CRYPTO_BLKCIPHER
  	help
  	  Some Atmel processors have AES hw accelerator.
 -- 
