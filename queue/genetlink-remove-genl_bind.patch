@@ -1,4 +1,4 @@
-From 1e82a62fec613844da9e558f3493540a5b7a7b67 Mon Sep 17 00:00:00 2001
+From 55dea65413141a5064ba905687567f346aa06927 Mon Sep 17 00:00:00 2001
 From: Sean Tranchetti <stranche@codeaurora.org>
 Date: Tue, 30 Jun 2020 11:50:17 -0600
 Subject: [PATCH] genetlink: remove genl_bind
@@ -39,7 +39,7 @@ Signed-off-by: Sean Tranchetti <stranche@codeaurora.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 
 diff --git a/include/net/genetlink.h b/include/net/genetlink.h
-index ad71ed4f55ff..6e5f1e1aa822 100644
+index 9292f1c588b7..2d9e67a69cbe 100644
 --- a/include/net/genetlink.h
 +++ b/include/net/genetlink.h
 @@ -35,12 +35,6 @@ struct genl_info;
@@ -52,23 +52,23 @@ index ad71ed4f55ff..6e5f1e1aa822 100644
 - *	Note that unbind() will not be called symmetrically if the
 - *	generic netlink family is removed while there are still open
 - *	sockets.
+  * @attrbuf: buffer to store parsed attributes (private)
   * @mcgrps: multicast groups used by this family
   * @n_mcgrps: number of multicast groups
-  * @mcgrp_offset: starting number of multicast group IDs in this family
-@@ -63,8 +57,6 @@ struct genl_family {
+@@ -64,8 +58,6 @@ struct genl_family {
  	void			(*post_doit)(const struct genl_ops *ops,
  					     struct sk_buff *skb,
  					     struct genl_info *info);
 -	int			(*mcast_bind)(struct net *net, int group);
 -	void			(*mcast_unbind)(struct net *net, int group);
+ 	struct nlattr **	attrbuf;	/* private */
  	const struct genl_ops *	ops;
  	const struct genl_multicast_group *mcgrps;
- 	unsigned int		n_ops;
 diff --git a/net/netlink/genetlink.c b/net/netlink/genetlink.c
-index a914b9365a46..9395ee8a868d 100644
+index efccd1ac9a66..102b8d6b5612 100644
 --- a/net/netlink/genetlink.c
 +++ b/net/netlink/genetlink.c
-@@ -1144,60 +1144,11 @@ static struct genl_family genl_ctrl __ro_after_init = {
+@@ -989,60 +989,11 @@ static struct genl_family genl_ctrl __ro_after_init = {
  	.netnsok = true,
  };
  
