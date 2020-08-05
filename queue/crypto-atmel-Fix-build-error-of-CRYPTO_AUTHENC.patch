@@ -1,4 +1,4 @@
-From aee1f9f3c30e1e20e7f74729ced61eac7d74ca68 Mon Sep 17 00:00:00 2001
+From ba4d9ec2e5f7001f9e92f6d6eab060c6ce73deed Mon Sep 17 00:00:00 2001
 From: YueHaibing <yuehaibing@huawei.com>
 Date: Wed, 13 Nov 2019 17:55:50 +0800
 Subject: [PATCH] crypto: atmel - Fix build error of CRYPTO_AUTHENC
@@ -25,10 +25,10 @@ Reviewed-by: Tudor Ambarus <tudor.ambarus@microchip.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 diff --git a/drivers/crypto/Kconfig b/drivers/crypto/Kconfig
-index 581021fab462..43ed1b621718 100644
+index df178f8c4c2b..4bdd761a8ca9 100644
 --- a/drivers/crypto/Kconfig
 +++ b/drivers/crypto/Kconfig
-@@ -492,10 +492,9 @@ if CRYPTO_DEV_UX500
+@@ -469,10 +469,9 @@ if CRYPTO_DEV_UX500
  endif # if CRYPTO_DEV_UX500
  
  config CRYPTO_DEV_ATMEL_AUTHENC
@@ -41,12 +41,12 @@ index 581021fab462..43ed1b621718 100644
  	help
  	  Some Atmel processors can combine the AES and SHA hw accelerators
  	  to enhance support of IPSEC/SSL.
-@@ -507,8 +506,9 @@ config CRYPTO_DEV_ATMEL_AES
+@@ -484,8 +483,9 @@ config CRYPTO_DEV_ATMEL_AES
  	depends on ARCH_AT91 || COMPILE_TEST
  	select CRYPTO_AES
  	select CRYPTO_AEAD
 -	select CRYPTO_AUTHENC
- 	select CRYPTO_SKCIPHER
+ 	select CRYPTO_BLKCIPHER
 +	select CRYPTO_AUTHENC if CRYPTO_DEV_ATMEL_AUTHENC
 +	select CRYPTO_DEV_ATMEL_SHA if CRYPTO_DEV_ATMEL_AUTHENC
  	help
