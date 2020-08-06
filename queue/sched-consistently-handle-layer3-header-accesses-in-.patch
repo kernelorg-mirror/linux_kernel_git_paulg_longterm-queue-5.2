@@ -1,4 +1,4 @@
-From d7bf2ebebc2bd61ab95e2a8e33541ef282f303d4 Mon Sep 17 00:00:00 2001
+From 0d2ea7b05f80d1b35c164b0c2ec1d98febf9ff92 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Toke=20H=C3=B8iland-J=C3=B8rgensen?= <toke@redhat.com>
 Date: Fri, 3 Jul 2020 22:26:43 +0200
 Subject: [PATCH] sched: consistently handle layer3 header accesses in the
@@ -45,12 +45,13 @@ Reported-by: Ilya Ponetayev <i.ponetaev@ndmsystems.com>
 Fixes: d8b9605d2697 ("net: sched: fix skb->protocol use in case of accelerated vlan path")
 Signed-off-by: Toke Høiland-Jørgensen <toke@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+[PG: start with 4.19.134-stable version - we don't have v5.3-rc1~140^2~15^2~3]
 
 diff --git a/include/linux/if_vlan.h b/include/linux/if_vlan.h
-index b05e855f1ddd..427a5b8597c2 100644
+index 244278d5c222..00fa5d0b5e99 100644
 --- a/include/linux/if_vlan.h
 +++ b/include/linux/if_vlan.h
-@@ -308,6 +308,34 @@ static inline bool eth_type_vlan(__be16 ethertype)
+@@ -319,6 +319,34 @@ static inline bool eth_type_vlan(__be16 ethertype)
  	}
  }
  
@@ -156,10 +157,10 @@ index 0f0d1efe06dd..e1eaf1780288 100644
  	return INET_ECN_decapsulate(skb, ipv6_get_dsfield(oipv6h), inner);
  }
 diff --git a/include/net/pkt_sched.h b/include/net/pkt_sched.h
-index 9092e697059e..ac8c890a2657 100644
+index aa99c73c3fbd..2abecd015f6d 100644
 --- a/include/net/pkt_sched.h
 +++ b/include/net/pkt_sched.h
-@@ -136,17 +136,6 @@ static inline void qdisc_run(struct Qdisc *q)
+@@ -128,17 +128,6 @@ static inline void qdisc_run(struct Qdisc *q)
  	}
  }
  
@@ -178,31 +179,47 @@ index 9092e697059e..ac8c890a2657 100644
     routine of this device.
   */
 diff --git a/net/core/filter.c b/net/core/filter.c
-index 73395384afe2..82e1b5b06167 100644
+index f311dde6600a..633b048792b2 100644
 --- a/net/core/filter.c
 +++ b/net/core/filter.c
-@@ -5853,12 +5853,16 @@ BPF_CALL_1(bpf_skb_ecn_set_ce, struct sk_buff *, skb)
+@@ -2916,7 +2916,7 @@ static int bpf_skb_proto_6_to_4(struct sk_buff *skb)
+ 
+ static int bpf_skb_proto_xlat(struct sk_buff *skb, __be16 to_proto)
  {
- 	unsigned int iphdr_len;
+-	__be16 from_proto = skb->protocol;
++	__be16 from_proto = skb_protocol(skb, true);
  
--	if (skb->protocol == cpu_to_be16(ETH_P_IP))
+ 	if (from_proto == htons(ETH_P_IP) &&
+ 	      to_proto == htons(ETH_P_IPV6))
+@@ -2989,7 +2989,7 @@ static const struct bpf_func_proto bpf_skb_change_type_proto = {
+ 
+ static u32 bpf_skb_net_base_len(const struct sk_buff *skb)
+ {
+-	switch (skb->protocol) {
 +	switch (skb_protocol(skb, true)) {
-+	case cpu_to_be16(ETH_P_IP):
- 		iphdr_len = sizeof(struct iphdr);
--	else if (skb->protocol == cpu_to_be16(ETH_P_IPV6))
-+		break;
-+	case cpu_to_be16(ETH_P_IPV6):
- 		iphdr_len = sizeof(struct ipv6hdr);
--	else
-+		break;
-+	default:
- 		return 0;
-+	}
+ 	case htons(ETH_P_IP):
+ 		return sizeof(struct iphdr);
+ 	case htons(ETH_P_IPV6):
+@@ -3157,7 +3157,7 @@ BPF_CALL_4(bpf_skb_adjust_room, struct sk_buff *, skb, s32, len_diff,
+ 	u32 len_cur, len_diff_abs = abs(len_diff);
+ 	u32 len_min = bpf_skb_net_base_len(skb);
+ 	u32 len_max = __bpf_skb_max_len(skb);
+-	__be16 proto = skb->protocol;
++	__be16 proto = skb_protocol(skb, true);
+ 	bool shrink = len_diff < 0;
+ 	u32 off;
+ 	int ret;
+@@ -4922,7 +4922,7 @@ static int bpf_push_seg6_encap(struct sk_buff *skb, u32 type, void *hdr, u32 len
  
- 	if (skb_headlen(skb) < iphdr_len)
- 		return 0;
+ 	switch (type) {
+ 	case BPF_LWT_ENCAP_SEG6_INLINE:
+-		if (skb->protocol != htons(ETH_P_IPV6))
++		if (skb_protocol(skb, true) != htons(ETH_P_IPV6))
+ 			return -EBADMSG;
+ 
+ 		err = seg6_do_srh_inline(skb, srh);
 diff --git a/net/sched/act_connmark.c b/net/sched/act_connmark.c
-index 43a243081e7d..f901421b0634 100644
+index 2b43cacf82af..1a8f2f85ea1a 100644
 --- a/net/sched/act_connmark.c
 +++ b/net/sched/act_connmark.c
 @@ -43,17 +43,20 @@ static int tcf_connmark_act(struct sk_buff *skb, const struct tc_action *a,
@@ -230,7 +247,7 @@ index 43a243081e7d..f901421b0634 100644
  	}
  
 diff --git a/net/sched/act_csum.c b/net/sched/act_csum.c
-index cb8608f0a77a..c60674cf25c4 100644
+index d3cfad88dc3a..428b1ae00123 100644
 --- a/net/sched/act_csum.c
 +++ b/net/sched/act_csum.c
 @@ -587,7 +587,7 @@ static int tcf_csum_act(struct sk_buff *skb, const struct tc_action *a,
@@ -242,94 +259,8 @@ index cb8608f0a77a..c60674cf25c4 100644
  again:
  	switch (protocol) {
  	case cpu_to_be16(ETH_P_IP):
-diff --git a/net/sched/act_ct.c b/net/sched/act_ct.c
-index e9f3576cbf71..86ed02487467 100644
---- a/net/sched/act_ct.c
-+++ b/net/sched/act_ct.c
-@@ -624,7 +624,7 @@ static u8 tcf_ct_skb_nf_family(struct sk_buff *skb)
- {
- 	u8 family = NFPROTO_UNSPEC;
- 
--	switch (skb->protocol) {
-+	switch (skb_protocol(skb, true)) {
- 	case htons(ETH_P_IP):
- 		family = NFPROTO_IPV4;
- 		break;
-@@ -748,6 +748,7 @@ static int ct_nat_execute(struct sk_buff *skb, struct nf_conn *ct,
- 			  const struct nf_nat_range2 *range,
- 			  enum nf_nat_manip_type maniptype)
- {
-+	__be16 proto = skb_protocol(skb, true);
- 	int hooknum, err = NF_ACCEPT;
- 
- 	/* See HOOK2MANIP(). */
-@@ -759,14 +760,13 @@ static int ct_nat_execute(struct sk_buff *skb, struct nf_conn *ct,
- 	switch (ctinfo) {
- 	case IP_CT_RELATED:
- 	case IP_CT_RELATED_REPLY:
--		if (skb->protocol == htons(ETH_P_IP) &&
-+		if (proto == htons(ETH_P_IP) &&
- 		    ip_hdr(skb)->protocol == IPPROTO_ICMP) {
- 			if (!nf_nat_icmp_reply_translation(skb, ct, ctinfo,
- 							   hooknum))
- 				err = NF_DROP;
- 			goto out;
--		} else if (IS_ENABLED(CONFIG_IPV6) &&
--			   skb->protocol == htons(ETH_P_IPV6)) {
-+		} else if (IS_ENABLED(CONFIG_IPV6) && proto == htons(ETH_P_IPV6)) {
- 			__be16 frag_off;
- 			u8 nexthdr = ipv6_hdr(skb)->nexthdr;
- 			int hdrlen = ipv6_skip_exthdr(skb,
-@@ -1550,4 +1550,3 @@ MODULE_AUTHOR("Yossi Kuperman <yossiku@mellanox.com>");
- MODULE_AUTHOR("Marcelo Ricardo Leitner <marcelo.leitner@gmail.com>");
- MODULE_DESCRIPTION("Connection tracking action");
- MODULE_LICENSE("GPL v2");
--
-diff --git a/net/sched/act_ctinfo.c b/net/sched/act_ctinfo.c
-index 19649623493b..b5042f3ea079 100644
---- a/net/sched/act_ctinfo.c
-+++ b/net/sched/act_ctinfo.c
-@@ -96,19 +96,22 @@ static int tcf_ctinfo_act(struct sk_buff *skb, const struct tc_action *a,
- 	action = READ_ONCE(ca->tcf_action);
- 
- 	wlen = skb_network_offset(skb);
--	if (tc_skb_protocol(skb) == htons(ETH_P_IP)) {
-+	switch (skb_protocol(skb, true)) {
-+	case htons(ETH_P_IP):
- 		wlen += sizeof(struct iphdr);
- 		if (!pskb_may_pull(skb, wlen))
- 			goto out;
- 
- 		proto = NFPROTO_IPV4;
--	} else if (tc_skb_protocol(skb) == htons(ETH_P_IPV6)) {
-+		break;
-+	case htons(ETH_P_IPV6):
- 		wlen += sizeof(struct ipv6hdr);
- 		if (!pskb_may_pull(skb, wlen))
- 			goto out;
- 
- 		proto = NFPROTO_IPV6;
--	} else {
-+		break;
-+	default:
- 		goto out;
- 	}
- 
-diff --git a/net/sched/act_mpls.c b/net/sched/act_mpls.c
-index be3f215cd027..8118e2640979 100644
---- a/net/sched/act_mpls.c
-+++ b/net/sched/act_mpls.c
-@@ -82,7 +82,7 @@ static int tcf_mpls_act(struct sk_buff *skb, const struct tc_action *a,
- 			goto drop;
- 		break;
- 	case TCA_MPLS_ACT_PUSH:
--		new_lse = tcf_mpls_get_lse(NULL, p, !eth_p_mpls(skb->protocol));
-+		new_lse = tcf_mpls_get_lse(NULL, p, !eth_p_mpls(skb_protocol(skb, true)));
- 		if (skb_mpls_push(skb, new_lse, p->tcfm_proto, mac_len,
- 				  skb->dev && skb->dev->type == ARPHRD_ETHER))
- 			goto drop;
 diff --git a/net/sched/act_skbedit.c b/net/sched/act_skbedit.c
-index b125b2be4467..b2b3faa57294 100644
+index 6a8d3337c577..f98b2791ecec 100644
 --- a/net/sched/act_skbedit.c
 +++ b/net/sched/act_skbedit.c
 @@ -41,7 +41,7 @@ static int tcf_skbedit_act(struct sk_buff *skb, const struct tc_action *a,
@@ -342,10 +273,10 @@ index b125b2be4467..b2b3faa57294 100644
  			wlen += sizeof(struct iphdr);
  			if (!pskb_may_pull(skb, wlen))
 diff --git a/net/sched/cls_api.c b/net/sched/cls_api.c
-index faa78b7dd962..e62beec0d844 100644
+index d2b836771e96..2b94d6f02dbb 100644
 --- a/net/sched/cls_api.c
 +++ b/net/sched/cls_api.c
-@@ -1538,7 +1538,7 @@ static inline int __tcf_classify(struct sk_buff *skb,
+@@ -1727,7 +1727,7 @@ int tcf_classify(struct sk_buff *skb, const struct tcf_proto *tp,
  reclassify:
  #endif
  	for (; tp; tp = rcu_dereference_bh(tp->next)) {
@@ -395,18 +326,18 @@ index 80ae7b9fa90a..ab53a93b2f2b 100644
  		return ntohl(CTTUPLE(skb, dst.u3.ip));
  	case htons(ETH_P_IPV6):
 diff --git a/net/sched/cls_flower.c b/net/sched/cls_flower.c
-index b2da37286082..e30bd969fc48 100644
+index 295401c6f73e..5e112f9e6078 100644
 --- a/net/sched/cls_flower.c
 +++ b/net/sched/cls_flower.c
-@@ -313,7 +313,7 @@ static int fl_classify(struct sk_buff *skb, const struct tcf_proto *tp,
+@@ -289,7 +289,7 @@ static int fl_classify(struct sk_buff *skb, const struct tcf_proto *tp,
  		/* skb_flow_dissect() does not set n_proto in case an unknown
  		 * protocol, so do it rather here.
  		 */
 -		skb_key.basic.n_proto = skb->protocol;
 +		skb_key.basic.n_proto = skb_protocol(skb, false);
  		skb_flow_dissect_tunnel_info(skb, &mask->dissector, &skb_key);
- 		skb_flow_dissect_ct(skb, &mask->dissector, &skb_key,
- 				    fl_ct_info_to_flower_map,
+ 		skb_flow_dissect(skb, &mask->dissector, &skb_key, 0);
+ 
 diff --git a/net/sched/em_ipset.c b/net/sched/em_ipset.c
 index df00566d327d..c95cf86fb431 100644
 --- a/net/sched/em_ipset.c
@@ -420,21 +351,8 @@ index df00566d327d..c95cf86fb431 100644
  	case htons(ETH_P_IP):
  		state.pf = NFPROTO_IPV4;
  		if (!pskb_network_may_pull(skb, sizeof(struct iphdr)))
-diff --git a/net/sched/em_ipt.c b/net/sched/em_ipt.c
-index 18755d29fd15..3650117da47f 100644
---- a/net/sched/em_ipt.c
-+++ b/net/sched/em_ipt.c
-@@ -212,7 +212,7 @@ static int em_ipt_match(struct sk_buff *skb, struct tcf_ematch *em,
- 	struct nf_hook_state state;
- 	int ret;
- 
--	switch (tc_skb_protocol(skb)) {
-+	switch (skb_protocol(skb, true)) {
- 	case htons(ETH_P_IP):
- 		if (!pskb_network_may_pull(skb, sizeof(struct iphdr)))
- 			return 0;
 diff --git a/net/sched/em_meta.c b/net/sched/em_meta.c
-index d99966a55c84..46254968d390 100644
+index ff9c9b711a74..8de4968177bd 100644
 --- a/net/sched/em_meta.c
 +++ b/net/sched/em_meta.c
 @@ -195,7 +195,7 @@ META_COLLECTOR(int_priority)
@@ -447,19 +365,19 @@ index d99966a55c84..46254968d390 100644
  
  META_COLLECTOR(int_pkttype)
 diff --git a/net/sched/sch_cake.c b/net/sched/sch_cake.c
-index ca813697728e..ebaeec1e5c82 100644
+index 5d605bab9afc..896c0562cb42 100644
 --- a/net/sched/sch_cake.c
 +++ b/net/sched/sch_cake.c
-@@ -592,7 +592,7 @@ static bool cake_update_flowkeys(struct flow_keys *keys,
- 	bool rev = !skb->_nfct, upd = false;
- 	__be32 ip;
+@@ -592,7 +592,7 @@ static void cake_update_flowkeys(struct flow_keys *keys,
+ 	struct nf_conntrack_tuple tuple = {};
+ 	bool rev = !skb->_nfct;
  
 -	if (tc_skb_protocol(skb) != htons(ETH_P_IP))
 +	if (skb_protocol(skb, true) != htons(ETH_P_IP))
- 		return false;
+ 		return;
  
  	if (!nf_ct_get_tuple_skb(&tuple, skb))
-@@ -1557,7 +1557,7 @@ static u8 cake_handle_diffserv(struct sk_buff *skb, bool wash)
+@@ -1521,7 +1521,7 @@ static u8 cake_handle_diffserv(struct sk_buff *skb, bool wash)
  	u16 *buf, buf_;
  	u8 dscp;
  
