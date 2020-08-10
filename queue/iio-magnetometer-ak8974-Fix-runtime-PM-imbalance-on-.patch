@@ -1,4 +1,4 @@
-From 0187294d227dfc42889e1da8f8ce1e44fc25f147 Mon Sep 17 00:00:00 2001
+From 5616d11602a3d0c72bc1593e2521fa1b8e83e50a Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Tue, 26 May 2020 18:47:17 +0800
 Subject: [PATCH] iio: magnetometer: ak8974: Fix runtime PM imbalance on error
@@ -20,10 +20,10 @@ Cc: <Stable@vger.kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 
 diff --git a/drivers/iio/magnetometer/ak8974.c b/drivers/iio/magnetometer/ak8974.c
-index 810fdfd37c88..041c9007bfbe 100644
+index 4a9ba4171c57..87c15a63c1a4 100644
 --- a/drivers/iio/magnetometer/ak8974.c
 +++ b/drivers/iio/magnetometer/ak8974.c
-@@ -862,19 +862,21 @@ static int ak8974_probe(struct i2c_client *i2c,
+@@ -768,19 +768,21 @@ static int ak8974_probe(struct i2c_client *i2c,
  	ak8974->map = devm_regmap_init_i2c(i2c, &ak8974_regmap_config);
  	if (IS_ERR(ak8974->map)) {
  		dev_err(&i2c->dev, "failed to allocate register map\n");
@@ -47,7 +47,7 @@ index 810fdfd37c88..041c9007bfbe 100644
  	}
  
  	ret = ak8974_selftest(ak8974);
-@@ -884,14 +886,9 @@ static int ak8974_probe(struct i2c_client *i2c,
+@@ -790,14 +792,9 @@ static int ak8974_probe(struct i2c_client *i2c,
  	ret = ak8974_reset(ak8974);
  	if (ret) {
  		dev_err(&i2c->dev, "AK8974 reset failed\n");
@@ -61,9 +61,9 @@ index 810fdfd37c88..041c9007bfbe 100644
 -	pm_runtime_put(&i2c->dev);
 -
  	indio_dev->dev.parent = &i2c->dev;
- 	switch (ak8974->variant) {
- 	case AK8974_WHOAMI_VALUE_AMI306:
-@@ -957,6 +954,11 @@ static int ak8974_probe(struct i2c_client *i2c,
+ 	indio_dev->channels = ak8974_channels;
+ 	indio_dev->num_channels = ARRAY_SIZE(ak8974_channels);
+@@ -850,6 +847,11 @@ static int ak8974_probe(struct i2c_client *i2c,
  		goto cleanup_buffer;
  	}
  
@@ -75,7 +75,7 @@ index 810fdfd37c88..041c9007bfbe 100644
  	return 0;
  
  cleanup_buffer:
-@@ -965,7 +967,6 @@ static int ak8974_probe(struct i2c_client *i2c,
+@@ -858,7 +860,6 @@ static int ak8974_probe(struct i2c_client *i2c,
  	pm_runtime_put_noidle(&i2c->dev);
  	pm_runtime_disable(&i2c->dev);
  	ak8974_set_power(ak8974, AK8974_PWR_OFF);
