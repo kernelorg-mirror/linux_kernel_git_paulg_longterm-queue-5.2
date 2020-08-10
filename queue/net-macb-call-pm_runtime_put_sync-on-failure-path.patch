@@ -1,6 +1,6 @@
-From 0eaf228d574bd82a9aed73e3953bfb81721f4227 Mon Sep 17 00:00:00 2001
-From: Claudiu Beznea <claudiu.beznea@microchip.com>
-Date: Wed, 24 Jun 2020 13:08:17 +0300
+From 28abae668f5ff1788e735ead8e008afe02261706 Mon Sep 17 00:00:00 2001
+From: Sasha Levin <sashal@kernel.org>
+Date: Fri, 17 Jul 2020 11:05:03 -0400
 Subject: [PATCH] net: macb: call pm_runtime_put_sync on failure path
 
 commit 0eaf228d574bd82a9aed73e3953bfb81721f4227 upstream.
@@ -10,12 +10,14 @@ Call pm_runtime_put_sync() on failure path of at91ether_open.
 Fixes: e6a41c23df0d ("net: macb: ensure interface is not suspended on at91rm9200")
 Signed-off-by: Claudiu Beznea <claudiu.beznea@microchip.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+[PG: use v5.4.53-stable version instead of mainline.]
 
 diff --git a/drivers/net/ethernet/cadence/macb_main.c b/drivers/net/ethernet/cadence/macb_main.c
-index 257c4920cb88..5705359a3612 100644
+index 0ec4ea47f966..aef87ba68aec 100644
 --- a/drivers/net/ethernet/cadence/macb_main.c
 +++ b/drivers/net/ethernet/cadence/macb_main.c
-@@ -3837,7 +3837,7 @@ static int at91ether_open(struct net_device *dev)
+@@ -3697,7 +3697,7 @@ static int at91ether_open(struct net_device *dev)
  
  	ret = at91ether_start(dev);
  	if (ret)
@@ -24,13 +26,7 @@ index 257c4920cb88..5705359a3612 100644
  
  	/* Enable MAC interrupts */
  	macb_writel(lp, IER, MACB_BIT(RCOMP)	|
-@@ -3850,11 +3850,15 @@ static int at91ether_open(struct net_device *dev)
- 
- 	ret = macb_phylink_connect(lp);
- 	if (ret)
--		return ret;
-+		goto pm_exit;
- 
+@@ -3714,6 +3714,10 @@ static int at91ether_open(struct net_device *dev)
  	netif_start_queue(dev);
  
  	return 0;
