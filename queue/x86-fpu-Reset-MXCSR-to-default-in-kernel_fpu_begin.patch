@@ -1,4 +1,4 @@
-From 7ad816762f9bf89e940e618ea40c43138b479e10 Mon Sep 17 00:00:00 2001
+From 646abfba303b7b670823e0aa64025850498ba986 Mon Sep 17 00:00:00 2001
 From: Petteri Aimonen <jpa@git.mail.kapsi.fi>
 Date: Tue, 16 Jun 2020 11:12:57 +0200
 Subject: [PATCH] x86/fpu: Reset MXCSR to default in kernel_fpu_begin()
@@ -22,10 +22,10 @@ Link: https://bugzilla.kernel.org/show_bug.cgi?id=207979
 Link: https://lkml.kernel.org/r/20200624114646.28953-2-bp@alien8.de
 
 diff --git a/arch/x86/include/asm/fpu/internal.h b/arch/x86/include/asm/fpu/internal.h
-index 42159f45bf9c..845e7481ab77 100644
+index 44c48e34d799..00eac7f1529b 100644
 --- a/arch/x86/include/asm/fpu/internal.h
 +++ b/arch/x86/include/asm/fpu/internal.h
-@@ -623,6 +623,11 @@ static inline void switch_fpu_finish(struct fpu *new_fpu)
+@@ -619,6 +619,11 @@ static inline void switch_fpu_finish(struct fpu *new_fpu)
   * MXCSR and XCR definitions:
   */
  
@@ -38,11 +38,11 @@ index 42159f45bf9c..845e7481ab77 100644
  
  #define XCR_XFEATURE_ENABLED_MASK	0x00000000
 diff --git a/arch/x86/kernel/fpu/core.c b/arch/x86/kernel/fpu/core.c
-index 06c818967bb6..15247b96c6ea 100644
+index 649fbc3fcf9f..8ba0e53dec75 100644
 --- a/arch/x86/kernel/fpu/core.c
 +++ b/arch/x86/kernel/fpu/core.c
-@@ -101,6 +101,12 @@ void kernel_fpu_begin(void)
- 		copy_fpregs_to_fpstate(&current->thread.fpu);
+@@ -113,6 +113,12 @@ static void __kernel_fpu_begin(void)
+ 		}
  	}
  	__cpu_invalidate_fpregs_state();
 +
@@ -52,8 +52,8 @@ index 06c818967bb6..15247b96c6ea 100644
 +	if (boot_cpu_has(X86_FEATURE_FPU))
 +		asm volatile ("fninit");
  }
- EXPORT_SYMBOL_GPL(kernel_fpu_begin);
  
+ static void __kernel_fpu_end(void)
 -- 
 2.27.0
 
