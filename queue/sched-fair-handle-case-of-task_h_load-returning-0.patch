@@ -1,4 +1,4 @@
-From 01cfcde9c26d8555f0e6e9aea9d6049f87683998 Mon Sep 17 00:00:00 2001
+From 95cac26b0841139ba8837b8b8bab5f5dd8172ad2 Mon Sep 17 00:00:00 2001
 From: Vincent Guittot <vincent.guittot@linaro.org>
 Date: Fri, 10 Jul 2020 17:24:26 +0200
 Subject: [PATCH] sched/fair: handle case of task_h_load() returning 0
@@ -27,12 +27,14 @@ Reviewed-by: Dietmar Eggemann <dietmar.eggemann@arm.com>
 Tested-by: Dietmar Eggemann <dietmar.eggemann@arm.com>
 Cc: <stable@vger.kernel.org> # v4.4+
 Link: https://lkml.kernel.org/r/20200710152426.16981-1-vincent.guittot@linaro.org
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4.x-stable version instead of mainline.]
 
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 658aa7a2ae6f..04fa8dbcfa4d 100644
+index 4702f3afa5ac..57e56c8980eb 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -4039,7 +4039,11 @@ static inline void update_misfit_status(struct task_struct *p, struct rq *rq)
+@@ -3806,7 +3806,11 @@ static inline void update_misfit_status(struct task_struct *p, struct rq *rq)
  		return;
  	}
  
@@ -45,22 +47,23 @@ index 658aa7a2ae6f..04fa8dbcfa4d 100644
  }
  
  #else /* CONFIG_SMP */
-@@ -7638,7 +7642,14 @@ static int detach_tasks(struct lb_env *env)
+@@ -7658,7 +7662,15 @@ static int detach_tasks(struct lb_env *env)
+ 		if (!can_migrate_task(p, env))
+ 			goto next;
  
- 		switch (env->migration_type) {
- 		case migrate_load:
--			load = task_h_load(p);
-+			/*
-+			 * Depending of the number of CPUs and tasks and the
-+			 * cgroup hierarchy, task_h_load() can return a null
-+			 * value. Make sure that env->imbalance decreases
-+			 * otherwise detach_tasks() will stop only after
-+			 * detaching up to loop_max tasks.
-+			 */
-+			load = max_t(unsigned long, task_h_load(p), 1);
+-		load = task_h_load(p);
++		/*
++		 * Depending of the number of CPUs and tasks and the
++		 * cgroup hierarchy, task_h_load() can return a null
++		 * value. Make sure that env->imbalance decreases
++		 * otherwise detach_tasks() will stop only after
++		 * detaching up to loop_max tasks.
++		 */
++		load = max_t(unsigned long, task_h_load(p), 1);
++
  
- 			if (sched_feat(LB_MIN) &&
- 			    load < 16 && !env->sd->nr_balance_failed)
+ 		if (sched_feat(LB_MIN) && load < 16 && !env->sd->nr_balance_failed)
+ 			goto next;
 -- 
 2.27.0
 
