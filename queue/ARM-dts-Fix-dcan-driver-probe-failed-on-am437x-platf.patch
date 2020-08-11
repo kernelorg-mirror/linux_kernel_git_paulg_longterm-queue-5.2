@@ -1,4 +1,4 @@
-From 2a4117df9b436a0e4c79d211284ab2097bcd00dc Mon Sep 17 00:00:00 2001
+From ac9fabb0d5c8bb57318fc417a24a31811d6f0980 Mon Sep 17 00:00:00 2001
 From: dillon min <dillon.minfei@gmail.com>
 Date: Tue, 14 Jul 2020 14:35:07 +0800
 Subject: [PATCH] ARM: dts: Fix dcan driver probe failed on am437x platform
@@ -33,12 +33,12 @@ Signed-off-by: dillon min <dillon.minfei@gmail.com>
 Signed-off-by: Tony Lindgren <tony@atomide.com>
 
 diff --git a/arch/arm/boot/dts/am437x-l4.dtsi b/arch/arm/boot/dts/am437x-l4.dtsi
-index 0d0f9fe4a882..4129affde54e 100644
+index 04bee4ff9dcb..53017a1e5ab0 100644
 --- a/arch/arm/boot/dts/am437x-l4.dtsi
 +++ b/arch/arm/boot/dts/am437x-l4.dtsi
-@@ -1541,8 +1541,9 @@ target-module@cc000 {			/* 0x481cc000, ap 50 46.0 */
- 			reg = <0xcc020 0x4>;
+@@ -1578,8 +1578,9 @@
  			reg-names = "rev";
+ 			ti,hwmods = "d_can0";
  			/* Domains (P, C): per_pwrdm, l4ls_clkdm */
 -			clocks = <&l4ls_clkctrl AM4_L4LS_D_CAN0_CLKCTRL 0>;
 -			clock-names = "fck";
@@ -48,7 +48,7 @@ index 0d0f9fe4a882..4129affde54e 100644
  			#address-cells = <1>;
  			#size-cells = <1>;
  			ranges = <0x0 0xcc000 0x2000>;
-@@ -1550,6 +1551,8 @@ target-module@cc000 {			/* 0x481cc000, ap 50 46.0 */
+@@ -1587,6 +1588,8 @@
  			dcan0: can@0 {
  				compatible = "ti,am4372-d_can", "ti,am3352-d_can";
  				reg = <0x0 0x2000>;
@@ -57,9 +57,9 @@ index 0d0f9fe4a882..4129affde54e 100644
  				syscon-raminit = <&scm_conf 0x644 0>;
  				interrupts = <GIC_SPI 52 IRQ_TYPE_LEVEL_HIGH>;
  				status = "disabled";
-@@ -1561,8 +1564,9 @@ target-module@d0000 {			/* 0x481d0000, ap 52 3a.0 */
- 			reg = <0xd0020 0x4>;
+@@ -1599,8 +1602,9 @@
  			reg-names = "rev";
+ 			ti,hwmods = "d_can1";
  			/* Domains (P, C): per_pwrdm, l4ls_clkdm */
 -			clocks = <&l4ls_clkctrl AM4_L4LS_D_CAN1_CLKCTRL 0>;
 -			clock-names = "fck";
@@ -69,7 +69,7 @@ index 0d0f9fe4a882..4129affde54e 100644
  			#address-cells = <1>;
  			#size-cells = <1>;
  			ranges = <0x0 0xd0000 0x2000>;
-@@ -1570,6 +1574,8 @@ target-module@d0000 {			/* 0x481d0000, ap 52 3a.0 */
+@@ -1608,6 +1612,8 @@
  			dcan1: can@0 {
  				compatible = "ti,am4372-d_can", "ti,am3352-d_can";
  				reg = <0x0 0x2000>;
