@@ -1,4 +1,4 @@
-From ac2081cdc4d99c57f219c1a6171526e0fa0a6fff Mon Sep 17 00:00:00 2001
+From 66fd5842af98ef7c0607cd939fcc6ceb80c2db5f Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 2 Jul 2020 21:16:20 +0100
 Subject: [PATCH] arm64: ptrace: Consistently use pseudo-singlestep exceptions
@@ -32,11 +32,11 @@ Reported-by: Keno Fischer <keno@juliacomputing.com>
 Signed-off-by: Will Deacon <will@kernel.org>
 
 diff --git a/arch/arm64/include/asm/thread_info.h b/arch/arm64/include/asm/thread_info.h
-index 6ea8b6a26ae9..5e784e16ee89 100644
+index 2372e97db29c..90441da764ab 100644
 --- a/arch/arm64/include/asm/thread_info.h
 +++ b/arch/arm64/include/asm/thread_info.h
-@@ -93,6 +93,7 @@ void arch_release_task_struct(struct task_struct *tsk);
- #define _TIF_SYSCALL_EMU	(1 << TIF_SYSCALL_EMU)
+@@ -100,6 +100,7 @@ void arch_release_task_struct(struct task_struct *tsk);
+ #define _TIF_SECCOMP		(1 << TIF_SECCOMP)
  #define _TIF_UPROBE		(1 << TIF_UPROBE)
  #define _TIF_FSCHECK		(1 << TIF_FSCHECK)
 +#define _TIF_SINGLESTEP		(1 << TIF_SINGLESTEP)
@@ -44,10 +44,10 @@ index 6ea8b6a26ae9..5e784e16ee89 100644
  #define _TIF_SVE		(1 << TIF_SVE)
  
 diff --git a/arch/arm64/kernel/ptrace.c b/arch/arm64/kernel/ptrace.c
-index 68b7f34a08f5..057d4aa1af4d 100644
+index 88d260d63002..49bc065cf3f0 100644
 --- a/arch/arm64/kernel/ptrace.c
 +++ b/arch/arm64/kernel/ptrace.c
-@@ -1818,12 +1818,23 @@ static void tracehook_report_syscall(struct pt_regs *regs,
+@@ -1819,12 +1819,23 @@ static void tracehook_report_syscall(struct pt_regs *regs,
  	saved_reg = regs->regs[regno];
  	regs->regs[regno] = dir;
  
@@ -75,7 +75,7 @@ index 68b7f34a08f5..057d4aa1af4d 100644
  }
  
  int syscall_trace_enter(struct pt_regs *regs)
-@@ -1851,12 +1862,14 @@ int syscall_trace_enter(struct pt_regs *regs)
+@@ -1847,12 +1858,14 @@ int syscall_trace_enter(struct pt_regs *regs)
  
  void syscall_trace_exit(struct pt_regs *regs)
  {
@@ -93,10 +93,10 @@ index 68b7f34a08f5..057d4aa1af4d 100644
  
  	rseq_syscall(regs);
 diff --git a/arch/arm64/kernel/signal.c b/arch/arm64/kernel/signal.c
-index 801d56cdf701..3b4f31f35e45 100644
+index dd2cdc0d5be2..ddb757b2c3e5 100644
 --- a/arch/arm64/kernel/signal.c
 +++ b/arch/arm64/kernel/signal.c
-@@ -800,7 +800,6 @@ static void setup_restart_syscall(struct pt_regs *regs)
+@@ -782,7 +782,6 @@ static void setup_restart_syscall(struct pt_regs *regs)
   */
  static void handle_signal(struct ksignal *ksig, struct pt_regs *regs)
  {
@@ -104,7 +104,7 @@ index 801d56cdf701..3b4f31f35e45 100644
  	sigset_t *oldset = sigmask_to_save();
  	int usig = ksig->sig;
  	int ret;
-@@ -824,14 +823,8 @@ static void handle_signal(struct ksignal *ksig, struct pt_regs *regs)
+@@ -806,14 +805,8 @@ static void handle_signal(struct ksignal *ksig, struct pt_regs *regs)
  	 */
  	ret |= !valid_user_regs(&regs->user_regs, current);
  
@@ -122,10 +122,10 @@ index 801d56cdf701..3b4f31f35e45 100644
  
  /*
 diff --git a/arch/arm64/kernel/syscall.c b/arch/arm64/kernel/syscall.c
-index 5f5b868292f5..7c14466a12af 100644
+index 871c739f060a..b7b0d7f9ea05 100644
 --- a/arch/arm64/kernel/syscall.c
 +++ b/arch/arm64/kernel/syscall.c
-@@ -139,7 +139,7 @@ static void el0_svc_common(struct pt_regs *regs, int scno, int sc_nr,
+@@ -121,7 +121,7 @@ static void el0_svc_common(struct pt_regs *regs, int scno, int sc_nr,
  	if (!has_syscall_work(flags) && !IS_ENABLED(CONFIG_DEBUG_RSEQ)) {
  		local_daif_mask();
  		flags = current_thread_info()->flags;
