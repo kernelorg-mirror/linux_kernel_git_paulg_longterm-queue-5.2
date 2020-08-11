@@ -1,4 +1,4 @@
-From 81a33c1ee941c3bb9ffc6bac8f676be13351344e Mon Sep 17 00:00:00 2001
+From 2c09decdd51c9c415e107538bf9e66359ddce229 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Thu, 18 Jun 2020 18:43:53 +0300
 Subject: [PATCH] ovl: fix unneeded call to ovl_change_flags()
@@ -14,10 +14,10 @@ Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
 
 diff --git a/fs/overlayfs/file.c b/fs/overlayfs/file.c
-index 01820e654a21..0d940e29d62b 100644
+index 15e4fa288475..7a08a576f7b2 100644
 --- a/fs/overlayfs/file.c
 +++ b/fs/overlayfs/file.c
-@@ -33,13 +33,16 @@ static char ovl_whatisit(struct inode *inode, struct inode *realinode)
+@@ -21,13 +21,16 @@ static char ovl_whatisit(struct inode *inode, struct inode *realinode)
  		return 'm';
  }
  
@@ -32,10 +32,10 @@ index 01820e654a21..0d940e29d62b 100644
  	const struct cred *old_cred;
 -	int flags = file->f_flags | O_NOATIME | FMODE_NONOTIFY;
 +	int flags = file->f_flags | OVL_OPEN_FLAGS;
- 	int acc_mode = ACC_MODE(flags);
- 	int err;
  
-@@ -72,8 +75,7 @@ static int ovl_change_flags(struct file *file, unsigned int flags)
+ 	old_cred = ovl_override_creds(inode->i_sb);
+ 	realfile = open_with_fake_path(&file->f_path, flags, realinode,
+@@ -48,8 +51,7 @@ static int ovl_change_flags(struct file *file, unsigned int flags)
  	struct inode *inode = file_inode(file);
  	int err;
  
@@ -45,7 +45,7 @@ index 01820e654a21..0d940e29d62b 100644
  
  	/* If some flag changed that cannot be changed then something's amiss */
  	if (WARN_ON((file->f_flags ^ flags) & ~OVL_SETFL_MASK))
-@@ -126,7 +128,7 @@ static int ovl_real_fdget_meta(const struct file *file, struct fd *real,
+@@ -102,7 +104,7 @@ static int ovl_real_fdget_meta(const struct file *file, struct fd *real,
  	}
  
  	/* Did the flags change since open? */
