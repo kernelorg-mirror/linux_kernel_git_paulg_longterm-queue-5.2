@@ -1,4 +1,4 @@
-From aa660df58531974f71075fb2b4d8871f2e9ddf1a Mon Sep 17 00:00:00 2001
+From f82ad31ff51ecd2870e5021dafb319fab2002c51 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 1 Jul 2020 11:43:04 -0700
 Subject: [PATCH] tcp: md5: refine tcp_md5_do_add()/tcp_md5_hash_key() barriers
@@ -28,12 +28,14 @@ Cc: Marco Elver <elver@google.com>
 Reviewed-by: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Acked-by: Herbert Xu <herbert@gondor.apana.org.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+[PG: use v5.4.x-stable version w/o data_race as per above info.]
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 18282f5ff66e..1848cdec0208 100644
+index 524ba445e887..86ae03c1c54b 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3809,14 +3809,14 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
+@@ -3806,13 +3806,13 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
  
  int tcp_md5_hash_key(struct tcp_md5sig_pool *hp, const struct tcp_md5sig_key *key)
  {
@@ -45,30 +47,24 @@ index 18282f5ff66e..1848cdec0208 100644
 -
  	sg_init_one(&sg, key->key, keylen);
  	ahash_request_set_crypt(hp->md5_req, &sg, NULL, keylen);
--	return crypto_ahash_update(hp->md5_req);
 +
-+	/* We use data_race() because tcp_md5_do_add() might change key->key under us */
-+	return data_race(crypto_ahash_update(hp->md5_req));
++	/* tcp_md5_do_add() might change key->key under us */
+ 	return crypto_ahash_update(hp->md5_req);
  }
  EXPORT_SYMBOL(tcp_md5_hash_key);
- 
 diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
-index 4e1252674a1f..ff875fe9ed2c 100644
+index 4e1252674a1f..ef4aa931d044 100644
 --- a/net/ipv4/tcp_ipv4.c
 +++ b/net/ipv4/tcp_ipv4.c
-@@ -1067,12 +1067,21 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
+@@ -1067,12 +1067,18 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
  
  	key = tcp_md5_do_lookup_exact(sk, addr, family, prefixlen);
  	if (key) {
 -		/* Pre-existing entry - just update that one. */
--		memcpy(key->key, newkey, newkeylen);
 +		/* Pre-existing entry - just update that one.
 +		 * Note that the key might be used concurrently.
-+		 * data_race() is telling kcsan that we do not care of
-+		 * key mismatches, since changing MD5 key on live flows
-+		 * can lead to packet drops.
 +		 */
-+		data_race(memcpy(key->key, newkey, newkeylen));
+ 		memcpy(key->key, newkey, newkeylen);
  
 -		smp_wmb(); /* pairs with smp_rmb() in tcp_md5_hash_key() */
 +		/* Pairs with READ_ONCE() in tcp_md5_hash_key().
@@ -82,7 +78,7 @@ index 4e1252674a1f..ff875fe9ed2c 100644
  		return 0;
  	}
  
-@@ -1088,7 +1097,7 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
+@@ -1088,7 +1094,7 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
  		rcu_assign_pointer(tp->md5sig_info, md5sig);
  	}
  
