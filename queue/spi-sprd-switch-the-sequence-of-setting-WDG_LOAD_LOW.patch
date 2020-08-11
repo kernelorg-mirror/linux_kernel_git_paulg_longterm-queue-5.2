@@ -1,4 +1,4 @@
-From 8bdd79dae1ff5397351b95e249abcae126572617 Mon Sep 17 00:00:00 2001
+From 70884402dc584e71e1103edf16a43527420a2d42 Mon Sep 17 00:00:00 2001
 From: Lingling Xu <ling_ling.xu@unisoc.com>
 Date: Tue, 2 Jun 2020 16:24:15 +0800
 Subject: [PATCH] spi: sprd: switch the sequence of setting WDG_LOAD_LOW and
@@ -16,11 +16,11 @@ Link: https://lore.kernel.org/r/20200602082415.5848-1-zhang.lyra@gmail.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
 
 diff --git a/drivers/spi/spi-sprd-adi.c b/drivers/spi/spi-sprd-adi.c
-index 88e6543648cb..bd23c4689b46 100644
+index f1fc2bde6ef3..e41976010dc4 100644
 --- a/drivers/spi/spi-sprd-adi.c
 +++ b/drivers/spi/spi-sprd-adi.c
-@@ -389,9 +389,9 @@ static int sprd_adi_restart_handler(struct notifier_block *this,
- 	sprd_adi_write(sadi, sadi->slave_pbase + REG_WDG_CTRL, val);
+@@ -358,9 +358,9 @@ static int sprd_adi_restart_handler(struct notifier_block *this,
+ 	sprd_adi_write(sadi, sadi->slave_pbase + REG_WDG_LOCK, WDG_UNLOCK_KEY);
  
  	/* Load the watchdog timeout value, 50ms is always enough. */
 +	sprd_adi_write(sadi, sadi->slave_pbase + REG_WDG_LOAD_HIGH, 0);
