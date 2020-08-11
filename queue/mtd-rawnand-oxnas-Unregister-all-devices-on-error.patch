@@ -1,4 +1,4 @@
-From b60391eb17b2956ff2fc4c348e5a464da21ff9cb Mon Sep 17 00:00:00 2001
+From c036040702dc6fe1e3b6f2f29221bc44d510ff94 Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Tue, 19 May 2020 15:00:10 +0200
 Subject: [PATCH] mtd: rawnand: oxnas: Unregister all devices on error
@@ -16,7 +16,7 @@ Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200519130035.1883-38-miquel.raynal@bootlin.com
 
 diff --git a/drivers/mtd/nand/raw/oxnas_nand.c b/drivers/mtd/nand/raw/oxnas_nand.c
-index 4fadfa118582..25862d62f994 100644
+index bead5ac70160..6ae71e2a0ed5 100644
 --- a/drivers/mtd/nand/raw/oxnas_nand.c
 +++ b/drivers/mtd/nand/raw/oxnas_nand.c
 @@ -82,6 +82,7 @@ static int oxnas_nand_probe(struct platform_device *pdev)
@@ -28,7 +28,7 @@ index 4fadfa118582..25862d62f994 100644
  	/* Allocate memory for the device structure (and zero it) */
  	oxnas = devm_kzalloc(&pdev->dev, sizeof(*oxnas),
 @@ -161,6 +162,13 @@ static int oxnas_nand_probe(struct platform_device *pdev)
- 	nand_cleanup(chip);
+ 
  err_release_child:
  	of_node_put(nand_np);
 +
