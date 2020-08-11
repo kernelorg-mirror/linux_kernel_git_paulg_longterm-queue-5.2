@@ -1,4 +1,4 @@
-From f5ac95f9ca2f439179a5baf48e1c0f22f83d936e Mon Sep 17 00:00:00 2001
+From 813ed6ed6759b35d3997017b3e9ef22f52439779 Mon Sep 17 00:00:00 2001
 From: Maulik Shah <mkshah@codeaurora.org>
 Date: Sun, 12 Apr 2020 20:20:01 +0530
 Subject: [PATCH] soc: qcom: rpmh: Invalidate SLEEP and WAKE TCSes before
@@ -24,7 +24,7 @@ Link: https://lore.kernel.org/r/1586703004-13674-4-git-send-email-mkshah@codeaur
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
 
 diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
-index 03630aeb4fef..a75f3df97742 100644
+index 4bf26a296523..ae2d1590a611 100644
 --- a/drivers/soc/qcom/rpmh.c
 +++ b/drivers/soc/qcom/rpmh.c
 @@ -317,19 +317,6 @@ static int flush_batch(struct rpmh_ctrlr *ctrlr)
@@ -47,7 +47,7 @@ index 03630aeb4fef..a75f3df97742 100644
  /**
   * rpmh_write_batch: Write multiple sets of RPMH commands and wait for the
   * batch to finish.
-@@ -467,6 +454,13 @@ int rpmh_flush(struct rpmh_ctrlr *ctrlr)
+@@ -469,6 +456,13 @@ int rpmh_flush(const struct device *dev)
  		return 0;
  	}
  
@@ -61,8 +61,8 @@ index 03630aeb4fef..a75f3df97742 100644
  	/* First flush the cached batch requests */
  	ret = flush_batch(ctrlr);
  	if (ret)
-@@ -498,24 +492,25 @@ int rpmh_flush(struct rpmh_ctrlr *ctrlr)
- }
+@@ -500,24 +494,25 @@ int rpmh_flush(const struct device *dev)
+ EXPORT_SYMBOL(rpmh_flush);
  
  /**
 - * rpmh_invalidate: Invalidate all sleep and active sets
