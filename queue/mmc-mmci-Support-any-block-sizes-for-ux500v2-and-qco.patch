@@ -1,4 +1,4 @@
-From 2253ed4b36dc876d1598c4dab5587e537ec68c34 Mon Sep 17 00:00:00 2001
+From 22f107c4f6c31967f77cb4551e18038ef9c19658 Mon Sep 17 00:00:00 2001
 From: Linus Walleij <linus.walleij@linaro.org>
 Date: Tue, 17 Dec 2019 15:39:52 +0100
 Subject: [PATCH] mmc: mmci: Support any block sizes for ux500v2 and qcom
@@ -66,10 +66,10 @@ Tested-by: Stephan Gerhold <stephan@gerhold.net>
 Link: https://lore.kernel.org/r/20191217143952.2885-1-linus.walleij@linaro.org
 
 diff --git a/drivers/mmc/host/mmci.c b/drivers/mmc/host/mmci.c
-index b2b6dafa3bc3..7b13d66cbb21 100644
+index b8554bf38f72..da59512e9411 100644
 --- a/drivers/mmc/host/mmci.c
 +++ b/drivers/mmc/host/mmci.c
-@@ -169,6 +169,8 @@ static struct variant_data variant_ux500 = {
+@@ -168,6 +168,8 @@ static struct variant_data variant_ux500 = {
  	.cmdreg_srsp		= MCI_CPSM_RESPONSE,
  	.datalength_bits	= 24,
  	.datactrl_blocksz	= 11,
@@ -78,7 +78,7 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  	.datactrl_mask_sdio	= MCI_DPSM_ST_SDIOEN,
  	.st_sdio		= true,
  	.st_clkdiv		= true,
-@@ -202,6 +204,8 @@ static struct variant_data variant_ux500v2 = {
+@@ -201,6 +203,8 @@ static struct variant_data variant_ux500v2 = {
  	.datactrl_mask_ddrmode	= MCI_DPSM_ST_DDRMODE,
  	.datalength_bits	= 24,
  	.datactrl_blocksz	= 11,
@@ -87,15 +87,15 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  	.datactrl_mask_sdio	= MCI_DPSM_ST_SDIOEN,
  	.st_sdio		= true,
  	.st_clkdiv		= true,
-@@ -261,6 +265,7 @@ static struct variant_data variant_stm32_sdmmc = {
+@@ -260,6 +264,7 @@ static struct variant_data variant_stm32_sdmmc = {
  	.datacnt_useless	= true,
  	.datalength_bits	= 25,
  	.datactrl_blocksz	= 14,
 +	.datactrl_any_blocksz	= true,
  	.stm32_idmabsize_mask	= GENMASK(12, 5),
- 	.busy_timeout		= true,
- 	.busy_detect		= true,
-@@ -284,6 +289,7 @@ static struct variant_data variant_qcom = {
+ 	.init			= sdmmc_variant_init,
+ };
+@@ -279,6 +284,7 @@ static struct variant_data variant_qcom = {
  	.data_cmd_enable	= MCI_CPSM_QCOM_DATCMD,
  	.datalength_bits	= 24,
  	.datactrl_blocksz	= 11,
@@ -103,7 +103,7 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  	.pwrreg_powerup		= MCI_PWR_UP,
  	.f_max			= 208000000,
  	.explicit_mclk_control	= true,
-@@ -452,10 +458,11 @@ static void mmci_dma_setup(struct mmci_host *host)
+@@ -447,10 +453,11 @@ void mmci_dma_setup(struct mmci_host *host)
  static int mmci_validate_data(struct mmci_host *host,
  			      struct mmc_data *data)
  {
@@ -117,7 +117,7 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  		dev_err(mmc_dev(host->mmc),
  			"unsupported block size (%d bytes)\n", data->blksz);
  		return -EINVAL;
-@@ -520,7 +527,9 @@ static int mmci_dma_start(struct mmci_host *host, unsigned int datactrl)
+@@ -515,7 +522,9 @@ int mmci_dma_start(struct mmci_host *host, unsigned int datactrl)
  		 "Submit MMCI DMA job, sglen %d blksz %04x blks %04x flags %08x\n",
  		 data->sg_len, data->blksz, data->blocks, data->flags);
  
@@ -128,7 +128,7 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  
  	/* Trigger the DMA transfer */
  	mmci_write_datactrlreg(host, datactrl);
-@@ -888,6 +897,18 @@ static int _mmci_dmae_prep_data(struct mmci_host *host, struct mmc_data *data,
+@@ -822,6 +831,18 @@ static int _mmci_dmae_prep_data(struct mmci_host *host, struct mmc_data *data,
  	if (data->blksz * data->blocks <= variant->fifosize)
  		return -EINVAL;
  
@@ -147,7 +147,7 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  	device = chan->device;
  	nr_sg = dma_map_sg(device->dev, data->sg, data->sg_len,
  			   mmc_get_dma_dir(data));
-@@ -938,9 +959,14 @@ int mmci_dmae_prep_data(struct mmci_host *host,
+@@ -872,9 +893,14 @@ int mmci_dmae_prep_data(struct mmci_host *host,
  int mmci_dmae_start(struct mmci_host *host, unsigned int *datactrl)
  {
  	struct mmci_dmae_priv *dmae = host->dma_priv;
@@ -164,10 +164,10 @@ index b2b6dafa3bc3..7b13d66cbb21 100644
  
  	*datactrl |= MCI_DPSM_DMAENABLE;
 diff --git a/drivers/mmc/host/mmci.h b/drivers/mmc/host/mmci.h
-index be6cd1df2bf3..ea6a0b5779d4 100644
+index 833236ecb31e..89ab73343cf3 100644
 --- a/drivers/mmc/host/mmci.h
 +++ b/drivers/mmc/host/mmci.h
-@@ -279,7 +279,11 @@ struct mmci_host;
+@@ -278,7 +278,11 @@ struct mmci_host;
   * @stm32_clkdiv: true if using a STM32-specific clock divider algorithm
   * @datactrl_mask_ddrmode: ddr mode mask in datactrl register.
   * @datactrl_mask_sdio: SDIO enable mask in datactrl register
@@ -180,7 +180,7 @@ index be6cd1df2bf3..ea6a0b5779d4 100644
   * @datactrl_first: true if data must be setup before send command
   * @datacnt_useless: true if you could not use datacnt register to read
   *		     remaining data
-@@ -326,6 +330,8 @@ struct variant_data {
+@@ -323,6 +327,8 @@ struct variant_data {
  	unsigned int		datactrl_mask_ddrmode;
  	unsigned int		datactrl_mask_sdio;
  	unsigned int		datactrl_blocksz;
