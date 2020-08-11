@@ -1,4 +1,4 @@
-From 192b6a780598976feb7321ff007754f8511a4129 Mon Sep 17 00:00:00 2001
+From ec99cd9826aecaa476e2272745989f8f32ef3349 Mon Sep 17 00:00:00 2001
 From: "Aneesh Kumar K.V" <aneesh.kumar@linux.ibm.com>
 Date: Sun, 12 Jul 2020 18:50:47 +0530
 Subject: [PATCH] powerpc/book3s64/pkeys: Fix pkey_access_permitted() for
@@ -126,11 +126,11 @@ Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200712132047.1038594-1-aneesh.kumar@linux.ibm.com
 
 diff --git a/arch/powerpc/mm/book3s64/pkeys.c b/arch/powerpc/mm/book3s64/pkeys.c
-index ca5fcb4bff32..d174106bab67 100644
+index ae7fca40e5b3..66f307e873dc 100644
 --- a/arch/powerpc/mm/book3s64/pkeys.c
 +++ b/arch/powerpc/mm/book3s64/pkeys.c
-@@ -354,12 +354,14 @@ static bool pkey_access_permitted(int pkey, bool write, bool execute)
- 	u64 amr;
+@@ -367,12 +367,14 @@ static bool pkey_access_permitted(int pkey, bool write, bool execute)
+ 		return true;
  
  	pkey_shift = pkeyshift(pkey);
 -	if (execute && !(read_iamr() & (IAMR_EX_BIT << pkey_shift)))
