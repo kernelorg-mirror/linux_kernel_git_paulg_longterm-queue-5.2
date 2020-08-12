@@ -1,4 +1,4 @@
-From 11990a5bd7e558e9203c1070fc52fb6f0488e75b Mon Sep 17 00:00:00 2001
+From 720ae20153dc1125966ffceabf6e69a919ced515 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Thu, 6 Aug 2020 14:15:23 -0700
 Subject: [PATCH] module: Correctly truncate sysfs sections output
@@ -21,11 +21,11 @@ Acked-by: Jessica Yu <jeyu@kernel.org>
 Signed-off-by: Kees Cook <keescook@chromium.org>
 
 diff --git a/kernel/module.c b/kernel/module.c
-index aa183c9ac0a2..08c46084d8cc 100644
+index 78e750dd9fb5..9f35e1927807 100644
 --- a/kernel/module.c
 +++ b/kernel/module.c
-@@ -1520,18 +1520,34 @@ struct module_sect_attrs {
- 	struct module_sect_attr attrs[];
+@@ -1462,18 +1462,34 @@ struct module_sect_attrs {
+ 	struct module_sect_attr attrs[0];
  };
  
 +#define MODULE_SECT_READ_SIZE (3 /* "0x", "\n" */ + (BITS_PER_LONG / 4))
@@ -61,7 +61,7 @@ index aa183c9ac0a2..08c46084d8cc 100644
  }
  
  static void free_sect_attrs(struct module_sect_attrs *sect_attrs)
-@@ -1580,7 +1596,7 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
+@@ -1523,7 +1539,7 @@ static void add_sect_attrs(struct module *mod, const struct load_info *info)
  			goto out;
  		sect_attrs->nsections++;
  		sattr->battr.read = module_sect_read;
