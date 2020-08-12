@@ -1,4 +1,4 @@
-From 9f98772ba307dd89a3d17dc2589f213d3972fc64 Mon Sep 17 00:00:00 2001
+From c5431a8b7bd020d156aacfd52fdb882646cca2a9 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Mon, 27 Jul 2020 17:32:09 -0700
 Subject: [PATCH] nvme-rdma: fix controller reset hang during traffic
@@ -25,10 +25,10 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index 5c3848974ccb..44c76ffbb264 100644
+index fe86b2623e51..ad17c79fd1e2 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
-@@ -967,15 +967,20 @@ static int nvme_rdma_configure_io_queues(struct nvme_rdma_ctrl *ctrl, bool new)
+@@ -875,15 +875,20 @@ static int nvme_rdma_configure_io_queues(struct nvme_rdma_ctrl *ctrl, bool new)
  			ret = PTR_ERR(ctrl->ctrl.connect_q);
  			goto out_free_tag_set;
  		}
@@ -52,14 +52,14 @@ index 5c3848974ccb..44c76ffbb264 100644
  	return 0;
  
  out_cleanup_connect_q:
-@@ -1008,6 +1013,7 @@ static void nvme_rdma_teardown_io_queues(struct nvme_rdma_ctrl *ctrl,
+@@ -913,6 +918,7 @@ static void nvme_rdma_teardown_io_queues(struct nvme_rdma_ctrl *ctrl,
  		bool remove)
  {
  	if (ctrl->ctrl.queue_count > 1) {
 +		nvme_start_freeze(&ctrl->ctrl);
  		nvme_stop_queues(&ctrl->ctrl);
  		nvme_rdma_stop_io_queues(ctrl);
- 		if (ctrl->ctrl.tagset) {
+ 		if (ctrl->ctrl.tagset)
 -- 
 2.27.0
 
