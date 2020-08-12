@@ -1,4 +1,4 @@
-From 2875b0aecabe2f081a8432e2bc85b85df0529490 Mon Sep 17 00:00:00 2001
+From 40738a9f3a7cb78118d04ec24c4c71e5973b50b2 Mon Sep 17 00:00:00 2001
 From: Sagi Grimberg <sagi@grimberg.me>
 Date: Fri, 24 Jul 2020 15:10:12 -0700
 Subject: [PATCH] nvme-tcp: fix controller reset hang during traffic
@@ -25,10 +25,10 @@ Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/tcp.c b/drivers/nvme/host/tcp.c
-index 8c8fb65ca928..378c049e0a5e 100644
+index 4bf01f2cd3f3..a4245e2a1167 100644
 --- a/drivers/nvme/host/tcp.c
 +++ b/drivers/nvme/host/tcp.c
-@@ -1771,15 +1771,20 @@ static int nvme_tcp_configure_io_queues(struct nvme_ctrl *ctrl, bool new)
+@@ -1656,15 +1656,20 @@ static int nvme_tcp_configure_io_queues(struct nvme_ctrl *ctrl, bool new)
  			ret = PTR_ERR(ctrl->connect_q);
  			goto out_free_tag_set;
  		}
@@ -52,14 +52,14 @@ index 8c8fb65ca928..378c049e0a5e 100644
  	return 0;
  
  out_cleanup_connect_q:
-@@ -1884,6 +1889,7 @@ static void nvme_tcp_teardown_io_queues(struct nvme_ctrl *ctrl,
+@@ -1763,6 +1768,7 @@ static void nvme_tcp_teardown_io_queues(struct nvme_ctrl *ctrl,
  {
  	if (ctrl->queue_count <= 1)
  		return;
 +	nvme_start_freeze(ctrl);
  	nvme_stop_queues(ctrl);
  	nvme_tcp_stop_io_queues(ctrl);
- 	if (ctrl->tagset) {
+ 	if (ctrl->tagset)
 -- 
 2.27.0
 
