@@ -1,4 +1,4 @@
-From 3a5a4366cecc25daa300b9a9174f7fdd352b9068 Mon Sep 17 00:00:00 2001
+From 0c230e90e9bf0a60f0c16e0ba63d86553ea72457 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 13 Feb 2020 12:06:26 +0000
 Subject: [PATCH] arm64: ptrace: Override SPSR.SS when single-stepping is
@@ -32,12 +32,13 @@ Link: https://lore.kernel.org/r/1eed6d69-d53d-9657-1fc9-c089be07f98c@linaro.org
 Reported-by: Luis Machado <luis.machado@linaro.org>
 Tested-by: Luis Machado <luis.machado@linaro.org>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/debug-monitors.h b/arch/arm64/include/asm/debug-monitors.h
-index e5ceea213e39..0b298f48f5bf 100644
+index d8ec5bb881c2..6c289542cee5 100644
 --- a/arch/arm64/include/asm/debug-monitors.h
 +++ b/arch/arm64/include/asm/debug-monitors.h
-@@ -109,6 +109,8 @@ void disable_debug_monitors(enum dbg_active_el el);
+@@ -111,6 +111,8 @@ void disable_debug_monitors(enum dbg_active_el el);
  
  void user_rewind_single_step(struct task_struct *task);
  void user_fastforward_single_step(struct task_struct *task);
@@ -47,7 +48,7 @@ index e5ceea213e39..0b298f48f5bf 100644
  void kernel_enable_single_step(struct pt_regs *regs);
  void kernel_disable_single_step(void);
 diff --git a/arch/arm64/kernel/debug-monitors.c b/arch/arm64/kernel/debug-monitors.c
-index 5df49366e9ab..91146c0a3691 100644
+index f8719bd30850..b203751bf126 100644
 --- a/arch/arm64/kernel/debug-monitors.c
 +++ b/arch/arm64/kernel/debug-monitors.c
 @@ -141,17 +141,20 @@ postcore_initcall(debug_monitors_init);
@@ -92,10 +93,10 @@ index 5df49366e9ab..91146c0a3691 100644
  void kernel_enable_single_step(struct pt_regs *regs)
  {
 diff --git a/arch/arm64/kernel/ptrace.c b/arch/arm64/kernel/ptrace.c
-index 057d4aa1af4d..22f9053b55b6 100644
+index 9b4edc23a442..88d260d63002 100644
 --- a/arch/arm64/kernel/ptrace.c
 +++ b/arch/arm64/kernel/ptrace.c
-@@ -1947,8 +1947,8 @@ static int valid_native_regs(struct user_pt_regs *regs)
+@@ -1930,8 +1930,8 @@ static int valid_native_regs(struct user_pt_regs *regs)
   */
  int valid_user_regs(struct user_pt_regs *regs, struct task_struct *task)
  {

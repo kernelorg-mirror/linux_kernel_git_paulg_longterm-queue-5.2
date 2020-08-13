@@ -1,4 +1,4 @@
-From 299632e54b2e692d2830af84be51172480dc1e26 Mon Sep 17 00:00:00 2001
+From 70daa8af963958eae8f627089480ef70097f989c Mon Sep 17 00:00:00 2001
 From: Douglas Anderson <dianders@chromium.org>
 Date: Wed, 15 Jul 2020 16:46:15 -0700
 Subject: [PATCH] regmap: debugfs: Don't sleep while atomic for fast_io regmaps
@@ -25,9 +25,10 @@ Fixes: d3dc5430d68f ("regmap: debugfs: Allow writes to cache state settings")
 Signed-off-by: Douglas Anderson <dianders@chromium.org>
 Link: https://lore.kernel.org/r/20200715164611.1.I35b3533e8a80efde0cec1cc70f71e1e74b2fa0da@changeid
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/regmap/regmap-debugfs.c b/drivers/base/regmap/regmap-debugfs.c
-index e72843fe41df..e16afa27700d 100644
+index e5e1b3a01b1a..061c0d70f75b 100644
 --- a/drivers/base/regmap/regmap-debugfs.c
 +++ b/drivers/base/regmap/regmap-debugfs.c
 @@ -457,29 +457,31 @@ static ssize_t regmap_cache_only_write_file(struct file *file,

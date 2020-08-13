@@ -1,4 +1,4 @@
-From 124c2de2c0aee96271e4ddab190083d8aa7aa71a Mon Sep 17 00:00:00 2001
+From 9ea7464aa0966a0eee436e7ab40ae926d94fe468 Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Wed, 17 Jun 2020 09:57:11 +0300
 Subject: [PATCH] ovl: relax WARN_ON() when decoding lower directory file
@@ -45,12 +45,13 @@ Fixes: 4b91c30a5a19 ("ovl: lookup connected ancestor of dir in inode cache")
 Cc: <stable@vger.kernel.org> # v4.16+
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Miklos Szeredi <mszeredi@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/overlayfs/export.c b/fs/overlayfs/export.c
-index 8f4286450f92..0e696f72cf65 100644
+index 73c9775215b3..11dd8177770d 100644
 --- a/fs/overlayfs/export.c
 +++ b/fs/overlayfs/export.c
-@@ -476,7 +476,7 @@ static struct dentry *ovl_lookup_real_inode(struct super_block *sb,
+@@ -482,7 +482,7 @@ static struct dentry *ovl_lookup_real_inode(struct super_block *sb,
  	if (IS_ERR_OR_NULL(this))
  		return this;
  

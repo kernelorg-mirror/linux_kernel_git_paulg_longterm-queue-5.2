@@ -1,4 +1,4 @@
-From bb7000677a1b287206c8d4327c62442fa3050a8f Mon Sep 17 00:00:00 2001
+From c6b98ea9a893355b936c6bea959508f1153ef9f3 Mon Sep 17 00:00:00 2001
 From: Maulik Shah <mkshah@codeaurora.org>
 Date: Sun, 12 Apr 2020 20:20:00 +0530
 Subject: [PATCH] soc: qcom: rpmh: Update dirty flag only when data changes
@@ -22,9 +22,10 @@ Reviewed-by: Douglas Anderson <dianders@chromium.org>
 Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Link: https://lore.kernel.org/r/1586703004-13674-3-git-send-email-mkshah@codeaurora.org
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/qcom/rpmh.c b/drivers/soc/qcom/rpmh.c
-index eb0ded059d2e..03630aeb4fef 100644
+index 035091fd44b8..4bf26a296523 100644
 --- a/drivers/soc/qcom/rpmh.c
 +++ b/drivers/soc/qcom/rpmh.c
 @@ -119,6 +119,7 @@ static struct cache_req *cache_rpm_request(struct rpmh_ctrlr *ctrlr,
@@ -86,7 +87,7 @@ index eb0ded059d2e..03630aeb4fef 100644
  	spin_unlock_irqrestore(&ctrlr->cache_lock, flags);
  }
  
-@@ -507,7 +511,6 @@ int rpmh_invalidate(const struct device *dev)
+@@ -509,7 +513,6 @@ int rpmh_invalidate(const struct device *dev)
  	int ret;
  
  	invalidate_batch(ctrlr);

@@ -1,4 +1,4 @@
-From ce3614daabea8a2d01c1dd17ae41d1ec5e5ae7db Mon Sep 17 00:00:00 2001
+From 4b825de6ec221810548d6423cc75c6cbc83009d4 Mon Sep 17 00:00:00 2001
 From: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Date: Mon, 6 Jul 2020 16:49:10 -0400
 Subject: [PATCH] sched: Fix unreliable rseq cpu_id for new tasks
@@ -53,12 +53,13 @@ Signed-off-by: Peter Zijlstra (Intel) <peterz@infradead.org>
 Tested-By: Florian Weimer <fweimer@redhat.com>
 Cc: stable@vger.kernel.org # v4.18+
 Link: https://lkml.kernel.org/r/20200707201505.2632-1-mathieu.desnoyers@efficios.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 950ac45d5480..e15543cb8481 100644
+index 4d2297106c92..dcc54d44fcde 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -2965,6 +2965,7 @@ int sched_fork(unsigned long clone_flags, struct task_struct *p)
+@@ -2338,6 +2338,7 @@ int sched_fork(unsigned long clone_flags, struct task_struct *p)
  	 * Silence PROVE_RCU.
  	 */
  	raw_spin_lock_irqsave(&p->pi_lock, flags);
@@ -66,7 +67,7 @@ index 950ac45d5480..e15543cb8481 100644
  	/*
  	 * We're setting the CPU for the first time, we don't migrate,
  	 * so use __set_task_cpu().
-@@ -3029,6 +3030,7 @@ void wake_up_new_task(struct task_struct *p)
+@@ -2402,6 +2403,7 @@ void wake_up_new_task(struct task_struct *p)
  	 * as we're not fully set-up yet.
  	 */
  	p->recent_used_cpu = task_cpu(p);

@@ -1,4 +1,4 @@
-From c3aaf086701d05a82c8156ee8620af41e5a7d6fe Mon Sep 17 00:00:00 2001
+From 45589f5c9718cdc7440e0448ceb9f01f7ef7a6fd Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Tue, 7 Apr 2020 18:23:15 -0500
 Subject: [PATCH] PCI/PM: Call .bridge_d3() hook only if non-NULL
@@ -18,12 +18,13 @@ Check the .bridge_d3() pointer for NULL before calling it.
 Fixes: 26ad34d510a8 ("PCI / ACPI: Whitelist D3 for more PCIe hotplug ports")
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Mika Westerberg <mika.westerberg@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index 595fcf59843f..dfa7ec008963 100644
+index 11cba24e263c..4edfa4f5f65e 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -868,7 +868,9 @@ static inline bool platform_pci_need_resume(struct pci_dev *dev)
+@@ -796,7 +796,9 @@ static inline bool platform_pci_need_resume(struct pci_dev *dev)
  
  static inline bool platform_pci_bridge_d3(struct pci_dev *dev)
  {

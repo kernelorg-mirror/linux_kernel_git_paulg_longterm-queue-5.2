@@ -1,4 +1,4 @@
-From 55f7326170d9e83e2d828591938e1101982a679c Mon Sep 17 00:00:00 2001
+From 4a9396a277f4ec1bd5a4c926939364ad09f817c1 Mon Sep 17 00:00:00 2001
 From: Chris Wulff <crwulff@gmail.com>
 Date: Sat, 14 Mar 2020 12:54:49 -0400
 Subject: [PATCH] ALSA: usb-audio: Create a registration quirk for Kingston
@@ -16,12 +16,13 @@ stream to merge with the first PCM.
 Signed-off-by: Chris Wulff <crwulff@gmail.com>
 Link: https://lore.kernel.org/r/20200314165449.4086-3-crwulff@gmail.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.c b/sound/usb/card.c
-index 827fb0bc8b56..16bbe2a50fb7 100644
+index f9a64e9526f5..2284377cbb98 100644
 --- a/sound/usb/card.c
 +++ b/sound/usb/card.c
-@@ -662,10 +662,14 @@ static int usb_audio_probe(struct usb_interface *intf,
+@@ -659,10 +659,14 @@ static int usb_audio_probe(struct usb_interface *intf,
  			goto __error;
  	}
  
@@ -41,10 +42,10 @@ index 827fb0bc8b56..16bbe2a50fb7 100644
  	if (quirk && quirk->shares_media_device) {
  		/* don't want to fail when snd_media_device_create() fails */
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index 3cc745fe24d8..d605aff801b8 100644
+index 9d11ff742e5f..f3e26e65c325 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
-@@ -1808,3 +1808,17 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
+@@ -1782,3 +1782,17 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
  		break;
  	}
  }

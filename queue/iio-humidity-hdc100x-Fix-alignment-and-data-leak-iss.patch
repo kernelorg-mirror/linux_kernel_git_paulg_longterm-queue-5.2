@@ -1,4 +1,4 @@
-From ea5e7a7bb6205d24371373cd80325db1bc15eded Mon Sep 17 00:00:00 2001
+From edcb0d43157444753071e25d4d178350c5193c99 Mon Sep 17 00:00:00 2001
 From: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Date: Sun, 7 Jun 2020 16:53:52 +0100
 Subject: [PATCH] iio:humidity:hdc100x Fix alignment and data leak issues
@@ -21,9 +21,10 @@ Acked-by: Matt Ranostay <matt.ranostay@konsulko.com>
 Cc: Alison Schofield <amsfield22@gmail.com>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Cc: <Stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/humidity/hdc100x.c b/drivers/iio/humidity/hdc100x.c
-index 7ecd2ffa3132..665eb7e38293 100644
+index ff6666ac5d68..0fcaa2c0b2f4 100644
 --- a/drivers/iio/humidity/hdc100x.c
 +++ b/drivers/iio/humidity/hdc100x.c
 @@ -38,6 +38,11 @@ struct hdc100x_data {
@@ -38,7 +39,7 @@ index 7ecd2ffa3132..665eb7e38293 100644
  };
  
  /* integration time in us */
-@@ -322,7 +327,6 @@ static irqreturn_t hdc100x_trigger_handler(int irq, void *p)
+@@ -319,7 +324,6 @@ static irqreturn_t hdc100x_trigger_handler(int irq, void *p)
  	struct i2c_client *client = data->client;
  	int delay = data->adc_int_us[0] + data->adc_int_us[1];
  	int ret;
@@ -46,7 +47,7 @@ index 7ecd2ffa3132..665eb7e38293 100644
  
  	/* dual read starts at temp register */
  	mutex_lock(&data->lock);
-@@ -333,13 +337,13 @@ static irqreturn_t hdc100x_trigger_handler(int irq, void *p)
+@@ -330,13 +334,13 @@ static irqreturn_t hdc100x_trigger_handler(int irq, void *p)
  	}
  	usleep_range(delay, delay + 1000);
  

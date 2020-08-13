@@ -1,4 +1,4 @@
-From 0db9254d6b896b587759e2c844c277fb1a6da5b9 Mon Sep 17 00:00:00 2001
+From 1af3dfefc5a49749e9714681e966e2598dc9ef66 Mon Sep 17 00:00:00 2001
 From: Raviteja Narayanam <raviteja.narayanam@xilinx.com>
 Date: Fri, 3 Jul 2020 19:25:49 +0530
 Subject: [PATCH] Revert "i2c: cadence: Fix the hold bit setting"
@@ -33,12 +33,13 @@ completion of the pending transfer (last message).
 Signed-off-by: Raviteja Narayanam <raviteja.narayanam@xilinx.com>
 Acked-by: Michal Simek <michal.simek@xilinx.com>
 Signed-off-by: Wolfram Sang <wsa@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-cadence.c b/drivers/i2c/busses/i2c-cadence.c
-index 4b72398af505..e06960207ada 100644
+index 9d71ce15db05..a51d3b795770 100644
 --- a/drivers/i2c/busses/i2c-cadence.c
 +++ b/drivers/i2c/busses/i2c-cadence.c
-@@ -594,10 +594,8 @@ static void cdns_i2c_mrecv(struct cdns_i2c *id)
+@@ -377,10 +377,8 @@ static void cdns_i2c_mrecv(struct cdns_i2c *id)
  	 * Check for the message size against FIFO depth and set the
  	 * 'hold bus' bit if it is greater than FIFO depth.
  	 */
@@ -50,7 +51,7 @@ index 4b72398af505..e06960207ada 100644
  
  	cdns_i2c_writereg(ctrl_reg, CDNS_I2C_CR_OFFSET);
  
-@@ -654,11 +652,8 @@ static void cdns_i2c_msend(struct cdns_i2c *id)
+@@ -437,11 +435,8 @@ static void cdns_i2c_msend(struct cdns_i2c *id)
  	 * Check for the message size against FIFO depth and set the
  	 * 'hold bus' bit if it is greater than FIFO depth.
  	 */

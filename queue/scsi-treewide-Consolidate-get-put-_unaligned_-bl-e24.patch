@@ -1,4 +1,4 @@
-From a7afff31d56db22647251d76d6af030cd47bd97e Mon Sep 17 00:00:00 2001
+From 45bcc06eaf8545b9c72e75a0e773732ec1f3ca54 Mon Sep 17 00:00:00 2001
 From: Bart Van Assche <bvanassche@acm.org>
 Date: Fri, 13 Mar 2020 13:31:00 -0700
 Subject: [PATCH] scsi: treewide: Consolidate {get,put}_unaligned_[bl]e24()
@@ -27,9 +27,10 @@ Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org> # For drivers/usb
 Reviewed-by: Felipe Balbi <balbi@kernel.org> # For drivers/usb/gadget
 Signed-off-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/rdma.c b/drivers/nvme/host/rdma.c
-index 2a47c6c5007e..85e9bcbd44b4 100644
+index bf29524cf347..fe86b2623e51 100644
 --- a/drivers/nvme/host/rdma.c
 +++ b/drivers/nvme/host/rdma.c
 @@ -142,14 +142,6 @@ static void nvme_rdma_recv_done(struct ib_cq *cq, struct ib_wc *wc);
@@ -48,7 +49,7 @@ index 2a47c6c5007e..85e9bcbd44b4 100644
  {
  	return queue - queue->ctrl->queues;
 diff --git a/drivers/nvme/target/rdma.c b/drivers/nvme/target/rdma.c
-index 37d262a65877..8fcede75e02a 100644
+index 36d906a7f70d..dc193526d4da 100644
 --- a/drivers/nvme/target/rdma.c
 +++ b/drivers/nvme/target/rdma.c
 @@ -143,12 +143,6 @@ static int num_pages(int len)
@@ -65,7 +66,7 @@ index 37d262a65877..8fcede75e02a 100644
  {
  	return nvme_is_write(rsp->req.cmd) &&
 diff --git a/drivers/usb/gadget/function/f_mass_storage.c b/drivers/usb/gadget/function/f_mass_storage.c
-index 7c96c4665178..950d2a85f098 100644
+index f2bc8d037067..492f0d70510f 100644
 --- a/drivers/usb/gadget/function/f_mass_storage.c
 +++ b/drivers/usb/gadget/function/f_mass_storage.c
 @@ -216,6 +216,7 @@

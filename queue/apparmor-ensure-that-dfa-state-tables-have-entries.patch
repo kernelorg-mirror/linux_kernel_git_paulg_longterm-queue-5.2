@@ -1,4 +1,4 @@
-From c27c6bd2c4d6b6bb779f9b722d5607993e1d5e5c Mon Sep 17 00:00:00 2001
+From 3436de4bd62797de28c70c45e7e6424378340532 Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Mon, 30 Mar 2020 23:37:54 -0700
 Subject: [PATCH] apparmor: ensure that dfa state tables have entries
@@ -13,9 +13,10 @@ range check against the next/check tables.
 Fixes: d901d6a298dc ("apparmor: dfa split verification of table headers")
 Reported-by: Mike Salvatore <mike.salvatore@canonical.com>
 Signed-off-by: John Johansen <john.johansen@canonical.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/apparmor/match.c b/security/apparmor/match.c
-index e605b7d53fb4..3e9e1eaf990e 100644
+index 6ccd3734a841..43669403f755 100644
 --- a/security/apparmor/match.c
 +++ b/security/apparmor/match.c
 @@ -97,6 +97,9 @@ static struct table_header *unpack_table(char *blob, size_t bsize)

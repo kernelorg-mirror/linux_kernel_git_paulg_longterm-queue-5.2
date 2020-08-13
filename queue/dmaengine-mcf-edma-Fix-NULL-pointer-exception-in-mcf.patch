@@ -1,4 +1,4 @@
-From 8995aa3d164ddd9200e6abcf25c449cf5298c858 Mon Sep 17 00:00:00 2001
+From e09e6cd7d4514003abfa1fed4e993f6a7de58d93 Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Thu, 11 Jun 2020 15:21:05 +0200
 Subject: [PATCH] dmaengine: mcf-edma: Fix NULL pointer exception in
@@ -30,9 +30,10 @@ Signed-off-by: Krzysztof Kozlowski <krzk@kernel.org>
 Reviewed-by: Robin Gong <yibin.gong@nxp.com>
 Link: https://lore.kernel.org/r/1591881665-25592-1-git-send-email-krzk@kernel.org
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/mcf-edma.c b/drivers/dma/mcf-edma.c
-index e15bd15a9ef6..e12b754e6398 100644
+index 7de54b2fafdb..6e3d4ab34321 100644
 --- a/drivers/dma/mcf-edma.c
 +++ b/drivers/dma/mcf-edma.c
 @@ -35,6 +35,13 @@ static irqreturn_t mcf_edma_tx_handler(int irq, void *dev_id)

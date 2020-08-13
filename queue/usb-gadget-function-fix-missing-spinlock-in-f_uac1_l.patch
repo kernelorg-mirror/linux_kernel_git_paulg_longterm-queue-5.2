@@ -1,4 +1,4 @@
-From 8778eb0927ddcd3f431805c37b78fa56481aeed9 Mon Sep 17 00:00:00 2001
+From 590a6969a52670cb2fca82c02845cb5d247e8795 Mon Sep 17 00:00:00 2001
 From: Zhang Qiang <qiang.zhang@windriver.com>
 Date: Mon, 6 Jul 2020 13:14:55 +0800
 Subject: [PATCH] usb: gadget: function: fix missing spinlock in f_uac1_legacy
@@ -14,9 +14,10 @@ Fixes: c6994e6f067cf ("USB: gadget: add USB Audio Gadget driver")
 Cc: stable <stable@vger.kernel.org>
 Signed-off-by: Zhang Qiang <qiang.zhang@windriver.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/function/f_uac1_legacy.c b/drivers/usb/gadget/function/f_uac1_legacy.c
-index 349deae7cabd..e2d7f69128a0 100644
+index 6677ae932de0..06ee6e901808 100644
 --- a/drivers/usb/gadget/function/f_uac1_legacy.c
 +++ b/drivers/usb/gadget/function/f_uac1_legacy.c
 @@ -336,7 +336,9 @@ static int f_audio_out_ep_complete(struct usb_ep *ep, struct usb_request *req)

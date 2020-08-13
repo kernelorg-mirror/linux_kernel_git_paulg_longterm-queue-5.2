@@ -1,4 +1,4 @@
-From 913fadc5b105c3619d9e8d0fe8899ff1593cc737 Mon Sep 17 00:00:00 2001
+From bdee4442babcd52f4abce8afebe6b484bda222db Mon Sep 17 00:00:00 2001
 From: Anna Schumaker <Anna.Schumaker@Netapp.com>
 Date: Wed, 8 Jul 2020 10:33:40 -0400
 Subject: [PATCH] NFS: Fix interrupted slots by sending a solo SEQUENCE
@@ -18,12 +18,13 @@ situation.
 
 Fixes: 3453d5708b33 (NFSv4.1: Avoid false retries when RPC calls are interrupted)
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/nfs4proc.c b/fs/nfs/nfs4proc.c
-index e32717fd1169..2e2dac29a9e9 100644
+index beee0332adf7..8db0b66086bd 100644
 --- a/fs/nfs/nfs4proc.c
 +++ b/fs/nfs/nfs4proc.c
-@@ -774,6 +774,14 @@ static void nfs4_slot_sequence_acked(struct nfs4_slot *slot,
+@@ -757,6 +757,14 @@ static void nfs4_slot_sequence_acked(struct nfs4_slot *slot,
  	slot->seq_nr_last_acked = seqnr;
  }
  
@@ -38,7 +39,7 @@ index e32717fd1169..2e2dac29a9e9 100644
  static int nfs41_sequence_process(struct rpc_task *task,
  		struct nfs4_sequence_res *res)
  {
-@@ -790,6 +798,7 @@ static int nfs41_sequence_process(struct rpc_task *task,
+@@ -773,6 +781,7 @@ static int nfs41_sequence_process(struct rpc_task *task,
  		goto out;
  
  	session = slot->table->session;
@@ -46,7 +47,7 @@ index e32717fd1169..2e2dac29a9e9 100644
  
  	trace_nfs4_sequence_done(session, res);
  
-@@ -804,7 +813,6 @@ static int nfs41_sequence_process(struct rpc_task *task,
+@@ -787,7 +796,6 @@ static int nfs41_sequence_process(struct rpc_task *task,
  		nfs4_slot_sequence_acked(slot, slot->seq_nr);
  		/* Update the slot's sequence and clientid lease timer */
  		slot->seq_done = 1;
@@ -54,7 +55,7 @@ index e32717fd1169..2e2dac29a9e9 100644
  		do_renew_lease(clp, res->sr_timestamp);
  		/* Check sequence flags */
  		nfs41_handle_sequence_flag_errors(clp, res->sr_status_flags,
-@@ -852,10 +860,18 @@ static int nfs41_sequence_process(struct rpc_task *task,
+@@ -835,10 +843,18 @@ static int nfs41_sequence_process(struct rpc_task *task,
  		/*
  		 * Were one or more calls using this slot interrupted?
  		 * If the server never received the request, then our

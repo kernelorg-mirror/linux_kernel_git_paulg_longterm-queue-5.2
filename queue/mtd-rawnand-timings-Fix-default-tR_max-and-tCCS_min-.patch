@@ -1,4 +1,4 @@
-From 4d8ec041d9c454029f6cd90622f6d81eb61e781c Mon Sep 17 00:00:00 2001
+From fa314a8b04dc4e75e4d5880f5e418afdd8e300a6 Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Tue, 28 Apr 2020 11:42:55 +0200
 Subject: [PATCH] mtd: rawnand: timings: Fix default tR_max and tCCS_min
@@ -14,12 +14,13 @@ Fixes: 6a943386ee36 mtd: rawnand: add default values for dynamic timings
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Link: https://lore.kernel.org/linux-mtd/20200428094302.14624-3-miquel.raynal@bootlin.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/nand_timings.c b/drivers/mtd/nand/raw/nand_timings.c
-index 0061cbaf931d..36d21be3dfe5 100644
+index f64b06a71dfa..f12b7a7844c9 100644
 --- a/drivers/mtd/nand/raw/nand_timings.c
 +++ b/drivers/mtd/nand/raw/nand_timings.c
-@@ -320,10 +320,9 @@ int onfi_fill_data_interface(struct nand_chip *chip,
+@@ -314,10 +314,9 @@ int onfi_fill_data_interface(struct nand_chip *chip,
  		/* microseconds -> picoseconds */
  		timings->tPROG_max = 1000000ULL * ONFI_DYN_TIMING_MAX;
  		timings->tBERS_max = 1000000ULL * ONFI_DYN_TIMING_MAX;

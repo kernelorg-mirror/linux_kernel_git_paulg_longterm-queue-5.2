@@ -1,4 +1,4 @@
-From 5c49056ad9f3c786f7716da2dd47e4488fc6bd25 Mon Sep 17 00:00:00 2001
+From 1d7a3b4c6c34eea64222d6681a00d1c1bd979cda Mon Sep 17 00:00:00 2001
 From: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Date: Sun, 7 Jun 2020 16:53:53 +0100
 Subject: [PATCH] iio:humidity:hts221 Fix alignment and data leak issues
@@ -24,6 +24,7 @@ Reported-by: Lars-Peter Clausen <lars@metafoo.de>
 Acked-by: Lorenzo Bianconi <lorenzo@kernel.org>
 Signed-off-by: Jonathan Cameron <Jonathan.Cameron@huawei.com>
 Cc: <Stable@vger.kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/iio/humidity/hts221.h b/drivers/iio/humidity/hts221.h
 index 7d6771f7cf47..b2eb5abeaccd 100644
@@ -51,10 +52,10 @@ index 7d6771f7cf47..b2eb5abeaccd 100644
  
  extern const struct dev_pm_ops hts221_pm_ops;
 diff --git a/drivers/iio/humidity/hts221_buffer.c b/drivers/iio/humidity/hts221_buffer.c
-index 9fb3f33614d4..ba7d413d75ba 100644
+index 81d50a861c22..49dcd36d8838 100644
 --- a/drivers/iio/humidity/hts221_buffer.c
 +++ b/drivers/iio/humidity/hts221_buffer.c
-@@ -160,7 +160,6 @@ static const struct iio_buffer_setup_ops hts221_buffer_ops = {
+@@ -162,7 +162,6 @@ static const struct iio_buffer_setup_ops hts221_buffer_ops = {
  
  static irqreturn_t hts221_buffer_handler_thread(int irq, void *p)
  {
@@ -62,7 +63,7 @@ index 9fb3f33614d4..ba7d413d75ba 100644
  	struct iio_poll_func *pf = p;
  	struct iio_dev *iio_dev = pf->indio_dev;
  	struct hts221_hw *hw = iio_priv(iio_dev);
-@@ -170,18 +169,20 @@ static irqreturn_t hts221_buffer_handler_thread(int irq, void *p)
+@@ -172,18 +171,20 @@ static irqreturn_t hts221_buffer_handler_thread(int irq, void *p)
  	/* humidity data */
  	ch = &iio_dev->channels[HTS221_SENSOR_H];
  	err = regmap_bulk_read(hw->regmap, ch->address,

@@ -1,4 +1,4 @@
-From b34bb2cb5b62c7397c28fcc335e8047a687eada4 Mon Sep 17 00:00:00 2001
+From 5a16df4df637870ae028d0b851f6deb41c1ebf4b Mon Sep 17 00:00:00 2001
 From: Russell King <rmk+kernel@armlinux.org.uk>
 Date: Wed, 20 Nov 2019 11:42:42 +0000
 Subject: [PATCH] net: sfp: add support for module quirks
@@ -12,12 +12,13 @@ Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Reviewed-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/sfp-bus.c b/drivers/net/phy/sfp-bus.c
-index c5398a023440..30529345581a 100644
+index e9c187946cca..9d065372c709 100644
 --- a/drivers/net/phy/sfp-bus.c
 +++ b/drivers/net/phy/sfp-bus.c
-@@ -10,6 +10,12 @@
+@@ -9,6 +9,12 @@
  
  #include "sfp.h"
  
@@ -30,7 +31,7 @@ index c5398a023440..30529345581a 100644
  /**
   * struct sfp_bus - internal representation of a sfp bus
   */
-@@ -22,6 +28,7 @@ struct sfp_bus {
+@@ -21,6 +27,7 @@ struct sfp_bus {
  	const struct sfp_socket_ops *socket_ops;
  	struct device *sfp_dev;
  	struct sfp *sfp;
@@ -95,7 +96,7 @@ index c5398a023440..30529345581a 100644
  	bitmap_or(support, support, modes, __ETHTOOL_LINK_MODE_MASK_NBITS);
  
  	phylink_set(support, Autoneg);
-@@ -610,6 +660,8 @@ int sfp_module_insert(struct sfp_bus *bus, const struct sfp_eeprom_id *id)
+@@ -557,6 +607,8 @@ int sfp_module_insert(struct sfp_bus *bus, const struct sfp_eeprom_id *id)
  	const struct sfp_upstream_ops *ops = sfp_get_upstream_ops(bus);
  	int ret = 0;
  
@@ -104,7 +105,7 @@ index c5398a023440..30529345581a 100644
  	if (ops && ops->module_insert)
  		ret = ops->module_insert(bus->upstream, id);
  
-@@ -623,6 +675,8 @@ void sfp_module_remove(struct sfp_bus *bus)
+@@ -570,6 +622,8 @@ void sfp_module_remove(struct sfp_bus *bus)
  
  	if (ops && ops->module_remove)
  		ops->module_remove(bus->upstream);

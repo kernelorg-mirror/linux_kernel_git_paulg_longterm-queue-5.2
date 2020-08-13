@@ -1,4 +1,4 @@
-From 306381aec7c2b5a658eebca008c8a1b666536cba Mon Sep 17 00:00:00 2001
+From 14b821e95cff0373f51ca72287abbffc4e58b999 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 8 Jul 2020 20:13:59 -0700
 Subject: [PATCH] net_sched: fix a memory leak in atm_tc_init()
@@ -19,9 +19,10 @@ Cc: Jamal Hadi Salim <jhs@mojatatu.com>
 Cc: Jiri Pirko <jiri@resnulli.us>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sched/sch_atm.c b/net/sched/sch_atm.c
-index ee12ca9f55b4..1c281cc81f57 100644
+index f4f9b8cdbffb..6385995dc700 100644
 --- a/net/sched/sch_atm.c
 +++ b/net/sched/sch_atm.c
 @@ -553,16 +553,16 @@ static int atm_tc_init(struct Qdisc *sch, struct nlattr *opt,

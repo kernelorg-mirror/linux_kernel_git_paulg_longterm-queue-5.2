@@ -1,4 +1,4 @@
-From c27075772d1f1c8aaf276db9943b35adda8a8b65 Mon Sep 17 00:00:00 2001
+From c360c26e6837a7710dbbac85ae29de77bc6df7e0 Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Fri, 24 Apr 2020 18:44:56 +0200
 Subject: [PATCH] mtd: rawnand: marvell: Fix the condition on a return code
@@ -30,9 +30,10 @@ Fixes: cafb56dd741e ("mtd: rawnand: marvell: prevent timeouts on a loaded machin
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Link: https://lore.kernel.org/linux-mtd/20200424164501.26719-2-miquel.raynal@bootlin.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/marvell_nand.c b/drivers/mtd/nand/raw/marvell_nand.c
-index 343001250ccc..b5e9fa71d435 100644
+index fc49e13d81ec..1af568ae1c00 100644
 --- a/drivers/mtd/nand/raw/marvell_nand.c
 +++ b/drivers/mtd/nand/raw/marvell_nand.c
 @@ -707,7 +707,7 @@ static int marvell_nfc_wait_op(struct nand_chip *chip, unsigned int timeout_ms)

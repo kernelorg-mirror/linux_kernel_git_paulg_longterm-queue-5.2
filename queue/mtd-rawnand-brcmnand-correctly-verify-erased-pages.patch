@@ -1,4 +1,4 @@
-From dcb351c03f2fa6a599de1061b174167e03ee312b Mon Sep 17 00:00:00 2001
+From 758d7baf183c7e07aeb9dd52ead8baceec31598d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?=C3=81lvaro=20Fern=C3=A1ndez=20Rojas?= <noltari@gmail.com>
 Date: Tue, 12 May 2020 10:24:51 +0200
 Subject: [PATCH] mtd: rawnand: brcmnand: correctly verify erased pages
@@ -17,12 +17,13 @@ Fixes: 02b88eea9f9c ("mtd: brcmnand: Add check for erased page bitflips")
 Signed-off-by: Álvaro Fernández Rojas <noltari@gmail.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/20200512082451.771212-1-noltari@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/brcmnand/brcmnand.c b/drivers/mtd/nand/raw/brcmnand/brcmnand.c
-index ede7cb95fe71..30a9a8dbcc05 100644
+index 8f60f9d8783c..3d870cf9fab4 100644
 --- a/drivers/mtd/nand/raw/brcmnand/brcmnand.c
 +++ b/drivers/mtd/nand/raw/brcmnand/brcmnand.c
-@@ -2017,28 +2017,31 @@ static int brcmnand_read_by_pio(struct mtd_info *mtd, struct nand_chip *chip,
+@@ -1665,28 +1665,31 @@ static int brcmnand_read_by_pio(struct mtd_info *mtd, struct nand_chip *chip,
  static int brcmstb_nand_verify_erased_page(struct mtd_info *mtd,
  		  struct nand_chip *chip, void *buf, u64 addr)
  {

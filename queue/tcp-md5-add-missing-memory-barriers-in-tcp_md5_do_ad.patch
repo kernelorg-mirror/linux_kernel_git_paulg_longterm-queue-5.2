@@ -1,4 +1,4 @@
-From 6a2febec338df7e7699a52d00b2e1207dcf65b28 Mon Sep 17 00:00:00 2001
+From d3e008c647b732c45c8532905abbf91bbf433186 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Tue, 30 Jun 2020 16:41:01 -0700
 Subject: [PATCH] tcp: md5: add missing memory barriers in
@@ -25,12 +25,13 @@ Fixes: 9ea88a153001 ("tcp: md5: check md5 signature without socket lock")
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 810cc164f795..f11166045324 100644
+index 9bd121004d19..18282f5ff66e 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -4033,10 +4033,13 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
+@@ -3809,10 +3809,13 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
  
  int tcp_md5_hash_key(struct tcp_md5sig_pool *hp, const struct tcp_md5sig_key *key)
  {
@@ -47,10 +48,10 @@ index 810cc164f795..f11166045324 100644
  }
  EXPORT_SYMBOL(tcp_md5_hash_key);
 diff --git a/net/ipv4/tcp_ipv4.c b/net/ipv4/tcp_ipv4.c
-index ad6435ba6d72..99916fcc15ca 100644
+index 16591cccbeff..4e1252674a1f 100644
 --- a/net/ipv4/tcp_ipv4.c
 +++ b/net/ipv4/tcp_ipv4.c
-@@ -1113,6 +1113,9 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
+@@ -1069,6 +1069,9 @@ int tcp_md5_do_add(struct sock *sk, const union tcp_md5_addr *addr,
  	if (key) {
  		/* Pre-existing entry - just update that one. */
  		memcpy(key->key, newkey, newkeylen);

@@ -1,4 +1,4 @@
-From f794db6841e5480208f0c3a3ac1df445a96b079e Mon Sep 17 00:00:00 2001
+From c45491eba6562dc62dc81d4486589a58e90ce2c0 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Thu, 9 Jul 2020 14:08:51 +0200
 Subject: [PATCH] virt: vbox: Fix VBGL_IOCTL_VMMDEV_REQUEST_BIG and _LOG req
@@ -32,12 +32,13 @@ Reviewed-by: Arnd Bergmann <arnd@arndb.de>
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Link: https://lore.kernel.org/r/20200709120858.63928-2-hdegoede@redhat.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/virt/vboxguest/vboxguest_core.c b/drivers/virt/vboxguest/vboxguest_core.c
-index b690a8a4bf9e..8fab04e76c14 100644
+index 2307b0329aec..4eb8ea36093a 100644
 --- a/drivers/virt/vboxguest/vboxguest_core.c
 +++ b/drivers/virt/vboxguest/vboxguest_core.c
-@@ -1520,7 +1520,8 @@ int vbg_core_ioctl(struct vbg_session *session, unsigned int req, void *data)
+@@ -1519,7 +1519,8 @@ int vbg_core_ioctl(struct vbg_session *session, unsigned int req, void *data)
  
  	/* For VMMDEV_REQUEST hdr->type != VBG_IOCTL_HDR_TYPE_DEFAULT */
  	if (req_no_size == VBG_IOCTL_VMMDEV_REQUEST(0) ||
@@ -47,7 +48,7 @@ index b690a8a4bf9e..8fab04e76c14 100644
  		return vbg_ioctl_vmmrequest(gdev, session, data);
  
  	if (hdr->type != VBG_IOCTL_HDR_TYPE_DEFAULT)
-@@ -1558,6 +1559,7 @@ int vbg_core_ioctl(struct vbg_session *session, unsigned int req, void *data)
+@@ -1557,6 +1558,7 @@ int vbg_core_ioctl(struct vbg_session *session, unsigned int req, void *data)
  	case VBG_IOCTL_HGCM_CALL(0):
  		return vbg_ioctl_hgcm_call(gdev, session, f32bit, data);
  	case VBG_IOCTL_LOG(0):
@@ -96,7 +97,7 @@ index 6e8c0f1c1056..32c2c52f7e84 100644
  	if (is_vmmdev_req)
  		buf = vbg_req_alloc(size, VBG_IOCTL_HDR_TYPE_DEFAULT,
 diff --git a/include/uapi/linux/vboxguest.h b/include/uapi/linux/vboxguest.h
-index 9cec58a6a5ea..f79d7abe27db 100644
+index 612f0c7d3558..ded39da305d0 100644
 --- a/include/uapi/linux/vboxguest.h
 +++ b/include/uapi/linux/vboxguest.h
 @@ -103,7 +103,7 @@ VMMDEV_ASSERT_SIZE(vbg_ioctl_driver_version_info, 24 + 20);

@@ -1,4 +1,4 @@
-From bf6d6e68d2028a2d82f4c106f50ec75cc1e6ef89 Mon Sep 17 00:00:00 2001
+From 7692295e274ffa67e88c508eb501a916ef802180 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Wed, 17 Jun 2020 11:35:36 -0500
 Subject: [PATCH] soundwire: intel: fix memory leak with devm_kasprintf
@@ -18,12 +18,13 @@ Reviewed-by: Guennadi Liakhovetski <guennadi.liakhovetski@linux.intel.com>
 Reviewed-by: Bard Liao <yung-chuan.liao@linux.intel.com>
 Link: https://lore.kernel.org/r/20200617163536.17401-1-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soundwire/intel.c b/drivers/soundwire/intel.c
-index 4cfdd074e310..c7422740edd4 100644
+index f83f3b4ed6b1..412a64b29b09 100644
 --- a/drivers/soundwire/intel.c
 +++ b/drivers/soundwire/intel.c
-@@ -930,8 +930,9 @@ static int intel_create_dai(struct sdw_cdns *cdns,
+@@ -701,8 +701,9 @@ static int intel_create_dai(struct sdw_cdns *cdns,
  
  	 /* TODO: Read supported rates/formats from hardware */
  	for (i = off; i < (off + num); i++) {

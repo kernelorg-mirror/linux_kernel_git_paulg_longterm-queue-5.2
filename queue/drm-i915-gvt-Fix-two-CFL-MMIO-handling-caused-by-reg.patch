@@ -1,4 +1,4 @@
-From fccd0f7cf4d532674d727c7f204f038456675dee Mon Sep 17 00:00:00 2001
+From 4c9cc8e041adc0e53f9fa9814e7589b3de515968 Mon Sep 17 00:00:00 2001
 From: Colin Xu <colin.xu@intel.com>
 Date: Mon, 1 Jun 2020 11:06:38 +0800
 Subject: [PATCH] drm/i915/gvt: Fix two CFL MMIO handling caused by regression.
@@ -17,12 +17,13 @@ Reviewed-by: Zhenyu Wang <zhenyuw@linux.intel.com>
 Signed-off-by: Colin Xu <colin.xu@intel.com>
 Signed-off-by: Zhenyu Wang <zhenyuw@linux.intel.com>
 Link: http://patchwork.freedesktop.org/patch/msgid/20200601030638.16002-1-colin.xu@intel.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/i915/gvt/handlers.c b/drivers/gpu/drm/i915/gvt/handlers.c
-index 89873a7b7f32..f39a6b20bbaf 100644
+index 25f78196b964..689b07bc91c4 100644
 --- a/drivers/gpu/drm/i915/gvt/handlers.c
 +++ b/drivers/gpu/drm/i915/gvt/handlers.c
-@@ -3132,8 +3132,8 @@ static int init_skl_mmio_info(struct intel_gvt *gvt)
+@@ -3103,8 +3103,8 @@ static int init_skl_mmio_info(struct intel_gvt *gvt)
  	MMIO_DFH(GEN9_WM_CHICKEN3, D_SKL_PLUS, F_MODE_MASK | F_CMD_ACCESS,
  		 NULL, NULL);
  

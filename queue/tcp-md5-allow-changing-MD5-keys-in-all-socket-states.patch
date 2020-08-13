@@ -1,4 +1,4 @@
-From 1ca0fafd73c5268e8fc4b997094b8bb2bfe8deea Mon Sep 17 00:00:00 2001
+From d60ecad817145f5316a83251ac738187a1d8c2d5 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 1 Jul 2020 18:39:33 -0700
 Subject: [PATCH] tcp: md5: allow changing MD5 keys in all socket states
@@ -43,12 +43,13 @@ Fixes: 721230326891 "tcp: md5: reject TCP_MD5SIG or TCP_MD5SIG_EXT on establishe
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Reported-by: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index c33f7c6aff8e..861fbd84c9cf 100644
+index cac96434f0be..86ae03c1c54b 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3246,10 +3246,7 @@ static int do_tcp_setsockopt(struct sock *sk, int level,
+@@ -3063,10 +3063,7 @@ static int do_tcp_setsockopt(struct sock *sk, int level,
  #ifdef CONFIG_TCP_MD5SIG
  	case TCP_MD5SIG:
  	case TCP_MD5SIG_EXT:

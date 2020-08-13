@@ -1,4 +1,4 @@
-From 7f852cc1579297fd763789f8cd370639d0c654b6 Mon Sep 17 00:00:00 2001
+From e3ebfcb972ed77b71bf3b0a92f15ea312de3f022 Mon Sep 17 00:00:00 2001
 From: Claire Lin <claire.lin@broadcom.com>
 Date: Mon, 26 Aug 2019 15:57:56 -0400
 Subject: [PATCH] mtd: rawnand: brcmnand: Fix ecc chunk calculation for erased
@@ -14,12 +14,13 @@ Signed-off-by: Claire Lin <claire.lin@broadcom.com>
 Reviewed-by: Ray Jui <ray.jui@broadcom.com>
 Signed-off-by: Kamal Dasu <kdasu.kdev@gmail.com>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/brcmnand/brcmnand.c b/drivers/mtd/nand/raw/brcmnand/brcmnand.c
-index 33310b8a6eb8..15ef30b368a5 100644
+index f71bab29c475..8f60f9d8783c 100644
 --- a/drivers/mtd/nand/raw/brcmnand/brcmnand.c
 +++ b/drivers/mtd/nand/raw/brcmnand/brcmnand.c
-@@ -1792,6 +1792,7 @@ static int brcmstb_nand_verify_erased_page(struct mtd_info *mtd,
+@@ -1670,6 +1670,7 @@ static int brcmstb_nand_verify_erased_page(struct mtd_info *mtd,
  	int bitflips = 0;
  	int page = addr >> chip->page_shift;
  	int ret;
@@ -27,7 +28,7 @@ index 33310b8a6eb8..15ef30b368a5 100644
  
  	if (!buf)
  		buf = nand_get_data_buf(chip);
-@@ -1804,7 +1805,9 @@ static int brcmstb_nand_verify_erased_page(struct mtd_info *mtd,
+@@ -1682,7 +1683,9 @@ static int brcmstb_nand_verify_erased_page(struct mtd_info *mtd,
  		return ret;
  
  	for (i = 0; i < chip->ecc.steps; i++, oob += sas) {

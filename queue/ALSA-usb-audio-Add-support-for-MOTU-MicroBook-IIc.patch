@@ -1,4 +1,4 @@
-From 2edb84e3047b93da2f2b234219cdc304df042d9e Mon Sep 17 00:00:00 2001
+From 0b361daf55f495f82aa3800ca2264f4eb2bcaa4a Mon Sep 17 00:00:00 2001
 From: Alexander Tsoy <alexander@tsoy.me>
 Date: Sat, 29 Feb 2020 18:18:15 +0300
 Subject: [PATCH] ALSA: usb-audio: Add support for MOTU MicroBook IIc
@@ -21,6 +21,7 @@ several issues with it:
 Signed-off-by: Alexander Tsoy <alexander@tsoy.me>
 Link: https://lore.kernel.org/r/20200229151815.14199-1-alexander@tsoy.me
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/clock.c b/sound/usb/clock.c
 index a48313dfa967..b118cf97607f 100644
@@ -106,10 +107,10 @@ index a48313dfa967..b118cf97607f 100644
  
  static bool uac_clock_source_is_valid(struct snd_usb_audio *chip,
 diff --git a/sound/usb/pcm.c b/sound/usb/pcm.c
-index bd258f1ec2dd..a4e4064f9aee 100644
+index 4a9fcbd235a0..7eafc387e788 100644
 --- a/sound/usb/pcm.c
 +++ b/sound/usb/pcm.c
-@@ -357,7 +357,12 @@ static int set_sync_ep_implicit_fb_quirk(struct snd_usb_substream *subs,
+@@ -344,7 +344,12 @@ static int set_sync_ep_implicit_fb_quirk(struct snd_usb_substream *subs,
  		ep = 0x81;
  		ifnum = 1;
  		goto add_sync_ep_from_ifnum;
@@ -124,10 +125,10 @@ index bd258f1ec2dd..a4e4064f9aee 100644
  		ifnum = 0;
  		goto add_sync_ep_from_ifnum;
 diff --git a/sound/usb/quirks-table.h b/sound/usb/quirks-table.h
-index d187aa6d50db..1c8719292eee 100644
+index 09484e3b7a11..d561b1c8070f 100644
 --- a/sound/usb/quirks-table.h
 +++ b/sound/usb/quirks-table.h
-@@ -3472,7 +3472,7 @@ AU0828_DEVICE(0x2040, 0x7270, "Hauppauge", "HVR-950Q"),
+@@ -3492,7 +3492,7 @@ AU0828_DEVICE(0x2040, 0x7270, "Hauppauge", "HVR-950Q"),
  },
  /* MOTU Microbook II */
  {
@@ -137,10 +138,10 @@ index d187aa6d50db..1c8719292eee 100644
  		.vendor_name = "MOTU",
  		.product_name = "MicroBookII",
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index 915aea256f65..3cc745fe24d8 100644
+index bf5083a20b6d..9d11ff742e5f 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
-@@ -1352,7 +1352,15 @@ int snd_usb_apply_boot_quirk(struct usb_device *dev,
+@@ -1316,7 +1316,15 @@ int snd_usb_apply_boot_quirk(struct usb_device *dev,
  	case USB_ID(0x2466, 0x8010): /* Fractal Audio Axe-Fx 3 */
  		return snd_usb_axefx3_boot_quirk(dev);
  	case USB_ID(0x07fd, 0x0004): /* MOTU MicroBook II */
@@ -157,7 +158,7 @@ index 915aea256f65..3cc745fe24d8 100644
  	}
  
  	return 0;
-@@ -1790,5 +1798,13 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
+@@ -1764,5 +1772,13 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
  		else
  			fp->ep_attr |= USB_ENDPOINT_SYNC_SYNC;
  		break;

@@ -1,4 +1,4 @@
-From 7a0c18fb5c71c6ac7d4662a145e4227dcd4a36a3 Mon Sep 17 00:00:00 2001
+From 12fe315b81ee506eedf2198c6d0cad63130030be Mon Sep 17 00:00:00 2001
 From: Miquel Raynal <miquel.raynal@bootlin.com>
 Date: Fri, 24 Apr 2020 18:44:58 +0200
 Subject: [PATCH] mtd: rawnand: marvell: Use nand_cleanup() when the device is
@@ -13,12 +13,13 @@ Fixes: 02f26ecf8c77 ("mtd: nand: add reworked Marvell NAND controller driver")
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Reviewed-by: Boris Brezillon <boris.brezillon@collabora.com>
 Link: https://lore.kernel.org/linux-mtd/20200424164501.26719-4-miquel.raynal@bootlin.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/marvell_nand.c b/drivers/mtd/nand/raw/marvell_nand.c
-index b7f0bf5e8894..893f86c2f57c 100644
+index 1af568ae1c00..f6a04715693e 100644
 --- a/drivers/mtd/nand/raw/marvell_nand.c
 +++ b/drivers/mtd/nand/raw/marvell_nand.c
-@@ -2665,7 +2665,7 @@ static int marvell_nand_chip_init(struct device *dev, struct marvell_nfc *nfc,
+@@ -2664,7 +2664,7 @@ static int marvell_nand_chip_init(struct device *dev, struct marvell_nfc *nfc,
  		ret = mtd_device_register(mtd, NULL, 0);
  	if (ret) {
  		dev_err(dev, "failed to register mtd device: %d\n", ret);

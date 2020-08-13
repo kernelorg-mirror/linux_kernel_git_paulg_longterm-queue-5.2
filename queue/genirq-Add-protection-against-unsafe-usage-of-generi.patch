@@ -1,4 +1,4 @@
-From c16816acd08697b02a53f56f8936497a9f6f6e7a Mon Sep 17 00:00:00 2001
+From 64edb885e76b08d63444ff4adbd2ec7a190c4c42 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 6 Mar 2020 14:03:43 +0100
 Subject: [PATCH] genirq: Add protection against unsafe usage of
@@ -18,9 +18,10 @@ Reported-by: sathyanarayanan.kuppuswamy@linux.intel.com
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Acked-by: Marc Zyngier <maz@kernel.org>
 Link: https://lkml.kernel.org/r/20200306130623.590923677@linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/linux/irq.h b/include/linux/irq.h
-index 3ed5a055b5f4..9315fbb87db3 100644
+index f8755e5fcd74..b736900394d3 100644
 --- a/include/linux/irq.h
 +++ b/include/linux/irq.h
 @@ -211,6 +211,8 @@ struct irq_data {
@@ -58,10 +59,10 @@ index 3ed5a055b5f4..9315fbb87db3 100644
  {
  	return __irqd_to_state(d) & IRQD_WAKEUP_STATE;
 diff --git a/kernel/irq/internals.h b/kernel/irq/internals.h
-index c9d8eb7f5c02..5be382fc9415 100644
+index ed4843df6220..207bac6ad4c3 100644
 --- a/kernel/irq/internals.h
 +++ b/kernel/irq/internals.h
-@@ -425,6 +425,10 @@ static inline struct cpumask *irq_desc_get_pending_mask(struct irq_desc *desc)
+@@ -422,6 +422,10 @@ static inline struct cpumask *irq_desc_get_pending_mask(struct irq_desc *desc)
  {
  	return desc->pending_mask;
  }
@@ -72,7 +73,7 @@ index c9d8eb7f5c02..5be382fc9415 100644
  bool irq_fixup_move_pending(struct irq_desc *desc, bool force_clear);
  #else /* CONFIG_GENERIC_PENDING_IRQ */
  static inline bool irq_can_move_pcntxt(struct irq_data *data)
-@@ -451,6 +455,10 @@ static inline bool irq_fixup_move_pending(struct irq_desc *desc, bool fclear)
+@@ -448,6 +452,10 @@ static inline bool irq_fixup_move_pending(struct irq_desc *desc, bool fclear)
  {
  	return false;
  }
@@ -84,7 +85,7 @@ index c9d8eb7f5c02..5be382fc9415 100644
  
  #if !defined(CONFIG_IRQ_DOMAIN) || !defined(CONFIG_IRQ_DOMAIN_HIERARCHY)
 diff --git a/kernel/irq/irqdesc.c b/kernel/irq/irqdesc.c
-index 98a5f10d1900..1a7723604399 100644
+index 9be995fc3c5a..6a27603fe1cf 100644
 --- a/kernel/irq/irqdesc.c
 +++ b/kernel/irq/irqdesc.c
 @@ -638,9 +638,15 @@ void irq_init_desc(unsigned int irq)

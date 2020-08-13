@@ -1,4 +1,4 @@
-From 15956689a0e60aa0c795174f3c310b60d8794235 Mon Sep 17 00:00:00 2001
+From a3f210ef2caf380a32afaf33d14e3c495b0d5f86 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Fri, 3 Jul 2020 12:08:42 +0100
 Subject: [PATCH] arm64: compat: Ensure upper 32 bits of x0 are zero on syscall
@@ -20,6 +20,7 @@ Cc: Mark Rutland <mark.rutland@arm.com>
 Cc: Keno Fischer <keno@juliacomputing.com>
 Cc: Luis Machado <luis.machado@linaro.org>
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/include/asm/syscall.h b/arch/arm64/include/asm/syscall.h
 index 65299a2dcf9c..cfc0672013f6 100644
@@ -52,7 +53,7 @@ index 65299a2dcf9c..cfc0672013f6 100644
  
  #define SYSCALL_MAX_ARGS 6
 diff --git a/arch/arm64/kernel/syscall.c b/arch/arm64/kernel/syscall.c
-index 7c14466a12af..98a26d4e7b0c 100644
+index b7b0d7f9ea05..1457a0ba83db 100644
 --- a/arch/arm64/kernel/syscall.c
 +++ b/arch/arm64/kernel/syscall.c
 @@ -50,6 +50,9 @@ static void invoke_syscall(struct pt_regs *regs, unsigned int scno,

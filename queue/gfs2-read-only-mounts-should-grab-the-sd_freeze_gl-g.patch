@@ -1,4 +1,4 @@
-From b780cc615ba4795a7ef0e93b19424828a5ad456a Mon Sep 17 00:00:00 2001
+From c6df1636860c40d62f6141f2fce83d3eb597c7b8 Mon Sep 17 00:00:00 2001
 From: Bob Peterson <rpeterso@redhat.com>
 Date: Thu, 25 Jun 2020 13:30:18 -0500
 Subject: [PATCH] gfs2: read-only mounts should grab the sd_freeze_gl glock
@@ -16,12 +16,13 @@ This patch makes read-only mounts lock the freeze glock in SH mode,
 which will block for file systems that are frozen on another node.
 
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/gfs2/ops_fstype.c b/fs/gfs2/ops_fstype.c
-index 094f5fe7c009..a2c0554a1890 100644
+index bc32e11c9cee..aa98abd177c3 100644
 --- a/fs/gfs2/ops_fstype.c
 +++ b/fs/gfs2/ops_fstype.c
-@@ -1136,7 +1136,17 @@ static int gfs2_fill_super(struct super_block *sb, struct fs_context *fc)
+@@ -1158,7 +1158,17 @@ static int fill_super(struct super_block *sb, struct gfs2_args *args, int silent
  		goto fail_per_node;
  	}
  

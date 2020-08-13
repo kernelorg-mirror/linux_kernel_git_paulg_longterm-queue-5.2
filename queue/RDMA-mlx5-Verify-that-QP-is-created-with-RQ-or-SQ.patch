@@ -1,4 +1,4 @@
-From 0eacc574aae7300bf46c10c7116c3ba5825505b7 Mon Sep 17 00:00:00 2001
+From efa344b60f2434bc28b7a7d5b92558928876bab4 Mon Sep 17 00:00:00 2001
 From: Aharon Landau <aharonl@mellanox.com>
 Date: Mon, 27 Apr 2020 18:46:36 +0300
 Subject: [PATCH] RDMA/mlx5: Verify that QP is created with RQ or SQ
@@ -14,12 +14,13 @@ Signed-off-by: Aharon Landau <aharonl@mellanox.com>
 Reviewed-by: Maor Gottlieb <maorg@mellanox.com>
 Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/qp.c b/drivers/infiniband/hw/mlx5/qp.c
-index 18c0a25da47a..14f4f0982e4e 100644
+index 0b9cc00525b9..b19e580939ac 100644
 --- a/drivers/infiniband/hw/mlx5/qp.c
 +++ b/drivers/infiniband/hw/mlx5/qp.c
-@@ -1482,6 +1482,8 @@ static int create_raw_packet_qp(struct mlx5_ib_dev *dev, struct mlx5_ib_qp *qp,
+@@ -1468,6 +1468,8 @@ static int create_raw_packet_qp(struct mlx5_ib_dev *dev, struct mlx5_ib_qp *qp,
  	u16 uid = to_mpd(pd)->uid;
  	u32 out[MLX5_ST_SZ_DW(create_tir_out)] = {};
  

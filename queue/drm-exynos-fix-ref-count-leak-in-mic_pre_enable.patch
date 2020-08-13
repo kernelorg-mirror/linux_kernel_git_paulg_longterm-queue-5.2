@@ -1,4 +1,4 @@
-From d4f5a095daf0d25f0b385e1ef26338608433a4c5 Mon Sep 17 00:00:00 2001
+From 067b2d31837458fc143182f0563438e6a7dc70f4 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Mon, 15 Jun 2020 00:49:28 -0500
 Subject: [PATCH] drm/exynos: fix ref count leak in mic_pre_enable
@@ -11,12 +11,13 @@ ref count. In case of failure, decrement the ref count before returning.
 
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: Inki Dae <inki.dae@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/exynos/exynos_drm_mic.c b/drivers/gpu/drm/exynos/exynos_drm_mic.c
-index a86abc173605..3821ea76a703 100644
+index 8363cb40daed..08e5e45eaf0e 100644
 --- a/drivers/gpu/drm/exynos/exynos_drm_mic.c
 +++ b/drivers/gpu/drm/exynos/exynos_drm_mic.c
-@@ -269,8 +269,10 @@ static void mic_pre_enable(struct drm_bridge *bridge)
+@@ -266,8 +266,10 @@ static void mic_pre_enable(struct drm_bridge *bridge)
  		goto unlock;
  
  	ret = pm_runtime_get_sync(mic->dev);

@@ -1,4 +1,4 @@
-From 3e6f176f304ee8effec698ebaff6b7baecb5e1e6 Mon Sep 17 00:00:00 2001
+From dff02c92ae60dcdad36f6863d815c540485bea0d Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Tue, 22 Jan 2019 16:21:41 +0100
 Subject: [PATCH] blktrace: no need to check return value of debugfs_create
@@ -15,12 +15,13 @@ Cc: Steven Rostedt <rostedt@goodmis.org>
 Cc: Ingo Molnar <mingo@redhat.com>
 Cc: linux-block@vger.kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index e1c6d79fb4cc..2d6e93ab0478 100644
+index 45369eccbc01..eaee960153e1 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -512,8 +512,6 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -526,8 +526,6 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	dir = debugfs_lookup(buts->name, blk_debugfs_root);
  	if (!dir)
  		bt->dir = dir = debugfs_create_dir(buts->name, blk_debugfs_root);
@@ -29,7 +30,7 @@ index e1c6d79fb4cc..2d6e93ab0478 100644
  
  	bt->dev = dev;
  	atomic_set(&bt->dropped, 0);
-@@ -522,12 +520,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -536,12 +534,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	ret = -EIO;
  	bt->dropped_file = debugfs_create_file("dropped", 0444, dir, bt,
  					       &blk_dropped_fops);

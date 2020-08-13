@@ -1,4 +1,4 @@
-From b9c633882de4601015625f9136f248e9abca8a7a Mon Sep 17 00:00:00 2001
+From 0373eb145ce8bba8662f2f4e046888117edc0804 Mon Sep 17 00:00:00 2001
 From: Marek Szyprowski <m.szyprowski@samsung.com>
 Date: Mon, 1 Jun 2020 17:06:30 +0900
 Subject: [PATCH] drm/exynos: Properly propagate return value in
@@ -13,12 +13,13 @@ Reported-by: kbuild test robot <lkp@intel.com>
 Signed-off-by: Marek Szyprowski <m.szyprowski@samsung.com>
 Merge conflict so merged it manually.
 Signed-off-by: Inki Dae <inki.dae@samsung.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/exynos/exynos_drm_dma.c b/drivers/gpu/drm/exynos/exynos_drm_dma.c
-index 619f81435c1b..58b89ec11b0e 100644
+index 1098a4c8f526..38f7e9dc9485 100644
 --- a/drivers/gpu/drm/exynos/exynos_drm_dma.c
 +++ b/drivers/gpu/drm/exynos/exynos_drm_dma.c
-@@ -61,7 +61,7 @@ static int drm_iommu_attach_device(struct drm_device *drm_dev,
+@@ -59,7 +59,7 @@ static int drm_iommu_attach_device(struct drm_device *drm_dev,
  				struct device *subdrv_dev, void **dma_priv)
  {
  	struct exynos_drm_private *priv = drm_dev->dev_private;
@@ -27,7 +28,7 @@ index 619f81435c1b..58b89ec11b0e 100644
  
  	if (get_dma_ops(priv->dma_dev) != get_dma_ops(subdrv_dev)) {
  		DRM_DEV_ERROR(subdrv_dev, "Device %s lacks support for IOMMU\n",
-@@ -92,7 +92,7 @@ static int drm_iommu_attach_device(struct drm_device *drm_dev,
+@@ -90,7 +90,7 @@ static int drm_iommu_attach_device(struct drm_device *drm_dev,
  	if (ret)
  		clear_dma_max_seg_size(subdrv_dev);
  

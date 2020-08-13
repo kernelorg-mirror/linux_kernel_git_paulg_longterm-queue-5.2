@@ -1,4 +1,4 @@
-From a67549c8e568627290234e9fbe833cb9dfd36b55 Mon Sep 17 00:00:00 2001
+From 7db657bfbbe87d2706e9068a111337aeaea7723d Mon Sep 17 00:00:00 2001
 From: Luis Chamberlain <mcgrof@kernel.org>
 Date: Fri, 19 Jun 2020 20:47:26 +0000
 Subject: [PATCH] blktrace: annotate required lock on do_blk_trace_setup()
@@ -11,12 +11,13 @@ Suggested-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Luis Chamberlain <mcgrof@kernel.org>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index 5ef0484513ec..5a88a6b55933 100644
+index 9bedf962e162..e6dfc7f880d0 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -483,6 +483,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -484,6 +484,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	struct dentry *dir = NULL;
  	int ret;
  

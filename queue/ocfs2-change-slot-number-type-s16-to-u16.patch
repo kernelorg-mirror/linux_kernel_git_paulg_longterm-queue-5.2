@@ -1,4 +1,4 @@
-From 38d51b2dd171ad973afc1f5faab825ed05a2d5e9 Mon Sep 17 00:00:00 2001
+From 6f661b8f98b098d316adb336c4e882dd7ae1545d Mon Sep 17 00:00:00 2001
 From: Junxiao Bi <junxiao.bi@oracle.com>
 Date: Thu, 6 Aug 2020 23:18:02 -0700
 Subject: [PATCH] ocfs2: change slot number type s16 to u16
@@ -28,12 +28,13 @@ Cc: Jun Piao <piaojun@huawei.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/20200627001259.19757-1-junxiao.bi@oracle.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/ocfs2.h b/fs/ocfs2/ocfs2.h
-index 2dd71d626196..7993d527edae 100644
+index 6133d4889694..b07eb2a30be5 100644
 --- a/fs/ocfs2/ocfs2.h
 +++ b/fs/ocfs2/ocfs2.h
-@@ -327,8 +327,8 @@ struct ocfs2_super
+@@ -324,8 +324,8 @@ struct ocfs2_super
  	spinlock_t osb_lock;
  	u32 s_next_generation;
  	unsigned long osb_flags;
@@ -45,7 +46,7 @@ index 2dd71d626196..7993d527edae 100644
  	atomic_t s_num_meta_stolen;
  
 diff --git a/fs/ocfs2/suballoc.c b/fs/ocfs2/suballoc.c
-index 45745cc3408a..8c8cf7f4eb34 100644
+index 503e724d39f5..5e0eaea47405 100644
 --- a/fs/ocfs2/suballoc.c
 +++ b/fs/ocfs2/suballoc.c
 @@ -879,9 +879,9 @@ static void __ocfs2_set_steal_slot(struct ocfs2_super *osb, int slot, int type)
@@ -61,7 +62,7 @@ index 45745cc3408a..8c8cf7f4eb34 100644
  }
  
 diff --git a/fs/ocfs2/super.c b/fs/ocfs2/super.c
-index 71ea9ce71a6b..1d91dd1e8711 100644
+index a201f9780b35..e9cb264c5aae 100644
 --- a/fs/ocfs2/super.c
 +++ b/fs/ocfs2/super.c
 @@ -78,7 +78,7 @@ struct mount_options
@@ -73,7 +74,7 @@ index 71ea9ce71a6b..1d91dd1e8711 100644
  	int		localalloc_opt;
  	unsigned int	resv_level;
  	int		dir_resv_level;
-@@ -1349,7 +1349,7 @@ static int ocfs2_parse_options(struct super_block *sb,
+@@ -1354,7 +1354,7 @@ static int ocfs2_parse_options(struct super_block *sb,
  				goto bail;
  			}
  			if (option)

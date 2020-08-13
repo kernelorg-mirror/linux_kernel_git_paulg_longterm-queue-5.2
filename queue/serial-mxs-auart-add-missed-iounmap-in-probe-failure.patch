@@ -1,4 +1,4 @@
-From d8edf8eb5f6e921fe6389f96d2cd05862730a6ff Mon Sep 17 00:00:00 2001
+From f65bee04e14c79d3adb0bb7d91b1e3bfcb935d68 Mon Sep 17 00:00:00 2001
 From: Chuhong Yuan <hslester96@gmail.com>
 Date: Thu, 9 Jul 2020 21:56:08 +0800
 Subject: [PATCH] serial: mxs-auart: add missed iounmap() in probe failure and
@@ -15,12 +15,13 @@ Signed-off-by: Chuhong Yuan <hslester96@gmail.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200709135608.68290-1-hslester96@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/mxs-auart.c b/drivers/tty/serial/mxs-auart.c
-index b4f835e7de23..b784323a6a7b 100644
+index 4c188f4079b3..63810eefa44b 100644
 --- a/drivers/tty/serial/mxs-auart.c
 +++ b/drivers/tty/serial/mxs-auart.c
-@@ -1698,21 +1698,21 @@ static int mxs_auart_probe(struct platform_device *pdev)
+@@ -1703,21 +1703,21 @@ static int mxs_auart_probe(struct platform_device *pdev)
  	irq = platform_get_irq(pdev, 0);
  	if (irq < 0) {
  		ret = irq;
@@ -45,7 +46,7 @@ index b4f835e7de23..b784323a6a7b 100644
  	}
  
  	/*
-@@ -1720,7 +1720,7 @@ static int mxs_auart_probe(struct platform_device *pdev)
+@@ -1725,7 +1725,7 @@ static int mxs_auart_probe(struct platform_device *pdev)
  	 */
  	ret = mxs_auart_request_gpio_irq(s);
  	if (ret)
@@ -54,7 +55,7 @@ index b4f835e7de23..b784323a6a7b 100644
  
  	auart_port[s->port.line] = s;
  
-@@ -1746,6 +1746,9 @@ static int mxs_auart_probe(struct platform_device *pdev)
+@@ -1751,6 +1751,9 @@ static int mxs_auart_probe(struct platform_device *pdev)
  	mxs_auart_free_gpio_irq(s);
  	auart_port[pdev->id] = NULL;
  
@@ -64,7 +65,7 @@ index b4f835e7de23..b784323a6a7b 100644
  out_disable_clks:
  	if (is_asm9260_auart(s)) {
  		clk_disable_unprepare(s->clk);
-@@ -1761,6 +1764,7 @@ static int mxs_auart_remove(struct platform_device *pdev)
+@@ -1766,6 +1769,7 @@ static int mxs_auart_remove(struct platform_device *pdev)
  	uart_remove_one_port(&auart_driver, &s->port);
  	auart_port[pdev->id] = NULL;
  	mxs_auart_free_gpio_irq(s);

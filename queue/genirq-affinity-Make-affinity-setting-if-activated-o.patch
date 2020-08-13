@@ -1,4 +1,4 @@
-From f0c7baca180046824e07fc5f1326e83a8fd150c7 Mon Sep 17 00:00:00 2001
+From 2ecdf4e5e789c1d5fe4c6e89ba8d746f9222cc0e Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 24 Jul 2020 22:44:41 +0200
 Subject: [PATCH] genirq/affinity: Make affinity setting if activated opt-in
@@ -35,9 +35,10 @@ Tested-by: Marc Zyngier <maz@kernel.org>
 Acked-by: Marc Zyngier <maz@kernel.org>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/87blk4tzgm.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/apic/vector.c b/arch/x86/kernel/apic/vector.c
-index 7649da2478d8..dae32d948bf2 100644
+index c1857c08706e..259d17d08983 100644
 --- a/arch/x86/kernel/apic/vector.c
 +++ b/arch/x86/kernel/apic/vector.c
 @@ -560,6 +560,10 @@ static int x86_vector_alloc_irqs(struct irq_domain *domain, unsigned int virq,
@@ -52,10 +53,10 @@ index 7649da2478d8..dae32d948bf2 100644
  		 * Legacy vectors are already assigned when the IOAPIC
  		 * takes them over. They stay on the same vector. This is
 diff --git a/drivers/irqchip/irq-gic-v3-its.c b/drivers/irqchip/irq-gic-v3-its.c
-index beac4caefad9..103d850b5595 100644
+index eeea66daa389..0e8c08ce2cd6 100644
 --- a/drivers/irqchip/irq-gic-v3-its.c
 +++ b/drivers/irqchip/irq-gic-v3-its.c
-@@ -3523,6 +3523,7 @@ static int its_irq_domain_alloc(struct irq_domain *domain, unsigned int virq,
+@@ -2581,6 +2581,7 @@ static int its_irq_domain_alloc(struct irq_domain *domain, unsigned int virq,
  	msi_alloc_info_t *info = args;
  	struct its_device *its_dev = info->scratchpad[0].ptr;
  	struct its_node *its = its_dev->its;
@@ -63,7 +64,7 @@ index beac4caefad9..103d850b5595 100644
  	irq_hw_number_t hwirq;
  	int err;
  	int i;
-@@ -3542,7 +3543,9 @@ static int its_irq_domain_alloc(struct irq_domain *domain, unsigned int virq,
+@@ -2600,7 +2601,9 @@ static int its_irq_domain_alloc(struct irq_domain *domain, unsigned int virq,
  
  		irq_domain_set_hwirq_and_chip(domain, virq + i,
  					      hwirq + i, &its_irq_chip, its_dev);
@@ -75,7 +76,7 @@ index beac4caefad9..103d850b5595 100644
  			 (int)(hwirq + i - its_dev->event_map.lpi_base),
  			 (int)(hwirq + i), virq + i);
 diff --git a/include/linux/irq.h b/include/linux/irq.h
-index 8d5bc2c237d7..1b7f4dfee35b 100644
+index b736900394d3..8060a53805a0 100644
 --- a/include/linux/irq.h
 +++ b/include/linux/irq.h
 @@ -213,6 +213,8 @@ struct irq_data {
@@ -113,10 +114,10 @@ index 8d5bc2c237d7..1b7f4dfee35b 100644
  
  static inline irq_hw_number_t irqd_to_hwirq(struct irq_data *d)
 diff --git a/kernel/irq/manage.c b/kernel/irq/manage.c
-index 2a9fec53e159..48c38e09c673 100644
+index 2f5ce125e9e6..e557a375cd02 100644
 --- a/kernel/irq/manage.c
 +++ b/kernel/irq/manage.c
-@@ -320,12 +320,16 @@ static bool irq_set_affinity_deactivated(struct irq_data *data,
+@@ -281,12 +281,16 @@ static bool irq_set_affinity_deactivated(struct irq_data *data,
  	struct irq_desc *desc = irq_data_to_desc(data);
  
  	/*

@@ -1,4 +1,4 @@
-From 6f4ea2074ddf689ac6f892afa58515032dabf2e4 Mon Sep 17 00:00:00 2001
+From 84d889552454ca13734182ea75d0155b13428b46 Mon Sep 17 00:00:00 2001
 From: Gregor Pintar <grpintar@gmail.com>
 Date: Mon, 20 Apr 2020 23:40:30 +0200
 Subject: [PATCH] ALSA: usb-audio: Add quirk for Focusrite Scarlett 2i2
@@ -20,12 +20,13 @@ Signed-off-by: Gregor Pintar <grpintar@gmail.com>
 Reviewed-by: Alexander Tsoy <alexander@tsoy.me>
 Link: https://lore.kernel.org/r/20200420214030.2361-1-grpintar@gmail.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/quirks-table.h b/sound/usb/quirks-table.h
-index 7598d6d6740c..a1df4c5b4f8c 100644
+index d561b1c8070f..b7b3eabed366 100644
 --- a/sound/usb/quirks-table.h
 +++ b/sound/usb/quirks-table.h
-@@ -2756,90 +2756,6 @@ YAMAHA_DEVICE(0x7010, "UB99"),
+@@ -2776,90 +2776,6 @@ YAMAHA_DEVICE(0x7010, "UB99"),
  		.type = QUIRK_MIDI_NOVATION
  	}
  },
@@ -117,10 +118,10 @@ index 7598d6d6740c..a1df4c5b4f8c 100644
  /* Access Music devices */
  {
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index a8ece1701068..6c2dfd3bfcbf 100644
+index 6f51cc49ff50..a8bb953cc468 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
-@@ -1806,6 +1806,19 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
+@@ -1780,6 +1780,19 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
  		 */
  		fp->attributes &= ~UAC_EP_CS_ATTR_FILL_MAX;
  		break;

@@ -1,4 +1,4 @@
-From 19e888678bac8c82206eb915eaf72741b2a2615c Mon Sep 17 00:00:00 2001
+From b4f1e792d71e51039a84c27c33fc8b787a896302 Mon Sep 17 00:00:00 2001
 From: Ronnie Sahlberg <lsahlber@redhat.com>
 Date: Thu, 2 Jul 2020 10:55:41 +1000
 Subject: [PATCH] cifs: prevent truncation from long to int in
@@ -12,12 +12,13 @@ the value.
 Reported-by: Marshall Midden <marshallmidden@gmail.com>
 Signed-off-by: Ronnie Sahlberg <lsahlber@redhat.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/cifs/transport.c b/fs/cifs/transport.c
-index d11e31064679..84433d0653f9 100644
+index 5bb87a61d913..44079b1a0456 100644
 --- a/fs/cifs/transport.c
 +++ b/fs/cifs/transport.c
-@@ -523,7 +523,7 @@ wait_for_free_credits(struct TCP_Server_Info *server, const int num_credits,
+@@ -528,7 +528,7 @@ wait_for_free_credits(struct TCP_Server_Info *server, const int num_credits,
  		      const int timeout, const int flags,
  		      unsigned int *instance)
  {

@@ -1,4 +1,4 @@
-From d8695bc5b1fe88305396b1f788d3b5f218e28a30 Mon Sep 17 00:00:00 2001
+From 5944e52823b520b5e1892f3d06a0f24229e852d5 Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Wed, 25 Mar 2020 11:33:19 +0100
 Subject: [PATCH] ALSA: usb-audio: Rewrite registration quirk handling
@@ -11,12 +11,13 @@ changed to bool, and got a few more comments.
 
 Link: https://lore.kernel.org/r/20200325103322.2508-2-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/usb/card.c b/sound/usb/card.c
-index 16bbe2a50fb7..55d563a8154d 100644
+index 2284377cbb98..230d862cfa3a 100644
 --- a/sound/usb/card.c
 +++ b/sound/usb/card.c
-@@ -665,7 +665,7 @@ static int usb_audio_probe(struct usb_interface *intf,
+@@ -662,7 +662,7 @@ static int usb_audio_probe(struct usb_interface *intf,
  	/* we are allowed to call snd_card_register() many times, but first
  	 * check to see if a device needs to skip it or do anything special
  	 */
@@ -26,10 +27,10 @@ index 16bbe2a50fb7..55d563a8154d 100644
  		if (err < 0)
  			goto __error;
 diff --git a/sound/usb/quirks.c b/sound/usb/quirks.c
-index d605aff801b8..86f192a3043d 100644
+index f3e26e65c325..ad557ab65e04 100644
 --- a/sound/usb/quirks.c
 +++ b/sound/usb/quirks.c
-@@ -1809,16 +1809,36 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
+@@ -1783,16 +1783,36 @@ void snd_usb_audioformat_attributes_quirk(struct snd_usb_audio *chip,
  	}
  }
  

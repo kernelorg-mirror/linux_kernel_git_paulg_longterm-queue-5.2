@@ -1,4 +1,4 @@
-From ce69e563b325f620863830c246a8698ccea52048 Mon Sep 17 00:00:00 2001
+From ebcfc5b9e7279e69ada0e45609734bd9117cf025 Mon Sep 17 00:00:00 2001
 From: Christoph Paasch <cpaasch@apple.com>
 Date: Wed, 8 Jul 2020 16:18:34 -0700
 Subject: [PATCH] tcp: make sure listeners don't initialize congestion-control
@@ -113,12 +113,13 @@ Fixes: 2b0a8c9eee81 ("tcp: add CDG congestion control")
 Signed-off-by: Christoph Paasch <cpaasch@apple.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 861fbd84c9cf..6f0caf9a866d 100644
+index 32df5a808e34..9bd121004d19 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -2691,6 +2691,9 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -2630,6 +2630,9 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->window_clamp = 0;
  	tp->delivered = 0;
  	tp->delivered_ce = 0;
@@ -129,7 +130,7 @@ index 861fbd84c9cf..6f0caf9a866d 100644
  	tp->is_sack_reneg = 0;
  	tcp_clear_retrans(tp);
 diff --git a/net/ipv4/tcp_cong.c b/net/ipv4/tcp_cong.c
-index 3172e31987be..62878cf26d9c 100644
+index c445a81d144e..d7a1f2ef6c52 100644
 --- a/net/ipv4/tcp_cong.c
 +++ b/net/ipv4/tcp_cong.c
 @@ -197,7 +197,7 @@ static void tcp_reinit_congestion_control(struct sock *sk,

@@ -1,4 +1,4 @@
-From 15b3bf61b8d48f8e0ccd9d7f1bcb468b543da396 Mon Sep 17 00:00:00 2001
+From a5bca7a463b47c5edcf02e8976fba87d242e15d1 Mon Sep 17 00:00:00 2001
 From: "Raju P.L.S.S.S.N" <rplsssn@codeaurora.org>
 Date: Sun, 12 Apr 2020 20:20:03 +0530
 Subject: [PATCH] soc: qcom: rpmh-rsc: Clear active mode configuration for wake
@@ -22,12 +22,13 @@ Reviewed-by: Douglas Anderson <dianders@chromium.org>
 Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Link: https://lore.kernel.org/r/1586703004-13674-6-git-send-email-mkshah@codeaurora.org
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
-index 892c82b7e3fb..80e8a9485b6b 100644
+index e278fc11fe5c..c941eddc2769 100644
 --- a/drivers/soc/qcom/rpmh-rsc.c
 +++ b/drivers/soc/qcom/rpmh-rsc.c
-@@ -207,6 +207,42 @@ static const struct tcs_request *get_req_from_tcs(struct rsc_drv *drv,
+@@ -201,6 +201,42 @@ static const struct tcs_request *get_req_from_tcs(struct rsc_drv *drv,
  	return NULL;
  }
  
@@ -70,7 +71,7 @@ index 892c82b7e3fb..80e8a9485b6b 100644
  /**
   * tcs_tx_done: TX Done interrupt handler
   */
-@@ -243,6 +279,14 @@ static irqreturn_t tcs_tx_done(int irq, void *p)
+@@ -237,6 +273,14 @@ static irqreturn_t tcs_tx_done(int irq, void *p)
  		}
  
  		trace_rpmh_tx_done(drv, i, req, err);
@@ -85,7 +86,7 @@ index 892c82b7e3fb..80e8a9485b6b 100644
  skip:
  		/* Reclaim the TCS */
  		write_tcs_reg(drv, RSC_DRV_CMD_ENABLE, i, 0);
-@@ -250,6 +294,13 @@ static irqreturn_t tcs_tx_done(int irq, void *p)
+@@ -244,6 +288,13 @@ static irqreturn_t tcs_tx_done(int irq, void *p)
  		write_tcs_reg(drv, RSC_DRV_IRQ_CLEAR, 0, BIT(i));
  		spin_lock(&drv->lock);
  		clear_bit(i, drv->tcs_in_use);
@@ -99,7 +100,7 @@ index 892c82b7e3fb..80e8a9485b6b 100644
  		spin_unlock(&drv->lock);
  		if (req)
  			rpmh_tx_done(req, err);
-@@ -291,28 +342,6 @@ static void __tcs_buffer_write(struct rsc_drv *drv, int tcs_id, int cmd_id,
+@@ -285,28 +336,6 @@ static void __tcs_buffer_write(struct rsc_drv *drv, int tcs_id, int cmd_id,
  	write_tcs_reg(drv, RSC_DRV_CMD_ENABLE, tcs_id, cmd_enable);
  }
  
@@ -128,7 +129,7 @@ index 892c82b7e3fb..80e8a9485b6b 100644
  static int check_for_req_inflight(struct rsc_drv *drv, struct tcs_group *tcs,
  				  const struct tcs_request *msg)
  {
-@@ -383,10 +412,12 @@ static int tcs_write(struct rsc_drv *drv, const struct tcs_request *msg)
+@@ -377,10 +406,12 @@ static int tcs_write(struct rsc_drv *drv, const struct tcs_request *msg)
  
  	tcs->req[tcs_id - tcs->offset] = msg;
  	set_bit(tcs_id, drv->tcs_in_use);

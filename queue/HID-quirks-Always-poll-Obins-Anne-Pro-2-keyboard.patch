@@ -1,4 +1,4 @@
-From ca28aff0e1dc7dce9e12a7fd9276b7118ce5e73a Mon Sep 17 00:00:00 2001
+From 9713ce6c112b1a06ff55a3fdb359ddb6e5b70cce Mon Sep 17 00:00:00 2001
 From: Sebastian Parschauer <s.parschauer@gmx.de>
 Date: Tue, 9 Jun 2020 12:00:53 +0200
 Subject: [PATCH] HID: quirks: Always poll Obins Anne Pro 2 keyboard
@@ -19,12 +19,13 @@ Link: https://www.reddit.com/r/AnnePro/comments/gruzcb/anne_pro_2_linux_cant_typ
 Signed-off-by: Sebastian Parschauer <s.parschauer@gmx.de>
 Cc: stable@vger.kernel.org # v4.16+
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-ids.h b/drivers/hid/hid-ids.h
-index 874fc3791f3b..ba6c49179e31 100644
+index 4a74614c22c1..2234b3e8bfb2 100644
 --- a/drivers/hid/hid-ids.h
 +++ b/drivers/hid/hid-ids.h
-@@ -618,6 +618,7 @@
+@@ -619,6 +619,7 @@
  #define USB_DEVICE_ID_HOLTEK_ALT_MOUSE_A081	0xa081
  #define USB_DEVICE_ID_HOLTEK_ALT_MOUSE_A0C2	0xa0c2
  #define USB_DEVICE_ID_HOLTEK_ALT_KEYBOARD_A096	0xa096
@@ -33,10 +34,10 @@ index 874fc3791f3b..ba6c49179e31 100644
  #define USB_VENDOR_ID_IMATION		0x0718
  #define USB_DEVICE_ID_DISC_STAKKA	0xd000
 diff --git a/drivers/hid/hid-quirks.c b/drivers/hid/hid-quirks.c
-index ca8b5c261c7c..78092407c9b2 100644
+index 5c38f7c7b763..720f75a0e965 100644
 --- a/drivers/hid/hid-quirks.c
 +++ b/drivers/hid/hid-quirks.c
-@@ -88,6 +88,7 @@ static const struct hid_device_id hid_quirks[] = {
+@@ -87,6 +87,7 @@ static const struct hid_device_id hid_quirks[] = {
  	{ HID_USB_DEVICE(USB_VENDOR_ID_HAPP, USB_DEVICE_ID_UGCI_FIGHTING), HID_QUIRK_BADPAD | HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_HAPP, USB_DEVICE_ID_UGCI_FLYING), HID_QUIRK_BADPAD | HID_QUIRK_MULTI_INPUT },
  	{ HID_USB_DEVICE(USB_VENDOR_ID_HOLTEK_ALT, USB_DEVICE_ID_HOLTEK_ALT_KEYBOARD_A096), HID_QUIRK_NO_INIT_REPORTS },

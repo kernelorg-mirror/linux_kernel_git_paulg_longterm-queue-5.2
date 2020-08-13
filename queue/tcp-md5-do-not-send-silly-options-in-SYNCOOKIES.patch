@@ -1,4 +1,4 @@
-From e114e1e8ac9d31f25b9dd873bab5d80c1fc482ca Mon Sep 17 00:00:00 2001
+From 95a7f534cb4f5f0129de36e968959eac61b0dc13 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 1 Jul 2020 12:41:23 -0700
 Subject: [PATCH] tcp: md5: do not send silly options in SYNCOOKIES
@@ -42,12 +42,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Cc: Florian Westphal <fw@strlen.de>
 Cc: Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp_output.c b/net/ipv4/tcp_output.c
-index a50e1990a845..5f5b2f0b0e60 100644
+index a7c9728d7fca..604fe19ef189 100644
 --- a/net/ipv4/tcp_output.c
 +++ b/net/ipv4/tcp_output.c
-@@ -700,7 +700,8 @@ static unsigned int tcp_synack_options(const struct sock *sk,
+@@ -662,7 +662,8 @@ static unsigned int tcp_synack_options(const struct sock *sk,
  				       unsigned int mss, struct sk_buff *skb,
  				       struct tcp_out_options *opts,
  				       const struct tcp_md5sig_key *md5,
@@ -57,7 +58,7 @@ index a50e1990a845..5f5b2f0b0e60 100644
  {
  	struct inet_request_sock *ireq = inet_rsk(req);
  	unsigned int remaining = MAX_TCP_OPTION_SPACE;
-@@ -715,7 +716,8 @@ static unsigned int tcp_synack_options(const struct sock *sk,
+@@ -677,7 +678,8 @@ static unsigned int tcp_synack_options(const struct sock *sk,
  		 * rather than TS in order to fit in better with old,
  		 * buggy kernels, but that was deemed to be unnecessary.
  		 */
@@ -67,7 +68,7 @@ index a50e1990a845..5f5b2f0b0e60 100644
  	}
  #endif
  
-@@ -3394,7 +3396,7 @@ struct sk_buff *tcp_make_synack(const struct sock *sk, struct dst_entry *dst,
+@@ -3291,7 +3293,7 @@ struct sk_buff *tcp_make_synack(const struct sock *sk, struct dst_entry *dst,
  #endif
  	skb_set_hash(skb, tcp_rsk(req)->txhash, PKT_HASH_TYPE_L4);
  	tcp_header_size = tcp_synack_options(sk, req, mss, skb, &opts, md5,

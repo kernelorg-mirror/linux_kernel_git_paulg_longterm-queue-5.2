@@ -1,4 +1,4 @@
-From 876d4e1e8298ad1f94d9e9392fc90486755437b4 Mon Sep 17 00:00:00 2001
+From 3e5b9956e31b8f638d95f1235c16c62d87b960f6 Mon Sep 17 00:00:00 2001
 From: Peter Chen <peter.chen@nxp.com>
 Date: Tue, 7 Jul 2020 14:06:01 +0800
 Subject: [PATCH] usb: chipidea: core: add wakeup support for extcon
@@ -17,12 +17,13 @@ Tested-by: Philippe Schenker <philippe.schenker@toradex.com>
 Signed-off-by: Peter Chen <peter.chen@nxp.com>
 Link: https://lore.kernel.org/r/20200707060601.31907-2-peter.chen@kernel.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/chipidea/core.c b/drivers/usb/chipidea/core.c
-index 9a7c53d09ab4..bb133245beed 100644
+index 27749ace2d93..fb2e7a611eb4 100644
 --- a/drivers/usb/chipidea/core.c
 +++ b/drivers/usb/chipidea/core.c
-@@ -1243,6 +1243,29 @@ static void ci_controller_suspend(struct ci_hdrc *ci)
+@@ -1188,6 +1188,29 @@ static void ci_controller_suspend(struct ci_hdrc *ci)
  	enable_irq(ci->irq);
  }
  
@@ -52,7 +53,7 @@ index 9a7c53d09ab4..bb133245beed 100644
  static int ci_controller_resume(struct device *dev)
  {
  	struct ci_hdrc *ci = dev_get_drvdata(dev);
-@@ -1275,6 +1298,7 @@ static int ci_controller_resume(struct device *dev)
+@@ -1220,6 +1243,7 @@ static int ci_controller_resume(struct device *dev)
  		enable_irq(ci->irq);
  		if (ci_otg_is_fsm_mode(ci))
  			ci_otg_fsm_wakeup_by_srp(ci);

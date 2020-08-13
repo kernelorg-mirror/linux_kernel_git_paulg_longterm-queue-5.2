@@ -1,4 +1,4 @@
-From f5e5677c420346b4e9788051c2e4d750996c428c Mon Sep 17 00:00:00 2001
+From 095cee83c9711dff0e8f83625c57088afcd0025a Mon Sep 17 00:00:00 2001
 From: Krzysztof Kozlowski <krzk@kernel.org>
 Date: Thu, 11 Jun 2020 14:17:41 +0200
 Subject: [PATCH] dmaengine: fsl-edma: Fix NULL pointer exception in
@@ -52,12 +52,13 @@ Reviewed-by: Robin Gong <yibin.gong@nxp.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/1591877861-28156-2-git-send-email-krzk@kernel.org
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/fsl-edma.c b/drivers/dma/fsl-edma.c
-index eff7ebd8cf35..90bb72af306c 100644
+index 0ddad3adb761..8f03930e4691 100644
 --- a/drivers/dma/fsl-edma.c
 +++ b/drivers/dma/fsl-edma.c
-@@ -45,6 +45,13 @@ static irqreturn_t fsl_edma_tx_handler(int irq, void *dev_id)
+@@ -38,6 +38,13 @@ static irqreturn_t fsl_edma_tx_handler(int irq, void *dev_id)
  			fsl_chan = &fsl_edma->chans[ch];
  
  			spin_lock(&fsl_chan->vchan.lock);

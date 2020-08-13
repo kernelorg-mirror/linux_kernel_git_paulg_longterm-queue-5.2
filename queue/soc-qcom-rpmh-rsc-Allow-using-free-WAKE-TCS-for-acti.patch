@@ -1,4 +1,4 @@
-From 38427e5a47bf83299da930bd474c6cb2632ad810 Mon Sep 17 00:00:00 2001
+From b0c7d93959e0bf11dac7b3e72e0c3cfa11862c39 Mon Sep 17 00:00:00 2001
 From: Maulik Shah <mkshah@codeaurora.org>
 Date: Sun, 12 Apr 2020 20:20:04 +0530
 Subject: [PATCH] soc: qcom: rpmh-rsc: Allow using free WAKE TCS for active
@@ -21,12 +21,13 @@ Reviewed-by: Douglas Anderson <dianders@chromium.org>
 Reviewed-by: Stephen Boyd <swboyd@chromium.org>
 Link: https://lore.kernel.org/r/1586703004-13674-7-git-send-email-mkshah@codeaurora.org
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/soc/qcom/rpmh-rsc.c b/drivers/soc/qcom/rpmh-rsc.c
-index 80e8a9485b6b..cc1293cb15a5 100644
+index c941eddc2769..0ba1f465db12 100644
 --- a/drivers/soc/qcom/rpmh-rsc.c
 +++ b/drivers/soc/qcom/rpmh-rsc.c
-@@ -154,7 +154,7 @@ int rpmh_rsc_invalidate(struct rsc_drv *drv)
+@@ -148,7 +148,7 @@ int rpmh_rsc_invalidate(struct rsc_drv *drv)
  static struct tcs_group *get_tcs_for_msg(struct rsc_drv *drv,
  					 const struct tcs_request *msg)
  {
@@ -35,7 +36,7 @@ index 80e8a9485b6b..cc1293cb15a5 100644
  	struct tcs_group *tcs;
  
  	switch (msg->state) {
-@@ -175,19 +175,10 @@ static struct tcs_group *get_tcs_for_msg(struct rsc_drv *drv,
+@@ -169,19 +169,10 @@ static struct tcs_group *get_tcs_for_msg(struct rsc_drv *drv,
  	 * If we are making an active request on a RSC that does not have a
  	 * dedicated TCS for active state use, then re-purpose a wake TCS to
  	 * send active votes.
@@ -56,7 +57,7 @@ index 80e8a9485b6b..cc1293cb15a5 100644
  
  	return tcs;
  }
-@@ -412,8 +403,16 @@ static int tcs_write(struct rsc_drv *drv, const struct tcs_request *msg)
+@@ -406,8 +397,16 @@ static int tcs_write(struct rsc_drv *drv, const struct tcs_request *msg)
  
  	tcs->req[tcs_id - tcs->offset] = msg;
  	set_bit(tcs_id, drv->tcs_in_use);

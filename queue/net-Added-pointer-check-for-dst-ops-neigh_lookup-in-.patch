@@ -1,4 +1,4 @@
-From 394de110a73395de2ca4516b0de435e91b11b604 Mon Sep 17 00:00:00 2001
+From 576944bdcda2d7b734774da4e80ff56a2ac9f4e6 Mon Sep 17 00:00:00 2001
 From: Martin Varghese <martin.varghese@nokia.com>
 Date: Sun, 5 Jul 2020 14:23:49 +0530
 Subject: [PATCH] net: Added pointer check for dst->ops->neigh_lookup in
@@ -94,12 +94,13 @@ the kernel neighbour subsytem.
 Fixes: aaa0c23cb901 ("Fix dst_neigh_lookup/dst_neigh_lookup_skb return value handling bug")
 Signed-off-by: Martin Varghese <martin.varghese@nokia.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/dst.h b/include/net/dst.h
-index 07adfacd8088..852d8fb36ab7 100644
+index 4d61945d5d74..2fbb03797d14 100644
 --- a/include/net/dst.h
 +++ b/include/net/dst.h
-@@ -400,7 +400,15 @@ static inline struct neighbour *dst_neigh_lookup(const struct dst_entry *dst, co
+@@ -401,7 +401,15 @@ static inline struct neighbour *dst_neigh_lookup(const struct dst_entry *dst, co
  static inline struct neighbour *dst_neigh_lookup_skb(const struct dst_entry *dst,
  						     struct sk_buff *skb)
  {

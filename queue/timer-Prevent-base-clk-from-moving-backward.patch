@@ -1,4 +1,4 @@
-From 30c66fc30ee7a98c4f3adf5fb7e213b61884474f Mon Sep 17 00:00:00 2001
+From 837d40cc70906c301dd2012672afd8f5b4f38b36 Mon Sep 17 00:00:00 2001
 From: Frederic Weisbecker <frederic@kernel.org>
 Date: Fri, 3 Jul 2020 03:06:57 +0200
 Subject: [PATCH] timer: Prevent base->clk from moving backward
@@ -29,12 +29,13 @@ Reviewed-by: Anna-Maria Behnsen <anna-maria@linutronix.de>
 Tested-by: Juri Lelli <juri.lelli@redhat.com>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20200703010657.2302-1-frederic@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/timer.c b/kernel/time/timer.c
-index 398e6eadb861..9a838d38dbe6 100644
+index 7c8f465ae02f..b2e2991c8c7d 100644
 --- a/kernel/time/timer.c
 +++ b/kernel/time/timer.c
-@@ -584,7 +584,15 @@ trigger_dyntick_cpu(struct timer_base *base, struct timer_list *timer)
+@@ -582,7 +582,15 @@ trigger_dyntick_cpu(struct timer_base *base, struct timer_list *timer)
  	 * Set the next expiry time and kick the CPU so it can reevaluate the
  	 * wheel:
  	 */
@@ -51,7 +52,7 @@ index 398e6eadb861..9a838d38dbe6 100644
  	wake_up_nohz_cpu(base->cpu);
  }
  
-@@ -896,10 +904,13 @@ static inline void forward_timer_base(struct timer_base *base)
+@@ -894,10 +902,13 @@ static inline void forward_timer_base(struct timer_base *base)
  	 * If the next expiry value is > jiffies, then we fast forward to
  	 * jiffies otherwise we forward to the next expiry value.
  	 */

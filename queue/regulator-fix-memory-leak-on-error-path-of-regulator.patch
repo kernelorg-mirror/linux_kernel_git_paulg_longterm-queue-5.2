@@ -1,4 +1,4 @@
-From 9177514ce34902b3adb2abd490b6ad05d1cfcb43 Mon Sep 17 00:00:00 2001
+From e9e3420b7f215e5bb5313f05a080ff1070aec383 Mon Sep 17 00:00:00 2001
 From: Vladimir Zapolskiy <vz@mleia.com>
 Date: Fri, 24 Jul 2020 03:50:13 +0300
 Subject: [PATCH] regulator: fix memory leak on error path of
@@ -44,12 +44,13 @@ Signed-off-by: Vladimir Zapolskiy <vz@mleia.com>
 Cc: Wen Yang <wenyang@linux.alibaba.com>
 Link: https://lore.kernel.org/r/20200724005013.23278-1-vz@mleia.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index 196e344a84d3..75ff7c563c5d 100644
+index 25924af15449..997e25a315f7 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -5092,7 +5092,6 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -4926,7 +4926,6 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	struct regulator_dev *rdev;
  	bool dangling_cfg_gpiod = false;
  	bool dangling_of_gpiod = false;
@@ -57,7 +58,7 @@ index 196e344a84d3..75ff7c563c5d 100644
  	struct device *dev;
  	int ret, i;
  
-@@ -5221,10 +5220,12 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5042,10 +5041,12 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	}
  
  	/* register with sysfs */
@@ -70,7 +71,7 @@ index 196e344a84d3..75ff7c563c5d 100644
  
  	/* set regulator constraints */
  	if (init_data)
-@@ -5275,12 +5276,9 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5096,12 +5097,9 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	    !rdev->desc->fixed_uV)
  		rdev->is_switch = true;
  
@@ -85,7 +86,7 @@ index 196e344a84d3..75ff7c563c5d 100644
  
  	rdev_init_debugfs(rdev);
  
-@@ -5302,17 +5300,15 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5123,17 +5121,15 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	mutex_unlock(&regulator_list_mutex);
  wash:
  	kfree(rdev->coupling_desc.coupled_rdevs);

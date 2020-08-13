@@ -1,4 +1,4 @@
-From f82ad31ff51ecd2870e5021dafb319fab2002c51 Mon Sep 17 00:00:00 2001
+From c7bb39708d11147c451c38695e3d6162904f4fb1 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 1 Jul 2020 11:43:04 -0700
 Subject: [PATCH] tcp: md5: refine tcp_md5_do_add()/tcp_md5_hash_key() barriers
@@ -30,12 +30,13 @@ Acked-by: Herbert Xu <herbert@gondor.apana.org.au>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 [PG: use v5.4.x-stable version w/o data_race as per above info.]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
-index 524ba445e887..86ae03c1c54b 100644
+index 18282f5ff66e..cac96434f0be 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3806,13 +3806,13 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
+@@ -3809,13 +3809,13 @@ EXPORT_SYMBOL(tcp_md5_hash_skb_data);
  
  int tcp_md5_hash_key(struct tcp_md5sig_pool *hp, const struct tcp_md5sig_key *key)
  {

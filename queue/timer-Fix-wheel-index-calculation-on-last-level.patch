@@ -1,4 +1,4 @@
-From e2a71bdea81690b6ef11f4368261ec6f5b6891aa Mon Sep 17 00:00:00 2001
+From 4aec9c4af1bf4965c27231186eaa9e397a8c0fdd Mon Sep 17 00:00:00 2001
 From: Frederic Weisbecker <frederic@kernel.org>
 Date: Fri, 17 Jul 2020 16:05:40 +0200
 Subject: [PATCH] timer: Fix wheel index calculation on last level
@@ -21,12 +21,13 @@ Signed-off-by: Frederic Weisbecker <frederic@kernel.org>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20200717140551.29076-2-frederic@kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/time/timer.c b/kernel/time/timer.c
-index 9a838d38dbe6..df1ff803acc4 100644
+index b2e2991c8c7d..e70451eb2495 100644
 --- a/kernel/time/timer.c
 +++ b/kernel/time/timer.c
-@@ -521,8 +521,8 @@ static int calc_wheel_index(unsigned long expires, unsigned long clk)
+@@ -519,8 +519,8 @@ static int calc_wheel_index(unsigned long expires, unsigned long clk)
  		 * Force expire obscene large timeouts to expire at the
  		 * capacity limit of the wheel.
  		 */

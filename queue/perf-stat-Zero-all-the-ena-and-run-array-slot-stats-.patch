@@ -1,4 +1,4 @@
-From 0e0bf1ea1147fcf74eab19c2d3c853cc3740a72f Mon Sep 17 00:00:00 2001
+From e9e98f480f862a37e08e2da8fa100b6b96924b0a Mon Sep 17 00:00:00 2001
 From: Jin Yao <yao.jin@linux.intel.com>
 Date: Thu, 9 Apr 2020 15:07:55 +0800
 Subject: [PATCH] perf stat: Zero all the 'ena' and 'run' array slot stats for
@@ -25,12 +25,13 @@ Cc: Kan Liang <kan.liang@linux.intel.com>
 Cc: Peter Zijlstra <peterz@infradead.org>
 Link: http://lore.kernel.org/lkml/20200409070755.17261-1-yao.jin@linux.intel.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/stat.c b/tools/perf/util/stat.c
-index 5f26137b8d60..242476eb808c 100644
+index e2ce6021e6c4..17cd7e4a645e 100644
 --- a/tools/perf/util/stat.c
 +++ b/tools/perf/util/stat.c
-@@ -368,8 +368,10 @@ int perf_stat_process_counter(struct perf_stat_config *config,
+@@ -358,8 +358,10 @@ int perf_stat_process_counter(struct perf_stat_config *config,
  	 * interval mode, otherwise overall avg running
  	 * averages will be shown for each interval.
  	 */

@@ -1,4 +1,4 @@
-From 986a4b63d3bc5f2c0eb4083b05aff2bf883b7b2f Mon Sep 17 00:00:00 2001
+From c16eddb7342500dc0496e3b5c0353493bf8860bd Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Fri, 24 Jul 2020 17:08:57 -0400
 Subject: [PATCH] SUNRPC: Fix ("SUNRPC: Add "@len" parameter to gss_unwrap()")
@@ -23,6 +23,7 @@ BugLink: https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1886277
 Fixes: 31c9590ae468 ("SUNRPC: Add "@len" parameter to gss_unwrap()")
 Reviewed-by: J. Bruce Fields <bfields@redhat.com>
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/auth_gss/gss_krb5_wrap.c b/net/sunrpc/auth_gss/gss_krb5_wrap.c
 index cf0fd170ac18..90b8329fef82 100644
@@ -38,10 +39,10 @@ index cf0fd170ac18..90b8329fef82 100644
  	/* Trim off the trailing "extra count" and checksum blob */
  	xdr_buf_trim(buf, ec + GSS_KRB5_TOK_HDR_LEN + tailskip);
 diff --git a/net/sunrpc/auth_gss/svcauth_gss.c b/net/sunrpc/auth_gss/svcauth_gss.c
-index 7d83f54aaaa6..258b04372f85 100644
+index 0f95372bffe2..0bd2df7f2503 100644
 --- a/net/sunrpc/auth_gss/svcauth_gss.c
 +++ b/net/sunrpc/auth_gss/svcauth_gss.c
-@@ -990,7 +990,6 @@ unwrap_priv_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct gs
+@@ -949,7 +949,6 @@ unwrap_priv_data(struct svc_rqst *rqstp, struct xdr_buf *buf, u32 seq, struct gs
  
  	maj_stat = gss_unwrap(ctx, 0, priv_len, buf);
  	pad = priv_len - buf->len;

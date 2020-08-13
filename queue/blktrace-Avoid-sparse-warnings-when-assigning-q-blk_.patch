@@ -1,4 +1,4 @@
-From c3dbe541ef77754729de5e82be2d6e5d267c6c8c Mon Sep 17 00:00:00 2001
+From 30fe4076e26b4f17fbe63def291f06bba5f2b54f Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Fri, 5 Jun 2020 16:58:37 +0200
 Subject: [PATCH] blktrace: Avoid sparse warnings when assigning q->blk_trace
@@ -21,12 +21,13 @@ efficient and sparse happy.
 Reported-by: kbuild test robot <lkp@intel.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index 8fd36e827f14..5ef0484513ec 100644
+index eaee960153e1..9bedf962e162 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -347,7 +347,8 @@ static int __blk_trace_remove(struct request_queue *q)
+@@ -348,7 +348,8 @@ static int __blk_trace_remove(struct request_queue *q)
  {
  	struct blk_trace *bt;
  
@@ -36,7 +37,7 @@ index 8fd36e827f14..5ef0484513ec 100644
  	if (!bt)
  		return -EINVAL;
  
-@@ -501,7 +502,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -502,7 +503,8 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	 * bdev can be NULL, as with scsi-generic, this is a helpful as
  	 * we can be.
  	 */
@@ -46,7 +47,7 @@ index 8fd36e827f14..5ef0484513ec 100644
  		pr_warn("Concurrent blktraces are not allowed on %s\n",
  			buts->name);
  		return -EBUSY;
-@@ -556,10 +558,7 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -557,10 +559,7 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  	bt->pid = buts->pid;
  	bt->trace_state = Blktrace_setup;
  
@@ -58,7 +59,7 @@ index 8fd36e827f14..5ef0484513ec 100644
  	get_probe_ref();
  
  	ret = 0;
-@@ -1642,7 +1641,8 @@ static int blk_trace_remove_queue(struct request_queue *q)
+@@ -1634,7 +1633,8 @@ static int blk_trace_remove_queue(struct request_queue *q)
  {
  	struct blk_trace *bt;
  
@@ -68,7 +69,7 @@ index 8fd36e827f14..5ef0484513ec 100644
  	if (bt == NULL)
  		return -EINVAL;
  
-@@ -1674,10 +1674,7 @@ static int blk_trace_setup_queue(struct request_queue *q,
+@@ -1666,10 +1666,7 @@ static int blk_trace_setup_queue(struct request_queue *q,
  
  	blk_trace_setup_lba(bt, bdev);
  

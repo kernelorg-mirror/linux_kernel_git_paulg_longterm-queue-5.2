@@ -1,4 +1,4 @@
-From 57c720d4144a9c2b88105c3e8f7b0e97e4b5cc93 Mon Sep 17 00:00:00 2001
+From 0a3b9012501cfc857df1486895aaef462c03176f Mon Sep 17 00:00:00 2001
 From: Pavel Machek <pavel@ucw.cz>
 Date: Thu, 6 Aug 2020 23:18:09 -0700
 Subject: [PATCH] ocfs2: fix unbalanced locking
@@ -23,12 +23,13 @@ Cc: Gang He <ghe@suse.com>
 Cc: Jun Piao <piaojun@huawei.com>
 Link: http://lkml.kernel.org/r/20200724124443.GA28164@duo.ucw.cz
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ocfs2/dlmglue.c b/fs/ocfs2/dlmglue.c
-index 751bc4dc7466..8e3a369086db 100644
+index f75b1735e8ec..b5934e995a69 100644
 --- a/fs/ocfs2/dlmglue.c
 +++ b/fs/ocfs2/dlmglue.c
-@@ -2871,9 +2871,15 @@ int ocfs2_nfs_sync_lock(struct ocfs2_super *osb, int ex)
+@@ -2850,9 +2850,15 @@ int ocfs2_nfs_sync_lock(struct ocfs2_super *osb, int ex)
  
  	status = ocfs2_cluster_lock(osb, lockres, ex ? LKM_EXMODE : LKM_PRMODE,
  				    0, 0);

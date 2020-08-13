@@ -1,4 +1,4 @@
-From baedb87d1b53532f81b4bd0387f83b05d4f7eb9a Mon Sep 17 00:00:00 2001
+From 6e28961b7c6e9689f87903c165d89f5006a25c10 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 17 Jul 2020 18:00:02 +0200
 Subject: [PATCH] genirq/affinity: Handle affinity setting on inactive
@@ -42,9 +42,10 @@ Tested-by: Ali Saidi <alisaidi@amazon.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200529015501.15771-1-alisaidi@amazon.com
 Link: https://lkml.kernel.org/r/877dv2rv25.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/apic/vector.c b/arch/x86/kernel/apic/vector.c
-index cc8b16f89dd4..7649da2478d8 100644
+index 2c5676b0a6e7..18c0dca08163 100644
 --- a/arch/x86/kernel/apic/vector.c
 +++ b/arch/x86/kernel/apic/vector.c
 @@ -446,12 +446,10 @@ static int x86_vector_activate(struct irq_domain *dom, struct irq_data *irqd,
@@ -63,7 +64,7 @@ index cc8b16f89dd4..7649da2478d8 100644
  		vector_assign_managed_shutdown(irqd);
  	else if (apicd->is_managed)
  		ret = activate_managed(irqd);
-@@ -774,20 +772,10 @@ void lapic_offline(void)
+@@ -769,20 +767,10 @@ void lapic_offline(void)
  static int apic_set_affinity(struct irq_data *irqd,
  			     const struct cpumask *dest, bool force)
  {
@@ -87,10 +88,10 @@ index cc8b16f89dd4..7649da2478d8 100644
  	raw_spin_lock(&vector_lock);
  	cpumask_and(vector_searchmask, dest, cpu_online_mask);
 diff --git a/kernel/irq/manage.c b/kernel/irq/manage.c
-index 761911168438..2a9fec53e159 100644
+index e88faff5bea5..2f5ce125e9e6 100644
 --- a/kernel/irq/manage.c
 +++ b/kernel/irq/manage.c
-@@ -195,9 +195,9 @@ void irq_set_thread_affinity(struct irq_desc *desc)
+@@ -194,9 +194,9 @@ void irq_set_thread_affinity(struct irq_desc *desc)
  			set_bit(IRQTF_AFFINITY, &action->thread_flags);
  }
  
@@ -101,7 +102,7 @@ index 761911168438..2a9fec53e159 100644
  	const struct cpumask *m = irq_data_get_effective_affinity_mask(data);
  	struct irq_chip *chip = irq_data_get_irq_chip(data);
  
-@@ -205,9 +205,19 @@ static void irq_validate_effective_affinity(struct irq_data *data)
+@@ -204,9 +204,19 @@ static void irq_validate_effective_affinity(struct irq_data *data)
  		return;
  	pr_warn_once("irq_chip %s did not update eff. affinity mask of irq %u\n",
  		     chip->name, data->irq);
@@ -122,7 +123,7 @@ index 761911168438..2a9fec53e159 100644
  int irq_do_set_affinity(struct irq_data *data, const struct cpumask *mask,
  			bool force)
  {
-@@ -304,6 +314,26 @@ static int irq_try_set_affinity(struct irq_data *data,
+@@ -265,6 +275,26 @@ static int irq_try_set_affinity(struct irq_data *data,
  	return ret;
  }
  
@@ -149,7 +150,7 @@ index 761911168438..2a9fec53e159 100644
  int irq_set_affinity_locked(struct irq_data *data, const struct cpumask *mask,
  			    bool force)
  {
-@@ -314,6 +344,9 @@ int irq_set_affinity_locked(struct irq_data *data, const struct cpumask *mask,
+@@ -275,6 +305,9 @@ int irq_set_affinity_locked(struct irq_data *data, const struct cpumask *mask,
  	if (!chip || !chip->irq_set_affinity)
  		return -EINVAL;
  

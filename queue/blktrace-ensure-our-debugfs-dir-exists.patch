@@ -1,4 +1,4 @@
-From b431ef837e3374da0db8ff6683170359aaa0859c Mon Sep 17 00:00:00 2001
+From 58920ab37a6ac459b933f8253eae72f17e332a00 Mon Sep 17 00:00:00 2001
 From: Luis Chamberlain <mcgrof@kernel.org>
 Date: Fri, 19 Jun 2020 20:47:29 +0000
 Subject: [PATCH] blktrace: ensure our debugfs dir exists
@@ -31,12 +31,13 @@ Signed-off-by: Luis Chamberlain <mcgrof@kernel.org>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Reviewed-by: Bart Van Assche <bvanassche@acm.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/trace/blktrace.c b/kernel/trace/blktrace.c
-index e27dee345d81..46c273f4dec5 100644
+index 55b37cd39a17..8f18311f9be5 100644
 --- a/kernel/trace/blktrace.c
 +++ b/kernel/trace/blktrace.c
-@@ -538,6 +538,18 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
+@@ -539,6 +539,18 @@ static int do_blk_trace_setup(struct request_queue *q, char *name, dev_t dev,
  #endif
  		bt->dir = dir = debugfs_create_dir(buts->name, blk_debugfs_root);
  

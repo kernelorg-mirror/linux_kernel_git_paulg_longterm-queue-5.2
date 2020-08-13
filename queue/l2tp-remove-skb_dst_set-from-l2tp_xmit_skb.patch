@@ -1,4 +1,4 @@
-From 27d53323664c549b5bb2dfaaf6f7ad6e0376a64e Mon Sep 17 00:00:00 2001
+From 7ee94fd68b136b83aee07e42c88ead860bc5741d Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Tue, 7 Jul 2020 02:02:32 +0800
 Subject: [PATCH] l2tp: remove skb_dst_set() from l2tp_xmit_skb()
@@ -30,12 +30,13 @@ Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Acked-by: James Chapman <jchapman@katalix.com>
 Tested-by: James Chapman <jchapman@katalix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/l2tp/l2tp_core.c b/net/l2tp/l2tp_core.c
-index 6d7ef78c88af..6434d17e6e8e 100644
+index b9f02f1407ac..4399c8466fe0 100644
 --- a/net/l2tp/l2tp_core.c
 +++ b/net/l2tp/l2tp_core.c
-@@ -1028,6 +1028,7 @@ static void l2tp_xmit_core(struct l2tp_session *session, struct sk_buff *skb,
+@@ -1030,6 +1030,7 @@ static void l2tp_xmit_core(struct l2tp_session *session, struct sk_buff *skb,
  
  	/* Queue the packet to IP for output */
  	skb->ignore_df = 1;
@@ -43,7 +44,7 @@ index 6d7ef78c88af..6434d17e6e8e 100644
  #if IS_ENABLED(CONFIG_IPV6)
  	if (l2tp_sk_is_v6(tunnel->sock))
  		error = inet6_csk_xmit(tunnel->sock, skb, NULL);
-@@ -1099,10 +1100,6 @@ int l2tp_xmit_skb(struct l2tp_session *session, struct sk_buff *skb, int hdr_len
+@@ -1101,10 +1102,6 @@ int l2tp_xmit_skb(struct l2tp_session *session, struct sk_buff *skb, int hdr_len
  		goto out_unlock;
  	}
  

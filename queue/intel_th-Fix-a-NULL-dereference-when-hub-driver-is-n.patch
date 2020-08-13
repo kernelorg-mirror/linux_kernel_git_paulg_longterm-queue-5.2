@@ -1,4 +1,4 @@
-From e78e1fdb282726beaf88aa75943682217e6ded0e Mon Sep 17 00:00:00 2001
+From a3662c640bd2b09a493f42c5919569f283e0706d Mon Sep 17 00:00:00 2001
 From: Alexander Shishkin <alexander.shishkin@linux.intel.com>
 Date: Mon, 6 Jul 2020 19:13:39 +0300
 Subject: [PATCH] intel_th: Fix a NULL dereference when hub driver is not
@@ -33,12 +33,13 @@ Tested-by: Ammy Yi <ammy.yi@intel.com>
 Cc: stable@vger.kernel.org # v4.4
 Link: https://lore.kernel.org/r/20200706161339.55468-5-alexander.shishkin@linux.intel.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwtracing/intel_th/core.c b/drivers/hwtracing/intel_th/core.c
-index ca232ec565e8..c9ac3dc65113 100644
+index 52f000d37bac..9ea1d8f54465 100644
 --- a/drivers/hwtracing/intel_th/core.c
 +++ b/drivers/hwtracing/intel_th/core.c
-@@ -1021,15 +1021,30 @@ int intel_th_set_output(struct intel_th_device *thdev,
+@@ -1030,15 +1030,30 @@ int intel_th_set_output(struct intel_th_device *thdev,
  {
  	struct intel_th_device *hub = to_intel_th_hub(thdev);
  	struct intel_th_driver *hubdrv = to_intel_th_driver(hub->dev.driver);
