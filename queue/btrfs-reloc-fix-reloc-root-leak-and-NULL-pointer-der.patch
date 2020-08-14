@@ -1,4 +1,4 @@
-From 51415b6c1b117e223bc083e30af675cb5c5498f3 Mon Sep 17 00:00:00 2001
+From d55d5ac94658e04a1948cc0ad2c25b7d88cb318d Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Tue, 19 May 2020 10:13:20 +0800
 Subject: [PATCH] btrfs: reloc: fix reloc root leak and NULL pointer
@@ -96,10 +96,10 @@ Signed-off-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 58f56e01de0d..81b076e46143 100644
+index 48b17ffc9d7d..345a3e9ed912 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -1917,12 +1917,10 @@ void merge_reloc_roots(struct reloc_control *rc)
+@@ -2482,12 +2482,10 @@ void merge_reloc_roots(struct reloc_control *rc)
  		reloc_root = list_entry(reloc_roots.next,
  					struct btrfs_root, root_list);
  
@@ -111,9 +111,9 @@ index 58f56e01de0d..81b076e46143 100644
  			BUG_ON(root->reloc_root != reloc_root);
 -
  			ret = merge_reloc_root(rc, root);
- 			btrfs_put_root(root);
  			if (ret) {
-@@ -1932,6 +1930,14 @@ void merge_reloc_roots(struct reloc_control *rc)
+ 				if (list_empty(&reloc_root->root_list))
+@@ -2496,6 +2494,14 @@ void merge_reloc_roots(struct reloc_control *rc)
  				goto out;
  			}
  		} else {
