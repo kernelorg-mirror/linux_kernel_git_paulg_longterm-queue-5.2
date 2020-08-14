@@ -1,4 +1,4 @@
-From 1dae7e0e58b484eaa43d530f211098fdeeb0f404 Mon Sep 17 00:00:00 2001
+From e7026bb5bcd4448c55c586ac4ca275b787129e39 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Wed, 20 May 2020 14:58:51 +0800
 Subject: [PATCH] btrfs: reloc: clear DEAD_RELOC_TREE bit for orphan roots to
@@ -36,22 +36,22 @@ Signed-off-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index f1143741f6ba..7b66a8e4ca54 100644
+index 54d9af9ddb1a..fd701c818c42 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -1994,6 +1994,7 @@ void btrfs_put_root(struct btrfs_root *root)
- 
- 	if (refcount_dec_and_test(&root->refs)) {
- 		WARN_ON(!RB_EMPTY_ROOT(&root->inode_tree));
-+		WARN_ON(test_bit(BTRFS_ROOT_DEAD_RELOC_TREE, &root->state));
- 		if (root->anon_dev)
- 			free_anon_bdev(root->anon_dev);
- 		btrfs_drew_lock_destroy(&root->snapshot_lock);
+@@ -3879,6 +3879,7 @@ void btrfs_free_fs_root(struct btrfs_root *root)
+ {
+ 	iput(root->ino_cache_inode);
+ 	WARN_ON(!RB_EMPTY_ROOT(&root->inode_tree));
++	WARN_ON(test_bit(BTRFS_ROOT_DEAD_RELOC_TREE, &root->state));
+ 	if (root->anon_dev)
+ 		free_anon_bdev(root->anon_dev);
+ 	if (root->subv_writers)
 diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 81b076e46143..68dd7a771e5e 100644
+index 345a3e9ed912..e8ceb9473b4f 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -1935,6 +1935,8 @@ void merge_reloc_roots(struct reloc_control *rc)
+@@ -2499,6 +2499,8 @@ void merge_reloc_roots(struct reloc_control *rc)
  					root->reloc_root = NULL;
  					btrfs_put_root(reloc_root);
  				}
