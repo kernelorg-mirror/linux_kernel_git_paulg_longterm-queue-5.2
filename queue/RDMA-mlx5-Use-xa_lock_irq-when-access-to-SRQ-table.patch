@@ -1,4 +1,4 @@
-From c3d6057e07a5d15be7c69ea545b3f91877808c96 Mon Sep 17 00:00:00 2001
+From 89a8c2a53a8ba191a3dc09ab6a7a9dfacfd4cb1c Mon Sep 17 00:00:00 2001
 From: Maor Gottlieb <maorg@mellanox.com>
 Date: Sun, 12 Jul 2020 13:26:41 +0300
 Subject: [PATCH] RDMA/mlx5: Use xa_lock_irq when access to SRQ table
@@ -87,7 +87,7 @@ Signed-off-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
 
 diff --git a/drivers/infiniband/hw/mlx5/srq_cmd.c b/drivers/infiniband/hw/mlx5/srq_cmd.c
-index 6f5eadc4d183..37aaacebd3f2 100644
+index b0d0687c7a68..2e8fa8767fd7 100644
 --- a/drivers/infiniband/hw/mlx5/srq_cmd.c
 +++ b/drivers/infiniband/hw/mlx5/srq_cmd.c
 @@ -83,11 +83,11 @@ struct mlx5_core_srq *mlx5_cmd_get_srq(struct mlx5_ib_dev *dev, u32 srqn)
@@ -98,7 +98,7 @@ index 6f5eadc4d183..37aaacebd3f2 100644
 +	xa_lock_irq(&table->array);
  	srq = xa_load(&table->array, srqn);
  	if (srq)
- 		refcount_inc(&srq->common.refcount);
+ 		atomic_inc(&srq->common.refcount);
 -	xa_unlock(&table->array);
 +	xa_unlock_irq(&table->array);
  
