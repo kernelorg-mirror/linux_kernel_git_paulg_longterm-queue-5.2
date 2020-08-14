@@ -1,4 +1,4 @@
-From 17bdb4a82fe5014c8aa5b2103c80c5729744a096 Mon Sep 17 00:00:00 2001
+From 4e4b84ffc2e2576aa5c04ff0b43bc900fc5d52ba Mon Sep 17 00:00:00 2001
 From: "Jerry (Fangzhi) Zuo" <Jerry.Zuo@amd.com>
 Date: Fri, 24 Apr 2020 14:09:23 -0400
 Subject: [PATCH] drm/amd/display: Check DMCU Exists Before Loading
@@ -11,16 +11,16 @@ Acked-by: Aurabindo Pillai <aurabindo.pillai@amd.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 
 diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-index 26e370986c0c..2e0b86cea879 100644
+index ab7ce802c164..1557bd9f0b80 100644
 --- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
 +++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
-@@ -1389,9 +1389,14 @@ static int dm_late_init(void *handle)
+@@ -777,9 +777,14 @@ static int dm_late_init(void *handle)
  	struct dmcu_iram_parameters params;
  	unsigned int linear_lut[16];
  	int i;
 -	struct dmcu *dmcu = adev->dm.dc->res_pool->dmcu;
 +	struct dmcu *dmcu = NULL;
- 	bool ret = false;
+ 	bool ret;
  
 +	if (!adev->dm.fw_dmcu)
 +		return detect_mst_link_for_all_connectors(adev->ddev);
