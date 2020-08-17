@@ -1,4 +1,4 @@
-From 246c320a8cfe0b11d81a4af38fa9985ef0cc9a4c Mon Sep 17 00:00:00 2001
+From 5b5d1f54118a1ce928289259b30ef3e315ab5154 Mon Sep 17 00:00:00 2001
 From: "Kirill A. Shutemov" <kirill.shutemov@linux.intel.com>
 Date: Thu, 23 Jul 2020 21:15:11 -0700
 Subject: [PATCH] mm/mmap.c: close race between munmap() and
@@ -43,10 +43,10 @@ Link: http://lkml.kernel.org/r/20200709105309.42495-1-kirill.shutemov@linux.inte
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/mm/mmap.c b/mm/mmap.c
-index 59a4682ebf3f..8c7ca737a19b 100644
+index 93aeb7130d91..0b083bf96ff5 100644
 --- a/mm/mmap.c
 +++ b/mm/mmap.c
-@@ -2620,7 +2620,7 @@ static void unmap_region(struct mm_struct *mm,
+@@ -2611,7 +2611,7 @@ static void unmap_region(struct mm_struct *mm,
   * Create a list of vma's touched by the unmap, removing them from the mm's
   * vma list as we go..
   */
@@ -55,7 +55,7 @@ index 59a4682ebf3f..8c7ca737a19b 100644
  detach_vmas_to_be_unmapped(struct mm_struct *mm, struct vm_area_struct *vma,
  	struct vm_area_struct *prev, unsigned long end)
  {
-@@ -2645,6 +2645,17 @@ detach_vmas_to_be_unmapped(struct mm_struct *mm, struct vm_area_struct *vma,
+@@ -2636,6 +2636,17 @@ detach_vmas_to_be_unmapped(struct mm_struct *mm, struct vm_area_struct *vma,
  
  	/* Kill the cache */
  	vmacache_invalidate(mm);
@@ -73,7 +73,7 @@ index 59a4682ebf3f..8c7ca737a19b 100644
  }
  
  /*
-@@ -2825,7 +2836,8 @@ int __do_munmap(struct mm_struct *mm, unsigned long start, size_t len,
+@@ -2816,7 +2827,8 @@ int __do_munmap(struct mm_struct *mm, unsigned long start, size_t len,
  	}
  
  	/* Detach vmas from rbtree */
@@ -82,7 +82,7 @@ index 59a4682ebf3f..8c7ca737a19b 100644
 +		downgrade = false;
  
  	if (downgrade)
- 		mmap_write_downgrade(mm);
+ 		downgrade_write(&mm->mmap_sem);
 -- 
 2.27.0
 
