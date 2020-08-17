@@ -1,4 +1,4 @@
-From d38a2b7a9c939e6d7329ab92b96559ccebf7b135 Mon Sep 17 00:00:00 2001
+From 3eed3df85f53c58c091fa0f6d9dacded5961643f Mon Sep 17 00:00:00 2001
 From: Muchun Song <songmuchun@bytedance.com>
 Date: Thu, 23 Jul 2020 21:15:27 -0700
 Subject: [PATCH] mm: memcg/slab: fix memory leak at non-root kmem_cache
@@ -41,10 +41,10 @@ Link: http://lkml.kernel.org/r/20200716165103.83462-1-songmuchun@bytedance.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
 
 diff --git a/mm/slab_common.c b/mm/slab_common.c
-index 37d48a56431d..fe8b68482670 100644
+index f2e9911023a0..0d247ef3057b 100644
 --- a/mm/slab_common.c
 +++ b/mm/slab_common.c
-@@ -326,6 +326,14 @@ int slab_unmergeable(struct kmem_cache *s)
+@@ -310,6 +310,14 @@ int slab_unmergeable(struct kmem_cache *s)
  	if (s->refcount < 0)
  		return 1;
  
@@ -59,24 +59,24 @@ index 37d48a56431d..fe8b68482670 100644
  	return 0;
  }
  
-@@ -886,12 +894,15 @@ static int shutdown_memcg_caches(struct kmem_cache *s)
+@@ -859,12 +867,15 @@ static int shutdown_memcg_caches(struct kmem_cache *s)
  	return 0;
  }
  
 -static void flush_memcg_workqueue(struct kmem_cache *s)
 +static void memcg_set_kmem_cache_dying(struct kmem_cache *s)
  {
- 	spin_lock_irq(&memcg_kmem_wq_lock);
+ 	mutex_lock(&slab_mutex);
  	s->memcg_params.dying = true;
- 	spin_unlock_irq(&memcg_kmem_wq_lock);
+ 	mutex_unlock(&slab_mutex);
 +}
  
 +static void flush_memcg_workqueue(struct kmem_cache *s)
 +{
  	/*
- 	 * SLAB and SLUB deactivate the kmem_caches through call_rcu. Make
+ 	 * SLUB deactivates the kmem_caches through call_rcu. Make
  	 * sure all registered rcu callbacks have been invoked.
-@@ -923,10 +934,6 @@ static inline int shutdown_memcg_caches(struct kmem_cache *s)
+@@ -897,10 +908,6 @@ static inline int shutdown_memcg_caches(struct kmem_cache *s)
  {
  	return 0;
  }
@@ -87,7 +87,7 @@ index 37d48a56431d..fe8b68482670 100644
  #endif /* CONFIG_MEMCG_KMEM */
  
  void slab_kmem_cache_release(struct kmem_cache *s)
-@@ -944,8 +951,6 @@ void kmem_cache_destroy(struct kmem_cache *s)
+@@ -918,8 +925,6 @@ void kmem_cache_destroy(struct kmem_cache *s)
  	if (unlikely(!s))
  		return;
  
@@ -96,7 +96,7 @@ index 37d48a56431d..fe8b68482670 100644
  	get_online_cpus();
  	get_online_mems();
  
-@@ -955,6 +960,22 @@ void kmem_cache_destroy(struct kmem_cache *s)
+@@ -929,6 +934,22 @@ void kmem_cache_destroy(struct kmem_cache *s)
  	if (s->refcount)
  		goto out_unlock;
  
