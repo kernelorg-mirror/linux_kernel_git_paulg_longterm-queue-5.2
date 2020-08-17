@@ -1,4 +1,4 @@
-From f867c771f98891841c217fa8459244ed0dd28921 Mon Sep 17 00:00:00 2001
+From 8ccee48219551f0e8c62665f864e087db874516c Mon Sep 17 00:00:00 2001
 From: Tetsuo Handa <penguin-kernel@i-love.sakura.ne.jp>
 Date: Fri, 17 Jul 2020 00:12:15 +0900
 Subject: [PATCH] binder: Don't use mmput() from shrinker function.
@@ -28,13 +28,13 @@ Link: https://lore.kernel.org/r/4ba9adb2-43f5-2de0-22de-f6075c1fab50@i-love.saku
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
-index 42c672f1584e..cbe6aa77d50d 100644
+index bb0a732cd98a..f8953fcbcc0e 100644
 --- a/drivers/android/binder_alloc.c
 +++ b/drivers/android/binder_alloc.c
-@@ -947,7 +947,7 @@ enum lru_status binder_alloc_free_page(struct list_head *item,
+@@ -948,7 +948,7 @@ enum lru_status binder_alloc_free_page(struct list_head *item,
  		trace_binder_unmap_user_end(alloc, index);
  	}
- 	mmap_read_unlock(mm);
+ 	up_read(&mm->mmap_sem);
 -	mmput(mm);
 +	mmput_async(mm);
  
