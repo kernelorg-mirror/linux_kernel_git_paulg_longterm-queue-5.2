@@ -1,8 +1,9 @@
-From e7026bb5bcd4448c55c586ac4ca275b787129e39 Mon Sep 17 00:00:00 2001
+From 1dae7e0e58b484eaa43d530f211098fdeeb0f404 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Wed, 20 May 2020 14:58:51 +0800
-Subject: [PATCH] btrfs: reloc: clear DEAD_RELOC_TREE bit for orphan roots to
- prevent runaway balance
+Subject: btrfs: reloc: clear DEAD_RELOC_TREE bit for orphan roots to prevent runaway balance
+
+From: Qu Wenruo <wqu@suse.com>
 
 commit 1dae7e0e58b484eaa43d530f211098fdeeb0f404 upstream.
 
@@ -34,32 +35,22 @@ Add an umount check for the stale bit still set.
 Fixes: d2311e698578 ("btrfs: relocation: Delay reloc tree deletion after merge_reloc_roots")
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+[Manually solve the conflicts due to no btrfs root refs rework]
+Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
-diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index 54d9af9ddb1a..fd701c818c42 100644
---- a/fs/btrfs/disk-io.c
-+++ b/fs/btrfs/disk-io.c
-@@ -3879,6 +3879,7 @@ void btrfs_free_fs_root(struct btrfs_root *root)
- {
- 	iput(root->ino_cache_inode);
- 	WARN_ON(!RB_EMPTY_ROOT(&root->inode_tree));
-+	WARN_ON(test_bit(BTRFS_ROOT_DEAD_RELOC_TREE, &root->state));
- 	if (root->anon_dev)
- 		free_anon_bdev(root->anon_dev);
- 	if (root->subv_writers)
-diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
-index 345a3e9ed912..e8ceb9473b4f 100644
+---
+ fs/btrfs/relocation.c |    2 ++
+ 1 file changed, 2 insertions(+)
+
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -2499,6 +2499,8 @@ void merge_reloc_roots(struct reloc_control *rc)
+@@ -2540,6 +2540,8 @@ again:
+ 			if (!IS_ERR(root)) {
+ 				if (root->reloc_root == reloc_root)
  					root->reloc_root = NULL;
- 					btrfs_put_root(reloc_root);
- 				}
 +				clear_bit(BTRFS_ROOT_DEAD_RELOC_TREE,
 +					  &root->state);
- 				btrfs_put_root(root);
  			}
  
--- 
-2.27.0
-
+ 			list_del_init(&reloc_root->root_list);
