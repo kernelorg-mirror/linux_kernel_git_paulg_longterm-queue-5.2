@@ -1,9 +1,8 @@
-From 1dae7e0e58b484eaa43d530f211098fdeeb0f404 Mon Sep 17 00:00:00 2001
+From a05dadfa77223e34ebe50593a68c15eede90b091 Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Wed, 20 May 2020 14:58:51 +0800
-Subject: btrfs: reloc: clear DEAD_RELOC_TREE bit for orphan roots to prevent runaway balance
-
-From: Qu Wenruo <wqu@suse.com>
+Subject: [PATCH] btrfs: reloc: clear DEAD_RELOC_TREE bit for orphan roots to
+ prevent runaway balance
 
 commit 1dae7e0e58b484eaa43d530f211098fdeeb0f404 upstream.
 
@@ -38,14 +37,13 @@ Signed-off-by: David Sterba <dsterba@suse.com>
 [Manually solve the conflicts due to no btrfs root refs rework]
 Signed-off-by: David Sterba <dsterba@suse.com>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
----
- fs/btrfs/relocation.c |    2 ++
- 1 file changed, 2 insertions(+)
-
+diff --git a/fs/btrfs/relocation.c b/fs/btrfs/relocation.c
+index 958e6ddd1943..4147b569c64c 100644
 --- a/fs/btrfs/relocation.c
 +++ b/fs/btrfs/relocation.c
-@@ -2540,6 +2540,8 @@ again:
+@@ -2497,6 +2497,8 @@ void merge_reloc_roots(struct reloc_control *rc)
  			if (!IS_ERR(root)) {
  				if (root->reloc_root == reloc_root)
  					root->reloc_root = NULL;
@@ -54,3 +52,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  			}
  
  			list_del_init(&reloc_root->root_list);
+-- 
+2.27.0
+

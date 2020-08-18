@@ -1,4 +1,4 @@
-From 5dbaeb87f2b309936be0aeae00cbc9e7f20ab296 Mon Sep 17 00:00:00 2001
+From a6c234e992420856859758f1091daa3e1130701d Mon Sep 17 00:00:00 2001
 From: Liu Jian <liujian56@huawei.com>
 Date: Mon, 20 Jul 2020 22:31:49 +0800
 Subject: [PATCH] mlxsw: destroy workqueue when trap_register in
@@ -13,12 +13,13 @@ Fixes: d965465b60ba ("mlxsw: core: Fix possible deadlock")
 Signed-off-by: Liu Jian <liujian56@huawei.com>
 Reviewed-by: Ido Schimmel <idosch@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/core.c b/drivers/net/ethernet/mellanox/mlxsw/core.c
-index e9ccd333f61d..d6d6fe64887b 100644
+index 09eb0b56a50f..ad94fb99059a 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/core.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/core.c
-@@ -710,7 +710,7 @@ static int mlxsw_emad_init(struct mlxsw_core *mlxsw_core)
+@@ -593,7 +593,7 @@ static int mlxsw_emad_init(struct mlxsw_core *mlxsw_core)
  	err = mlxsw_core_trap_register(mlxsw_core, &mlxsw_emad_rx_listener,
  				       mlxsw_core);
  	if (err)
@@ -27,7 +28,7 @@ index e9ccd333f61d..d6d6fe64887b 100644
  
  	err = mlxsw_core->driver->basic_trap_groups_set(mlxsw_core);
  	if (err)
-@@ -722,6 +722,7 @@ static int mlxsw_emad_init(struct mlxsw_core *mlxsw_core)
+@@ -605,6 +605,7 @@ static int mlxsw_emad_init(struct mlxsw_core *mlxsw_core)
  err_emad_trap_set:
  	mlxsw_core_trap_unregister(mlxsw_core, &mlxsw_emad_rx_listener,
  				   mlxsw_core);

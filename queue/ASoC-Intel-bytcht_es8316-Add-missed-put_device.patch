@@ -1,4 +1,4 @@
-From b3df80ab6d147d4738be242e1c91e5fdbb6b03ef Mon Sep 17 00:00:00 2001
+From 36b10ca4f94224b53897ca8311685278991aa0ea Mon Sep 17 00:00:00 2001
 From: Jing Xiangfeng <jingxiangfeng@huawei.com>
 Date: Tue, 14 Jul 2020 16:09:18 +0800
 Subject: [PATCH] ASoC: Intel: bytcht_es8316: Add missed put_device()
@@ -14,12 +14,13 @@ Reviewed-by: Hans de Goede <hdegoede@redhat.com>
 Acked-by: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Link: https://lore.kernel.org/r/20200714080918.148196-1-jingxiangfeng@huawei.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/intel/boards/bytcht_es8316.c b/sound/soc/intel/boards/bytcht_es8316.c
-index 9e5fc9430628..ecbc58e8a37f 100644
+index 4602c4f41c16..1d2fe84bd3d7 100644
 --- a/sound/soc/intel/boards/bytcht_es8316.c
 +++ b/sound/soc/intel/boards/bytcht_es8316.c
-@@ -543,8 +543,10 @@ static int snd_byt_cht_es8316_mc_probe(struct platform_device *pdev)
+@@ -547,8 +547,10 @@ static int snd_byt_cht_es8316_mc_probe(struct platform_device *pdev)
  
  	if (cnt) {
  		ret = device_add_properties(codec_dev, props);

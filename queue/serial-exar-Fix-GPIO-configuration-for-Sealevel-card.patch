@@ -1,4 +1,4 @@
-From 5fdbe136ae19ab751daaa4d08d9a42f3e30d17f9 Mon Sep 17 00:00:00 2001
+From 97b9664848f6a6c91a62eefd1c9a8aa1aef6c55b Mon Sep 17 00:00:00 2001
 From: Matthew Howell <matthew.howell@sealevel.com>
 Date: Wed, 22 Jul 2020 16:11:24 -0400
 Subject: [PATCH] serial: exar: Fix GPIO configuration for Sealevel cards based
@@ -23,12 +23,13 @@ Fixes: 7dea8165f1d6 ("serial: exar: Preconfigure xr17v35x MPIOs as output")
 Signed-off-by: Matthew Howell <matthew.howell@sealevel.com>
 Link: https://lore.kernel.org/r/alpine.DEB.2.21.2007221605270.13247@tstest-VirtualBox
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_exar.c b/drivers/tty/serial/8250/8250_exar.c
-index ddb6aeb76dc5..04b9af7ed941 100644
+index 6f730c357bee..4c183889f65e 100644
 --- a/drivers/tty/serial/8250/8250_exar.c
 +++ b/drivers/tty/serial/8250/8250_exar.c
-@@ -326,7 +326,17 @@ static void setup_gpio(struct pci_dev *pcidev, u8 __iomem *p)
+@@ -227,7 +227,17 @@ static void setup_gpio(struct pci_dev *pcidev, u8 __iomem *p)
  	 * devices will export them as GPIOs, so we pre-configure them safely
  	 * as inputs.
  	 */

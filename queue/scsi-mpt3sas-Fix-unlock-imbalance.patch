@@ -1,4 +1,4 @@
-From cb551b8dc079d2ef189145782627c99cb68c0255 Mon Sep 17 00:00:00 2001
+From d699f0e4178489be0fdefafbc8198d56c3512624 Mon Sep 17 00:00:00 2001
 From: Damien Le Moal <damien.lemoal@wdc.com>
 Date: Wed, 1 Jul 2020 17:52:54 +0900
 Subject: [PATCH] scsi: mpt3sas: Fix unlock imbalance
@@ -57,12 +57,13 @@ Reviewed-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Acked-by: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Signed-off-by: Damien Le Moal <damien.lemoal@wdc.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mpt3sas/mpt3sas_ctl.c b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-index 62e552838565..e94e72de2fc6 100644
+index c20b4b70a3c8..521e18302b8b 100644
 --- a/drivers/scsi/mpt3sas/mpt3sas_ctl.c
 +++ b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-@@ -3145,7 +3145,7 @@ BRM_status_show(struct device *cdev, struct device_attribute *attr,
+@@ -2893,7 +2893,7 @@ _ctl_BRM_status_show(struct device *cdev, struct device_attribute *attr,
  	if (!ioc->is_warpdrive) {
  		ioc_err(ioc, "%s: BRM attribute is only for warpdrive\n",
  			__func__);

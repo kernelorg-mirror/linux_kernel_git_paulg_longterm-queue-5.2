@@ -1,4 +1,4 @@
-From c75d1d5248c0c97996051809ad0e9f154ba5d76e Mon Sep 17 00:00:00 2001
+From ccb689590a45c6c4638a64fc86d4b958d362748b Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Wed, 22 Jul 2020 16:31:54 -0700
 Subject: [PATCH] bonding: check return value of register_netdevice() in
@@ -18,12 +18,13 @@ Cc: Taehee Yoo <ap420073@gmail.com>
 Cc: Jay Vosburgh <j.vosburgh@gmail.com>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_netlink.c b/drivers/net/bonding/bond_netlink.c
-index b43b51646b11..f0f9138e967f 100644
+index b24cce48ae35..c3dfbd26b62b 100644
 --- a/drivers/net/bonding/bond_netlink.c
 +++ b/drivers/net/bonding/bond_netlink.c
-@@ -456,11 +456,10 @@ static int bond_newlink(struct net *src_net, struct net_device *bond_dev,
+@@ -447,11 +447,10 @@ static int bond_newlink(struct net *src_net, struct net_device *bond_dev,
  		return err;
  
  	err = register_netdevice(bond_dev);

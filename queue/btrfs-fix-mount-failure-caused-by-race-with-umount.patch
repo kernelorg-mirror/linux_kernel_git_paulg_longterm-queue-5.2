@@ -1,4 +1,4 @@
-From 48cfa61b58a1fee0bc49eef04f8ccf31493b7cdd Mon Sep 17 00:00:00 2001
+From 4e16d3493bb20af33fb7c4af1a98f11fc28cc28e Mon Sep 17 00:00:00 2001
 From: Boris Burkov <boris@bur.io>
 Date: Thu, 16 Jul 2020 13:29:46 -0700
 Subject: [PATCH] btrfs: fix mount failure caused by race with umount
@@ -77,12 +77,13 @@ CC: stable@vger.kernel.org # 4.4+
 Signed-off-by: Boris Burkov <boris@bur.io>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 0d6e785bcb98..f403fb1e6d37 100644
+index 7a17dd7dadde..0cfe95f5529f 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -7051,6 +7051,14 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
+@@ -7232,6 +7232,14 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
  	mutex_lock(&uuid_mutex);
  	mutex_lock(&fs_info->chunk_mutex);
  

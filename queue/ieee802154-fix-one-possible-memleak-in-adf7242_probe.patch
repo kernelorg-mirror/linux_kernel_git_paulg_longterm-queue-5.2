@@ -1,4 +1,4 @@
-From 66673f96f0f968b991dc38be06102246919c663c Mon Sep 17 00:00:00 2001
+From 0adc467778c1c3f3fa2105ab37a25bfdc7626507 Mon Sep 17 00:00:00 2001
 From: Liu Jian <liujian56@huawei.com>
 Date: Fri, 17 Jul 2020 17:01:21 +0800
 Subject: [PATCH] ieee802154: fix one possible memleak in adf7242_probe
@@ -12,12 +12,13 @@ Signed-off-by: Liu Jian <liujian56@huawei.com>
 Acked-by: Michael Hennerich <michael.hennerich@analog.com>
 Link: https://lore.kernel.org/r/20200717090121.2143-1-liujian56@huawei.com
 Signed-off-by: Stefan Schmidt <stefan@datenfreihafen.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ieee802154/adf7242.c b/drivers/net/ieee802154/adf7242.c
-index 5a37514e4234..8dbccec6ac86 100644
+index c9392d70e639..3cbdda5e06e5 100644
 --- a/drivers/net/ieee802154/adf7242.c
 +++ b/drivers/net/ieee802154/adf7242.c
-@@ -1262,7 +1262,7 @@ static int adf7242_probe(struct spi_device *spi)
+@@ -1269,7 +1269,7 @@ static int adf7242_probe(struct spi_device *spi)
  					     WQ_MEM_RECLAIM);
  	if (unlikely(!lp->wqueue)) {
  		ret = -ENOMEM;
@@ -26,7 +27,7 @@ index 5a37514e4234..8dbccec6ac86 100644
  	}
  
  	ret = adf7242_hw_init(lp);
-@@ -1294,6 +1294,8 @@ static int adf7242_probe(struct spi_device *spi)
+@@ -1301,6 +1301,8 @@ static int adf7242_probe(struct spi_device *spi)
  	return ret;
  
  err_hw_init:

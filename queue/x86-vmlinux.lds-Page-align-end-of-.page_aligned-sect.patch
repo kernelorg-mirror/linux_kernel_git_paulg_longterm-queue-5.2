@@ -1,4 +1,4 @@
-From de2b41be8fcccb2f5b6c480d35df590476344201 Mon Sep 17 00:00:00 2001
+From a742462ef198dc7b7fe5e6c22b70e8b6e9b480e4 Mon Sep 17 00:00:00 2001
 From: Joerg Roedel <jroedel@suse.de>
 Date: Tue, 21 Jul 2020 11:34:48 +0200
 Subject: [PATCH] x86, vmlinux.lds: Page-align end of ..page_aligned sections
@@ -35,12 +35,13 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Reviewed-by: Kees Cook <keescook@chromium.org>
 Cc: stable@vger.kernel.org
 Link: https://lkml.kernel.org/r/20200721093448.10417-1-joro@8bytes.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/vmlinux.lds.S b/arch/x86/kernel/vmlinux.lds.S
-index 3bfc8dd8a43d..9a03e5b23135 100644
+index b3f6a15b9593..96d8025ea1b0 100644
 --- a/arch/x86/kernel/vmlinux.lds.S
 +++ b/arch/x86/kernel/vmlinux.lds.S
-@@ -358,6 +358,7 @@ SECTIONS
+@@ -362,6 +362,7 @@ SECTIONS
  	.bss : AT(ADDR(.bss) - LOAD_OFFSET) {
  		__bss_start = .;
  		*(.bss..page_aligned)
@@ -49,10 +50,10 @@ index 3bfc8dd8a43d..9a03e5b23135 100644
  		BSS_DECRYPTED
  		. = ALIGN(PAGE_SIZE);
 diff --git a/include/asm-generic/vmlinux.lds.h b/include/asm-generic/vmlinux.lds.h
-index db600ef218d7..052e0f05a984 100644
+index 088987e9a3ea..e88463e53504 100644
 --- a/include/asm-generic/vmlinux.lds.h
 +++ b/include/asm-generic/vmlinux.lds.h
-@@ -341,7 +341,8 @@
+@@ -284,7 +284,8 @@
  
  #define PAGE_ALIGNED_DATA(page_align)					\
  	. = ALIGN(page_align);						\
@@ -62,7 +63,7 @@ index db600ef218d7..052e0f05a984 100644
  
  #define READ_MOSTLY_DATA(align)						\
  	. = ALIGN(align);						\
-@@ -737,7 +738,9 @@
+@@ -655,7 +656,9 @@
  	. = ALIGN(bss_align);						\
  	.bss : AT(ADDR(.bss) - LOAD_OFFSET) {				\
  		BSS_FIRST_SECTIONS					\

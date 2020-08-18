@@ -1,4 +1,4 @@
-From 0fd181456aa0826057adbfb6c79c40f4083cfd75 Mon Sep 17 00:00:00 2001
+From 37d99fd2aa64f8fac8e1459c27538e50717e7c69 Mon Sep 17 00:00:00 2001
 From: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Date: Wed, 1 Jul 2020 22:14:54 +0900
 Subject: [PATCH] scsi: mpt3sas: Fix error returns in BRM_status_show
@@ -22,12 +22,13 @@ Reviewed-by: Damien Le Moal <damien.lemoal@wdc.com>
 Acked-by: Sreekanth Reddy <sreekanth.reddy@broadcom.com>
 Signed-off-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mpt3sas/mpt3sas_ctl.c b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-index e94e72de2fc6..983e568ff231 100644
+index 521e18302b8b..10f8e1791a5a 100644
 --- a/drivers/scsi/mpt3sas/mpt3sas_ctl.c
 +++ b/drivers/scsi/mpt3sas/mpt3sas_ctl.c
-@@ -3149,15 +3149,14 @@ BRM_status_show(struct device *cdev, struct device_attribute *attr,
+@@ -2897,15 +2897,14 @@ _ctl_BRM_status_show(struct device *cdev, struct device_attribute *attr,
  	}
  	/* pci_access_mutex lock acquired by sysfs show path */
  	mutex_lock(&ioc->pci_access_mutex);
@@ -46,7 +47,7 @@ index e94e72de2fc6..983e568ff231 100644
  		ioc_err(ioc, "%s: failed allocating memory for iounit_pg3: (%d) bytes\n",
  			__func__, sz);
  		goto out;
-@@ -3167,6 +3166,7 @@ BRM_status_show(struct device *cdev, struct device_attribute *attr,
+@@ -2915,6 +2914,7 @@ _ctl_BRM_status_show(struct device *cdev, struct device_attribute *attr,
  	    0) {
  		ioc_err(ioc, "%s: failed reading iounit_pg3\n",
  			__func__);
@@ -54,7 +55,7 @@ index e94e72de2fc6..983e568ff231 100644
  		goto out;
  	}
  
-@@ -3174,12 +3174,14 @@ BRM_status_show(struct device *cdev, struct device_attribute *attr,
+@@ -2922,12 +2922,14 @@ _ctl_BRM_status_show(struct device *cdev, struct device_attribute *attr,
  	if (ioc_status != MPI2_IOCSTATUS_SUCCESS) {
  		ioc_err(ioc, "%s: iounit_pg3 failed with ioc_status(0x%04x)\n",
  			__func__, ioc_status);

@@ -1,4 +1,4 @@
-From 88bb16ad998a0395fe4b346b7d3f621aaa0a2324 Mon Sep 17 00:00:00 2001
+From ad40c58ec476e2b09daab153d4652748460ee8f7 Mon Sep 17 00:00:00 2001
 From: Qiu Wenbo <qiuwenbo@phytium.com.cn>
 Date: Fri, 17 Jul 2020 15:09:57 +0800
 Subject: [PATCH] drm/amd/powerplay: fix a crash when overclocking Vega M
@@ -15,12 +15,13 @@ Reviewed-by: Evan Quan <evan.quan@amd.com>
 Signed-off-by: Qiu Wenbo <qiuwenbo@phytium.com.cn>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/smumgr/vegam_smumgr.c b/drivers/gpu/drm/amd/powerplay/smumgr/vegam_smumgr.c
-index 3da71a088b92..0ecc18b55ffb 100644
+index 1e69300f6175..d33ae5ba8fbf 100644
 --- a/drivers/gpu/drm/amd/powerplay/smumgr/vegam_smumgr.c
 +++ b/drivers/gpu/drm/amd/powerplay/smumgr/vegam_smumgr.c
-@@ -644,9 +644,6 @@ static int vegam_get_dependency_volt_by_clk(struct pp_hwmgr *hwmgr,
+@@ -642,9 +642,6 @@ static int vegam_get_dependency_volt_by_clk(struct pp_hwmgr *hwmgr,
  
  	/* sclk is bigger than max sclk in the dependence table */
  	*voltage |= (dep_table->entries[i - 1].vddc * VOLTAGE_SCALE) << VDDC_SHIFT;
@@ -30,7 +31,7 @@ index 3da71a088b92..0ecc18b55ffb 100644
  
  	if (SMU7_VOLTAGE_CONTROL_NONE == data->vddci_control)
  		*voltage |= (data->vbios_boot_state.vddci_bootup_value *
-@@ -654,8 +651,13 @@ static int vegam_get_dependency_volt_by_clk(struct pp_hwmgr *hwmgr,
+@@ -652,8 +649,13 @@ static int vegam_get_dependency_volt_by_clk(struct pp_hwmgr *hwmgr,
  	else if (dep_table->entries[i - 1].vddci)
  		*voltage |= (dep_table->entries[i - 1].vddci *
  				VOLTAGE_SCALE) << VDDC_SHIFT;

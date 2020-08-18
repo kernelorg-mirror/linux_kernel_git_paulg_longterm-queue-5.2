@@ -1,4 +1,4 @@
-From 544f287b84959203367cd29e16e772717612fab4 Mon Sep 17 00:00:00 2001
+From d0cfc895969809745cc7082ff0e1e3587016c769 Mon Sep 17 00:00:00 2001
 From: Taehee Yoo <ap420073@gmail.com>
 Date: Sun, 19 Jul 2020 12:11:24 +0000
 Subject: [PATCH] bonding: check error value of register_netdevice()
@@ -52,12 +52,13 @@ Splat looks like:
 Fixes: e826eafa65c6 ("bonding: Call netif_carrier_off after register_netdevice")
 Signed-off-by: Taehee Yoo <ap420073@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index 004919aea5fb..f88cb097b022 100644
+index 23024742040a..350d960a3839 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
-@@ -5053,15 +5053,19 @@ int bond_create(struct net *net, const char *name)
+@@ -4885,15 +4885,19 @@ int bond_create(struct net *net, const char *name)
  	bond_dev->rtnl_link_ops = &bond_link_ops;
  
  	res = register_netdevice(bond_dev);

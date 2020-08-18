@@ -1,4 +1,4 @@
-From 87730ccbddcb48478b1b88e88b14e73424130764 Mon Sep 17 00:00:00 2001
+From 260d3df5edc7941c13a9b4f397d2ba9963607ffc Mon Sep 17 00:00:00 2001
 From: Leonid Ravich <Leonid.Ravich@emc.com>
 Date: Wed, 1 Jul 2020 21:48:12 +0300
 Subject: [PATCH] dmaengine: ioat setting ioat timeout as module parameter
@@ -13,9 +13,10 @@ Signed-off-by: Leonid Ravich <Leonid.Ravich@emc.com>
 Reviewed-by: Dave Jiang <dave.jiang@intel.com>
 Link: https://lore.kernel.org/r/20200701184816.29138-1-leonid.ravich@dell.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/ioat/dma.c b/drivers/dma/ioat/dma.c
-index 8ad0ad861c86..fd782aee02d9 100644
+index 18c011e57592..8e2a4d1f0be5 100644
 --- a/drivers/dma/ioat/dma.c
 +++ b/drivers/dma/ioat/dma.c
 @@ -26,6 +26,18 @@
@@ -38,10 +39,10 @@ index 8ad0ad861c86..fd782aee02d9 100644
  	"DMA Transfer Source Address Error",
  	"DMA Transfer Destination Address Error",
 diff --git a/drivers/dma/ioat/dma.h b/drivers/dma/ioat/dma.h
-index e6b622e1ba92..f7f31fdf14cf 100644
+index b8e8e0b9693c..4ac9134962f3 100644
 --- a/drivers/dma/ioat/dma.h
 +++ b/drivers/dma/ioat/dma.h
-@@ -104,8 +104,6 @@ struct ioatdma_chan {
+@@ -99,8 +99,6 @@ struct ioatdma_chan {
  	#define IOAT_RUN 5
  	#define IOAT_CHAN_ACTIVE 6
  	struct timer_list timer;

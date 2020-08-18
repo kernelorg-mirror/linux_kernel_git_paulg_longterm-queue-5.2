@@ -1,4 +1,4 @@
-From 26cb7085c8984e5b71d65c374a135134ed8cabb3 Mon Sep 17 00:00:00 2001
+From b322dc148f6e4c2425d8cf905845853fb5d08c7c Mon Sep 17 00:00:00 2001
 From: Claudiu Manoil <claudiu.manoil@nxp.com>
 Date: Wed, 22 Jul 2020 17:40:12 +0300
 Subject: [PATCH] enetc: Remove the mdio bus on PF probe bailout
@@ -50,12 +50,13 @@ Call trace:
 Fixes: ebfcb23d62ab ("enetc: Add ENETC PF level external MDIO support")
 Signed-off-by: Claudiu Manoil <claudiu.manoil@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/enetc/enetc_pf.c b/drivers/net/ethernet/freescale/enetc/enetc_pf.c
-index 4fac57dbb3c8..7a9675bd36e8 100644
+index 78287c517095..32c1e9533b14 100644
 --- a/drivers/net/ethernet/freescale/enetc/enetc_pf.c
 +++ b/drivers/net/ethernet/freescale/enetc/enetc_pf.c
-@@ -906,6 +906,7 @@ static int enetc_pf_probe(struct pci_dev *pdev,
+@@ -880,6 +880,7 @@ static int enetc_pf_probe(struct pci_dev *pdev,
  	return 0;
  
  err_reg_netdev:

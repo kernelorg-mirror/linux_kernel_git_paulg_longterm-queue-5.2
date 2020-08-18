@@ -1,4 +1,4 @@
-From 8614afd689df59d9ce019439389be20bd788a897 Mon Sep 17 00:00:00 2001
+From 8b08001d5ba895cf93925affda9c6c347c25bf74 Mon Sep 17 00:00:00 2001
 From: Matthew Gerlach <matthew.gerlach@linux.intel.com>
 Date: Mon, 13 Jul 2020 14:10:03 +0800
 Subject: [PATCH] fpga: dfl: fix bug in port reset handshake
@@ -14,12 +14,13 @@ Signed-off-by: Xu Yilun <yilun.xu@intel.com>
 Acked-by: Wu Hao <hao.wu@intel.com>
 Reviewed-by: Tom Rix <trix@redhat.com>
 Signed-off-by: Moritz Fischer <mdf@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/fpga/dfl-afu-main.c b/drivers/fpga/dfl-afu-main.c
-index b0c31789a909..3fa2c5992173 100644
+index 02baa6a227c0..fc048f9a99b1 100644
 --- a/drivers/fpga/dfl-afu-main.c
 +++ b/drivers/fpga/dfl-afu-main.c
-@@ -83,7 +83,8 @@ int __afu_port_disable(struct platform_device *pdev)
+@@ -79,7 +79,8 @@ static int port_disable(struct platform_device *pdev)
  	 * on this port and minimum soft reset pulse width has elapsed.
  	 * Driver polls port_soft_reset_ack to determine if reset done by HW.
  	 */

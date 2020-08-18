@@ -1,4 +1,4 @@
-From fe5ed7ab99c656bd2f5b79b49df0e9ebf2cead8a Mon Sep 17 00:00:00 2001
+From 6bb6a129588eea5ccbde2da3264f277bb7bb78eb Mon Sep 17 00:00:00 2001
 From: Oleg Nesterov <oleg@redhat.com>
 Date: Thu, 23 Jul 2020 17:44:20 +0200
 Subject: [PATCH] uprobes: Change handle_swbp() to send SIGTRAP with
@@ -45,12 +45,13 @@ Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Reviewed-by: Srikar Dronamraju <srikar@linux.vnet.ibm.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200723154420.GA32043@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/kernel/events/uprobes.c b/kernel/events/uprobes.c
-index bb0862873dba..5f8b0c52fd2e 100644
+index ccfeb313be21..673044edd9ad 100644
 --- a/kernel/events/uprobes.c
 +++ b/kernel/events/uprobes.c
-@@ -2199,7 +2199,7 @@ static void handle_swbp(struct pt_regs *regs)
+@@ -2153,7 +2153,7 @@ static void handle_swbp(struct pt_regs *regs)
  	if (!uprobe) {
  		if (is_swbp > 0) {
  			/* No matching uprobe; signal SIGTRAP. */

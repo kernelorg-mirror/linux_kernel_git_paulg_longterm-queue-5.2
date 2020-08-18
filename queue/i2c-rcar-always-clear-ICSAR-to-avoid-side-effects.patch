@@ -1,4 +1,4 @@
-From eb01597158ffb1853a7a7fc2c57d4c844640f75e Mon Sep 17 00:00:00 2001
+From c47d42f31134d6a0bd47ed12bc494a410b94a18f Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Date: Sat, 4 Jul 2020 15:38:29 +0200
 Subject: [PATCH] i2c: rcar: always clear ICSAR to avoid side effects
@@ -15,12 +15,13 @@ To reproduce: bind and undbind an I2C slave on some bus, run
 Fixes: de20d1857dd6 ("i2c: rcar: add slave support")
 Signed-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Signed-off-by: Wolfram Sang <wsa@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-rcar.c b/drivers/i2c/busses/i2c-rcar.c
-index a45c4bf1ec01..2e3e1bb75013 100644
+index 531c01100b56..36af8fdb6658 100644
 --- a/drivers/i2c/busses/i2c-rcar.c
 +++ b/drivers/i2c/busses/i2c-rcar.c
-@@ -868,6 +868,7 @@ static int rcar_unreg_slave(struct i2c_client *slave)
+@@ -865,6 +865,7 @@ static int rcar_unreg_slave(struct i2c_client *slave)
  	/* disable irqs and ensure none is running before clearing ptr */
  	rcar_i2c_write(priv, ICSIER, 0);
  	rcar_i2c_write(priv, ICSCR, 0);
@@ -28,7 +29,7 @@ index a45c4bf1ec01..2e3e1bb75013 100644
  
  	synchronize_irq(priv->irq);
  	priv->slave = NULL;
-@@ -969,6 +970,8 @@ static int rcar_i2c_probe(struct platform_device *pdev)
+@@ -971,6 +972,8 @@ static int rcar_i2c_probe(struct platform_device *pdev)
  	if (ret < 0)
  		goto out_pm_put;
  

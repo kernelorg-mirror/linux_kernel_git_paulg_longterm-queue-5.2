@@ -1,4 +1,4 @@
-From 8678c71c17721e0f771f135967ef0cce8f69ce9a Mon Sep 17 00:00:00 2001
+From b4ae43f38f96a82bb26a2f47b0c0b31d71cf2d0a Mon Sep 17 00:00:00 2001
 From: Angelo Dureghello <angelo.dureghello@timesys.com>
 Date: Thu, 2 Jul 2020 00:52:05 +0200
 Subject: [PATCH] dmaengine: fsl-edma: fix wrong tcd endianness for big-endian
@@ -19,12 +19,13 @@ Signed-off-by: Angelo Dureghello <angelo.dureghello@timesys.com>
 Reported-by: kbuild test robot <lkp@intel.com>
 Link: https://lore.kernel.org/r/20200701225205.1674463-1-angelo.dureghello@timesys.com
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/fsl-edma-common.c b/drivers/dma/fsl-edma-common.c
-index 4550818cca4a..930ae268c497 100644
+index 680b2a00a953..c459c8eb96aa 100644
 --- a/drivers/dma/fsl-edma-common.c
 +++ b/drivers/dma/fsl-edma-common.c
-@@ -352,26 +352,28 @@ static void fsl_edma_set_tcd_regs(struct fsl_edma_chan *fsl_chan,
+@@ -320,26 +320,28 @@ static void fsl_edma_set_tcd_regs(struct fsl_edma_chan *fsl_chan,
  	/*
  	 * TCD parameters are stored in struct fsl_edma_hw_tcd in little
  	 * endian format. However, we need to load the TCD registers in

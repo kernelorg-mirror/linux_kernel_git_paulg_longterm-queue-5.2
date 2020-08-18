@@ -1,4 +1,4 @@
-From 163e9ef63641a02de4c95cd921577265c52e1ce2 Mon Sep 17 00:00:00 2001
+From 0196fab4f04ee00fd2cc8ef24d183908c94547a3 Mon Sep 17 00:00:00 2001
 From: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Date: Sat, 11 Jul 2020 20:48:23 -0400
 Subject: [PATCH] bnxt_en: Fix race when modifying pause settings.
@@ -15,12 +15,13 @@ Signed-off-by: Vasundhara Volam <vasundhara-v.volam@broadcom.com>
 Reviewed-by: Edwin Peer <edwin.peer@broadcom.com>
 Signed-off-by: Michael Chan <michael.chan@broadcom.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c b/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
-index 6b88143af5ea..b4aa56dc4f9f 100644
+index 214cd635bfdd..3503699ef205 100644
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt_ethtool.c
-@@ -1765,8 +1765,11 @@ static int bnxt_set_pauseparam(struct net_device *dev,
+@@ -1630,8 +1630,11 @@ static int bnxt_set_pauseparam(struct net_device *dev,
  	if (epause->tx_pause)
  		link_info->req_flow_ctrl |= BNXT_LINK_PAUSE_TX;
  

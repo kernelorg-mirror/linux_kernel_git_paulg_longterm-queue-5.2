@@ -1,4 +1,4 @@
-From 8d22a9351035ef2ff12ef163a1091b8b8cf1e49c Mon Sep 17 00:00:00 2001
+From c795ba4053167209f4325b2ba3cae70ba28d1b7b Mon Sep 17 00:00:00 2001
 From: Hugh Dickins <hughd@google.com>
 Date: Thu, 23 Jul 2020 21:15:24 -0700
 Subject: [PATCH] mm/memcg: fix refcount error while moving and swapping
@@ -31,12 +31,13 @@ Cc: Michal Hocko <mhocko@suse.com>
 Cc: <stable@vger.kernel.org>
 Link: http://lkml.kernel.org/r/alpine.LSU.2.11.2007071431050.4726@eggly.anvils
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/memcontrol.c b/mm/memcontrol.c
-index c75c4face02e..13f559af1ab6 100644
+index e05bb6ea5771..996f4cbe612f 100644
 --- a/mm/memcontrol.c
 +++ b/mm/memcontrol.c
-@@ -5669,7 +5669,6 @@ static void __mem_cgroup_clear_mc(void)
+@@ -5300,7 +5300,6 @@ static void __mem_cgroup_clear_mc(void)
  		if (!mem_cgroup_is_root(mc.to))
  			page_counter_uncharge(&mc.to->memory, mc.moved_swap);
  
@@ -44,7 +45,7 @@ index c75c4face02e..13f559af1ab6 100644
  		css_put_many(&mc.to->css, mc.moved_swap);
  
  		mc.moved_swap = 0;
-@@ -5860,7 +5859,8 @@ static int mem_cgroup_move_charge_pte_range(pmd_t *pmd,
+@@ -5491,7 +5490,8 @@ static int mem_cgroup_move_charge_pte_range(pmd_t *pmd,
  			ent = target.ent;
  			if (!mem_cgroup_move_swap_account(ent, mc.from, mc.to)) {
  				mc.precharge--;

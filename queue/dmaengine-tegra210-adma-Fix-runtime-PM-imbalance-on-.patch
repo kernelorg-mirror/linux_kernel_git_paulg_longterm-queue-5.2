@@ -1,4 +1,4 @@
-From 5b78fac4b1ba731cf4177fdbc1e3a4661521bcd0 Mon Sep 17 00:00:00 2001
+From 54f4e20204391ea27e162ce53b91c153eedaf96e Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Wed, 24 Jun 2020 14:46:26 +0800
 Subject: [PATCH] dmaengine: tegra210-adma: Fix runtime PM imbalance on error
@@ -13,12 +13,13 @@ Signed-off-by: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Reviewed-by: Jon Hunter <jonathanh@nvidia.com>
 Link: https://lore.kernel.org/r/20200624064626.19855-1-dinghao.liu@zju.edu.cn
 Signed-off-by: Vinod Koul <vkoul@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/dma/tegra210-adma.c b/drivers/dma/tegra210-adma.c
-index db58d7e4f9fe..c5fa2ef74abc 100644
+index 5f30a22c8723..4373116b579c 100644
 --- a/drivers/dma/tegra210-adma.c
 +++ b/drivers/dma/tegra210-adma.c
-@@ -658,6 +658,7 @@ static int tegra_adma_alloc_chan_resources(struct dma_chan *dc)
+@@ -666,6 +666,7 @@ static int tegra_adma_alloc_chan_resources(struct dma_chan *dc)
  
  	ret = pm_runtime_get_sync(tdc2dev(tdc));
  	if (ret < 0) {
@@ -26,7 +27,7 @@ index db58d7e4f9fe..c5fa2ef74abc 100644
  		free_irq(tdc->irq, tdc);
  		return ret;
  	}
-@@ -869,8 +870,10 @@ static int tegra_adma_probe(struct platform_device *pdev)
+@@ -877,8 +878,10 @@ static int tegra_adma_probe(struct platform_device *pdev)
  	pm_runtime_enable(&pdev->dev);
  
  	ret = pm_runtime_get_sync(&pdev->dev);

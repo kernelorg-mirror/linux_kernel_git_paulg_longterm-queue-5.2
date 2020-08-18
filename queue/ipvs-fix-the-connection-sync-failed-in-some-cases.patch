@@ -1,4 +1,4 @@
-From 8210e344ccb798c672ab237b1a4f241bda08909b Mon Sep 17 00:00:00 2001
+From 9799d32ea5e74d86e61b028908850c71387c3131 Mon Sep 17 00:00:00 2001
 From: guodeqing <geffrey.guo@huawei.com>
 Date: Thu, 16 Jul 2020 16:12:08 +0800
 Subject: [PATCH] ipvs: fix the connection sync failed in some cases
@@ -20,9 +20,10 @@ Reported-by: zhouxudong <zhouxudong8@huawei.com>
 Signed-off-by: guodeqing <geffrey.guo@huawei.com>
 Acked-by: Julian Anastasov <ja@ssi.bg>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/netfilter/ipvs/ip_vs_sync.c b/net/netfilter/ipvs/ip_vs_sync.c
-index 605e0f68f8bd..2b8abbfe018c 100644
+index 8dc892a9dc91..0c1bc654245c 100644
 --- a/net/netfilter/ipvs/ip_vs_sync.c
 +++ b/net/netfilter/ipvs/ip_vs_sync.c
 @@ -1717,6 +1717,8 @@ static int sync_thread_backup(void *data)

@@ -1,4 +1,4 @@
-From 5afc78551bf5d53279036e0bf63314e35631d79f Mon Sep 17 00:00:00 2001
+From fff5e7c5d3f76e013797cb5a26d7ec69e6467da4 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 13 Feb 2020 12:12:26 +0000
 Subject: [PATCH] arm64: Use test_tsk_thread_flag() for checking TIF_SINGLESTEP
@@ -10,9 +10,10 @@ replace the couple of offenders with calls to test_tsk_thread_flag()
 directly.
 
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm64/kernel/debug-monitors.c b/arch/arm64/kernel/debug-monitors.c
-index 91146c0a3691..7310a4f7f993 100644
+index b203751bf126..1900fc59a672 100644
 --- a/arch/arm64/kernel/debug-monitors.c
 +++ b/arch/arm64/kernel/debug-monitors.c
 @@ -394,14 +394,14 @@ void user_rewind_single_step(struct task_struct *task)

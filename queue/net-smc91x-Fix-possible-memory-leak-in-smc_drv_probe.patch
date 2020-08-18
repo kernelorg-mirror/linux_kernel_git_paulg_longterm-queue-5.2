@@ -1,4 +1,4 @@
-From bca9749b1aa23d964d3ab930938af66dbf887f15 Mon Sep 17 00:00:00 2001
+From dfc87e10f51f6ef2322f35bacf1a6ece1d13a8e8 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Thu, 16 Jul 2020 11:50:38 +0800
 Subject: [PATCH] net: smc91x: Fix possible memory leak in smc_drv_probe()
@@ -13,12 +13,13 @@ Fixes: 7d2911c43815 ("net: smc91x: Fix gpios for device tree based booting")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/smsc/smc91x.c b/drivers/net/ethernet/smsc/smc91x.c
-index 90410f9d3b1a..1c4fea9c3ec4 100644
+index 601e76ad99a0..24182dd3d38c 100644
 --- a/drivers/net/ethernet/smsc/smc91x.c
 +++ b/drivers/net/ethernet/smsc/smc91x.c
-@@ -2274,7 +2274,7 @@ static int smc_drv_probe(struct platform_device *pdev)
+@@ -2275,7 +2275,7 @@ static int smc_drv_probe(struct platform_device *pdev)
  		ret = try_toggle_control_gpio(&pdev->dev, &lp->power_gpio,
  					      "power", 0, 0, 100);
  		if (ret)
@@ -27,7 +28,7 @@ index 90410f9d3b1a..1c4fea9c3ec4 100644
  
  		/*
  		 * Optional reset GPIO configured? Minimum 100 ns reset needed
-@@ -2283,7 +2283,7 @@ static int smc_drv_probe(struct platform_device *pdev)
+@@ -2284,7 +2284,7 @@ static int smc_drv_probe(struct platform_device *pdev)
  		ret = try_toggle_control_gpio(&pdev->dev, &lp->reset_gpio,
  					      "reset", 0, 0, 100);
  		if (ret)

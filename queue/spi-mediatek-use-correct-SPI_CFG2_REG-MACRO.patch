@@ -1,4 +1,4 @@
-From 44b37eb79e16a56cb30ba55b2da452396b941e7a Mon Sep 17 00:00:00 2001
+From f315a29b810e07bbf79435473f100696ec1dba95 Mon Sep 17 00:00:00 2001
 From: "leilk.liu" <leilk.liu@mediatek.com>
 Date: Wed, 1 Jul 2020 17:00:20 +0800
 Subject: [PATCH] spi: mediatek: use correct SPI_CFG2_REG MACRO
@@ -10,12 +10,13 @@ this patch use correct SPI_CFG2_REG offset.
 Signed-off-by: leilk.liu <leilk.liu@mediatek.com>
 Link: https://lore.kernel.org/r/20200701090020.7935-1-leilk.liu@mediatek.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-mt65xx.c b/drivers/spi/spi-mt65xx.c
-index 6783e12c40c2..a556795caeef 100644
+index 10041eab36a2..ea737f69a870 100644
 --- a/drivers/spi/spi-mt65xx.c
 +++ b/drivers/spi/spi-mt65xx.c
-@@ -36,7 +36,6 @@
+@@ -33,7 +33,6 @@
  #define SPI_CFG0_SCK_LOW_OFFSET           8
  #define SPI_CFG0_CS_HOLD_OFFSET           16
  #define SPI_CFG0_CS_SETUP_OFFSET          24
@@ -23,7 +24,7 @@ index 6783e12c40c2..a556795caeef 100644
  #define SPI_ADJUST_CFG0_CS_HOLD_OFFSET    0
  #define SPI_ADJUST_CFG0_CS_SETUP_OFFSET   16
  
-@@ -48,6 +47,8 @@
+@@ -45,6 +44,8 @@
  #define SPI_CFG1_CS_IDLE_MASK             0xff
  #define SPI_CFG1_PACKET_LOOP_MASK         0xff00
  #define SPI_CFG1_PACKET_LENGTH_MASK       0x3ff0000
@@ -32,7 +33,7 @@ index 6783e12c40c2..a556795caeef 100644
  
  #define SPI_CMD_ACT                  BIT(0)
  #define SPI_CMD_RESUME               BIT(1)
-@@ -283,7 +284,7 @@ static void mtk_spi_set_cs(struct spi_device *spi, bool enable)
+@@ -263,7 +264,7 @@ static void mtk_spi_set_cs(struct spi_device *spi, bool enable)
  static void mtk_spi_prepare_transfer(struct spi_master *master,
  				     struct spi_transfer *xfer)
  {
@@ -41,7 +42,7 @@ index 6783e12c40c2..a556795caeef 100644
  	struct mtk_spi *mdata = spi_master_get_devdata(master);
  
  	spi_clk_hz = clk_get_rate(mdata->spi_clk);
-@@ -296,18 +297,18 @@ static void mtk_spi_prepare_transfer(struct spi_master *master,
+@@ -276,18 +277,18 @@ static void mtk_spi_prepare_transfer(struct spi_master *master,
  	cs_time = sck_time * 2;
  
  	if (mdata->dev_comp->enhance_timing) {

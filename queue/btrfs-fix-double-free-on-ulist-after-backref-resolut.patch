@@ -1,4 +1,4 @@
-From 580c079b5766ac706f56eec5c79aee4bf929fef6 Mon Sep 17 00:00:00 2001
+From 44cbc43e4b5e66b3133755e127c7f4da7d874483 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Mon, 13 Jul 2020 15:11:56 +0100
 Subject: [PATCH] btrfs: fix double free on ulist after backref resolution
@@ -140,12 +140,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/backref.c b/fs/btrfs/backref.c
-index d888e71e66b6..ea10f7bc99ab 100644
+index 69f8ab4d91f2..110636757d95 100644
 --- a/fs/btrfs/backref.c
 +++ b/fs/btrfs/backref.c
-@@ -1461,6 +1461,7 @@ static int btrfs_find_all_roots_safe(struct btrfs_trans_handle *trans,
+@@ -1422,6 +1422,7 @@ static int btrfs_find_all_roots_safe(struct btrfs_trans_handle *trans,
  		if (ret < 0 && ret != -ENOENT) {
  			ulist_free(tmp);
  			ulist_free(*roots);

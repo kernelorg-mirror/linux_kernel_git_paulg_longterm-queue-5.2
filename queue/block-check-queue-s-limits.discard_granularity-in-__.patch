@@ -1,4 +1,4 @@
-From b35fd7422c2f8e04496f5a770bd4e1a205414b3f Mon Sep 17 00:00:00 2001
+From acde154092233a3edf43a68c4f948503e593f4a4 Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Thu, 6 Aug 2020 01:25:03 +0800
 Subject: [PATCH] block: check queue's limits.discard_granularity in
@@ -72,9 +72,10 @@ Cc: Jens Axboe <axboe@kernel.dk>
 Cc: Martin K. Petersen <martin.petersen@oracle.com>
 Cc: Xiao Ni <xni@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/blk-lib.c b/block/blk-lib.c
-index 019e09bb9c0e..0d1811e57ac7 100644
+index 5f2c429d4378..bdcfe4fbeac7 100644
 --- a/block/blk-lib.c
 +++ b/block/blk-lib.c
 @@ -47,6 +47,15 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,

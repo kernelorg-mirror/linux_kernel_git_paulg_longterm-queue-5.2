@@ -1,4 +1,4 @@
-From c7c9e914f9a0478fba4dc6f227cfd69cf84a4063 Mon Sep 17 00:00:00 2001
+From 87dfa2f9d74a1db90eb26c0a4dc7753a460b9710 Mon Sep 17 00:00:00 2001
 From: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Date: Sun, 26 Jul 2020 18:16:06 +0200
 Subject: [PATCH] i2c: rcar: avoid race when unregistering slave
@@ -22,12 +22,13 @@ Fixes: 7b814d852af6 ("i2c: rcar: avoid race when unregistering slave client")
 Signed-off-by: Wolfram Sang <wsa+renesas@sang-engineering.com>
 Reviewed-by: Niklas Söderlund <niklas.soderlund+renesas@ragnatech.se>
 Signed-off-by: Wolfram Sang <wsa@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/i2c/busses/i2c-rcar.c b/drivers/i2c/busses/i2c-rcar.c
-index 76c615be5aca..9e883474db8c 100644
+index 36af8fdb6658..468f94319d51 100644
 --- a/drivers/i2c/busses/i2c-rcar.c
 +++ b/drivers/i2c/busses/i2c-rcar.c
-@@ -866,12 +866,14 @@ static int rcar_unreg_slave(struct i2c_client *slave)
+@@ -862,12 +862,14 @@ static int rcar_unreg_slave(struct i2c_client *slave)
  
  	WARN_ON(!priv->slave);
  

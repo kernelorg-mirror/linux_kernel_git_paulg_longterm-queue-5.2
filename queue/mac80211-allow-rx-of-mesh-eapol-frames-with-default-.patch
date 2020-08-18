@@ -1,4 +1,4 @@
-From 0b467b63870d9c05c81456aa9bfee894ab2db3b6 Mon Sep 17 00:00:00 2001
+From fd950e533e52b48ad8d7f1ec578fb4d999ff4c76 Mon Sep 17 00:00:00 2001
 From: Markus Theil <markus.theil@tu-ilmenau.de>
 Date: Thu, 25 Jun 2020 12:42:14 +0200
 Subject: [PATCH] mac80211: allow rx of mesh eapol frames with default rx key
@@ -24,12 +24,13 @@ Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
 Link: https://lore.kernel.org/r/20200625104214.50319-1-markus.theil@tu-ilmenau.de
 [small code cleanups]
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/rx.c b/net/mac80211/rx.c
-index a88ab6fb16f2..5c5af4b5fc08 100644
+index f9fb8ed934a9..5062532a4028 100644
 --- a/net/mac80211/rx.c
 +++ b/net/mac80211/rx.c
-@@ -2396,6 +2396,7 @@ static int ieee80211_802_1x_port_control(struct ieee80211_rx_data *rx)
+@@ -2305,6 +2305,7 @@ static int ieee80211_802_1x_port_control(struct ieee80211_rx_data *rx)
  
  static int ieee80211_drop_unencrypted(struct ieee80211_rx_data *rx, __le16 fc)
  {
@@ -37,7 +38,7 @@ index a88ab6fb16f2..5c5af4b5fc08 100644
  	struct sk_buff *skb = rx->skb;
  	struct ieee80211_rx_status *status = IEEE80211_SKB_RXCB(skb);
  
-@@ -2406,6 +2407,31 @@ static int ieee80211_drop_unencrypted(struct ieee80211_rx_data *rx, __le16 fc)
+@@ -2315,6 +2316,31 @@ static int ieee80211_drop_unencrypted(struct ieee80211_rx_data *rx, __le16 fc)
  	if (status->flag & RX_FLAG_DECRYPTED)
  		return 0;
  

@@ -1,4 +1,4 @@
-From 473309fb8372365ad211f425bca760af800e10a7 Mon Sep 17 00:00:00 2001
+From e84f8c1ea847390f9793b27ab3e74a488f6c62b9 Mon Sep 17 00:00:00 2001
 From: Sergey Organov <sorganov@gmail.com>
 Date: Wed, 15 Jul 2020 19:10:00 +0300
 Subject: [PATCH] net: dp83640: fix SIOCSHWTSTAMP to update the struct with
@@ -18,12 +18,13 @@ Fixes: cb646e2b02b2 ("ptp: Added a clock driver for the National Semiconductor P
 Signed-off-by: Sergey Organov <sorganov@gmail.com>
 Acked-by: Richard Cochran <richardcochran@gmail.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/dp83640.c b/drivers/net/phy/dp83640.c
-index ecbd5e0d685c..acb0aae60755 100644
+index cc786eea4a02..1205affd5caa 100644
 --- a/drivers/net/phy/dp83640.c
 +++ b/drivers/net/phy/dp83640.c
-@@ -1260,6 +1260,7 @@ static int dp83640_hwtstamp(struct mii_timestamper *mii_ts, struct ifreq *ifr)
+@@ -1332,6 +1332,7 @@ static int dp83640_hwtstamp(struct phy_device *phydev, struct ifreq *ifr)
  		dp83640->hwts_rx_en = 1;
  		dp83640->layer = PTP_CLASS_L4;
  		dp83640->version = PTP_CLASS_V1;
@@ -31,7 +32,7 @@ index ecbd5e0d685c..acb0aae60755 100644
  		break;
  	case HWTSTAMP_FILTER_PTP_V2_L4_EVENT:
  	case HWTSTAMP_FILTER_PTP_V2_L4_SYNC:
-@@ -1267,6 +1268,7 @@ static int dp83640_hwtstamp(struct mii_timestamper *mii_ts, struct ifreq *ifr)
+@@ -1339,6 +1340,7 @@ static int dp83640_hwtstamp(struct phy_device *phydev, struct ifreq *ifr)
  		dp83640->hwts_rx_en = 1;
  		dp83640->layer = PTP_CLASS_L4;
  		dp83640->version = PTP_CLASS_V2;
@@ -39,7 +40,7 @@ index ecbd5e0d685c..acb0aae60755 100644
  		break;
  	case HWTSTAMP_FILTER_PTP_V2_L2_EVENT:
  	case HWTSTAMP_FILTER_PTP_V2_L2_SYNC:
-@@ -1274,6 +1276,7 @@ static int dp83640_hwtstamp(struct mii_timestamper *mii_ts, struct ifreq *ifr)
+@@ -1346,6 +1348,7 @@ static int dp83640_hwtstamp(struct phy_device *phydev, struct ifreq *ifr)
  		dp83640->hwts_rx_en = 1;
  		dp83640->layer = PTP_CLASS_L2;
  		dp83640->version = PTP_CLASS_V2;
@@ -47,7 +48,7 @@ index ecbd5e0d685c..acb0aae60755 100644
  		break;
  	case HWTSTAMP_FILTER_PTP_V2_EVENT:
  	case HWTSTAMP_FILTER_PTP_V2_SYNC:
-@@ -1281,6 +1284,7 @@ static int dp83640_hwtstamp(struct mii_timestamper *mii_ts, struct ifreq *ifr)
+@@ -1353,6 +1356,7 @@ static int dp83640_hwtstamp(struct phy_device *phydev, struct ifreq *ifr)
  		dp83640->hwts_rx_en = 1;
  		dp83640->layer = PTP_CLASS_L4 | PTP_CLASS_L2;
  		dp83640->version = PTP_CLASS_V2;

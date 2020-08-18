@@ -1,4 +1,4 @@
-From 6f0307df83f2aa6bdf656c2219c89ce96502d20e Mon Sep 17 00:00:00 2001
+From e07293ae13895d76d19a63a5d2ace6160818deb6 Mon Sep 17 00:00:00 2001
 From: Pierre-Louis Bossart <pierre-louis.bossart@linux.intel.com>
 Date: Tue, 7 Jul 2020 15:37:45 -0500
 Subject: [PATCH] ASoC: topology: fix kernel oops on route addition error
@@ -22,12 +22,13 @@ Reviewed-by: Ranjani Sridharan <ranjani.sridharan@linux.intel.com>
 Reviewed-by: Kai Vehmanen <kai.vehmanen@linux.intel.com>
 Link: https://lore.kernel.org/r/20200707203749.113883-2-pierre-louis.bossart@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/soc/soc-topology.c b/sound/soc/soc-topology.c
-index 43e5745b06aa..f336a9cfc16f 100644
+index 3570d714ee88..b14bea746875 100644
 --- a/sound/soc/soc-topology.c
 +++ b/sound/soc/soc-topology.c
-@@ -1261,17 +1261,29 @@ static int soc_tplg_dapm_graph_elems_load(struct soc_tplg *tplg,
+@@ -1281,17 +1281,29 @@ static int soc_tplg_dapm_graph_elems_load(struct soc_tplg *tplg,
  		list_add(&routes[i]->dobj.list, &tplg->comp->dobj_list);
  
  		ret = soc_tplg_add_route(tplg, routes[i]);

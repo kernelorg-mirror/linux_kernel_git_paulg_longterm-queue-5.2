@@ -1,4 +1,4 @@
-From a5d81646fa294eed57786a9310b06ca48902adf8 Mon Sep 17 00:00:00 2001
+From 180ca4a1a1f322ea899e7fee62c9b636b390cf93 Mon Sep 17 00:00:00 2001
 From: Hans de Goede <hdegoede@redhat.com>
 Date: Sat, 20 Jun 2020 14:32:29 +0200
 Subject: [PATCH] HID: apple: Disable Fn-key key-re-mapping on clone keyboards
@@ -32,12 +32,13 @@ similar clones.
 Cc: Joao Moreno <mail@joaomoreno.com>
 Signed-off-by: Hans de Goede <hdegoede@redhat.com>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-apple.c b/drivers/hid/hid-apple.c
-index 359bdfbe3701..e82f604d33e9 100644
+index d732d1d10caf..6909c045fece 100644
 --- a/drivers/hid/hid-apple.c
 +++ b/drivers/hid/hid-apple.c
-@@ -60,6 +60,7 @@ MODULE_PARM_DESC(swap_fn_leftctrl, "Swap the Fn and left Control keys. "
+@@ -54,6 +54,7 @@ MODULE_PARM_DESC(swap_opt_cmd, "Swap the Option (\"Alt\") and Command (\"Flag\")
  struct apple_sc {
  	unsigned long quirks;
  	unsigned int fn_on;
@@ -45,7 +46,7 @@ index 359bdfbe3701..e82f604d33e9 100644
  	DECLARE_BITMAP(pressed_numlock, KEY_CNT);
  };
  
-@@ -365,12 +366,15 @@ static int apple_input_mapping(struct hid_device *hdev, struct hid_input *hi,
+@@ -339,12 +340,15 @@ static int apple_input_mapping(struct hid_device *hdev, struct hid_input *hi,
  		struct hid_field *field, struct hid_usage *usage,
  		unsigned long **bit, int *max)
  {
@@ -61,7 +62,7 @@ index 359bdfbe3701..e82f604d33e9 100644
  		apple_setup_input(hi->input);
  		return 1;
  	}
-@@ -397,6 +401,19 @@ static int apple_input_mapped(struct hid_device *hdev, struct hid_input *hi,
+@@ -371,6 +375,19 @@ static int apple_input_mapped(struct hid_device *hdev, struct hid_input *hi,
  	return 0;
  }
  
@@ -81,7 +82,7 @@ index 359bdfbe3701..e82f604d33e9 100644
  static int apple_probe(struct hid_device *hdev,
  		const struct hid_device_id *id)
  {
-@@ -611,6 +628,7 @@ static struct hid_driver apple_driver = {
+@@ -585,6 +602,7 @@ static struct hid_driver apple_driver = {
  	.event = apple_event,
  	.input_mapping = apple_input_mapping,
  	.input_mapped = apple_input_mapped,

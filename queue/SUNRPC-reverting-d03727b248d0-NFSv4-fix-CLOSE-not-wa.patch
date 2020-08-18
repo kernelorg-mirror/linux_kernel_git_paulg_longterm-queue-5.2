@@ -1,4 +1,4 @@
-From 65caafd0d2145d1dd02072c4ced540624daeab40 Mon Sep 17 00:00:00 2001
+From 76127baab927d2b66ceb7c96123e9e3ba5895be6 Mon Sep 17 00:00:00 2001
 From: Olga Kornievskaia <kolga@netapp.com>
 Date: Wed, 15 Jul 2020 13:04:15 -0400
 Subject: [PATCH] SUNRPC reverting d03727b248d0 ("NFSv4 fix CLOSE not waiting
@@ -18,12 +18,13 @@ by server returning ERR_FILE_OPEN and not ERR_ACCESS.
 
 Signed-off-by: Olga Kornievskaia <kolga@netapp.com>
 Signed-off-by: Anna Schumaker <Anna.Schumaker@Netapp.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/direct.c b/fs/nfs/direct.c
-index 3d113cf8908a..1b79dd5cf661 100644
+index eeac41249bc4..1aae0606dd87 100644
 --- a/fs/nfs/direct.c
 +++ b/fs/nfs/direct.c
-@@ -267,6 +267,8 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
+@@ -397,6 +397,8 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
  {
  	struct inode *inode = dreq->inode;
  
@@ -32,7 +33,7 @@ index 3d113cf8908a..1b79dd5cf661 100644
  	if (dreq->iocb) {
  		long res = (long) dreq->error;
  		if (dreq->count != 0) {
-@@ -278,10 +280,7 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
+@@ -408,10 +410,7 @@ static void nfs_direct_complete(struct nfs_direct_req *dreq)
  
  	complete(&dreq->completion);
  
@@ -43,7 +44,7 @@ index 3d113cf8908a..1b79dd5cf661 100644
  }
  
  static void nfs_direct_read_completion(struct nfs_pgio_header *hdr)
-@@ -411,10 +410,8 @@ static ssize_t nfs_direct_read_schedule_iovec(struct nfs_direct_req *dreq,
+@@ -541,10 +540,8 @@ static ssize_t nfs_direct_read_schedule_iovec(struct nfs_direct_req *dreq,
  	 * generic layer handle the completion.
  	 */
  	if (requested_bytes == 0) {
@@ -55,7 +56,7 @@ index 3d113cf8908a..1b79dd5cf661 100644
  		return result < 0 ? result : -EIO;
  	}
  
-@@ -867,10 +864,8 @@ static ssize_t nfs_direct_write_schedule_iovec(struct nfs_direct_req *dreq,
+@@ -968,10 +965,8 @@ static ssize_t nfs_direct_write_schedule_iovec(struct nfs_direct_req *dreq,
  	 * generic layer handle the completion.
  	 */
  	if (requested_bytes == 0) {
@@ -68,7 +69,7 @@ index 3d113cf8908a..1b79dd5cf661 100644
  	}
  
 diff --git a/fs/nfs/file.c b/fs/nfs/file.c
-index ccd6c1637b27..f96367a2463e 100644
+index 7b3136753205..95dc90570786 100644
 --- a/fs/nfs/file.c
 +++ b/fs/nfs/file.c
 @@ -83,7 +83,6 @@ nfs_file_release(struct inode *inode, struct file *filp)

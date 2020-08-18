@@ -1,4 +1,4 @@
-From f4c23a140d80ef5e6d3d1f8f57007649014b60fa Mon Sep 17 00:00:00 2001
+From c4d7b0b14fb8b05f21f63926d063646405424029 Mon Sep 17 00:00:00 2001
 From: Yang Yingliang <yangyingliang@huawei.com>
 Date: Tue, 21 Jul 2020 14:38:52 +0000
 Subject: [PATCH] serial: 8250: fix null-ptr-deref in serial8250_start_tx()
@@ -63,12 +63,13 @@ Signed-off-by: Yang Yingliang <yangyingliang@huawei.com>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200721143852.4058352-1-yangyingliang@huawei.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/serial/8250/8250_core.c b/drivers/tty/serial/8250/8250_core.c
-index fc118f649887..cae61d1ebec5 100644
+index a8aa64c30fea..0c4451f7c4b9 100644
 --- a/drivers/tty/serial/8250/8250_core.c
 +++ b/drivers/tty/serial/8250/8250_core.c
-@@ -524,6 +524,7 @@ static void __init serial8250_isa_init_ports(void)
+@@ -523,6 +523,7 @@ static void __init serial8250_isa_init_ports(void)
  		 */
  		up->mcr_mask = ~ALPHA_KLUDGE_MCR;
  		up->mcr_force = ALPHA_KLUDGE_MCR;
@@ -76,7 +77,7 @@ index fc118f649887..cae61d1ebec5 100644
  	}
  
  	/* chain base port ops to support Remote Supervisor Adapter */
-@@ -547,7 +548,6 @@ static void __init serial8250_isa_init_ports(void)
+@@ -546,7 +547,6 @@ static void __init serial8250_isa_init_ports(void)
  		port->membase  = old_serial_port[i].iomem_base;
  		port->iotype   = old_serial_port[i].io_type;
  		port->regshift = old_serial_port[i].iomem_reg_shift;

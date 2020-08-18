@@ -1,4 +1,4 @@
-From 0d5ab144429e8bd80889b856a44d56ab4a5cd59b Mon Sep 17 00:00:00 2001
+From d195a645504135fa6d3b5a60afd6d6dad23dead6 Mon Sep 17 00:00:00 2001
 From: Max Filippov <jcmvbkbc@gmail.com>
 Date: Thu, 2 Jul 2020 08:32:25 -0700
 Subject: [PATCH] xtensa: update *pos in cpuinfo_op.next
@@ -11,12 +11,13 @@ triggered by cat /proc/cpuinfo:
   seq_file: buggy .next function c_next did not update position index
 
 Signed-off-by: Max Filippov <jcmvbkbc@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/xtensa/kernel/setup.c b/arch/xtensa/kernel/setup.c
-index d9204dc2656e..be2c78f71695 100644
+index 0634bfb82a0b..5ea7f39e5d62 100644
 --- a/arch/xtensa/kernel/setup.c
 +++ b/arch/xtensa/kernel/setup.c
-@@ -724,7 +724,8 @@ c_start(struct seq_file *f, loff_t *pos)
+@@ -723,7 +723,8 @@ c_start(struct seq_file *f, loff_t *pos)
  static void *
  c_next(struct seq_file *f, void *v, loff_t *pos)
  {

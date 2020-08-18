@@ -1,4 +1,4 @@
-From c377e67c6271954969384f9be1b1b71de13eba30 Mon Sep 17 00:00:00 2001
+From 3e12ca325abfb157533613ff65f04b4cd33120e2 Mon Sep 17 00:00:00 2001
 From: Gavin Shan <gshan@redhat.com>
 Date: Tue, 30 Jun 2020 17:52:27 +1000
 Subject: [PATCH] drivers/firmware/psci: Fix memory leakage in
@@ -15,9 +15,10 @@ Signed-off-by: Gavin Shan <gshan@redhat.com>
 Reviewed-by: Sudeep Holla <sudeep.holla@arm.com>
 Link: https://lore.kernel.org/r/20200630075227.199624-1-gshan@redhat.com
 Signed-off-by: Will Deacon <will@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/firmware/psci/psci_checker.c b/drivers/firmware/psci/psci_checker.c
-index 873841af8d57..d9b1a2d71223 100644
+index f3659443f8c2..d89c0dd5159a 100644
 --- a/drivers/firmware/psci/psci_checker.c
 +++ b/drivers/firmware/psci/psci_checker.c
 @@ -157,8 +157,10 @@ static int alloc_init_cpu_groups(cpumask_var_t **pcpu_groups)

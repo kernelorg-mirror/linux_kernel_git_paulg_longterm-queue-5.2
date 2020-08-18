@@ -1,4 +1,4 @@
-From ce684552a266cb1c7cc2f7e623f38567adec6653 Mon Sep 17 00:00:00 2001
+From 0c47a7cd09c242fcc0896e2f359c82473ebf6d47 Mon Sep 17 00:00:00 2001
 From: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Date: Sun, 12 Jul 2020 20:10:12 +0900
 Subject: [PATCH] vt: Reject zero-sized screen buffer size.
@@ -52,9 +52,10 @@ Signed-off-by: Tetsuo Handa <penguin-kernel@I-love.SAKURA.ne.jp>
 Cc: stable <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200712111013.11881-1-penguin-kernel@I-love.SAKURA.ne.jp
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index 48a8199f7845..42d8c67a481f 100644
+index 95202c1c9a10..ec3b59f9bcb3 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
 @@ -1092,10 +1092,19 @@ static const struct tty_port_operations vc_port_ops = {
@@ -131,7 +132,7 @@ index 48a8199f7845..42d8c67a481f 100644
  		return -EINVAL;
  	newscreen = kzalloc(new_screen_size, GFP_USER);
  	if (!newscreen)
-@@ -3393,6 +3399,7 @@ static int __init con_init(void)
+@@ -3396,6 +3402,7 @@ static int __init con_init(void)
  		INIT_WORK(&vc_cons[currcons].SAK_work, vc_SAK);
  		tty_port_init(&vc->port);
  		visual_init(vc, currcons, 1);

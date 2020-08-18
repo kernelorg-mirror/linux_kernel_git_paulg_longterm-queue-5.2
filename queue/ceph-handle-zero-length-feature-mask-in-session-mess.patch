@@ -1,4 +1,4 @@
-From 02e37571f9e79022498fd0525c073b07e9d9ac69 Mon Sep 17 00:00:00 2001
+From 81b727ea95eb7b0c29d35a572b405207d843fd3b Mon Sep 17 00:00:00 2001
 From: Jeff Layton <jlayton@kernel.org>
 Date: Tue, 4 Aug 2020 12:31:56 -0400
 Subject: [PATCH] ceph: handle zero-length feature mask in session messages
@@ -22,12 +22,13 @@ Signed-off-by: Jeff Layton <jlayton@kernel.org>
 Reviewed-by: Ilya Dryomov <idryomov@gmail.com>
 Tested-by: Patrick Donnelly <pdonnell@redhat.com>
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ceph/mds_client.c b/fs/ceph/mds_client.c
-index 1095802ad9bd..4a26862d7667 100644
+index 7d5d66116724..6eddc935d8ce 100644
 --- a/fs/ceph/mds_client.c
 +++ b/fs/ceph/mds_client.c
-@@ -3358,8 +3358,10 @@ static void handle_session(struct ceph_mds_session *session,
+@@ -3053,8 +3053,10 @@ static void handle_session(struct ceph_mds_session *session,
  			goto bad;
  		/* version >= 3, feature bits */
  		ceph_decode_32_safe(&p, end, len, bad);
