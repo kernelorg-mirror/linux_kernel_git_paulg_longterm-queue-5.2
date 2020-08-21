@@ -1,4 +1,4 @@
-From 6a01afcf8468d3ca2bd8bbb27503f60dcf643b20 Mon Sep 17 00:00:00 2001
+From bc18992cf03ef7e90216f0f26142929b5261eb72 Mon Sep 17 00:00:00 2001
 From: Remi Pommarel <repk@triplefau.lt>
 Date: Sat, 4 Jul 2020 15:50:07 +0200
 Subject: [PATCH] mac80211: mesh: Free ie data when leaving mesh
@@ -37,12 +37,13 @@ Fixes: c80d545da3f7 (mac80211: Let userspace enable and configure vendor specifi
 Signed-off-by: Remi Pommarel <repk@triplefau.lt>
 Link: https://lore.kernel.org/r/20200704135007.27292-1-repk@triplefau.lt
 Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/mac80211/cfg.c b/net/mac80211/cfg.c
-index 9b360544ad6f..1079a07e43e4 100644
+index 496cc4074e74..573b7de8a870 100644
 --- a/net/mac80211/cfg.c
 +++ b/net/mac80211/cfg.c
-@@ -2166,6 +2166,7 @@ static int ieee80211_leave_mesh(struct wiphy *wiphy, struct net_device *dev)
+@@ -2134,6 +2134,7 @@ static int ieee80211_leave_mesh(struct wiphy *wiphy, struct net_device *dev)
  	ieee80211_stop_mesh(sdata);
  	mutex_lock(&sdata->local->mtx);
  	ieee80211_vif_release_channel(sdata);

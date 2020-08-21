@@ -1,4 +1,4 @@
-From ebcb9464a2ae3a547e97de476575c82ece0e93e2 Mon Sep 17 00:00:00 2001
+From 9f5aa6cde8cab11db71d09e8b4121ebcb04f6836 Mon Sep 17 00:00:00 2001
 From: Arnaldo Carvalho de Melo <acme@redhat.com>
 Date: Mon, 2 Mar 2020 11:23:03 -0300
 Subject: [PATCH] perf env: Do not return pointers to local variables
@@ -23,12 +23,13 @@ Reported-by: Jiri Olsa <jolsa@kernel.org>
 Cc: Adrian Hunter <adrian.hunter@intel.com>
 Cc: Namhyung Kim <namhyung@kernel.org>
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/util/env.c b/tools/perf/util/env.c
-index 6242a9215df7..4154f944f474 100644
+index 6a3eaf7d9353..725bf9270762 100644
 --- a/tools/perf/util/env.c
 +++ b/tools/perf/util/env.c
-@@ -343,11 +343,11 @@ static const char *normalize_arch(char *arch)
+@@ -322,11 +322,11 @@ static const char *normalize_arch(char *arch)
  
  const char *perf_env__arch(struct perf_env *env)
  {

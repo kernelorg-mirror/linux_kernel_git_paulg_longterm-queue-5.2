@@ -1,4 +1,4 @@
-From e692139e6af339a1495ef401b2d95f7f9d1c7a44 Mon Sep 17 00:00:00 2001
+From fd6559eee066840924135520b098ff1097fbf1bf Mon Sep 17 00:00:00 2001
 From: Xin Xiong <xiongx18@fudan.edu.cn>
 Date: Thu, 30 Jul 2020 18:29:41 +0800
 Subject: [PATCH] net/mlx5e: fix bpf_prog reference count leaks in
@@ -22,12 +22,13 @@ Signed-off-by: Xin Xiong <xiongx18@fudan.edu.cn>
 Signed-off-by: Xiyu Yang <xiyuyang19@fudan.edu.cn>
 Signed-off-by: Xin Tan <tanxin.ctf@gmail.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-index 07fdbea7ea13..3b892ec301b4 100644
+index f146dfadf5f7..2653c8f44ce8 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-@@ -419,7 +419,7 @@ static int mlx5e_alloc_rq(struct mlx5e_channel *c,
+@@ -438,7 +438,7 @@ static int mlx5e_alloc_rq(struct mlx5e_channel *c,
  		err = mlx5_wq_ll_create(mdev, &rqp->wq, rqc_wq, &rq->mpwqe.wq,
  					&rq->wq_ctrl);
  		if (err)
@@ -36,7 +37,7 @@ index 07fdbea7ea13..3b892ec301b4 100644
  
  		rq->mpwqe.wq.db = &rq->mpwqe.wq.db[MLX5_RCV_DBR];
  
-@@ -470,7 +470,7 @@ static int mlx5e_alloc_rq(struct mlx5e_channel *c,
+@@ -483,7 +483,7 @@ static int mlx5e_alloc_rq(struct mlx5e_channel *c,
  		err = mlx5_wq_cyc_create(mdev, &rqp->wq, rqc_wq, &rq->wqe.wq,
  					 &rq->wq_ctrl);
  		if (err)

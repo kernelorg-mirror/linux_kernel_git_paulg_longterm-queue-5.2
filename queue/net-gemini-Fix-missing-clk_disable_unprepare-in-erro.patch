@@ -1,4 +1,4 @@
-From 85496a29224188051b6135eb38da8afd4c584765 Mon Sep 17 00:00:00 2001
+From 3fd42c6830e2a16d659a8256d2ae5c7261a5ce03 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Thu, 30 Jul 2020 15:30:00 +0800
 Subject: [PATCH] net: gemini: Fix missing clk_disable_unprepare() in error
@@ -13,12 +13,13 @@ Fixes: 4d5ae32f5e1e ("net: ethernet: Add a driver for Gemini gigabit ethernet")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cortina/gemini.c b/drivers/net/ethernet/cortina/gemini.c
-index 8d13ea370db1..66e67b24a887 100644
+index bd385c1927f2..d39f6ed0c235 100644
 --- a/drivers/net/ethernet/cortina/gemini.c
 +++ b/drivers/net/ethernet/cortina/gemini.c
-@@ -2446,6 +2446,7 @@ static int gemini_ethernet_port_probe(struct platform_device *pdev)
+@@ -2448,6 +2448,7 @@ static int gemini_ethernet_port_probe(struct platform_device *pdev)
  	port->reset = devm_reset_control_get_exclusive(dev, NULL);
  	if (IS_ERR(port->reset)) {
  		dev_err(dev, "no reset\n");
@@ -26,7 +27,7 @@ index 8d13ea370db1..66e67b24a887 100644
  		return PTR_ERR(port->reset);
  	}
  	reset_control_reset(port->reset);
-@@ -2501,8 +2502,10 @@ static int gemini_ethernet_port_probe(struct platform_device *pdev)
+@@ -2503,8 +2504,10 @@ static int gemini_ethernet_port_probe(struct platform_device *pdev)
  					IRQF_SHARED,
  					port_names[port->id],
  					port);

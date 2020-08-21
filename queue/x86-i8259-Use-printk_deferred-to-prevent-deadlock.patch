@@ -1,4 +1,4 @@
-From bdd65589593edd79b6a12ce86b3b7a7c6dae5208 Mon Sep 17 00:00:00 2001
+From 272f5787d352e0f44cdf3c7358099486b1044599 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Wed, 29 Jul 2020 10:53:28 +0200
 Subject: [PATCH] x86/i8259: Use printk_deferred() to prevent deadlock
@@ -30,9 +30,10 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Ingo Molnar <mingo@kernel.org>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/87365abt2v.fsf@nanos.tec.linutronix.de
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/i8259.c b/arch/x86/kernel/i8259.c
-index f3c76252247d..282b4ee1339f 100644
+index 519649ddf100..fe522691ac71 100644
 --- a/arch/x86/kernel/i8259.c
 +++ b/arch/x86/kernel/i8259.c
 @@ -207,7 +207,7 @@ static void mask_and_ack_8259A(struct irq_data *data)

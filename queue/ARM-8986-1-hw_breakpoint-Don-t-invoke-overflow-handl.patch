@@ -1,4 +1,4 @@
-From eec13b42d41b0f3339dcf0c4da43734427c68620 Mon Sep 17 00:00:00 2001
+From 35a54ce1e06c8361cb145d6bfaf4fda81381eeb6 Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 18 Jun 2020 11:16:45 +0100
 Subject: [PATCH] ARM: 8986/1: hw_breakpoint: Don't invoke overflow handler on
@@ -24,12 +24,13 @@ Reported-by: Luis Machado <luis.machado@linaro.org>
 Tested-by: Luis Machado <luis.machado@linaro.org>
 Signed-off-by: Will Deacon <will@kernel.org>
 Signed-off-by: Russell King <rmk+kernel@armlinux.org.uk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/kernel/hw_breakpoint.c b/arch/arm/kernel/hw_breakpoint.c
-index 02ca7adf5375..7fff88e61252 100644
+index af8b8e15f589..35cec1c78485 100644
 --- a/arch/arm/kernel/hw_breakpoint.c
 +++ b/arch/arm/kernel/hw_breakpoint.c
-@@ -683,6 +683,12 @@ static void disable_single_step(struct perf_event *bp)
+@@ -677,6 +677,12 @@ static void disable_single_step(struct perf_event *bp)
  	arch_install_hw_breakpoint(bp);
  }
  
@@ -42,7 +43,7 @@ index 02ca7adf5375..7fff88e61252 100644
  static void watchpoint_handler(unsigned long addr, unsigned int fsr,
  			       struct pt_regs *regs)
  {
-@@ -742,16 +748,27 @@ static void watchpoint_handler(unsigned long addr, unsigned int fsr,
+@@ -736,16 +742,27 @@ static void watchpoint_handler(unsigned long addr, unsigned int fsr,
  		}
  
  		pr_debug("watchpoint fired: address = 0x%x\n", info->trigger);

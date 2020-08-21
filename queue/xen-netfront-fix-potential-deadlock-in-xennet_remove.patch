@@ -1,4 +1,4 @@
-From c2c633106453611be07821f53dff9e93a9d1c3f0 Mon Sep 17 00:00:00 2001
+From 85ddb1464a05c13e67e8e5736926d30e4131a676 Mon Sep 17 00:00:00 2001
 From: Andrea Righi <andrea.righi@canonical.com>
 Date: Fri, 24 Jul 2020 10:59:10 +0200
 Subject: [PATCH] xen-netfront: fix potential deadlock in xennet_remove()
@@ -27,9 +27,10 @@ to avoid getting stuck forever in wait_event().
 
 Signed-off-by: Andrea Righi <andrea.righi@canonical.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/xen-netfront.c b/drivers/net/xen-netfront.c
-index 482c6c8b0fb7..88280057e032 100644
+index 7370e06a0e4b..a2c59b2ba6cc 100644
 --- a/drivers/net/xen-netfront.c
 +++ b/drivers/net/xen-netfront.c
 @@ -63,6 +63,8 @@ module_param_named(max_queues, xennet_max_queues, uint, 0644);

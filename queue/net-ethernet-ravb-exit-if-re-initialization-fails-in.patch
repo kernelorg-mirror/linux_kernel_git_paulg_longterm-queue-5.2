@@ -1,4 +1,4 @@
-From 015c5d5e6aa3523c758a70eb87b291cece2dbbb4 Mon Sep 17 00:00:00 2001
+From 24c16ddcbc5e3191ae3226f6436c526e370960f9 Mon Sep 17 00:00:00 2001
 From: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Date: Tue, 21 Jul 2020 15:23:12 +0900
 Subject: [PATCH] net: ethernet: ravb: exit if re-initialization fails in tx
@@ -29,9 +29,10 @@ Reported-by: Dirk Behme <dirk.behme@de.bosch.com>
 Signed-off-by: Yoshihiro Shimoda <yoshihiro.shimoda.uh@renesas.com>
 Reviewed-by: Sergei Shtylyov <sergei.shtylyov@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/renesas/ravb_main.c b/drivers/net/ethernet/renesas/ravb_main.c
-index a442bcf64b9c..99f7aae102ce 100644
+index 393644833cd5..972074776651 100644
 --- a/drivers/net/ethernet/renesas/ravb_main.c
 +++ b/drivers/net/ethernet/renesas/ravb_main.c
 @@ -1450,6 +1450,7 @@ static void ravb_tx_timeout_work(struct work_struct *work)

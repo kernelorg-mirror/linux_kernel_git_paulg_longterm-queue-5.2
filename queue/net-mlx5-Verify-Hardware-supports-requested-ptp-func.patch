@@ -1,4 +1,4 @@
-From 071995c877a8646209d55ff8edddd2b054e7424c Mon Sep 17 00:00:00 2001
+From b62bc083db7cede4adc269bd558ae83fc70307ff Mon Sep 17 00:00:00 2001
 From: Eran Ben Elisha <eranbe@mellanox.com>
 Date: Wed, 8 Jul 2020 11:10:01 +0300
 Subject: [PATCH] net/mlx5: Verify Hardware supports requested ptp function on
@@ -13,12 +13,13 @@ Fixes: ee7f12205abc ("net/mlx5e: Implement 1PPS support")
 Signed-off-by: Eran Ben Elisha <eranbe@mellanox.com>
 Reviewed-by: Ariel Levkovich <lariel@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/lib/clock.c b/drivers/net/ethernet/mellanox/mlx5/core/lib/clock.c
-index c6967e1a560b..284806e331bd 100644
+index 0059b290e095..d08155d67bcc 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/lib/clock.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/lib/clock.c
-@@ -408,10 +408,31 @@ static int mlx5_ptp_enable(struct ptp_clock_info *ptp,
+@@ -371,10 +371,31 @@ static int mlx5_ptp_enable(struct ptp_clock_info *ptp,
  	return 0;
  }
  

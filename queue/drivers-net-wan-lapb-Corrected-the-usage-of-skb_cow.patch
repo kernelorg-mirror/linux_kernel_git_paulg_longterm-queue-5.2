@@ -1,4 +1,4 @@
-From 8754e1379e7089516a449821f88e1fe1ebbae5e1 Mon Sep 17 00:00:00 2001
+From 58a525421ea304369bef2937c3301d3199f39e51 Mon Sep 17 00:00:00 2001
 From: Xie He <xie.he.0141@gmail.com>
 Date: Fri, 24 Jul 2020 09:33:47 -0700
 Subject: [PATCH] drivers/net/wan: lapb: Corrected the usage of skb_cow
@@ -34,12 +34,13 @@ Cc: Eric Dumazet <edumazet@google.com>
 Cc: Martin Schiller <ms@dev.tdt.de>
 Signed-off-by: Xie He <xie.he.0141@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wan/hdlc_x25.c b/drivers/net/wan/hdlc_x25.c
-index c84536b03aa8..f70336bb6f52 100644
+index bf78073ee7fd..e2a83f4cd3bb 100644
 --- a/drivers/net/wan/hdlc_x25.c
 +++ b/drivers/net/wan/hdlc_x25.c
-@@ -71,8 +71,10 @@ static int x25_data_indication(struct net_device *dev, struct sk_buff *skb)
+@@ -62,8 +62,10 @@ static int x25_data_indication(struct net_device *dev, struct sk_buff *skb)
  {
  	unsigned char *ptr;
  
@@ -52,7 +53,7 @@ index c84536b03aa8..f70336bb6f52 100644
  	skb_push(skb, 1);
  	skb_reset_network_header(skb);
 diff --git a/drivers/net/wan/lapbether.c b/drivers/net/wan/lapbether.c
-index 284832314f31..b2868433718f 100644
+index 5a6f27298b90..134e4dd916c1 100644
 --- a/drivers/net/wan/lapbether.c
 +++ b/drivers/net/wan/lapbether.c
 @@ -128,10 +128,12 @@ static int lapbeth_data_indication(struct net_device *dev, struct sk_buff *skb)

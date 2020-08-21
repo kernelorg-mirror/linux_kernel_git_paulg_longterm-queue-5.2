@@ -1,4 +1,4 @@
-From 3cab8c65525920f00d8f4997b3e9bb73aecb3a8e Mon Sep 17 00:00:00 2001
+From c2bf7f9a144223f24cd301e23e5552547484c737 Mon Sep 17 00:00:00 2001
 From: Jakub Kicinski <kuba@kernel.org>
 Date: Fri, 24 Jul 2020 16:15:43 -0700
 Subject: [PATCH] mlx4: disable device on shutdown
@@ -43,12 +43,13 @@ Reported-by: Jake Lawrence <lawja@fb.com>
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 Reviewed-by: Saeed Mahameed <saeedm@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx4/main.c b/drivers/net/ethernet/mellanox/mlx4/main.c
-index 3d9aa7da95e9..2d3e45780719 100644
+index b4ed7b65b108..260229138208 100644
 --- a/drivers/net/ethernet/mellanox/mlx4/main.c
 +++ b/drivers/net/ethernet/mellanox/mlx4/main.c
-@@ -4356,12 +4356,14 @@ static void mlx4_pci_resume(struct pci_dev *pdev)
+@@ -4312,12 +4312,14 @@ static void mlx4_pci_resume(struct pci_dev *pdev)
  static void mlx4_shutdown(struct pci_dev *pdev)
  {
  	struct mlx4_dev_persistent *persist = pci_get_drvdata(pdev);

@@ -1,4 +1,4 @@
-From 27a2145d6f826d1fad9de06ac541b1016ced3427 Mon Sep 17 00:00:00 2001
+From fdb69a5037ca661a55a0d2e6499c07cf32eed4dd Mon Sep 17 00:00:00 2001
 From: Thomas Falcon <tlfalcon@linux.ibm.com>
 Date: Wed, 29 Jul 2020 16:36:32 -0500
 Subject: [PATCH] ibmvnic: Fix IRQ mapping disposal in error path
@@ -12,12 +12,13 @@ case of an error.
 Fixes: ea22d51a7831 ("ibmvnic: simplify and improve driver probe function")
 Signed-off-by: Thomas Falcon <tlfalcon@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ibm/ibmvnic.c b/drivers/net/ethernet/ibm/ibmvnic.c
-index 0fd7eae25fe9..5afb3c9c52d2 100644
+index e16ebdeb38da..44fb5d25efd0 100644
 --- a/drivers/net/ethernet/ibm/ibmvnic.c
 +++ b/drivers/net/ethernet/ibm/ibmvnic.c
-@@ -3206,7 +3206,7 @@ static int init_sub_crq_irqs(struct ibmvnic_adapter *adapter)
+@@ -3063,7 +3063,7 @@ static int init_sub_crq_irqs(struct ibmvnic_adapter *adapter)
  req_tx_irq_failed:
  	for (j = 0; j < i; j++) {
  		free_irq(adapter->tx_scrq[j]->irq, adapter->tx_scrq[j]);

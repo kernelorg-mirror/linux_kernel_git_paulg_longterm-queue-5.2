@@ -1,4 +1,4 @@
-From 3c8ce24b037648a5a15b85888b259a74b05ff97d Mon Sep 17 00:00:00 2001
+From 9fdf12231ef4e62fed80e088e799bbcece53c84a Mon Sep 17 00:00:00 2001
 From: Ido Schimmel <idosch@mellanox.com>
 Date: Wed, 29 Jul 2020 12:26:46 +0300
 Subject: [PATCH] mlxsw: core: Free EMAD transactions using kfree_rcu()
@@ -127,12 +127,13 @@ Fixes: caf7297e7ab5 ("mlxsw: core: Introduce support for asynchronous EMAD regis
 Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Reviewed-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlxsw/core.c b/drivers/net/ethernet/mellanox/mlxsw/core.c
-index 5e76a96a118e..71b6185b4904 100644
+index 79ec2cea6be0..758bcd299aff 100644
 --- a/drivers/net/ethernet/mellanox/mlxsw/core.c
 +++ b/drivers/net/ethernet/mellanox/mlxsw/core.c
-@@ -1814,7 +1814,7 @@ static int mlxsw_core_reg_access_emad(struct mlxsw_core *mlxsw_core,
+@@ -1477,7 +1477,7 @@ static int mlxsw_core_reg_access_emad(struct mlxsw_core *mlxsw_core,
  	err = mlxsw_emad_reg_access(mlxsw_core, reg, payload, type, trans,
  				    bulk_list, cb, cb_priv, tid);
  	if (err) {

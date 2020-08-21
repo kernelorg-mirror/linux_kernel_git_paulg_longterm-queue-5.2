@@ -1,4 +1,4 @@
-From 372a8eaa05998cd45b3417d0e0ffd3a70978211a Mon Sep 17 00:00:00 2001
+From e0c2a461515daad3ccf9a695f98e55980e759a08 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Fri, 17 Jul 2020 09:04:25 -0500
 Subject: [PATCH] x86/unwind/orc: Fix ORC for newly forked tasks
@@ -19,12 +19,13 @@ Signed-off-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Tested-by: Wang ShaoBo <bobo.shaobowang@huawei.com>
 Link: https://lkml.kernel.org/r/f91a8778dde8aae7f71884b5df2b16d552040441.1594994374.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/unwind_orc.c b/arch/x86/kernel/unwind_orc.c
-index 7f969b2d240f..ec88bbe08a32 100644
+index aa0f39dc8129..187a86e0e753 100644
 --- a/arch/x86/kernel/unwind_orc.c
 +++ b/arch/x86/kernel/unwind_orc.c
-@@ -440,8 +440,11 @@ bool unwind_next_frame(struct unwind_state *state)
+@@ -431,8 +431,11 @@ bool unwind_next_frame(struct unwind_state *state)
  	/*
  	 * Find the orc_entry associated with the text address.
  	 *
@@ -38,7 +39,7 @@ index 7f969b2d240f..ec88bbe08a32 100644
  	 */
  	orc = orc_find(state->signal ? state->ip : state->ip - 1);
  	if (!orc) {
-@@ -662,6 +665,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
+@@ -653,6 +656,7 @@ void __unwind_start(struct unwind_state *state, struct task_struct *task,
  		state->sp = task->thread.sp;
  		state->bp = READ_ONCE_NOCHECK(frame->bp);
  		state->ip = READ_ONCE_NOCHECK(frame->ret_addr);

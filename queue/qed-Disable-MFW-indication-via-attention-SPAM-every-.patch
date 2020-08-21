@@ -1,4 +1,4 @@
-From 1d61e21852d3161f234b9656797669fe185c251b Mon Sep 17 00:00:00 2001
+From de76d94569851ed2b8129e2e7e4127e22d5a620a Mon Sep 17 00:00:00 2001
 From: Laurence Oberman <loberman@redhat.com>
 Date: Tue, 14 Jul 2020 18:08:05 -0400
 Subject: [PATCH] qed: Disable "MFW indication via attention" SPAM every 5
@@ -13,12 +13,13 @@ qedi driver.
 
 Signed-off-by: Laurence Oberman <loberman@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qlogic/qed/qed_int.c b/drivers/net/ethernet/qlogic/qed/qed_int.c
-index b7b974f0ef21..7e13a9d9b89c 100644
+index 772f32297bbc..7f871d2b1217 100644
 --- a/drivers/net/ethernet/qlogic/qed/qed_int.c
 +++ b/drivers/net/ethernet/qlogic/qed/qed_int.c
-@@ -1193,7 +1193,8 @@ static int qed_int_attentions(struct qed_hwfn *p_hwfn)
+@@ -1180,7 +1180,8 @@ static int qed_int_attentions(struct qed_hwfn *p_hwfn)
  			index, attn_bits, attn_acks, asserted_bits,
  			deasserted_bits, p_sb_attn_sw->known_attn);
  	} else if (asserted_bits == 0x100) {

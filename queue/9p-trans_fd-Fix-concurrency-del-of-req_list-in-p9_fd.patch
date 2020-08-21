@@ -1,4 +1,4 @@
-From 74d6a5d5662975aed7f25952f62efbb6f6dadd29 Mon Sep 17 00:00:00 2001
+From 6b60794b5255f1e04532b22232078959fdfdb9f8 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Fri, 12 Jun 2020 17:08:33 +0800
 Subject: [PATCH] 9p/trans_fd: Fix concurrency del of req_list in
@@ -20,9 +20,10 @@ Cc: <stable@vger.kernel.org> # v3.12+
 Reported-by: syzbot+77a25acfa0382e06ab23@syzkaller.appspotmail.com
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Signed-off-by: Dominique Martinet <asmadeus@codewreck.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/9p/trans_fd.c b/net/9p/trans_fd.c
-index 9c9196d30a59..12ecacf0c55f 100644
+index 13cd683a658a..3f67803123be 100644
 --- a/net/9p/trans_fd.c
 +++ b/net/9p/trans_fd.c
 @@ -362,6 +362,10 @@ static void p9_read_work(struct work_struct *work)

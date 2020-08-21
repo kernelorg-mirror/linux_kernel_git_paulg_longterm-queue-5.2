@@ -1,4 +1,4 @@
-From bbc8a99e952226c585ac17477a85ef1194501762 Mon Sep 17 00:00:00 2001
+From 4a956de55acb5a8f7dd9d4d0aa8f3bf925e837f7 Mon Sep 17 00:00:00 2001
 From: Peilin Ye <yepeilin.cs@gmail.com>
 Date: Thu, 30 Jul 2020 15:20:26 -0400
 Subject: [PATCH] rds: Prevent kernel-infoleak in rds_notify_queue_get()
@@ -20,9 +20,10 @@ Suggested-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Peilin Ye <yepeilin.cs@gmail.com>
 Acked-by: Santosh Shilimkar <santosh.shilimkar@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rds/recv.c b/net/rds/recv.c
-index c8404971d5ab..aba4afe4dfed 100644
+index a42ba7fa06d5..dd15f93d2ef1 100644
 --- a/net/rds/recv.c
 +++ b/net/rds/recv.c
 @@ -450,12 +450,13 @@ static int rds_still_queued(struct rds_sock *rs, struct rds_incoming *inc,

@@ -1,4 +1,4 @@
-From 039a7a30ec102ec866d382a66f87f6f7654f8140 Mon Sep 17 00:00:00 2001
+From 3f8d197f953e758b7f4135f51267a14765105459 Mon Sep 17 00:00:00 2001
 From: Josh Poimboeuf <jpoimboe@redhat.com>
 Date: Fri, 17 Jul 2020 09:04:26 -0500
 Subject: [PATCH] x86/stacktrace: Fix reliable check for empty user task stacks
@@ -26,9 +26,10 @@ Signed-off-by: Josh Poimboeuf <jpoimboe@redhat.com>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Tested-by: Wang ShaoBo <bobo.shaobowang@huawei.com>
 Link: https://lkml.kernel.org/r/f136a4e5f019219cbc4f4da33b30c2f44fa65b84.1594994374.git.jpoimboe@redhat.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/stacktrace.c b/arch/x86/kernel/stacktrace.c
-index 6ad43fc44556..2fd698e28e4d 100644
+index 2d6898c2cb64..6d83b4b857e6 100644
 --- a/arch/x86/kernel/stacktrace.c
 +++ b/arch/x86/kernel/stacktrace.c
 @@ -58,7 +58,6 @@ int arch_stack_walk_reliable(stack_trace_consume_fn consume_entry,

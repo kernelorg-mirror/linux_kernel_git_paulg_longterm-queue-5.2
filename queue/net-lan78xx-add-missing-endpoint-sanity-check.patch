@@ -1,4 +1,4 @@
-From 8d8e95fd6d69d774013f51e5f2ee10c6e6d1fc14 Mon Sep 17 00:00:00 2001
+From a061903977218bf0c7ef90dc602af667643f9e68 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 28 Jul 2020 14:10:29 +0200
 Subject: [PATCH] net: lan78xx: add missing endpoint sanity check
@@ -17,12 +17,13 @@ Fixes: 55d7de9de6c3 ("Microchip's LAN7800 family USB 2/3 to 10/100/1000 Ethernet
 Cc: Woojung.Huh@microchip.com <Woojung.Huh@microchip.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index eccbf4cd7149..d7162690e3f3 100644
+index 2f3ec2f985b9..8004c972c65a 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -3759,6 +3759,11 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3774,6 +3774,11 @@ static int lan78xx_probe(struct usb_interface *intf,
  	netdev->max_mtu = MAX_SINGLE_PACKET_SIZE;
  	netif_set_gso_max_size(netdev, MAX_SINGLE_PACKET_SIZE - MAX_HEADER);
  

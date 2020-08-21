@@ -1,4 +1,4 @@
-From d2286ba7d574ba3103a421a2f9ec17cb5b0d87a1 Mon Sep 17 00:00:00 2001
+From fbf37f483a213e713aa836f9b28a41d533735447 Mon Sep 17 00:00:00 2001
 From: Wanpeng Li <wanpengli@tencent.com>
 Date: Fri, 31 Jul 2020 11:12:19 +0800
 Subject: [PATCH] KVM: LAPIC: Prevent setting the tscdeadline timer if the
@@ -13,12 +13,13 @@ Cc: <stable@vger.kernel.org>
 Signed-off-by: Wanpeng Li <wanpengli@tencent.com>
 Message-Id: <1596165141-28874-1-git-send-email-wanpengli@tencent.com>
 Signed-off-by: Paolo Bonzini <pbonzini@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kvm/lapic.c b/arch/x86/kvm/lapic.c
-index 5bf72fc86a8e..4ce2ddd26c0b 100644
+index d2c1cb127791..9483b9da8864 100644
 --- a/arch/x86/kvm/lapic.c
 +++ b/arch/x86/kvm/lapic.c
-@@ -2195,7 +2195,7 @@ void kvm_set_lapic_tscdeadline_msr(struct kvm_vcpu *vcpu, u64 data)
+@@ -2087,7 +2087,7 @@ void kvm_set_lapic_tscdeadline_msr(struct kvm_vcpu *vcpu, u64 data)
  {
  	struct kvm_lapic *apic = vcpu->arch.apic;
  

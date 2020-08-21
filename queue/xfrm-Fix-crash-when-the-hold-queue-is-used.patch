@@ -1,4 +1,4 @@
-From 101dde4207f1daa1fda57d714814a03835dccc3f Mon Sep 17 00:00:00 2001
+From 01dbc777a6a93a439ffb840a46ab4f31b3fbfffc Mon Sep 17 00:00:00 2001
 From: Steffen Klassert <steffen.klassert@secunet.com>
 Date: Fri, 17 Jul 2020 10:34:27 +0200
 Subject: [PATCH] xfrm: Fix crash when the hold queue is used.
@@ -20,12 +20,13 @@ of dst->xfrm with a test of the DST_XFRM_QUEUE flag.
 Fixes: 0f6c480f23f4 ("xfrm: Move dst->path into struct xfrm_dst")
 Fixes: b92cf4aab8e6 ("net: Create and use new helper xfrm_dst_child().")
 Signed-off-by: Steffen Klassert <steffen.klassert@secunet.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/xfrm.h b/include/net/xfrm.h
-index 5c20953c8deb..51f65d23ebaf 100644
+index ae7fd77f72dd..e410d02d0524 100644
 --- a/include/net/xfrm.h
 +++ b/include/net/xfrm.h
-@@ -941,7 +941,7 @@ struct xfrm_dst {
+@@ -950,7 +950,7 @@ struct xfrm_dst {
  static inline struct dst_entry *xfrm_dst_path(const struct dst_entry *dst)
  {
  #ifdef CONFIG_XFRM
@@ -34,7 +35,7 @@ index 5c20953c8deb..51f65d23ebaf 100644
  		const struct xfrm_dst *xdst = (const struct xfrm_dst *) dst;
  
  		return xdst->path;
-@@ -953,7 +953,7 @@ static inline struct dst_entry *xfrm_dst_path(const struct dst_entry *dst)
+@@ -962,7 +962,7 @@ static inline struct dst_entry *xfrm_dst_path(const struct dst_entry *dst)
  static inline struct dst_entry *xfrm_dst_child(const struct dst_entry *dst)
  {
  #ifdef CONFIG_XFRM

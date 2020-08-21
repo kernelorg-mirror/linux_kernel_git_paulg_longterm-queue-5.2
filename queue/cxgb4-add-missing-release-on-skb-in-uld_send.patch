@@ -1,4 +1,4 @@
-From e6827d1abdc9b061a57d7b7d3019c4e99fabea2f Mon Sep 17 00:00:00 2001
+From aaa645a560865c05bb4f0f5ddaab5bbbb6239d64 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Wed, 22 Jul 2020 21:58:39 -0500
 Subject: [PATCH] cxgb4: add missing release on skb in uld_send()
@@ -10,12 +10,13 @@ execution paths except one. Release skb when returning NET_XMIT_DROP.
 
 Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/chelsio/cxgb4/sge.c b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-index 32a45dc51ed7..92eee66cbc84 100644
+index 506170fe3a8b..049f1bbe27ab 100644
 --- a/drivers/net/ethernet/chelsio/cxgb4/sge.c
 +++ b/drivers/net/ethernet/chelsio/cxgb4/sge.c
-@@ -2938,6 +2938,7 @@ static inline int uld_send(struct adapter *adap, struct sk_buff *skb,
+@@ -2441,6 +2441,7 @@ static inline int uld_send(struct adapter *adap, struct sk_buff *skb,
  	txq_info = adap->sge.uld_txq_info[tx_uld_type];
  	if (unlikely(!txq_info)) {
  		WARN_ON(true);

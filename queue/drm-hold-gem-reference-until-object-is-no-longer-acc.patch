@@ -1,4 +1,4 @@
-From 8490d6a7e0a0a6fab5c2d82d57a3937306660864 Mon Sep 17 00:00:00 2001
+From ea7ceccf050e6689cb5a24f9e68a8b1af38649d8 Mon Sep 17 00:00:00 2001
 From: Steve Cohen <cohens@codeaurora.org>
 Date: Mon, 20 Jul 2020 18:30:50 -0400
 Subject: [PATCH] drm: hold gem reference until object is no longer accessed
@@ -16,12 +16,13 @@ Signed-off-by: Steve Cohen <cohens@codeaurora.org>
 Cc: stable@vger.kernel.org
 Signed-off-by: Daniel Vetter <daniel.vetter@ffwll.ch>
 Link: https://patchwork.freedesktop.org/patch/msgid/1595284250-31580-1-git-send-email-cohens@codeaurora.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_gem.c b/drivers/gpu/drm/drm_gem.c
-index 7bf628e13023..ee2058ad482c 100644
+index 50de138c89e0..1ee8f3189ef2 100644
 --- a/drivers/gpu/drm/drm_gem.c
 +++ b/drivers/gpu/drm/drm_gem.c
-@@ -871,9 +871,6 @@ drm_gem_flink_ioctl(struct drm_device *dev, void *data,
+@@ -865,9 +865,6 @@ drm_gem_flink_ioctl(struct drm_device *dev, void *data,
   * @file_priv: drm file-private structure
   *
   * Open an object using the global name, returning a handle and the size.
@@ -31,7 +32,7 @@ index 7bf628e13023..ee2058ad482c 100644
   */
  int
  drm_gem_open_ioctl(struct drm_device *dev, void *data,
-@@ -898,14 +895,15 @@ drm_gem_open_ioctl(struct drm_device *dev, void *data,
+@@ -892,14 +889,15 @@ drm_gem_open_ioctl(struct drm_device *dev, void *data,
  
  	/* drm_gem_handle_create_tail unlocks dev->object_name_lock. */
  	ret = drm_gem_handle_create_tail(file_priv, obj, &handle);

@@ -1,4 +1,4 @@
-From 366228ed01f6882cc203e3d5b40010dfae0be1c3 Mon Sep 17 00:00:00 2001
+From 470e208eb6306237bd7df4583ed7eed34fb7cf39 Mon Sep 17 00:00:00 2001
 From: Lu Wei <luwei32@huawei.com>
 Date: Wed, 29 Jul 2020 11:50:05 +0800
 Subject: [PATCH] net: nixge: fix potential memory leak in nixge_probe()
@@ -13,12 +13,13 @@ Fixes: abcd3d6fc640 ("net: nixge: Fix error path for obtaining mac address")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Lu Wei <luwei32@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/ni/nixge.c b/drivers/net/ethernet/ni/nixge.c
-index d2708a57f2ff..4075f5e59955 100644
+index 96f7a9818294..5245ffb0a806 100644
 --- a/drivers/net/ethernet/ni/nixge.c
 +++ b/drivers/net/ethernet/ni/nixge.c
-@@ -1299,19 +1299,21 @@ static int nixge_probe(struct platform_device *pdev)
+@@ -1318,19 +1318,21 @@ static int nixge_probe(struct platform_device *pdev)
  	netif_napi_add(ndev, &priv->napi, nixge_poll, NAPI_POLL_WEIGHT);
  	err = nixge_of_get_resources(pdev);
  	if (err)

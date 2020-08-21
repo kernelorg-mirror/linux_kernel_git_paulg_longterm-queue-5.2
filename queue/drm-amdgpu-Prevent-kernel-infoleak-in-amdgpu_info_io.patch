@@ -1,4 +1,4 @@
-From 543e8669ed9bfb30545fd52bc0e047ca4df7fb31 Mon Sep 17 00:00:00 2001
+From b09749a98e57f91d10487e9e76f315b609f07efe Mon Sep 17 00:00:00 2001
 From: Peilin Ye <yepeilin.cs@gmail.com>
 Date: Tue, 28 Jul 2020 15:29:24 -0400
 Subject: [PATCH] drm/amdgpu: Prevent kernel-infoleak in amdgpu_info_ioctl()
@@ -23,12 +23,13 @@ Suggested-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Peilin Ye <yepeilin.cs@gmail.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
-index d7e17e34fee1..21292098bc02 100644
+index b3c9ab4e4a55..fe42c6b5849d 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_kms.c
-@@ -692,9 +692,10 @@ static int amdgpu_info_ioctl(struct drm_device *dev, void *data, struct drm_file
+@@ -653,9 +653,10 @@ static int amdgpu_info_ioctl(struct drm_device *dev, void *data, struct drm_file
  		return n ? -EFAULT : 0;
  	}
  	case AMDGPU_INFO_DEV_INFO: {

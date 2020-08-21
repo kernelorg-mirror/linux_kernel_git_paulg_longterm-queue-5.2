@@ -1,4 +1,4 @@
-From 63634aa679ba8b5e306ad0727120309ae6ba8a8e Mon Sep 17 00:00:00 2001
+From e0ae0d1719ce816133ef020621f02a4317d0be5e Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 28 Jul 2020 14:10:30 +0200
 Subject: [PATCH] net: lan78xx: fix transfer-buffer memory leak
@@ -12,12 +12,13 @@ Fixes: 55d7de9de6c3 ("Microchip's LAN7800 family USB 2/3 to 10/100/1000 Ethernet
 Cc: Woojung.Huh@microchip.com <Woojung.Huh@microchip.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index d7162690e3f3..ee062b27cfa7 100644
+index 8004c972c65a..099ae3b1a601 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
-@@ -3788,6 +3788,7 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3803,6 +3803,7 @@ static int lan78xx_probe(struct usb_interface *intf,
  			usb_fill_int_urb(dev->urb_intr, dev->udev,
  					 dev->pipe_intr, buf, maxp,
  					 intr_complete, dev, period);

@@ -1,4 +1,4 @@
-From a7e90ee5965fafc53d36e8b3205f08c88d7bc11f Mon Sep 17 00:00:00 2001
+From fe1d5e10fc8f7bf1d513f9ec60774b33d7ce696a Mon Sep 17 00:00:00 2001
 From: Yonglong Liu <liuyonglong@huawei.com>
 Date: Tue, 28 Jul 2020 10:16:49 +0800
 Subject: [PATCH] net: hns3: fix a TX timeout issue
@@ -19,12 +19,13 @@ Fixes: 76ad4f0ee747 ("net: hns3: Add support of HNS3 Ethernet Driver for hip08 S
 Signed-off-by: Yonglong Liu <liuyonglong@huawei.com>
 Signed-off-by: Huazhong Tan <tanhuazhong@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-index 3328500c0543..71ed4c54f6d5 100644
+index 887a36b2f699..5132431fe372 100644
 --- a/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
 +++ b/drivers/net/ethernet/hisilicon/hns3/hns3_enet.c
-@@ -4136,8 +4136,8 @@ static void hns3_link_status_change(struct hnae3_handle *handle, bool linkup)
+@@ -3949,8 +3949,8 @@ static void hns3_link_status_change(struct hnae3_handle *handle, bool linkup)
  		return;
  
  	if (linkup) {
