@@ -1,4 +1,4 @@
-From 900ab59e2621053b009f707f80b2c19ce0af5dee Mon Sep 17 00:00:00 2001
+From 46e94ace2a1f374eb3e5e322f9a5920789fea434 Mon Sep 17 00:00:00 2001
 From: Paul Cercueil <paul@crapouillou.net>
 Date: Fri, 3 Jul 2020 16:13:41 +0200
 Subject: [PATCH] drm/dbi: Fix SPI Type 1 (9-bit) transfer
@@ -27,11 +27,11 @@ Reviewed-by: Noralf Trønnes <noralf@tronnes.org>
 Signed-off-by: Sam Ravnborg <sam@ravnborg.org>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200703141341.1266263-1-paul@crapouillou.net
 
-diff --git a/drivers/gpu/drm/drm_mipi_dbi.c b/drivers/gpu/drm/drm_mipi_dbi.c
-index bb27c82757f1..bf7888ad9ad4 100644
---- a/drivers/gpu/drm/drm_mipi_dbi.c
-+++ b/drivers/gpu/drm/drm_mipi_dbi.c
-@@ -923,7 +923,7 @@ static int mipi_dbi_spi1_transfer(struct mipi_dbi *dbi, int dc,
+diff --git a/drivers/gpu/drm/tinydrm/mipi-dbi.c b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+index eea15c07c554..379b3bf31b1d 100644
+--- a/drivers/gpu/drm/tinydrm/mipi-dbi.c
++++ b/drivers/gpu/drm/tinydrm/mipi-dbi.c
+@@ -820,7 +820,7 @@ static int mipi_dbi_spi1_transfer(struct mipi_dbi *mipi, int dc,
  			}
  		}
  
@@ -39,7 +39,7 @@ index bb27c82757f1..bf7888ad9ad4 100644
 +		tr.len = chunk * 2;
  		len -= chunk;
  
- 		ret = spi_sync(spi, &m);
+ 		tinydrm_dbg_spi_message(spi, &m);
 -- 
 2.27.0
 
