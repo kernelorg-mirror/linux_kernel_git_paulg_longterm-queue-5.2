@@ -11,6 +11,7 @@ a bug somewhere.  So check and report.
 Link: https://bugzilla.kernel.org/show_bug.cgi?id=206651
 Signed-off-by: NeilBrown <neilb@suse.de>
 Signed-off-by: J. Bruce Fields <bfields@redhat.com>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
 Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/sunrpc.h b/net/sunrpc/sunrpc.h
@@ -44,19 +45,21 @@ index f9edaa9174a4..236fadc4a439 100644
  	rpc_unregister_sysctl();
  #endif
 diff --git a/net/sunrpc/svcauth.c b/net/sunrpc/svcauth.c
-index 550b214cb001..bfbbeb2acb80 100644
+index 550b214cb001..998b196b6176 100644
 --- a/net/sunrpc/svcauth.c
 +++ b/net/sunrpc/svcauth.c
-@@ -19,6 +19,8 @@
+@@ -19,6 +19,10 @@
  #include <linux/err.h>
  #include <linux/hash.h>
  
++#include <trace/events/sunrpc.h>
++
 +#include "sunrpc.h"
 +
  #define RPCDBG_FACILITY	RPCDBG_AUTH
  
  
-@@ -203,3 +205,26 @@ struct auth_domain *auth_domain_find(char *name)
+@@ -203,3 +207,26 @@ struct auth_domain *auth_domain_find(char *name)
  	return NULL;
  }
  EXPORT_SYMBOL_GPL(auth_domain_find);
