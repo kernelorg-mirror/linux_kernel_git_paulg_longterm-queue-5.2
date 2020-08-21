@@ -1,4 +1,4 @@
-From 7d0314b11cdd92bca8b89684c06953bf114605fc Mon Sep 17 00:00:00 2001
+From c5726ee07b1fb8560d551ae73e6da53067766223 Mon Sep 17 00:00:00 2001
 From: Ron Diskin <rondi@mellanox.com>
 Date: Sun, 5 Apr 2020 13:58:40 +0300
 Subject: [PATCH] net/mlx5e: Modify uplink state on interface up/down
@@ -26,10 +26,10 @@ Reviewed-by: Moshe Shemesh <moshe@mellanox.com>
 Signed-off-by: Saeed Mahameed <saeedm@mellanox.com>
 
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-index 31f9ecae98df..07fdbea7ea13 100644
+index 180b74b34f9a..f146dfadf5f7 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_main.c
-@@ -3069,6 +3069,25 @@ void mlx5e_timestamp_init(struct mlx5e_priv *priv)
+@@ -2889,6 +2889,25 @@ void mlx5e_timestamp_init(struct mlx5e_priv *priv)
  	priv->tstamp.rx_filter = HWTSTAMP_FILTER_NONE;
  }
  
@@ -55,7 +55,7 @@ index 31f9ecae98df..07fdbea7ea13 100644
  int mlx5e_open_locked(struct net_device *netdev)
  {
  	struct mlx5e_priv *priv = netdev_priv(netdev);
-@@ -3101,7 +3120,7 @@ int mlx5e_open(struct net_device *netdev)
+@@ -2921,7 +2940,7 @@ int mlx5e_open(struct net_device *netdev)
  	mutex_lock(&priv->state_lock);
  	err = mlx5e_open_locked(netdev);
  	if (!err)
@@ -63,8 +63,8 @@ index 31f9ecae98df..07fdbea7ea13 100644
 +		mlx5e_modify_admin_state(priv->mdev, MLX5_PORT_UP);
  	mutex_unlock(&priv->state_lock);
  
- 	return err;
-@@ -3135,7 +3154,7 @@ int mlx5e_close(struct net_device *netdev)
+ 	if (mlx5_vxlan_allowed(priv->mdev->vxlan))
+@@ -2958,7 +2977,7 @@ int mlx5e_close(struct net_device *netdev)
  		return -ENODEV;
  
  	mutex_lock(&priv->state_lock);
@@ -73,7 +73,7 @@ index 31f9ecae98df..07fdbea7ea13 100644
  	err = mlx5e_close_locked(netdev);
  	mutex_unlock(&priv->state_lock);
  
-@@ -5182,7 +5201,7 @@ static void mlx5e_nic_enable(struct mlx5e_priv *priv)
+@@ -4898,7 +4917,7 @@ static void mlx5e_nic_enable(struct mlx5e_priv *priv)
  
  	/* Marking the link as currently not needed by the Driver */
  	if (!netif_running(netdev))
@@ -83,12 +83,12 @@ index 31f9ecae98df..07fdbea7ea13 100644
  	mlx5e_set_netdev_mtu_boundaries(priv);
  	mlx5e_set_dev_port_mtu(priv);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c b/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
-index 8c294ab43f90..9519a61bd8ec 100644
+index 23f843dd92dc..e6515fcb548b 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c
-@@ -1081,6 +1081,8 @@ static void mlx5e_uplink_rep_enable(struct mlx5e_priv *priv)
- 
- 	mlx5e_rep_tc_enable(priv);
+@@ -1692,6 +1692,8 @@ static void mlx5e_uplink_rep_enable(struct mlx5e_priv *priv)
+ 	INIT_WORK(&rpriv->uplink_priv.reoffload_flows_work,
+ 		  mlx5e_tc_reoffload_flows_work);
  
 +	mlx5_modify_vport_admin_state(mdev, MLX5_VPORT_STATE_OP_MOD_UPLINK,
 +				      0, 0, MLX5_VPORT_ADMIN_STATE_AUTO);
@@ -96,10 +96,10 @@ index 8c294ab43f90..9519a61bd8ec 100644
  	priv->events_nb.notifier_call = uplink_rep_async_event;
  	mlx5_notifier_register(mdev, &priv->events_nb);
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-index d9376627584e..71d01143c455 100644
+index 76ffde866979..3fcc53a6b2dc 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.c
-@@ -1826,6 +1826,8 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
+@@ -1957,6 +1957,8 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
  				 u16 vport, int link_state)
  {
  	struct mlx5_vport *evport = mlx5_eswitch_get_vport(esw, vport);
@@ -108,7 +108,7 @@ index d9376627584e..71d01143c455 100644
  	int err = 0;
  
  	if (!ESW_ALLOWED(esw))
-@@ -1833,15 +1835,17 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
+@@ -1964,15 +1966,17 @@ int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw,
  	if (IS_ERR(evport))
  		return PTR_ERR(evport);
  
@@ -133,23 +133,23 @@ index d9376627584e..71d01143c455 100644
  	}
  
 diff --git a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.h b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.h
-index a5175e98c0b3..5785596f13f5 100644
+index d043d6f9797d..5df1759b2b9e 100644
 --- a/drivers/net/ethernet/mellanox/mlx5/core/eswitch.h
 +++ b/drivers/net/ethernet/mellanox/mlx5/core/eswitch.h
-@@ -680,6 +680,8 @@ static inline int mlx5_eswitch_enable(struct mlx5_eswitch *esw, int num_vfs) { r
- static inline void mlx5_eswitch_disable(struct mlx5_eswitch *esw, bool clear_vf) {}
+@@ -498,6 +498,8 @@ static inline void mlx5_eswitch_cleanup(struct mlx5_eswitch *esw) {}
+ static inline int  mlx5_eswitch_enable_sriov(struct mlx5_eswitch *esw, int nvfs, int mode) { return 0; }
+ static inline void mlx5_eswitch_disable_sriov(struct mlx5_eswitch *esw) {}
  static inline bool mlx5_esw_lag_prereq(struct mlx5_core_dev *dev0, struct mlx5_core_dev *dev1) { return true; }
- static inline bool mlx5_eswitch_is_funcs_handler(struct mlx5_core_dev *dev) { return false; }
 +static inline
 +int mlx5_eswitch_set_vport_state(struct mlx5_eswitch *esw, u16 vport, int link_state) { return 0; }
- static inline const u32 *mlx5_esw_query_functions(struct mlx5_core_dev *dev)
- {
- 	return ERR_PTR(-EOPNOTSUPP);
+ 
+ #define FDB_MAX_CHAIN 1
+ #define FDB_SLOW_PATH_CHAIN (FDB_MAX_CHAIN + 1)
 diff --git a/include/linux/mlx5/mlx5_ifc.h b/include/linux/mlx5/mlx5_ifc.h
-index 073b79eacc99..1340e02b14ef 100644
+index 3d1e4a53b9e4..9310a7e1057b 100644
 --- a/include/linux/mlx5/mlx5_ifc.h
 +++ b/include/linux/mlx5/mlx5_ifc.h
-@@ -4381,6 +4381,7 @@ struct mlx5_ifc_query_vport_state_out_bits {
+@@ -3929,6 +3929,7 @@ struct mlx5_ifc_query_vport_state_out_bits {
  enum {
  	MLX5_VPORT_STATE_OP_MOD_VNIC_VPORT  = 0x0,
  	MLX5_VPORT_STATE_OP_MOD_ESW_VPORT   = 0x1,
