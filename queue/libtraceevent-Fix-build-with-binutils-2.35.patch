@@ -1,4 +1,4 @@
-From 39efdd94e314336f4acbac4c07e0f37bdc3bef71 Mon Sep 17 00:00:00 2001
+From 7b065b2e05619683db5b8044f9f929dcadb3f5c7 Mon Sep 17 00:00:00 2001
 From: Ben Hutchings <ben@decadent.org.uk>
 Date: Sat, 25 Jul 2020 02:06:23 +0100
 Subject: [PATCH] libtraceevent: Fix build with binutils 2.35
@@ -17,19 +17,19 @@ Cc: linux-trace-devel@vger.kernel.org
 Cc: stable@vger.kernel.org
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
 
-diff --git a/tools/lib/traceevent/plugins/Makefile b/tools/lib/traceevent/plugins/Makefile
-index 349bb81482ab..680d883efe05 100644
---- a/tools/lib/traceevent/plugins/Makefile
-+++ b/tools/lib/traceevent/plugins/Makefile
-@@ -197,7 +197,7 @@ define do_generate_dynamic_list_file
+diff --git a/tools/lib/traceevent/Makefile b/tools/lib/traceevent/Makefile
+index 1864b11c1117..8d5b83c1ee10 100644
+--- a/tools/lib/traceevent/Makefile
++++ b/tools/lib/traceevent/Makefile
+@@ -270,7 +270,7 @@ define do_generate_dynamic_list_file
  	xargs echo "U w W" | tr 'w ' 'W\n' | sort -u | xargs echo`;\
  	if [ "$$symbol_type" = "U W" ];then				\
- 		(echo '{';                                              \
+ 		(echo '{';						\
 -		$(NM) -u -D $1 | awk 'NF>1 {print "\t"$$2";"}' | sort -u;\
 +		$(NM) -u -D $1 | awk 'NF>1 {sub("@.*", "", $$2); print "\t"$$2";"}' | sort -u;\
- 		echo '};';                                              \
- 		) > $2;                                                 \
- 	else                                                            \
+ 		echo '};';						\
+ 		) > $2;							\
+ 	else								\
 -- 
 2.27.0
 
