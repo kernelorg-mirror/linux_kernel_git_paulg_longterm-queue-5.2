@@ -1,4 +1,4 @@
-From 3f0dcfbcd2e162fc0a11c1f59b7acd42ee45f126 Mon Sep 17 00:00:00 2001
+From d817ccdcdc2c36ff1b00f0d5a30757a56e7bb307 Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Mon, 20 Jul 2020 10:54:35 +0800
 Subject: [PATCH] scsi: core: Run queue in case of I/O resource contention
@@ -54,11 +54,11 @@ Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/scsi_lib.c b/drivers/scsi/scsi_lib.c
-index 0ba7a65e7c8d..06056e9ec333 100644
+index 74f79e622a57..65646497295f 100644
 --- a/drivers/scsi/scsi_lib.c
 +++ b/drivers/scsi/scsi_lib.c
-@@ -547,6 +547,15 @@ static void scsi_mq_uninit_cmd(struct scsi_cmnd *cmd)
- 	scsi_uninit_cmd(cmd);
+@@ -554,6 +554,15 @@ static void scsi_mq_uninit_cmd(struct scsi_cmnd *cmd)
+ 	scsi_del_cmd_from_list(cmd);
  }
  
 +static void scsi_run_queue_async(struct scsi_device *sdev)
@@ -73,7 +73,7 @@ index 0ba7a65e7c8d..06056e9ec333 100644
  /* Returns false when no more bytes to process, true if there are more */
  static bool scsi_end_request(struct request *req, blk_status_t error,
  		unsigned int bytes)
-@@ -591,11 +600,7 @@ static bool scsi_end_request(struct request *req, blk_status_t error,
+@@ -598,11 +607,7 @@ static bool scsi_end_request(struct request *req, blk_status_t error,
  
  	__blk_mq_end_request(req, error);
  
@@ -86,7 +86,7 @@ index 0ba7a65e7c8d..06056e9ec333 100644
  
  	percpu_ref_put(&q->q_usage_counter);
  	return false;
-@@ -1702,6 +1707,7 @@ static blk_status_t scsi_queue_rq(struct blk_mq_hw_ctx *hctx,
+@@ -1712,6 +1717,7 @@ static blk_status_t scsi_queue_rq(struct blk_mq_hw_ctx *hctx,
  		 */
  		if (req->rq_flags & RQF_DONTPREP)
  			scsi_mq_uninit_cmd(cmd);
