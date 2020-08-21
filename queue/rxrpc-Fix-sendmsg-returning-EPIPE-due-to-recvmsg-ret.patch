@@ -1,4 +1,4 @@
-From 639f181f0ee20d3249dbc55f740f0167267180f0 Mon Sep 17 00:00:00 2001
+From 2866f6508a0a53df9526dd85e2a2035617fc8bfd Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 20 Jul 2020 12:41:46 +0100
 Subject: [PATCH] rxrpc: Fix sendmsg() returning EPIPE due to recvmsg()
@@ -20,12 +20,13 @@ caused by).
 Fixes: 17926a79320a ("[AF_RXRPC]: Provide secure RxRPC sockets for use by userspace and kernel both")
 Signed-off-by: David Howells <dhowells@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/recvmsg.c b/net/rxrpc/recvmsg.c
-index 2989742a4aa1..490b1927215c 100644
+index 9a7e1bc9791d..9d03e6bcf0a3 100644
 --- a/net/rxrpc/recvmsg.c
 +++ b/net/rxrpc/recvmsg.c
-@@ -543,7 +543,7 @@ int rxrpc_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
+@@ -449,7 +449,7 @@ int rxrpc_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
  	    list_empty(&rx->recvmsg_q) &&
  	    rx->sk.sk_state != RXRPC_SERVER_LISTENING) {
  		release_sock(&rx->sk);
@@ -35,10 +36,10 @@ index 2989742a4aa1..490b1927215c 100644
  
  	if (list_empty(&rx->recvmsg_q)) {
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index 1304b8608f56..03a30d014bb6 100644
+index 8b97108ca6df..dd872863513d 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
-@@ -304,7 +304,7 @@ static int rxrpc_send_data(struct rxrpc_sock *rx,
+@@ -306,7 +306,7 @@ static int rxrpc_send_data(struct rxrpc_sock *rx,
  	/* this should be in poll */
  	sk_clear_bit(SOCKWQ_ASYNC_NOSPACE, sk);
  

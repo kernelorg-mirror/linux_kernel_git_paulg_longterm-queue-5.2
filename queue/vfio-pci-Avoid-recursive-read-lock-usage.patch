@@ -1,4 +1,4 @@
-From bc93b9ae0151ae5ad5b8504cdc598428ea99570b Mon Sep 17 00:00:00 2001
+From acdddf120e1358beda09e14316d2a9b88d84e549 Mon Sep 17 00:00:00 2001
 From: Alex Williamson <alex.williamson@redhat.com>
 Date: Mon, 17 Aug 2020 11:08:18 -0600
 Subject: [PATCH] vfio-pci: Avoid recursive read-lock usage
@@ -24,12 +24,13 @@ Reported-by: Zhiyi Guo <zhguo@redhat.com>
 Tested-by: Zhiyi Guo <zhguo@redhat.com>
 Reviewed-by: Cornelia Huck <cohuck@redhat.com>
 Signed-off-by: Alex Williamson <alex.williamson@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/vfio/pci/vfio_pci_private.h b/drivers/vfio/pci/vfio_pci_private.h
-index 86a02aff8735..61ca8ab165dc 100644
+index 987b4d311fde..de7ac0cd6c5c 100644
 --- a/drivers/vfio/pci/vfio_pci_private.h
 +++ b/drivers/vfio/pci/vfio_pci_private.h
-@@ -33,12 +33,14 @@
+@@ -31,12 +31,14 @@
  
  struct vfio_pci_ioeventfd {
  	struct list_head	next;
@@ -45,7 +46,7 @@ index 86a02aff8735..61ca8ab165dc 100644
  
  struct vfio_pci_irq_ctx {
 diff --git a/drivers/vfio/pci/vfio_pci_rdwr.c b/drivers/vfio/pci/vfio_pci_rdwr.c
-index 916b184df3a5..9e353c484ace 100644
+index 83f81d24df78..eaa1975ebae2 100644
 --- a/drivers/vfio/pci/vfio_pci_rdwr.c
 +++ b/drivers/vfio/pci/vfio_pci_rdwr.c
 @@ -37,17 +37,70 @@

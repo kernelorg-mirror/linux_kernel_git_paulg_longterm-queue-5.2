@@ -1,4 +1,4 @@
-From 2f2a7ffad5c6cbf3d438e813cfdc88230e185ba6 Mon Sep 17 00:00:00 2001
+From 193e3bc2a1a6e86394e3e47bc5883d316d01835c Mon Sep 17 00:00:00 2001
 From: Peilin Ye <yepeilin.cs@gmail.com>
 Date: Wed, 22 Jul 2020 11:19:01 -0400
 Subject: [PATCH] AX.25: Fix out-of-bounds read in ax25_connect()
@@ -21,9 +21,10 @@ Reported-by: syzbot+c82752228ed975b0a623@syzkaller.appspotmail.com
 Link: https://syzkaller.appspot.com/bug?id=55ef9d629f3b3d7d70b69558015b63b48d01af66
 Signed-off-by: Peilin Ye <yepeilin.cs@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ax25/af_ax25.c b/net/ax25/af_ax25.c
-index fd91cd34f25e..ef5bf116157a 100644
+index e5a3dc28116d..085a6631eb22 100644
 --- a/net/ax25/af_ax25.c
 +++ b/net/ax25/af_ax25.c
 @@ -1187,7 +1187,9 @@ static int __must_check ax25_connect(struct socket *sock,

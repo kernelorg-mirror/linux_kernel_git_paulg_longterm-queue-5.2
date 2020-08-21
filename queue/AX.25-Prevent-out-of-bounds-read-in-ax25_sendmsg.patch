@@ -1,4 +1,4 @@
-From 8885bb0621f01a6c82be60a91e5fc0f6e2f71186 Mon Sep 17 00:00:00 2001
+From f009f862e7f5b0eeaadb36fd2b5245ee5d9f00c0 Mon Sep 17 00:00:00 2001
 From: Peilin Ye <yepeilin.cs@gmail.com>
 Date: Wed, 22 Jul 2020 12:05:12 -0400
 Subject: [PATCH] AX.25: Prevent out-of-bounds read in ax25_sendmsg()
@@ -15,9 +15,10 @@ It is safe to remove `usax->sax25_ndigis > AX25_MAX_DIGIS`, since
 
 Signed-off-by: Peilin Ye <yepeilin.cs@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ax25/af_ax25.c b/net/ax25/af_ax25.c
-index ef5bf116157a..0862fe49d434 100644
+index 085a6631eb22..dbe7ef2c7e75 100644
 --- a/net/ax25/af_ax25.c
 +++ b/net/ax25/af_ax25.c
 @@ -1509,7 +1509,8 @@ static int ax25_sendmsg(struct socket *sock, struct msghdr *msg, size_t len)

@@ -1,4 +1,4 @@
-From af9f691f0f5bdd1ade65a7b84927639882d7c3e5 Mon Sep 17 00:00:00 2001
+From 73a2314658d1e5c3228822b4eac28db91b9d0f20 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Fri, 24 Jul 2020 09:45:51 -0700
 Subject: [PATCH] qrtr: orphan socket in qrtr_release()
@@ -18,12 +18,13 @@ Cc: Eric Dumazet <eric.dumazet@gmail.com>
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Reviewed-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/qrtr/qrtr.c b/net/qrtr/qrtr.c
-index 24a8c3c6da0d..300a104b9a0f 100644
+index 14c101e104ce..1ce1e710d025 100644
 --- a/net/qrtr/qrtr.c
 +++ b/net/qrtr/qrtr.c
-@@ -1180,6 +1180,7 @@ static int qrtr_release(struct socket *sock)
+@@ -1004,6 +1004,7 @@ static int qrtr_release(struct socket *sock)
  		sk->sk_state_change(sk);
  
  	sock_set_flag(sk, SOCK_DEAD);

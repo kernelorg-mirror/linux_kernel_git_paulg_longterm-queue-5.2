@@ -1,4 +1,4 @@
-From 8f13399db22f909a35735bf8ae2f932e0c8f0e30 Mon Sep 17 00:00:00 2001
+From 378771d162ce391602f0bdcf63790229333a2f6b Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Wed, 22 Jul 2020 23:52:11 +0800
 Subject: [PATCH] sctp: shrink stream outq only when new outcnt < old outcnt
@@ -14,9 +14,10 @@ sctp_stream_shrink_out(), which will be used in the next patch.
 
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/stream.c b/net/sctp/stream.c
-index 67f7e71f9129..4f87693cc036 100644
+index c1a100d2fed3..9caa0f6e31bd 100644
 --- a/net/sctp/stream.c
 +++ b/net/sctp/stream.c
 @@ -22,17 +22,11 @@

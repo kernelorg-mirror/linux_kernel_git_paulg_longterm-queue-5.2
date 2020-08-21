@@ -1,4 +1,4 @@
-From 3ecdda3e9ad837cf9cb41b6faa11b1af3a5abc0c Mon Sep 17 00:00:00 2001
+From 75beffe8c6166207a518dc0fc691d091747d66b3 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Wed, 22 Jul 2020 23:52:12 +0800
 Subject: [PATCH] sctp: shrink stream outq when fails to do addstream reconf
@@ -27,12 +27,13 @@ Fixes: 11ae76e67a17 ("sctp: implement receiver-side procedures for the Reconf Re
 Reported-by: Ying Xu <yinxu@redhat.com>
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sctp/stream.c b/net/sctp/stream.c
-index 4f87693cc036..bda2536dd740 100644
+index 9caa0f6e31bd..e13cbd5c0193 100644
 --- a/net/sctp/stream.c
 +++ b/net/sctp/stream.c
-@@ -1044,11 +1044,13 @@ struct sctp_chunk *sctp_process_strreset_resp(
+@@ -1045,11 +1045,13 @@ struct sctp_chunk *sctp_process_strreset_resp(
  		nums = ntohs(addstrm->number_of_streams);
  		number = stream->outcnt - nums;
  

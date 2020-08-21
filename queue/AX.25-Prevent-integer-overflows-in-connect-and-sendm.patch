@@ -1,4 +1,4 @@
-From 17ad73e941b71f3bec7523ea4e9cbc3752461c2d Mon Sep 17 00:00:00 2001
+From 27b8584a8755b45cdc67bf6f90e8b0b2a86a6f6d Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Thu, 23 Jul 2020 17:49:57 +0300
 Subject: [PATCH] AX.25: Prevent integer overflows in connect and sendmsg
@@ -16,9 +16,10 @@ Fixes: 8885bb0621f0 ("AX.25: Prevent out-of-bounds read in ax25_sendmsg()")
 Fixes: 2f2a7ffad5c6 ("AX.25: Fix out-of-bounds read in ax25_connect()")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ax25/af_ax25.c b/net/ax25/af_ax25.c
-index 0862fe49d434..dec3f35467c9 100644
+index dbe7ef2c7e75..2fdb1b573e8c 100644
 --- a/net/ax25/af_ax25.c
 +++ b/net/ax25/af_ax25.c
 @@ -1188,6 +1188,7 @@ static int __must_check ax25_connect(struct socket *sock,
