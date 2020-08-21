@@ -1,4 +1,4 @@
-From b757b47a2fcba584d4a32fd7ee68faca510ab96f Mon Sep 17 00:00:00 2001
+From b20af000e8005f491554811ea593fe54d7cdd56d Mon Sep 17 00:00:00 2001
 From: Will Deacon <will@kernel.org>
 Date: Thu, 23 Jul 2020 11:17:14 +0100
 Subject: [PATCH] KVM: arm64: Don't inherit exec permission across page-table
@@ -26,11 +26,11 @@ Cc: Marc Zyngier <maz@kernel.org>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200723101714.15873-1-will@kernel.org
 
-diff --git a/arch/arm64/kvm/mmu.c b/arch/arm64/kvm/mmu.c
-index 8c0035cab6b6..31058e6e7c2a 100644
---- a/arch/arm64/kvm/mmu.c
-+++ b/arch/arm64/kvm/mmu.c
-@@ -1326,7 +1326,7 @@ static bool stage2_get_leaf_entry(struct kvm *kvm, phys_addr_t addr,
+diff --git a/virt/kvm/arm/mmu.c b/virt/kvm/arm/mmu.c
+index 1aa8523082a5..1f0d95c2f5f9 100644
+--- a/virt/kvm/arm/mmu.c
++++ b/virt/kvm/arm/mmu.c
+@@ -1199,7 +1199,7 @@ static bool stage2_get_leaf_entry(struct kvm *kvm, phys_addr_t addr,
  	return true;
  }
  
@@ -39,7 +39,7 @@ index 8c0035cab6b6..31058e6e7c2a 100644
  {
  	pud_t *pudp;
  	pmd_t *pmdp;
-@@ -1338,11 +1338,11 @@ static bool stage2_is_exec(struct kvm *kvm, phys_addr_t addr)
+@@ -1211,11 +1211,11 @@ static bool stage2_is_exec(struct kvm *kvm, phys_addr_t addr)
  		return false;
  
  	if (pudp)
@@ -54,7 +54,7 @@ index 8c0035cab6b6..31058e6e7c2a 100644
  }
  
  static int stage2_set_pte(struct kvm *kvm, struct kvm_mmu_memory_cache *cache,
-@@ -1958,7 +1958,8 @@ static int user_mem_abort(struct kvm_vcpu *vcpu, phys_addr_t fault_ipa,
+@@ -1805,7 +1805,8 @@ static int user_mem_abort(struct kvm_vcpu *vcpu, phys_addr_t fault_ipa,
  	 * execute permissions, and we preserve whatever we have.
  	 */
  	needs_exec = exec_fault ||
