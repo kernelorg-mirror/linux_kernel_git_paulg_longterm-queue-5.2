@@ -1,9 +1,10 @@
-From 34ee193a4a84718689cffd13f976b7f31e4c5ad4 Mon Sep 17 00:00:00 2001
+From a0467176dd656f77cffb4b99409fa4cb9bda7e34 Mon Sep 17 00:00:00 2001
 From: Marc Zyngier <maz@kernel.org>
 Date: Wed, 5 Aug 2020 12:10:44 +0100
 Subject: [PATCH] arm64: Workaround circular dependency in pointer_auth.h
-
-From: Marc Zyngier <maz@kernel.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 With the backport of f227e3ec3b5c ("random32: update the net random
 state on interrupt and activity") and its associated fixes, the
@@ -37,10 +38,10 @@ type has been defined.
 
 Signed-off-by: Marc Zyngier <maz@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
----
- arch/arm64/include/asm/pointer_auth.h |    8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
+diff --git a/arch/arm64/include/asm/pointer_auth.h b/arch/arm64/include/asm/pointer_auth.h
+index d328540cb85e..a7ac50fb5abc 100644
 --- a/arch/arm64/include/asm/pointer_auth.h
 +++ b/arch/arm64/include/asm/pointer_auth.h
 @@ -3,7 +3,6 @@
@@ -65,3 +66,6 @@ Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
  static inline void ptrauth_keys_init(struct ptrauth_keys *keys)
  {
  	if (system_supports_address_auth()) {
+-- 
+2.27.0
+
