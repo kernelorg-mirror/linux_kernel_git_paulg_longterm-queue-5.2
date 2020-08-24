@@ -1,4 +1,4 @@
-From 5611ec2b9814bc91f7b0a8d804c1fc152e2025d9 Mon Sep 17 00:00:00 2001
+From 7a4ccc1e7063bbbc5ca26a063e4439c195f98b2b Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Fri, 24 Jul 2020 01:29:10 +0800
 Subject: [PATCH] nvme-pci: prevent SK hynix PC400 from using Write Zeroes
@@ -29,18 +29,18 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/pci.c b/drivers/nvme/host/pci.c
-index b1d18f0633c7..25a187e43dbe 100644
+index a27cc8df10af..727fec79b6cf 100644
 --- a/drivers/nvme/host/pci.c
 +++ b/drivers/nvme/host/pci.c
-@@ -3122,6 +3122,8 @@ static const struct pci_device_id nvme_id_table[] = {
+@@ -2970,6 +2970,8 @@ static const struct pci_device_id nvme_id_table[] = {
  	{ PCI_DEVICE(0x1cc1, 0x8201),   /* ADATA SX8200PNP 512GB */
  		.driver_data = NVME_QUIRK_NO_DEEPEST_PS |
  				NVME_QUIRK_IGNORE_DEV_SUBNQN, },
 +	{ PCI_DEVICE(0x1c5c, 0x1504),   /* SK Hynix PC400 */
 +		.driver_data = NVME_QUIRK_DISABLE_WRITE_ZEROES, },
  	{ PCI_DEVICE_CLASS(PCI_CLASS_STORAGE_EXPRESS, 0xffffff) },
- 	{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, 0x2001),
- 		.driver_data = NVME_QUIRK_SINGLE_VECTOR },
+ 	{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, 0x2001) },
+ 	{ PCI_DEVICE(PCI_VENDOR_ID_APPLE, 0x2003) },
 -- 
 2.27.0
 
