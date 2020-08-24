@@ -1,4 +1,4 @@
-From b4383c971bc5263efe2b0915ba67ebf2bf3f1ee5 Mon Sep 17 00:00:00 2001
+From 8f4bd41709cc0bcc57f3d4489c67258a29820317 Mon Sep 17 00:00:00 2001
 From: Rustam Kovhaev <rkovhaev@gmail.com>
 Date: Thu, 16 Jul 2020 08:13:26 -0700
 Subject: [PATCH] staging: rtl8712: handle firmware load failure
@@ -17,33 +17,33 @@ Link: https://lore.kernel.org/r/20200716151324.1036204-1-rkovhaev@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/staging/rtl8712/hal_init.c b/drivers/staging/rtl8712/hal_init.c
-index ed51023b85a0..715f1fe8b472 100644
+index 401f0e442bcf..c67a9ad675f2 100644
 --- a/drivers/staging/rtl8712/hal_init.c
 +++ b/drivers/staging/rtl8712/hal_init.c
 @@ -33,7 +33,6 @@ static void rtl871x_load_fw_cb(const struct firmware *firmware, void *context)
  {
- 	struct _adapter *adapter = context;
+ 	struct _adapter *padapter = context;
  
--	complete(&adapter->rtl8712_fw_ready);
+-	complete(&padapter->rtl8712_fw_ready);
  	if (!firmware) {
- 		struct usb_device *udev = adapter->dvobjpriv.pusbdev;
- 		struct usb_interface *usb_intf = adapter->pusb_intf;
+ 		struct usb_device *udev = padapter->dvobjpriv.pusbdev;
+ 		struct usb_interface *pusb_intf = padapter->pusb_intf;
 @@ -41,11 +40,13 @@ static void rtl871x_load_fw_cb(const struct firmware *firmware, void *context)
  		dev_err(&udev->dev, "r8712u: Firmware request failed\n");
  		usb_put_dev(udev);
- 		usb_set_intfdata(usb_intf, NULL);
-+		complete(&adapter->rtl8712_fw_ready);
+ 		usb_set_intfdata(pusb_intf, NULL);
++		complete(&padapter->rtl8712_fw_ready);
  		return;
  	}
- 	adapter->fw = firmware;
+ 	padapter->fw = firmware;
  	/* firmware available - start netdev */
- 	register_netdev(adapter->pnetdev);
-+	complete(&adapter->rtl8712_fw_ready);
+ 	register_netdev(padapter->pnetdev);
++	complete(&padapter->rtl8712_fw_ready);
  }
  
  static const char firmware_file[] = "rtlwifi/rtl8712u.bin";
 diff --git a/drivers/staging/rtl8712/usb_intf.c b/drivers/staging/rtl8712/usb_intf.c
-index a87562f632a7..2fcd65260f4c 100644
+index d6fd4b9a9105..7c4678859ebd 100644
 --- a/drivers/staging/rtl8712/usb_intf.c
 +++ b/drivers/staging/rtl8712/usb_intf.c
 @@ -595,13 +595,17 @@ static void r871xu_dev_remove(struct usb_interface *pusb_intf)
