@@ -1,4 +1,4 @@
-From f1ec5be17b9aafbc5f573da023850566b43d8e5e Mon Sep 17 00:00:00 2001
+From a1ccdd4a564d59f189414b5ec4790c748051dc6a Mon Sep 17 00:00:00 2001
 From: Huacai Chen <chenhc@lemote.com>
 Date: Sun, 2 Aug 2020 17:26:40 +0800
 Subject: [PATCH] ALSA: hda/realtek: Add alc269/alc662 pin-tables for
@@ -16,10 +16,10 @@ Link: https://lore.kernel.org/r/1596360400-32425-1-git-send-email-chenhc@lemote.
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 29f5878f0c50..417c8e17d839 100644
+index 1cc5d149797c..e1bcc930b201 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -6166,6 +6166,11 @@ enum {
+@@ -6128,6 +6128,11 @@ enum {
  	ALC289_FIXUP_ASUS_GA502,
  	ALC256_FIXUP_ACER_MIC_NO_PRESENCE,
  	ALC285_FIXUP_HP_GPIO_AMP_INIT,
@@ -31,7 +31,7 @@ index 29f5878f0c50..417c8e17d839 100644
  };
  
  static const struct hda_fixup alc269_fixups[] = {
-@@ -7404,6 +7409,89 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -7350,6 +7355,89 @@ static const struct hda_fixup alc269_fixups[] = {
  		.chained = true,
  		.chain_id = ALC285_FIXUP_HP_GPIO_LED
  	},
@@ -121,7 +121,7 @@ index 29f5878f0c50..417c8e17d839 100644
  };
  
  static const struct snd_pci_quirk alc269_fixup_tbl[] = {
-@@ -7693,9 +7781,14 @@ static const struct snd_pci_quirk alc269_fixup_tbl[] = {
+@@ -7639,9 +7727,14 @@ static const struct snd_pci_quirk alc269_fixup_tbl[] = {
  	SND_PCI_QUIRK(0x17aa, 0x3bf8, "Quanta FL1", ALC269_FIXUP_PCM_44K),
  	SND_PCI_QUIRK(0x17aa, 0x9e54, "LENOVO NB", ALC269_FIXUP_LENOVO_EAPD),
  	SND_PCI_QUIRK(0x19e5, 0x3204, "Huawei MACH-WX9", ALC256_FIXUP_HUAWEI_MACH_WX9_PINS),
@@ -136,7 +136,7 @@ index 29f5878f0c50..417c8e17d839 100644
  
  #if 0
  	/* Below is a quirk table taken from the old code.
-@@ -8951,6 +9044,7 @@ enum {
+@@ -8881,6 +8974,7 @@ enum {
  	ALC662_FIXUP_LED_GPIO1,
  	ALC662_FIXUP_IDEAPAD,
  	ALC272_FIXUP_MARIO,
@@ -144,7 +144,7 @@ index 29f5878f0c50..417c8e17d839 100644
  	ALC662_FIXUP_CZC_P10T,
  	ALC662_FIXUP_SKU_IGNORE,
  	ALC662_FIXUP_HP_RP5800,
-@@ -9020,6 +9114,25 @@ static const struct hda_fixup alc662_fixups[] = {
+@@ -8948,6 +9042,25 @@ static const struct hda_fixup alc662_fixups[] = {
  		.type = HDA_FIXUP_FUNC,
  		.v.func = alc272_fixup_mario,
  	},
@@ -170,14 +170,14 @@ index 29f5878f0c50..417c8e17d839 100644
  	[ALC662_FIXUP_CZC_P10T] = {
  		.type = HDA_FIXUP_VERBS,
  		.v.verbs = (const struct hda_verb[]) {
-@@ -9403,6 +9516,7 @@ static const struct snd_pci_quirk alc662_fixup_tbl[] = {
+@@ -9316,6 +9429,7 @@ static const struct snd_pci_quirk alc662_fixup_tbl[] = {
  	SND_PCI_QUIRK(0x1849, 0x5892, "ASRock B150M", ALC892_FIXUP_ASROCK_MOBO),
  	SND_PCI_QUIRK(0x19da, 0xa130, "Zotac Z68", ALC662_FIXUP_ZOTAC_Z68),
  	SND_PCI_QUIRK(0x1b0a, 0x01b8, "ACER Veriton", ALC662_FIXUP_ACER_VERITON),
 +	SND_PCI_QUIRK(0x1b35, 0x1234, "CZC ET26", ALC662_FIXUP_CZC_ET26),
  	SND_PCI_QUIRK(0x1b35, 0x2206, "CZC P10T", ALC662_FIXUP_CZC_P10T),
- 	SND_PCI_QUIRK(0x1025, 0x0566, "Acer Aspire Ethos 8951G", ALC669_FIXUP_ACER_ASPIRE_ETHOS),
  
+ #if 0
 -- 
 2.27.0
 
