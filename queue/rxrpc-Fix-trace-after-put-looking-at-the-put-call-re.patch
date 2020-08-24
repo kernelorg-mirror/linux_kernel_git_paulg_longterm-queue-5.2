@@ -1,4 +1,4 @@
-From 48c9e0ec7cbbb7370448f859ccc8e3b7eb69e755 Mon Sep 17 00:00:00 2001
+From 182e8d8f23992e0fd3d6f308ff78ca8704accba7 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Mon, 7 Oct 2019 10:58:29 +0100
 Subject: [PATCH] rxrpc: Fix trace-after-put looking at the put call record
@@ -17,10 +17,10 @@ Fixes: e34d4234b0b7 ("rxrpc: Trace rxrpc_call usage")
 Signed-off-by: David Howells <dhowells@redhat.com>
 
 diff --git a/include/trace/events/rxrpc.h b/include/trace/events/rxrpc.h
-index 38a97e890cb6..191fe447f990 100644
+index 007be31cab31..5c5764f5e1d4 100644
 --- a/include/trace/events/rxrpc.h
 +++ b/include/trace/events/rxrpc.h
-@@ -606,10 +606,10 @@ TRACE_EVENT(rxrpc_client,
+@@ -612,10 +612,10 @@ TRACE_EVENT(rxrpc_client,
  	    );
  
  TRACE_EVENT(rxrpc_call,
@@ -33,7 +33,7 @@ index 38a97e890cb6..191fe447f990 100644
  
  	    TP_STRUCT__entry(
  		    __field(unsigned int,		call		)
-@@ -620,7 +620,7 @@ TRACE_EVENT(rxrpc_call,
+@@ -626,7 +626,7 @@ TRACE_EVENT(rxrpc_call,
  			     ),
  
  	    TP_fast_assign(
@@ -43,7 +43,7 @@ index 38a97e890cb6..191fe447f990 100644
  		    __entry->usage = usage;
  		    __entry->where = where;
 diff --git a/net/rxrpc/call_accept.c b/net/rxrpc/call_accept.c
-index c1b1b7dd2924..1f778102ed8d 100644
+index 2b8a5cb93c26..7d8574f6b2da 100644
 --- a/net/rxrpc/call_accept.c
 +++ b/net/rxrpc/call_accept.c
 @@ -97,7 +97,7 @@ static int rxrpc_service_prealloc_one(struct rxrpc_sock *rx,
@@ -56,12 +56,12 @@ index c1b1b7dd2924..1f778102ed8d 100644
  			 here, (const void *)user_call_ID);
  
 diff --git a/net/rxrpc/call_object.c b/net/rxrpc/call_object.c
-index 32d8dc677142..6dace078971a 100644
+index f596139a822a..e7569bb5ffb7 100644
 --- a/net/rxrpc/call_object.c
 +++ b/net/rxrpc/call_object.c
-@@ -240,7 +240,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
- 	if (p->intr)
- 		__set_bit(RXRPC_CALL_IS_INTR, &call->flags);
+@@ -239,7 +239,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
+ 
+ 	call->interruptibility = p->interruptibility;
  	call->tx_total_len = p->tx_total_len;
 -	trace_rxrpc_call(call, rxrpc_call_new_client, atomic_read(&call->usage),
 +	trace_rxrpc_call(call->debug_id, rxrpc_call_new_client,
@@ -69,7 +69,7 @@ index 32d8dc677142..6dace078971a 100644
  			 here, (const void *)p->user_call_ID);
  
  	/* We need to protect a partially set up call against the user as we
-@@ -290,8 +291,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
+@@ -289,8 +290,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
  	if (ret < 0)
  		goto error;
  
@@ -80,7 +80,7 @@ index 32d8dc677142..6dace078971a 100644
  
  	rxrpc_start_call_timer(call);
  
-@@ -313,8 +314,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
+@@ -312,8 +313,8 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
  error:
  	__rxrpc_set_call_completion(call, RXRPC_CALL_LOCAL_ERROR,
  				    RX_CALL_DEAD, ret);
@@ -91,7 +91,7 @@ index 32d8dc677142..6dace078971a 100644
  	rxrpc_release_call(rx, call);
  	mutex_unlock(&call->user_mutex);
  	rxrpc_put_call(call, rxrpc_call_put);
-@@ -376,7 +377,8 @@ bool rxrpc_queue_call(struct rxrpc_call *call)
+@@ -375,7 +376,8 @@ bool rxrpc_queue_call(struct rxrpc_call *call)
  	if (n == 0)
  		return false;
  	if (rxrpc_queue_work(&call->processor))
@@ -101,7 +101,7 @@ index 32d8dc677142..6dace078971a 100644
  	else
  		rxrpc_put_call(call, rxrpc_call_put_noqueue);
  	return true;
-@@ -391,7 +393,8 @@ bool __rxrpc_queue_call(struct rxrpc_call *call)
+@@ -390,7 +392,8 @@ bool __rxrpc_queue_call(struct rxrpc_call *call)
  	int n = atomic_read(&call->usage);
  	ASSERTCMP(n, >=, 1);
  	if (rxrpc_queue_work(&call->processor))
@@ -111,7 +111,7 @@ index 32d8dc677142..6dace078971a 100644
  	else
  		rxrpc_put_call(call, rxrpc_call_put_noqueue);
  	return true;
-@@ -406,7 +409,8 @@ void rxrpc_see_call(struct rxrpc_call *call)
+@@ -405,7 +408,8 @@ void rxrpc_see_call(struct rxrpc_call *call)
  	if (call) {
  		int n = atomic_read(&call->usage);
  
@@ -121,7 +121,7 @@ index 32d8dc677142..6dace078971a 100644
  	}
  }
  
-@@ -418,7 +422,7 @@ void rxrpc_get_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
+@@ -417,7 +421,7 @@ void rxrpc_get_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
  	const void *here = __builtin_return_address(0);
  	int n = atomic_inc_return(&call->usage);
  
@@ -130,7 +130,7 @@ index 32d8dc677142..6dace078971a 100644
  }
  
  /*
-@@ -445,7 +449,8 @@ void rxrpc_release_call(struct rxrpc_sock *rx, struct rxrpc_call *call)
+@@ -432,7 +436,8 @@ void rxrpc_release_call(struct rxrpc_sock *rx, struct rxrpc_call *call)
  
  	_enter("{%d,%d}", call->debug_id, atomic_read(&call->usage));
  
@@ -140,7 +140,7 @@ index 32d8dc677142..6dace078971a 100644
  			 here, (const void *)call->flags);
  
  	ASSERTCMP(call->state, ==, RXRPC_CALL_COMPLETE);
-@@ -534,12 +539,13 @@ void rxrpc_put_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
+@@ -525,12 +530,13 @@ void rxrpc_put_call(struct rxrpc_call *call, enum rxrpc_call_trace op)
  {
  	struct rxrpc_net *rxnet = call->rxnet;
  	const void *here = __builtin_return_address(0);
