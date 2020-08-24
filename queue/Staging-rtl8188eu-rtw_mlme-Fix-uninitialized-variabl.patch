@@ -1,4 +1,4 @@
-From 11536442a3b4e1de6890ea5e805908debb74f94a Mon Sep 17 00:00:00 2001
+From 5f520603be66c4f9cc9fe9bb732ff74a1301cb73 Mon Sep 17 00:00:00 2001
 From: Dinghao Liu <dinghao.liu@zju.edu.cn>
 Date: Tue, 28 Jul 2020 15:21:51 +0800
 Subject: [PATCH] Staging: rtl8188eu: rtw_mlme: Fix uninitialized variable
@@ -20,10 +20,10 @@ Link: https://lore.kernel.org/r/20200728072153.9202-1-dinghao.liu@zju.edu.cn
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/drivers/staging/rtl8188eu/core/rtw_mlme.c b/drivers/staging/rtl8188eu/core/rtw_mlme.c
-index 5d7a749f1aac..d334dc335914 100644
+index 9a4aad5ec365..24c0ec1674b1 100644
 --- a/drivers/staging/rtl8188eu/core/rtw_mlme.c
 +++ b/drivers/staging/rtl8188eu/core/rtw_mlme.c
-@@ -1729,9 +1729,11 @@ int rtw_restruct_sec_ie(struct adapter *adapter, u8 *in_ie, u8 *out_ie, uint in_
+@@ -1740,9 +1740,11 @@ int rtw_restruct_sec_ie(struct adapter *adapter, u8 *in_ie, u8 *out_ie, uint in_
  	if ((ndisauthmode == Ndis802_11AuthModeWPA) ||
  	    (ndisauthmode == Ndis802_11AuthModeWPAPSK))
  		authmode = _WPA_IE_ID_;
@@ -35,7 +35,7 @@ index 5d7a749f1aac..d334dc335914 100644
 +		authmode = 0x0;
  
  	if (check_fwstate(pmlmepriv, WIFI_UNDER_WPS)) {
- 		memcpy(out_ie + ielength, psecuritypriv->wps_ie, psecuritypriv->wps_ie_len);
+ 		memcpy(out_ie+ielength, psecuritypriv->wps_ie, psecuritypriv->wps_ie_len);
 -- 
 2.27.0
 
