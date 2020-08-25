@@ -1,4 +1,4 @@
-From 8c0de6e96c9794cb523a516c465991a70245da1c Mon Sep 17 00:00:00 2001
+From 936fc32fd9c4750b86d86f14599ac07beb6c7f03 Mon Sep 17 00:00:00 2001
 From: Cong Wang <xiyou.wangcong@gmail.com>
 Date: Sat, 25 Jul 2020 15:40:53 -0700
 Subject: [PATCH] ipv6: fix memory leaks on IPV6_ADDRFORM path
@@ -44,12 +44,13 @@ Reported-by: ch3332xr@gmail.com
 Fixes: 1da177e4c3f4 ("Linux-2.6.12-rc2")
 Signed-off-by: Cong Wang <xiyou.wangcong@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/addrconf.h b/include/net/addrconf.h
-index fdb07105384c..8418b7d38468 100644
+index 3f62b347b04a..ab8b3eb53d4b 100644
 --- a/include/net/addrconf.h
 +++ b/include/net/addrconf.h
-@@ -274,6 +274,7 @@ int ipv6_sock_ac_join(struct sock *sk, int ifindex,
+@@ -273,6 +273,7 @@ int ipv6_sock_ac_join(struct sock *sk, int ifindex,
  		      const struct in6_addr *addr);
  int ipv6_sock_ac_drop(struct sock *sk, int ifindex,
  		      const struct in6_addr *addr);
@@ -58,7 +59,7 @@ index fdb07105384c..8418b7d38468 100644
  
  int __ipv6_dev_ac_inc(struct inet6_dev *idev, const struct in6_addr *addr);
 diff --git a/net/ipv6/anycast.c b/net/ipv6/anycast.c
-index 893261230ffc..dacdea7fcb62 100644
+index fed91ab7ec46..cf3a88a10ddd 100644
 --- a/net/ipv6/anycast.c
 +++ b/net/ipv6/anycast.c
 @@ -183,7 +183,7 @@ int ipv6_sock_ac_drop(struct sock *sk, int ifindex, const struct in6_addr *addr)
@@ -100,10 +101,10 @@ index 893261230ffc..dacdea7fcb62 100644
  }
  
 diff --git a/net/ipv6/ipv6_sockglue.c b/net/ipv6/ipv6_sockglue.c
-index 20576e87a5f7..76f9e41859a2 100644
+index 7bef41308be7..0716282ea85d 100644
 --- a/net/ipv6/ipv6_sockglue.c
 +++ b/net/ipv6/ipv6_sockglue.c
-@@ -240,6 +240,7 @@ static int do_ipv6_setsockopt(struct sock *sk, int level, int optname,
+@@ -205,6 +205,7 @@ static int do_ipv6_setsockopt(struct sock *sk, int level, int optname,
  
  			fl6_free_socklist(sk);
  			__ipv6_sock_mc_close(sk);

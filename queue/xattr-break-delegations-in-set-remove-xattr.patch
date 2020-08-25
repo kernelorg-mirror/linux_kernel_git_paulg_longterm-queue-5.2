@@ -1,4 +1,4 @@
-From 08b5d5014a27e717826999ad20e394a8811aae92 Mon Sep 17 00:00:00 2001
+From f97ec1b4655258b21881f8b4d060cf1731855574 Mon Sep 17 00:00:00 2001
 From: Frank van der Linden <fllinden@amazon.com>
 Date: Tue, 23 Jun 2020 22:39:18 +0000
 Subject: [PATCH] xattr: break delegations in {set,remove}xattr
@@ -17,9 +17,10 @@ Cc: linux-fsdevel@vger.kernel.org
 Cc: Al Viro <viro@zeniv.linux.org.uk>
 Signed-off-by: Frank van der Linden <fllinden@amazon.com>
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xattr.c b/fs/xattr.c
-index 91608d9bfc6a..95f38f57347f 100644
+index 90dd78f0eb27..f2854570d411 100644
 --- a/fs/xattr.c
 +++ b/fs/xattr.c
 @@ -204,10 +204,22 @@ int __vfs_setxattr_noperm(struct dentry *dentry, const char *name,
@@ -161,7 +162,7 @@ index 91608d9bfc6a..95f38f57347f 100644
   * Extended attribute SET operations
   */
 diff --git a/include/linux/xattr.h b/include/linux/xattr.h
-index 47eaa34f8761..a2f3cd02653c 100644
+index 6dad031be3c2..3a71ad716da5 100644
 --- a/include/linux/xattr.h
 +++ b/include/linux/xattr.h
 @@ -51,8 +51,10 @@ ssize_t vfs_getxattr(struct dentry *, const char *, void *, size_t);

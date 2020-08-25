@@ -1,4 +1,4 @@
-From 7fe3530427e52dd53cd7366914864e29215180a4 Mon Sep 17 00:00:00 2001
+From db4e12ca95ed700c3e38199a224e2b192330f4eb Mon Sep 17 00:00:00 2001
 From: Connor McAdams <conmanx360@gmail.com>
 Date: Sun, 2 Aug 2020 20:29:27 -0400
 Subject: [PATCH] ALSA: hda/ca0132 - Fix AE-5 microphone selection commands.
@@ -12,12 +12,13 @@ Signed-off-by: Connor McAdams <conmanx360@gmail.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lore.kernel.org/r/20200803002928.8638-3-conmanx360@gmail.com
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_ca0132.c b/sound/pci/hda/patch_ca0132.c
-index 40fa9d82ef95..b7dbf2e7f77a 100644
+index 39ab852ceba3..08bf3c2888a0 100644
 --- a/sound/pci/hda/patch_ca0132.c
 +++ b/sound/pci/hda/patch_ca0132.c
-@@ -4672,7 +4672,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
+@@ -4671,7 +4671,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
  			tmp = FLOAT_ONE;
  			break;
  		case QUIRK_AE5:
@@ -26,7 +27,7 @@ index 40fa9d82ef95..b7dbf2e7f77a 100644
  			tmp = FLOAT_THREE;
  			break;
  		default:
-@@ -4718,7 +4718,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
+@@ -4717,7 +4717,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
  			r3di_gpio_mic_set(codec, R3DI_REAR_MIC);
  			break;
  		case QUIRK_AE5:
@@ -35,7 +36,7 @@ index 40fa9d82ef95..b7dbf2e7f77a 100644
  			break;
  		default:
  			break;
-@@ -4757,7 +4757,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
+@@ -4756,7 +4756,7 @@ static int ca0132_alt_select_in(struct hda_codec *codec)
  			tmp = FLOAT_ONE;
  			break;
  		case QUIRK_AE5:

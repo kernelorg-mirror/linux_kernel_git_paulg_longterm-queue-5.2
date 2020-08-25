@@ -1,4 +1,4 @@
-From ddc9d357b991838c2d975e8d7e4e9db26f37a7ff Mon Sep 17 00:00:00 2001
+From de29a7cd73900e210a297185977fa5b6b3d9d2b9 Mon Sep 17 00:00:00 2001
 From: Dexuan Cui <decui@microsoft.com>
 Date: Sun, 19 Jan 2020 15:29:22 -0800
 Subject: [PATCH] Drivers: hv: vmbus: Ignore CHANNELMSG_TL_CONNECT_RESULT(23)
@@ -24,12 +24,13 @@ So, let's not see the warning by silently ignoring the message.
 Signed-off-by: Dexuan Cui <decui@microsoft.com>
 Reviewed-by: Michael Kelley <mikelley@microsoft.com>
 Signed-off-by: Sasha Levin <sashal@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hv/channel_mgmt.c b/drivers/hv/channel_mgmt.c
-index 8eb167540b4f..0370364169c4 100644
+index 93907dc3f02f..a8fca0279013 100644
 --- a/drivers/hv/channel_mgmt.c
 +++ b/drivers/hv/channel_mgmt.c
-@@ -1351,6 +1351,8 @@ channel_message_table[CHANNELMSG_COUNT] = {
+@@ -1227,6 +1227,8 @@ channel_message_table[CHANNELMSG_COUNT] = {
  	{ CHANNELMSG_19,			0, NULL },
  	{ CHANNELMSG_20,			0, NULL },
  	{ CHANNELMSG_TL_CONNECT_REQUEST,	0, NULL },
@@ -38,7 +39,7 @@ index 8eb167540b4f..0370364169c4 100644
  };
  
  /*
-@@ -1362,25 +1364,16 @@ void vmbus_onmessage(void *context)
+@@ -1238,25 +1240,16 @@ void vmbus_onmessage(void *context)
  {
  	struct hv_message *msg = context;
  	struct vmbus_channel_message_header *hdr;
@@ -70,10 +71,10 @@ index 8eb167540b4f..0370364169c4 100644
  
  /*
 diff --git a/drivers/hv/vmbus_drv.c b/drivers/hv/vmbus_drv.c
-index 4ef5a66df680..029378c27421 100644
+index 18c5197bc191..8342028bc005 100644
 --- a/drivers/hv/vmbus_drv.c
 +++ b/drivers/hv/vmbus_drv.c
-@@ -1033,6 +1033,10 @@ void vmbus_on_msg_dpc(unsigned long data)
+@@ -1019,6 +1019,10 @@ void vmbus_on_msg_dpc(unsigned long data)
  	}
  
  	entry = &channel_message_table[hdr->msgtype];
@@ -85,10 +86,10 @@ index 4ef5a66df680..029378c27421 100644
  		ctx = kmalloc(sizeof(*ctx), GFP_ATOMIC);
  		if (ctx == NULL)
 diff --git a/include/linux/hyperv.h b/include/linux/hyperv.h
-index 26f3aeeae1ca..41c58011431e 100644
+index 6256cc34c4a6..e02b3dd76242 100644
 --- a/include/linux/hyperv.h
 +++ b/include/linux/hyperv.h
-@@ -425,6 +425,8 @@ enum vmbus_channel_message_type {
+@@ -420,6 +420,8 @@ enum vmbus_channel_message_type {
  	CHANNELMSG_19				= 19,
  	CHANNELMSG_20				= 20,
  	CHANNELMSG_TL_CONNECT_REQUEST		= 21,

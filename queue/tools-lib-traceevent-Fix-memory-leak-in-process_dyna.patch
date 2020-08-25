@@ -1,4 +1,4 @@
-From e24c6447ccb7b1a01f9bf0aec94939e6450c0b4d Mon Sep 17 00:00:00 2001
+From 0a1a3fcc5abe599fa4377ca49fbe442c0aaa4bdc Mon Sep 17 00:00:00 2001
 From: Philippe Duplessis-Guindon <pduplessis@efficios.com>
 Date: Thu, 30 Jul 2020 11:02:36 -0400
 Subject: [PATCH] tools lib traceevent: Fix memory leak in
@@ -49,12 +49,13 @@ Signed-off-by: Philippe Duplessis-Guindon <pduplessis@efficios.com>
 Reviewed-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 Link: https://lore.kernel.org/linux-trace-devel/20200730150236.5392-1-pduplessis@efficios.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/lib/traceevent/event-parse.c b/tools/lib/traceevent/event-parse.c
-index 5b36c589a029..ba4f33804af1 100644
+index 3d6c9c5b455c..36af2bec523c 100644
 --- a/tools/lib/traceevent/event-parse.c
 +++ b/tools/lib/traceevent/event-parse.c
-@@ -2861,6 +2861,7 @@ process_dynamic_array_len(struct tep_event *event, struct tep_print_arg *arg,
+@@ -2828,6 +2828,7 @@ process_dynamic_array_len(struct tep_event *event, struct tep_print_arg *arg,
  	if (read_expected(TEP_EVENT_DELIM, ")") < 0)
  		goto out_err;
  

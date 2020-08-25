@@ -1,4 +1,4 @@
-From 3e338d3c95c735dc3265a86016bb4c022ec7cadc Mon Sep 17 00:00:00 2001
+From 1ab84367cc42e34e276ba29a576af4feb86381f9 Mon Sep 17 00:00:00 2001
 From: Suren Baghdasaryan <surenb@google.com>
 Date: Thu, 30 Jul 2020 12:26:32 -0700
 Subject: [PATCH] staging: android: ashmem: Fix lockdep warning for write
@@ -34,9 +34,10 @@ Cc: stable <stable@vger.kernel.org>
 Reviewed-by: Joel Fernandes (Google) <joel@joelfernandes.org>
 Link: https://lore.kernel.org/r/20200730192632.3088194-1-surenb@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/staging/android/ashmem.c b/drivers/staging/android/ashmem.c
-index c05a214191da..10b4be1f3e78 100644
+index c6695354b123..19b0cc5ea33f 100644
 --- a/drivers/staging/android/ashmem.c
 +++ b/drivers/staging/android/ashmem.c
 @@ -95,6 +95,15 @@ static DEFINE_MUTEX(ashmem_mutex);

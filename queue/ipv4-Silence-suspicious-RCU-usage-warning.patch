@@ -1,4 +1,4 @@
-From 83f3522860f702748143e022f1a546547314c715 Mon Sep 17 00:00:00 2001
+From cc119d9eddaccc01b1bd091bafabce490757c797 Mon Sep 17 00:00:00 2001
 From: Ido Schimmel <idosch@mellanox.com>
 Date: Wed, 29 Jul 2020 11:37:13 +0300
 Subject: [PATCH] ipv4: Silence suspicious RCU usage warning
@@ -60,12 +60,13 @@ Fixes: 0ddcf43d5d4a ("ipv4: FIB Local/MAIN table collapse")
 Signed-off-by: Ido Schimmel <idosch@mellanox.com>
 Reviewed-by: Jiri Pirko <jiri@mellanox.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/fib_trie.c b/net/ipv4/fib_trie.c
-index 248f1c1959a6..3c65f71d0e82 100644
+index 77da7df84494..4c6f04b6afba 100644
 --- a/net/ipv4/fib_trie.c
 +++ b/net/ipv4/fib_trie.c
-@@ -1864,7 +1864,7 @@ struct fib_table *fib_trie_unmerge(struct fib_table *oldtb)
+@@ -1738,7 +1738,7 @@ struct fib_table *fib_trie_unmerge(struct fib_table *oldtb)
  	while ((l = leaf_walk_rcu(&tp, key)) != NULL) {
  		struct key_vector *local_l = NULL, *local_tp;
  

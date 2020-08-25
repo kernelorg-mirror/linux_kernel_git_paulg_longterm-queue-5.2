@@ -1,4 +1,4 @@
-From beb4ee6770a89646659e6a2178538d2b13e2654e Mon Sep 17 00:00:00 2001
+From c3682e1ccb35ade61400554486cb19973231f03e Mon Sep 17 00:00:00 2001
 From: Eric Biggers <ebiggers@google.com>
 Date: Wed, 8 Jul 2020 13:15:20 -0700
 Subject: [PATCH] Smack: fix use-after-free in smk_write_relabel_self()
@@ -36,12 +36,13 @@ Fixes: 38416e53936e ("Smack: limited capability for changing process label")
 Cc: <stable@vger.kernel.org> # v4.4+
 Signed-off-by: Eric Biggers <ebiggers@google.com>
 Signed-off-by: Casey Schaufler <casey@schaufler-ca.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/security/smack/smackfs.c b/security/smack/smackfs.c
-index c21b656b3263..840a192e9337 100644
+index 20de7f1f1f41..5ff9e65cf253 100644
 --- a/security/smack/smackfs.c
 +++ b/security/smack/smackfs.c
-@@ -2720,7 +2720,6 @@ static int smk_open_relabel_self(struct inode *inode, struct file *file)
+@@ -2719,7 +2719,6 @@ static int smk_open_relabel_self(struct inode *inode, struct file *file)
  static ssize_t smk_write_relabel_self(struct file *file, const char __user *buf,
  				size_t count, loff_t *ppos)
  {
@@ -49,7 +50,7 @@ index c21b656b3263..840a192e9337 100644
  	char *data;
  	int rc;
  	LIST_HEAD(list_tmp);
-@@ -2745,11 +2744,21 @@ static ssize_t smk_write_relabel_self(struct file *file, const char __user *buf,
+@@ -2744,11 +2743,21 @@ static ssize_t smk_write_relabel_self(struct file *file, const char __user *buf,
  	kfree(data);
  
  	if (!rc || (rc == -EINVAL && list_empty(&list_tmp))) {

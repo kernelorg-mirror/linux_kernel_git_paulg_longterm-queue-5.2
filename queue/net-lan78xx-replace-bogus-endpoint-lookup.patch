@@ -1,4 +1,4 @@
-From ea060b352654a8de1e070140d25fe1b7e4d50310 Mon Sep 17 00:00:00 2001
+From 94e30be27df0fd08b72b0efe8f78968e2ecf9770 Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Tue, 28 Jul 2020 14:10:31 +0200
 Subject: [PATCH] net: lan78xx: replace bogus endpoint lookup
@@ -20,9 +20,10 @@ descriptor assumption for now.
 
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/usb/lan78xx.c b/drivers/net/usb/lan78xx.c
-index ee062b27cfa7..442507f25aad 100644
+index 099ae3b1a601..c78cd0f5b922 100644
 --- a/drivers/net/usb/lan78xx.c
 +++ b/drivers/net/usb/lan78xx.c
 @@ -377,10 +377,6 @@ struct lan78xx_net {
@@ -36,7 +37,7 @@ index ee062b27cfa7..442507f25aad 100644
  	int			msg_enable;
  
  	struct urb		*urb_intr;
-@@ -2860,78 +2856,12 @@ lan78xx_start_xmit(struct sk_buff *skb, struct net_device *net)
+@@ -2872,78 +2868,12 @@ lan78xx_start_xmit(struct sk_buff *skb, struct net_device *net)
  	return NETDEV_TX_OK;
  }
  
@@ -115,7 +116,7 @@ index ee062b27cfa7..442507f25aad 100644
  	dev->data[0] = (unsigned long)kzalloc(sizeof(*pdata), GFP_KERNEL);
  
  	pdata = (struct lan78xx_priv *)(dev->data[0]);
-@@ -3700,6 +3630,7 @@ static void lan78xx_stat_monitor(struct timer_list *t)
+@@ -3715,6 +3645,7 @@ static void lan78xx_stat_monitor(struct timer_list *t)
  static int lan78xx_probe(struct usb_interface *intf,
  			 const struct usb_device_id *id)
  {
@@ -123,7 +124,7 @@ index ee062b27cfa7..442507f25aad 100644
  	struct lan78xx_net *dev;
  	struct net_device *netdev;
  	struct usb_device *udev;
-@@ -3748,6 +3679,34 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3763,6 +3694,34 @@ static int lan78xx_probe(struct usb_interface *intf,
  
  	mutex_init(&dev->stats.access_lock);
  
@@ -158,7 +159,7 @@ index ee062b27cfa7..442507f25aad 100644
  	ret = lan78xx_bind(dev, intf);
  	if (ret < 0)
  		goto out2;
-@@ -3759,23 +3718,7 @@ static int lan78xx_probe(struct usb_interface *intf,
+@@ -3774,23 +3733,7 @@ static int lan78xx_probe(struct usb_interface *intf,
  	netdev->max_mtu = MAX_SINGLE_PACKET_SIZE;
  	netif_set_gso_max_size(netdev, MAX_SINGLE_PACKET_SIZE - MAX_HEADER);
  

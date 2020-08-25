@@ -1,4 +1,4 @@
-From f7e6b19bc76471ba03725fe58e0c218a3d6266c3 Mon Sep 17 00:00:00 2001
+From 0f221da335b177a11878aa5f66472b611e96a852 Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Thu, 16 Jul 2020 13:53:46 +0200
 Subject: [PATCH] mtd: properly check all write ioctls for permissions
@@ -17,12 +17,13 @@ Cc: stable <stable@kernel.org>
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 [rw: Fixed locking issue]
 Signed-off-by: Richard Weinberger <richard@nod.at>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/mtdchar.c b/drivers/mtd/mtdchar.c
-index c5935b2f9cd1..b40f46a43fc6 100644
+index 975aed94f06c..48832f9b215c 100644
 --- a/drivers/mtd/mtdchar.c
 +++ b/drivers/mtd/mtdchar.c
-@@ -355,9 +355,6 @@ static int mtdchar_writeoob(struct file *file, struct mtd_info *mtd,
+@@ -354,9 +354,6 @@ static int mtdchar_writeoob(struct file *file, struct mtd_info *mtd,
  	uint32_t retlen;
  	int ret = 0;
  
@@ -32,7 +33,7 @@ index c5935b2f9cd1..b40f46a43fc6 100644
  	if (length > 4096)
  		return -EINVAL;
  
-@@ -643,6 +640,48 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
+@@ -641,6 +638,48 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
  
  	pr_debug("MTD_ioctl\n");
  
@@ -81,7 +82,7 @@ index c5935b2f9cd1..b40f46a43fc6 100644
  	switch (cmd) {
  	case MEMGETREGIONCOUNT:
  		if (copy_to_user(argp, &(mtd->numeraseregions), sizeof(int)))
-@@ -690,9 +729,6 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
+@@ -688,9 +727,6 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
  	{
  		struct erase_info *erase;
  
@@ -91,7 +92,7 @@ index c5935b2f9cd1..b40f46a43fc6 100644
  		erase=kzalloc(sizeof(struct erase_info),GFP_KERNEL);
  		if (!erase)
  			ret = -ENOMEM;
-@@ -985,9 +1021,6 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
+@@ -983,9 +1019,6 @@ static int mtdchar_ioctl(struct file *file, u_int cmd, u_long arg)
  		ret = 0;
  		break;
  	}
@@ -101,7 +102,7 @@ index c5935b2f9cd1..b40f46a43fc6 100644
  	}
  
  	return ret;
-@@ -1031,6 +1064,11 @@ static long mtdchar_compat_ioctl(struct file *file, unsigned int cmd,
+@@ -1029,6 +1062,11 @@ static long mtdchar_compat_ioctl(struct file *file, unsigned int cmd,
  		struct mtd_oob_buf32 buf;
  		struct mtd_oob_buf32 __user *buf_user = argp;
  

@@ -1,4 +1,4 @@
-From 9aba6c5b49254d5bee927d81593ed4429e91d4ae Mon Sep 17 00:00:00 2001
+From a3dcdac2d1a68e854e7bad532c1d14dad69e19e4 Mon Sep 17 00:00:00 2001
 From: Peilin Ye <yepeilin.cs@gmail.com>
 Date: Fri, 31 Jul 2020 00:48:38 -0400
 Subject: [PATCH] openvswitch: Prevent kernel-infoleak in ovs_ct_put_key()
@@ -14,9 +14,10 @@ Fixes: 9dd7f8907c37 ("openvswitch: Add original direction conntrack tuple to sw_
 Suggested-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Peilin Ye <yepeilin.cs@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/openvswitch/conntrack.c b/net/openvswitch/conntrack.c
-index 4340f25fe390..98d393e70de3 100644
+index 1d418d1eef5d..8d66222a65df 100644
 --- a/net/openvswitch/conntrack.c
 +++ b/net/openvswitch/conntrack.c
 @@ -276,10 +276,6 @@ void ovs_ct_fill_key(const struct sk_buff *skb, struct sw_flow_key *key)

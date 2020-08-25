@@ -1,4 +1,4 @@
-From bab9693a9a8c6dd19f670408ec1e78e12a320682 Mon Sep 17 00:00:00 2001
+From 565b754075a05fb6a2a39b1860fa358b7ce9ef26 Mon Sep 17 00:00:00 2001
 From: Xin Long <lucien.xin@gmail.com>
 Date: Tue, 4 Aug 2020 15:02:30 +0800
 Subject: [PATCH] net: thunderx: use spin_lock_bh in nicvf_set_rx_mode_task()
@@ -35,12 +35,13 @@ Tested-by: Dean Nelson <dnelson@redhat.com>
 Fixes: 469998c861fa ("net: thunderx: prevent concurrent data re-writing by nicvf_set_rx_mode")
 Signed-off-by: Xin Long <lucien.xin@gmail.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cavium/thunder/nicvf_main.c b/drivers/net/ethernet/cavium/thunder/nicvf_main.c
-index 1c6163934e20..d22c9d350355 100644
+index 40a44dcb3d9b..f414f5651dbd 100644
 --- a/drivers/net/ethernet/cavium/thunder/nicvf_main.c
 +++ b/drivers/net/ethernet/cavium/thunder/nicvf_main.c
-@@ -2039,11 +2039,11 @@ static void nicvf_set_rx_mode_task(struct work_struct *work_arg)
+@@ -2047,11 +2047,11 @@ static void nicvf_set_rx_mode_task(struct work_struct *work_arg)
  	/* Save message data locally to prevent them from
  	 * being overwritten by next ndo_set_rx_mode call().
  	 */

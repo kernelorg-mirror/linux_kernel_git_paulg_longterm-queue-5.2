@@ -1,4 +1,4 @@
-From 4b836a1426cb0f1ef2a6e211d7e553221594f8fc Mon Sep 17 00:00:00 2001
+From 7f892af47720ebe3345a2b34accf48b3df36042f Mon Sep 17 00:00:00 2001
 From: Jann Horn <jannh@google.com>
 Date: Mon, 27 Jul 2020 14:04:24 +0200
 Subject: [PATCH] binder: Prevent context manager from incrementing ref 0
@@ -49,12 +49,13 @@ Signed-off-by: Jann Horn <jannh@google.com>
 Reviewed-by: Martijn Coenen <maco@android.com>
 Link: https://lore.kernel.org/r/20200727120424.1627555-1-jannh@google.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index f50c5f182bb5..5b310eea9e52 100644
+index ae649044112b..4fe23f28514e 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -2982,6 +2982,12 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -3002,6 +3002,12 @@ static void binder_transaction(struct binder_proc *proc,
  			goto err_dead_binder;
  		}
  		e->to_node = target_node->debug_id;
@@ -67,7 +68,7 @@ index f50c5f182bb5..5b310eea9e52 100644
  		if (security_binder_transaction(proc->tsk,
  						target_proc->tsk) < 0) {
  			return_error = BR_FAILED_REPLY;
-@@ -3635,10 +3641,17 @@ static int binder_thread_write(struct binder_proc *proc,
+@@ -3655,10 +3661,17 @@ static int binder_thread_write(struct binder_proc *proc,
  				struct binder_node *ctx_mgr_node;
  				mutex_lock(&context->context_mgr_node_lock);
  				ctx_mgr_node = context->binder_context_mgr_node;

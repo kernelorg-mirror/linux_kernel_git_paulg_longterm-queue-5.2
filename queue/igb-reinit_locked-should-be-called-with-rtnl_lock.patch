@@ -1,4 +1,4 @@
-From 024a8168b749db7a4aa40a5fbdfa04bf7e77c1c0 Mon Sep 17 00:00:00 2001
+From d90c162430159bf49140202236c49980add34447 Mon Sep 17 00:00:00 2001
 From: Francesco Ruggeri <fruggeri@arista.com>
 Date: Thu, 2 Jul 2020 15:39:06 -0700
 Subject: [PATCH] igb: reinit_locked() should be called with rtnl_lock
@@ -57,12 +57,13 @@ reset subtask").
 Signed-off-by: Francesco Ruggeri <fruggeri@arista.com>
 Tested-by: Aaron Brown <aaron.f.brown@intel.com>
 Signed-off-by: Tony Nguyen <anthony.l.nguyen@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/intel/igb/igb_main.c b/drivers/net/ethernet/intel/igb/igb_main.c
-index 8bb3db2cbd41..6e5861bfb0fa 100644
+index a7e52e33c90a..879ade3adefc 100644
 --- a/drivers/net/ethernet/intel/igb/igb_main.c
 +++ b/drivers/net/ethernet/intel/igb/igb_main.c
-@@ -6224,9 +6224,18 @@ static void igb_reset_task(struct work_struct *work)
+@@ -6205,9 +6205,18 @@ static void igb_reset_task(struct work_struct *work)
  	struct igb_adapter *adapter;
  	adapter = container_of(work, struct igb_adapter, reset_task);
  

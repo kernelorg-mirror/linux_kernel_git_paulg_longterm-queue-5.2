@@ -1,4 +1,4 @@
-From 65550098c1c4db528400c73acf3e46bfa78d9264 Mon Sep 17 00:00:00 2001
+From c637247d13471fb16712c350c1cc69101eca4ea2 Mon Sep 17 00:00:00 2001
 From: David Howells <dhowells@redhat.com>
 Date: Wed, 29 Jul 2020 00:03:56 +0100
 Subject: [PATCH] rxrpc: Fix race between recvmsg and sendmsg on immediate call
@@ -67,9 +67,10 @@ Reported-by: syzbot+b54969381df354936d96@syzkaller.appspotmail.com
 Signed-off-by: David Howells <dhowells@redhat.com>
 Reviewed-by: Marc Dionne <marc.dionne@auristor.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/rxrpc/call_object.c b/net/rxrpc/call_object.c
-index f07970207b54..38a46167523f 100644
+index e7569bb5ffb7..d7f5db7b74fb 100644
 --- a/net/rxrpc/call_object.c
 +++ b/net/rxrpc/call_object.c
 @@ -288,7 +288,7 @@ struct rxrpc_call *rxrpc_new_client_call(struct rxrpc_sock *rx,
@@ -119,7 +120,7 @@ index f07970207b54..38a46167523f 100644
  
  /*
 diff --git a/net/rxrpc/conn_object.c b/net/rxrpc/conn_object.c
-index 19e141eeed17..8cbe0bf20ed5 100644
+index 5ff9d5e12bfe..d76868acfa1a 100644
 --- a/net/rxrpc/conn_object.c
 +++ b/net/rxrpc/conn_object.c
 @@ -212,9 +212,11 @@ void rxrpc_disconnect_call(struct rxrpc_call *call)
@@ -138,10 +139,10 @@ index 19e141eeed17..8cbe0bf20ed5 100644
  	if (rxrpc_is_client_call(call))
  		return rxrpc_disconnect_client_call(call);
 diff --git a/net/rxrpc/recvmsg.c b/net/rxrpc/recvmsg.c
-index 490b1927215c..efecc5a8f67d 100644
+index 9d03e6bcf0a3..ba5d9c2885b0 100644
 --- a/net/rxrpc/recvmsg.c
 +++ b/net/rxrpc/recvmsg.c
-@@ -620,7 +620,7 @@ int rxrpc_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
+@@ -526,7 +526,7 @@ int rxrpc_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
  			goto error_unlock_call;
  	}
  
@@ -151,10 +152,10 @@ index 490b1927215c..efecc5a8f67d 100644
  		size_t len = sizeof(call->peer->srx);
  
 diff --git a/net/rxrpc/sendmsg.c b/net/rxrpc/sendmsg.c
-index 03a30d014bb6..f3f6da6e4ad2 100644
+index dd872863513d..732c7ae56afd 100644
 --- a/net/rxrpc/sendmsg.c
 +++ b/net/rxrpc/sendmsg.c
-@@ -681,6 +681,9 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
+@@ -682,6 +682,9 @@ int rxrpc_do_sendmsg(struct rxrpc_sock *rx, struct msghdr *msg, size_t len)
  		if (IS_ERR(call))
  			return PTR_ERR(call);
  		/* ... and we have the call lock. */

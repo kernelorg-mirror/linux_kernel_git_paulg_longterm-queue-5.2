@@ -1,4 +1,4 @@
-From 7c9864bbccc23e1812ac82966555d68c13ea4006 Mon Sep 17 00:00:00 2001
+From d1576c95f516d748bce41927c5b33a143db1fa9b Mon Sep 17 00:00:00 2001
 From: Stephen Hemminger <stephen@networkplumber.org>
 Date: Tue, 4 Aug 2020 09:54:15 -0700
 Subject: [PATCH] hv_netvsc: do not use VF device if link is down
@@ -17,12 +17,13 @@ Fixes: 0c195567a8f6 ("netvsc: transparent VF management")
 Signed-off-by: Stephen Hemminger <stephen@networkplumber.org>
 Reviewed-by: Haiyang Zhang <haiyangz@microsoft.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/hyperv/netvsc_drv.c b/drivers/net/hyperv/netvsc_drv.c
-index d27b90b4e2bb..787f17e2a971 100644
+index 15447151ddc4..b61d895b6a63 100644
 --- a/drivers/net/hyperv/netvsc_drv.c
 +++ b/drivers/net/hyperv/netvsc_drv.c
-@@ -532,12 +532,13 @@ static int netvsc_xmit(struct sk_buff *skb, struct net_device *net, bool xdp_tx)
+@@ -531,12 +531,13 @@ static int netvsc_start_xmit(struct sk_buff *skb, struct net_device *net)
  	u32 hash;
  	struct hv_page_buffer pb[MAX_PAGE_BUFFER_COUNT];
  
