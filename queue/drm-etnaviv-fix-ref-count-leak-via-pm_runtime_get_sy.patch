@@ -1,4 +1,4 @@
-From c5d5a32ead1e3a61a07a1e59eb52a53e4a6b2a7f Mon Sep 17 00:00:00 2001
+From a9a620fc9fd84ff18502243ca3e3e7d0428cda97 Mon Sep 17 00:00:00 2001
 From: Navid Emamdoost <navid.emamdoost@gmail.com>
 Date: Mon, 15 Jun 2020 01:12:20 -0500
 Subject: [PATCH] drm/etnaviv: fix ref count leak via pm_runtime_get_sync
@@ -14,10 +14,10 @@ Signed-off-by: Navid Emamdoost <navid.emamdoost@gmail.com>
 Signed-off-by: Lucas Stach <l.stach@pengutronix.de>
 
 diff --git a/drivers/gpu/drm/etnaviv/etnaviv_gpu.c b/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
-index fb37787449bb..d5a4cd85a0f6 100644
+index 5418a1a87b2c..8cb6f310eabc 100644
 --- a/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
 +++ b/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
-@@ -722,7 +722,7 @@ int etnaviv_gpu_init(struct etnaviv_gpu *gpu)
+@@ -694,7 +694,7 @@ int etnaviv_gpu_init(struct etnaviv_gpu *gpu)
  	ret = pm_runtime_get_sync(gpu->dev);
  	if (ret < 0) {
  		dev_err(gpu->dev, "Failed to enable GPU power domain\n");
@@ -26,15 +26,15 @@ index fb37787449bb..d5a4cd85a0f6 100644
  	}
  
  	etnaviv_hw_identify(gpu);
-@@ -819,6 +819,7 @@ int etnaviv_gpu_init(struct etnaviv_gpu *gpu)
- 
+@@ -808,6 +808,7 @@ int etnaviv_gpu_init(struct etnaviv_gpu *gpu)
+ 	gpu->mmu = NULL;
  fail:
  	pm_runtime_mark_last_busy(gpu->dev);
 +pm_put:
  	pm_runtime_put_autosuspend(gpu->dev);
  
  	return ret;
-@@ -859,7 +860,7 @@ int etnaviv_gpu_debugfs(struct etnaviv_gpu *gpu, struct seq_file *m)
+@@ -848,7 +849,7 @@ int etnaviv_gpu_debugfs(struct etnaviv_gpu *gpu, struct seq_file *m)
  
  	ret = pm_runtime_get_sync(gpu->dev);
  	if (ret < 0)
@@ -43,7 +43,7 @@ index fb37787449bb..d5a4cd85a0f6 100644
  
  	dma_lo = gpu_read(gpu, VIVS_FE_DMA_LOW);
  	dma_hi = gpu_read(gpu, VIVS_FE_DMA_HIGH);
-@@ -1003,6 +1004,7 @@ int etnaviv_gpu_debugfs(struct etnaviv_gpu *gpu, struct seq_file *m)
+@@ -971,6 +972,7 @@ int etnaviv_gpu_debugfs(struct etnaviv_gpu *gpu, struct seq_file *m)
  	ret = 0;
  
  	pm_runtime_mark_last_busy(gpu->dev);
@@ -51,7 +51,7 @@ index fb37787449bb..d5a4cd85a0f6 100644
  	pm_runtime_put_autosuspend(gpu->dev);
  
  	return ret;
-@@ -1016,7 +1018,7 @@ void etnaviv_gpu_recover_hang(struct etnaviv_gpu *gpu)
+@@ -984,7 +986,7 @@ void etnaviv_gpu_recover_hang(struct etnaviv_gpu *gpu)
  	dev_err(gpu->dev, "recover hung GPU!\n");
  
  	if (pm_runtime_get_sync(gpu->dev) < 0)
@@ -60,7 +60,7 @@ index fb37787449bb..d5a4cd85a0f6 100644
  
  	mutex_lock(&gpu->lock);
  
-@@ -1035,6 +1037,7 @@ void etnaviv_gpu_recover_hang(struct etnaviv_gpu *gpu)
+@@ -1002,6 +1004,7 @@ void etnaviv_gpu_recover_hang(struct etnaviv_gpu *gpu)
  
  	mutex_unlock(&gpu->lock);
  	pm_runtime_mark_last_busy(gpu->dev);
@@ -68,7 +68,7 @@ index fb37787449bb..d5a4cd85a0f6 100644
  	pm_runtime_put_autosuspend(gpu->dev);
  }
  
-@@ -1308,8 +1311,10 @@ struct dma_fence *etnaviv_gpu_submit(struct etnaviv_gem_submit *submit)
+@@ -1274,8 +1277,10 @@ struct dma_fence *etnaviv_gpu_submit(struct etnaviv_gem_submit *submit)
  
  	if (!submit->runtime_resumed) {
  		ret = pm_runtime_get_sync(gpu->dev);
@@ -80,7 +80,7 @@ index fb37787449bb..d5a4cd85a0f6 100644
  		submit->runtime_resumed = true;
  	}
  
-@@ -1326,6 +1331,7 @@ struct dma_fence *etnaviv_gpu_submit(struct etnaviv_gem_submit *submit)
+@@ -1292,6 +1297,7 @@ struct dma_fence *etnaviv_gpu_submit(struct etnaviv_gem_submit *submit)
  	ret = event_alloc(gpu, nr_events, event);
  	if (ret) {
  		DRM_ERROR("no free events\n");
