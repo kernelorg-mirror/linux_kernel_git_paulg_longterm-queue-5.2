@@ -1,4 +1,4 @@
-From 47e33c05f9f07cac3de833e531bcac9ae052c7ca Mon Sep 17 00:00:00 2001
+From 7aaebc4821ef05de68e19f15f0c438623b72d0ad Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Mon, 15 Jun 2020 15:42:46 -0700
 Subject: [PATCH] seccomp: Fix ioctl number for SECCOMP_IOCTL_NOTIF_ID_VALID
@@ -15,10 +15,10 @@ Fixes: 6a21cc50f0c7 ("seccomp: add a return code to trap to userspace")
 Signed-off-by: Kees Cook <keescook@chromium.org>
 
 diff --git a/include/uapi/linux/seccomp.h b/include/uapi/linux/seccomp.h
-index c1735455bc53..965290f7dcc2 100644
+index 90734aa5aa36..b5f901af79f0 100644
 --- a/include/uapi/linux/seccomp.h
 +++ b/include/uapi/linux/seccomp.h
-@@ -123,5 +123,6 @@ struct seccomp_notif_resp {
+@@ -93,5 +93,6 @@ struct seccomp_notif_resp {
  #define SECCOMP_IOCTL_NOTIF_RECV	SECCOMP_IOWR(0, struct seccomp_notif)
  #define SECCOMP_IOCTL_NOTIF_SEND	SECCOMP_IOWR(1,	\
  						struct seccomp_notif_resp)
@@ -27,12 +27,12 @@ index c1735455bc53..965290f7dcc2 100644
 +
  #endif /* _UAPI_LINUX_SECCOMP_H */
 diff --git a/kernel/seccomp.c b/kernel/seccomp.c
-index 5f0e3f3a7a5d..0ed57e8c49d0 100644
+index 733f7524a2c3..e914d72b3290 100644
 --- a/kernel/seccomp.c
 +++ b/kernel/seccomp.c
-@@ -44,6 +44,14 @@
+@@ -42,6 +42,14 @@
+ #include <linux/uaccess.h>
  #include <linux/anon_inodes.h>
- #include <linux/lockdep.h>
  
 +/*
 + * When SECCOMP_IOCTL_NOTIF_ID_VALID was first introduced, it had the
@@ -45,7 +45,7 @@ index 5f0e3f3a7a5d..0ed57e8c49d0 100644
  enum notify_state {
  	SECCOMP_NOTIFY_INIT,
  	SECCOMP_NOTIFY_SENT,
-@@ -1236,6 +1244,7 @@ static long seccomp_notify_ioctl(struct file *file, unsigned int cmd,
+@@ -1161,6 +1169,7 @@ static long seccomp_notify_ioctl(struct file *file, unsigned int cmd,
  		return seccomp_notify_recv(filter, buf);
  	case SECCOMP_IOCTL_NOTIF_SEND:
  		return seccomp_notify_send(filter, buf);
@@ -54,10 +54,10 @@ index 5f0e3f3a7a5d..0ed57e8c49d0 100644
  		return seccomp_notify_id_valid(filter, buf);
  	default:
 diff --git a/tools/testing/selftests/seccomp/seccomp_bpf.c b/tools/testing/selftests/seccomp/seccomp_bpf.c
-index 43884b6625fc..61f9ac200001 100644
+index b60ef2e2267a..40629f92ea05 100644
 --- a/tools/testing/selftests/seccomp/seccomp_bpf.c
 +++ b/tools/testing/selftests/seccomp/seccomp_bpf.c
-@@ -186,7 +186,7 @@ struct seccomp_metadata {
+@@ -177,7 +177,7 @@ struct seccomp_metadata {
  #define SECCOMP_IOCTL_NOTIF_RECV	SECCOMP_IOWR(0, struct seccomp_notif)
  #define SECCOMP_IOCTL_NOTIF_SEND	SECCOMP_IOWR(1,	\
  						struct seccomp_notif_resp)
