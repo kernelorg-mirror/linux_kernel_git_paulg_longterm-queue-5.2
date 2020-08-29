@@ -1,4 +1,4 @@
-From f678ce8cc3cb2ad29df75d8824c74f36398ba871 Mon Sep 17 00:00:00 2001
+From db2f459dc56906da4cdae0a3b89bd2f98456a746 Mon Sep 17 00:00:00 2001
 From: Jim Cromie <jim.cromie@gmail.com>
 Date: Sun, 19 Jul 2020 17:10:47 -0600
 Subject: [PATCH] dyndbg: fix a BUG_ON in ddebug_describe_flags
@@ -20,7 +20,7 @@ Link: https://lore.kernel.org/r/20200719231058.1586423-8-jim.cromie@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/lib/dynamic_debug.c b/lib/dynamic_debug.c
-index 9b2445507988..0cb5679f6c54 100644
+index 8a16c2d498e9..af9aba06c59f 100644
 --- a/lib/dynamic_debug.c
 +++ b/lib/dynamic_debug.c
 @@ -87,22 +87,22 @@ static struct { unsigned flag:8; char opt_char; } opt_array[] = {
@@ -52,8 +52,8 @@ index 9b2445507988..0cb5679f6c54 100644
 +	return fb->buf;
  }
  
- #define vnpr_info(lvl, fmt, ...)				\
-@@ -147,7 +147,7 @@ static int ddebug_change(const struct ddebug_query *query,
+ #define vpr_info(fmt, ...)					\
+@@ -144,7 +144,7 @@ static int ddebug_change(const struct ddebug_query *query,
  	struct ddebug_table *dt;
  	unsigned int newflags;
  	unsigned int nfound = 0;
@@ -62,8 +62,8 @@ index 9b2445507988..0cb5679f6c54 100644
  
  	/* search for matching ddebugs */
  	mutex_lock(&ddebug_lock);
-@@ -204,8 +204,7 @@ static int ddebug_change(const struct ddebug_query *query,
- 			v2pr_info("changed %s:%d [%s]%s =%s\n",
+@@ -201,8 +201,7 @@ static int ddebug_change(const struct ddebug_query *query,
+ 			vpr_info("changed %s:%d [%s]%s =%s\n",
  				 trim_prefix(dp->filename), dp->lineno,
  				 dt->mod_name, dp->function,
 -				 ddebug_describe_flags(dp, flagbuf,
@@ -72,16 +72,16 @@ index 9b2445507988..0cb5679f6c54 100644
  		}
  	}
  	mutex_unlock(&ddebug_lock);
-@@ -814,7 +813,7 @@ static int ddebug_proc_show(struct seq_file *m, void *p)
+@@ -816,7 +815,7 @@ static int ddebug_proc_show(struct seq_file *m, void *p)
  {
  	struct ddebug_iter *iter = m->private;
  	struct _ddebug *dp = p;
 -	char flagsbuf[10];
 +	struct flagsbuf flags;
  
- 	if (p == SEQ_START_TOKEN) {
- 		seq_puts(m,
-@@ -825,7 +824,7 @@ static int ddebug_proc_show(struct seq_file *m, void *p)
+ 	vpr_info("called m=%p p=%p\n", m, p);
+ 
+@@ -829,7 +828,7 @@ static int ddebug_proc_show(struct seq_file *m, void *p)
  	seq_printf(m, "%s:%u [%s]%s =%s \"",
  		   trim_prefix(dp->filename), dp->lineno,
  		   iter->table->mod_name, dp->function,
