@@ -1,4 +1,4 @@
-From b2a8864728683443f34a9fd33a2b78b860934cc1 Mon Sep 17 00:00:00 2001
+From 31de777fbcbbb6400fa3bc9df31d2f12f66ec428 Mon Sep 17 00:00:00 2001
 From: Brian Foster <bfoster@redhat.com>
 Date: Wed, 15 Jul 2020 18:44:50 -0700
 Subject: [PATCH] xfs: fix inode allocation block res calculation precedence
@@ -23,16 +23,16 @@ Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/fs/xfs/libxfs/xfs_trans_space.h b/fs/xfs/libxfs/xfs_trans_space.h
-index 88221c7a04cc..c6df01a2a158 100644
+index a62fb950bef1..0c02d76eeb4d 100644
 --- a/fs/xfs/libxfs/xfs_trans_space.h
 +++ b/fs/xfs/libxfs/xfs_trans_space.h
 @@ -57,7 +57,7 @@
  	XFS_DAREMOVE_SPACE_RES(mp, XFS_DATA_FORK)
  #define	XFS_IALLOC_SPACE_RES(mp)	\
- 	(M_IGEO(mp)->ialloc_blks + \
+ 	((mp)->m_ialloc_blks + \
 -	 (xfs_sb_version_hasfinobt(&mp->m_sb) ? 2 : 1 * \
 +	 ((xfs_sb_version_hasfinobt(&mp->m_sb) ? 2 : 1) * \
- 	  (M_IGEO(mp)->inobt_maxlevels - 1)))
+ 	  ((mp)->m_in_maxlevels - 1)))
  
  /*
 -- 
