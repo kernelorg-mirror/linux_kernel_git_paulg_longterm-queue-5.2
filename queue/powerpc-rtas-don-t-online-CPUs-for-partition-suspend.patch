@@ -1,4 +1,4 @@
-From ec2fc2a9e9bbad9023aab65bc472ce7a3ca8608f Mon Sep 17 00:00:00 2001
+From 50037a69c5f20fcc3f9f880dbad374232c1a3345 Mon Sep 17 00:00:00 2001
 From: Nathan Lynch <nathanl@linux.ibm.com>
 Date: Fri, 12 Jun 2020 00:12:22 -0500
 Subject: [PATCH] powerpc/rtas: don't online CPUs for partition suspend
@@ -47,12 +47,13 @@ Fixes: 120496ac2d2d ("powerpc: Bring all threads online prior to migration/hiber
 Signed-off-by: Nathan Lynch <nathanl@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200612051238.1007764-3-nathanl@linux.ibm.com
+[PG: drop EXPORT_SYMBOL of removed fcns that existed in v5.2.x baseline.]
 
 diff --git a/arch/powerpc/include/asm/rtas.h b/arch/powerpc/include/asm/rtas.h
-index 014968f25f7e..0107d724e9da 100644
+index 3c1887351c71..bd227e0eab07 100644
 --- a/arch/powerpc/include/asm/rtas.h
 +++ b/arch/powerpc/include/asm/rtas.h
-@@ -253,8 +253,6 @@ extern int rtas_set_indicator_fast(int indicator, int index, int new_value);
+@@ -368,8 +368,6 @@ extern int rtas_set_indicator_fast(int indicator, int index, int new_value);
  extern void rtas_progress(char *s, unsigned short hex);
  extern int rtas_suspend_cpu(struct rtas_suspend_me_data *data);
  extern int rtas_suspend_last_cpu(struct rtas_suspend_me_data *data);
@@ -62,10 +63,10 @@ index 014968f25f7e..0107d724e9da 100644
  
  struct rtc_time;
 diff --git a/arch/powerpc/kernel/rtas.c b/arch/powerpc/kernel/rtas.c
-index a09eba03f180..806d554ce357 100644
+index 65cd96c3b1d6..5e468938a661 100644
 --- a/arch/powerpc/kernel/rtas.c
 +++ b/arch/powerpc/kernel/rtas.c
-@@ -843,96 +843,6 @@ static void rtas_percpu_suspend_me(void *info)
+@@ -841,97 +841,6 @@ static void rtas_percpu_suspend_me(void *info)
  	__rtas_suspend_cpu((struct rtas_suspend_me_data *)info, 1);
  }
  
@@ -126,7 +127,6 @@ index a09eba03f180..806d554ce357 100644
 -				cpumask_clear_cpu(cpu, cpus);
 -			}
 -		}
--		cond_resched();
 -	}
 -
 -	return ret;
@@ -153,16 +153,18 @@ index a09eba03f180..806d554ce357 100644
 -
 -	return ret;
 -}
+-EXPORT_SYMBOL(rtas_online_cpus_mask);
 -
 -int rtas_offline_cpus_mask(cpumask_var_t cpus)
 -{
 -	return rtas_cpu_state_change_mask(DOWN, cpus);
 -}
+-EXPORT_SYMBOL(rtas_offline_cpus_mask);
 -
  int rtas_ibm_suspend_me(u64 handle)
  {
  	long state;
-@@ -940,8 +850,6 @@ int rtas_ibm_suspend_me(u64 handle)
+@@ -939,8 +848,6 @@ int rtas_ibm_suspend_me(u64 handle)
  	unsigned long retbuf[PLPAR_HCALL_BUFSIZE];
  	struct rtas_suspend_me_data data;
  	DECLARE_COMPLETION_ONSTACK(done);
@@ -171,7 +173,7 @@ index a09eba03f180..806d554ce357 100644
  
  	if (!rtas_service_present("ibm,suspend-me"))
  		return -ENOSYS;
-@@ -962,9 +870,6 @@ int rtas_ibm_suspend_me(u64 handle)
+@@ -961,9 +868,6 @@ int rtas_ibm_suspend_me(u64 handle)
  		return -EIO;
  	}
  
@@ -181,7 +183,7 @@ index a09eba03f180..806d554ce357 100644
  	atomic_set(&data.working, 0);
  	atomic_set(&data.done, 0);
  	atomic_set(&data.error, 0);
-@@ -973,24 +878,8 @@ int rtas_ibm_suspend_me(u64 handle)
+@@ -972,24 +876,8 @@ int rtas_ibm_suspend_me(u64 handle)
  
  	lock_device_hotplug();
  
@@ -206,7 +208,7 @@ index a09eba03f180..806d554ce357 100644
  	/* Call function on all CPUs.  One of us will make the
  	 * rtas call
  	 */
-@@ -1001,18 +890,11 @@ int rtas_ibm_suspend_me(u64 handle)
+@@ -1001,18 +889,11 @@ int rtas_ibm_suspend_me(u64 handle)
  	if (atomic_read(&data.error) != 0)
  		printk(KERN_ERR "Error doing global join\n");
  
@@ -226,7 +228,7 @@ index a09eba03f180..806d554ce357 100644
 +
  	return atomic_read(&data.error);
  }
- 
+ #else /* CONFIG_PPC_PSERIES */
 diff --git a/arch/powerpc/platforms/pseries/suspend.c b/arch/powerpc/platforms/pseries/suspend.c
 index 0a24a5a185f0..f789693f61f4 100644
 --- a/arch/powerpc/platforms/pseries/suspend.c
