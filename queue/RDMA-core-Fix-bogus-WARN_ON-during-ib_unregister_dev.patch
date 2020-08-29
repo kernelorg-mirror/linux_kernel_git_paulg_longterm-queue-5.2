@@ -1,4 +1,4 @@
-From 0cb42c0265837fafa2b4f302c8a7fed2631d7869 Mon Sep 17 00:00:00 2001
+From 22f542be85753bbf76ae1cad1fb83266c92c5a49 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@nvidia.com>
 Date: Fri, 26 Jun 2020 14:49:10 -0300
 Subject: [PATCH] RDMA/core: Fix bogus WARN_ON during
@@ -26,10 +26,10 @@ Reviewed-by: Leon Romanovsky <leonro@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
 
 diff --git a/drivers/infiniband/core/device.c b/drivers/infiniband/core/device.c
-index 1335ed1f1e4a..40cf07129f66 100644
+index 7823c6738ab6..80a1e20a95ae 100644
 --- a/drivers/infiniband/core/device.c
 +++ b/drivers/infiniband/core/device.c
-@@ -1339,6 +1339,10 @@ static int enable_device_and_get(struct ib_device *device)
+@@ -1315,6 +1315,10 @@ static int enable_device_and_get(struct ib_device *device)
  	return ret;
  }
  
@@ -39,8 +39,8 @@ index 1335ed1f1e4a..40cf07129f66 100644
 +
  /**
   * ib_register_device - Register an IB device with IB core
-  * @device: Device to register
-@@ -1409,11 +1413,11 @@ int ib_register_device(struct ib_device *device, const char *name)
+  * @device:Device to register
+@@ -1380,11 +1384,11 @@ int ib_register_device(struct ib_device *device, const char *name)
  		 * possibility for a parallel unregistration along with this
  		 * error flow. Since we have a refcount here we know any
  		 * parallel flow is stopped in disable_device and will see the
@@ -54,7 +54,7 @@ index 1335ed1f1e4a..40cf07129f66 100644
  		ib_device_put(device);
  		__ib_unregister_device(device);
  		device->ops.dealloc_driver = dealloc_fn;
-@@ -1462,7 +1466,8 @@ static void __ib_unregister_device(struct ib_device *ib_dev)
+@@ -1432,7 +1436,8 @@ static void __ib_unregister_device(struct ib_device *ib_dev)
  	 * Drivers using the new flow may not call ib_dealloc_device except
  	 * in error unwind prior to registration success.
  	 */
