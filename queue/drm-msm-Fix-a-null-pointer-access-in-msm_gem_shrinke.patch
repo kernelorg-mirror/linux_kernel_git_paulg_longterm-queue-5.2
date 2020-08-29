@@ -1,4 +1,4 @@
-From 3cbdc8d8b7f39a7af3ea7b8dfa75caaebfda4e56 Mon Sep 17 00:00:00 2001
+From e4445a2b37176bea76ff6d3d5d163b267558e6c8 Mon Sep 17 00:00:00 2001
 From: Akhil P Oommen <akhilpo@codeaurora.org>
 Date: Fri, 10 Jul 2020 02:01:55 +0530
 Subject: [PATCH] drm/msm: Fix a null pointer access in
@@ -61,13 +61,13 @@ Signed-off-by: Akhil P Oommen <akhilpo@codeaurora.org>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
 
 diff --git a/drivers/gpu/drm/msm/msm_gem.c b/drivers/gpu/drm/msm/msm_gem.c
-index 38b0c0e1f83e..b2f49152b4d4 100644
+index 49a019939ccd..bba6291b58a2 100644
 --- a/drivers/gpu/drm/msm/msm_gem.c
 +++ b/drivers/gpu/drm/msm/msm_gem.c
-@@ -996,10 +996,8 @@ int msm_gem_new_handle(struct drm_device *dev, struct drm_file *file,
- 
+@@ -937,10 +937,8 @@ int msm_gem_new_handle(struct drm_device *dev, struct drm_file *file,
  static int msm_gem_new_impl(struct drm_device *dev,
  		uint32_t size, uint32_t flags,
+ 		struct reservation_object *resv,
 -		struct drm_gem_object **obj,
 -		bool struct_mutex_locked)
 +		struct drm_gem_object **obj)
@@ -76,7 +76,7 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  	struct msm_gem_object *msm_obj;
  
  	switch (flags & MSM_BO_CACHE_MASK) {
-@@ -1025,15 +1023,6 @@ static int msm_gem_new_impl(struct drm_device *dev,
+@@ -969,15 +967,6 @@ static int msm_gem_new_impl(struct drm_device *dev,
  	INIT_LIST_HEAD(&msm_obj->submit_entry);
  	INIT_LIST_HEAD(&msm_obj->vmas);
  
@@ -92,7 +92,7 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  	*obj = &msm_obj->base;
  
  	return 0;
-@@ -1043,6 +1032,7 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
+@@ -987,6 +976,7 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
  		uint32_t size, uint32_t flags, bool struct_mutex_locked)
  {
  	struct msm_drm_private *priv = dev->dev_private;
@@ -100,12 +100,12 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  	struct drm_gem_object *obj = NULL;
  	bool use_vram = false;
  	int ret;
-@@ -1063,14 +1053,15 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
+@@ -1007,14 +997,15 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
  	if (size == 0)
  		return ERR_PTR(-EINVAL);
  
--	ret = msm_gem_new_impl(dev, size, flags, &obj, struct_mutex_locked);
-+	ret = msm_gem_new_impl(dev, size, flags, &obj);
+-	ret = msm_gem_new_impl(dev, size, flags, NULL, &obj, struct_mutex_locked);
++	ret = msm_gem_new_impl(dev, size, flags, NULL, &obj);
  	if (ret)
  		goto fail;
  
@@ -118,7 +118,7 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  
  		mutex_lock(&msm_obj->lock);
  
-@@ -1105,6 +1096,15 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
+@@ -1049,6 +1040,15 @@ static struct drm_gem_object *_msm_gem_new(struct drm_device *dev,
  		mapping_set_gfp_mask(obj->filp->f_mapping, GFP_HIGHUSER);
  	}
  
@@ -134,7 +134,7 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  	return obj;
  
  fail:
-@@ -1127,6 +1127,7 @@ struct drm_gem_object *msm_gem_new(struct drm_device *dev,
+@@ -1071,6 +1071,7 @@ struct drm_gem_object *msm_gem_new(struct drm_device *dev,
  struct drm_gem_object *msm_gem_import(struct drm_device *dev,
  		struct dma_buf *dmabuf, struct sg_table *sgt)
  {
@@ -142,16 +142,16 @@ index 38b0c0e1f83e..b2f49152b4d4 100644
  	struct msm_gem_object *msm_obj;
  	struct drm_gem_object *obj;
  	uint32_t size;
-@@ -1140,7 +1141,7 @@ struct drm_gem_object *msm_gem_import(struct drm_device *dev,
+@@ -1084,7 +1085,7 @@ struct drm_gem_object *msm_gem_import(struct drm_device *dev,
  
  	size = PAGE_ALIGN(dmabuf->size);
  
--	ret = msm_gem_new_impl(dev, size, MSM_BO_WC, &obj, false);
-+	ret = msm_gem_new_impl(dev, size, MSM_BO_WC, &obj);
+-	ret = msm_gem_new_impl(dev, size, MSM_BO_WC, dmabuf->resv, &obj, false);
++	ret = msm_gem_new_impl(dev, size, MSM_BO_WC, dmabuf->resv, &obj);
  	if (ret)
  		goto fail;
  
-@@ -1165,6 +1166,11 @@ struct drm_gem_object *msm_gem_import(struct drm_device *dev,
+@@ -1109,6 +1110,11 @@ struct drm_gem_object *msm_gem_import(struct drm_device *dev,
  	}
  
  	mutex_unlock(&msm_obj->lock);
