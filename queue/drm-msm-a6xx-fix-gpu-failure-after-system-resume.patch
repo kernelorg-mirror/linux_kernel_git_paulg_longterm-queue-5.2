@@ -1,4 +1,4 @@
-From 57c0bd517c06b088106b0236ed604056c8e06da5 Mon Sep 17 00:00:00 2001
+From 05310b390a31ae2e11fb06b3deda30d1328a69f1 Mon Sep 17 00:00:00 2001
 From: Akhil P Oommen <akhilpo@codeaurora.org>
 Date: Fri, 17 Jul 2020 20:04:18 +0530
 Subject: [PATCH] drm: msm: a6xx: fix gpu failure after system resume
@@ -18,10 +18,10 @@ Reviewed-by: Jordan Crouse <jcrouse@codeaurora.org>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
 
 diff --git a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-index 856db46e93c4..b67b38c8fadf 100644
+index 8026e4035e17..862ec6a96406 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.c
-@@ -864,10 +864,19 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
+@@ -713,10 +713,19 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
  	/* Turn on the resources */
  	pm_runtime_get_sync(gmu->dev);
  
@@ -41,9 +41,9 @@ index 856db46e93c4..b67b38c8fadf 100644
  		pm_runtime_put(gmu->dev);
  		return ret;
  	}
-@@ -910,19 +919,12 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
- 	/* Set the GPU to the current freq */
- 	a6xx_gmu_set_initial_freq(gpu, gmu);
+@@ -752,19 +761,12 @@ int a6xx_gmu_resume(struct a6xx_gpu *a6xx_gpu)
+ 	/* Set the GPU to the highest power frequency */
+ 	__a6xx_gmu_set_freq(gmu, gmu->nr_gpu_freqs - 1);
  
 -	/*
 -	 * "enable" the GX power domain which won't actually do anything but it
