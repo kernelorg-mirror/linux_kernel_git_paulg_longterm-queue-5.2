@@ -1,4 +1,4 @@
-From ca7ae5c966bd4c00626d6ba05d68219f3c1fba36 Mon Sep 17 00:00:00 2001
+From 06f964f9e31e06c0c606181c611868825553a901 Mon Sep 17 00:00:00 2001
 From: Hannes Reinecke <hare@suse.de>
 Date: Thu, 4 Jul 2019 08:10:46 +0200
 Subject: [PATCH] nvme-multipath: factor out a nvme_path_is_disabled helper
@@ -13,11 +13,11 @@ Signed-off-by: Hannes Reinecke <hare@suse.com>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 499acf07d61a..5a6dbb422a9c 100644
+index 0a93a480c4f2..b160fc5448e2 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -123,14 +123,19 @@ void nvme_mpath_clear_current_path(struct nvme_ns *ns)
- 	}
+@@ -167,14 +167,19 @@ void nvme_mpath_clear_ctrl_paths(struct nvme_ctrl *ctrl)
+ 	mutex_unlock(&ctrl->scan_lock);
  }
  
 +static bool nvme_path_is_disabled(struct nvme_ns *ns)
@@ -38,7 +38,7 @@ index 499acf07d61a..5a6dbb422a9c 100644
  			continue;
  
  		if (READ_ONCE(head->subsys->iopolicy) == NVME_IOPOLICY_NUMA)
-@@ -184,8 +189,7 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
+@@ -228,8 +233,7 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
  	for (ns = nvme_next_ns(head, old);
  	     ns != old;
  	     ns = nvme_next_ns(head, ns)) {
