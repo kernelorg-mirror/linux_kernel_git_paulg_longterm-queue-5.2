@@ -1,4 +1,4 @@
-From 6f01dfb760c027d5dd6199d91ee9599f2676b5c6 Mon Sep 17 00:00:00 2001
+From fcde9959b8890f42df3e104e660ee5fb020cb67c Mon Sep 17 00:00:00 2001
 From: Dariusz Marcinkiewicz <darekm@google.com>
 Date: Mon, 22 Jun 2020 13:46:36 +0200
 Subject: [PATCH] media: cros-ec-cec: do not bail on device_init_wakeup failure
@@ -22,13 +22,13 @@ Signed-off-by: Dariusz Marcinkiewicz <darekm@google.com>
 Signed-off-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
 
-diff --git a/drivers/media/cec/platform/cros-ec/cros-ec-cec.c b/drivers/media/cec/platform/cros-ec/cros-ec-cec.c
-index 0e7e2772f08f..2d95e16cd248 100644
---- a/drivers/media/cec/platform/cros-ec/cros-ec-cec.c
-+++ b/drivers/media/cec/platform/cros-ec/cros-ec-cec.c
-@@ -277,11 +277,7 @@ static int cros_ec_cec_probe(struct platform_device *pdev)
- 	platform_set_drvdata(pdev, cros_ec_cec);
- 	cros_ec_cec->cros_ec = cros_ec;
+diff --git a/drivers/media/platform/cros-ec-cec/cros-ec-cec.c b/drivers/media/platform/cros-ec-cec/cros-ec-cec.c
+index 068df9888dbf..e49ca6e726e1 100644
+--- a/drivers/media/platform/cros-ec-cec/cros-ec-cec.c
++++ b/drivers/media/platform/cros-ec-cec/cros-ec-cec.c
+@@ -276,11 +276,7 @@ static int cros_ec_cec_probe(struct platform_device *pdev)
+ 	if (ret)
+ 		return ret;
  
 -	ret = device_init_wakeup(&pdev->dev, 1);
 -	if (ret) {
@@ -38,7 +38,7 @@ index 0e7e2772f08f..2d95e16cd248 100644
 +	device_init_wakeup(&pdev->dev, 1);
  
  	cros_ec_cec->adap = cec_allocate_adapter(&cros_ec_cec_ops, cros_ec_cec,
- 						 DRV_NAME,
+ 						 DRV_NAME, CEC_CAP_DEFAULTS, 1);
 -- 
 2.27.0
 
