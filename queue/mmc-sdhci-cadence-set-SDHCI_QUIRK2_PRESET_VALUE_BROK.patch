@@ -1,4 +1,4 @@
-From 18b587b45c13bb6a07ed0edac15f06892593d07a Mon Sep 17 00:00:00 2001
+From bd4076bda8ca1255974d3e571b8079f0260d866f Mon Sep 17 00:00:00 2001
 From: Masahiro Yamada <yamada.masahiro@socionext.com>
 Date: Thu, 12 Mar 2020 19:42:57 +0900
 Subject: [PATCH] mmc: sdhci-cadence: set SDHCI_QUIRK2_PRESET_VALUE_BROKEN for
@@ -26,7 +26,7 @@ Link: https://lore.kernel.org/r/20200312104257.21017-1-yamada.masahiro@socionext
 Signed-off-by: Ulf Hansson <ulf.hansson@linaro.org>
 
 diff --git a/drivers/mmc/host/sdhci-cadence.c b/drivers/mmc/host/sdhci-cadence.c
-index 5827d3751b81..e573495f8726 100644
+index 44139fceac24..b6bcc8ab2b53 100644
 --- a/drivers/mmc/host/sdhci-cadence.c
 +++ b/drivers/mmc/host/sdhci-cadence.c
 @@ -11,6 +11,7 @@
@@ -57,7 +57,7 @@ index 5827d3751b81..e573495f8726 100644
  	struct sdhci_pltfm_host *pltfm_host;
  	struct sdhci_cdns_priv *priv;
  	struct clk *clk;
-@@ -350,8 +357,12 @@ static int sdhci_cdns_probe(struct platform_device *pdev)
+@@ -350,9 +357,13 @@ static int sdhci_cdns_probe(struct platform_device *pdev)
  	if (ret)
  		return ret;
  
@@ -66,12 +66,13 @@ index 5827d3751b81..e573495f8726 100644
 +		data = &sdhci_cdns_pltfm_data;
 +
  	nr_phy_params = sdhci_cdns_phy_param_count(dev->of_node);
--	host = sdhci_pltfm_init(pdev, &sdhci_cdns_pltfm_data,
-+	host = sdhci_pltfm_init(pdev, data,
- 				struct_size(priv, phy_params, nr_phy_params));
+ 	priv_size = sizeof(*priv) + sizeof(priv->phy_params[0]) * nr_phy_params;
+-	host = sdhci_pltfm_init(pdev, &sdhci_cdns_pltfm_data, priv_size);
++	host = sdhci_pltfm_init(pdev, data, priv_size);
  	if (IS_ERR(host)) {
  		ret = PTR_ERR(host);
-@@ -431,7 +442,10 @@ static const struct dev_pm_ops sdhci_cdns_pm_ops = {
+ 		goto disable_clk;
+@@ -430,7 +441,10 @@ static const struct dev_pm_ops sdhci_cdns_pm_ops = {
  };
  
  static const struct of_device_id sdhci_cdns_match[] = {
