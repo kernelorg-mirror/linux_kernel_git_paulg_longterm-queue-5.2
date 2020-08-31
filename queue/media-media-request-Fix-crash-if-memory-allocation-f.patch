@@ -1,4 +1,4 @@
-From e30cc79cc80fd919b697a15c5000d9f57487de8e Mon Sep 17 00:00:00 2001
+From 51d66a1e67628519ca0a4902306d07c1a2f9650d Mon Sep 17 00:00:00 2001
 From: Tuomas Tynkkynen <tuomas.tynkkynen@iki.fi>
 Date: Sun, 21 Jun 2020 13:30:40 +0200
 Subject: [PATCH] media: media-request: Fix crash if memory allocation fails
@@ -51,10 +51,10 @@ Reviewed-by: Hans Verkuil <hverkuil-cisco@xs4all.nl>
 Signed-off-by: Sakari Ailus <sakari.ailus@linux.intel.com>
 Signed-off-by: Mauro Carvalho Chehab <mchehab+huawei@kernel.org>
 
-diff --git a/drivers/media/mc/mc-request.c b/drivers/media/mc/mc-request.c
+diff --git a/drivers/media/media-request.c b/drivers/media/media-request.c
 index e3fca436c75b..c0782fd96c59 100644
---- a/drivers/media/mc/mc-request.c
-+++ b/drivers/media/mc/mc-request.c
+--- a/drivers/media/media-request.c
++++ b/drivers/media/media-request.c
 @@ -296,9 +296,18 @@ int media_request_alloc(struct media_device *mdev, int *alloc_fd)
  	if (WARN_ON(!mdev->ops->req_alloc ^ !mdev->ops->req_free))
  		return -ENOMEM;
