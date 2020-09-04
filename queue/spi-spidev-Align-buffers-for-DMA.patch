@@ -1,4 +1,4 @@
-From aa9e862d7d5bcecd4dca9f39e8b684b93dd84ee7 Mon Sep 17 00:00:00 2001
+From ab99e4b2de2efb537f490ef43f896b92dd6be5d2 Mon Sep 17 00:00:00 2001
 From: Christian Eggers <ceggers@arri.de>
 Date: Tue, 28 Jul 2020 12:08:32 +0200
 Subject: [PATCH] spi: spidev: Align buffers for DMA
@@ -19,12 +19,13 @@ Signed-off-by: Christian Eggers <ceggers@arri.de>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200728100832.24788-1-ceggers@arri.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spidev.c b/drivers/spi/spidev.c
-index 59e07675ef86..455e99c4958e 100644
+index 4c13eb715a2b..c62576ce2a88 100644
 --- a/drivers/spi/spidev.c
 +++ b/drivers/spi/spidev.c
-@@ -224,6 +224,11 @@ static int spidev_message(struct spidev_data *spidev,
+@@ -223,6 +223,11 @@ static int spidev_message(struct spidev_data *spidev,
  	for (n = n_xfers, k_tmp = k_xfers, u_tmp = u_xfers;
  			n;
  			n--, k_tmp++, u_tmp++) {
@@ -36,7 +37,7 @@ index 59e07675ef86..455e99c4958e 100644
  		k_tmp->len = u_tmp->len;
  
  		total += k_tmp->len;
-@@ -239,17 +244,17 @@ static int spidev_message(struct spidev_data *spidev,
+@@ -238,17 +243,17 @@ static int spidev_message(struct spidev_data *spidev,
  
  		if (u_tmp->rx_buf) {
  			/* this transfer needs space in RX bounce buffer */
@@ -57,7 +58,7 @@ index 59e07675ef86..455e99c4958e 100644
  			if (tx_total > bufsiz) {
  				status = -EMSGSIZE;
  				goto done;
-@@ -259,7 +264,7 @@ static int spidev_message(struct spidev_data *spidev,
+@@ -258,7 +263,7 @@ static int spidev_message(struct spidev_data *spidev,
  						(uintptr_t) u_tmp->tx_buf,
  					u_tmp->len))
  				goto done;
@@ -66,7 +67,7 @@ index 59e07675ef86..455e99c4958e 100644
  		}
  
  		k_tmp->cs_change = !!u_tmp->cs_change;
-@@ -293,16 +298,16 @@ static int spidev_message(struct spidev_data *spidev,
+@@ -290,16 +295,16 @@ static int spidev_message(struct spidev_data *spidev,
  		goto done;
  
  	/* copy any rx data out of bounce buffer */

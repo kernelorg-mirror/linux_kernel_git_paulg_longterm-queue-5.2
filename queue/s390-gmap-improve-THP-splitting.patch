@@ -1,4 +1,4 @@
-From ba925fa35057a062ac98c3e8138b013ce4ce351c Mon Sep 17 00:00:00 2001
+From d1b85aa61975838a141a43fe2fb34537d0522a76 Mon Sep 17 00:00:00 2001
 From: Gerald Schaefer <gerald.schaefer@linux.ibm.com>
 Date: Wed, 29 Jul 2020 22:22:34 +0200
 Subject: [PATCH] s390/gmap: improve THP splitting
@@ -23,9 +23,10 @@ Tested-by: Ilya Leoshkevich <iii@linux.ibm.com>
 Acked-by: Christian Borntraeger <borntraeger@de.ibm.com>
 Signed-off-by: Gerald Schaefer <gerald.schaefer@linux.ibm.com>
 Signed-off-by: Heiko Carstens <hca@linux.ibm.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/s390/mm/gmap.c b/arch/s390/mm/gmap.c
-index 190357ff86b3..46c1bf2a3b4b 100644
+index bc2bde4db8ae..f41053055c6f 100644
 --- a/arch/s390/mm/gmap.c
 +++ b/arch/s390/mm/gmap.c
 @@ -2485,23 +2485,36 @@ void gmap_sync_dirty_log_pmd(struct gmap *gmap, unsigned long bitmap[4],

@@ -1,4 +1,4 @@
-From f9c70bdc279b191da8d60777c627702c06e4a37d Mon Sep 17 00:00:00 2001
+From 415f13a7f473cc8381610523c9c82d55f8db4d17 Mon Sep 17 00:00:00 2001
 From: Lihong Kou <koulihong@huawei.com>
 Date: Tue, 23 Jun 2020 20:28:41 +0800
 Subject: [PATCH] Bluetooth: add a mutex lock to avoid UAF in do_enale_set
@@ -89,9 +89,10 @@ Memory state around the buggy address:
 Reported-by: syzbot+96414aa0033c363d8458@syzkaller.appspotmail.com
 Signed-off-by: Lihong Kou <koulihong@huawei.com>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/bluetooth/6lowpan.c b/net/bluetooth/6lowpan.c
-index bb55d92691b0..cff4944d5b66 100644
+index 9001bf331d56..120529290d99 100644
 --- a/net/bluetooth/6lowpan.c
 +++ b/net/bluetooth/6lowpan.c
 @@ -50,6 +50,7 @@ static bool enable_6lowpan;
@@ -102,7 +103,7 @@ index bb55d92691b0..cff4944d5b66 100644
  
  struct lowpan_peer {
  	struct list_head list;
-@@ -1078,12 +1079,14 @@ static void do_enable_set(struct work_struct *work)
+@@ -1075,12 +1076,14 @@ static void do_enable_set(struct work_struct *work)
  
  	enable_6lowpan = set_enable->flag;
  
@@ -117,7 +118,7 @@ index bb55d92691b0..cff4944d5b66 100644
  
  	kfree(set_enable);
  }
-@@ -1135,11 +1138,13 @@ static ssize_t lowpan_control_write(struct file *fp,
+@@ -1132,11 +1135,13 @@ static ssize_t lowpan_control_write(struct file *fp,
  		if (ret == -EINVAL)
  			return ret;
  

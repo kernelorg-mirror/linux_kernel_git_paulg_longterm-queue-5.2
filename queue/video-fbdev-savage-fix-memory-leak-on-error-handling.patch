@@ -1,4 +1,4 @@
-From e8d35898a78e34fc854ed9680bc3f9caedab08cd Mon Sep 17 00:00:00 2001
+From 9c9f00d836f07eca94911da15fca71c5e608faf9 Mon Sep 17 00:00:00 2001
 From: Evgeny Novikov <novikov@ispras.ru>
 Date: Fri, 19 Jun 2020 19:21:36 +0300
 Subject: [PATCH] video: fbdev: savage: fix memory leak on error handling path
@@ -20,12 +20,13 @@ Signed-off-by: Evgeny Novikov <novikov@ispras.ru>
 Cc: Antonino Daplas <adaplas@gmail.com>
 Signed-off-by: Bartlomiej Zolnierkiewicz <b.zolnierkie@samsung.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200619162136.9010-1-novikov@ispras.ru
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/fbdev/savage/savagefb_driver.c b/drivers/video/fbdev/savage/savagefb_driver.c
-index 3c8ae87f0ea7..3fd87aeb6c79 100644
+index 47b78f0138c3..cb608b76cc40 100644
 --- a/drivers/video/fbdev/savage/savagefb_driver.c
 +++ b/drivers/video/fbdev/savage/savagefb_driver.c
-@@ -2157,6 +2157,8 @@ static int savage_init_fb_info(struct fb_info *info, struct pci_dev *dev,
+@@ -2158,6 +2158,8 @@ static int savage_init_fb_info(struct fb_info *info, struct pci_dev *dev,
  			info->flags |= FBINFO_HWACCEL_COPYAREA |
  				       FBINFO_HWACCEL_FILLRECT |
  				       FBINFO_HWACCEL_IMAGEBLIT;

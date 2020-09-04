@@ -1,4 +1,4 @@
-From 64dd4a5a7d214a07e3d9f40227ec30ac8ba8796e Mon Sep 17 00:00:00 2001
+From c047bfeb7339a8db4621029e6f59f69ca8328c08 Mon Sep 17 00:00:00 2001
 From: Lu Wei <luwei32@huawei.com>
 Date: Fri, 10 Jul 2020 17:30:18 +0800
 Subject: [PATCH] platform/x86: intel-vbtn: Fix return value check in
@@ -14,12 +14,13 @@ Fixes: 332e081225fc ("intel-vbtn: new driver for Intel Virtual Button")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Lu Wei <luwei32@huawei.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-vbtn.c b/drivers/platform/x86/intel-vbtn.c
-index 0487b606a274..e85d8e58320c 100644
+index d122f33d43ac..c7c8b432c163 100644
 --- a/drivers/platform/x86/intel-vbtn.c
 +++ b/drivers/platform/x86/intel-vbtn.c
-@@ -299,7 +299,7 @@ check_acpi_dev(acpi_handle handle, u32 lvl, void *context, void **rv)
+@@ -272,7 +272,7 @@ check_acpi_dev(acpi_handle handle, u32 lvl, void *context, void **rv)
  		return AE_OK;
  
  	if (acpi_match_device_ids(dev, ids) == 0)

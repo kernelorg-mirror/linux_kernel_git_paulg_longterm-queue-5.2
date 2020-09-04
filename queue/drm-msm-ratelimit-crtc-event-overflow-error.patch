@@ -1,4 +1,4 @@
-From 5e16372b5940b1fecc3cc887fc02a50ba148d373 Mon Sep 17 00:00:00 2001
+From 6f52189f57fd35c4b3f7cd3789ee61423d62fcce Mon Sep 17 00:00:00 2001
 From: Rob Clark <robdclark@chromium.org>
 Date: Wed, 1 Jul 2020 13:36:00 -0700
 Subject: [PATCH] drm/msm: ratelimit crtc event overflow error
@@ -11,12 +11,13 @@ when this happens.
 Signed-off-by: Rob Clark <robdclark@chromium.org>
 Reviewed-by: Abhinav Kumar <abhinavk@codeaurora.org>
 Signed-off-by: Rob Clark <robdclark@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
-index e15b42a780e0..969d95aa873c 100644
+index ccc298711bae..b97a541079ec 100644
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
-@@ -389,7 +389,7 @@ static void dpu_crtc_frame_event_cb(void *data, u32 event)
+@@ -397,7 +397,7 @@ static void dpu_crtc_frame_event_cb(void *data, u32 event)
  	spin_unlock_irqrestore(&dpu_crtc->spin_lock, flags);
  
  	if (!fevent) {

@@ -1,4 +1,4 @@
-From a95bdfd22076497288868c028619bc5995f5cc7f Mon Sep 17 00:00:00 2001
+From 23b2310e1dcfab072c8e484800b617a2f8e04217 Mon Sep 17 00:00:00 2001
 From: Sasi Kumar <sasi.kumar@broadcom.com>
 Date: Wed, 22 Jul 2020 13:07:42 -0400
 Subject: [PATCH] bdc: Fix bug causing crash after multiple disconnects
@@ -16,12 +16,13 @@ Signed-off-by: Sasi Kumar <sasi.kumar@broadcom.com>
 Signed-off-by: Al Cooper <alcooperx@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/bdc/bdc_core.c b/drivers/usb/gadget/udc/bdc/bdc_core.c
-index 27e8f50974bb..28909d4b8190 100644
+index ccbd1d34eb2a..ed86e7a41276 100644
 --- a/drivers/usb/gadget/udc/bdc/bdc_core.c
 +++ b/drivers/usb/gadget/udc/bdc/bdc_core.c
-@@ -278,6 +278,7 @@ static void bdc_mem_init(struct bdc *bdc, bool reinit)
+@@ -282,6 +282,7 @@ static void bdc_mem_init(struct bdc *bdc, bool reinit)
  	 * in that case reinit is passed as 1
  	 */
  	if (reinit) {
@@ -29,7 +30,7 @@ index 27e8f50974bb..28909d4b8190 100644
  		/* Enable interrupts */
  		temp = bdc_readl(bdc->regs, BDC_BDCSC);
  		temp |= BDC_GIE;
-@@ -287,6 +288,9 @@ static void bdc_mem_init(struct bdc *bdc, bool reinit)
+@@ -291,6 +292,9 @@ static void bdc_mem_init(struct bdc *bdc, bool reinit)
  		/* Initialize SRR to 0 */
  		memset(bdc->srr.sr_bds, 0,
  					NUM_SR_ENTRIES * sizeof(struct bdc_bd));
@@ -40,7 +41,7 @@ index 27e8f50974bb..28909d4b8190 100644
  		/* One time initiaization only */
  		/* Enable status report function pointers */
 diff --git a/drivers/usb/gadget/udc/bdc/bdc_ep.c b/drivers/usb/gadget/udc/bdc/bdc_ep.c
-index ba250cf75bef..fafdc9fdb4a5 100644
+index d49c6dc1082d..9ddc0b4e92c9 100644
 --- a/drivers/usb/gadget/udc/bdc/bdc_ep.c
 +++ b/drivers/usb/gadget/udc/bdc/bdc_ep.c
 @@ -615,7 +615,6 @@ int bdc_ep_enable(struct bdc_ep *ep)

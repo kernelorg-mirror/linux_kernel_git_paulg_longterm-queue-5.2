@@ -1,4 +1,4 @@
-From 13bceda68fb9ef388ad40d355ab8d03ee64d14c2 Mon Sep 17 00:00:00 2001
+From 7d8ed2ec4c7679ae5c68c22c727a1fdb622c0d21 Mon Sep 17 00:00:00 2001
 From: Armas Spann <zappel@retarded.farm>
 Date: Sat, 11 Jul 2020 11:43:21 +0200
 Subject: [PATCH] platform/x86: asus-nb-wmi: add support for ASUS ROG Zephyrus
@@ -15,9 +15,10 @@ the corresponding devices.
 
 Signed-off-by: Armas Spann <zappel@retarded.farm>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/asus-nb-wmi.c b/drivers/platform/x86/asus-nb-wmi.c
-index 8c4d00482ef0..6c42f73c1dfd 100644
+index 76f77b06b63f..fec5a1e544e4 100644
 --- a/drivers/platform/x86/asus-nb-wmi.c
 +++ b/drivers/platform/x86/asus-nb-wmi.c
 @@ -110,6 +110,16 @@ static struct quirk_entry quirk_asus_forceals = {
@@ -37,7 +38,7 @@ index 8c4d00482ef0..6c42f73c1dfd 100644
  static int dmi_matched(const struct dmi_system_id *dmi)
  {
  	pr_info("Identified laptop model '%s'\n", dmi->ident);
-@@ -411,6 +421,78 @@ static const struct dmi_system_id asus_quirks[] = {
+@@ -402,6 +412,78 @@ static const struct dmi_system_id asus_quirks[] = {
  		},
  		.driver_data = &quirk_asus_forceals,
  	},

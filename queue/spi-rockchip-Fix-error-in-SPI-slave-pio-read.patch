@@ -1,4 +1,4 @@
-From 4294e4accf8d695ea5605f6b189008b692e3e82c Mon Sep 17 00:00:00 2001
+From 814f04439ea5d5923420a1e2618261417b62e803 Mon Sep 17 00:00:00 2001
 From: Jon Lin <jon.lin@rock-chips.com>
 Date: Thu, 23 Jul 2020 08:43:56 +0800
 Subject: [PATCH] spi: rockchip: Fix error in SPI slave pio read
@@ -14,12 +14,13 @@ Reviewed-by: Heiko Stuebner <heiko@sntech.de>
 Reviewed-by: Emil Renner Berthing <kernel@esmil.dk>
 Link: https://lore.kernel.org/r/20200723004356.6390-3-jon.lin@rock-chips.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-rockchip.c b/drivers/spi/spi-rockchip.c
-index a451dacab5cf..75a8a9428ff8 100644
+index 2cc6d9951b52..008b64f4e031 100644
 --- a/drivers/spi/spi-rockchip.c
 +++ b/drivers/spi/spi-rockchip.c
-@@ -291,7 +291,7 @@ static void rockchip_spi_pio_writer(struct rockchip_spi *rs)
+@@ -286,7 +286,7 @@ static void rockchip_spi_pio_writer(struct rockchip_spi *rs)
  static void rockchip_spi_pio_reader(struct rockchip_spi *rs)
  {
  	u32 words = readl_relaxed(rs->regs + ROCKCHIP_SPI_RXFLR);

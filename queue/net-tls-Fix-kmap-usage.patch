@@ -1,4 +1,4 @@
-From b06c19d9f827f6743122795570bfc0c72db482b0 Mon Sep 17 00:00:00 2001
+From 39cce9d414d3c0f5e068b22fd46aab2bb8a493b4 Mon Sep 17 00:00:00 2001
 From: Ira Weiny <ira.weiny@intel.com>
 Date: Mon, 10 Aug 2020 17:02:58 -0700
 Subject: [PATCH] net/tls: Fix kmap usage
@@ -15,12 +15,13 @@ Fixes: e8f69799810c ("net/tls: Add generic NIC offload infrastructure")
 Signed-off-by: Ira Weiny <ira.weiny@intel.com>
 Reviewed-by: Jakub Kicinski <kuba@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/tls/tls_device.c b/net/tls/tls_device.c
-index 18fa6067bb7f..b74e2741f74f 100644
+index 3b850a02ca00..3b0c363e7f83 100644
 --- a/net/tls/tls_device.c
 +++ b/net/tls/tls_device.c
-@@ -561,7 +561,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
+@@ -477,7 +477,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
  {
  	struct tls_context *tls_ctx = tls_get_ctx(sk);
  	struct iov_iter	msg_iter;
@@ -29,7 +30,7 @@ index 18fa6067bb7f..b74e2741f74f 100644
  	struct kvec iov;
  	int rc;
  
-@@ -576,6 +576,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
+@@ -492,6 +492,7 @@ int tls_device_sendpage(struct sock *sk, struct page *page,
  		goto out;
  	}
  

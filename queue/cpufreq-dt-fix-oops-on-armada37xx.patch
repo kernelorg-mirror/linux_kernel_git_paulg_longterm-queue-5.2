@@ -1,4 +1,4 @@
-From 10470dec3decaf5ed3c596f85debd7c42777ae12 Mon Sep 17 00:00:00 2001
+From 94f0d7f21d4e797723a1da4f5a4171eabd173284 Mon Sep 17 00:00:00 2001
 From: Ivan Kokshaysky <ink@jurassic.park.msu.ru>
 Date: Sat, 20 Jun 2020 17:44:49 +0100
 Subject: [PATCH] cpufreq: dt: fix oops on armada37xx
@@ -28,12 +28,13 @@ Cc: <stable@vger.kernel.org> # v5.7+
 Signed-off-by: Ivan Kokshaysky <ink@jurassic.park.msu.ru>
 Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 Signed-off-by: Viresh Kumar <viresh.kumar@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/cpufreq/armada-37xx-cpufreq.c b/drivers/cpufreq/armada-37xx-cpufreq.c
-index aa0f06dec959..df1c941260d1 100644
+index 0df16eb1eb3c..c5f98cafc25c 100644
 --- a/drivers/cpufreq/armada-37xx-cpufreq.c
 +++ b/drivers/cpufreq/armada-37xx-cpufreq.c
-@@ -456,6 +456,7 @@ static int __init armada37xx_cpufreq_driver_init(void)
+@@ -458,6 +458,7 @@ static int __init armada37xx_cpufreq_driver_init(void)
  	/* Now that everything is setup, enable the DVFS at hardware level */
  	armada37xx_cpufreq_enable_dvfs(nb_pm_base);
  

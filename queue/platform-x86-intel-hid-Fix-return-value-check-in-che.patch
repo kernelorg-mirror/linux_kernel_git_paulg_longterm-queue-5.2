@@ -1,4 +1,4 @@
-From 71fbe886ce6dd0be17f20aded9c63fe58edd2806 Mon Sep 17 00:00:00 2001
+From 8fec943d435180d5e67b901eafab2e25f984e9b7 Mon Sep 17 00:00:00 2001
 From: Lu Wei <luwei32@huawei.com>
 Date: Fri, 10 Jul 2020 17:30:17 +0800
 Subject: [PATCH] platform/x86: intel-hid: Fix return value check in
@@ -14,12 +14,13 @@ Fixes: ecc83e52b28c ("intel-hid: new hid event driver for hotkeys")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Lu Wei <luwei32@huawei.com>
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/platform/x86/intel-hid.c b/drivers/platform/x86/intel-hid.c
-index 9ee79b74311c..86261970bd8f 100644
+index 844e562eb4f7..820268cd0c8d 100644
 --- a/drivers/platform/x86/intel-hid.c
 +++ b/drivers/platform/x86/intel-hid.c
-@@ -571,7 +571,7 @@ check_acpi_dev(acpi_handle handle, u32 lvl, void *context, void **rv)
+@@ -554,7 +554,7 @@ check_acpi_dev(acpi_handle handle, u32 lvl, void *context, void **rv)
  		return AE_OK;
  
  	if (acpi_match_device_ids(dev, ids) == 0)

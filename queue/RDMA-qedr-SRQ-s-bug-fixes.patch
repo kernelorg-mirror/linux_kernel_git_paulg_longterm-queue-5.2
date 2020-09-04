@@ -1,4 +1,4 @@
-From acca72e2b031b9fbb4184511072bd246a0abcebc Mon Sep 17 00:00:00 2001
+From 83327e24af0bde71b5325006ce4cc22938ed2e3a Mon Sep 17 00:00:00 2001
 From: Yuval Basson <ybason@marvell.com>
 Date: Wed, 8 Jul 2020 22:55:26 +0300
 Subject: [PATCH] RDMA/qedr: SRQ's bug fixes
@@ -16,12 +16,13 @@ Link: https://lore.kernel.org/r/20200708195526.31040-1-ybason@marvell.com
 Signed-off-by: Michal Kalderon <mkalderon@marvell.com>
 Signed-off-by: Yuval Basson <ybason@marvell.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/qedr/qedr.h b/drivers/infiniband/hw/qedr/qedr.h
-index fdf90ecb2699..aa332027da86 100644
+index 8a9b0ee7dbc5..bbf72944b720 100644
 --- a/drivers/infiniband/hw/qedr/qedr.h
 +++ b/drivers/infiniband/hw/qedr/qedr.h
-@@ -344,10 +344,10 @@ struct qedr_srq_hwq_info {
+@@ -347,10 +347,10 @@ struct qedr_srq_hwq_info {
  	u32 wqe_prod;
  	u32 sge_prod;
  	u32 wr_prod_cnt;
@@ -35,10 +36,10 @@ index fdf90ecb2699..aa332027da86 100644
  };
  
 diff --git a/drivers/infiniband/hw/qedr/verbs.c b/drivers/infiniband/hw/qedr/verbs.c
-index 3d7d5617818f..42273aa0b5e1 100644
+index 2b1ec2d43e74..9d3204410ead 100644
 --- a/drivers/infiniband/hw/qedr/verbs.c
 +++ b/drivers/infiniband/hw/qedr/verbs.c
-@@ -3686,7 +3686,7 @@ static u32 qedr_srq_elem_left(struct qedr_srq_hwq_info *hw_srq)
+@@ -3497,7 +3497,7 @@ static u32 qedr_srq_elem_left(struct qedr_srq_hwq_info *hw_srq)
  	 * count and consumer count and subtract it from max
  	 * work request supported so that we get elements left.
  	 */
@@ -47,7 +48,7 @@ index 3d7d5617818f..42273aa0b5e1 100644
  
  	return hw_srq->max_wr - used;
  }
-@@ -3701,7 +3701,6 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
+@@ -3512,7 +3512,6 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
  	unsigned long flags;
  	int status = 0;
  	u32 num_sge;
@@ -55,7 +56,7 @@ index 3d7d5617818f..42273aa0b5e1 100644
  
  	spin_lock_irqsave(&srq->lock, flags);
  
-@@ -3714,7 +3713,8 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
+@@ -3525,7 +3524,8 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
  		if (!qedr_srq_elem_left(hw_srq) ||
  		    wr->num_sge > srq->hw_srq.max_sges) {
  			DP_ERR(dev, "Can't post WR  (%d,%d) || (%d > %d)\n",
@@ -65,7 +66,7 @@ index 3d7d5617818f..42273aa0b5e1 100644
  			       wr->num_sge, srq->hw_srq.max_sges);
  			status = -ENOMEM;
  			*bad_wr = wr;
-@@ -3748,22 +3748,20 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
+@@ -3559,22 +3559,20 @@ int qedr_post_srq_recv(struct ib_srq *ibsrq, const struct ib_recv_wr *wr,
  			hw_srq->sge_prod++;
  		}
  
@@ -94,7 +95,7 @@ index 3d7d5617818f..42273aa0b5e1 100644
  		wr = wr->next;
  	}
  
-@@ -4182,7 +4180,7 @@ static int process_resp_one_srq(struct qedr_dev *dev, struct qedr_qp *qp,
+@@ -3993,7 +3991,7 @@ static int process_resp_one_srq(struct qedr_dev *dev, struct qedr_qp *qp,
  	} else {
  		__process_resp_one(dev, qp, cq, wc, resp, wr_id);
  	}

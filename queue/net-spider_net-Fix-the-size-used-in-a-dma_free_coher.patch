@@ -1,4 +1,4 @@
-From 36f28f7687a9ce665479cce5d64ce7afaa9e77ae Mon Sep 17 00:00:00 2001
+From f3bf40121f4261b5e954012c79ba23612e87da05 Mon Sep 17 00:00:00 2001
 From: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Date: Sun, 2 Aug 2020 15:53:33 +0200
 Subject: [PATCH] net: spider_net: Fix the size used in a 'dma_free_coherent()'
@@ -13,9 +13,10 @@ used in the corresponding 'dma_alloc_coherent()', in
 Fixes: d4ed8f8d1fb7 ("Spidernet DMA coalescing")
 Signed-off-by: Christophe JAILLET <christophe.jaillet@wanadoo.fr>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/toshiba/spider_net.c b/drivers/net/ethernet/toshiba/spider_net.c
-index 3902b3aeb0c2..94267e1f5d30 100644
+index 5b196ebfed49..d75892169737 100644
 --- a/drivers/net/ethernet/toshiba/spider_net.c
 +++ b/drivers/net/ethernet/toshiba/spider_net.c
 @@ -283,8 +283,8 @@ spider_net_free_chain(struct spider_net_card *card,

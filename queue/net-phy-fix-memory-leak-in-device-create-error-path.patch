@@ -1,4 +1,4 @@
-From d02cbc46136105cf86f84ac355e16f04696f538d Mon Sep 17 00:00:00 2001
+From 62a51e61d623a6c0e6d0b2d6948da68c95a7427d Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Thu, 6 Aug 2020 17:37:53 +0200
 Subject: [PATCH] net: phy: fix memory leak in device-create error path
@@ -12,9 +12,10 @@ Fixes: 13d0ab6750b2 ("net: phy: check return code when requesting PHY driver mod
 Cc: Heiner Kallweit <hkallweit1@gmail.com>
 Signed-off-by: Johan Hovold <johan@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/phy/phy_device.c b/drivers/net/phy/phy_device.c
-index 1b9523595839..57d44648c8dd 100644
+index 4882f43b83d0..2ea37519c56b 100644
 --- a/drivers/net/phy/phy_device.c
 +++ b/drivers/net/phy/phy_device.c
 @@ -615,7 +615,9 @@ struct phy_device *phy_device_create(struct mii_bus *bus, int addr, u32 phy_id,

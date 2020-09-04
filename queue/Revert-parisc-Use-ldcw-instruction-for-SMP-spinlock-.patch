@@ -1,4 +1,4 @@
-From 6e9f06ee6c9566f3606d93182ac8f803a148504b Mon Sep 17 00:00:00 2001
+From 154457a45a7461af0759d766124ddfff142575ae Mon Sep 17 00:00:00 2001
 From: Helge Deller <deller@gmx.de>
 Date: Tue, 28 Jul 2020 18:54:40 +0200
 Subject: [PATCH] Revert "parisc: Use ldcw instruction for SMP spinlock release
@@ -12,9 +12,10 @@ Revert it to gain back speed again.
 
 Signed-off-by: Helge Deller <deller@gmx.de>
 Cc: <stable@vger.kernel.org> # v5.2+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/include/asm/spinlock.h b/arch/parisc/include/asm/spinlock.h
-index d2a3337599fb..6f85ca70ce23 100644
+index 197d2247e4db..8a63515f03bf 100644
 --- a/arch/parisc/include/asm/spinlock.h
 +++ b/arch/parisc/include/asm/spinlock.h
 @@ -37,11 +37,7 @@ static inline void arch_spin_unlock(arch_spinlock_t *x)
@@ -30,7 +31,7 @@ index d2a3337599fb..6f85ca70ce23 100644
  }
  
 diff --git a/arch/parisc/kernel/entry.S b/arch/parisc/kernel/entry.S
-index 4b484ec7c7da..06455f1a40f5 100644
+index 89c801c2b5d1..562dbf4252a7 100644
 --- a/arch/parisc/kernel/entry.S
 +++ b/arch/parisc/kernel/entry.S
 @@ -454,9 +454,8 @@
@@ -207,7 +208,7 @@ index 4b484ec7c7da..06455f1a40f5 100644
  	nop
  #endif
 diff --git a/arch/parisc/kernel/syscall.S b/arch/parisc/kernel/syscall.S
-index ea505a81f821..472ce9921b30 100644
+index e54d5e4d3489..93cc36d98875 100644
 --- a/arch/parisc/kernel/syscall.S
 +++ b/arch/parisc/kernel/syscall.S
 @@ -640,9 +640,7 @@ cas_action:

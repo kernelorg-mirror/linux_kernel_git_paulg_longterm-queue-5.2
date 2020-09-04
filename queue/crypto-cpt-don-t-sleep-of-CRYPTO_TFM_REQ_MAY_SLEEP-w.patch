@@ -1,4 +1,4 @@
-From 9e27c99104707f083dccd3b4d79762859b5a0614 Mon Sep 17 00:00:00 2001
+From 049aa7f7dd1a94c5ccdc241e227d16db8642bc34 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Wed, 17 Jun 2020 09:48:56 -0400
 Subject: [PATCH] crypto: cpt - don't sleep of CRYPTO_TFM_REQ_MAY_SLEEP was not
@@ -15,12 +15,13 @@ Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Cc: stable@vger.kernel.org	# v4.11+
 Fixes: c694b233295b ("crypto: cavium - Add the Virtual Function driver for CPT")
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/cavium/cpt/cptvf_algs.c b/drivers/crypto/cavium/cpt/cptvf_algs.c
-index 1be1adffff1d..2e4bf90c5798 100644
+index e9f4704494fb..10fd8f314c1c 100644
 --- a/drivers/crypto/cavium/cpt/cptvf_algs.c
 +++ b/drivers/crypto/cavium/cpt/cptvf_algs.c
-@@ -200,6 +200,7 @@ static inline int cvm_enc_dec(struct skcipher_request *req, u32 enc)
+@@ -201,6 +201,7 @@ static inline int cvm_enc_dec(struct ablkcipher_request *req, u32 enc)
  	int status;
  
  	memset(req_info, 0, sizeof(struct cpt_request_info));

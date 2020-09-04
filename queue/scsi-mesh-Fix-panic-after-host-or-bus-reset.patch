@@ -1,4 +1,4 @@
-From edd7dd2292ab9c3628b65c4d04514c3068ad54f6 Mon Sep 17 00:00:00 2001
+From fe6c790b94270befa4cbaeba9fa19d32433ae4da Mon Sep 17 00:00:00 2001
 From: Finn Thain <fthain@telegraphics.com.au>
 Date: Thu, 23 Jul 2020 09:25:51 +1000
 Subject: [PATCH] scsi: mesh: Fix panic after host or bus reset
@@ -64,9 +64,10 @@ Cc: Paul Mackerras <paulus@ozlabs.org>
 Reported-and-tested-by: Stan Johnson <userm57@yahoo.com>
 Signed-off-by: Finn Thain <fthain@telegraphics.com.au>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/scsi/mesh.c b/drivers/scsi/mesh.c
-index f9f8f4921654..fd1d03064079 100644
+index 74fb50644678..4dd50db90677 100644
 --- a/drivers/scsi/mesh.c
 +++ b/drivers/scsi/mesh.c
 @@ -1045,6 +1045,8 @@ static void handle_error(struct mesh_state *ms)

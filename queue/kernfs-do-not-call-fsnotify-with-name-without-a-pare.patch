@@ -1,4 +1,4 @@
-From 9991bb84b27a2594187898f261866cfc50255454 Mon Sep 17 00:00:00 2001
+From 532e434e61c4ce6d7e49de961bb17f5d5576162b Mon Sep 17 00:00:00 2001
 From: Amir Goldstein <amir73il@gmail.com>
 Date: Wed, 8 Jul 2020 14:11:40 +0300
 Subject: [PATCH] kernfs: do not call fsnotify() with name without a parent
@@ -23,9 +23,10 @@ Acked-by: Tejun Heo <tj@kernel.org>
 Acked-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Amir Goldstein <amir73il@gmail.com>
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/kernfs/file.c b/fs/kernfs/file.c
-index 06b342d8462b..e23b3f62483c 100644
+index e8c792b49616..c35bbaa19486 100644
 --- a/fs/kernfs/file.c
 +++ b/fs/kernfs/file.c
 @@ -912,7 +912,7 @@ static void kernfs_notify_workfn(struct work_struct *work)

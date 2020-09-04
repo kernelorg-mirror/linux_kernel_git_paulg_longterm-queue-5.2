@@ -1,4 +1,4 @@
-From eb0efe5063bb10bcb653e4f8e92a74719c03a347 Mon Sep 17 00:00:00 2001
+From cc69d16dbd7b2dc7bc1707bf6f5f11bced5a1042 Mon Sep 17 00:00:00 2001
 From: "Darrick J. Wong" <darrick.wong@oracle.com>
 Date: Mon, 29 Jun 2020 14:47:17 -0700
 Subject: [PATCH] xfs: don't eat an EIO/ENOSPC writeback error when scrubbing
@@ -25,12 +25,13 @@ Fixes: 99d9d8d05da2 ("xfs: scrub inode block mappings")
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Brian Foster <bfoster@redhat.com>
 Reviewed-by: Dave Chinner <dchinner@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/scrub/bmap.c b/fs/xfs/scrub/bmap.c
-index 7badd6dfe544..955302e7cdde 100644
+index a703cd58a90e..3fe938968348 100644
 --- a/fs/xfs/scrub/bmap.c
 +++ b/fs/xfs/scrub/bmap.c
-@@ -45,9 +45,27 @@ xchk_setup_inode_bmap(
+@@ -53,9 +53,27 @@ xchk_setup_inode_bmap(
  	 */
  	if (S_ISREG(VFS_I(sc->ip)->i_mode) &&
  	    sc->sm->sm_type == XFS_SCRUB_TYPE_BMBTD) {

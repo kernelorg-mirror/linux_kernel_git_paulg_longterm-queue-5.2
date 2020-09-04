@@ -1,4 +1,4 @@
-From 02472e28b9a45471c6d8729ff2c7422baa9be46a Mon Sep 17 00:00:00 2001
+From 318e9cf341f1d934aefc06811a79f6aa649e0948 Mon Sep 17 00:00:00 2001
 From: Julian Wiedmann <jwi@linux.ibm.com>
 Date: Thu, 30 Jul 2020 17:01:20 +0200
 Subject: [PATCH] s390/qeth: don't process empty bridge port events
@@ -13,12 +13,13 @@ Fixes: b4d72c08b358 ("qeth: bridgeport support - basic control")
 Signed-off-by: Julian Wiedmann <jwi@linux.ibm.com>
 Reviewed-by: Alexandra Winter <wintera@linux.ibm.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/s390/net/qeth_l2_main.c b/drivers/s390/net/qeth_l2_main.c
-index 38e97bbde9ed..8b342a88ff5c 100644
+index 19cfeac0e182..2e51675e8d45 100644
 --- a/drivers/s390/net/qeth_l2_main.c
 +++ b/drivers/s390/net/qeth_l2_main.c
-@@ -1140,6 +1140,10 @@ static void qeth_bridge_state_change(struct qeth_card *card,
+@@ -1255,6 +1255,10 @@ static void qeth_bridge_state_change(struct qeth_card *card,
  	int extrasize;
  
  	QETH_CARD_TEXT(card, 2, "brstchng");

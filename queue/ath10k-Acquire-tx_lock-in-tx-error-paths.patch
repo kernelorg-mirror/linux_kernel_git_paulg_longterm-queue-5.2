@@ -1,4 +1,4 @@
-From a738e766e3ed92c4ee5ec967777276b5ce11dd2c Mon Sep 17 00:00:00 2001
+From 029b41e3a68102a9e4c12b12aebfc0671dc034e0 Mon Sep 17 00:00:00 2001
 From: Evan Green <evgreen@chromium.org>
 Date: Thu, 4 Jun 2020 10:59:11 -0700
 Subject: [PATCH] ath10k: Acquire tx_lock in tx error paths
@@ -14,12 +14,13 @@ Fixes: e62ee5c381c59 ("ath10k: Add support for htt_data_tx_desc_64 descriptor")
 Signed-off-by: Evan Green <evgreen@chromium.org>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200604105901.1.I5b8b0c7ee0d3e51a73248975a9da61401b8f3900@changeid
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/ath/ath10k/htt_tx.c b/drivers/net/wireless/ath/ath10k/htt_tx.c
-index 4fd10ac3a941..bbe869575855 100644
+index e726acaf9e36..50ab8a300cf4 100644
 --- a/drivers/net/wireless/ath/ath10k/htt_tx.c
 +++ b/drivers/net/wireless/ath/ath10k/htt_tx.c
-@@ -1591,7 +1591,9 @@ static int ath10k_htt_tx_32(struct ath10k_htt *htt,
+@@ -1513,7 +1513,9 @@ static int ath10k_htt_tx_32(struct ath10k_htt *htt,
  err_unmap_msdu:
  	dma_unmap_single(dev, skb_cb->paddr, msdu->len, DMA_TO_DEVICE);
  err_free_msdu_id:
@@ -29,7 +30,7 @@ index 4fd10ac3a941..bbe869575855 100644
  err:
  	return res;
  }
-@@ -1798,7 +1800,9 @@ static int ath10k_htt_tx_64(struct ath10k_htt *htt,
+@@ -1720,7 +1722,9 @@ static int ath10k_htt_tx_64(struct ath10k_htt *htt,
  err_unmap_msdu:
  	dma_unmap_single(dev, skb_cb->paddr, msdu->len, DMA_TO_DEVICE);
  err_free_msdu_id:

@@ -1,4 +1,4 @@
-From 93eb0381e13d249a18ed4aae203291ff977e7ffb Mon Sep 17 00:00:00 2001
+From 695199a24fa9e10e735b4f474ad590e126a5e23f Mon Sep 17 00:00:00 2001
 From: Martin Wilck <mwilck@suse.com>
 Date: Thu, 6 Aug 2020 15:19:31 +0200
 Subject: [PATCH] nvme: multipath: round-robin: fix single non-optimized path
@@ -17,12 +17,13 @@ Signed-off-by: Martin George <marting@netapp.com>
 Reviewed-by: Keith Busch <kbusch@kernel.org>
 Signed-off-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 3ded54d2c9c6..a64dfff0d0ce 100644
+index be4117f35962..ec3c0f2ba405 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -255,12 +255,17 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
+@@ -244,12 +244,17 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
  			fallback = ns;
  	}
  

@@ -1,4 +1,4 @@
-From d76f3351cea2d927fdf70dd7c06898235035e84e Mon Sep 17 00:00:00 2001
+From 9a4b3867ee8348a7cb32ca3168be678a243a1dbd Mon Sep 17 00:00:00 2001
 From: Tim Froidcoeur <tim.froidcoeur@tessares.net>
 Date: Tue, 11 Aug 2020 20:33:24 +0200
 Subject: [PATCH] net: initialize fastreuse on inet_inherit_port
@@ -41,9 +41,10 @@ Fixes: 093d282321da ("tproxy: fix hash locking issue when using port redirection
 Acked-by: Matthieu Baerts <matthieu.baerts@tessares.net>
 Signed-off-by: Tim Froidcoeur <tim.froidcoeur@tessares.net>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/ipv4/inet_hashtables.c b/net/ipv4/inet_hashtables.c
-index 4eb4cd8d20dd..239e54474b65 100644
+index 9a02663f1ef6..7a4e50f060ae 100644
 --- a/net/ipv4/inet_hashtables.c
 +++ b/net/ipv4/inet_hashtables.c
 @@ -163,6 +163,7 @@ int __inet_inherit_port(const struct sock *sk, struct sock *child)

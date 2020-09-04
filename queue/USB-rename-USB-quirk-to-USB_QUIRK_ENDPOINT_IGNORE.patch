@@ -1,4 +1,4 @@
-From 91c7eaa686c3b7ae2d5b2aed22a45a02c8baa30e Mon Sep 17 00:00:00 2001
+From 64cc3d7d11fe5ab3e781e9eb09c11c4398d0e66e Mon Sep 17 00:00:00 2001
 From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Date: Thu, 18 Jun 2020 11:42:53 +0200
 Subject: [PATCH] USB: rename USB quirk to USB_QUIRK_ENDPOINT_IGNORE
@@ -21,9 +21,10 @@ Cc: "Thiébaud Weksteen" <tweek@google.com>
 Cc: Nishad Kamdar <nishadkamdar@gmail.com>
 Link: https://lore.kernel.org/r/20200618094300.1887727-2-gregkh@linuxfoundation.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/config.c b/drivers/usb/core/config.c
-index b7918f695434..37442f423a41 100644
+index c68217b7dace..a0c5569300cf 100644
 --- a/drivers/usb/core/config.c
 +++ b/drivers/usb/core/config.c
 @@ -298,10 +298,10 @@ static int usb_parse_endpoint(struct device *ddev, int cfgno,
@@ -42,10 +43,10 @@ index b7918f695434..37442f423a41 100644
  					d->bEndpointAddress);
  			goto skip_to_next_endpoint_or_interface_descriptor;
 diff --git a/drivers/usb/core/quirks.c b/drivers/usb/core/quirks.c
-index 3e8efe759c3e..20dccf34182d 100644
+index c96c50faccf7..7c1198f80c23 100644
 --- a/drivers/usb/core/quirks.c
 +++ b/drivers/usb/core/quirks.c
-@@ -359,7 +359,7 @@ static const struct usb_device_id usb_quirk_list[] = {
+@@ -368,7 +368,7 @@ static const struct usb_device_id usb_quirk_list[] = {
  
  	/* Sound Devices USBPre2 */
  	{ USB_DEVICE(0x0926, 0x0202), .driver_info =
@@ -54,7 +55,7 @@ index 3e8efe759c3e..20dccf34182d 100644
  
  	/* Keytouch QWERTY Panel keyboard */
  	{ USB_DEVICE(0x0926, 0x3333), .driver_info =
-@@ -493,24 +493,24 @@ static const struct usb_device_id usb_amd_resume_quirk_list[] = {
+@@ -502,24 +502,24 @@ static const struct usb_device_id usb_amd_resume_quirk_list[] = {
  };
  
  /*
@@ -88,7 +89,7 @@ index 3e8efe759c3e..20dccf34182d 100644
  			continue;
  
 diff --git a/drivers/usb/core/usb.h b/drivers/usb/core/usb.h
-index 19e4c550bc73..98e7d1ee63dc 100644
+index d376c725e51f..642a37653ac7 100644
 --- a/drivers/usb/core/usb.h
 +++ b/drivers/usb/core/usb.h
 @@ -37,7 +37,7 @@ extern void usb_authorize_interface(struct usb_interface *);

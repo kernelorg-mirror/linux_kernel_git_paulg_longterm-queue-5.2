@@ -1,4 +1,4 @@
-From d021f5c5ff679432c5e9faee0fd7350db2efb97c Mon Sep 17 00:00:00 2001
+From 4fcf09bdc7a04da25f92705256eb917118243ca1 Mon Sep 17 00:00:00 2001
 From: Sai Prakash Ranjan <saiprakash.ranjan@codeaurora.org>
 Date: Thu, 16 Jul 2020 11:57:42 -0600
 Subject: [PATCH] coresight: tmc: Fix TMC mode read in tmc_read_unprepare_etb()
@@ -42,12 +42,13 @@ Tested-by: Mike Leach <mike.leach@linaro.org>
 Signed-off-by: Mathieu Poirier <mathieu.poirier@linaro.org>
 Link: https://lore.kernel.org/r/20200716175746.3338735-14-mathieu.poirier@linaro.org
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hwtracing/coresight/coresight-tmc-etf.c b/drivers/hwtracing/coresight/coresight-tmc-etf.c
-index 36cce2bfb744..6375504ba8b0 100644
+index 64b12fe2660f..e43e9ef0617c 100644
 --- a/drivers/hwtracing/coresight/coresight-tmc-etf.c
 +++ b/drivers/hwtracing/coresight/coresight-tmc-etf.c
-@@ -639,15 +639,14 @@ int tmc_read_unprepare_etb(struct tmc_drvdata *drvdata)
+@@ -635,15 +635,14 @@ int tmc_read_unprepare_etb(struct tmc_drvdata *drvdata)
  
  	spin_lock_irqsave(&drvdata->spinlock, flags);
  

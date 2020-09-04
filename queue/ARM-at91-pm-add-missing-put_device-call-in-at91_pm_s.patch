@@ -1,4 +1,4 @@
-From f87a4f022c44e5b87e842a9f3e644fba87e8385f Mon Sep 17 00:00:00 2001
+From 38591f7a43579cd3b14b80cad91869140963c1de Mon Sep 17 00:00:00 2001
 From: yu kuai <yukuai3@huawei.com>
 Date: Thu, 4 Jun 2020 20:33:01 +0800
 Subject: [PATCH] ARM: at91: pm: add missing put_device() call in
@@ -14,12 +14,13 @@ Fixes: d2e467905596 ("ARM: at91: pm: use the mmio-sram pool to access SRAM")
 Signed-off-by: yu kuai <yukuai3@huawei.com>
 Signed-off-by: Alexandre Belloni <alexandre.belloni@bootlin.com>
 Link: https://lore.kernel.org/r/20200604123301.3905837-1-yukuai3@huawei.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/arm/mach-at91/pm.c b/arch/arm/mach-at91/pm.c
-index 074bde64064e..2aab043441e8 100644
+index 6550a6231f6b..21591fff6b0e 100644
 --- a/arch/arm/mach-at91/pm.c
 +++ b/arch/arm/mach-at91/pm.c
-@@ -592,13 +592,13 @@ static void __init at91_pm_sram_init(void)
+@@ -591,13 +591,13 @@ static void __init at91_pm_sram_init(void)
  	sram_pool = gen_pool_get(&pdev->dev, NULL);
  	if (!sram_pool) {
  		pr_warn("%s: sram pool unavailable!\n", __func__);
@@ -35,7 +36,7 @@ index 074bde64064e..2aab043441e8 100644
  	}
  
  	sram_pbase = gen_pool_virt_to_phys(sram_pool, sram_base);
-@@ -606,12 +606,17 @@ static void __init at91_pm_sram_init(void)
+@@ -605,12 +605,17 @@ static void __init at91_pm_sram_init(void)
  					at91_pm_suspend_in_sram_sz, false);
  	if (!at91_suspend_sram_fn) {
  		pr_warn("SRAM: Could not map\n");

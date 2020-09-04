@@ -1,4 +1,4 @@
-From e18696786548244914f36ec3c46ac99c53df99c3 Mon Sep 17 00:00:00 2001
+From bd0a0aec6dcafa309abd2aa55597b0ea669c1b80 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Wed, 8 Jul 2020 14:58:57 +0300
 Subject: [PATCH] mwifiex: Prevent memory corruption handling keys
@@ -13,12 +13,13 @@ Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Acked-by: Ganapathi Bhat <ganapathi.bhat@nxp.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200708115857.GA13729@mwanda
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/marvell/mwifiex/sta_cmdresp.c b/drivers/net/wireless/marvell/mwifiex/sta_cmdresp.c
-index f21660149f58..962d8bfe6f10 100644
+index 24b33e20e7a9..ec34a429a97f 100644
 --- a/drivers/net/wireless/marvell/mwifiex/sta_cmdresp.c
 +++ b/drivers/net/wireless/marvell/mwifiex/sta_cmdresp.c
-@@ -580,6 +580,11 @@ static int mwifiex_ret_802_11_key_material_v1(struct mwifiex_private *priv,
+@@ -581,6 +581,11 @@ static int mwifiex_ret_802_11_key_material_v1(struct mwifiex_private *priv,
  {
  	struct host_cmd_ds_802_11_key_material *key =
  						&resp->params.key_material;
@@ -30,7 +31,7 @@ index f21660149f58..962d8bfe6f10 100644
  
  	if (le16_to_cpu(key->action) == HostCmd_ACT_GEN_SET) {
  		if ((le16_to_cpu(key->key_param_set.key_info) & KEY_MCAST)) {
-@@ -593,9 +598,8 @@ static int mwifiex_ret_802_11_key_material_v1(struct mwifiex_private *priv,
+@@ -594,9 +599,8 @@ static int mwifiex_ret_802_11_key_material_v1(struct mwifiex_private *priv,
  
  	memset(priv->aes_key.key_param_set.key, 0,
  	       sizeof(key->key_param_set.key));
@@ -42,7 +43,7 @@ index f21660149f58..962d8bfe6f10 100644
  
  	return 0;
  }
-@@ -610,9 +614,14 @@ static int mwifiex_ret_802_11_key_material_v2(struct mwifiex_private *priv,
+@@ -611,9 +615,14 @@ static int mwifiex_ret_802_11_key_material_v2(struct mwifiex_private *priv,
  					      struct host_cmd_ds_command *resp)
  {
  	struct host_cmd_ds_802_11_key_material_v2 *key_v2;
@@ -58,7 +59,7 @@ index f21660149f58..962d8bfe6f10 100644
  	if (le16_to_cpu(key_v2->action) == HostCmd_ACT_GEN_SET) {
  		if ((le16_to_cpu(key_v2->key_param_set.key_info) & KEY_MCAST)) {
  			mwifiex_dbg(priv->adapter, INFO, "info: key: GTK is set\n");
-@@ -628,10 +637,9 @@ static int mwifiex_ret_802_11_key_material_v2(struct mwifiex_private *priv,
+@@ -629,10 +638,9 @@ static int mwifiex_ret_802_11_key_material_v2(struct mwifiex_private *priv,
  	memset(priv->aes_key_v2.key_param_set.key_params.aes.key, 0,
  	       WLAN_KEY_LEN_CCMP);
  	priv->aes_key_v2.key_param_set.key_params.aes.key_len =

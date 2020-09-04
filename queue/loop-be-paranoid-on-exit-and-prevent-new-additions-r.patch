@@ -1,4 +1,4 @@
-From 200f93377220504c5e56754823e7adfea6037f1a Mon Sep 17 00:00:00 2001
+From 4e061d6d2f5cc794aa34321629425ea6de341c84 Mon Sep 17 00:00:00 2001
 From: Luis Chamberlain <mcgrof@kernel.org>
 Date: Fri, 19 Jun 2020 20:47:27 +0000
 Subject: [PATCH] loop: be paranoid on exit and prevent new additions /
@@ -13,12 +13,13 @@ Signed-off-by: Luis Chamberlain <mcgrof@kernel.org>
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/loop.c b/drivers/block/loop.c
-index 4acae248790c..a943207705dd 100644
+index 62ef4a2e0983..80f1a5555e82 100644
 --- a/drivers/block/loop.c
 +++ b/drivers/block/loop.c
-@@ -2404,6 +2404,8 @@ static void __exit loop_exit(void)
+@@ -2333,6 +2333,8 @@ static void __exit loop_exit(void)
  
  	range = max_loop ? max_loop << part_shift : 1UL << MINORBITS;
  
@@ -27,7 +28,7 @@ index 4acae248790c..a943207705dd 100644
  	idr_for_each(&loop_index_idr, &loop_exit_cb, NULL);
  	idr_destroy(&loop_index_idr);
  
-@@ -2411,6 +2413,8 @@ static void __exit loop_exit(void)
+@@ -2340,6 +2342,8 @@ static void __exit loop_exit(void)
  	unregister_blkdev(LOOP_MAJOR, "loop");
  
  	misc_deregister(&loop_misc);

@@ -1,4 +1,4 @@
-From bcb21c8cc9947286211327d663ace69f07d37a76 Mon Sep 17 00:00:00 2001
+From d303c08a912cbaab6d9aef31747ca3ef0c79c090 Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Mon, 17 Aug 2020 18:01:30 +0800
 Subject: [PATCH] block: loop: set discard granularity and alignment for block
@@ -36,12 +36,13 @@ Cc: Andrzej Pietrasiewicz <andrzej.p@collabora.com>
 Cc: Christoph Hellwig <hch@lst.de>
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/loop.c b/drivers/block/loop.c
-index 2f137d6ce169..3d7a1901bf28 100644
+index 80f1a5555e82..7b60c25d4172 100644
 --- a/drivers/block/loop.c
 +++ b/drivers/block/loop.c
-@@ -878,6 +878,7 @@ static void loop_config_discard(struct loop_device *lo)
+@@ -871,6 +871,7 @@ static void loop_config_discard(struct loop_device *lo)
  	struct file *file = lo->lo_backing_file;
  	struct inode *inode = file->f_mapping->host;
  	struct request_queue *q = lo->lo_queue;
@@ -49,7 +50,7 @@ index 2f137d6ce169..3d7a1901bf28 100644
  
  	/*
  	 * If the backing device is a block device, mirror its zeroing
-@@ -890,11 +891,10 @@ static void loop_config_discard(struct loop_device *lo)
+@@ -883,11 +884,10 @@ static void loop_config_discard(struct loop_device *lo)
  		struct request_queue *backingq;
  
  		backingq = bdev_get_queue(inode->i_bdev);
@@ -64,7 +65,7 @@ index 2f137d6ce169..3d7a1901bf28 100644
  
  	/*
  	 * We use punch hole to reclaim the free space used by the
-@@ -903,23 +903,26 @@ static void loop_config_discard(struct loop_device *lo)
+@@ -896,23 +896,26 @@ static void loop_config_discard(struct loop_device *lo)
  	 * useful information.
  	 */
  	} else if (!file->f_op->fallocate || lo->lo_encrypt_key_size) {

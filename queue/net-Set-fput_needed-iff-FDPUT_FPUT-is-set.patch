@@ -1,4 +1,4 @@
-From ce787a5a074a86f76f5d3fd804fa78e01bfb9e89 Mon Sep 17 00:00:00 2001
+From 4089998ea32403b52bce04dcba36807bb1710794 Mon Sep 17 00:00:00 2001
 From: Miaohe Lin <linmiaohe@huawei.com>
 Date: Thu, 6 Aug 2020 19:53:16 +0800
 Subject: [PATCH] net: Set fput_needed iff FDPUT_FPUT is set
@@ -11,12 +11,13 @@ accordingly.
 Fixes: 00e188ef6a7e ("sockfd_lookup_light(): switch to fdget^W^Waway from fget_light")
 Signed-off-by: Miaohe Lin <linmiaohe@huawei.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/socket.c b/net/socket.c
-index 3c3d6abe4c1e..e08415b4f939 100644
+index fd8679682dfb..81ee3118dfa1 100644
 --- a/net/socket.c
 +++ b/net/socket.c
-@@ -500,7 +500,7 @@ static struct socket *sockfd_lookup_light(int fd, int *err, int *fput_needed)
+@@ -496,7 +496,7 @@ static struct socket *sockfd_lookup_light(int fd, int *err, int *fput_needed)
  	if (f.file) {
  		sock = sock_from_file(f.file, err);
  		if (likely(sock)) {

@@ -1,4 +1,4 @@
-From 157e9afcc4fa25068b0e8743bc254a9b56010e13 Mon Sep 17 00:00:00 2001
+From 1406f441059c66e4b415447d678ead50d09e3ef9 Mon Sep 17 00:00:00 2001
 From: Helge Deller <deller@gmx.de>
 Date: Tue, 28 Jul 2020 18:56:14 +0200
 Subject: [PATCH] Revert "parisc: Revert "Release spinlocks using ordered
@@ -10,9 +10,10 @@ This reverts commit 86d4d068df573a8c2105554624796c086d6bec3d.
 
 Signed-off-by: Helge Deller <deller@gmx.de>
 Cc: <stable@vger.kernel.org> # v5.0+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/include/asm/spinlock.h b/arch/parisc/include/asm/spinlock.h
-index 6f85ca70ce23..51b6c47f802f 100644
+index 8a63515f03bf..16aec9ba2580 100644
 --- a/arch/parisc/include/asm/spinlock.h
 +++ b/arch/parisc/include/asm/spinlock.h
 @@ -37,8 +37,8 @@ static inline void arch_spin_unlock(arch_spinlock_t *x)
@@ -27,7 +28,7 @@ index 6f85ca70ce23..51b6c47f802f 100644
  
  static inline int arch_spin_trylock(arch_spinlock_t *x)
 diff --git a/arch/parisc/kernel/syscall.S b/arch/parisc/kernel/syscall.S
-index 472ce9921b30..3ad61a177f5b 100644
+index 93cc36d98875..a37814cb66c7 100644
 --- a/arch/parisc/kernel/syscall.S
 +++ b/arch/parisc/kernel/syscall.S
 @@ -640,8 +640,7 @@ cas_action:

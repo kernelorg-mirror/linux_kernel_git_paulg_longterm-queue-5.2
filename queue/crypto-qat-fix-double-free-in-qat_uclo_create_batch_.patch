@@ -1,4 +1,4 @@
-From c06c76602e03bde24ee69a2022a829127e504202 Mon Sep 17 00:00:00 2001
+From 94b36f352c2fec96d66f475215cf401a4249cf43 Mon Sep 17 00:00:00 2001
 From: Tom Rix <trix@redhat.com>
 Date: Mon, 13 Jul 2020 07:06:34 -0700
 Subject: [PATCH] crypto: qat - fix double free in
@@ -59,12 +59,13 @@ Fixes: b4b7e67c917f ("crypto: qat - Intel(R) QAT ucode part of fw loader")
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Tom Rix <trix@redhat.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/qat/qat_common/qat_uclo.c b/drivers/crypto/qat/qat_common/qat_uclo.c
-index 4cc1f436b075..bff759e2f811 100644
+index 6bd8f6a2a24f..aeb03081415c 100644
 --- a/drivers/crypto/qat/qat_common/qat_uclo.c
 +++ b/drivers/crypto/qat/qat_common/qat_uclo.c
-@@ -288,13 +288,18 @@ static int qat_uclo_create_batch_init_list(struct icp_qat_fw_loader_handle
+@@ -332,13 +332,18 @@ static int qat_uclo_create_batch_init_list(struct icp_qat_fw_loader_handle
  	}
  	return 0;
  out_err:

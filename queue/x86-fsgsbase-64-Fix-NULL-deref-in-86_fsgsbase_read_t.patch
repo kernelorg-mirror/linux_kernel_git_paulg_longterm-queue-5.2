@@ -1,4 +1,4 @@
-From 8ab49526b53d3172d1d8dd03a75c7d1f5bd21239 Mon Sep 17 00:00:00 2001
+From 4e3699b230a99850445dcb5c986890253a048b87 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Fri, 14 Aug 2020 11:16:17 -0700
 Subject: [PATCH] x86/fsgsbase/64: Fix NULL deref in 86_fsgsbase_read_task
@@ -50,12 +50,13 @@ Cc: Rik van Riel <riel@surriel.com>
 Cc: Thomas Gleixner <tglx@linutronix.de>
 Cc: Ingo Molnar <mingo@kernel.org>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/x86/kernel/process_64.c b/arch/x86/kernel/process_64.c
-index d6f946707270..9afefe325acb 100644
+index 250e4c4ac6d9..d02874cddda3 100644
 --- a/arch/x86/kernel/process_64.c
 +++ b/arch/x86/kernel/process_64.c
-@@ -390,7 +390,7 @@ unsigned long x86_fsgsbase_read_task(struct task_struct *task,
+@@ -326,7 +326,7 @@ static unsigned long x86_fsgsbase_read_task(struct task_struct *task,
  		 */
  		mutex_lock(&task->mm->context.lock);
  		ldt = task->mm->context.ldt;

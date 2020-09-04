@@ -1,4 +1,4 @@
-From 462fb756c7de1ffe5bc6099149136031c2d9c02a Mon Sep 17 00:00:00 2001
+From 53f5f3ac1ffd8307de5559832502439ae1b37c5a Mon Sep 17 00:00:00 2001
 From: Helge Deller <deller@gmx.de>
 Date: Tue, 28 Jul 2020 18:52:58 +0200
 Subject: [PATCH] Revert "parisc: Drop LDCW barrier in CAS code when running
@@ -11,9 +11,10 @@ We need to optimize it differently. A follow up patch will correct it.
 
 Signed-off-by: Helge Deller <deller@gmx.de>
 Cc: <stable@vger.kernel.org> # v5.2+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/kernel/syscall.S b/arch/parisc/kernel/syscall.S
-index f05c9d5b6b9e..ea505a81f821 100644
+index 97ac707c6bff..e54d5e4d3489 100644
 --- a/arch/parisc/kernel/syscall.S
 +++ b/arch/parisc/kernel/syscall.S
 @@ -641,8 +641,7 @@ cas_action:

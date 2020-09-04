@@ -1,4 +1,4 @@
-From 4f57cace81438cc873a96f9f13f08298815c9b51 Mon Sep 17 00:00:00 2001
+From 2f9ecd2d79dbbc29fc87f5b2f8c3c87a66a1b208 Mon Sep 17 00:00:00 2001
 From: Grant Likely <grant.likely@secretlab.ca>
 Date: Fri, 10 Jul 2020 16:19:39 +0100
 Subject: [PATCH] HID: input: Fix devices that return multiple bytes in battery
@@ -33,9 +33,10 @@ Cc: Benjamin Tissoires <benjamin.tissoires@redhat.com>
 Cc: stable@vger.kernel.org
 Tested-by: Darren Hart <dvhart@infradead.org>
 Signed-off-by: Jiri Kosina <jkosina@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/hid/hid-input.c b/drivers/hid/hid-input.c
-index c8633beae260..b8eabf206e74 100644
+index dea9cc65bf80..e8641ce677e4 100644
 --- a/drivers/hid/hid-input.c
 +++ b/drivers/hid/hid-input.c
 @@ -350,13 +350,13 @@ static int hidinput_query_battery_capacity(struct hid_device *dev)

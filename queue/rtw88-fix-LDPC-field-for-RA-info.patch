@@ -1,4 +1,4 @@
-From ae44fa993e8e6c1a1d22e5ca03d9eadd53b2745b Mon Sep 17 00:00:00 2001
+From e15ecbda1e4e25a20752cb31acecb0a1e7d2af25 Mon Sep 17 00:00:00 2001
 From: Tsang-Shian Lin <thlin@realtek.com>
 Date: Fri, 17 Jul 2020 14:49:31 +0800
 Subject: [PATCH] rtw88: fix LDPC field for RA info
@@ -14,12 +14,13 @@ Signed-off-by: Tsang-Shian Lin <thlin@realtek.com>
 Signed-off-by: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200717064937.27966-2-yhchuang@realtek.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtw88/fw.c b/drivers/net/wireless/realtek/rtw88/fw.c
-index 6478fd7a78f6..13e79482f6d5 100644
+index 2dd5c091b02c..04f6f0bed7fe 100644
 --- a/drivers/net/wireless/realtek/rtw88/fw.c
 +++ b/drivers/net/wireless/realtek/rtw88/fw.c
-@@ -456,7 +456,7 @@ void rtw_fw_send_ra_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -209,7 +209,7 @@ void rtw_fw_send_ra_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  	SET_RA_INFO_INIT_RA_LVL(h2c_pkt, si->init_ra_lv);
  	SET_RA_INFO_SGI_EN(h2c_pkt, si->sgi_enable);
  	SET_RA_INFO_BW_MODE(h2c_pkt, si->bw_mode);

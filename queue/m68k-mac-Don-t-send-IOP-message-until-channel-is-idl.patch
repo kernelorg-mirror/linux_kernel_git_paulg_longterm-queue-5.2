@@ -1,4 +1,4 @@
-From aeb445bf2194d83e12e85bf5c65baaf1f093bd8f Mon Sep 17 00:00:00 2001
+From 63a6fee776c6c313bd7764c0f6ebafb38b358422 Mon Sep 17 00:00:00 2001
 From: Finn Thain <fthain@telegraphics.com.au>
 Date: Sun, 31 May 2020 09:12:13 +1000
 Subject: [PATCH] m68k: mac: Don't send IOP message until channel is idle
@@ -26,12 +26,13 @@ Tested-by: Stan Johnson <userm57@yahoo.com>
 Cc: Joshua Thompson <funaho@jurai.org>
 Link: https://lore.kernel.org/r/6d667c39e53865661fa5a48f16829d18ed8abe54.1590880333.git.fthain@telegraphics.com.au
 Signed-off-by: Geert Uytterhoeven <geert@linux-m68k.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/m68k/mac/iop.c b/arch/m68k/mac/iop.c
-index d3775afb0f07..754f6478c30d 100644
+index 9bfa17015768..d8f2282978f9 100644
 --- a/arch/m68k/mac/iop.c
 +++ b/arch/m68k/mac/iop.c
-@@ -415,7 +415,8 @@ static void iop_handle_send(uint iop_num, uint chan)
+@@ -416,7 +416,8 @@ static void iop_handle_send(uint iop_num, uint chan)
  	msg->status = IOP_MSGSTATUS_UNUSED;
  	msg = msg->next;
  	iop_send_queue[iop_num][chan] = msg;
@@ -41,7 +42,7 @@ index d3775afb0f07..754f6478c30d 100644
  }
  
  /*
-@@ -489,16 +490,12 @@ int iop_send_message(uint iop_num, uint chan, void *privdata,
+@@ -490,16 +491,12 @@ int iop_send_message(uint iop_num, uint chan, void *privdata,
  
  	if (!(q = iop_send_queue[iop_num][chan])) {
  		iop_send_queue[iop_num][chan] = msg;

@@ -1,4 +1,4 @@
-From 5fc453d7de3d0c345812453823a3a56783c5f82c Mon Sep 17 00:00:00 2001
+From 2bed8697e2291a614a74a4047932c9acd93c6b6b Mon Sep 17 00:00:00 2001
 From: Danesh Petigara <danesh.petigara@broadcom.com>
 Date: Wed, 22 Jul 2020 13:07:45 -0400
 Subject: [PATCH] usb: bdc: Halt controller on suspend
@@ -18,12 +18,13 @@ Signed-off-by: Danesh Petigara <danesh.petigara@broadcom.com>
 Signed-off-by: Al Cooper <alcooperx@gmail.com>
 Acked-by: Florian Fainelli <f.fainelli@gmail.com>
 Signed-off-by: Felipe Balbi <balbi@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/gadget/udc/bdc/bdc_core.c b/drivers/usb/gadget/udc/bdc/bdc_core.c
-index d4ec1e37d50a..0f1617e34f38 100644
+index ed86e7a41276..b157a7abd39f 100644
 --- a/drivers/usb/gadget/udc/bdc/bdc_core.c
 +++ b/drivers/usb/gadget/udc/bdc/bdc_core.c
-@@ -603,9 +603,14 @@ static int bdc_remove(struct platform_device *pdev)
+@@ -607,9 +607,14 @@ static int bdc_remove(struct platform_device *pdev)
  static int bdc_suspend(struct device *dev)
  {
  	struct bdc *bdc = dev_get_drvdata(dev);

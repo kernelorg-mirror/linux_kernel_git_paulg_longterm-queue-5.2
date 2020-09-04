@@ -1,4 +1,4 @@
-From 99f47abd9f7bf6e365820d355dc98f6955a562df Mon Sep 17 00:00:00 2001
+From 0a0d9ba061f4fdb18096392d5416c05adf956b78 Mon Sep 17 00:00:00 2001
 From: Florinel Iordache <florinel.iordache@nxp.com>
 Date: Mon, 3 Aug 2020 10:07:30 +0300
 Subject: [PATCH] fsl/fman: use 32-bit unsigned integer
@@ -15,12 +15,13 @@ integer since the value is truncated anyway in the end.
 Fixes: 414fd46e7762 ("fsl/fman: Add FMan support")
 Signed-off-by: Florinel Iordache <florinel.iordache@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fman/fman.c b/drivers/net/ethernet/freescale/fman/fman.c
-index f151d6e111dd..ef67e8599b39 100644
+index 21d8023535ae..eba7e54ecf85 100644
 --- a/drivers/net/ethernet/freescale/fman/fman.c
 +++ b/drivers/net/ethernet/freescale/fman/fman.c
-@@ -1398,8 +1398,7 @@ static void enable_time_stamp(struct fman *fman)
+@@ -1396,8 +1396,7 @@ static void enable_time_stamp(struct fman *fman)
  {
  	struct fman_fpm_regs __iomem *fpm_rg = fman->fpm_regs;
  	u16 fm_clk_freq = fman->state->fm_clk_freq;

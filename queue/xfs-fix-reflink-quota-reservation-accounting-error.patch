@@ -1,4 +1,4 @@
-From 83895227aba1ade33e81f586aa7b6b1e143096a5 Mon Sep 17 00:00:00 2001
+From f43ec993794aa5ffbbc3de2860ebc4f622695aa9 Mon Sep 17 00:00:00 2001
 From: "Darrick J. Wong" <darrick.wong@oracle.com>
 Date: Mon, 29 Jun 2020 14:47:18 -0700
 Subject: [PATCH] xfs: fix reflink quota reservation accounting error
@@ -13,12 +13,13 @@ rearranging things.
 Fixes: 862bb360ef56 ("xfs: reflink extents from one file to another")
 Signed-off-by: Darrick J. Wong <darrick.wong@oracle.com>
 Reviewed-by: Brian Foster <bfoster@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/xfs/xfs_reflink.c b/fs/xfs/xfs_reflink.c
-index 107bf2a2f344..d89201d40891 100644
+index 96add09582db..5919e1714d5f 100644
 --- a/fs/xfs/xfs_reflink.c
 +++ b/fs/xfs/xfs_reflink.c
-@@ -1003,6 +1003,7 @@ xfs_reflink_remap_extent(
+@@ -1023,6 +1023,7 @@ xfs_reflink_remap_extent(
  	xfs_filblks_t		rlen;
  	xfs_filblks_t		unmap_len;
  	xfs_off_t		newlen;
@@ -26,7 +27,7 @@ index 107bf2a2f344..d89201d40891 100644
  	int			error;
  
  	unmap_len = irec->br_startoff + irec->br_blockcount - destoff;
-@@ -1025,13 +1026,19 @@ xfs_reflink_remap_extent(
+@@ -1045,13 +1046,19 @@ xfs_reflink_remap_extent(
  	xfs_ilock(ip, XFS_ILOCK_EXCL);
  	xfs_trans_ijoin(tp, ip, 0);
  

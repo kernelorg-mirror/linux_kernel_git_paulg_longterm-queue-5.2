@@ -1,4 +1,4 @@
-From 661ccf2b3f1360be50242726f7c26ced6a9e7d52 Mon Sep 17 00:00:00 2001
+From 325b7e117b72f04178f642fc895374aca9b708e8 Mon Sep 17 00:00:00 2001
 From: Dilip Kota <eswara.kota@linux.intel.com>
 Date: Fri, 17 Jul 2020 14:27:50 +0800
 Subject: [PATCH] spi: lantiq: fix: Rx overflow error in full duplex mode
@@ -12,12 +12,13 @@ Fixes: 17f84b793c01 ("spi: lantiq-ssc: add support for Lantiq SSC SPI controller
 Signed-off-by: Dilip Kota <eswara.kota@linux.intel.com>
 Link: https://lore.kernel.org/r/efb650b0faa49a00788c4e0ca8ef7196bdba851d.1594957019.git.eswara.kota@linux.intel.com
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-lantiq-ssc.c b/drivers/spi/spi-lantiq-ssc.c
-index 1cf650e25e31..24585890996b 100644
+index 8f01858c0ae6..cdde8f90af35 100644
 --- a/drivers/spi/spi-lantiq-ssc.c
 +++ b/drivers/spi/spi-lantiq-ssc.c
-@@ -183,6 +183,7 @@ struct lantiq_ssc_spi {
+@@ -184,6 +184,7 @@ struct lantiq_ssc_spi {
  	unsigned int			tx_fifo_size;
  	unsigned int			rx_fifo_size;
  	unsigned int			base_cs;
@@ -25,7 +26,7 @@ index 1cf650e25e31..24585890996b 100644
  };
  
  static u32 lantiq_ssc_readl(const struct lantiq_ssc_spi *spi, u32 reg)
-@@ -480,6 +481,7 @@ static void tx_fifo_write(struct lantiq_ssc_spi *spi)
+@@ -481,6 +482,7 @@ static void tx_fifo_write(struct lantiq_ssc_spi *spi)
  	u32 data;
  	unsigned int tx_free = tx_fifo_free(spi);
  
@@ -33,7 +34,7 @@ index 1cf650e25e31..24585890996b 100644
  	while (spi->tx_todo && tx_free) {
  		switch (spi->bits_per_word) {
  		case 2 ... 8:
-@@ -508,6 +510,7 @@ static void tx_fifo_write(struct lantiq_ssc_spi *spi)
+@@ -509,6 +511,7 @@ static void tx_fifo_write(struct lantiq_ssc_spi *spi)
  
  		lantiq_ssc_writel(spi, data, LTQ_SPI_TB);
  		tx_free--;
@@ -41,7 +42,7 @@ index 1cf650e25e31..24585890996b 100644
  	}
  }
  
-@@ -519,6 +522,13 @@ static void rx_fifo_read_full_duplex(struct lantiq_ssc_spi *spi)
+@@ -520,6 +523,13 @@ static void rx_fifo_read_full_duplex(struct lantiq_ssc_spi *spi)
  	u32 data;
  	unsigned int rx_fill = rx_fifo_level(spi);
  

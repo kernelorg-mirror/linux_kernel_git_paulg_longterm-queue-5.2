@@ -1,4 +1,4 @@
-From f8794feaf65cdc97767604cf864775d20b97f397 Mon Sep 17 00:00:00 2001
+From f6ed458cb50ce82518b566e3aaa645e451e1de02 Mon Sep 17 00:00:00 2001
 From: Lubomir Rintel <lkundrak@v3.sk>
 Date: Tue, 16 Jun 2020 23:21:24 +0200
 Subject: [PATCH] drm/etnaviv: Fix error path on failure to enable bus clk
@@ -12,12 +12,13 @@ its enablement on error.
 Fixes: 65f037e8e908 ("drm/etnaviv: add support for slave interface clock")
 Signed-off-by: Lubomir Rintel <lkundrak@v3.sk>
 Signed-off-by: Lucas Stach <l.stach@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/etnaviv/etnaviv_gpu.c b/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
-index a31eeff2b297..c6dacfe3d321 100644
+index 8cb6f310eabc..517d87175fed 100644
 --- a/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
 +++ b/drivers/gpu/drm/etnaviv/etnaviv_gpu.c
-@@ -1496,7 +1496,7 @@ static int etnaviv_gpu_clk_enable(struct etnaviv_gpu *gpu)
+@@ -1459,7 +1459,7 @@ static int etnaviv_gpu_clk_enable(struct etnaviv_gpu *gpu)
  	if (gpu->clk_bus) {
  		ret = clk_prepare_enable(gpu->clk_bus);
  		if (ret)
@@ -26,7 +27,7 @@ index a31eeff2b297..c6dacfe3d321 100644
  	}
  
  	if (gpu->clk_core) {
-@@ -1519,6 +1519,9 @@ static int etnaviv_gpu_clk_enable(struct etnaviv_gpu *gpu)
+@@ -1482,6 +1482,9 @@ static int etnaviv_gpu_clk_enable(struct etnaviv_gpu *gpu)
  disable_clk_bus:
  	if (gpu->clk_bus)
  		clk_disable_unprepare(gpu->clk_bus);

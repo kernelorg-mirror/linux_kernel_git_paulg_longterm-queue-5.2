@@ -1,4 +1,4 @@
-From 443440cc4a901af462239d286cd10721aa1c7dfc Mon Sep 17 00:00:00 2001
+From 478be127899a46063f1018e2f11f51e59df3f1b7 Mon Sep 17 00:00:00 2001
 From: Sivaprakash Murugesan <sivaprak@codeaurora.org>
 Date: Fri, 12 Jun 2020 13:28:15 +0530
 Subject: [PATCH] mtd: rawnand: qcom: avoid write to unavailable register
@@ -17,9 +17,10 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sivaprakash Murugesan <sivaprak@codeaurora.org>
 Signed-off-by: Miquel Raynal <miquel.raynal@bootlin.com>
 Link: https://lore.kernel.org/linux-mtd/1591948696-16015-2-git-send-email-sivaprak@codeaurora.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mtd/nand/raw/qcom_nandc.c b/drivers/mtd/nand/raw/qcom_nandc.c
-index f1daf330951b..78b5f211598c 100644
+index 7bb9a7e8e1e7..c1c53b02b35f 100644
 --- a/drivers/mtd/nand/raw/qcom_nandc.c
 +++ b/drivers/mtd/nand/raw/qcom_nandc.c
 @@ -459,11 +459,13 @@ struct qcom_nand_host {
@@ -36,7 +37,7 @@ index f1daf330951b..78b5f211598c 100644
  	u32 dev_cmd_reg_start;
  };
  
-@@ -2774,7 +2776,8 @@ static int qcom_nandc_setup(struct qcom_nand_controller *nandc)
+@@ -2751,7 +2753,8 @@ static int qcom_nandc_setup(struct qcom_nand_controller *nandc)
  	u32 nand_ctrl;
  
  	/* kill onenand */
@@ -46,7 +47,7 @@ index f1daf330951b..78b5f211598c 100644
  	nandc_write(nandc, dev_cmd_reg_addr(nandc, NAND_DEV_CMD_VLD),
  		    NAND_DEV_CMD_VLD_VAL);
  
-@@ -3035,12 +3038,14 @@ static const struct qcom_nandc_props ipq806x_nandc_props = {
+@@ -3007,12 +3010,14 @@ static const struct qcom_nandc_props ipq806x_nandc_props = {
  static const struct qcom_nandc_props ipq4019_nandc_props = {
  	.ecc_modes = (ECC_BCH_4BIT | ECC_BCH_8BIT),
  	.is_bam = true,

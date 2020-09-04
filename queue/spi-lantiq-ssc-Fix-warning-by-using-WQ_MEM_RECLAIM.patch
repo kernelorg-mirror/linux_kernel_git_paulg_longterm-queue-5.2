@@ -1,4 +1,4 @@
-From ba3548cf29616b58c93bbaffc3d636898d009858 Mon Sep 17 00:00:00 2001
+From dde4356a70cb4ea8f500664d4407993e8f40cf86 Mon Sep 17 00:00:00 2001
 From: Hauke Mehrtens <hauke@hauke-m.de>
 Date: Fri, 17 Jul 2020 23:56:48 +0200
 Subject: [PATCH] spi: lantiq-ssc: Fix warning by using WQ_MEM_RECLAIM
@@ -22,12 +22,13 @@ Fixes: 891b7c5fbf61 ("mtd_blkdevs: convert to blk-mq")
 Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
 Link: https://lore.kernel.org/r/20200717215648.20522-1-hauke@hauke-m.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/spi/spi-lantiq-ssc.c b/drivers/spi/spi-lantiq-ssc.c
-index 1fd7ee53d451..a12a5d0cfebf 100644
+index cdde8f90af35..365008d304f5 100644
 --- a/drivers/spi/spi-lantiq-ssc.c
 +++ b/drivers/spi/spi-lantiq-ssc.c
-@@ -899,7 +899,7 @@ static int lantiq_ssc_probe(struct platform_device *pdev)
+@@ -923,7 +923,7 @@ static int lantiq_ssc_probe(struct platform_device *pdev)
  	master->bits_per_word_mask = SPI_BPW_RANGE_MASK(2, 8) |
  				     SPI_BPW_MASK(16) | SPI_BPW_MASK(32);
  

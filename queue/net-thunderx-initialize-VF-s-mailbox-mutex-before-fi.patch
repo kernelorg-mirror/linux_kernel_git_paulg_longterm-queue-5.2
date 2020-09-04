@@ -1,4 +1,4 @@
-From c1055b76ad00aed0e8b79417080f212d736246b6 Mon Sep 17 00:00:00 2001
+From 7392be4dffcf138bf9c9eff36b889e260b2a62c7 Mon Sep 17 00:00:00 2001
 From: Dean Nelson <dnelson@redhat.com>
 Date: Wed, 5 Aug 2020 13:18:48 -0500
 Subject: [PATCH] net: thunderx: initialize VF's mailbox mutex before first
@@ -71,12 +71,13 @@ in nicvf_probe().
 Fixes: 609ea65c65a0 ("net: thunderx: add mutex to protect mailbox from concurrent calls for same VF")
 Signed-off-by: Dean Nelson <dnelson@redhat.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/cavium/thunder/nicvf_main.c b/drivers/net/ethernet/cavium/thunder/nicvf_main.c
-index d22c9d350355..c1378b5c780c 100644
+index f414f5651dbd..5c45c0c6dd23 100644
 --- a/drivers/net/ethernet/cavium/thunder/nicvf_main.c
 +++ b/drivers/net/ethernet/cavium/thunder/nicvf_main.c
-@@ -2177,6 +2177,9 @@ static int nicvf_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -2185,6 +2185,9 @@ static int nicvf_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
  		nic->max_queues *= 2;
  	nic->ptp_clock = ptp_clock;
  
@@ -86,7 +87,7 @@ index d22c9d350355..c1378b5c780c 100644
  	/* MAP VF's configuration registers */
  	nic->reg_base = pcim_iomap(pdev, PCI_CFG_REG_BAR_NUM, 0);
  	if (!nic->reg_base) {
-@@ -2253,7 +2256,6 @@ static int nicvf_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
+@@ -2261,7 +2264,6 @@ static int nicvf_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
  
  	INIT_WORK(&nic->rx_mode_work.work, nicvf_set_rx_mode_task);
  	spin_lock_init(&nic->rx_mode_wq_lock);

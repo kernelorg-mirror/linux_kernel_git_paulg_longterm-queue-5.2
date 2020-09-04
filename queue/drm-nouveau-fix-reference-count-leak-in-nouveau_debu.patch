@@ -1,4 +1,4 @@
-From 8f29432417b11039ef960ab18987c7d61b2b5396 Mon Sep 17 00:00:00 2001
+From 6a4c8bb71518a0ac5f2341aaef3f0cf765632907 Mon Sep 17 00:00:00 2001
 From: Aditya Pakki <pakki001@umn.edu>
 Date: Sat, 13 Jun 2020 20:48:37 -0500
 Subject: [PATCH] drm/nouveau: fix reference count leak in
@@ -12,9 +12,10 @@ ref count before returning the error.
 
 Signed-off-by: Aditya Pakki <pakki001@umn.edu>
 Signed-off-by: Ben Skeggs <bskeggs@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/nouveau_debugfs.c b/drivers/gpu/drm/nouveau/nouveau_debugfs.c
-index 63b5c8cf9ae4..8f63cda3db17 100644
+index 7dfbbbc1beea..5c314f135dd1 100644
 --- a/drivers/gpu/drm/nouveau/nouveau_debugfs.c
 +++ b/drivers/gpu/drm/nouveau/nouveau_debugfs.c
 @@ -54,8 +54,10 @@ nouveau_debugfs_strap_peek(struct seq_file *m, void *data)

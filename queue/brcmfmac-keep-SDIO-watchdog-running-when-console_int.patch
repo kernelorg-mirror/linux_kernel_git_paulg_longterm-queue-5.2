@@ -1,4 +1,4 @@
-From eccbf46b15bb3e35d004148f7c3a8fa8e9b26c1e Mon Sep 17 00:00:00 2001
+From b1ce86858c1afd969c1925ff4972e5cde5e60f05 Mon Sep 17 00:00:00 2001
 From: Wright Feng <wright.feng@cypress.com>
 Date: Thu, 4 Jun 2020 02:18:33 -0500
 Subject: [PATCH] brcmfmac: keep SDIO watchdog running when console_interval is
@@ -16,12 +16,13 @@ Signed-off-by: Wright Feng <wright.feng@cypress.com>
 Signed-off-by: Chi-hsien Lin <chi-hsien.lin@cypress.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200604071835.3842-4-wright.feng@cypress.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-index 310d8075f5d7..bc02168ebb53 100644
+index ea8df8f6a790..868560c10544 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
-@@ -3699,7 +3699,11 @@ static void brcmf_sdio_bus_watchdog(struct brcmf_sdio *bus)
+@@ -3696,7 +3696,11 @@ static void brcmf_sdio_bus_watchdog(struct brcmf_sdio *bus)
  			if (bus->idlecount > bus->idletime) {
  				brcmf_dbg(SDIO, "idle\n");
  				sdio_claim_host(bus->sdiodev->func1);

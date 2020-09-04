@@ -1,4 +1,4 @@
-From fbd6a42d8932e172921c7de10468a2e12c34846b Mon Sep 17 00:00:00 2001
+From 7e00a655caccd82c8f414bf8a10577bb44b06899 Mon Sep 17 00:00:00 2001
 From: Hannes Reinecke <hare@suse.de>
 Date: Mon, 27 Jul 2020 18:08:03 +0200
 Subject: [PATCH] nvme-multipath: do not fall back to __nvme_find_path() for
@@ -15,12 +15,13 @@ Signed-off-by: Martin Wilck <mwilck@suse.com>
 Signed-off-by: Hannes Reinecke <hare@suse.de>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 93c70e1591de..3ded54d2c9c6 100644
+index 4f2327499e3f..be4117f35962 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -281,10 +281,13 @@ inline struct nvme_ns *nvme_find_path(struct nvme_ns_head *head)
+@@ -270,10 +270,13 @@ inline struct nvme_ns *nvme_find_path(struct nvme_ns_head *head)
  	struct nvme_ns *ns;
  
  	ns = srcu_dereference(head->current_path[node], &head->srcu);

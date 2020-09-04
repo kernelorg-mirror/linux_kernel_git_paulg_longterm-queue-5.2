@@ -1,4 +1,4 @@
-From 117f636ea695270fe492d0c0c9dfadc7a662af47 Mon Sep 17 00:00:00 2001
+From 98af9ccb0875f73a522a421cc2dba623aed7d1e7 Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Sat, 25 Jul 2020 20:00:26 +0800
 Subject: [PATCH] bcache: fix super block seq numbers comparision in
@@ -47,12 +47,13 @@ corectly including for a new created cache device.
 Signed-off-by: Coly Li <colyli@suse.de>
 Reviewed-by: Hannes Reinecke <hare@suse.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index 6134e075efc8..40fb18028c01 100644
+index 5b7cfb1d3968..de6d60ca1bd2 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -2154,7 +2154,14 @@ static const char *register_cache_set(struct cache *ca)
+@@ -2023,7 +2023,14 @@ static const char *register_cache_set(struct cache *ca)
  	    sysfs_create_link(&c->kobj, &ca->kobj, buf))
  		goto err;
  

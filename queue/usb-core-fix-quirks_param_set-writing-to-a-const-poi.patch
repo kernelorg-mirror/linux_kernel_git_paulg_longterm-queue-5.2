@@ -1,4 +1,4 @@
-From b1b6bed3b5036509b449b5965285d5057ba42527 Mon Sep 17 00:00:00 2001
+From 6bae9c74d314f2c2a0515a3ec3a44d75ecf03a4f Mon Sep 17 00:00:00 2001
 From: Kars Mulder <kerneldev@karsmulder.nl>
 Date: Tue, 7 Jul 2020 16:43:50 +0200
 Subject: [PATCH] usb: core: fix quirks_param_set() writing to a const pointer
@@ -18,9 +18,10 @@ Signed-off-by: Kars Mulder <kerneldev@karsmulder.nl>
 
 Link: https://lore.kernel.org/r/5ee2-5f048a00-21-618c5c00@230659773
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/quirks.c b/drivers/usb/core/quirks.c
-index 870df71d1827..7c1198f80c23 100644
+index e0b77674869c..c96c50faccf7 100644
 --- a/drivers/usb/core/quirks.c
 +++ b/drivers/usb/core/quirks.c
 @@ -25,17 +25,23 @@ static unsigned int quirk_count;

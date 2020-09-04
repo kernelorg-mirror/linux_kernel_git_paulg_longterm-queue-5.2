@@ -1,4 +1,4 @@
-From 090688fa4e448284aaa16136372397d7d10814db Mon Sep 17 00:00:00 2001
+From 50547bc2c8e4d427d7d89d5295b7e1e5bc63b4b7 Mon Sep 17 00:00:00 2001
 From: Hanjun Guo <guohanjun@huawei.com>
 Date: Wed, 22 Jul 2020 17:44:28 +0800
 Subject: [PATCH] PCI: Release IVRS table in AMD ACS quirk
@@ -15,12 +15,13 @@ Fixes: 15b100dfd1c9 ("PCI: Claim ACS support for AMD southbridge devices")
 Link: https://lore.kernel.org/r/1595411068-15440-1-git-send-email-guohanjun@huawei.com
 Signed-off-by: Hanjun Guo <guohanjun@huawei.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index 052efeb9f053..2456a1950a8a 100644
+index f767375ed4a2..14412a66b897 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -4409,6 +4409,8 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
+@@ -4353,6 +4353,8 @@ static int pci_quirk_amd_sb_acs(struct pci_dev *dev, u16 acs_flags)
  	if (ACPI_FAILURE(status))
  		return -ENODEV;
  

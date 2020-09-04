@@ -1,4 +1,4 @@
-From 9bc6165d608d676f05d8bf156a2c9923ee38d05b Mon Sep 17 00:00:00 2001
+From cc0fb11ad877c3b1464d80085047499c2d943556 Mon Sep 17 00:00:00 2001
 From: Gilad Ben-Yossef <gilad@benyossef.com>
 Date: Sun, 21 Jun 2020 14:19:57 +0300
 Subject: [PATCH] crypto: ccree - fix resource leak on error path
@@ -11,12 +11,13 @@ Signed-off-by: Gilad Ben-Yossef <gilad@benyossef.com>
 Fixes: 63ee04c8b491e ("crypto: ccree - add skcipher support")
 Cc: Markus Elfring <Markus.Elfring@web.de>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccree/cc_cipher.c b/drivers/crypto/ccree/cc_cipher.c
-index 872ea3ff1c6b..f144fe04748b 100644
+index 67ac87d25aea..5604e188d2d4 100644
 --- a/drivers/crypto/ccree/cc_cipher.c
 +++ b/drivers/crypto/ccree/cc_cipher.c
-@@ -159,7 +159,6 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
+@@ -167,7 +167,6 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
  				     skcipher_alg.base);
  	struct device *dev = drvdata_to_dev(cc_alg->drvdata);
  	unsigned int max_key_buf_size = cc_alg->skcipher_alg.max_keysize;
@@ -24,7 +25,7 @@ index 872ea3ff1c6b..f144fe04748b 100644
  
  	dev_dbg(dev, "Initializing context @%p for %s\n", ctx_p,
  		crypto_tfm_alg_name(tfm));
-@@ -171,10 +170,19 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
+@@ -179,10 +178,19 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
  	ctx_p->flow_mode = cc_alg->flow_mode;
  	ctx_p->drvdata = cc_alg->drvdata;
  
@@ -45,7 +46,7 @@ index 872ea3ff1c6b..f144fe04748b 100644
  
  	dev_dbg(dev, "Allocated key buffer in context. key=@%p\n",
  		ctx_p->user.key);
-@@ -186,21 +194,19 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
+@@ -194,21 +202,19 @@ static int cc_cipher_init(struct crypto_tfm *tfm)
  	if (dma_mapping_error(dev, ctx_p->user.key_dma_addr)) {
  		dev_err(dev, "Mapping Key %u B at va=%pK for DMA failed\n",
  			max_key_buf_size, ctx_p->user.key);

@@ -1,4 +1,4 @@
-From d474f96104bd4377573526ebae2ee212205a6839 Mon Sep 17 00:00:00 2001
+From 2c7b4c469d9bdc5be7f7752a800dbbd42e6eb353 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trond.myklebust@hammerspace.com>
 Date: Wed, 5 Aug 2020 09:03:56 -0400
 Subject: [PATCH] NFS: Don't return layout segments that are in use
@@ -12,12 +12,13 @@ should be marked as invalid, and should no longer be in use for I/O.
 Fixes: f0b429819b5f ("pNFS: Ignore non-recalled layouts in pnfs_layout_need_return()")
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pnfs.c b/fs/nfs/pnfs.c
-index 262ce01c7abe..b5baf36d4de5 100644
+index ae73377843ac..9b58894eb9b7 100644
 --- a/fs/nfs/pnfs.c
 +++ b/fs/nfs/pnfs.c
-@@ -1226,31 +1226,27 @@ pnfs_send_layoutreturn(struct pnfs_layout_hdr *lo,
+@@ -1188,31 +1188,27 @@ pnfs_send_layoutreturn(struct pnfs_layout_hdr *lo, const nfs4_stateid *stateid,
  	return status;
  }
  

@@ -1,4 +1,4 @@
-From a9f675f950a07d5c1dbcbb97aabac56f5ed085e3 Mon Sep 17 00:00:00 2001
+From fb3cc3e62181def5efcc1ce92ef5e10af1e42161 Mon Sep 17 00:00:00 2001
 From: Milton Miller <miltonm@us.ibm.com>
 Date: Thu, 16 Jul 2020 09:37:04 +1000
 Subject: [PATCH] powerpc/vdso: Fix vdso cpu truncation
@@ -20,12 +20,13 @@ Signed-off-by: Milton Miller <miltonm@us.ibm.com>
 Signed-off-by: Anton Blanchard <anton@linux.ibm.com>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200715233704.1352257-1-anton@ozlabs.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/kernel/vdso.c b/arch/powerpc/kernel/vdso.c
-index e0f4ba45b6cc..8dad44262e75 100644
+index d60598113a9f..36849b693d86 100644
 --- a/arch/powerpc/kernel/vdso.c
 +++ b/arch/powerpc/kernel/vdso.c
-@@ -677,7 +677,7 @@ int vdso_getcpu_init(void)
+@@ -704,7 +704,7 @@ int vdso_getcpu_init(void)
  	node = cpu_to_node(cpu);
  	WARN_ON_ONCE(node > 0xffff);
  

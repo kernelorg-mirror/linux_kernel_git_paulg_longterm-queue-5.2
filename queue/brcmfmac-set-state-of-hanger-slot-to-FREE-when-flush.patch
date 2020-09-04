@@ -1,4 +1,4 @@
-From fcdd7a875def793c38d7369633af3eba6c7cf089 Mon Sep 17 00:00:00 2001
+From 80e1f5737461423414f724ae96530bde6a0e5607 Mon Sep 17 00:00:00 2001
 From: Wright Feng <wright.feng@cypress.com>
 Date: Wed, 24 Jun 2020 04:16:07 -0500
 Subject: [PATCH] brcmfmac: set state of hanger slot to FREE when flushing PSQ
@@ -46,12 +46,13 @@ Signed-off-by: Wright Feng <wright.feng@cypress.com>
 Signed-off-by: Chi-hsien Lin <chi-hsien.lin@cypress.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200624091608.25154-2-wright.feng@cypress.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c
-index 4fefa7c0b892..2df6811c066e 100644
+index c22c49ae552e..834ddb34502d 100644
 --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c
 +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/fwsignal.c
-@@ -629,6 +629,7 @@ static inline int brcmf_fws_hanger_poppkt(struct brcmf_fws_hanger *h,
+@@ -654,6 +654,7 @@ static inline int brcmf_fws_hanger_poppkt(struct brcmf_fws_hanger *h,
  static void brcmf_fws_psq_flush(struct brcmf_fws_info *fws, struct pktq *q,
  				int ifidx)
  {
@@ -59,7 +60,7 @@ index 4fefa7c0b892..2df6811c066e 100644
  	bool (*matchfn)(struct sk_buff *, void *) = NULL;
  	struct sk_buff *skb;
  	int prec;
-@@ -640,6 +641,9 @@ static void brcmf_fws_psq_flush(struct brcmf_fws_info *fws, struct pktq *q,
+@@ -665,6 +666,9 @@ static void brcmf_fws_psq_flush(struct brcmf_fws_info *fws, struct pktq *q,
  		skb = brcmu_pktq_pdeq_match(q, prec, matchfn, &ifidx);
  		while (skb) {
  			hslot = brcmf_skb_htod_tag_get_field(skb, HSLOT);

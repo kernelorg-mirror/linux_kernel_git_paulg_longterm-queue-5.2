@@ -1,4 +1,4 @@
-From 1951fa33ec259abdf3497bfee7b63e7ddbb1a394 Mon Sep 17 00:00:00 2001
+From 392c873c5b20feb70f352a81667eb48ad58b000d Mon Sep 17 00:00:00 2001
 From: Roger Pau Monne <roger.pau@citrix.com>
 Date: Mon, 27 Jul 2020 11:13:39 +0200
 Subject: [PATCH] xen/balloon: fix accounting in alloc_xenballooned_pages error
@@ -19,12 +19,13 @@ Reviewed-by: Juergen Gross <jgross@suse.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200727091342.52325-2-roger.pau@citrix.com
 Signed-off-by: Juergen Gross <jgross@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 77c57568e5d7..3cb10ed32557 100644
+index b5c8b70380bd..789cac948ef2 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -630,6 +630,12 @@ int alloc_xenballooned_pages(int nr_pages, struct page **pages)
+@@ -641,6 +641,12 @@ int alloc_xenballooned_pages(int nr_pages, struct page **pages)
   out_undo:
  	mutex_unlock(&balloon_mutex);
  	free_xenballooned_pages(pgno, pages);

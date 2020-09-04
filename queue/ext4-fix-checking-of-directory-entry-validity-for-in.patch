@@ -1,4 +1,4 @@
-From 7303cb5bfe845f7d43cd9b2dbd37dbb266efda9b Mon Sep 17 00:00:00 2001
+From 1dda402eead66cfbbe5f9bd50f16109f73a32cfe Mon Sep 17 00:00:00 2001
 From: Jan Kara <jack@suse.cz>
 Date: Fri, 31 Jul 2020 18:21:35 +0200
 Subject: [PATCH] ext4: fix checking of directory entry validity for inline
@@ -25,12 +25,13 @@ CC: stable@vger.kernel.org
 Signed-off-by: Jan Kara <jack@suse.cz>
 Link: https://lore.kernel.org/r/20200731162135.8080-1-jack@suse.cz
 Signed-off-by: Theodore Ts'o <tytso@mit.edu>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext4/namei.c b/fs/ext4/namei.c
-index cb2eb1967e73..b92571beab72 100644
+index 1901f683404a..7f1cb46f4f0d 100644
 --- a/fs/ext4/namei.c
 +++ b/fs/ext4/namei.c
-@@ -1396,8 +1396,8 @@ int ext4_search_dir(struct buffer_head *bh, char *search_buf, int buf_size,
+@@ -1391,8 +1391,8 @@ int ext4_search_dir(struct buffer_head *bh, char *search_buf, int buf_size,
  		    ext4_match(dir, fname, de)) {
  			/* found a match - just to be sure, do
  			 * a full check */
@@ -41,7 +42,7 @@ index cb2eb1967e73..b92571beab72 100644
  				return -1;
  			*res_dir = de;
  			return 1;
-@@ -2482,7 +2482,7 @@ int ext4_generic_delete_entry(handle_t *handle,
+@@ -2473,7 +2473,7 @@ int ext4_generic_delete_entry(handle_t *handle,
  	de = (struct ext4_dir_entry_2 *)entry_buf;
  	while (i < buf_size - csum_size) {
  		if (ext4_check_dir_entry(dir, NULL, de, bh,

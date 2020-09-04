@@ -1,4 +1,4 @@
-From 9fb10671011143d15b6b40d6d5fa9c52c57e9d63 Mon Sep 17 00:00:00 2001
+From 34c73bdbbcc4b11b45e52d50f86d620dc31b7cfc Mon Sep 17 00:00:00 2001
 From: Aditya Pakki <pakki001@umn.edu>
 Date: Sat, 13 Jun 2020 21:21:22 -0500
 Subject: [PATCH] drm/radeon: Fix reference count leaks caused by
@@ -13,12 +13,13 @@ reference count before returning the error.
 Acked-by: Evan Quan <evan.quan@amd.com>
 Signed-off-by: Aditya Pakki <pakki001@umn.edu>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/radeon/radeon_display.c b/drivers/gpu/drm/radeon/radeon_display.c
-index 35db79a168bf..df1a7eb73651 100644
+index 68743c78b486..b1efbef8107f 100644
 --- a/drivers/gpu/drm/radeon/radeon_display.c
 +++ b/drivers/gpu/drm/radeon/radeon_display.c
-@@ -635,8 +635,10 @@ radeon_crtc_set_config(struct drm_mode_set *set,
+@@ -626,8 +626,10 @@ radeon_crtc_set_config(struct drm_mode_set *set,
  	dev = set->crtc->dev;
  
  	ret = pm_runtime_get_sync(dev->dev);
@@ -31,10 +32,10 @@ index 35db79a168bf..df1a7eb73651 100644
  	ret = drm_crtc_helper_set_config(set, ctx);
  
 diff --git a/drivers/gpu/drm/radeon/radeon_drv.c b/drivers/gpu/drm/radeon/radeon_drv.c
-index a71f13116d6b..4cd30613fa1d 100644
+index c7f208d1be08..2403f82d0a19 100644
 --- a/drivers/gpu/drm/radeon/radeon_drv.c
 +++ b/drivers/gpu/drm/radeon/radeon_drv.c
-@@ -544,8 +544,10 @@ long radeon_drm_ioctl(struct file *filp,
+@@ -542,8 +542,10 @@ long radeon_drm_ioctl(struct file *filp,
  	long ret;
  	dev = file_priv->minor->dev;
  	ret = pm_runtime_get_sync(dev->dev);
@@ -47,10 +48,10 @@ index a71f13116d6b..4cd30613fa1d 100644
  	ret = drm_ioctl(filp, cmd, arg);
  	
 diff --git a/drivers/gpu/drm/radeon/radeon_kms.c b/drivers/gpu/drm/radeon/radeon_kms.c
-index 95006cbf42c3..c76955228731 100644
+index 250e8495970e..44901fba0dbf 100644
 --- a/drivers/gpu/drm/radeon/radeon_kms.c
 +++ b/drivers/gpu/drm/radeon/radeon_kms.c
-@@ -638,8 +638,10 @@ int radeon_driver_open_kms(struct drm_device *dev, struct drm_file *file_priv)
+@@ -633,8 +633,10 @@ int radeon_driver_open_kms(struct drm_device *dev, struct drm_file *file_priv)
  	file_priv->driver_priv = NULL;
  
  	r = pm_runtime_get_sync(dev->dev);

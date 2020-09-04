@@ -1,4 +1,4 @@
-From 3f6e3246db0e6f92e784965d9d0edb8abe6c6b74 Mon Sep 17 00:00:00 2001
+From 928255f84c2a0e3e77e2e7c6ca470dc1b8b4785d Mon Sep 17 00:00:00 2001
 From: Martin Wilck <mwilck@suse.com>
 Date: Mon, 27 Jul 2020 18:08:02 +0200
 Subject: [PATCH] nvme-multipath: fix logic for non-optimized paths
@@ -13,12 +13,13 @@ Signed off-by: Martin Wilck <mwilck@suse.com>
 Signed-off-by: Hannes Reinecke <hare@suse.de>
 Reviewed-by: Sagi Grimberg <sagi@grimberg.me>
 Signed-off-by: Christoph Hellwig <hch@lst.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/nvme/host/multipath.c b/drivers/nvme/host/multipath.c
-index 900b35d47ec7..93c70e1591de 100644
+index b160fc5448e2..4f2327499e3f 100644
 --- a/drivers/nvme/host/multipath.c
 +++ b/drivers/nvme/host/multipath.c
-@@ -255,6 +255,12 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
+@@ -244,6 +244,12 @@ static struct nvme_ns *nvme_round_robin_path(struct nvme_ns_head *head,
  			fallback = ns;
  	}
  

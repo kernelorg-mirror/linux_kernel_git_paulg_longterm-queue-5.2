@@ -1,4 +1,4 @@
-From edcb3895a751c762a18d25c8d9846ce9759ed7e1 Mon Sep 17 00:00:00 2001
+From a36f8e765d2f50b2d24e1f561126069ab3433e66 Mon Sep 17 00:00:00 2001
 From: Evgeny Novikov <novikov@ispras.ru>
 Date: Tue, 30 Jun 2020 22:54:51 +0300
 Subject: [PATCH] video: fbdev: neofb: fix memory leak in neo_scan_monitor()
@@ -22,12 +22,13 @@ Cc: Daniel Vetter <daniel.vetter@ffwll.ch>
 Cc: Andrew Morton <akpm@linux-foundation.org>
 Signed-off-by: Bartlomiej Zolnierkiewicz <b.zolnierkie@samsung.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200630195451.18675-1-novikov@ispras.ru
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/video/fbdev/neofb.c b/drivers/video/fbdev/neofb.c
-index f5a676bfd67a..09a20d4ab35f 100644
+index 5d3a444083f7..2018e1ca33eb 100644
 --- a/drivers/video/fbdev/neofb.c
 +++ b/drivers/video/fbdev/neofb.c
-@@ -1819,6 +1819,7 @@ static int neo_scan_monitor(struct fb_info *info)
+@@ -1820,6 +1820,7 @@ static int neo_scan_monitor(struct fb_info *info)
  #else
  		printk(KERN_ERR
  		       "neofb: Only 640x480, 800x600/480 and 1024x768 panels are currently supported\n");

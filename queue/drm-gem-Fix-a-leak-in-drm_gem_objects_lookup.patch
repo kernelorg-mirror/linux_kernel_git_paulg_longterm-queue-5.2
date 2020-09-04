@@ -1,4 +1,4 @@
-From ec0bb482de0ad5e4aba2a4537ea53eaeb77d11a6 Mon Sep 17 00:00:00 2001
+From 0d53fe9a86e07a2385b418f9cfd7c34b172921ed Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Fri, 20 Mar 2020 16:23:34 +0300
 Subject: [PATCH] drm/gem: Fix a leak in drm_gem_objects_lookup()
@@ -12,12 +12,13 @@ Fixes: c117aa4d8701 ("drm: Add a drm_gem_objects_lookup helper")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Signed-off-by: Emil Velikov <emil.l.velikov@gmail.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200320132334.GC95012@mwanda
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_gem.c b/drivers/gpu/drm/drm_gem.c
-index 7bf628e13023..d6ef48bc7a7b 100644
+index 1ee8f3189ef2..dbab035203ee 100644
 --- a/drivers/gpu/drm/drm_gem.c
 +++ b/drivers/gpu/drm/drm_gem.c
-@@ -709,6 +709,8 @@ int drm_gem_objects_lookup(struct drm_file *filp, void __user *bo_handles,
+@@ -703,6 +703,8 @@ int drm_gem_objects_lookup(struct drm_file *filp, void __user *bo_handles,
  	if (!objs)
  		return -ENOMEM;
  
@@ -26,7 +27,7 @@ index 7bf628e13023..d6ef48bc7a7b 100644
  	handles = kvmalloc_array(count, sizeof(u32), GFP_KERNEL);
  	if (!handles) {
  		ret = -ENOMEM;
-@@ -722,8 +724,6 @@ int drm_gem_objects_lookup(struct drm_file *filp, void __user *bo_handles,
+@@ -716,8 +718,6 @@ int drm_gem_objects_lookup(struct drm_file *filp, void __user *bo_handles,
  	}
  
  	ret = objects_lookup(filp, handles, count, objs);

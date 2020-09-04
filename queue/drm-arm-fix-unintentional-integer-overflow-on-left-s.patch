@@ -1,4 +1,4 @@
-From 5f368ddea6fec519bdb93b5368f6a844b6ea27a6 Mon Sep 17 00:00:00 2001
+From 0e5103126e811e855748bedae8b7298393d4399c Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Thu, 18 Jun 2020 11:04:00 +0100
 Subject: [PATCH] drm/arm: fix unintentional integer overflow on left shift
@@ -16,9 +16,10 @@ Signed-off-by: Colin Ian King <colin.king@canonical.com>
 Acked-by: Liviu Dudau <liviu.dudau@arm.com>
 Signed-off-by: Liviu Dudau <Liviu.Dudau@arm.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200618100400.11464-1-colin.king@canonical.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/arm/malidp_planes.c b/drivers/gpu/drm/arm/malidp_planes.c
-index 37715cc6064e..ab45ac445045 100644
+index 062e88e238dd..2631e76bac7c 100644
 --- a/drivers/gpu/drm/arm/malidp_planes.c
 +++ b/drivers/gpu/drm/arm/malidp_planes.c
 @@ -928,7 +928,7 @@ int malidp_de_planes_init(struct drm_device *drm)

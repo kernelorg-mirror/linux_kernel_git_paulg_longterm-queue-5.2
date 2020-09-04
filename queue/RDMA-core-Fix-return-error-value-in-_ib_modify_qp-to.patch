@@ -1,4 +1,4 @@
-From 47fda651d5af2506deac57d54887cf55ce26e244 Mon Sep 17 00:00:00 2001
+From 96b3899d029b4e3f20d87342a0f258189682c285 Mon Sep 17 00:00:00 2001
 From: Li Heng <liheng40@huawei.com>
 Date: Sat, 25 Jul 2020 10:56:27 +0800
 Subject: [PATCH] RDMA/core: Fix return error value in _ib_modify_qp() to
@@ -14,12 +14,13 @@ Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Li Heng <liheng40@huawei.com>
 Reviewed-by: Parav Pandit <parav@mellanox.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/core/verbs.c b/drivers/infiniband/core/verbs.c
-index 10f650a17ae7..3096e73797b7 100644
+index bca9877033a7..41caf36575df 100644
 --- a/drivers/infiniband/core/verbs.c
 +++ b/drivers/infiniband/core/verbs.c
-@@ -1710,7 +1710,7 @@ static int _ib_modify_qp(struct ib_qp *qp, struct ib_qp_attr *attr,
+@@ -1641,7 +1641,7 @@ static int _ib_modify_qp(struct ib_qp *qp, struct ib_qp_attr *attr,
  		if (!(rdma_protocol_ib(qp->device,
  				       attr->alt_ah_attr.port_num) &&
  		      rdma_protocol_ib(qp->device, port))) {

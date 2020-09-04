@@ -1,4 +1,4 @@
-From ff041727e9e029845857cac41aae118ead5e261b Mon Sep 17 00:00:00 2001
+From a65dedeafc785f4d056f6cbcfd1b233862e0f416 Mon Sep 17 00:00:00 2001
 From: Trond Myklebust <trond.myklebust@hammerspace.com>
 Date: Tue, 4 Aug 2020 16:30:30 -0400
 Subject: [PATCH] NFS: Don't move layouts to plh_return_segs list while in use
@@ -12,12 +12,13 @@ up returning the layout while I/O is still in progress.
 Fixes: e0b7d420f72a ("pNFS: Don't discard layout segments that are marked for return")
 Cc: stable@vger.kernel.org # v4.19+
 Signed-off-by: Trond Myklebust <trond.myklebust@hammerspace.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/nfs/pnfs.c b/fs/nfs/pnfs.c
-index d8cdb94c6668..262ce01c7abe 100644
+index 5308aade081b..ae73377843ac 100644
 --- a/fs/nfs/pnfs.c
 +++ b/fs/nfs/pnfs.c
-@@ -2392,16 +2392,6 @@ pnfs_layout_process(struct nfs4_layoutget *lgp)
+@@ -2301,16 +2301,6 @@ pnfs_layout_process(struct nfs4_layoutget *lgp)
  	return ERR_PTR(-EAGAIN);
  }
  
@@ -34,7 +35,7 @@ index d8cdb94c6668..262ce01c7abe 100644
  /**
   * pnfs_mark_matching_lsegs_return - Free or return matching layout segments
   * @lo: pointer to layout header
-@@ -2438,7 +2428,7 @@ pnfs_mark_matching_lsegs_return(struct pnfs_layout_hdr *lo,
+@@ -2347,7 +2337,7 @@ pnfs_mark_matching_lsegs_return(struct pnfs_layout_hdr *lo,
  				lseg, lseg->pls_range.iomode,
  				lseg->pls_range.offset,
  				lseg->pls_range.length);

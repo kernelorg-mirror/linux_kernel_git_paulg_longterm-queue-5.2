@@ -1,4 +1,4 @@
-From 0572054617f32670abab4b4e89a876954d54b704 Mon Sep 17 00:00:00 2001
+From 237d96d2a89cfe0fcf0fe29153d6d687ba7ba41c Mon Sep 17 00:00:00 2001
 From: Florinel Iordache <florinel.iordache@nxp.com>
 Date: Mon, 3 Aug 2020 10:07:31 +0300
 Subject: [PATCH] fsl/fman: fix dereference null return value
@@ -10,12 +10,13 @@ Check before using returned value to avoid dereferencing null pointer.
 Fixes: 18a6c85fcc78 ("fsl/fman: Add FMan Port Support")
 Signed-off-by: Florinel Iordache <florinel.iordache@nxp.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/freescale/fman/fman_port.c b/drivers/net/ethernet/freescale/fman/fman_port.c
-index 87b26f063cc8..c27df153f895 100644
+index ee82ee1384eb..47f6fee1f396 100644
 --- a/drivers/net/ethernet/freescale/fman/fman_port.c
 +++ b/drivers/net/ethernet/freescale/fman/fman_port.c
-@@ -1767,6 +1767,7 @@ static int fman_port_probe(struct platform_device *of_dev)
+@@ -1756,6 +1756,7 @@ static int fman_port_probe(struct platform_device *of_dev)
  	struct fman_port *port;
  	struct fman *fman;
  	struct device_node *fm_node, *port_node;
@@ -23,7 +24,7 @@ index 87b26f063cc8..c27df153f895 100644
  	struct resource res;
  	struct resource *dev_res;
  	u32 val;
-@@ -1791,8 +1792,14 @@ static int fman_port_probe(struct platform_device *of_dev)
+@@ -1780,8 +1781,14 @@ static int fman_port_probe(struct platform_device *of_dev)
  		goto return_err;
  	}
  

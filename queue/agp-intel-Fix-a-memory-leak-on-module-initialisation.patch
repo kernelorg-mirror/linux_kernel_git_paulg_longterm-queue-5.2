@@ -1,4 +1,4 @@
-From b975abbd382fe442713a4c233549abb90e57c22b Mon Sep 17 00:00:00 2001
+From 910df53b7635d4e6bfa6150f3c49ebd9cdfd39d0 Mon Sep 17 00:00:00 2001
 From: Qiushi Wu <wu000273@umn.edu>
 Date: Fri, 22 May 2020 09:34:51 +0100
 Subject: [PATCH] agp/intel: Fix a memory leak on module initialisation failure
@@ -15,9 +15,10 @@ Signed-off-by: Qiushi Wu <wu000273@umn.edu>
 Reviewed-by: Chris Wilson <chris@chris-wilson.co.uk>
 Signed-off-by: Chris Wilson <chris@chris-wilson.co.uk>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200522083451.7448-1-chris@chris-wilson.co.uk
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/char/agp/intel-gtt.c b/drivers/char/agp/intel-gtt.c
-index 4b34a5195c65..5bfdf222d5f9 100644
+index b161bdf60000..0941d38b2d32 100644
 --- a/drivers/char/agp/intel-gtt.c
 +++ b/drivers/char/agp/intel-gtt.c
 @@ -304,8 +304,10 @@ static int intel_gtt_setup_scratch_page(void)

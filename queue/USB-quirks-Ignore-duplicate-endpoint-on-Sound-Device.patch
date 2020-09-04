@@ -1,4 +1,4 @@
-From 068834a2773b6a12805105cfadbb3d4229fc6e0a Mon Sep 17 00:00:00 2001
+From 1647982fa9089271df460649a96c8ed5b288c0ef Mon Sep 17 00:00:00 2001
 From: Alan Stern <stern@rowland.harvard.edu>
 Date: Wed, 26 Aug 2020 15:46:24 -0400
 Subject: [PATCH] USB: quirks: Ignore duplicate endpoint on Sound Devices
@@ -24,9 +24,10 @@ CC: <stable@vger.kernel.org>
 Fixes: 3e4f8e21c4f2 ("USB: core: fix check for duplicate endpoints")
 Link: https://lore.kernel.org/r/20200826194624.GA412633@rowland.harvard.edu
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/core/quirks.c b/drivers/usb/core/quirks.c
-index d1f38956b210..f232914de5fd 100644
+index 7c1198f80c23..1dae4d88fd69 100644
 --- a/drivers/usb/core/quirks.c
 +++ b/drivers/usb/core/quirks.c
 @@ -370,6 +370,10 @@ static const struct usb_device_id usb_quirk_list[] = {
@@ -40,7 +41,7 @@ index d1f38956b210..f232914de5fd 100644
  	/* Keytouch QWERTY Panel keyboard */
  	{ USB_DEVICE(0x0926, 0x3333), .driver_info =
  			USB_QUIRK_CONFIG_INTF_STRINGS },
-@@ -511,6 +515,7 @@ static const struct usb_device_id usb_amd_resume_quirk_list[] = {
+@@ -509,6 +513,7 @@ static const struct usb_device_id usb_amd_resume_quirk_list[] = {
   */
  static const struct usb_device_id usb_endpoint_ignore[] = {
  	{ USB_DEVICE_INTERFACE_NUMBER(0x0926, 0x0202, 1), .driver_info = 0x85 },

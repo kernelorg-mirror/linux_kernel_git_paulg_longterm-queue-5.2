@@ -1,4 +1,4 @@
-From 041549b7b2c7811ec40e705c439211f00ade2dda Mon Sep 17 00:00:00 2001
+From f72bc0447702d1acd961cd93dd7d5f80bccafae7 Mon Sep 17 00:00:00 2001
 From: Tianjia Zhang <tianjia.zhang@linux.alibaba.com>
 Date: Sun, 2 Aug 2020 19:15:40 +0800
 Subject: [PATCH] tools, bpftool: Fix wrong return value in do_dump()
@@ -15,12 +15,13 @@ Reviewed-by: Tobias Klauser <tklauser@distanz.ch>
 Acked-by: Andrii Nakryiko <andriin@fb.com>
 Acked-by: John Fastabend <john.fastabend@gmail.com>
 Link: https://lore.kernel.org/bpf/20200802111540.5384-1-tianjia.zhang@linux.alibaba.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/bpf/bpftool/btf.c b/tools/bpf/bpftool/btf.c
-index fc9bc7a23db6..37c091308714 100644
+index 1fbf353364d6..5c67bbcdf914 100644
 --- a/tools/bpf/bpftool/btf.c
 +++ b/tools/bpf/bpftool/btf.c
-@@ -596,7 +596,7 @@ static int do_dump(int argc, char **argv)
+@@ -539,7 +539,7 @@ static int do_dump(int argc, char **argv)
  			goto done;
  		}
  		if (!btf) {

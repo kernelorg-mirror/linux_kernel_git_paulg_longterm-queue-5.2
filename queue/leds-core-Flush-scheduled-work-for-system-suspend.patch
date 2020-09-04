@@ -1,4 +1,4 @@
-From 302a085c20194bfa7df52e0fe684ee0c41da02e6 Mon Sep 17 00:00:00 2001
+From 80aa8d1aa0ea356b74d866e25585600eb7300d95 Mon Sep 17 00:00:00 2001
 From: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Date: Thu, 2 Jul 2020 13:45:00 +0800
 Subject: [PATCH] leds: core: Flush scheduled work for system suspend
@@ -18,12 +18,13 @@ Signed-off-by: Kai-Heng Feng <kai.heng.feng@canonical.com>
 Acked-by: Jacek Anaszewski <jacek.anaszewski@gmail.com>
 Fixes: 81fe8e5b73e3 ("leds: core: Add led_set_brightness_nosleep{nopm} functions")
 Signed-off-by: Pavel Machek <pavel@ucw.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/leds/led-class.c b/drivers/leds/led-class.c
-index 3363a6551a70..cc3929f858b6 100644
+index 4793e77808e2..930158dcfb6e 100644
 --- a/drivers/leds/led-class.c
 +++ b/drivers/leds/led-class.c
-@@ -173,6 +173,7 @@ void led_classdev_suspend(struct led_classdev *led_cdev)
+@@ -171,6 +171,7 @@ void led_classdev_suspend(struct led_classdev *led_cdev)
  {
  	led_cdev->flags |= LED_SUSPENDED;
  	led_set_brightness_nopm(led_cdev, 0);

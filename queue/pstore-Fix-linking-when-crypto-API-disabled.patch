@@ -1,4 +1,4 @@
-From fd49e03280e596e54edb93a91bc96170f8e97e4a Mon Sep 17 00:00:00 2001
+From a31243214956d4cd1f86caf81d8bf6d6c2a77fc6 Mon Sep 17 00:00:00 2001
 From: Matteo Croce <mcroce@linux.microsoft.com>
 Date: Mon, 6 Jul 2020 19:37:36 -0700
 Subject: [PATCH] pstore: Fix linking when crypto API disabled
@@ -22,12 +22,13 @@ Link: https://lore.kernel.org/lkml/20200706234045.9516-1-mcroce@linux.microsoft.
 Fixes: cb3bee0369bc ("pstore: Use crypto compress API")
 Cc: stable@vger.kernel.org
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/pstore/platform.c b/fs/pstore/platform.c
-index a9e297eefdff..36714df37d5d 100644
+index cdf5b8ae2583..74a60bae2b23 100644
 --- a/fs/pstore/platform.c
 +++ b/fs/pstore/platform.c
-@@ -269,6 +269,9 @@ static int pstore_compress(const void *in, void *out,
+@@ -275,6 +275,9 @@ static int pstore_compress(const void *in, void *out,
  {
  	int ret;
  
@@ -37,7 +38,7 @@ index a9e297eefdff..36714df37d5d 100644
  	ret = crypto_comp_compress(tfm, in, inlen, out, &outlen);
  	if (ret) {
  		pr_err("crypto_comp_compress failed, ret = %d!\n", ret);
-@@ -668,7 +671,7 @@ static void decompress_record(struct pstore_record *record)
+@@ -661,7 +664,7 @@ static void decompress_record(struct pstore_record *record)
  	int unzipped_len;
  	char *unzipped, *workspace;
  

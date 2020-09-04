@@ -1,4 +1,4 @@
-From 737cd06072a72e8984e41af8e5919338d0c5bf2b Mon Sep 17 00:00:00 2001
+From f29b660a882d7134ce3a3f56eedbf00250daca08 Mon Sep 17 00:00:00 2001
 From: Sean Wang <sean.wang@mediatek.com>
 Date: Fri, 19 Jun 2020 19:52:02 +0000
 Subject: [PATCH] Bluetooth: btmtksdio: fix up firmware download sequence
@@ -13,12 +13,13 @@ Co-developed-by: Mark Chen <Mark-YW.Chen@mediatek.com>
 Signed-off-by: Mark Chen <Mark-YW.Chen@mediatek.com>
 Signed-off-by: Sean Wang <sean.wang@mediatek.com>
 Signed-off-by: Marcel Holtmann <marcel@holtmann.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/bluetooth/btmtksdio.c b/drivers/bluetooth/btmtksdio.c
-index 519788c442ca..11494cd2a982 100644
+index 813338288453..b7de7cb8cca9 100644
 --- a/drivers/bluetooth/btmtksdio.c
 +++ b/drivers/bluetooth/btmtksdio.c
-@@ -685,7 +685,7 @@ static int mtk_setup_firmware(struct hci_dev *hdev, const char *fwname)
+@@ -684,7 +684,7 @@ static int mtk_setup_firmware(struct hci_dev *hdev, const char *fwname)
  	const u8 *fw_ptr;
  	size_t fw_size;
  	int err, dlen;
@@ -27,7 +28,7 @@ index 519788c442ca..11494cd2a982 100644
  
  	err = request_firmware(&fw, fwname, &hdev->dev);
  	if (err < 0) {
-@@ -693,6 +693,20 @@ static int mtk_setup_firmware(struct hci_dev *hdev, const char *fwname)
+@@ -692,6 +692,20 @@ static int mtk_setup_firmware(struct hci_dev *hdev, const char *fwname)
  		return err;
  	}
  

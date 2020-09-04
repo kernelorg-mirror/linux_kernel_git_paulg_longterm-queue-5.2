@@ -1,4 +1,4 @@
-From 7bb58b987fee26da2a1665c01033022624986b7c Mon Sep 17 00:00:00 2001
+From e67b6da29318e2db4e6209c62684c35c418e3ad1 Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Thu, 11 Jun 2020 14:43:32 +0200
 Subject: [PATCH] drm/imx: tve: fix regulator_disable error path
@@ -11,9 +11,10 @@ unbind() callback and fix the missing error handling.
 Fixes: fcbc51e54d2a ("staging: drm/imx: Add support for Television Encoder (TVEv2)")
 Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/imx/imx-tve.c b/drivers/gpu/drm/imx/imx-tve.c
-index 82d1ee1fb0c8..3758de3e09bd 100644
+index 64fecd968554..527e2659d99c 100644
 --- a/drivers/gpu/drm/imx/imx-tve.c
 +++ b/drivers/gpu/drm/imx/imx-tve.c
 @@ -490,6 +490,13 @@ static int imx_tve_register(struct drm_device *drm, struct imx_tve *tve)

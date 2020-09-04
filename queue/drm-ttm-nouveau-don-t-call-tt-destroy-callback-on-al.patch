@@ -1,4 +1,4 @@
-From 5de5b6ecf97a021f29403aa272cb4e03318ef586 Mon Sep 17 00:00:00 2001
+From 2edb57634530d47799766dad4961edfbb68b92ba Mon Sep 17 00:00:00 2001
 From: Dave Airlie <airlied@redhat.com>
 Date: Tue, 28 Jul 2020 14:17:36 +1000
 Subject: [PATCH] drm/ttm/nouveau: don't call tt destroy callback on alloc
@@ -22,12 +22,13 @@ review deeply).
 Reviewed-by: Christian König <christian.koenig@amd.com>
 Signed-off-by: Dave Airlie <airlied@redhat.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200728041736.20689-1-airlied@gmail.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/nouveau/nouveau_sgdma.c b/drivers/gpu/drm/nouveau/nouveau_sgdma.c
-index 20b6d0b3de5c..c3ccf661b7a6 100644
+index 8ebdc74cc0ad..326948b65542 100644
 --- a/drivers/gpu/drm/nouveau/nouveau_sgdma.c
 +++ b/drivers/gpu/drm/nouveau/nouveau_sgdma.c
-@@ -95,12 +95,9 @@ nouveau_sgdma_create_ttm(struct ttm_buffer_object *bo, uint32_t page_flags)
+@@ -96,12 +96,9 @@ nouveau_sgdma_create_ttm(struct ttm_buffer_object *bo, uint32_t page_flags)
  	else
  		nvbe->ttm.ttm.func = &nv50_sgdma_backend;
  
@@ -44,10 +45,10 @@ index 20b6d0b3de5c..c3ccf661b7a6 100644
  	return &nvbe->ttm.ttm;
  }
 diff --git a/drivers/gpu/drm/ttm/ttm_tt.c b/drivers/gpu/drm/ttm/ttm_tt.c
-index bab67873cfd4..9d1c7177384c 100644
+index e3a0691582ff..68cfa25674e5 100644
 --- a/drivers/gpu/drm/ttm/ttm_tt.c
 +++ b/drivers/gpu/drm/ttm/ttm_tt.c
-@@ -244,7 +244,6 @@ int ttm_tt_init(struct ttm_tt *ttm, struct ttm_buffer_object *bo,
+@@ -241,7 +241,6 @@ int ttm_tt_init(struct ttm_tt *ttm, struct ttm_buffer_object *bo,
  	ttm_tt_init_fields(ttm, bo, page_flags);
  
  	if (ttm_tt_alloc_page_directory(ttm)) {
@@ -55,7 +56,7 @@ index bab67873cfd4..9d1c7177384c 100644
  		pr_err("Failed allocating page table\n");
  		return -ENOMEM;
  	}
-@@ -268,7 +267,6 @@ int ttm_dma_tt_init(struct ttm_dma_tt *ttm_dma, struct ttm_buffer_object *bo,
+@@ -265,7 +264,6 @@ int ttm_dma_tt_init(struct ttm_dma_tt *ttm_dma, struct ttm_buffer_object *bo,
  
  	INIT_LIST_HEAD(&ttm_dma->pages_list);
  	if (ttm_dma_tt_alloc_page_directory(ttm_dma)) {
@@ -63,7 +64,7 @@ index bab67873cfd4..9d1c7177384c 100644
  		pr_err("Failed allocating page table\n");
  		return -ENOMEM;
  	}
-@@ -290,7 +288,6 @@ int ttm_sg_tt_init(struct ttm_dma_tt *ttm_dma, struct ttm_buffer_object *bo,
+@@ -287,7 +285,6 @@ int ttm_sg_tt_init(struct ttm_dma_tt *ttm_dma, struct ttm_buffer_object *bo,
  	else
  		ret = ttm_dma_tt_alloc_page_directory(ttm_dma);
  	if (ret) {

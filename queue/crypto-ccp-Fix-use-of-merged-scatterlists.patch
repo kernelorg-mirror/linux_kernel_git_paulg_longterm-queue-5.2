@@ -1,4 +1,4 @@
-From 8a302808c60d441d9884cb00ea7f2b534f2e3ca5 Mon Sep 17 00:00:00 2001
+From 32d62c52da850cd8bbfc69bbd757dd2b759031a0 Mon Sep 17 00:00:00 2001
 From: John Allen <john.allen@amd.com>
 Date: Mon, 22 Jun 2020 15:24:02 -0500
 Subject: [PATCH] crypto: ccp - Fix use of merged scatterlists
@@ -44,12 +44,13 @@ Signed-off-by: John Allen <john.allen@amd.com>
 Cc: stable@vger.kernel.org
 Acked-by: Tom Lendacky <thomas.lendacky@amd.com>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/crypto/ccp/ccp-dev.h b/drivers/crypto/ccp/ccp-dev.h
-index 3f68262d9ab4..87a34d91fdf7 100644
+index 5e624920fd99..ee9d2ca5e651 100644
 --- a/drivers/crypto/ccp/ccp-dev.h
 +++ b/drivers/crypto/ccp/ccp-dev.h
-@@ -469,6 +469,7 @@ struct ccp_sg_workarea {
+@@ -468,6 +468,7 @@ struct ccp_sg_workarea {
  	unsigned int sg_used;
  
  	struct scatterlist *dma_sg;
@@ -58,10 +59,10 @@ index 3f68262d9ab4..87a34d91fdf7 100644
  	unsigned int dma_count;
  	enum dma_data_direction dma_dir;
 diff --git a/drivers/crypto/ccp/ccp-ops.c b/drivers/crypto/ccp/ccp-ops.c
-index d270aa792888..a06d20263efa 100644
+index e12506c93a52..95d06cfb7421 100644
 --- a/drivers/crypto/ccp/ccp-ops.c
 +++ b/drivers/crypto/ccp/ccp-ops.c
-@@ -63,7 +63,7 @@ static u32 ccp_gen_jobid(struct ccp_device *ccp)
+@@ -64,7 +64,7 @@ static u32 ccp_gen_jobid(struct ccp_device *ccp)
  static void ccp_sg_free(struct ccp_sg_workarea *wa)
  {
  	if (wa->dma_count)
@@ -70,7 +71,7 @@ index d270aa792888..a06d20263efa 100644
  
  	wa->dma_count = 0;
  }
-@@ -92,6 +92,7 @@ static int ccp_init_sg_workarea(struct ccp_sg_workarea *wa, struct device *dev,
+@@ -93,6 +93,7 @@ static int ccp_init_sg_workarea(struct ccp_sg_workarea *wa, struct device *dev,
  		return 0;
  
  	wa->dma_sg = sg;
@@ -78,7 +79,7 @@ index d270aa792888..a06d20263efa 100644
  	wa->dma_dev = dev;
  	wa->dma_dir = dma_dir;
  	wa->dma_count = dma_map_sg(dev, sg, wa->nents, dma_dir);
-@@ -104,14 +105,28 @@ static int ccp_init_sg_workarea(struct ccp_sg_workarea *wa, struct device *dev,
+@@ -105,14 +106,28 @@ static int ccp_init_sg_workarea(struct ccp_sg_workarea *wa, struct device *dev,
  static void ccp_update_sg_workarea(struct ccp_sg_workarea *wa, unsigned int len)
  {
  	unsigned int nbytes = min_t(u64, len, wa->bytes_left);
@@ -109,7 +110,7 @@ index d270aa792888..a06d20263efa 100644
  		wa->sg_used = 0;
  	}
  }
-@@ -299,7 +314,7 @@ static unsigned int ccp_queue_buf(struct ccp_data *data, unsigned int from)
+@@ -301,7 +316,7 @@ static unsigned int ccp_queue_buf(struct ccp_data *data, unsigned int from)
  	/* Update the structures and generate the count */
  	buf_count = 0;
  	while (sg_wa->bytes_left && (buf_count < dm_wa->length)) {
@@ -118,7 +119,7 @@ index d270aa792888..a06d20263efa 100644
  			     dm_wa->length - buf_count);
  		nbytes = min_t(u64, sg_wa->bytes_left, nbytes);
  
-@@ -331,11 +346,11 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
+@@ -333,11 +348,11 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
  	 * and destination. The resulting len values will always be <= UINT_MAX
  	 * because the dma length is an unsigned int.
  	 */
@@ -132,7 +133,7 @@ index d270aa792888..a06d20263efa 100644
  		sg_dst_len = min_t(u64, src->sg_wa.bytes_left, sg_dst_len);
  		op_len = min(sg_src_len, sg_dst_len);
  	} else {
-@@ -365,7 +380,7 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
+@@ -367,7 +382,7 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
  		/* Enough data in the sg element, but we need to
  		 * adjust for any previously copied data
  		 */
@@ -141,7 +142,7 @@ index d270aa792888..a06d20263efa 100644
  		op->src.u.dma.offset = src->sg_wa.sg_used;
  		op->src.u.dma.length = op_len & ~(block_size - 1);
  
-@@ -386,7 +401,7 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
+@@ -388,7 +403,7 @@ static void ccp_prepare_data(struct ccp_data *src, struct ccp_data *dst,
  			/* Enough room in the sg element, but we need to
  			 * adjust for any previously used area
  			 */
@@ -150,7 +151,7 @@ index d270aa792888..a06d20263efa 100644
  			op->dst.u.dma.offset = dst->sg_wa.sg_used;
  			op->dst.u.dma.length = op->src.u.dma.length;
  		}
-@@ -2027,7 +2042,7 @@ ccp_run_passthru_cmd(struct ccp_cmd_queue *cmd_q, struct ccp_cmd *cmd)
+@@ -2040,7 +2055,7 @@ static int ccp_run_passthru_cmd(struct ccp_cmd_queue *cmd_q,
  	dst.sg_wa.sg_used = 0;
  	for (i = 1; i <= src.sg_wa.dma_count; i++) {
  		if (!dst.sg_wa.sg ||
@@ -159,7 +160,7 @@ index d270aa792888..a06d20263efa 100644
  			ret = -EINVAL;
  			goto e_dst;
  		}
-@@ -2053,8 +2068,8 @@ ccp_run_passthru_cmd(struct ccp_cmd_queue *cmd_q, struct ccp_cmd *cmd)
+@@ -2066,8 +2081,8 @@ static int ccp_run_passthru_cmd(struct ccp_cmd_queue *cmd_q,
  			goto e_dst;
  		}
  

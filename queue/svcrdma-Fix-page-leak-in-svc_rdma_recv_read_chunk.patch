@@ -1,4 +1,4 @@
-From e814eecbe3bbeaa8b004d25a4b8974d232b765a9 Mon Sep 17 00:00:00 2001
+From ecdfc818d193f1967118d0602b6792e4a99185e5 Mon Sep 17 00:00:00 2001
 From: Chuck Lever <chuck.lever@oracle.com>
 Date: Thu, 11 Jun 2020 12:44:56 -0400
 Subject: [PATCH] svcrdma: Fix page leak in svc_rdma_recv_read_chunk()
@@ -12,12 +12,13 @@ leaked. Errors in this path, however, are quite rare.
 
 Fixes: 07d0ff3b0cd2 ("svcrdma: Clean up Read chunk path")
 Signed-off-by: Chuck Lever <chuck.lever@oracle.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/sunrpc/xprtrdma/svc_rdma_rw.c b/net/sunrpc/xprtrdma/svc_rdma_rw.c
-index 5eb35309ecef..83806fa94def 100644
+index 3f8b87d35570..04ec2a83af69 100644
 --- a/net/sunrpc/xprtrdma/svc_rdma_rw.c
 +++ b/net/sunrpc/xprtrdma/svc_rdma_rw.c
-@@ -684,7 +684,6 @@ static int svc_rdma_build_read_chunk(struct svc_rqst *rqstp,
+@@ -676,7 +676,6 @@ static int svc_rdma_build_read_chunk(struct svc_rqst *rqstp,
  				     struct svc_rdma_read_info *info,
  				     __be32 *p)
  {
@@ -25,7 +26,7 @@ index 5eb35309ecef..83806fa94def 100644
  	int ret;
  
  	ret = -EINVAL;
-@@ -707,12 +706,6 @@ static int svc_rdma_build_read_chunk(struct svc_rqst *rqstp,
+@@ -699,12 +698,6 @@ static int svc_rdma_build_read_chunk(struct svc_rqst *rqstp,
  		info->ri_chunklen += rs_length;
  	}
  
@@ -38,7 +39,7 @@ index 5eb35309ecef..83806fa94def 100644
  	return ret;
  }
  
-@@ -807,6 +800,26 @@ static int svc_rdma_build_pz_read_chunk(struct svc_rqst *rqstp,
+@@ -799,6 +792,26 @@ static int svc_rdma_build_pz_read_chunk(struct svc_rqst *rqstp,
  	return ret;
  }
  
@@ -65,7 +66,7 @@ index 5eb35309ecef..83806fa94def 100644
  /**
   * svc_rdma_recv_read_chunk - Pull a Read chunk from the client
   * @rdma: controlling RDMA transport
-@@ -860,6 +873,7 @@ int svc_rdma_recv_read_chunk(struct svcxprt_rdma *rdma, struct svc_rqst *rqstp,
+@@ -852,6 +865,7 @@ int svc_rdma_recv_read_chunk(struct svcxprt_rdma *rdma, struct svc_rqst *rqstp,
  	ret = svc_rdma_post_chunk_ctxt(&info->ri_cc);
  	if (ret < 0)
  		goto out_err;

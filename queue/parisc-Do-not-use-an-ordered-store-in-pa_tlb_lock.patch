@@ -1,4 +1,4 @@
-From e72b23dec1da5e62a0090c5da1d926778284e230 Mon Sep 17 00:00:00 2001
+From e4245174b8c2caeff695633c065a95e8d2d6282c Mon Sep 17 00:00:00 2001
 From: John David Anglin <dave.anglin@bell.net>
 Date: Tue, 28 Jul 2020 19:13:20 +0200
 Subject: [PATCH] parisc: Do not use an ordered store in pa_tlb_lock()
@@ -12,9 +12,10 @@ tlb_unlock0().
 Signed-off-by: John David Anglin <dave.anglin@bell.net>
 Signed-off-by: Helge Deller <deller@gmx.de>
 Cc: <stable@vger.kernel.org> # v5.0+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/parisc/kernel/entry.S b/arch/parisc/kernel/entry.S
-index 06455f1a40f5..519f9056fd00 100644
+index 562dbf4252a7..d4acd0fce6f9 100644
 --- a/arch/parisc/kernel/entry.S
 +++ b/arch/parisc/kernel/entry.S
 @@ -455,7 +455,7 @@

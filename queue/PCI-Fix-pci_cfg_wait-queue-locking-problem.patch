@@ -1,4 +1,4 @@
-From 2a7e32d0547f41c5ce244f84cf5d6ca7fccee7eb Mon Sep 17 00:00:00 2001
+From 315615ca944dd94e93272d84fc3dd357b0f3ad48 Mon Sep 17 00:00:00 2001
 From: Bjorn Helgaas <bhelgaas@google.com>
 Date: Thu, 25 Jun 2020 18:14:55 -0500
 Subject: [PATCH] PCI: Fix pci_cfg_wait queue locking problem
@@ -36,9 +36,10 @@ Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Tested-by: Xiang Zheng <zhengxiang9@huawei.com>
 Cc: Heyi Guo <guoheyi@huawei.com>
 Cc: Biaoxiang Ye <yebiaoxiang@huawei.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/access.c b/drivers/pci/access.c
-index 79c4a2ef269a..9793f17fa184 100644
+index 2fccb5762c76..0914ddeae17f 100644
 --- a/drivers/pci/access.c
 +++ b/drivers/pci/access.c
 @@ -204,17 +204,13 @@ EXPORT_SYMBOL(pci_bus_set_ops);

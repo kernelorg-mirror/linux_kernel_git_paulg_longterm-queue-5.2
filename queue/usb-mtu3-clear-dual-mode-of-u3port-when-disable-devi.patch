@@ -1,4 +1,4 @@
-From f1e51e99ed498d4aa9ae5df28e43d558ea627781 Mon Sep 17 00:00:00 2001
+From 2fd08bce1c46242b616d6fc8935dd8dacd27130f Mon Sep 17 00:00:00 2001
 From: Chunfeng Yun <chunfeng.yun@mediatek.com>
 Date: Mon, 27 Jul 2020 15:14:59 +0800
 Subject: [PATCH] usb: mtu3: clear dual mode of u3port when disable device
@@ -11,12 +11,13 @@ will fail to enter sleep mode when suspend.
 Signed-off-by: Chunfeng Yun <chunfeng.yun@mediatek.com>
 Link: https://lore.kernel.org/r/1595834101-13094-10-git-send-email-chunfeng.yun@mediatek.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/mtu3/mtu3_core.c b/drivers/usb/mtu3/mtu3_core.c
-index 9e0b68b3920c..b3b459937566 100644
+index f8bd1d57e795..98b6b17fca64 100644
 --- a/drivers/usb/mtu3/mtu3_core.c
 +++ b/drivers/usb/mtu3/mtu3_core.c
-@@ -131,8 +131,12 @@ static void mtu3_device_disable(struct mtu3 *mtu)
+@@ -130,8 +130,12 @@ static void mtu3_device_disable(struct mtu3 *mtu)
  	mtu3_setbits(ibase, SSUSB_U2_CTRL(0),
  		SSUSB_U2_PORT_DIS | SSUSB_U2_PORT_PDN);
  

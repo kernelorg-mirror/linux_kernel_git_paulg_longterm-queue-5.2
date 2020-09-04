@@ -1,4 +1,4 @@
-From 4dd86b901d1373ef8446ecb50a7ca009f3475211 Mon Sep 17 00:00:00 2001
+From 26a85ac2eb962ac91dc4d83311c7c968aaf72ea8 Mon Sep 17 00:00:00 2001
 From: Tsang-Shian Lin <thlin@realtek.com>
 Date: Fri, 17 Jul 2020 14:49:32 +0800
 Subject: [PATCH] rtw88: fix short GI capability based on current bandwidth
@@ -27,12 +27,13 @@ Signed-off-by: Tsang-Shian Lin <thlin@realtek.com>
 Signed-off-by: Yan-Hsuan Chuang <yhchuang@realtek.com>
 Signed-off-by: Kalle Valo <kvalo@codeaurora.org>
 Link: https://lore.kernel.org/r/20200717064937.27966-3-yhchuang@realtek.com
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/wireless/realtek/rtw88/main.c b/drivers/net/wireless/realtek/rtw88/main.c
-index 7304e8bc5e31..54044abf30d7 100644
+index 3f2ab0ed9f43..d72b346d7307 100644
 --- a/drivers/net/wireless/realtek/rtw88/main.c
 +++ b/drivers/net/wireless/realtek/rtw88/main.c
-@@ -722,8 +722,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -505,8 +505,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  			stbc_en = VHT_STBC_EN;
  		if (sta->vht_cap.cap & IEEE80211_VHT_CAP_RXLDPC)
  			ldpc_en = VHT_LDPC_EN;
@@ -41,7 +42,7 @@ index 7304e8bc5e31..54044abf30d7 100644
  	} else if (sta->ht_cap.ht_supported) {
  		ra_mask |= (sta->ht_cap.mcs.rx_mask[1] << 20) |
  			   (sta->ht_cap.mcs.rx_mask[0] << 12);
-@@ -731,9 +729,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -514,9 +512,6 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  			stbc_en = HT_STBC_EN;
  		if (sta->ht_cap.cap & IEEE80211_HT_CAP_LDPC_CODING)
  			ldpc_en = HT_LDPC_EN;
@@ -51,7 +52,7 @@ index 7304e8bc5e31..54044abf30d7 100644
  	}
  
  	if (efuse->hw_cap.nss == 1)
-@@ -775,12 +770,18 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
+@@ -558,12 +553,18 @@ void rtw_update_sta_info(struct rtw_dev *rtwdev, struct rtw_sta_info *si)
  	switch (sta->bandwidth) {
  	case IEEE80211_STA_RX_BW_80:
  		bw_mode = RTW_CHANNEL_WIDTH_80;

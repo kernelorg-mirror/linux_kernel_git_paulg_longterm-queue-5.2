@@ -1,4 +1,4 @@
-From 3f9c1c872cc97875ddc8d63bc9fe6ee13652b933 Mon Sep 17 00:00:00 2001
+From e77c4582976bf6b606031cc2f1234893bbd7ea94 Mon Sep 17 00:00:00 2001
 From: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Date: Wed, 29 Apr 2020 13:42:32 +0300
 Subject: [PATCH] drm/tilcdc: fix leak & null ref in panel_connector_get_modes
@@ -17,12 +17,13 @@ Signed-off-by: Tomi Valkeinen <tomi.valkeinen@ti.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200429104234.18910-1-tomi.valkeinen@ti.com
 Reviewed-by: Jyri Sarha <jsarha@ti.com>
 Acked-by: Sam Ravnborg <sam@ravnborg.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/tilcdc/tilcdc_panel.c b/drivers/gpu/drm/tilcdc/tilcdc_panel.c
-index b207b2f19d42..1c9fa8cfcd49 100644
+index 22b100d2e174..199fc2ecbb19 100644
 --- a/drivers/gpu/drm/tilcdc/tilcdc_panel.c
 +++ b/drivers/gpu/drm/tilcdc/tilcdc_panel.c
-@@ -139,12 +139,16 @@ static int panel_connector_get_modes(struct drm_connector *connector)
+@@ -140,12 +140,16 @@ static int panel_connector_get_modes(struct drm_connector *connector)
  	int i;
  
  	for (i = 0; i < timings->num_timings; i++) {

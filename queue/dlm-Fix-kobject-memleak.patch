@@ -1,4 +1,4 @@
-From 0ffddafc3a3970ef7013696e7f36b3d378bc4c16 Mon Sep 17 00:00:00 2001
+From b4ececcd4c6676ddc4b730e90c78747dadfdfc33 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Mon, 15 Jun 2020 11:25:33 +0800
 Subject: [PATCH] dlm: Fix kobject memleak
@@ -16,12 +16,13 @@ Fixes: 901195ed7f4b ("Kobject: change GFS2 to use kobject_init_and_add")
 Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Signed-off-by: David Teigland <teigland@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/dlm/lockspace.c b/fs/dlm/lockspace.c
-index e93670ecfae5..624617c12250 100644
+index 4c2c85a223ac..3dd6e0189d39 100644
 --- a/fs/dlm/lockspace.c
 +++ b/fs/dlm/lockspace.c
-@@ -622,6 +622,9 @@ static int new_lockspace(const char *name, const char *cluster,
+@@ -631,6 +631,9 @@ static int new_lockspace(const char *name, const char *cluster,
  	wait_event(ls->ls_recover_lock_wait,
  		   test_bit(LSFL_RECOVER_LOCK, &ls->ls_flags));
  
@@ -31,7 +32,7 @@ index e93670ecfae5..624617c12250 100644
  	ls->ls_kobj.kset = dlm_kset;
  	error = kobject_init_and_add(&ls->ls_kobj, &dlm_ktype, NULL,
  				     "%s", ls->ls_name);
-@@ -629,9 +632,6 @@ static int new_lockspace(const char *name, const char *cluster,
+@@ -638,9 +641,6 @@ static int new_lockspace(const char *name, const char *cluster,
  		goto out_recoverd;
  	kobject_uevent(&ls->ls_kobj, KOBJ_ADD);
  

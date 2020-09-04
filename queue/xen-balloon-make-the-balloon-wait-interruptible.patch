@@ -1,4 +1,4 @@
-From 88a479ff6ef8af7f07e11593d58befc644244ff7 Mon Sep 17 00:00:00 2001
+From c690df7535d3c783cea245ef85b75ba1082f7365 Mon Sep 17 00:00:00 2001
 From: Roger Pau Monne <roger.pau@citrix.com>
 Date: Mon, 27 Jul 2020 11:13:40 +0200
 Subject: [PATCH] xen/balloon: make the balloon wait interruptible
@@ -16,12 +16,13 @@ Reviewed-by: Juergen Gross <jgross@suse.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/20200727091342.52325-3-roger.pau@citrix.com
 Signed-off-by: Juergen Gross <jgross@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 3cb10ed32557..292413b27575 100644
+index 789cac948ef2..dcc255226e21 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -568,11 +568,13 @@ static int add_ballooned_pages(int nr_pages)
+@@ -578,11 +578,13 @@ static int add_ballooned_pages(int nr_pages)
  	if (xen_hotplug_unpopulated) {
  		st = reserve_additional_memory();
  		if (st != BP_ECANCELED) {
