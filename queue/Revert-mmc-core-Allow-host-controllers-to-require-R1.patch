@@ -1,0 +1,46 @@
+From c6a194403db63b2c0f450f10443b897cd847bb39 Mon Sep 17 00:00:00 2001
+From: Paul Gortmaker <paul.gortmaker@windriver.com>
+Date: Fri, 4 Sep 2020 09:48:52 -0400
+Subject: [PATCH] Revert "mmc: core: Allow host controllers to require R1B for
+ CMD6"
+
+This reverts commit f6b8cc8dc35dd1fca35a271694c0baad08a81a04.
+
+It was layered onto a commit that was added as a dependency, but since
+caused a regression - it will be re-added with the dependency removed.
+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
+
+diff --git a/drivers/mmc/core/mmc_ops.c b/drivers/mmc/core/mmc_ops.c
+index 5a4eddef8067..cfb2ce979baf 100644
+--- a/drivers/mmc/core/mmc_ops.c
++++ b/drivers/mmc/core/mmc_ops.c
+@@ -540,11 +540,9 @@ int __mmc_switch(struct mmc_card *card, u8 set, u8 index, u8 value,
+ 	 * If the max_busy_timeout of the host is specified, make sure it's
+ 	 * enough to fit the used timeout_ms. In case it's not, let's instruct
+ 	 * the host to avoid HW busy detection, by converting to a R1 response
+-	 * instead of a R1B. Note, some hosts requires R1B, which also means
+-	 * they are on their own when it comes to deal with the busy timeout.
++	 * instead of a R1B.
+ 	 */
+-	if (!(host->caps & MMC_CAP_NEED_RSP_BUSY) && host->max_busy_timeout &&
+-	    (timeout_ms > host->max_busy_timeout))
++	if (host->max_busy_timeout && (timeout_ms > host->max_busy_timeout))
+ 		use_r1b_resp = false;
+ 
+ 	cmd.opcode = MMC_SWITCH;
+diff --git a/include/linux/mmc/host.h b/include/linux/mmc/host.h
+index 4a4a64834d8e..56a8ad506072 100644
+--- a/include/linux/mmc/host.h
++++ b/include/linux/mmc/host.h
+@@ -332,7 +332,6 @@ struct mmc_host {
+ 				 MMC_CAP_UHS_SDR50 | MMC_CAP_UHS_SDR104 | \
+ 				 MMC_CAP_UHS_DDR50)
+ #define MMC_CAP_SYNC_RUNTIME_PM	(1 << 21)	/* Synced runtime PM suspends. */
+-#define MMC_CAP_NEED_RSP_BUSY	(1 << 22)	/* Commands with R1B can't use R1. */
+ #define MMC_CAP_DRIVER_TYPE_A	(1 << 23)	/* Host supports Driver Type A */
+ #define MMC_CAP_DRIVER_TYPE_C	(1 << 24)	/* Host supports Driver Type C */
+ #define MMC_CAP_DRIVER_TYPE_D	(1 << 25)	/* Host supports Driver Type D */
+-- 
+2.27.0
+
