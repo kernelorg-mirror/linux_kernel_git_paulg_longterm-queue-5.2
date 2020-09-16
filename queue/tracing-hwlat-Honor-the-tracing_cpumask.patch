@@ -1,4 +1,4 @@
-From 96b4833b6827a62c295b149213c68b559514c929 Mon Sep 17 00:00:00 2001
+From 6624391e9d93fff7ffa0405b3da26424b31fe341 Mon Sep 17 00:00:00 2001
 From: Kevin Hao <haokexin@gmail.com>
 Date: Thu, 30 Jul 2020 16:23:18 +0800
 Subject: [PATCH] tracing/hwlat: Honor the tracing_cpumask
@@ -18,10 +18,10 @@ Signed-off-by: Kevin Hao <haokexin@gmail.com>
 Signed-off-by: Steven Rostedt (VMware) <rostedt@goodmis.org>
 
 diff --git a/kernel/trace/trace_hwlat.c b/kernel/trace/trace_hwlat.c
-index ddb528a6cd51..17873e5d0353 100644
+index 8030e24dbf14..568918fae8d4 100644
 --- a/kernel/trace/trace_hwlat.c
 +++ b/kernel/trace/trace_hwlat.c
-@@ -283,6 +283,7 @@ static bool disable_migrate;
+@@ -270,6 +270,7 @@ static bool disable_migrate;
  static void move_to_next_cpu(void)
  {
  	struct cpumask *current_mask = &save_cpumask;
@@ -29,7 +29,7 @@ index ddb528a6cd51..17873e5d0353 100644
  	int next_cpu;
  
  	if (disable_migrate)
-@@ -296,7 +297,7 @@ static void move_to_next_cpu(void)
+@@ -283,7 +284,7 @@ static void move_to_next_cpu(void)
  		goto disable;
  
  	get_online_cpus();
@@ -38,9 +38,9 @@ index ddb528a6cd51..17873e5d0353 100644
  	next_cpu = cpumask_next(smp_processor_id(), current_mask);
  	put_online_cpus();
  
-@@ -372,7 +373,7 @@ static int start_kthread(struct trace_array *tr)
- 
+@@ -360,7 +361,7 @@ static int start_kthread(struct trace_array *tr)
  	/* Just pick the first CPU on first iteration */
+ 	current_mask = &save_cpumask;
  	get_online_cpus();
 -	cpumask_and(current_mask, cpu_online_mask, tracing_buffer_mask);
 +	cpumask_and(current_mask, cpu_online_mask, tr->tracing_cpumask);
