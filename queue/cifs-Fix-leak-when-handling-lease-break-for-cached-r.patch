@@ -1,4 +1,4 @@
-From baf57b56d3604880ccb3956ec6c62ea894f5de99 Mon Sep 17 00:00:00 2001
+From 3ad081ac9a2e11b981a7c575cb146e80df02cd75 Mon Sep 17 00:00:00 2001
 From: Paul Aurich <paul@darkrain42.org>
 Date: Thu, 9 Jul 2020 22:01:16 -0700
 Subject: [PATCH] cifs: Fix leak when handling lease break for cached root fid
@@ -28,10 +28,10 @@ Reviewed-by: Aurelien Aptel <aaptel@suse.com>
 Signed-off-by: Steve French <stfrench@microsoft.com>
 
 diff --git a/fs/cifs/smb2misc.c b/fs/cifs/smb2misc.c
-index 157992864ce7..d88e2683626e 100644
+index 14265b4bbcc0..2fc96f7923ee 100644
 --- a/fs/cifs/smb2misc.c
 +++ b/fs/cifs/smb2misc.c
-@@ -508,15 +508,31 @@ cifs_ses_oplock_break(struct work_struct *work)
+@@ -509,15 +509,31 @@ cifs_ses_oplock_break(struct work_struct *work)
  	kfree(lw);
  }
  
@@ -67,8 +67,8 @@ index 157992864ce7..d88e2683626e 100644
  	struct cifsInodeInfo *cinode;
  	int ack_req = le32_to_cpu(rsp->Flags &
  				  SMB2_NOTIFY_BREAK_LEASE_FLAG_ACK_REQUIRED);
-@@ -546,22 +562,29 @@ smb2_tcon_has_lease(struct cifs_tcon *tcon, struct smb2_lease_break *rsp,
- 		cfile->oplock_level = lease_state;
+@@ -556,22 +572,29 @@ smb2_tcon_has_lease(struct cifs_tcon *tcon, struct smb2_lease_break *rsp,
+ 				  &cinode->flags);
  
  		cifs_queue_oplock_break(cfile);
 -		kfree(lw);
@@ -104,7 +104,7 @@ index 157992864ce7..d88e2683626e 100644
  		}
  
  		cifs_dbg(FYI, "found in the pending open list\n");
-@@ -582,14 +605,7 @@ smb2_is_valid_lease_break(char *buffer)
+@@ -592,14 +615,7 @@ smb2_is_valid_lease_break(char *buffer)
  	struct TCP_Server_Info *server;
  	struct cifs_ses *ses;
  	struct cifs_tcon *tcon;
@@ -120,7 +120,7 @@ index 157992864ce7..d88e2683626e 100644
  
  	cifs_dbg(FYI, "Checking for lease break\n");
  
-@@ -607,11 +623,27 @@ smb2_is_valid_lease_break(char *buffer)
+@@ -617,11 +633,27 @@ smb2_is_valid_lease_break(char *buffer)
  				spin_lock(&tcon->open_file_lock);
  				cifs_stats_inc(
  				    &tcon->stats.cifs_stats.num_oplock_brks);
@@ -149,7 +149,7 @@ index 157992864ce7..d88e2683626e 100644
  				spin_unlock(&tcon->open_file_lock);
  
  				if (tcon->crfid.is_valid &&
-@@ -629,7 +661,6 @@ smb2_is_valid_lease_break(char *buffer)
+@@ -639,7 +671,6 @@ smb2_is_valid_lease_break(char *buffer)
  		}
  	}
  	spin_unlock(&cifs_tcp_ses_lock);
