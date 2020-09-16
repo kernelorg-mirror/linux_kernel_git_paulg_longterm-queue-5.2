@@ -1,4 +1,4 @@
-From 539707caa1a89ee4efc57b4e4231c20c46575ccc Mon Sep 17 00:00:00 2001
+From 7c6cbf242ba663b2d2dc552acb37a81a58ec1a33 Mon Sep 17 00:00:00 2001
 From: Shaokun Zhang <zhangshaokun@hisilicon.com>
 Date: Thu, 18 Jun 2020 21:35:44 +0800
 Subject: [PATCH] arm64: perf: Correct the event index in sysfs
@@ -25,10 +25,10 @@ Link: https://lore.kernel.org/r/1592487344-30555-3-git-send-email-zhangshaokun@h
 Signed-off-by: Will Deacon <will@kernel.org>
 
 diff --git a/arch/arm64/kernel/perf_event.c b/arch/arm64/kernel/perf_event.c
-index 4d7879484cec..581602413a13 100644
+index 96e90e270042..1439cff99a28 100644
 --- a/arch/arm64/kernel/perf_event.c
 +++ b/arch/arm64/kernel/perf_event.c
-@@ -155,7 +155,7 @@ armv8pmu_events_sysfs_show(struct device *dev,
+@@ -154,7 +154,7 @@ armv8pmu_events_sysfs_show(struct device *dev,
  
  	pmu_attr = container_of(attr, struct perf_pmu_events_attr, attr);
  
@@ -36,8 +36,8 @@ index 4d7879484cec..581602413a13 100644
 +	return sprintf(page, "event=0x%04llx\n", pmu_attr->id);
  }
  
- #define ARMV8_EVENT_ATTR(name, config)						\
-@@ -244,10 +244,13 @@ armv8pmu_event_attr_is_visible(struct kobject *kobj,
+ #define ARMV8_EVENT_ATTR_RESOLVE(m) #m
+@@ -303,10 +303,13 @@ armv8pmu_event_attr_is_visible(struct kobject *kobj,
  	    test_bit(pmu_attr->id, cpu_pmu->pmceid_bitmap))
  		return attr->mode;
  
