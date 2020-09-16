@@ -1,4 +1,4 @@
-From 7f674025d9f7321dea11b802cc0ab3f09cbe51c5 Mon Sep 17 00:00:00 2001
+From 6d3e14de500f0e95621c5d1ced12c4a1f727d778 Mon Sep 17 00:00:00 2001
 From: Jane Chu <jane.chu@oracle.com>
 Date: Mon, 3 Aug 2020 16:41:39 -0600
 Subject: [PATCH] libnvdimm/security: ensure sysfs poll thread woke up and
@@ -23,10 +23,10 @@ Signed-off-by: Jane Chu <jane.chu@oracle.com>
 Signed-off-by: Vishal Verma <vishal.l.verma@intel.com>
 
 diff --git a/drivers/nvdimm/security.c b/drivers/nvdimm/security.c
-index acfd211c01b9..35d265014e1e 100644
+index a570f2263a42..bb1851133f28 100644
 --- a/drivers/nvdimm/security.c
 +++ b/drivers/nvdimm/security.c
-@@ -450,14 +450,19 @@ void __nvdimm_security_overwrite_query(struct nvdimm *nvdimm)
+@@ -461,14 +461,19 @@ void __nvdimm_security_overwrite_query(struct nvdimm *nvdimm)
  	else
  		dev_dbg(&nvdimm->dev, "overwrite completed\n");
  
@@ -41,8 +41,8 @@ index acfd211c01b9..35d265014e1e 100644
  	clear_bit(NDD_SECURITY_OVERWRITE, &nvdimm->flags);
  	clear_bit(NDD_WORK_PENDING, &nvdimm->flags);
 -	put_device(&nvdimm->dev);
- 	nvdimm->sec.flags = nvdimm_security_flags(nvdimm, NVDIMM_USER);
- 	nvdimm->sec.ext_flags = nvdimm_security_flags(nvdimm, NVDIMM_MASTER);
+ 	nvdimm->sec.state = nvdimm_security_state(nvdimm, NVDIMM_USER);
+ 	nvdimm->sec.ext_state = nvdimm_security_state(nvdimm, NVDIMM_MASTER);
 +	if (nvdimm->sec.overwrite_state)
 +		sysfs_notify_dirent(nvdimm->sec.overwrite_state);
 +	put_device(&nvdimm->dev);
