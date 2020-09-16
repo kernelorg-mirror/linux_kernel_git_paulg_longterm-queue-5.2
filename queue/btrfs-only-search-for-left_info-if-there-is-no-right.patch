@@ -1,4 +1,4 @@
-From bf53d4687b8f3f6b752f091eb85f62369a515dfd Mon Sep 17 00:00:00 2001
+From 1d37ee6f9b40e63fbe59a858a11b26c9381c51d0 Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Mon, 27 Jul 2020 10:28:05 -0400
 Subject: [PATCH] btrfs: only search for left_info if there is no right_info in
@@ -37,10 +37,10 @@ Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
 
 diff --git a/fs/btrfs/free-space-cache.c b/fs/btrfs/free-space-cache.c
-index 6d961e11639e..ef0fd7afb0b1 100644
+index 4efc36c35dd9..eaf1a31ceaf2 100644
 --- a/fs/btrfs/free-space-cache.c
 +++ b/fs/btrfs/free-space-cache.c
-@@ -2282,7 +2282,7 @@ out:
+@@ -2166,7 +2166,7 @@ static int insert_into_bitmap(struct btrfs_free_space_ctl *ctl,
  static bool try_merge_free_space(struct btrfs_free_space_ctl *ctl,
  			  struct btrfs_free_space *info, bool update_stat)
  {
@@ -49,7 +49,7 @@ index 6d961e11639e..ef0fd7afb0b1 100644
  	struct btrfs_free_space *right_info;
  	bool merged = false;
  	u64 offset = info->offset;
-@@ -2298,7 +2298,7 @@ static bool try_merge_free_space(struct btrfs_free_space_ctl *ctl,
+@@ -2181,7 +2181,7 @@ static bool try_merge_free_space(struct btrfs_free_space_ctl *ctl,
  	if (right_info && rb_prev(&right_info->offset_index))
  		left_info = rb_entry(rb_prev(&right_info->offset_index),
  				     struct btrfs_free_space, offset_index);
@@ -57,7 +57,7 @@ index 6d961e11639e..ef0fd7afb0b1 100644
 +	else if (!right_info)
  		left_info = tree_search_offset(ctl, offset - 1, 0, 0);
  
- 	/* See try_merge_free_space() comment. */
+ 	if (right_info && !right_info->bitmap) {
 -- 
 2.27.0
 
