@@ -1,4 +1,4 @@
-From af6de8c60fe9433afa73cea6fcccdccd98ad3e5e Mon Sep 17 00:00:00 2001
+From b81306bd347f0a9ed2442277386b9c729623395e Mon Sep 17 00:00:00 2001
 From: "Ewan D. Milne" <emilne@redhat.com>
 Date: Wed, 29 Jul 2020 19:10:11 -0400
 Subject: [PATCH] scsi: lpfc: nvmet: Avoid hang / use-after-free again when
@@ -25,18 +25,18 @@ Signed-off-by: Ewan D. Milne <emilne@redhat.com>
 Signed-off-by: Martin K. Petersen <martin.petersen@oracle.com>
 
 diff --git a/drivers/scsi/lpfc/lpfc_nvmet.c b/drivers/scsi/lpfc/lpfc_nvmet.c
-index a4430aeeb04a..d4ade7cdb93a 100644
+index d74bfd264495..8a93dfa79297 100644
 --- a/drivers/scsi/lpfc/lpfc_nvmet.c
 +++ b/drivers/scsi/lpfc/lpfc_nvmet.c
-@@ -2110,7 +2110,7 @@ lpfc_nvmet_destroy_targetport(struct lpfc_hba *phba)
+@@ -1723,7 +1723,7 @@ lpfc_nvmet_destroy_targetport(struct lpfc_hba *phba)
  		}
  		tgtp->tport_unreg_cmp = &tport_unreg_cmp;
  		nvmet_fc_unregister_targetport(phba->targetport);
 -		if (!wait_for_completion_timeout(tgtp->tport_unreg_cmp,
 +		if (!wait_for_completion_timeout(&tport_unreg_cmp,
  					msecs_to_jiffies(LPFC_NVMET_WAIT_TMO)))
- 			lpfc_printf_log(phba, KERN_ERR, LOG_TRACE_EVENT,
- 					"6179 Unreg targetport x%px timeout "
+ 			lpfc_printf_log(phba, KERN_ERR, LOG_NVME,
+ 					"6179 Unreg targetport %p timeout "
 -- 
 2.27.0
 
