@@ -1,4 +1,4 @@
-From 01d01caf19ff7c537527d352d169c4368375c0a1 Mon Sep 17 00:00:00 2001
+From e0dc4a635f191fcfcffd2bcbdc330b38f56aa3ba Mon Sep 17 00:00:00 2001
 From: Josef Bacik <josef@toxicpanda.com>
 Date: Fri, 17 Jul 2020 15:12:28 -0400
 Subject: [PATCH] btrfs: move the chunk_mutex in btrfs_read_chunk_tree
@@ -128,12 +128,13 @@ Reviewed-by: Anand Jain <anand.jain@oracle.com>
 Signed-off-by: Josef Bacik <josef@toxicpanda.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/volumes.c b/fs/btrfs/volumes.c
-index 084b8227ea2c..d7670e2a9f39 100644
+index cf2f2b6ab663..81edabb2524d 100644
 --- a/fs/btrfs/volumes.c
 +++ b/fs/btrfs/volumes.c
-@@ -7077,7 +7077,6 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
+@@ -7245,7 +7245,6 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
  	 * otherwise we don't need it.
  	 */
  	mutex_lock(&uuid_mutex);
@@ -141,7 +142,7 @@ index 084b8227ea2c..d7670e2a9f39 100644
  
  	/*
  	 * It is possible for mount and umount to race in such a way that
-@@ -7135,7 +7134,9 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
+@@ -7290,7 +7289,9 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
  		} else if (found_key.type == BTRFS_CHUNK_ITEM_KEY) {
  			struct btrfs_chunk *chunk;
  			chunk = btrfs_item_ptr(leaf, slot, struct btrfs_chunk);
@@ -151,7 +152,7 @@ index 084b8227ea2c..d7670e2a9f39 100644
  			if (ret)
  				goto error;
  		}
-@@ -7165,7 +7166,6 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
+@@ -7320,7 +7321,6 @@ int btrfs_read_chunk_tree(struct btrfs_fs_info *fs_info)
  	}
  	ret = 0;
  error:

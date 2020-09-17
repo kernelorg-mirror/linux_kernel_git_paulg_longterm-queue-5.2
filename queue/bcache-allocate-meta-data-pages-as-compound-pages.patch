@@ -1,4 +1,4 @@
-From 5fe48867856367142d91a82f2cbf7a57a24cbb70 Mon Sep 17 00:00:00 2001
+From 38fde51131c5cb12f9fd4e0e13812d26e3b4d77e Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Sat, 25 Jul 2020 20:00:16 +0800
 Subject: [PATCH] bcache: allocate meta data pages as compound pages
@@ -21,12 +21,13 @@ as compound pages now.
 Signed-off-by: Coly Li <colyli@suse.de>
 Cc: stable@vger.kernel.org
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/bset.c b/drivers/md/bcache/bset.c
-index 4995fcaefe29..67a2c47f4201 100644
+index 268f1b685084..ec48cf86cab6 100644
 --- a/drivers/md/bcache/bset.c
 +++ b/drivers/md/bcache/bset.c
-@@ -322,7 +322,7 @@ int bch_btree_keys_alloc(struct btree_keys *b,
+@@ -321,7 +321,7 @@ int bch_btree_keys_alloc(struct btree_keys *b,
  
  	b->page_order = page_order;
  
@@ -36,10 +37,10 @@ index 4995fcaefe29..67a2c47f4201 100644
  		goto err;
  
 diff --git a/drivers/md/bcache/btree.c b/drivers/md/bcache/btree.c
-index d5c51e332046..1e3bd5ea5486 100644
+index b6a50e5e818e..b60cb7a99b18 100644
 --- a/drivers/md/bcache/btree.c
 +++ b/drivers/md/bcache/btree.c
-@@ -785,7 +785,7 @@ int bch_btree_cache_alloc(struct cache_set *c)
+@@ -836,7 +836,7 @@ int bch_btree_cache_alloc(struct cache_set *c)
  	mutex_init(&c->verify_lock);
  
  	c->verify_ondisk = (void *)
@@ -49,10 +50,10 @@ index d5c51e332046..1e3bd5ea5486 100644
  	c->verify_data = mca_bucket_alloc(c, &ZERO_KEY, GFP_KERNEL);
  
 diff --git a/drivers/md/bcache/journal.c b/drivers/md/bcache/journal.c
-index 90aac4e2333f..d8586b6ccb76 100644
+index 33556acdcf9c..e145c2b1e2c9 100644
 --- a/drivers/md/bcache/journal.c
 +++ b/drivers/md/bcache/journal.c
-@@ -999,8 +999,8 @@ int bch_journal_alloc(struct cache_set *c)
+@@ -865,8 +865,8 @@ int bch_journal_alloc(struct cache_set *c)
  	j->w[1].c = c;
  
  	if (!(init_fifo(&j->pin, JOURNAL_PIN, GFP_KERNEL)) ||
@@ -64,10 +65,10 @@ index 90aac4e2333f..d8586b6ccb76 100644
  
  	return 0;
 diff --git a/drivers/md/bcache/super.c b/drivers/md/bcache/super.c
-index fb54a59ffe12..4a77bfd4009f 100644
+index de6d60ca1bd2..5248bca5e2ed 100644
 --- a/drivers/md/bcache/super.c
 +++ b/drivers/md/bcache/super.c
-@@ -1784,7 +1784,7 @@ void bch_cache_set_unregister(struct cache_set *c)
+@@ -1703,7 +1703,7 @@ void bch_cache_set_unregister(struct cache_set *c)
  }
  
  #define alloc_bucket_pages(gfp, c)			\

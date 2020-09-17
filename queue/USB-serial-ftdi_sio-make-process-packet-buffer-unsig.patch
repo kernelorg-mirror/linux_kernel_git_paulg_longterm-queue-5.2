@@ -1,4 +1,4 @@
-From ab4cc4ef6724ea588e835fc1e764c4b4407a70b7 Mon Sep 17 00:00:00 2001
+From 28e44a0d07582d455d4e0f93a20870bc0887e9fc Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 8 Jul 2020 14:49:51 +0200
 Subject: [PATCH] USB: serial: ftdi_sio: make process-packet buffer unsigned
@@ -10,12 +10,13 @@ a more apt name.
 
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/ftdi_sio.c b/drivers/usb/serial/ftdi_sio.c
-index 9ad44a96dfe3..96b9e2768ac5 100644
+index 0346b046cca2..2587dcd3de68 100644
 --- a/drivers/usb/serial/ftdi_sio.c
 +++ b/drivers/usb/serial/ftdi_sio.c
-@@ -2480,12 +2480,12 @@ static int ftdi_prepare_write_buffer(struct usb_serial_port *port,
+@@ -2437,12 +2437,12 @@ static int ftdi_prepare_write_buffer(struct usb_serial_port *port,
  #define FTDI_RS_ERR_MASK (FTDI_RS_BI | FTDI_RS_PE | FTDI_RS_FE | FTDI_RS_OE)
  
  static int ftdi_process_packet(struct usb_serial_port *port,
@@ -31,7 +32,7 @@ index 9ad44a96dfe3..96b9e2768ac5 100644
  
  	if (len < 2) {
  		dev_dbg(&port->dev, "malformed packet\n");
-@@ -2495,7 +2495,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2452,7 +2452,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  	/* Compare new line status to the old one, signal if different/
  	   N.B. packet may be processed more than once, but differences
  	   are only processed once.  */
@@ -40,7 +41,7 @@ index 9ad44a96dfe3..96b9e2768ac5 100644
  	if (status != priv->prev_status) {
  		char diff_status = status ^ priv->prev_status;
  
-@@ -2521,7 +2521,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2478,7 +2478,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  	}
  
  	/* save if the transmitter is empty or not */
@@ -49,7 +50,7 @@ index 9ad44a96dfe3..96b9e2768ac5 100644
  		priv->transmit_empty = 1;
  	else
  		priv->transmit_empty = 0;
-@@ -2535,29 +2535,29 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2492,29 +2492,29 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  	 * data payload to avoid over-reporting.
  	 */
  	flag = TTY_NORMAL;

@@ -1,4 +1,4 @@
-From 135b9e8d1cd8ba5ac9ad9bcf24b464b7b052e5b8 Mon Sep 17 00:00:00 2001
+From a6616db4967f75e3dbe22ab656fc96ca2c893fe7 Mon Sep 17 00:00:00 2001
 From: Sibi Sankar <sibis@codeaurora.org>
 Date: Thu, 23 Jul 2020 01:40:46 +0530
 Subject: [PATCH] remoteproc: qcom_q6v5_mss: Validate modem blob firmware size
@@ -32,12 +32,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Sibi Sankar <sibis@codeaurora.org>
 Link: https://lore.kernel.org/r/20200722201047.12975-3-sibis@codeaurora.org
 Signed-off-by: Bjorn Andersson <bjorn.andersson@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/remoteproc/qcom_q6v5_mss.c b/drivers/remoteproc/qcom_q6v5_mss.c
-index 7826f229957d..8199d9f59209 100644
+index 8f98534404de..abdef10eadec 100644
 --- a/drivers/remoteproc/qcom_q6v5_mss.c
 +++ b/drivers/remoteproc/qcom_q6v5_mss.c
-@@ -1173,15 +1173,14 @@ static int q6v5_mpss_load(struct q6v5 *qproc)
+@@ -1034,15 +1034,14 @@ static int q6v5_mpss_load(struct q6v5 *qproc)
  		} else if (phdr->p_filesz) {
  			/* Replace "xxx.xxx" with "xxx.bxx" */
  			sprintf(fw_name + fw_name_len - 3, "b%02d", i);

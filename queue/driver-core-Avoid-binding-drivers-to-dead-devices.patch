@@ -1,4 +1,4 @@
-From 654888327e9f655a9d55ad477a9583e90e8c9b5c Mon Sep 17 00:00:00 2001
+From 284846ea774c7559a8e79918d406ba8a244a20af Mon Sep 17 00:00:00 2001
 From: Lukas Wunner <lukas@wunner.de>
 Date: Wed, 8 Jul 2020 15:27:01 +0200
 Subject: [PATCH] driver core: Avoid binding drivers to dead devices
@@ -35,12 +35,13 @@ Cc: stable@vger.kernel.org # v5.1+
 Cc: Alexander Duyck <alexander.h.duyck@linux.intel.com>
 Link: https://lore.kernel.org/r/de88a23a6fe0ef70f7cfd13c8aea9ab51b4edab6.1594214103.git.lukas@wunner.de
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
-index fce8e35b6367..b29faa24eef8 100644
+index 98c1d471a8eb..432a6f52cadb 100644
 --- a/drivers/base/dd.c
 +++ b/drivers/base/dd.c
-@@ -864,7 +864,9 @@ static int __device_attach(struct device *dev, bool allow_async)
+@@ -819,7 +819,9 @@ static int __device_attach(struct device *dev, bool allow_async)
  	int ret = 0;
  
  	device_lock(dev);

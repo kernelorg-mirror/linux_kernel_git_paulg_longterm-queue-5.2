@@ -1,4 +1,4 @@
-From 3d858942250820b9adc35f963a257481d6d4c81d Mon Sep 17 00:00:00 2001
+From 913fa423a0b726960d4822e5da7ed81b2af61797 Mon Sep 17 00:00:00 2001
 From: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Date: Thu, 23 Jul 2020 16:02:46 +0300
 Subject: [PATCH] mfd: dln2: Run event handler loop under spinlock
@@ -40,9 +40,10 @@ them are using generic_handle_irq() which makes above happen.
 Fixes: 338a12814297 ("mfd: Add support for Diolan DLN-2 devices")
 Signed-off-by: Andy Shevchenko <andriy.shevchenko@linux.intel.com>
 Signed-off-by: Lee Jones <lee.jones@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mfd/dln2.c b/drivers/mfd/dln2.c
-index 39276fa626d2..83e676a096dc 100644
+index 4faa8d2e5d04..707f4287ab4a 100644
 --- a/drivers/mfd/dln2.c
 +++ b/drivers/mfd/dln2.c
 @@ -287,7 +287,11 @@ static void dln2_rx(struct urb *urb)

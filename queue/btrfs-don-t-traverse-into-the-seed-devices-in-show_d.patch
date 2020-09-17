@@ -1,4 +1,4 @@
-From 4faf55b03823e96c44dc4e364520000ed3b12fdb Mon Sep 17 00:00:00 2001
+From aacdeba343dd3a7c712878d259f6bfa37e3b1fe6 Mon Sep 17 00:00:00 2001
 From: Anand Jain <anand.jain@oracle.com>
 Date: Fri, 10 Jul 2020 14:37:38 +0800
 Subject: [PATCH] btrfs: don't traverse into the seed devices in show_devname
@@ -75,12 +75,13 @@ Tested-by: Martin K. Petersen <martin.petersen@oracle.com>
 Signed-off-by: Anand Jain <anand.jain@oracle.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/super.c b/fs/btrfs/super.c
-index 7c052a542412..58f890f73650 100644
+index 620a9b3962a8..c3aac0cec84f 100644
 --- a/fs/btrfs/super.c
 +++ b/fs/btrfs/super.c
-@@ -2351,9 +2351,7 @@ static int btrfs_unfreeze(struct super_block *sb)
+@@ -2265,9 +2265,7 @@ static int btrfs_unfreeze(struct super_block *sb)
  static int btrfs_show_devname(struct seq_file *m, struct dentry *root)
  {
  	struct btrfs_fs_info *fs_info = btrfs_sb(root->d_sb);
@@ -90,7 +91,7 @@ index 7c052a542412..58f890f73650 100644
  
  	/*
  	 * Lightweight locking of the devices. We should not need
-@@ -2363,18 +2361,13 @@ static int btrfs_show_devname(struct seq_file *m, struct dentry *root)
+@@ -2277,18 +2275,13 @@ static int btrfs_show_devname(struct seq_file *m, struct dentry *root)
  	 * least until the rcu_read_unlock.
  	 */
  	rcu_read_lock();

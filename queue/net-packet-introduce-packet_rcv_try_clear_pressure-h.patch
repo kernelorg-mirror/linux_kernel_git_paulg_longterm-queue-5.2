@@ -1,4 +1,4 @@
-From 9bb6cd652454969fa0ae6c52c8ebd31472d0171c Mon Sep 17 00:00:00 2001
+From 050cb475e19ff391832766814501862e46088481 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 12 Jun 2019 09:52:33 -0700
 Subject: [PATCH] net/packet: introduce packet_rcv_try_clear_pressure() helper
@@ -12,12 +12,13 @@ Signed-off-by: Eric Dumazet <edumazet@google.com>
 Suggested-by: Willem de Bruijn <willemb@google.com>
 Acked-by: Vinicius Costa Gomes <vinicius.gomes@intel.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index d409e2fdaa7e..8c27e198268a 100644
+index d0ab6bbbb75c..bba78d238631 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -1271,6 +1271,13 @@ static int packet_rcv_has_room(struct packet_sock *po, struct sk_buff *skb)
+@@ -1273,6 +1273,13 @@ static int packet_rcv_has_room(struct packet_sock *po, struct sk_buff *skb)
  	return ret;
  }
  
@@ -31,7 +32,7 @@ index d409e2fdaa7e..8c27e198268a 100644
  static void packet_sock_destruct(struct sock *sk)
  {
  	skb_queue_purge(&sk->sk_error_queue);
-@@ -3308,8 +3315,7 @@ static int packet_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
+@@ -3349,8 +3356,7 @@ static int packet_recvmsg(struct socket *sock, struct msghdr *msg, size_t len,
  	if (skb == NULL)
  		goto out;
  
@@ -41,7 +42,7 @@ index d409e2fdaa7e..8c27e198268a 100644
  
  	if (pkt_sk(sk)->has_vnet_hdr) {
  		err = packet_rcv_vnet(msg, skb, &len);
-@@ -4127,8 +4133,7 @@ static __poll_t packet_poll(struct file *file, struct socket *sock,
+@@ -4168,8 +4174,7 @@ static __poll_t packet_poll(struct file *file, struct socket *sock,
  			TP_STATUS_KERNEL))
  			mask |= EPOLLIN | EPOLLRDNORM;
  	}
@@ -52,5 +53,5 @@ index d409e2fdaa7e..8c27e198268a 100644
  	spin_lock_bh(&sk->sk_write_queue.lock);
  	if (po->tx_ring.pg_vec) {
 -- 
-1.9.1
+2.27.0
 

@@ -1,4 +1,4 @@
-From 65936bf25f90fe440bb2d11624c7d10fab266639 Mon Sep 17 00:00:00 2001
+From 7ca5488566d243f06ba818f7e98dcb483448c100 Mon Sep 17 00:00:00 2001
 From: Jason Gunthorpe <jgg@nvidia.com>
 Date: Thu, 25 Jun 2020 20:42:19 +0300
 Subject: [PATCH] RDMA/ipoib: Fix ABBA deadlock with ipoib_reap_ah()
@@ -47,12 +47,13 @@ Link: https://lore.kernel.org/r/20200625174219.290842-1-kamalheib1@gmail.com
 Reported-by: Kamal Heib <kheib@redhat.com>
 Tested-by: Kamal Heib <kheib@redhat.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib_ib.c b/drivers/infiniband/ulp/ipoib/ipoib_ib.c
-index 6ee64c25aaff..494f413dc3c6 100644
+index d10da34d9fef..7b598b66f235 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib_ib.c
 +++ b/drivers/infiniband/ulp/ipoib/ipoib_ib.c
-@@ -670,13 +670,12 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
+@@ -669,13 +669,12 @@ int ipoib_send(struct net_device *dev, struct sk_buff *skb,
  	return rc;
  }
  
@@ -68,7 +69,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  	spin_lock_irqsave(&priv->lock, flags);
  
  	list_for_each_entry_safe(ah, tah, &priv->dead_ahs, list)
-@@ -687,37 +686,37 @@ static void __ipoib_reap_ah(struct net_device *dev)
+@@ -686,37 +685,37 @@ static void __ipoib_reap_ah(struct net_device *dev)
  		}
  
  	spin_unlock_irqrestore(&priv->lock, flags);
@@ -119,7 +120,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  }
  
  static int recvs_pending(struct net_device *dev)
-@@ -846,16 +845,6 @@ timeout:
+@@ -845,16 +844,6 @@ int ipoib_ib_dev_stop_default(struct net_device *dev)
  	return 0;
  }
  
@@ -136,7 +137,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  int ipoib_ib_dev_open_default(struct net_device *dev)
  {
  	struct ipoib_dev_priv *priv = ipoib_priv(dev);
-@@ -899,10 +888,7 @@ int ipoib_ib_dev_open(struct net_device *dev)
+@@ -898,10 +887,7 @@ int ipoib_ib_dev_open(struct net_device *dev)
  		return -1;
  	}
  
@@ -148,7 +149,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  	if (priv->rn_ops->ndo_open(dev)) {
  		pr_warn("%s: Failed to open dev\n", dev->name);
  		goto dev_stop;
-@@ -913,13 +899,20 @@ int ipoib_ib_dev_open(struct net_device *dev)
+@@ -912,13 +898,20 @@ int ipoib_ib_dev_open(struct net_device *dev)
  	return 0;
  
  dev_stop:
@@ -173,7 +174,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  void ipoib_pkey_dev_check_presence(struct net_device *dev)
  {
  	struct ipoib_dev_priv *priv = ipoib_priv(dev);
-@@ -1230,7 +1223,7 @@ static void __ipoib_ib_dev_flush(struct ipoib_dev_priv *priv,
+@@ -1229,7 +1222,7 @@ static void __ipoib_ib_dev_flush(struct ipoib_dev_priv *priv,
  		ipoib_mcast_dev_flush(dev);
  		if (oper_up)
  			set_bit(IPOIB_FLAG_OPER_UP, &priv->flags);
@@ -182,7 +183,7 @@ index 6ee64c25aaff..494f413dc3c6 100644
  	}
  
  	if (level >= IPOIB_FLUSH_NORMAL)
-@@ -1305,7 +1298,7 @@ void ipoib_ib_dev_cleanup(struct net_device *dev)
+@@ -1304,7 +1297,7 @@ void ipoib_ib_dev_cleanup(struct net_device *dev)
  	 * the neighbor garbage collection is stopped and reaped.
  	 * That should all be done now, so make a final ah flush.
  	 */
@@ -192,10 +193,10 @@ index 6ee64c25aaff..494f413dc3c6 100644
  	clear_bit(IPOIB_PKEY_ASSIGNED, &priv->flags);
  
 diff --git a/drivers/infiniband/ulp/ipoib/ipoib_main.c b/drivers/infiniband/ulp/ipoib/ipoib_main.c
-index 3cfb682b91b0..ef60e8e4ae67 100644
+index 4fd095fd63b6..044bcacad6e4 100644
 --- a/drivers/infiniband/ulp/ipoib/ipoib_main.c
 +++ b/drivers/infiniband/ulp/ipoib/ipoib_main.c
-@@ -1976,6 +1976,8 @@ static void ipoib_ndo_uninit(struct net_device *dev)
+@@ -1979,6 +1979,8 @@ static void ipoib_ndo_uninit(struct net_device *dev)
  
  	/* no more works over the priv->wq */
  	if (priv->wq) {

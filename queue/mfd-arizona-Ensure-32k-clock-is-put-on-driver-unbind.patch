@@ -1,4 +1,4 @@
-From ddff6c45b21d0437ce0c85f8ac35d7b5480513d7 Mon Sep 17 00:00:00 2001
+From abe1590a28516204472e0402954049005499fed7 Mon Sep 17 00:00:00 2001
 From: Charles Keepax <ckeepax@opensource.cirrus.com>
 Date: Mon, 15 Jun 2020 14:53:21 +0100
 Subject: [PATCH] mfd: arizona: Ensure 32k clock is put on driver unbind and
@@ -18,12 +18,13 @@ clock.
 Fixes: cdd8da8cc66b ("mfd: arizona: Add gating of external MCLKn clocks")
 Signed-off-by: Charles Keepax <ckeepax@opensource.cirrus.com>
 Signed-off-by: Lee Jones <lee.jones@linaro.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/mfd/arizona-core.c b/drivers/mfd/arizona-core.c
-index 19e0bc3c0683..000cb82023e3 100644
+index 4a31907a4525..3ff872c205ee 100644
 --- a/drivers/mfd/arizona-core.c
 +++ b/drivers/mfd/arizona-core.c
-@@ -1426,6 +1426,15 @@ err_irq:
+@@ -1430,6 +1430,15 @@ int arizona_dev_init(struct arizona *arizona)
  	arizona_irq_exit(arizona);
  err_pm:
  	pm_runtime_disable(arizona->dev);
@@ -39,7 +40,7 @@ index 19e0bc3c0683..000cb82023e3 100644
  err_reset:
  	arizona_enable_reset(arizona);
  	regulator_disable(arizona->dcvdd);
-@@ -1448,6 +1457,15 @@ int arizona_dev_exit(struct arizona *arizona)
+@@ -1452,6 +1461,15 @@ int arizona_dev_exit(struct arizona *arizona)
  	regulator_disable(arizona->dcvdd);
  	regulator_put(arizona->dcvdd);
  

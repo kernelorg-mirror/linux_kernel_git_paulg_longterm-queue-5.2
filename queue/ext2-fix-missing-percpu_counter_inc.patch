@@ -1,4 +1,4 @@
-From bc2fbaa4d3808aef82dd1064a8e61c16549fe956 Mon Sep 17 00:00:00 2001
+From eb6331f935b2051ce9dda25ccdab446e47636a35 Mon Sep 17 00:00:00 2001
 From: Mikulas Patocka <mpatocka@redhat.com>
 Date: Mon, 20 Apr 2020 16:02:21 -0400
 Subject: [PATCH] ext2: fix missing percpu_counter_inc
@@ -18,9 +18,10 @@ Signed-off-by: Mikulas Patocka <mpatocka@redhat.com>
 Cc: stable@vger.kernel.org
 
 Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ext2/ialloc.c b/fs/ext2/ialloc.c
-index fda7d3f5b4be..432c3febea6d 100644
+index a0c5ea91fcd4..8c29d4d6bfd5 100644
 --- a/fs/ext2/ialloc.c
 +++ b/fs/ext2/ialloc.c
 @@ -80,6 +80,7 @@ static void ext2_release_inode(struct super_block *sb, int group, int dir)
@@ -31,7 +32,7 @@ index fda7d3f5b4be..432c3febea6d 100644
  	if (dir)
  		percpu_counter_dec(&EXT2_SB(sb)->s_dirs_counter);
  	mark_buffer_dirty(bh);
-@@ -528,7 +529,7 @@ got:
+@@ -529,7 +530,7 @@ struct inode *ext2_new_inode(struct inode *dir, umode_t mode,
  		goto fail;
  	}
  

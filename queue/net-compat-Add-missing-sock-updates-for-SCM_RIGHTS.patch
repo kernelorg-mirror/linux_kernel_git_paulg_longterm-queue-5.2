@@ -1,4 +1,4 @@
-From d9539752d23283db4692384a634034f451261e29 Mon Sep 17 00:00:00 2001
+From a28e840a6dd4ff5d65e8395fc5642ca661090535 Mon Sep 17 00:00:00 2001
 From: Kees Cook <keescook@chromium.org>
 Date: Tue, 9 Jun 2020 16:11:29 -0700
 Subject: [PATCH] net/compat: Add missing sock updates for SCM_RIGHTS
@@ -17,12 +17,13 @@ Fixes: 48a87cc26c13 ("net: netprio: fd passed in SCM_RIGHTS datagram not set cor
 Fixes: d84295067fc7 ("net: net_cls: fd passed in SCM_RIGHTS datagram not set correctly")
 Acked-by: Christian Brauner <christian.brauner@ubuntu.com>
 Signed-off-by: Kees Cook <keescook@chromium.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/include/net/sock.h b/include/net/sock.h
-index c53cc42b5ab9..2be67f1ee8b1 100644
+index d17d6086a39d..86ec9c407746 100644
 --- a/include/net/sock.h
 +++ b/include/net/sock.h
-@@ -890,6 +890,8 @@ static inline int sk_memalloc_socks(void)
+@@ -849,6 +849,8 @@ static inline int sk_memalloc_socks(void)
  {
  	return static_branch_unlikely(&memalloc_socks_key);
  }
@@ -31,7 +32,7 @@ index c53cc42b5ab9..2be67f1ee8b1 100644
  #else
  
  static inline int sk_memalloc_socks(void)
-@@ -897,6 +899,8 @@ static inline int sk_memalloc_socks(void)
+@@ -856,6 +858,8 @@ static inline int sk_memalloc_socks(void)
  	return 0;
  }
  
@@ -41,10 +42,10 @@ index c53cc42b5ab9..2be67f1ee8b1 100644
  
  static inline gfp_t sk_gfp_mask(const struct sock *sk, gfp_t gfp_mask)
 diff --git a/net/compat.c b/net/compat.c
-index 5e3041a2c37d..2937b816107d 100644
+index 3f9ce609397f..24906536870f 100644
 --- a/net/compat.c
 +++ b/net/compat.c
-@@ -309,6 +309,7 @@ void scm_detach_fds_compat(struct msghdr *kmsg, struct scm_cookie *scm)
+@@ -290,6 +290,7 @@ void scm_detach_fds_compat(struct msghdr *kmsg, struct scm_cookie *scm)
  			break;
  		}
  		/* Bump the usage count and install the file. */
@@ -53,10 +54,10 @@ index 5e3041a2c37d..2937b816107d 100644
  	}
  
 diff --git a/net/core/sock.c b/net/core/sock.c
-index 6c4acf1f0220..bde394979041 100644
+index 65c529c1d55f..fb83335a5abb 100644
 --- a/net/core/sock.c
 +++ b/net/core/sock.c
-@@ -2840,6 +2840,27 @@ int sock_no_mmap(struct file *file, struct socket *sock, struct vm_area_struct *
+@@ -2729,6 +2729,27 @@ int sock_no_mmap(struct file *file, struct socket *sock, struct vm_area_struct *
  }
  EXPORT_SYMBOL(sock_no_mmap);
  

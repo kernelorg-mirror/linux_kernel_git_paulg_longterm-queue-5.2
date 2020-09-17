@@ -1,4 +1,4 @@
-From a34a0a632dd991a371fec56431d73279f9c54029 Mon Sep 17 00:00:00 2001
+From 3e246244864c81b2b485628c1f889ba921f2cea3 Mon Sep 17 00:00:00 2001
 From: Xin Xiong <xiongx18@fudan.edu.cn>
 Date: Sun, 19 Jul 2020 23:45:45 +0800
 Subject: [PATCH] drm: fix drm_dp_mst_port refcount leaks in
@@ -31,12 +31,13 @@ Signed-off-by: Xin Xiong <xiongx18@fudan.edu.cn>
 Reviewed-by: Lyude Paul <lyude@redhat.com>
 Signed-off-by: Lyude Paul <lyude@redhat.com>
 Link: https://patchwork.freedesktop.org/patch/msgid/20200719154545.GA41231@xin-virtual-machine
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/drm_dp_mst_topology.c b/drivers/gpu/drm/drm_dp_mst_topology.c
-index 09b32289497e..b23cb2fec3f3 100644
+index d4cc602a9bd5..aa6e6d88f30b 100644
 --- a/drivers/gpu/drm/drm_dp_mst_topology.c
 +++ b/drivers/gpu/drm/drm_dp_mst_topology.c
-@@ -4308,11 +4308,11 @@ bool drm_dp_mst_allocate_vcpi(struct drm_dp_mst_topology_mgr *mgr,
+@@ -3241,11 +3241,11 @@ bool drm_dp_mst_allocate_vcpi(struct drm_dp_mst_topology_mgr *mgr,
  {
  	int ret;
  
@@ -51,7 +52,7 @@ index 09b32289497e..b23cb2fec3f3 100644
  		return false;
  
  	if (port->vcpi.vcpi > 0) {
-@@ -4328,6 +4328,7 @@ bool drm_dp_mst_allocate_vcpi(struct drm_dp_mst_topology_mgr *mgr,
+@@ -3261,6 +3261,7 @@ bool drm_dp_mst_allocate_vcpi(struct drm_dp_mst_topology_mgr *mgr,
  	if (ret) {
  		DRM_DEBUG_KMS("failed to init vcpi slots=%d max=63 ret=%d\n",
  			      DIV_ROUND_UP(pbn, mgr->pbn_div), ret);

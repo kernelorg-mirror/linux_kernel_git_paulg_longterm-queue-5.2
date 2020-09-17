@@ -1,4 +1,4 @@
-From 63dee5df43a31f3844efabc58972f0a206ca4534 Mon Sep 17 00:00:00 2001
+From 488dbfede34f9427649990dcc3e5429c5f90b7f4 Mon Sep 17 00:00:00 2001
 From: Michael Ellerman <mpe@ellerman.id.au>
 Date: Fri, 24 Jul 2020 19:25:25 +1000
 Subject: [PATCH] powerpc: Allow 4224 bytes of stack expansion for the signal
@@ -145,12 +145,13 @@ Reported-by: Tom Lane <tgl@sss.pgh.pa.us>
 Tested-by: Daniel Axtens <dja@axtens.net>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200724092528.1578671-2-mpe@ellerman.id.au
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/mm/fault.c b/arch/powerpc/mm/fault.c
-index 641fc5f3d7dd..3ebb1792e636 100644
+index f71c0987eaa9..74b3a03a578e 100644
 --- a/arch/powerpc/mm/fault.c
 +++ b/arch/powerpc/mm/fault.c
-@@ -267,6 +267,9 @@ static bool bad_kernel_fault(struct pt_regs *regs, unsigned long error_code,
+@@ -262,6 +262,9 @@ static bool bad_kernel_fault(struct pt_regs *regs, unsigned long error_code,
  	return false;
  }
  
@@ -160,7 +161,7 @@ index 641fc5f3d7dd..3ebb1792e636 100644
  static bool bad_stack_expansion(struct pt_regs *regs, unsigned long address,
  				struct vm_area_struct *vma, unsigned int flags,
  				bool *must_retry)
-@@ -274,7 +277,7 @@ static bool bad_stack_expansion(struct pt_regs *regs, unsigned long address,
+@@ -269,7 +272,7 @@ static bool bad_stack_expansion(struct pt_regs *regs, unsigned long address,
  	/*
  	 * N.B. The POWER/Open ABI allows programs to access up to
  	 * 288 bytes below the stack pointer.
@@ -169,7 +170,7 @@ index 641fc5f3d7dd..3ebb1792e636 100644
  	 * below the stack pointer (r1) before decrementing it.
  	 * The exec code can write slightly over 640kB to the stack
  	 * before setting the user r1.  Thus we allow the stack to
-@@ -299,7 +302,7 @@ static bool bad_stack_expansion(struct pt_regs *regs, unsigned long address,
+@@ -294,7 +297,7 @@ static bool bad_stack_expansion(struct pt_regs *regs, unsigned long address,
  		 * between the last mapped region and the stack will
  		 * expand the stack rather than segfaulting.
  		 */

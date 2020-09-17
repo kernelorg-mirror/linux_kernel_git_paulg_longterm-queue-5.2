@@ -1,4 +1,4 @@
-From 35bd8c07db2ce8fd2834ef866240613a4ef982e7 Mon Sep 17 00:00:00 2001
+From 157f4cd073844d8d8e0de00573b64ae5e42ec8b5 Mon Sep 17 00:00:00 2001
 From: Vladimir Oltean <vladimir.oltean@nxp.com>
 Date: Mon, 1 Jun 2020 12:58:26 +0300
 Subject: [PATCH] devres: keep both device name and resource name in pretty
@@ -74,12 +74,13 @@ Fixes: 8d84b18f5678 ("devres: always use dev_name() in devm_ioremap_resource()")
 Signed-off-by: Vladimir Oltean <vladimir.oltean@nxp.com>
 Link: https://lore.kernel.org/r/20200601095826.1757621-1-olteanv@gmail.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/devres.c b/lib/devres.c
-index 6ef51f159c54..ca0d28727cce 100644
+index 17624d35e82d..77c80ca9e485 100644
 --- a/lib/devres.c
 +++ b/lib/devres.c
-@@ -119,6 +119,7 @@ __devm_ioremap_resource(struct device *dev, const struct resource *res,
+@@ -155,6 +155,7 @@ void __iomem *devm_ioremap_resource(struct device *dev,
  {
  	resource_size_t size;
  	void __iomem *dest_ptr;
@@ -87,7 +88,7 @@ index 6ef51f159c54..ca0d28727cce 100644
  
  	BUG_ON(!dev);
  
-@@ -129,7 +130,15 @@ __devm_ioremap_resource(struct device *dev, const struct resource *res,
+@@ -165,7 +166,15 @@ void __iomem *devm_ioremap_resource(struct device *dev,
  
  	size = resource_size(res);
  

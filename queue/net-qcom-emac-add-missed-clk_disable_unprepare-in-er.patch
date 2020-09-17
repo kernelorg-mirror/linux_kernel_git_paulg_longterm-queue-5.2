@@ -1,4 +1,4 @@
-From 50caa777a3a24d7027748e96265728ce748b41ef Mon Sep 17 00:00:00 2001
+From 6688b4682131ac0a166adb014a18c0c3d83e6b25 Mon Sep 17 00:00:00 2001
 From: Wang Hai <wanghai38@huawei.com>
 Date: Mon, 10 Aug 2020 10:57:05 +0800
 Subject: [PATCH] net: qcom/emac: add missed clk_disable_unprepare in error
@@ -14,12 +14,13 @@ Reported-by: Hulk Robot <hulkci@huawei.com>
 Signed-off-by: Wang Hai <wanghai38@huawei.com>
 Acked-by: Timur Tabi <timur@kernel.org>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/net/ethernet/qualcomm/emac/emac.c b/drivers/net/ethernet/qualcomm/emac/emac.c
-index 20b1b43a0e39..1166b98d8bb2 100644
+index 59c2349b59df..b02536fb21fb 100644
 --- a/drivers/net/ethernet/qualcomm/emac/emac.c
 +++ b/drivers/net/ethernet/qualcomm/emac/emac.c
-@@ -474,13 +474,24 @@ static int emac_clks_phase1_init(struct platform_device *pdev,
+@@ -485,13 +485,24 @@ static int emac_clks_phase1_init(struct platform_device *pdev,
  
  	ret = clk_prepare_enable(adpt->clk[EMAC_CLK_CFG_AHB]);
  	if (ret)

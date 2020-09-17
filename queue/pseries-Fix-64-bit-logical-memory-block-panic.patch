@@ -1,4 +1,4 @@
-From 89c140bbaeee7a55ed0360a88f294ead2b95201b Mon Sep 17 00:00:00 2001
+From 94c10f7eabca1f595ff3ee038b411498f5733359 Mon Sep 17 00:00:00 2001
 From: Anton Blanchard <anton@ozlabs.org>
 Date: Wed, 15 Jul 2020 10:08:20 +1000
 Subject: [PATCH] pseries: Fix 64 bit logical memory block panic
@@ -16,12 +16,13 @@ Cc: stable@vger.kernel.org
 Signed-off-by: Anton Blanchard <anton@ozlabs.org>
 Signed-off-by: Michael Ellerman <mpe@ellerman.id.au>
 Link: https://lore.kernel.org/r/20200715000820.1255764-1-anton@ozlabs.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/powerpc/platforms/pseries/hotplug-memory.c b/arch/powerpc/platforms/pseries/hotplug-memory.c
-index 73a5dcd977e1..5d545b78111f 100644
+index 65aaa971dc99..c5de633e8436 100644
 --- a/arch/powerpc/platforms/pseries/hotplug-memory.c
 +++ b/arch/powerpc/platforms/pseries/hotplug-memory.c
-@@ -25,7 +25,7 @@
+@@ -27,7 +27,7 @@ static bool rtas_hp_event;
  unsigned long pseries_memory_block_size(void)
  {
  	struct device_node *np;

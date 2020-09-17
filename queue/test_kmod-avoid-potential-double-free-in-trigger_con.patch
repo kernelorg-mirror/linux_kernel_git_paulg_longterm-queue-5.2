@@ -1,4 +1,4 @@
-From 0776d1231bec0c7ab43baf440a3f5ef5f49dd795 Mon Sep 17 00:00:00 2001
+From bbd1ee08fa97022f31ee83f8af495b71c0ba4f62 Mon Sep 17 00:00:00 2001
 From: Tiezhu Yang <yangtiezhu@loongson.cn>
 Date: Tue, 11 Aug 2020 18:36:16 -0700
 Subject: [PATCH] test_kmod: avoid potential double free in
@@ -41,9 +41,10 @@ Cc: Tony Vroon <chainsaw@gentoo.org>
 Cc: Christoph Hellwig <hch@infradead.org>
 Link: http://lkml.kernel.org/r/20200610154923.27510-4-mcgrof@kernel.org
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/lib/test_kmod.c b/lib/test_kmod.c
-index e651c37d56db..eab52770070d 100644
+index 9cf77628fc91..87a0cc750ea2 100644
 --- a/lib/test_kmod.c
 +++ b/lib/test_kmod.c
 @@ -745,7 +745,7 @@ static int trigger_config_run_type(struct kmod_test_device *test_dev,

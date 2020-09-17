@@ -1,4 +1,4 @@
-From f3c802a1f30013f8f723b62d7fa49eb9e991da23 Mon Sep 17 00:00:00 2001
+From ec07479e654b513876b885cb332f8ae9b1751e55 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Sat, 30 May 2020 00:23:49 +1000
 Subject: [PATCH] crypto: algif_aead - Only wake up when ctx->more is zero
@@ -15,9 +15,10 @@ of data is available if there is more data to come.
 
 Fixes: 2d97591ef43d ("crypto: af_alg - consolidation of...")
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/af_alg.c b/crypto/af_alg.c
-index 28fc323e3fe3..9fcb91ea10c4 100644
+index a3b9df99af6d..ed8ace8675b7 100644
 --- a/crypto/af_alg.c
 +++ b/crypto/af_alg.c
 @@ -635,6 +635,7 @@ void af_alg_pull_tsgl(struct sock *sk, size_t used, struct scatterlist *dst,
@@ -99,7 +100,7 @@ index ec5567c87a6d..a51ba22fef58 100644
  			return err;
  	}
 diff --git a/include/crypto/if_alg.h b/include/crypto/if_alg.h
-index 088c1ded2714..ee6412314f8f 100644
+index 864849e942c4..c1a8d4a41bb1 100644
 --- a/include/crypto/if_alg.h
 +++ b/include/crypto/if_alg.h
 @@ -135,6 +135,7 @@ struct af_alg_async_req {

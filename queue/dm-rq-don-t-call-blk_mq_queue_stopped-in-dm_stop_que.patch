@@ -1,4 +1,4 @@
-From e766668c6cd49d741cfb49eaeb38998ba34d27bc Mon Sep 17 00:00:00 2001
+From 650badd18a5816546745986e2f2c439bf76a04eb Mon Sep 17 00:00:00 2001
 From: Ming Lei <ming.lei@redhat.com>
 Date: Fri, 19 Jun 2020 16:42:14 +0800
 Subject: [PATCH] dm rq: don't call blk_mq_queue_stopped() in dm_stop_queue()
@@ -19,9 +19,10 @@ blk_mq_quiesce_queue() is in-progress.
 Fixes: 7b17c2f7292ba ("dm: Fix a race condition related to stopping and starting queues")
 Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Mike Snitzer <snitzer@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/dm-rq.c b/drivers/md/dm-rq.c
-index 85e0daabad49..20745e2e34b9 100644
+index b41ecb451c78..99784f16cb56 100644
 --- a/drivers/md/dm-rq.c
 +++ b/drivers/md/dm-rq.c
 @@ -70,9 +70,6 @@ void dm_start_queue(struct request_queue *q)

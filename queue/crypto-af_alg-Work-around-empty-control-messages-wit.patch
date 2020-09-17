@@ -1,4 +1,4 @@
-From c195d66a8a75c60515819b101975f38b7ec6577f Mon Sep 17 00:00:00 2001
+From 70d64c4abbc6a2a93fb6c0392fb07f90971a5c24 Mon Sep 17 00:00:00 2001
 From: Herbert Xu <herbert@gondor.apana.org.au>
 Date: Thu, 27 Aug 2020 17:14:36 +1000
 Subject: [PATCH] crypto: af_alg - Work around empty control messages without
@@ -26,9 +26,10 @@ Reported-by: Caleb Jorden <caljorden@hotmail.com>
 Fixes: f3c802a1f300 ("crypto: algif_aead - Only wake up when...")
 Cc: <stable@vger.kernel.org>
 Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/crypto/af_alg.c b/crypto/af_alg.c
-index a6f581ab200c..8be8bec07cdd 100644
+index 35e026ba2c7e..1d4b0157ee5d 100644
 --- a/crypto/af_alg.c
 +++ b/crypto/af_alg.c
 @@ -16,6 +16,7 @@
@@ -39,7 +40,7 @@ index a6f581ab200c..8be8bec07cdd 100644
  #include <linux/sched/signal.h>
  #include <linux/security.h>
  
-@@ -845,9 +846,15 @@ int af_alg_sendmsg(struct socket *sock, struct msghdr *msg, size_t size,
+@@ -847,9 +848,15 @@ int af_alg_sendmsg(struct socket *sock, struct msghdr *msg, size_t size,
  	}
  
  	lock_sock(sk);

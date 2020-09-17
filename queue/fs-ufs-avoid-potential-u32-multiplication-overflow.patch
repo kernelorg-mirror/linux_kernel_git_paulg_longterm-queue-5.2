@@ -1,4 +1,4 @@
-From 88b2e9b06381551b707d980627ad0591191f7a2d Mon Sep 17 00:00:00 2001
+From a3467fbb66e7833f6b772044a7579ef9bdf2dc14 Mon Sep 17 00:00:00 2001
 From: Colin Ian King <colin.king@canonical.com>
 Date: Tue, 11 Aug 2020 18:35:53 -0700
 Subject: [PATCH] fs/ufs: avoid potential u32 multiplication overflow
@@ -19,9 +19,10 @@ Cc: Alexey Dobriyan <adobriyan@gmail.com>
 Link: http://lkml.kernel.org/r/20200715170355.1081713-1-colin.king@canonical.com
 Addresses-Coverity: ("Unintentional integer overflow")
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/ufs/super.c b/fs/ufs/super.c
-index 1da0be667409..e3b69fb280e8 100644
+index 3d247c0d92aa..15677eebef4c 100644
 --- a/fs/ufs/super.c
 +++ b/fs/ufs/super.c
 @@ -101,7 +101,7 @@ static struct inode *ufs_nfs_get_inode(struct super_block *sb, u64 ino, u32 gene

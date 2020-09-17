@@ -1,4 +1,4 @@
-From f87812284172a9809820d10143b573d833cd3f75 Mon Sep 17 00:00:00 2001
+From 0e28804507dcc46d0a1df142d40260ccaa5ef664 Mon Sep 17 00:00:00 2001
 From: Sandeep Raghuraman <sandy.8925@gmail.com>
 Date: Thu, 6 Aug 2020 22:52:20 +0530
 Subject: [PATCH] drm/amdgpu: Fix bug where DPM is not enabled after hibernate
@@ -37,12 +37,13 @@ Bug: https://bugzilla.kernel.org/show_bug.cgi?id=208839
 Signed-off-by: Sandeep Raghuraman <sandy.8925@gmail.com>
 Signed-off-by: Alex Deucher <alexander.deucher@amd.com>
 Cc: stable@vger.kernel.org
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/amd/powerplay/smumgr/ci_smumgr.c b/drivers/gpu/drm/amd/powerplay/smumgr/ci_smumgr.c
-index 02159ca29fa2..c18169aa59ce 100644
+index 7627792cda93..4de562758436 100644
 --- a/drivers/gpu/drm/amd/powerplay/smumgr/ci_smumgr.c
 +++ b/drivers/gpu/drm/amd/powerplay/smumgr/ci_smumgr.c
-@@ -2725,7 +2725,10 @@ static int ci_initialize_mc_reg_table(struct pp_hwmgr *hwmgr)
+@@ -2724,7 +2724,10 @@ static int ci_initialize_mc_reg_table(struct pp_hwmgr *hwmgr)
  
  static bool ci_is_dpm_running(struct pp_hwmgr *hwmgr)
  {

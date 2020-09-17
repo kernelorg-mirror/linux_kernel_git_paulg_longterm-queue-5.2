@@ -1,4 +1,4 @@
-From a0fc1436f1f4f84e93144480bf30e0c958d135b6 Mon Sep 17 00:00:00 2001
+From fec599500ee2a8eb2cc3c0e05a8017addc62e472 Mon Sep 17 00:00:00 2001
 From: Max Filippov <jcmvbkbc@gmail.com>
 Date: Fri, 31 Jul 2020 12:38:05 -0700
 Subject: [PATCH] xtensa: add missing exclusive access state management
@@ -16,9 +16,10 @@ Clear exclusive access monitor on kernel entry.
 Cc: stable@vger.kernel.org
 Fixes: f7c34874f04a ("xtensa: add exclusive atomics support")
 Signed-off-by: Max Filippov <jcmvbkbc@gmail.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/arch/xtensa/include/asm/thread_info.h b/arch/xtensa/include/asm/thread_info.h
-index 8918f0f20c53..6acbbe0d87d3 100644
+index f092cc3f4e66..956d4d47c6cd 100644
 --- a/arch/xtensa/include/asm/thread_info.h
 +++ b/arch/xtensa/include/asm/thread_info.h
 @@ -55,6 +55,10 @@ struct thread_info {
@@ -47,7 +48,7 @@ index 33a257b33723..dc5c83cad9be 100644
  	DEFINE(THREAD_XTREGS_CP0, offsetof(struct thread_info, xtregs_cp.cp0));
  	DEFINE(THREAD_XTREGS_CP1, offsetof(struct thread_info, xtregs_cp.cp1));
 diff --git a/arch/xtensa/kernel/entry.S b/arch/xtensa/kernel/entry.S
-index 98515c24d9b2..703cf6205efe 100644
+index e54af8b7e0f8..f9c7a02acc29 100644
 --- a/arch/xtensa/kernel/entry.S
 +++ b/arch/xtensa/kernel/entry.S
 @@ -374,6 +374,11 @@ common_exception:
@@ -62,7 +63,7 @@ index 98515c24d9b2..703cf6205efe 100644
  	/* It is now save to restore the EXC_TABLE_FIXUP variable. */
  
  	rsr	a2, exccause
-@@ -2020,6 +2025,12 @@ ENTRY(_switch_to)
+@@ -1989,6 +1994,12 @@ ENTRY(_switch_to)
  	s32i	a3, a4, THREAD_CPENABLE
  #endif
  

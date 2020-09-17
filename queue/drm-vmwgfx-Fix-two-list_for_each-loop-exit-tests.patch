@@ -1,4 +1,4 @@
-From 4437c1152ce0e57ab8f401aa696ea6291cc07ab1 Mon Sep 17 00:00:00 2001
+From f423a40fc1bf5b012e10b113c6ae1fc56b8e12c5 Mon Sep 17 00:00:00 2001
 From: Dan Carpenter <dan.carpenter@oracle.com>
 Date: Fri, 26 Jun 2020 13:39:59 +0300
 Subject: [PATCH] drm/vmwgfx: Fix two list_for_each loop exit tests
@@ -20,12 +20,13 @@ Fixes: a278724aa23c ("drm/vmwgfx: Implement fbdev on kms v2")
 Signed-off-by: Dan Carpenter <dan.carpenter@oracle.com>
 Reviewed-by: Roland Scheidegger <sroland@vmware.com>
 Signed-off-by: Roland Scheidegger <sroland@vmware.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/drm/vmwgfx/vmwgfx_kms.c b/drivers/gpu/drm/vmwgfx/vmwgfx_kms.c
-index bbce45d142aa..6e9a6135533a 100644
+index b97bc8e5944b..e9f7c67a5499 100644
 --- a/drivers/gpu/drm/vmwgfx/vmwgfx_kms.c
 +++ b/drivers/gpu/drm/vmwgfx/vmwgfx_kms.c
-@@ -2575,7 +2575,7 @@ int vmw_kms_fbdev_init_data(struct vmw_private *dev_priv,
+@@ -2657,7 +2657,7 @@ int vmw_kms_fbdev_init_data(struct vmw_private *dev_priv,
  		++i;
  	}
  
@@ -34,7 +35,7 @@ index bbce45d142aa..6e9a6135533a 100644
  		DRM_ERROR("Could not find initial display unit.\n");
  		ret = -EINVAL;
  		goto out_unlock;
-@@ -2599,13 +2599,13 @@ int vmw_kms_fbdev_init_data(struct vmw_private *dev_priv,
+@@ -2681,13 +2681,13 @@ int vmw_kms_fbdev_init_data(struct vmw_private *dev_priv,
  			break;
  	}
  

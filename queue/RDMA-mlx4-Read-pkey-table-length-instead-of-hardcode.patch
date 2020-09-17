@@ -1,4 +1,4 @@
-From ec78b3bd66bc9a015505df0ef0eb153d9e64b03b Mon Sep 17 00:00:00 2001
+From f417b2cb102f14d06f85ffdbb11a0eaafe05bec5 Mon Sep 17 00:00:00 2001
 From: Mark Bloch <markb@mellanox.com>
 Date: Mon, 24 Aug 2020 14:02:29 +0300
 Subject: [PATCH] RDMA/mlx4: Read pkey table length instead of hardcoded value
@@ -21,12 +21,13 @@ Signed-off-by: Mark Bloch <markb@mellanox.com>
 Reviewed-by: Maor Gottlieb <maorg@nvidia.com>
 Signed-off-by: Leon Romanovsky <leonro@nvidia.com>
 Signed-off-by: Jason Gunthorpe <jgg@nvidia.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/infiniband/hw/mlx4/main.c b/drivers/infiniband/hw/mlx4/main.c
-index 5e7910a517da..bd4f975e7f9a 100644
+index 7d64e70e54c6..4aa439a7ce61 100644
 --- a/drivers/infiniband/hw/mlx4/main.c
 +++ b/drivers/infiniband/hw/mlx4/main.c
-@@ -784,7 +784,8 @@ static int eth_link_query_port(struct ib_device *ibdev, u8 port,
+@@ -780,7 +780,8 @@ static int eth_link_query_port(struct ib_device *ibdev, u8 port,
  	props->ip_gids = true;
  	props->gid_tbl_len	= mdev->dev->caps.gid_table_len[port];
  	props->max_msg_sz	= mdev->dev->caps.max_msg_sz;

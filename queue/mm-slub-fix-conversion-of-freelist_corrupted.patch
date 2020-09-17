@@ -1,4 +1,4 @@
-From dc07a728d49cf025f5da2c31add438d839d076c0 Mon Sep 17 00:00:00 2001
+From c5588929a64ca65b0d596d496c04105e67dce509 Mon Sep 17 00:00:00 2001
 From: Eugeniu Rosca <erosca@de.adit-jv.com>
 Date: Fri, 4 Sep 2020 16:35:30 -0700
 Subject: [PATCH] mm: slub: fix conversion of freelist_corrupted()
@@ -29,12 +29,13 @@ Cc: Joonsoo Kim <iamjoonsoo.kim@lge.com>
 Cc: <stable@vger.kernel.org>
 Link: https://lkml.kernel.org/r/20200824130643.10291-1-erosca@de.adit-jv.com
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/mm/slub.c b/mm/slub.c
-index 68c02b2eecd9..d4177aecedf6 100644
+index 9e7da3b8bd0a..04a46eaea862 100644
 --- a/mm/slub.c
 +++ b/mm/slub.c
-@@ -672,12 +672,12 @@ static void slab_fix(struct kmem_cache *s, char *fmt, ...)
+@@ -645,12 +645,12 @@ static void slab_fix(struct kmem_cache *s, char *fmt, ...)
  }
  
  static bool freelist_corrupted(struct kmem_cache *s, struct page *page,
@@ -51,7 +52,7 @@ index 68c02b2eecd9..d4177aecedf6 100644
  		slab_fix(s, "Isolate corrupted freechain");
  		return true;
  	}
-@@ -1494,7 +1494,7 @@ static inline void dec_slabs_node(struct kmem_cache *s, int node,
+@@ -1391,7 +1391,7 @@ static inline void dec_slabs_node(struct kmem_cache *s, int node,
  							int objects) {}
  
  static bool freelist_corrupted(struct kmem_cache *s, struct page *page,
@@ -60,7 +61,7 @@ index 68c02b2eecd9..d4177aecedf6 100644
  {
  	return false;
  }
-@@ -2184,7 +2184,7 @@ static void deactivate_slab(struct kmem_cache *s, struct page *page,
+@@ -2089,7 +2089,7 @@ static void deactivate_slab(struct kmem_cache *s, struct page *page,
  		 * 'freelist' is already corrupted.  So isolate all objects
  		 * starting at 'freelist'.
  		 */

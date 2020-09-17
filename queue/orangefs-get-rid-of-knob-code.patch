@@ -1,4 +1,4 @@
-From ec95f1dedc9c64ac5a8b0bdb7c276936c70fdedd Mon Sep 17 00:00:00 2001
+From f9153e342e7b04acc8c76ff7d086124d9909aef3 Mon Sep 17 00:00:00 2001
 From: Mike Marshall <hubcap@omnibond.com>
 Date: Wed, 8 Apr 2020 08:52:40 -0400
 Subject: [PATCH] orangefs: get rid of knob code...
@@ -50,12 +50,13 @@ that was in my patch:
 
 Signed-off-by: Mike Marshall <hubcap@omnibond.com>
 Reported-by: kbuild test robot <lkp@intel.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/orangefs/file.c b/fs/orangefs/file.c
-index c740159d9ad1..173e6ea57a47 100644
+index a35c17017210..59ec1cb0e158 100644
 --- a/fs/orangefs/file.c
 +++ b/fs/orangefs/file.c
-@@ -346,23 +346,8 @@ static ssize_t orangefs_file_read_iter(struct kiocb *iocb,
+@@ -313,23 +313,8 @@ static ssize_t orangefs_file_read_iter(struct kiocb *iocb,
      struct iov_iter *iter)
  {
  	int ret;
@@ -79,7 +80,7 @@ index c740159d9ad1..173e6ea57a47 100644
  	down_read(&file_inode(iocb->ki_filp)->i_rwsem);
  	ret = orangefs_revalidate_mapping(file_inode(iocb->ki_filp));
  	if (ret)
-@@ -650,12 +635,6 @@ static int orangefs_lock(struct file *filp, int cmd, struct file_lock *fl)
+@@ -598,12 +583,6 @@ static int orangefs_lock(struct file *filp, int cmd, struct file_lock *fl)
  	return rc;
  }
  
@@ -92,7 +93,7 @@ index c740159d9ad1..173e6ea57a47 100644
  static int orangefs_flush(struct file *file, fl_owner_t id)
  {
  	/*
-@@ -669,9 +648,6 @@ static int orangefs_flush(struct file *file, fl_owner_t id)
+@@ -617,9 +596,6 @@ static int orangefs_flush(struct file *file, fl_owner_t id)
  	struct inode *inode = file->f_mapping->host;
  	int r;
  
@@ -102,7 +103,7 @@ index c740159d9ad1..173e6ea57a47 100644
  	if (inode->i_state & I_DIRTY_TIME) {
  		spin_lock(&inode->i_lock);
  		inode->i_state &= ~I_DIRTY_TIME;
-@@ -694,7 +670,7 @@ const struct file_operations orangefs_file_operations = {
+@@ -642,7 +618,7 @@ const struct file_operations orangefs_file_operations = {
  	.lock		= orangefs_lock,
  	.unlocked_ioctl	= orangefs_ioctl,
  	.mmap		= orangefs_file_mmap,
@@ -112,7 +113,7 @@ index c740159d9ad1..173e6ea57a47 100644
  	.release	= orangefs_file_release,
  	.fsync		= orangefs_fsync,
 diff --git a/fs/orangefs/inode.c b/fs/orangefs/inode.c
-index 961c0fd8675a..12ae630fbed7 100644
+index 0c337d8bdaab..c9b3e5ec8221 100644
 --- a/fs/orangefs/inode.c
 +++ b/fs/orangefs/inode.c
 @@ -259,46 +259,19 @@ static int orangefs_readpage(struct file *file, struct page *page)
@@ -169,7 +170,7 @@ index 961c0fd8675a..12ae630fbed7 100644
  	if (PageDirty(page))
  		orangefs_launder_page(page);
 diff --git a/fs/orangefs/orangefs-kernel.h b/fs/orangefs/orangefs-kernel.h
-index ed67f39fa7ce..e12aeb9623d6 100644
+index 572dd29fbd54..884cdf134f3e 100644
 --- a/fs/orangefs/orangefs-kernel.h
 +++ b/fs/orangefs/orangefs-kernel.h
 @@ -239,10 +239,6 @@ struct orangefs_write_range {

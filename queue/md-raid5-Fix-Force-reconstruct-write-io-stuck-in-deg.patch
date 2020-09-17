@@ -1,4 +1,4 @@
-From a1c6ae3d9f3dd6aa5981a332a6f700cf1c25edef Mon Sep 17 00:00:00 2001
+From ed048a979eeca8f2b64761adbdce56062fb37bd0 Mon Sep 17 00:00:00 2001
 From: ChangSyun Peng <allenpeng@synology.com>
 Date: Fri, 31 Jul 2020 17:50:17 +0800
 Subject: [PATCH] md/raid5: Fix Force reconstruct-write io stuck in degraded
@@ -27,12 +27,13 @@ Reviewed-by: BingJing Chang <bingjingc@synology.com>
 Reviewed-by: Danny Shih <dannyshih@synology.com>
 Signed-off-by: ChangSyun Peng <allenpeng@synology.com>
 Signed-off-by: Song Liu <songliubraving@fb.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/raid5.c b/drivers/md/raid5.c
-index b06edfaa73b0..9aab66fd1003 100644
+index 9313dc8e3389..d0af52da65af 100644
 --- a/drivers/md/raid5.c
 +++ b/drivers/md/raid5.c
-@@ -3626,6 +3626,7 @@ static int need_this_block(struct stripe_head *sh, struct stripe_head_state *s,
+@@ -3598,6 +3598,7 @@ static int need_this_block(struct stripe_head *sh, struct stripe_head_state *s,
  	 * is missing/faulty, then we need to read everything we can.
  	 */
  	if (sh->raid_conf->level != 6 &&
@@ -40,7 +41,7 @@ index b06edfaa73b0..9aab66fd1003 100644
  	    sh->sector < sh->raid_conf->mddev->recovery_cp)
  		/* reconstruct-write isn't being forced */
  		return 0;
-@@ -4862,7 +4863,7 @@ static void handle_stripe(struct stripe_head *sh)
+@@ -4834,7 +4835,7 @@ static void handle_stripe(struct stripe_head *sh)
  	 * or to load a block that is being partially written.
  	 */
  	if (s.to_read || s.non_overwrite

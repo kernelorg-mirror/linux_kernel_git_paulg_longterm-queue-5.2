@@ -1,4 +1,4 @@
-From 7a1481267999c02abf4a624515c1b5c7c1fccbd6 Mon Sep 17 00:00:00 2001
+From 08791c9c3bc83d095cd0836a27b1f7b5aea1413e Mon Sep 17 00:00:00 2001
 From: Coly Li <colyli@suse.de>
 Date: Sat, 25 Jul 2020 20:00:22 +0800
 Subject: [PATCH] bcache: fix overflow in offset_to_stripe()
@@ -35,9 +35,10 @@ Signed-off-by: Coly Li <colyli@suse.de>
 Cc: stable@vger.kernel.org
 Link: https://bugzilla.redhat.com/show_bug.cgi?id=1783075
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/md/bcache/bcache.h b/drivers/md/bcache/bcache.h
-index 3c708e8b5e2d..2d1743c0217a 100644
+index eb918b2dc805..2e396954b39d 100644
 --- a/drivers/md/bcache/bcache.h
 +++ b/drivers/md/bcache/bcache.h
 @@ -264,7 +264,7 @@ struct bcache_device {
@@ -50,10 +51,10 @@ index 3c708e8b5e2d..2d1743c0217a 100644
  	atomic_t		*stripe_sectors_dirty;
  	unsigned long		*full_dirty_stripes;
 diff --git a/drivers/md/bcache/writeback.c b/drivers/md/bcache/writeback.c
-index 5397a2c5d6cc..4f4ad6b3d43a 100644
+index e9ffcea1ca50..58bedd51e11b 100644
 --- a/drivers/md/bcache/writeback.c
 +++ b/drivers/md/bcache/writeback.c
-@@ -521,15 +521,19 @@ void bcache_dev_sectors_dirty_add(struct cache_set *c, unsigned int inode,
+@@ -516,15 +516,19 @@ void bcache_dev_sectors_dirty_add(struct cache_set *c, unsigned int inode,
  				  uint64_t offset, int nr_sectors)
  {
  	struct bcache_device *d = c->devices[inode];
@@ -75,7 +76,7 @@ index 5397a2c5d6cc..4f4ad6b3d43a 100644
  	stripe_offset = offset & (d->stripe_size - 1);
  
  	while (nr_sectors) {
-@@ -569,12 +573,12 @@ static bool dirty_pred(struct keybuf *buf, struct bkey *k)
+@@ -564,12 +568,12 @@ static bool dirty_pred(struct keybuf *buf, struct bkey *k)
  static void refill_full_stripes(struct cached_dev *dc)
  {
  	struct keybuf *buf = &dc->writeback_keys;
@@ -92,10 +93,10 @@ index 5397a2c5d6cc..4f4ad6b3d43a 100644
  
  	start_stripe = stripe;
 diff --git a/drivers/md/bcache/writeback.h b/drivers/md/bcache/writeback.h
-index b029843ce5b6..3f1230e22de0 100644
+index 4e4c6810dc3c..c4ff76037227 100644
 --- a/drivers/md/bcache/writeback.h
 +++ b/drivers/md/bcache/writeback.h
-@@ -52,10 +52,22 @@ static inline uint64_t bcache_dev_sectors_dirty(struct bcache_device *d)
+@@ -33,10 +33,22 @@ static inline uint64_t bcache_dev_sectors_dirty(struct bcache_device *d)
  	return ret;
  }
  
@@ -119,7 +120,7 @@ index b029843ce5b6..3f1230e22de0 100644
  	return offset;
  }
  
-@@ -63,7 +75,10 @@ static inline bool bcache_dev_stripe_dirty(struct cached_dev *dc,
+@@ -44,7 +56,10 @@ static inline bool bcache_dev_stripe_dirty(struct cached_dev *dc,
  					   uint64_t offset,
  					   unsigned int nr_sectors)
  {

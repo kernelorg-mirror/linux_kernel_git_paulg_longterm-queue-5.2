@@ -1,4 +1,4 @@
-From 851fd730a743e072badaf67caf39883e32439431 Mon Sep 17 00:00:00 2001
+From b53cf7796169f16bc4770c597cd8d88a59a63a7e Mon Sep 17 00:00:00 2001
 From: Qu Wenruo <wqu@suse.com>
 Date: Tue, 16 Jun 2020 10:17:34 +0800
 Subject: [PATCH] btrfs: don't allocate anonymous block device for user
@@ -59,12 +59,13 @@ Reviewed-by: Josef Bacik <josef@toxicpanda.com>
 Signed-off-by: Qu Wenruo <wqu@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/disk-io.c b/fs/btrfs/disk-io.c
-index dbf90cd49513..c90edf04a9db 100644
+index 54d9af9ddb1a..fc5c9b797e31 100644
 --- a/fs/btrfs/disk-io.c
 +++ b/fs/btrfs/disk-io.c
-@@ -1424,9 +1424,16 @@ static int btrfs_init_fs_root(struct btrfs_root *root)
+@@ -1511,9 +1511,16 @@ int btrfs_init_fs_root(struct btrfs_root *root)
  	spin_lock_init(&root->ino_cache_lock);
  	init_waitqueue_head(&root->ino_cache_wait);
  

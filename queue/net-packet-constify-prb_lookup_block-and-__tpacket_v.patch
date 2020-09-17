@@ -1,4 +1,4 @@
-From dcf70cefaf99a40cfa25face160f29c1cf3bf84d Mon Sep 17 00:00:00 2001
+From 61849a6baaaeba776d5f03b8dfb521a8ad9046b4 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 12 Jun 2019 09:52:28 -0700
 Subject: [PATCH] net/packet: constify prb_lookup_block() and
@@ -11,12 +11,13 @@ a lock.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 273bffd2130d..5ef63d0c3ad0 100644
+index a5736ff350d4..8185514e0b58 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -1082,10 +1082,10 @@ static void *packet_current_rx_frame(struct packet_sock *po,
+@@ -1084,10 +1084,10 @@ static void *packet_current_rx_frame(struct packet_sock *po,
  	}
  }
  
@@ -31,7 +32,7 @@ index 273bffd2130d..5ef63d0c3ad0 100644
  {
  	struct tpacket_kbdq_core *pkc  = GET_PBDQC_FROM_RB(rb);
  	struct tpacket_block_desc *pbd = GET_PBLOCK_DESC(pkc, idx);
-@@ -1211,12 +1211,12 @@ static bool __tpacket_has_room(const struct packet_sock *po, int pow_off)
+@@ -1213,12 +1213,12 @@ static bool __tpacket_has_room(const struct packet_sock *po, int pow_off)
  	return packet_lookup_frame(po, &po->rx_ring, idx, TP_STATUS_KERNEL);
  }
  
@@ -48,5 +49,5 @@ index 273bffd2130d..5ef63d0c3ad0 100644
  		idx += len >> pow_off;
  	if (idx >= len)
 -- 
-1.9.1
+2.27.0
 

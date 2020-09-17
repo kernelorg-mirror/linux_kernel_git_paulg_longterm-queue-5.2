@@ -1,4 +1,4 @@
-From 0b965bd2244b7ff08c7cdb0c131e17f4da5bae6e Mon Sep 17 00:00:00 2001
+From ccb4556bd073e575abe23041b1c3f4f71009f677 Mon Sep 17 00:00:00 2001
 From: Or Cohen <orcohen@paloaltonetworks.com>
 Date: Thu, 3 Sep 2020 21:05:28 -0700
 Subject: [PATCH] net/packet: fix overflow in tpacket_rcv
@@ -22,12 +22,13 @@ Fixes: 8913336a7e8d ("packet: add PACKET_RESERVE sockopt")
 Signed-off-by: Or Cohen <orcohen@paloaltonetworks.com>
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: Linus Torvalds <torvalds@linux-foundation.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 3fc423b63d9b..eb4f086f3163 100644
+index bba78d238631..b2e4c4b192e6 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -2162,7 +2162,8 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2168,7 +2168,8 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  	int skb_len = skb->len;
  	unsigned int snaplen, res;
  	unsigned long status = TP_STATUS_USER;
@@ -37,7 +38,7 @@ index 3fc423b63d9b..eb4f086f3163 100644
  	struct sk_buff *copy_skb = NULL;
  	struct timespec ts;
  	__u32 ts_status;
-@@ -2225,6 +2226,10 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2237,6 +2238,10 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  		}
  		macoff = netoff - maclen;
  	}

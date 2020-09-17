@@ -1,4 +1,4 @@
-From 4f26433e9b3eb7a55ed70d8f882ae9cd48ba448b Mon Sep 17 00:00:00 2001
+From c5a7aacf7074f89e069f3d95988a92c1751f2955 Mon Sep 17 00:00:00 2001
 From: Filipe Manana <fdmanana@suse.com>
 Date: Wed, 29 Jul 2020 10:17:50 +0100
 Subject: [PATCH] btrfs: fix memory leaks after failure to lookup checksums
@@ -21,12 +21,13 @@ Reviewed-by: Johannes Thumshirn <johannes.thumshirn@wdc.com>
 Signed-off-by: Filipe Manana <fdmanana@suse.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/tree-log.c b/fs/btrfs/tree-log.c
-index ea8136dcf71f..696dd861cc3c 100644
+index 40683b2b9707..e2e361d09959 100644
 --- a/fs/btrfs/tree-log.c
 +++ b/fs/btrfs/tree-log.c
-@@ -4036,11 +4036,8 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4049,11 +4049,8 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  						fs_info->csum_root,
  						ds + cs, ds + cs + cl - 1,
  						&ordered_sums, 0);
@@ -40,7 +41,7 @@ index ea8136dcf71f..696dd861cc3c 100644
  			}
  		}
  	}
-@@ -4053,7 +4050,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
+@@ -4066,7 +4063,6 @@ static noinline int copy_items(struct btrfs_trans_handle *trans,
  	 * we have to do this after the loop above to avoid changing the
  	 * log tree while trying to change the log tree.
  	 */

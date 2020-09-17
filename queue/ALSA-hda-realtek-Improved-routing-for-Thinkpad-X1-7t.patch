@@ -1,4 +1,4 @@
-From 6a6660d049f88b89fd9a4b9db3581b245f7782fa Mon Sep 17 00:00:00 2001
+From 6efb865f09f77191376cac90ae99770816cba1be Mon Sep 17 00:00:00 2001
 From: Takashi Iwai <tiwai@suse.de>
 Date: Thu, 3 Sep 2020 10:33:00 +0200
 Subject: [PATCH] ALSA: hda/realtek - Improved routing for Thinkpad X1 7th/8th
@@ -58,12 +58,13 @@ BugLink: https://gist.github.com/hamidzr/dd81e429dc86f4327ded7a2030e7d7d9#gistco
 Link: https://lore/kernel.org/r/20200829112746.3118-1-benjamin.poirier@gmail.com
 Link: https://lore.kernel.org/r/20200903083300.6333-1-tiwai@suse.de
 Signed-off-by: Takashi Iwai <tiwai@suse.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/sound/pci/hda/patch_realtek.c b/sound/pci/hda/patch_realtek.c
-index 2ef8b080d84b..c521a1f17096 100644
+index 0a3d985e3400..d496ad64a880 100644
 --- a/sound/pci/hda/patch_realtek.c
 +++ b/sound/pci/hda/patch_realtek.c
-@@ -5868,6 +5868,39 @@ static void alc275_fixup_gpio4_off(struct hda_codec *codec,
+@@ -5848,6 +5848,39 @@ static void alc275_fixup_gpio4_off(struct hda_codec *codec,
  	}
  }
  
@@ -103,7 +104,7 @@ index 2ef8b080d84b..c521a1f17096 100644
  static void alc233_alc662_fixup_lenovo_dual_codecs(struct hda_codec *codec,
  					 const struct hda_fixup *fix,
  					 int action)
-@@ -6136,6 +6169,7 @@ enum {
+@@ -6114,6 +6147,7 @@ enum {
  	ALC289_FIXUP_DUAL_SPK,
  	ALC294_FIXUP_SPK2_TO_DAC1,
  	ALC294_FIXUP_ASUS_DUAL_SPK,
@@ -111,7 +112,7 @@ index 2ef8b080d84b..c521a1f17096 100644
  	ALC285_FIXUP_THINKPAD_HEADSET_JACK,
  	ALC294_FIXUP_ASUS_HPE,
  	ALC294_FIXUP_ASUS_COEF_1B,
-@@ -7281,11 +7315,17 @@ static const struct hda_fixup alc269_fixups[] = {
+@@ -7242,11 +7276,17 @@ static const struct hda_fixup alc269_fixups[] = {
  		.chained = true,
  		.chain_id = ALC294_FIXUP_SPK2_TO_DAC1
  	},

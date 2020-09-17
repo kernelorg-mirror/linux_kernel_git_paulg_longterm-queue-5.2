@@ -1,4 +1,4 @@
-From 2194bc7c39610be7cabe7456c5f63a570604f015 Mon Sep 17 00:00:00 2001
+From 790ab192a5306b97192a9a26e3276a8b775db15e Mon Sep 17 00:00:00 2001
 From: Rajat Jain <rajatja@google.com>
 Date: Mon, 6 Jul 2020 16:32:40 -0700
 Subject: [PATCH] PCI: Add device even if driver attach failed
@@ -20,9 +20,10 @@ Signed-off-by: Rajat Jain <rajatja@google.com>
 Signed-off-by: Bjorn Helgaas <bhelgaas@google.com>
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Cc: stable@vger.kernel.org	# v4.6+
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/pci/bus.c b/drivers/pci/bus.c
-index 8e40b3e6da77..3cef835b375f 100644
+index 495059d923f7..ff1170dd172d 100644
 --- a/drivers/pci/bus.c
 +++ b/drivers/pci/bus.c
 @@ -322,12 +322,8 @@ void pci_bus_add_device(struct pci_dev *dev)

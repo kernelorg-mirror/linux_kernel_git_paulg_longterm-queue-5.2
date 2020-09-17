@@ -1,4 +1,4 @@
-From d4b5bd98faec345933d6080989e035a833b1077a Mon Sep 17 00:00:00 2001
+From 8bff501b174ef6144d514097565bae3f754dd4ed Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 12 Jun 2019 09:52:27 -0700
 Subject: [PATCH] net/packet: constify packet_lookup_frame() and
@@ -10,9 +10,10 @@ Goal is to be able to use __tpacket_has_room() without holding a lock.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 66fcfd5b51f8..273bffd2130d 100644
+index c7f7e3a70eef..a5736ff350d4 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
 @@ -460,10 +460,10 @@ static __u32 __packet_set_timestamp(struct packet_sock *po, void *frame,
@@ -30,7 +31,7 @@ index 66fcfd5b51f8..273bffd2130d 100644
  {
  	unsigned int pg_vec_pos, frame_offset;
  	union tpacket_uhdr h;
-@@ -1198,12 +1198,12 @@ static void packet_free_pending(struct packet_sock *po)
+@@ -1200,12 +1200,12 @@ static void packet_free_pending(struct packet_sock *po)
  #define ROOM_LOW	0x1
  #define ROOM_NORMAL	0x2
  
@@ -47,5 +48,5 @@ index 66fcfd5b51f8..273bffd2130d 100644
  		idx += len >> pow_off;
  	if (idx >= len)
 -- 
-1.9.1
+2.27.0
 

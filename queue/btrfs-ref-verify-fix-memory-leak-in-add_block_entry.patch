@@ -1,4 +1,4 @@
-From d60ba8de1164e1b42e296ff270c622a070ef8fe7 Mon Sep 17 00:00:00 2001
+From 70be0e60798844d35022d3a244ad10b8aaf810d8 Mon Sep 17 00:00:00 2001
 From: Tom Rix <trix@redhat.com>
 Date: Tue, 7 Jul 2020 06:29:08 -0700
 Subject: [PATCH] btrfs: ref-verify: fix memory leak in add_block_entry
@@ -29,9 +29,10 @@ CC: stable@vger.kernel.org # 4.19+
 Signed-off-by: Tom Rix <trix@redhat.com>
 Reviewed-by: David Sterba <dsterba@suse.com>
 Signed-off-by: David Sterba <dsterba@suse.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/fs/btrfs/ref-verify.c b/fs/btrfs/ref-verify.c
-index af92525dbb16..7f03dbe5b609 100644
+index 454a1015d026..9a2f15f4c80e 100644
 --- a/fs/btrfs/ref-verify.c
 +++ b/fs/btrfs/ref-verify.c
 @@ -286,6 +286,8 @@ static struct block_entry *add_block_entry(struct btrfs_fs_info *fs_info,

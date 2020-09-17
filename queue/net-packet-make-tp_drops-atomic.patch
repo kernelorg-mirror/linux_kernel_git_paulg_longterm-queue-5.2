@@ -1,4 +1,4 @@
-From 8e8e2951e3095732d7e780c241f61ea130955a57 Mon Sep 17 00:00:00 2001
+From 313c7e169977077914f2763250911f20d030a2e1 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 12 Jun 2019 09:52:30 -0700
 Subject: [PATCH] net/packet: make tp_drops atomic
@@ -11,12 +11,13 @@ the receive queue slightly faster :/
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index a0564855ed9d..2d499679811a 100644
+index ce2c11834fa9..1b42badb40f1 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -758,7 +758,7 @@ static void prb_close_block(struct tpacket_kbdq_core *pkc1,
+@@ -759,7 +759,7 @@ static void prb_close_block(struct tpacket_kbdq_core *pkc1,
  	struct tpacket_hdr_v1 *h1 = &pbd1->hdr.bh1;
  	struct sock *sk = &po->sk;
  
@@ -25,7 +26,7 @@ index a0564855ed9d..2d499679811a 100644
  		status |= TP_STATUS_LOSING;
  
  	last_pkt = (struct tpacket3_hdr *)pkc1->prev;
-@@ -2128,10 +2128,8 @@ static int packet_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2136,10 +2136,8 @@ static int packet_rcv(struct sk_buff *skb, struct net_device *dev,
  
  drop_n_acct:
  	is_drop_n_account = true;
@@ -37,7 +38,7 @@ index a0564855ed9d..2d499679811a 100644
  
  drop_n_restore:
  	if (skb_head != skb->data && skb_shared(skb)) {
-@@ -2265,7 +2263,7 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2288,7 +2286,7 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  	 * Anyways, moving it for V1/V2 only as V3 doesn't need this
  	 * at packet level.
  	 */
@@ -46,7 +47,7 @@ index a0564855ed9d..2d499679811a 100644
  			status |= TP_STATUS_LOSING;
  	}
  
-@@ -2381,9 +2379,9 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2401,9 +2399,9 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  	return 0;
  
  drop_n_account:
@@ -58,7 +59,7 @@ index a0564855ed9d..2d499679811a 100644
  
  	sk->sk_data_ready(sk);
  	kfree_skb(copy_skb);
-@@ -3879,6 +3877,7 @@ static int packet_getsockopt(struct socket *sock, int level, int optname,
+@@ -3920,6 +3918,7 @@ static int packet_getsockopt(struct socket *sock, int level, int optname,
  	void *data = &val;
  	union tpacket_stats_u st;
  	struct tpacket_rollover_stats rstats;
@@ -66,7 +67,7 @@ index a0564855ed9d..2d499679811a 100644
  
  	if (level != SOL_PACKET)
  		return -ENOPROTOOPT;
-@@ -3895,14 +3894,17 @@ static int packet_getsockopt(struct socket *sock, int level, int optname,
+@@ -3936,14 +3935,17 @@ static int packet_getsockopt(struct socket *sock, int level, int optname,
  		memcpy(&st, &po->stats, sizeof(st));
  		memset(&po->stats, 0, sizeof(po->stats));
  		spin_unlock_bh(&sk->sk_receive_queue.lock);
@@ -87,10 +88,10 @@ index a0564855ed9d..2d499679811a 100644
  		}
  
 diff --git a/net/packet/internal.h b/net/packet/internal.h
-index 3bb7c5fb3bff..b5bcff2b7a43 100644
+index f10294800aaf..907f4cd2a718 100644
 --- a/net/packet/internal.h
 +++ b/net/packet/internal.h
-@@ -131,6 +131,7 @@ struct packet_sock {
+@@ -135,6 +135,7 @@ struct packet_sock {
  	struct net_device __rcu	*cached_dev;
  	int			(*xmit)(struct sk_buff *skb);
  	struct packet_type	prot_hook ____cacheline_aligned_in_smp;
@@ -99,5 +100,5 @@ index 3bb7c5fb3bff..b5bcff2b7a43 100644
  
  static struct packet_sock *pkt_sk(struct sock *sk)
 -- 
-1.9.1
+2.27.0
 

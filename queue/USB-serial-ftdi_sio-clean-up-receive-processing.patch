@@ -1,4 +1,4 @@
-From ce054039ba5e47b75a3be02a00274e52b06a6456 Mon Sep 17 00:00:00 2001
+From 765fd98acaf87df59fc8ff041ea7c9b574228d8e Mon Sep 17 00:00:00 2001
 From: Johan Hovold <johan@kernel.org>
 Date: Wed, 8 Jul 2020 14:49:52 +0200
 Subject: [PATCH] USB: serial: ftdi_sio: clean up receive processing
@@ -13,12 +13,13 @@ characters by adding an explicit continue.
 
 Reviewed-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 Signed-off-by: Johan Hovold <johan@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/usb/serial/ftdi_sio.c b/drivers/usb/serial/ftdi_sio.c
-index 96b9e2768ac5..33f1cca7eaa6 100644
+index 2587dcd3de68..13aaf0687367 100644
 --- a/drivers/usb/serial/ftdi_sio.c
 +++ b/drivers/usb/serial/ftdi_sio.c
-@@ -2483,7 +2483,6 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2440,7 +2440,6 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  		struct ftdi_private *priv, unsigned char *buf, int len)
  {
  	unsigned char status;
@@ -26,7 +27,7 @@ index 96b9e2768ac5..33f1cca7eaa6 100644
  	int i;
  	char flag;
  
-@@ -2526,8 +2525,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2483,8 +2482,7 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  	else
  		priv->transmit_empty = 0;
  
@@ -36,7 +37,7 @@ index 96b9e2768ac5..33f1cca7eaa6 100644
  		return 0;	/* status only */
  
  	/*
-@@ -2556,19 +2554,20 @@ static int ftdi_process_packet(struct usb_serial_port *port,
+@@ -2513,19 +2511,20 @@ static int ftdi_process_packet(struct usb_serial_port *port,
  		}
  	}
  

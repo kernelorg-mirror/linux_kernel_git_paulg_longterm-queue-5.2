@@ -1,4 +1,4 @@
-From 73a32129f8ccb556704a26b422f54e048bf14bd0 Mon Sep 17 00:00:00 2001
+From 5a684f1a47bd64cc5bd9918c1e2db253b6bb26d5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Micha=C5=82=20Miros=C5=82aw?= <mirq-linux@rere.qmqm.pl>
 Date: Wed, 12 Aug 2020 03:31:34 +0200
 Subject: [PATCH] regulator: push allocation in regulator_init_coupling()
@@ -56,12 +56,13 @@ Reviewed-by: Dmitry Osipenko <digetx@gmail.com>
 Cc: stable@vger.kernel.org
 Link: https://lore.kernel.org/r/1a889cf7f61c6429c9e6b34ddcdde99be77a26b6.1597195321.git.mirq-linux@rere.qmqm.pl
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index 75ff7c563c5d..513f95c6f837 100644
+index dbc4a90c6c4b..cb5f33b97082 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -5040,7 +5040,10 @@ static int regulator_init_coupling(struct regulator_dev *rdev)
+@@ -4880,7 +4880,10 @@ static int regulator_init_coupling(struct regulator_dev *rdev)
  	if (!of_check_coupling_data(rdev))
  		return -EPERM;
  
@@ -72,7 +73,7 @@ index 75ff7c563c5d..513f95c6f837 100644
  	if (IS_ERR(rdev->coupling_desc.coupler)) {
  		err = PTR_ERR(rdev->coupling_desc.coupler);
  		rdev_err(rdev, "failed to get coupler: %d\n", err);
-@@ -5248,9 +5251,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -5079,9 +5082,7 @@ regulator_register(const struct regulator_desc *regulator_desc,
  	if (ret < 0)
  		goto wash;
  

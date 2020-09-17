@@ -1,4 +1,4 @@
-From 1beaef29c34154ccdcb3f1ae557f6883eda18840 Mon Sep 17 00:00:00 2001
+From c5e5c20e9088a442630a2ced4c183a879a4cdf2a Mon Sep 17 00:00:00 2001
 From: Vincent Whitchurch <vincent.whitchurch@axis.com>
 Date: Mon, 10 Aug 2020 15:34:04 +0200
 Subject: [PATCH] perf bench mem: Always memset source before memcpy
@@ -46,12 +46,13 @@ Cc: Peter Zijlstra <peterz@infradead.org>
 Cc: kernel@axis.com
 Link: http://lore.kernel.org/lkml/20200810133404.30829-1-vincent.whitchurch@axis.com
 Signed-off-by: Arnaldo Carvalho de Melo <acme@redhat.com>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/tools/perf/bench/mem-functions.c b/tools/perf/bench/mem-functions.c
-index 9235b76501be..19d45c377ac1 100644
+index 0251dd348124..4864fc67d01b 100644
 --- a/tools/perf/bench/mem-functions.c
 +++ b/tools/perf/bench/mem-functions.c
-@@ -223,12 +223,8 @@ static int bench_mem_common(int argc, const char **argv, struct bench_mem_info *
+@@ -222,12 +222,8 @@ static int bench_mem_common(int argc, const char **argv, struct bench_mem_info *
  	return 0;
  }
  
@@ -65,7 +66,7 @@ index 9235b76501be..19d45c377ac1 100644
  	/* Make sure to always prefault zero pages even if MMAP_THRESH is crossed: */
  	memset(src, 0, size);
  
-@@ -237,6 +233,15 @@ static u64 do_memcpy_cycles(const struct function *r, size_t size, void *src, vo
+@@ -236,6 +232,15 @@ static u64 do_memcpy_cycles(const struct function *r, size_t size, void *src, vo
  	 * to not measure page fault overhead:
  	 */
  	fn(dst, src, size);
@@ -81,7 +82,7 @@ index 9235b76501be..19d45c377ac1 100644
  
  	cycle_start = get_cycles();
  	for (i = 0; i < nr_loops; ++i)
-@@ -252,11 +257,7 @@ static double do_memcpy_gettimeofday(const struct function *r, size_t size, void
+@@ -251,11 +256,7 @@ static double do_memcpy_gettimeofday(const struct function *r, size_t size, void
  	memcpy_t fn = r->fn.memcpy;
  	int i;
  

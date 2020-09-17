@@ -1,4 +1,4 @@
-From 2cd896a5e86fc326bda8614b96c0401dcc145868 Mon Sep 17 00:00:00 2001
+From 42cbb41f8607f21114c134a7bbba1c4013519503 Mon Sep 17 00:00:00 2001
 From: Ritesh Harjani <riteshh@linux.ibm.com>
 Date: Wed, 9 Sep 2020 08:44:25 +0530
 Subject: [PATCH] block: Set same_page to false in __bio_try_merge_page if ret
@@ -38,12 +38,13 @@ Signed-off-by: Ritesh Harjani <riteshh@linux.ibm.com>
 Reviewed-by: Ming Lei <ming.lei@redhat.com>
 Reviewed-by: Christoph Hellwig <hch@lst.de>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/block/bio.c b/block/bio.c
-index a9931f23d933..e865ea55b9f9 100644
+index 7eea97790851..22280cfba22f 100644
 --- a/block/bio.c
 +++ b/block/bio.c
-@@ -879,8 +879,10 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
+@@ -835,8 +835,10 @@ bool __bio_try_merge_page(struct bio *bio, struct page *page,
  		struct bio_vec *bv = &bio->bi_io_vec[bio->bi_vcnt - 1];
  
  		if (page_is_mergeable(bv, page, len, off, same_page)) {

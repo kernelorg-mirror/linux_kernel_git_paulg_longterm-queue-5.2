@@ -1,4 +1,4 @@
-From 0f6245f42ce9b7e4d20f2cda8d5f12b55a44d7d1 Mon Sep 17 00:00:00 2001
+From 72e75958d21eea41e623a58084f55be2856a8737 Mon Sep 17 00:00:00 2001
 From: Steve Longerbeam <slongerbeam@gmail.com>
 Date: Wed, 17 Jun 2020 15:40:37 -0700
 Subject: [PATCH] gpu: ipu-v3: image-convert: Combine rotate/no-rotate irq
@@ -11,12 +11,13 @@ eof_irq() handler.
 
 Signed-off-by: Steve Longerbeam <slongerbeam@gmail.com>
 Signed-off-by: Philipp Zabel <p.zabel@pengutronix.de>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/gpu/ipu-v3/ipu-image-convert.c b/drivers/gpu/ipu-v3/ipu-image-convert.c
-index eeca50d9a1ee..f8b031ded3cf 100644
+index e744f3527ce1..42d9cd856ed3 100644
 --- a/drivers/gpu/ipu-v3/ipu-image-convert.c
 +++ b/drivers/gpu/ipu-v3/ipu-image-convert.c
-@@ -1709,9 +1709,10 @@ done:
+@@ -1653,9 +1653,10 @@ static irqreturn_t do_irq(struct ipu_image_convert_run *run)
  	return IRQ_WAKE_THREAD;
  }
  
@@ -28,7 +29,7 @@ index eeca50d9a1ee..f8b031ded3cf 100644
  	struct ipu_image_convert_ctx *ctx;
  	struct ipu_image_convert_run *run;
  	unsigned long flags;
-@@ -1728,45 +1729,26 @@ static irqreturn_t norotate_irq(int irq, void *data)
+@@ -1672,45 +1673,26 @@ static irqreturn_t norotate_irq(int irq, void *data)
  
  	ctx = run->ctx;
  
@@ -90,7 +91,7 @@ index eeca50d9a1ee..f8b031ded3cf 100644
  	ret = do_irq(run);
  out:
  	spin_unlock_irqrestore(&chan->irqlock, flags);
-@@ -1859,7 +1841,7 @@ static int get_ipu_resources(struct ipu_image_convert_chan *chan)
+@@ -1803,7 +1785,7 @@ static int get_ipu_resources(struct ipu_image_convert_chan *chan)
  						  chan->out_chan,
  						  IPU_IRQ_EOF);
  
@@ -99,7 +100,7 @@ index eeca50d9a1ee..f8b031ded3cf 100644
  				   0, "ipu-ic", chan);
  	if (ret < 0) {
  		dev_err(priv->ipu->dev, "could not acquire irq %d\n",
-@@ -1872,7 +1854,7 @@ static int get_ipu_resources(struct ipu_image_convert_chan *chan)
+@@ -1816,7 +1798,7 @@ static int get_ipu_resources(struct ipu_image_convert_chan *chan)
  						     chan->rotation_out_chan,
  						     IPU_IRQ_EOF);
  

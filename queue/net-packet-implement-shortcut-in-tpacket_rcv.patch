@@ -1,4 +1,4 @@
-From 2c51c6273c73ff04099f48fb42dfdd2acc7a1b70 Mon Sep 17 00:00:00 2001
+From 58b5fda5d311d84e1123c25c22430960eb4a2506 Mon Sep 17 00:00:00 2001
 From: Eric Dumazet <edumazet@google.com>
 Date: Wed, 12 Jun 2019 09:52:31 -0700
 Subject: [PATCH] net/packet: implement shortcut in tpacket_rcv()
@@ -20,12 +20,13 @@ Receive queue is never drained and immediately full.
 
 Signed-off-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/net/packet/af_packet.c b/net/packet/af_packet.c
-index 2d499679811a..860ca3e6abf5 100644
+index 1b42badb40f1..beb6770c1bec 100644
 --- a/net/packet/af_packet.c
 +++ b/net/packet/af_packet.c
-@@ -2193,6 +2193,12 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
+@@ -2202,6 +2202,12 @@ static int tpacket_rcv(struct sk_buff *skb, struct net_device *dev,
  	if (!res)
  		goto drop_n_restore;
  
@@ -39,5 +40,5 @@ index 2d499679811a..860ca3e6abf5 100644
  		status |= TP_STATUS_CSUMNOTREADY;
  	else if (skb->pkt_type != PACKET_OUTGOING &&
 -- 
-1.9.1
+2.27.0
 

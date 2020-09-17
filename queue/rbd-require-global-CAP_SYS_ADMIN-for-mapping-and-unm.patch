@@ -1,4 +1,4 @@
-From f44d04e696feaf13d192d942c4f14ad2e117065a Mon Sep 17 00:00:00 2001
+From 43100ba9c0079834c3c5894eff547212c6ed3bd1 Mon Sep 17 00:00:00 2001
 From: Ilya Dryomov <idryomov@gmail.com>
 Date: Thu, 3 Sep 2020 13:24:11 +0200
 Subject: [PATCH] rbd: require global CAP_SYS_ADMIN for mapping and unmapping
@@ -27,12 +27,13 @@ the image header.
 Cc: stable@vger.kernel.org
 Signed-off-by: Ilya Dryomov <idryomov@gmail.com>
 Reviewed-by: Jeff Layton <jlayton@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/block/rbd.c b/drivers/block/rbd.c
-index 011539039693..e77eaab5cf23 100644
+index 8c79e65267a3..fa49b2a0dba2 100644
 --- a/drivers/block/rbd.c
 +++ b/drivers/block/rbd.c
-@@ -5120,6 +5120,9 @@ static ssize_t rbd_config_info_show(struct device *dev,
+@@ -4305,6 +4305,9 @@ static ssize_t rbd_config_info_show(struct device *dev,
  {
  	struct rbd_device *rbd_dev = dev_to_rbd_dev(dev);
  
@@ -42,7 +43,7 @@ index 011539039693..e77eaab5cf23 100644
  	return sprintf(buf, "%s\n", rbd_dev->config_info);
  }
  
-@@ -5231,6 +5234,9 @@ static ssize_t rbd_image_refresh(struct device *dev,
+@@ -4416,6 +4419,9 @@ static ssize_t rbd_image_refresh(struct device *dev,
  	struct rbd_device *rbd_dev = dev_to_rbd_dev(dev);
  	int ret;
  
@@ -52,7 +53,7 @@ index 011539039693..e77eaab5cf23 100644
  	ret = rbd_dev_refresh(rbd_dev);
  	if (ret)
  		return ret;
-@@ -7059,6 +7065,9 @@ static ssize_t do_rbd_add(struct bus_type *bus,
+@@ -6012,6 +6018,9 @@ static ssize_t do_rbd_add(struct bus_type *bus,
  	struct rbd_client *rbdc;
  	int rc;
  
@@ -62,7 +63,7 @@ index 011539039693..e77eaab5cf23 100644
  	if (!try_module_get(THIS_MODULE))
  		return -ENODEV;
  
-@@ -7209,6 +7218,9 @@ static ssize_t do_rbd_remove(struct bus_type *bus,
+@@ -6167,6 +6176,9 @@ static ssize_t do_rbd_remove(struct bus_type *bus,
  	bool force = false;
  	int ret;
  

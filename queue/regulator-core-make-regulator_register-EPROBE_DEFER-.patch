@@ -1,4 +1,4 @@
-From f8970d341eec73c976a3462b9ecdb02b60b84dd6 Mon Sep 17 00:00:00 2001
+From 2a32999e444a243f7c4fdbe30e7f054861bcabeb Mon Sep 17 00:00:00 2001
 From: Marco Felsch <m.felsch@pengutronix.de>
 Date: Tue, 17 Sep 2019 17:40:21 +0200
 Subject: [PATCH] regulator: core: make regulator_register() EPROBE_DEFER aware
@@ -13,12 +13,13 @@ EPROBE_DEFER in such cases.
 Signed-off-by: Marco Felsch <m.felsch@pengutronix.de>
 Link: https://lore.kernel.org/r/20190917154021.14693-4-m.felsch@pengutronix.de
 Signed-off-by: Mark Brown <broonie@kernel.org>
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
 diff --git a/drivers/regulator/core.c b/drivers/regulator/core.c
-index afe94470b67f..a46be221dbdc 100644
+index 997e25a315f7..8f321d22916d 100644
 --- a/drivers/regulator/core.c
 +++ b/drivers/regulator/core.c
-@@ -5053,6 +5053,19 @@ regulator_register(const struct regulator_desc *regulator_desc,
+@@ -4989,6 +4989,19 @@ regulator_register(const struct regulator_desc *regulator_desc,
  
  	init_data = regulator_of_get_init_data(dev, regulator_desc, config,
  					       &rdev->dev.of_node);
@@ -39,10 +40,10 @@ index afe94470b67f..a46be221dbdc 100644
  	 * We need to keep track of any GPIO descriptor coming from the
  	 * device tree until we have handled it over to the core. If the
 diff --git a/drivers/regulator/of_regulator.c b/drivers/regulator/of_regulator.c
-index 38dd06fbab38..ef7198b76e50 100644
+index 921afd116f43..d0c2aecd2734 100644
 --- a/drivers/regulator/of_regulator.c
 +++ b/drivers/regulator/of_regulator.c
-@@ -445,11 +445,20 @@ struct regulator_init_data *regulator_of_get_init_data(struct device *dev,
+@@ -443,11 +443,20 @@ struct regulator_init_data *regulator_of_get_init_data(struct device *dev,
  		goto error;
  	}
  
