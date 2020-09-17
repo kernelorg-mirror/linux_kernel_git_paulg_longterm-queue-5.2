@@ -1,4 +1,4 @@
-From e3b9fc7eec55e6fdc8beeed18f2ed207086341e2 Mon Sep 17 00:00:00 2001
+From efada04c8a646ca83cbb23c41bf6c2def3b9e005 Mon Sep 17 00:00:00 2001
 From: Vladis Dronov <vdronov@redhat.com>
 Date: Tue, 11 Aug 2020 17:01:29 +0200
 Subject: [PATCH] debugfs: Fix module state check condition
@@ -16,21 +16,21 @@ Link: https://lore.kernel.org/r/20200811150129.53343-1-vdronov@redhat.com
 Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
 
 diff --git a/fs/debugfs/file.c b/fs/debugfs/file.c
-index b167d2d02148..a768a09430c3 100644
+index d7cfc8fb4632..6cfe9c175977 100644
 --- a/fs/debugfs/file.c
 +++ b/fs/debugfs/file.c
-@@ -177,7 +177,7 @@ static int open_proxy_open(struct inode *inode, struct file *filp)
- 		goto out;
+@@ -148,7 +148,7 @@ static int open_proxy_open(struct inode *inode, struct file *filp)
  
+ 	real_fops = debugfs_real_fops(filp);
  	if (!fops_get(real_fops)) {
 -#ifdef MODULE
 +#ifdef CONFIG_MODULES
  		if (real_fops->owner &&
  		    real_fops->owner->state == MODULE_STATE_GOING)
  			goto out;
-@@ -312,7 +312,7 @@ static int full_proxy_open(struct inode *inode, struct file *filp)
- 		goto out;
+@@ -278,7 +278,7 @@ static int full_proxy_open(struct inode *inode, struct file *filp)
  
+ 	real_fops = debugfs_real_fops(filp);
  	if (!fops_get(real_fops)) {
 -#ifdef MODULE
 +#ifdef CONFIG_MODULES
